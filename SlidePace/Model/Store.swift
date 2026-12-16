@@ -320,6 +320,15 @@ final class Store: ObservableObject {
         return s
     }
 
+    /// Adds subjects from a backup that this iPad doesn't have (with their colour, pace and mode).
+    func adoptSubjects(_ list: [Subject]) -> Int {
+        let fresh = list.filter { s in subject(s.id) == nil }
+        guard !fresh.isEmpty else { return 0 }
+        subjects.append(contentsOf: fresh)
+        save()
+        return fresh.count
+    }
+
     /// Re-creates a subject with its original id (restoring from the Drive log).
     func adoptSubject(id: UUID, name: String) {
         guard subject(id) == nil else { return }

@@ -14,6 +14,9 @@ struct SettingsView: View {
     @State private var forestPassword = ""
     @State private var forestToken = ""
     @State private var showTokenField = false
+    @State private var pickingBackup = false
+    @State private var backupFile: URL? = nil
+    @State private var restoreMessage: String? = nil
 
     var body: some View {
         Form {
@@ -53,8 +56,21 @@ struct SettingsView: View {
                 }
             }
         }
-        .onAppear { exports = Exporter.writeFiles(store: store) }
-        .onChange(of: store.sessions.count) { _, _ in exports = Exporter.writeFiles(store: store) }
+        .fileImporter(isPresented: $pickingBackup, allowedContentTypes: [.json]) { result in
+            guard case .success(let url) = result else { return }
+            let ok = url.startAccessingSecurityScopedResource()
+            defer { if ok { url.stopAccessingSecurityScopedResource() } }
+            if let data = try? Data(contentsOf: url), let b = try? Store.decodeBackup(data) {
+                let fresh = store.sessions.isEmpty && store.coffee.isEmpty
+                let r = store.merge(b)
+                if fresh { settings.apply(backup: b.settings) }
+                restoreMessage = restoreSummary(r)
+            } else {
+                restoreMessage = Lang.t("This is not a SlidePace backup file.")
+            }
+        }
+        .onAppear { refreshFiles() }
+        .onChange(of: store.sessions.count) { _, _ in refreshFiles() }
     }
 
     // MARK: Sections
@@ -203,6 +219,10 @@ struct SettingsView: View {
                     Label("Restored \(Fmt.num(drive.restored)) sessions from the log", systemImage: "arrow.down.doc")
                         .foregroundStyle(Palette.under)
                 }
+                if drive.lastRestore.total > 0 {
+                    Text(restoreSummary(drive.lastRestore)).font(.footnote).foregroundStyle(Palette.under)
+                        .accessibilityIdentifier("restoreSummary")
+                }
                 Button {
                     Task { await drive.sync(store: store) }
                 } label: { Label("Save now", systemImage: "arrow.triangle.2.circlepath") }
@@ -218,9 +238,9 @@ struct SettingsView: View {
                 Text(err).font(.footnote).foregroundStyle(Palette.over)
             }
         } header: {
-            Text("Google Drive log")
+            Text("Backup to Google Drive")
         } footer: {
-            Text("Pick a folder from Google Drive in the Files picker (the Google Drive app must be installed). SlidePace keeps one small file there, SlidePace-log.csv, with every session: date, times, subject, lesson, pages and notes. If you reinstall the app, choose the same folder and your history comes back.")
+            Text("Pick a folder from Google Drive in the Files picker (the Google Drive app must be installed). SlidePace keeps two files there: SlidePace-log.csv (every session, easy to read) and SlidePace-backup.json (everything: sessions, notes, subjects, committees, lessons, coffee, achievements and settings). After deleting and reinstalling the app, choose the same folder and everything comes back. Nothing is ever deleted from these files.")
         }
     }
 
@@ -320,8 +340,31 @@ struct SettingsView: View {
         }
     }
 
+    private func refreshFiles() {
+        exports = Exporter.writeFiles(store: store)
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("export", isDirectory: true)
+            .appendingPathComponent("SlidePace-backup-\(AppSettings.dayStamp()).json")
+        if let d = try? store.backupData(settings: settings.backupValues()), (try? d.write(to: url, options: .atomic)) != nil {
+            backupFile = url
+        }
+    }
+
+    private func restoreSummary(_ r: Backup.Result) -> String {
+        Lang.f("Brought back: %@ sessions, %@ lessons, %@ coffees, %@ achievements",
+               Fmt.num(r.sessions), Fmt.num(r.lessons), Fmt.num(r.coffee), Fmt.num(r.achievements))
+    }
+
     private var dataSection: some View {
         Section {
+            if let backupFile {
+                ShareLink(item: backupFile) { Label("Save a full backup file", systemImage: "externaldrive.badge.checkmark") }
+                    .accessibilityIdentifier("exportBackup")
+            }
+            Button { pickingBackup = true } label: { Label("Restore from a backup file", systemImage: "arrow.down.doc") }
+                .accessibilityIdentifier("restoreBackupButton")
+            if let restoreMessage {
+                Text(restoreMessage).font(.footnote).foregroundStyle(Palette.under).accessibilityIdentifier("restoreMessage")
+            }
             if let exports {
                 ShareLink(item: exports.csv) { Label("Export study log (CSV)", systemImage: "tablecells") }
                     .accessibilityIdentifier("exportCSV")

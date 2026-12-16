@@ -86,6 +86,7 @@ struct HomeView: View {
     @EnvironmentObject private var settings: AppSettings
     let onStart: (StartTarget) -> Void
     @Environment(\.theme) private var theme
+    @ObservedObject private var drive = DriveSync.shared
 
     @State private var editor: EditorTarget? = nil
     @State private var archiving: Subject? = nil
@@ -98,6 +99,23 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 22) {
                 if let notice = store.notice {
                     NoticeBanner(text: notice) { withAnimation { store.notice = nil } }
+                }
+                if !drive.isLinked && !store.sessions.isEmpty {
+                    NavigationLink { SettingsView() } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "exclamationmark.icloud.fill").font(.title2).foregroundStyle(.orange)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Your study data is only on this iPad").font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
+                                Text("Turn on the Google Drive backup so deleting the app never loses it.").font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                        }
+                        .padding(14)
+                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.orange.opacity(0.12)))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("backupWarning")
                 }
                 CommitteeBar()
                 summaryCard

@@ -1,0 +1,129 @@
+import SwiftUI
+
+/// A complete copy of everything SlidePace knows: every session, note, subject, committee, lesson plan,
+/// coffee, achievement and setting. Written next to the study log in your backup folder and merged
+/// back in (nothing is ever removed) after reinstalling.
+struct Backup: Codable {
+    var app = "SlidePace"
+    var version = 3
+    var savedAt = Date()
+    var subjects: [Subject]
+    var sessions: [StudySession]
+    var notes: [SessionNote]
+    var committees: [Committee]
+    var currentCommitteeID: UUID?
+    var lessons: [PlannedLesson]
+    var coffee: [CoffeeEntry]
+    var achievements: [UnlockedAchievement]
+    var dailyChallenges: [DailyChallenge]
+    /// Your choices in Settings (never passwords or the webhook secret).
+    var settings: [String: String]
+
+    static let fileName = "SlidePace-backup.json"
+
+    /// What a restore brought back.
+    struct Result: Equatable {
+        var sessions = 0, notes = 0, subjects = 0, committees = 0, lessons = 0, coffee = 0, achievements = 0
+        var total: Int { sessions + notes + subjects + committees + lessons + coffee + achievements }
+    }
+}
+
+extension AppSettings {
+    /// Settings worth carrying to a fresh install.
+    func backupValues() -> [String: String] {
+        [Key.sound: sound.rawValue, Key.repeatSeconds: String(repeatSeconds), Key.autoFloat: autoFloat ? "1" : "0",
+         Key.keepAwake: keepAwake ? "1" : "0", Key.webhookURL: webhookURL, Key.autoSend: autoSend ? "1" : "0",
+         Key.language: language, Key.heatColor: heatColorHex, Key.dailyGoalHours: String(dailyGoalHours),
+         Key.theme: themeID, Key.weeklyGoalHours: String(weeklyGoalHours), Key.lessonHours: String(defaultLessonHours),
+         Key.forestPush: forestPush ? "1" : "0", Key.forestAutoImport: forestAutoImport ? "1" : "0"]
+    }
+
+    func apply(backup v: [String: String]) {
+        if let s = v[Key.sound].flatMap(SoundOption.init(rawValue:)) { sound = s }
+        if let n = v[Key.repeatSeconds].flatMap(Int.init) { repeatSeconds = n }
+        if let b = v[Key.autoFloat] { autoFloat = b == "1" }
+        if let b = v[Key.keepAwake] { keepAwake = b == "1" }
+        if let u = v[Key.webhookURL], webhookURL.isEmpty { webhookURL = u }
+        if let b = v[Key.autoSend] { autoSend = b == "1" }
+        if let t = v[Key.theme], Theme.all.contains(where: { $0.id == t }) { themeID = t }
+        if let h = v[Key.heatColor], Color(hex: h) != nil { heatColorHex = h }
+        if let n = v[Key.dailyGoalHours].flatMap(Int.init) { dailyGoalHours = n }
+        if let n = v[Key.weeklyGoalHours].flatMap(Int.init) { weeklyGoalHours = n }
+        if let n = v[Key.lessonHours].flatMap(Double.init) { defaultLessonHours = n }
+        if let b = v[Key.forestPush] { forestPush = b == "1" }
+        if let b = v[Key.forestAutoImport] { forestAutoImport = b == "1" }
+        if let l = v[Key.language], ["en", "ar"].contains(l), l != language { language = l }
+    }
+}
+
+extension Store {
+    func makeBackup(settings: [String: String]) -> Backup {
+        Backup(subjects: subjects, sessions: sessions, notes: notes, committees: committees, currentCommitteeID: currentCommitteeID,
+               lessons: lessons, coffee: coffee, achievements: achievements, dailyChallenges: dailyChallenges, settings: settings)
+    }
+
+    func backupData(settings: [String: String]) throws -> Data {
+        let e = Store.makeEncoder(pretty: true)
+        return try e.encode(makeBackup(settings: settings))
+    }
+
+    nonisolated static func decodeBackup(_ data: Data) throws -> Backup {
+        try makeDecoder().decode(Backup.self, from: data)
+    }
+
+    /// Adds everything from the backup that this iPad doesn't have. Never removes or overwrites a record.
+    @discardableResult
+    func merge(_ b: Backup) -> Backup.Result {
+        var r = Backup.Result()
+        let wasQuiet = quiet
+        quiet = true
+        defer { quiet = wasQuiet }
+        r.subjects = adoptSubjects(b.subjects)
+        let knownCommittees = Set(committees.map(\.id))
+        let newCommittees = b.committees.filter { !knownCommittees.contains($0.id) }
+        if !newCommittees.isEmpty {
+            committees.append(contentsOf: newCommittees)
+            committees.sort { $0.createdAt < $1.createdAt }
+            appendLines(newCommittees.map { LedgerLine(committee: $0) })
+            r.committees = newCommittees.count
+        }
+        // a fresh install takes the committee you were on
+        if knownCommittees.isEmpty, let id = b.currentCommitteeID, committees.contains(where: { $0.id == id }) {
+            currentCommitteeID = id
+        }
+        let knownLessons = Set(lessons.map(\.id))
+        let newLessons = b.lessons.filter { !knownLessons.contains($0.id) }
+        if !newLessons.isEmpty {
+            lessons.append(contentsOf: newLessons)
+            lessons.sort { $0.createdAt < $1.createdAt }
+            appendLines(newLessons.map { LedgerLine(lesson: $0) })
+            r.lessons = newLessons.count
+        }
+        let knownCoffee = Set(coffee.map(\.id))
+        let newCoffee = b.coffee.filter { !knownCoffee.contains($0.id) }
+        if !newCoffee.isEmpty {
+            coffee.append(contentsOf: newCoffee)
+            coffee.sort { $0.date < $1.date }
+            appendLines(newCoffee.map { LedgerLine(coffee: $0) })
+            r.coffee = newCoffee.count
+        }
+        let knownAch = Set(achievements.map(\.id))
+        let newAch = b.achievements.filter { a in !knownAch.contains(a.id) && !achievements.contains { $0.key == a.key && $0.detail == a.detail } }
+        if !newAch.isEmpty {
+            achievements.append(contentsOf: newAch)
+            achievements.sort { $0.date < $1.date }
+            appendLines(newAch.map { LedgerLine(achievement: $0) })
+            r.achievements = newAch.count
+        }
+        let days = Set(dailyChallenges.map(\.day))
+        dailyChallenges.append(contentsOf: b.dailyChallenges.filter { !days.contains($0.day) })
+        dailyChallenges.sort { $0.day < $1.day }
+        let before = sessions.count, notesBefore = notes.count
+        addSessions(b.sessions)
+        addNotes(b.notes)
+        r.sessions = sessions.count - before
+        r.notes = notes.count - notesBefore
+        save()
+        return r
+    }
+}

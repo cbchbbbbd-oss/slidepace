@@ -265,6 +265,106 @@ final class PlanningTests: XCTestCase {
         XCTAssertEqual(fresh.sessions.first?.committeeID, c.id)
     }
 
+    // MARK: Backup: everything comes back after deleting the app
+
+    func testFullBackupBringsEverythingBackAfterReinstall() async throws {
+        let folder = dir.appendingPathComponent("Drive")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let c = store.addCommittee(name: "Committee 304", examDate: cal.date(byAdding: .day, value: 9, to: Date()))
+        let p = try XCTUnwrap(store.addLesson(subjectID: subject.id, committeeID: c.id, name: "Renal.pdf", pages: 20))
+        store.addLesson(subjectID: subject.id, committeeID: c.id, name: "Cardio.pdf")
+        store.addSession(session(file: "Renal.pdf", committee: c.id))
+        store.addNote("was actually 25 pages", to: store.sessions[0].id)
+        store.setLessonDone(p.id, done: true)
+        store.addCoffee(); store.addCoffee()
+        store.makeDailyChallenge(hours: 5, defaultHours: 3)
+        var renamed = store.subject(subject.id)!; renamed.secondsPerSlide = 240; renamed.colorIndex = 3
+        store.updateSubject(renamed)
+
+        let mine = AppSettings(defaults: UserDefaults(suiteName: "bk-\(UUID().uuidString)")!)
+        mine.themeID = "midnight-green"; mine.weeklyGoalHours = 42; mine.dailyGoalHours = 8; mine.webhookSecret = "do-not-copy"
+        let drive = DriveSync(defaults: UserDefaults(suiteName: "bk-\(UUID().uuidString)")!)
+        drive.testFolder = folder
+        await drive.sync(store: store, settings: mine)
+        XCTAssertNil(drive.error)
+        let backupText = try String(contentsOf: folder.appendingPathComponent(Backup.fileName), encoding: .utf8)
+        XCTAssertFalse(backupText.contains("do-not-copy"), "the webhook secret is never written to the backup")
+
+        // the app is deleted: a new, empty store and default settings, same folder
+        let fresh = Store(directory: dir.appendingPathComponent("reinstalled"), exportURL: nil)
+        let newSettings = AppSettings(defaults: UserDefaults(suiteName: "bk-\(UUID().uuidString)")!)
+        let drive2 = DriveSync(defaults: UserDefaults(suiteName: "bk-\(UUID().uuidString)")!)
+        drive2.testFolder = folder
+        await drive2.sync(store: fresh, settings: newSettings)
+        XCTAssertNil(drive2.error)
+        XCTAssertEqual(fresh.sessions.map(\.id), store.sessions.map(\.id))
+        XCTAssertEqual(fresh.notes.map(\.text), ["was actually 25 pages"])
+        XCTAssertEqual(fresh.subjects.first?.secondsPerSlide, 240)
+        XCTAssertEqual(fresh.subjects.first?.colorIndex, 3)
+        XCTAssertEqual(fresh.committees.map(\.id), [c.id])
+        XCTAssertEqual(fresh.committees.first?.examDate?.timeIntervalSince1970 ?? 0, c.examDate!.timeIntervalSince1970, accuracy: 1)
+        XCTAssertEqual(fresh.currentCommitteeID, c.id)
+        XCTAssertEqual(fresh.lessons.count, 2)
+        XCTAssertEqual(fresh.lesson(p.id)?.isDone, true)
+        XCTAssertEqual(fresh.lesson(p.id)?.pages, 20)
+        XCTAssertEqual(fresh.coffeeCount(), 2)
+        XCTAssertEqual(Set(fresh.achievements.map(\.id)), Set(store.achievements.map(\.id)))
+        XCTAssertTrue(fresh.celebrations.isEmpty, "restored achievements don't pop again")
+        XCTAssertNotNil(fresh.todaysChallenge())
+        XCTAssertEqual(newSettings.themeID, "midnight-green")
+        XCTAssertEqual(newSettings.weeklyGoalHours, 42)
+        XCTAssertEqual(newSettings.dailyGoalHours, 8)
+        XCTAssertEqual(newSettings.webhookSecret, "")
+        XCTAssertEqual(drive2.lastRestore.lessons, 2)
+        XCTAssertEqual(drive2.lastRestore.coffee, 2)
+
+        // and it survives the next launch on its own
+        let again = Store(directory: dir.appendingPathComponent("reinstalled"), exportURL: nil)
+        XCTAssertEqual(again.sessions.count, 1)
+        XCTAssertEqual(again.lessons.count, 2)
+        XCTAssertEqual(again.coffeeCount(), 2)
+
+        // syncing twice adds nothing twice
+        await drive2.sync(store: fresh, settings: newSettings)
+        XCTAssertEqual(fresh.sessions.count, 1)
+        XCTAssertEqual(fresh.coffee.count, 2)
+        XCTAssertEqual(fresh.achievements.count, store.achievements.count)
+    }
+
+    func testBackupFromTwoIPadsIsMergedNotReplaced() async throws {
+        let folder = dir.appendingPathComponent("Drive")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        store.addSession(session(file: "A.pdf"))
+        let drive = DriveSync(defaults: UserDefaults(suiteName: "bk-\(UUID().uuidString)")!)
+        drive.testFolder = folder
+        await drive.sync(store: store)
+        let other = Store(directory: dir.appendingPathComponent("second"), exportURL: nil)
+        let s2 = other.addSubject(name: "Pathology", colorIndex: 2, secondsPerSlide: 300)
+        other.addSession(StudySession(subjectID: s2.id, subjectName: "Pathology", fileName: "B.pdf", startedAt: Date().addingTimeInterval(-900),
+                                      endedAt: Date(), activeSeconds: 900, laps: [], targetSeconds: 300, mode: .stopwatch))
+        other.addCoffee()
+        await drive.sync(store: other)
+        XCTAssertEqual(other.sessions.count, 2)
+        await drive.sync(store: store)
+        XCTAssertEqual(store.sessions.count, 2, "each side keeps its own and gets the other's")
+        XCTAssertEqual(store.coffeeCount(), 1)
+        XCTAssertEqual(Set(store.subjects.map(\.name)), ["Physiology", "Pathology"])
+    }
+
+    func testAnUnreadableBackupIsNeverOverwritten() async throws {
+        let folder = dir.appendingPathComponent("Drive")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let file = folder.appendingPathComponent(Backup.fileName)
+        try Data("{ not json".utf8).write(to: file)
+        store.addSession(session())
+        let drive = DriveSync(defaults: UserDefaults(suiteName: "bk-\(UUID().uuidString)")!)
+        drive.testFolder = folder
+        await drive.sync(store: store)
+        XCTAssertNotNil(drive.error)
+        XCTAssertEqual(try String(contentsOf: file, encoding: .utf8), "{ not json", "left exactly as it was")
+        XCTAssertEqual(drive.rows, 0)
+    }
+
     func testThemesAndMotivation() {
         XCTAssertEqual(Set(Theme.all.map(\.id)).count, Theme.all.count)
         XCTAssertGreaterThanOrEqual(Theme.all.count, 15)

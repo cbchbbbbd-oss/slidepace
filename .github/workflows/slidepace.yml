@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: ${{ vars.MAC_RUNNER || 'macos-15-intel' }}
     timeout-minutes: 110
     defaults:
       run:
@@ -29,7 +29,8 @@ jobs:
       - name: Xcode and iPad simulator
         run: |
           mkdir -p "$OUT/logs" "$OUT/shots"
-          XC=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$XC" ] || XC=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
           sudo xcode-select -s "$XC"
           { xcodebuild -version; xcrun simctl list runtimes; } | tee "$OUT/logs/00-toolchain.log"
           RUNTIME=$(xcrun simctl list runtimes -j | python3 -c "

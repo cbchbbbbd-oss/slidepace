@@ -136,6 +136,8 @@ final class DriveSync: ObservableObject {
     @Published private(set) var lastSync: Date?
     @Published private(set) var rows = 0
     @Published private(set) var restored = 0
+    /// Everything the last restore brought back (sessions, plans, coffee, achievements…).
+    @Published private(set) var lastRestore = Backup.Result()
     @Published private(set) var error: String?
     @Published private(set) var isBusy = false
 
@@ -192,21 +194,61 @@ final class DriveSync: ObservableObject {
         return url
     }
 
-    /// Reads the log in the folder, restores anything this iPad is missing, then writes the full log back.
-    func sync(store: Store) async {
+    enum ReadResult: Sendable {
+        case missing
+        case data(Data)
+        /// The file is there but could not be read (offline, not downloaded, damaged). Never overwrite it then.
+        case failed(String)
+    }
+
+    /// Reads the backup and the log in the folder, brings back anything this iPad is missing,
+    /// then writes both files back. If a file exists but can't be read, nothing is overwritten.
+    func sync(store: Store, settings: AppSettings = .shared) async {
         guard !isBusy, let folder = resolveFolder() else { return }
         isBusy = true
         defer { isBusy = false }
-        let file = folder.appendingPathComponent(DriveSync.fileName)
-        let existing = await Task.detached { DriveSync.read(file, scope: folder) }.value
-        if let existing {
-            let r = StudyLog.restore(from: existing)
-            let n = store.restore(r)
-            if n > 0 { restored += n }
+        let logFile = folder.appendingPathComponent(DriveSync.fileName)
+        let backupFile = folder.appendingPathComponent(Backup.fileName)
+        let freshInstall = store.sessions.isEmpty && store.coffee.isEmpty
+        let oldBackup = await Task.detached { DriveSync.read(backupFile, scope: folder) }.value
+        let oldLog = await Task.detached { DriveSync.read(logFile, scope: folder) }.value
+
+        var result = Backup.Result()
+        var problem: String?
+        switch oldBackup {
+        case .data(let d):
+            if let b = try? Store.decodeBackup(d) {
+                result = store.merge(b)
+                if freshInstall { settings.apply(backup: b.settings) }
+            } else {
+                problem = Lang.t("The backup file could not be read, so it was left as it is.")
+            }
+        case .failed(let msg): problem = msg
+        case .missing: break
+        }
+        switch oldLog {
+        case .data(let d):
+            let n = store.restore(StudyLog.restore(from: String(decoding: d, as: UTF8.self)))
+            result.sessions += n
+        case .failed(let msg): problem = problem ?? msg
+        case .missing: break
+        }
+        if result.total > 0 {
+            lastRestore = result
+            restored += result.sessions
+        }
+        if let problem {
+            // a file we could not read is never replaced by what this iPad has
+            error = problem
+            return
         }
         let text = StudyLog.csv(sessions: store.sessions, notes: store.notes, committees: store.committeeNames)
+        let backup = (try? store.backupData(settings: settings.backupValues())) ?? Data()
         let count = store.sessions.count + store.notes.count
-        let writeError = await Task.detached { DriveSync.write(text, to: file, scope: folder) }.value
+        let writeError = await Task.detached { () -> String? in
+            if let e = DriveSync.write(Data(text.utf8), to: logFile, scope: folder) { return e }
+            return backup.isEmpty ? nil : DriveSync.write(backup, to: backupFile, scope: folder)
+        }.value
         if let writeError {
             error = writeError
         } else {
@@ -216,24 +258,31 @@ final class DriveSync: ObservableObject {
         }
     }
 
-    nonisolated static func read(_ file: URL, scope: URL) -> String? {
+    nonisolated static func read(_ file: URL, scope: URL) -> ReadResult {
         let ok = scope.startAccessingSecurityScopedResource()
         defer { if ok { scope.stopAccessingSecurityScopedResource() } }
-        var result: String?
+        var result: ReadResult = .missing
         var err: NSError?
         NSFileCoordinator().coordinate(readingItemAt: file, options: [], error: &err) { url in
-            result = try? String(contentsOf: url, encoding: .utf8)
+            if let d = try? Data(contentsOf: url) {
+                result = .data(d)
+            } else if FileManager.default.fileExists(atPath: url.path) {
+                result = .failed(Lang.t("A backup file is there but could not be read yet. Nothing was overwritten; try again when online."))
+            }
+        }
+        if let err, case .missing = result, (err.domain != NSCocoaErrorDomain || err.code != NSFileReadNoSuchFileError) {
+            result = .failed(err.localizedDescription)
         }
         return result
     }
 
-    nonisolated static func write(_ text: String, to file: URL, scope: URL) -> String? {
+    nonisolated static func write(_ data: Data, to file: URL, scope: URL) -> String? {
         let ok = scope.startAccessingSecurityScopedResource()
         defer { if ok { scope.stopAccessingSecurityScopedResource() } }
         var failure: String?
         var err: NSError?
         NSFileCoordinator().coordinate(writingItemAt: file, options: .forReplacing, error: &err) { url in
-            do { try Data(text.utf8).write(to: url, options: .atomic) } catch { failure = error.localizedDescription }
+            do { try data.write(to: url, options: .atomic) } catch { failure = error.localizedDescription }
         }
         return failure ?? err?.localizedDescription
     }
