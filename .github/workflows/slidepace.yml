@@ -52,8 +52,11 @@ jobs:
 
       - name: Generate Xcode project
         run: |
-          brew install xcodegen >/dev/null
-          xcodegen generate | tee "$OUT/logs/05-xcodegen.log"
+          # the release binary (brew builds it from source on Intel Macs, which takes over 20 minutes)
+          curl -sSL -o /tmp/xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.44.1/xcodegen.zip
+          unzip -q /tmp/xcodegen.zip -d /tmp/xcodegen
+          XG=$(find /tmp/xcodegen -name xcodegen -type f -perm -u+x | head -1)
+          "$XG" generate | tee "$OUT/logs/05-xcodegen.log"
 
       - name: Start test servers (stand-ins for Sanad's webhook and Forest)
         run: |
