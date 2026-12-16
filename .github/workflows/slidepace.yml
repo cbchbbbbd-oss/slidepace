@@ -17,7 +17,7 @@ concurrency:
 jobs:
   build:
     runs-on: ${{ vars.MAC_RUNNER || 'macos-15-intel' }}
-    timeout-minutes: 200
+    timeout-minutes: 330
     defaults:
       run:
         shell: bash -eo pipefail {0}
@@ -81,6 +81,7 @@ jobs:
       - name: Unit and UI tests (English)
         id: tests
         continue-on-error: true
+        timeout-minutes: 150
         env:
           COMMIT_MSG: ${{ github.event.head_commit.message }}
         run: |
@@ -90,6 +91,7 @@ jobs:
           [ -n "$ONLY" ] && FILTER="-only-testing:$ONLY" && echo "only: $ONLY"
           xcodebuild test-without-building -project SlidePace.xcodeproj -scheme SlidePace \
             -destination "id=$UDID" -derivedDataPath build/dd -parallel-testing-enabled NO $FILTER \
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 420 -maximum-test-execution-time-allowance 900 \
             -resultBundlePath "$OUT/Tests.xcresult" > "$OUT/logs/20-tests.log" 2>&1
           rc=$?
           set -e
@@ -100,6 +102,7 @@ jobs:
         id: arabic
         if: always() && !contains(github.event.head_commit.message, '[only:')
         continue-on-error: true
+        timeout-minutes: 40
         run: |
           set +e
           TEST_RUNNER_SHOT_LANG=ar xcodebuild test-without-building -project SlidePace.xcodeproj -scheme SlidePace \
@@ -114,6 +117,7 @@ jobs:
         id: dark
         if: always() && !contains(github.event.head_commit.message, '[only:')
         continue-on-error: true
+        timeout-minutes: 40
         run: |
           set +e
           TEST_RUNNER_SHOT_LANG=en TEST_RUNNER_SHOT_THEME=dark xcodebuild test-without-building -project SlidePace.xcodeproj -scheme SlidePace \
