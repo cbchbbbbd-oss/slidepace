@@ -446,12 +446,12 @@ final class SoundTests: XCTestCase {
         let a = AppSettings(defaults: d)
         XCTAssertEqual(a.sound, .beep)
         XCTAssertEqual(a.language, "en")
-        XCTAssertEqual(a.appearance, .system)
+        XCTAssertEqual(a.themeID, "system")
         XCTAssertEqual(a.dailyGoalHours, 6)
-        a.sound = .knock; a.appearance = .dark; a.heatColorHex = "#E5484D"; a.dailyGoalHours = 8
+        a.sound = .knock; a.themeID = "dark"; a.heatColorHex = "#E5484D"; a.dailyGoalHours = 8
         let b = AppSettings(defaults: d)
         XCTAssertEqual(b.sound, .knock)
-        XCTAssertEqual(b.appearance, .dark)
+        XCTAssertEqual(b.themeID, "dark")
         XCTAssertEqual(b.heatColorHex, "#E5484D")
         XCTAssertEqual(b.dailyGoalSeconds, 8 * 3600)
         XCTAssertEqual(Color(hex: "#E5484D")!.hexString, "#E5484D")
@@ -459,7 +459,9 @@ final class SoundTests: XCTestCase {
 
     func testArabicTranslationsAreComplete() throws {
         let ar = try XCTUnwrap(Bundle.main.path(forResource: "ar", ofType: "lproj").flatMap(Bundle.init(path:)))
-        for key in ["Start studying", "Stopwatch", "Heatmap", "Pages done", "Slide %@", "Done around %@"] {
+        for key in ["Start studying", "Stopwatch", "Heatmap", "Pages done", "Slide %@", "Done around %@", "Today's challenge",
+                    "Weekly challenge", "Coffee today", "Achievements", "Forecast", "Plan", "New committee", "I finished this lesson",
+                    "Backup to Google Drive", "Restore from a backup file", "First Blood", "Committee Cleared"] {
             XCTAssertNotEqual(ar.localizedString(forKey: key, value: "MISSING", table: nil), "MISSING", key)
         }
     }
