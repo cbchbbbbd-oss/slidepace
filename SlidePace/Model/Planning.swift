@@ -1,0 +1,171 @@
+import SwiftUI
+
+/// An exam block shared by all subjects (e.g. "Committee 304").
+struct Committee: Identifiable, Codable, Hashable {
+    var id = UUID()
+    var name: String
+    var examDate: Date? = nil
+    var createdAt = Date()
+
+    init(id: UUID = UUID(), name: String, examDate: Date? = nil, createdAt: Date = Date()) {
+        self.id = id; self.name = name; self.examDate = examDate; self.createdAt = createdAt
+    }
+
+    init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        name = try c.decodeIfPresent(String.self, forKey: .name) ?? "Committee"
+        examDate = try c.decodeIfPresent(Date.self, forKey: .examDate)
+        createdAt = try c.decodeIfPresent(Date.self, forKey: .createdAt) ?? Date()
+    }
+
+    func daysToExam(from now: Date = Date()) -> Int? {
+        guard let examDate else { return nil }
+        let cal = AppCalendar.current
+        return cal.dateComponents([.day], from: cal.startOfDay(for: now), to: cal.startOfDay(for: examDate)).day
+    }
+}
+
+/// A lesson / PDF you plan to study in a committee. Plans can change; study records cannot.
+struct PlannedLesson: Identifiable, Codable, Hashable {
+    var id = UUID()
+    var subjectID: UUID
+    var committeeID: UUID
+    var name: String
+    var pages: Int? = nil
+    var createdAt = Date()
+    var doneAt: Date? = nil
+    /// Taken off the plan (kept so the history of the plan stays readable).
+    var dropped = false
+
+    var isDone: Bool { doneAt != nil }
+
+    init(id: UUID = UUID(), subjectID: UUID, committeeID: UUID, name: String, pages: Int? = nil,
+         createdAt: Date = Date(), doneAt: Date? = nil) {
+        self.id = id; self.subjectID = subjectID; self.committeeID = committeeID; self.name = name
+        self.pages = pages; self.createdAt = createdAt; self.doneAt = doneAt
+    }
+
+    init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        subjectID = try c.decode(UUID.self, forKey: .subjectID)
+        committeeID = try c.decode(UUID.self, forKey: .committeeID)
+        name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
+        pages = try c.decodeIfPresent(Int.self, forKey: .pages)
+        createdAt = try c.decodeIfPresent(Date.self, forKey: .createdAt) ?? Date()
+        doneAt = try c.decodeIfPresent(Date.self, forKey: .doneAt)
+        dropped = try c.decodeIfPresent(Bool.self, forKey: .dropped) ?? false
+    }
+}
+
+/// Today's challenge: lessons picked to fit the hours you said you have.
+struct DailyChallenge: Identifiable, Codable, Hashable {
+    var id: String { day }
+    var day: String
+    var lessonIDs: [UUID]
+    var hours: Double
+    var createdAt = Date()
+}
+
+/// One cup of coffee (+1), or the correction of a mis-tap (−1). Never removed.
+struct CoffeeEntry: Identifiable, Codable, Hashable {
+    var id = UUID()
+    var date = Date()
+    var delta = 1
+}
+
+/// A moment the app celebrated. Kept forever.
+struct UnlockedAchievement: Identifiable, Codable, Hashable {
+    var id = UUID()
+    var key: String
+    var date = Date()
+    var detail = ""
+}
+
+struct AchievementInfo: Identifiable, Hashable {
+    let key: String
+    let title: String
+    let detail: String
+    let symbol: String
+    /// Pixel artwork for the tile.
+    var image: String? = nil
+    var id: String { key }
+
+    static let all: [AchievementInfo] = [
+        .init(key: "first-session", title: "First Blood", detail: "Saved your first study session", symbol: "flag.fill", image: "PixelSprout"),
+        .init(key: "hour-day", title: "Deep Work", detail: "Studied one hour in a single day", symbol: "clock.fill", image: "PixelAlarm"),
+        .init(key: "goal-day", title: "Goal Crusher", detail: "Hit your daily goal", symbol: "target", image: "PixelMedal"),
+        .init(key: "streak-3", title: "On Fire", detail: "3-day study streak", symbol: "flame.fill", image: "PixelFlame"),
+        .init(key: "streak-7", title: "Unbreakable Week", detail: "7-day study streak", symbol: "flame.fill", image: "PixelFlame"),
+        .init(key: "streak-30", title: "Iron Will", detail: "30-day study streak", symbol: "flame.fill", image: "FireCat"),
+        .init(key: "streak-100", title: "Legend", detail: "100-day study streak", symbol: "crown.fill", image: "FireCat"),
+        .init(key: "total-10", title: "Ten Hours In", detail: "10 hours studied in total", symbol: "star.fill", image: "PixelSprout"),
+        .init(key: "total-100", title: "Centurion", detail: "100 hours studied in total", symbol: "star.circle.fill", image: "PixelTree"),
+        .init(key: "total-500", title: "Five Hundred", detail: "500 hours studied in total", symbol: "medal.fill", image: "PixelTree"),
+        .init(key: "total-1000", title: "The Thousand", detail: "1000 hours studied in total", symbol: "trophy.fill", image: "PixelMedal"),
+        .init(key: "lesson-done", title: "Chapter Closed", detail: "Finished a planned lesson", symbol: "checkmark.seal.fill", image: "PixelNotebook"),
+        .init(key: "daily-challenge", title: "Challenge Accepted", detail: "Completed today's challenge", symbol: "bolt.fill", image: "PixelAlarm"),
+        .init(key: "weekly-challenge", title: "Week Conquered", detail: "Completed the weekly challenge", symbol: "calendar.badge.checkmark", image: "PixelMedal"),
+        .init(key: "on-pace", title: "Sniper", detail: "10 slides in a row inside the limit", symbol: "scope", image: "PixelHourglass"),
+        .init(key: "early-bird", title: "Early Bird", detail: "Studied before 7 in the morning", symbol: "sunrise.fill", image: "PixelSun"),
+        .init(key: "night-owl", title: "Night Owl", detail: "Studied after midnight", symbol: "moon.stars.fill", image: "PixelMoon"),
+        .init(key: "marathon", title: "Marathon", detail: "A single session of 3 hours", symbol: "figure.run", image: "PixelBrain"),
+        .init(key: "coffee-first", title: "Fuel Up", detail: "Logged your first coffee", symbol: "cup.and.saucer.fill", image: "PixelCoffee"),
+        .init(key: "coffee-4", title: "Caffeine Engine", detail: "4 coffees in one day", symbol: "cup.and.saucer.fill", image: "PixelCoffee"),
+        .init(key: "committee-done", title: "Committee Cleared", detail: "Every planned lesson of a committee done", symbol: "graduationcap.fill", image: "PixelExam"),
+    ]
+
+    static func info(_ key: String) -> AchievementInfo? { all.first { $0.key == key } }
+}
+
+/// Short, hard-hitting lines for the motivation card (original lines, not quotes from real people).
+enum Motivation {
+    static let lines: [String] = [
+        "Nobody is coming to study for you. Open the PDF.",
+        "Discipline is doing it when the motivation is gone.",
+        "You don't need to feel ready. You need to start.",
+        "Every slide you finish is a slide you never fear again.",
+        "Comfort is the enemy. Lean into the boring parts.",
+        "The exam doesn't care how tired you are. Neither should you.",
+        "One more page. Then one more. That's how it's done.",
+        "Your future patients are counting on this hour.",
+        "Do the hardest lecture first. Everything after is downhill.",
+        "You've survived 100% of your hardest days. Add one more.",
+        "Own the morning and the day follows.",
+        "Five focused minutes beat an hour of planning to start.",
+        "Don't negotiate with your phone. Put it away.",
+        "Small daily wins stack into a doctor.",
+        "Be the person who finishes what they planned today.",
+        "Tired is a feeling. Done is a fact.",
+        "Nobody remembers the hours you rested. They remember results.",
+        "Show up. Sit down. Lock in.",
+        "Hard now, easy later. Easy now, hard later.",
+        "The PDF is not going to read itself.",
+        "Consistency beats intensity. Do your hours.",
+        "Outwork your excuses.",
+        "If it was easy, everyone would be a doctor.",
+        "Earn the coffee. Then earn the next one.",
+        "Keep going. The streak is watching.",
+        "You are one focused session away from a better day.",
+        "Average is a choice. Choose more.",
+        "Fall behind? Don't quit. Catch up.",
+        "Doubt kills more dreams than failure ever will.",
+        "Make today the day you didn't skip.",
+        "Champions study when nobody is watching.",
+        "Your only competition is who you were yesterday.",
+        "Work quietly. Let your grades talk.",
+        "Feel the burn of the hard chapter. That's growth.",
+        "Excuses don't pass exams.",
+        "Lock the door, mute the world, own the hour.",
+        "The best time was earlier. The next best time is now.",
+        "Don't stop when you're tired. Stop when you're done.",
+        "Focus is a muscle. Train it.",
+        "Be relentless. The material is finite; your effort isn't.",
+    ]
+
+    static func line(for date: Date = Date(), offset: Int = 0) -> String {
+        let day = AppCalendar.current.ordinality(of: .day, in: .era, for: date) ?? 0
+        return lines[((day + offset) % lines.count + lines.count) % lines.count]
+    }
+}

@@ -1,0 +1,301 @@
+import XCTest
+import SwiftUI
+@testable import SlidePace
+
+@MainActor
+final class PlanningTests: XCTestCase {
+    var dir: URL!
+    var store: Store!
+    var subject: Subject!
+    let cal = AppCalendar.current
+
+    override func setUp() {
+        dir = FileManager.default.temporaryDirectory.appendingPathComponent("plan-\(UUID().uuidString)")
+        store = Store(directory: dir, exportURL: nil)
+        subject = store.addSubject(name: "Physiology", colorIndex: 5, secondsPerSlide: 300)
+    }
+    override func tearDown() { try? FileManager.default.removeItem(at: dir) }
+
+    func reload() -> Store { Store(directory: dir, exportURL: nil) }
+
+    func session(file: String = "Renal.pdf", start: Date = Date().addingTimeInterval(-4000), active: Double = 3600,
+                 pages: Int? = nil, committee: UUID? = nil, laps: [Double] = []) -> StudySession {
+        var s = StudySession(subjectID: subject.id, subjectName: subject.name, fileName: file, startedAt: start,
+                             endedAt: start.addingTimeInterval(active), activeSeconds: active, laps: laps,
+                             targetSeconds: 300, mode: laps.isEmpty ? .stopwatch : .slides, pagesDone: pages)
+        s.committeeID = committee
+        return s
+    }
+
+    // MARK: Committees
+
+    func testCommitteesAreSharedAndSessionsCountTowardTheCurrentOne() {
+        XCTAssertNil(store.currentCommittee)
+        let c1 = store.addCommittee(name: "Committee 303")
+        XCTAssertEqual(store.currentCommitteeID, c1.id, "the first committee becomes current")
+        let settings = AppSettings(defaults: UserDefaults(suiteName: "plan-\(UUID().uuidString)")!)
+        let a = SessionController(subject: subject, fileName: "Cardio.pdf", mode: .stopwatch, store: store, settings: settings,
+                                  sound: SoundPlayer(), startTimer: false)
+        let first = a.end(syncAfter: false)
+        XCTAssertEqual(first.committeeID, c1.id)
+
+        let c2 = store.addCommittee(name: "  Committee 304 ", examDate: cal.date(byAdding: .day, value: 10, to: Date()))
+        XCTAssertEqual(c2.name, "Committee 304")
+        XCTAssertEqual(store.currentCommitteeID, c2.id)
+        let other = store.addSubject(name: "Pathology", colorIndex: 2, secondsPerSlide: 300)
+        let b = SessionController(subject: other, fileName: "", mode: .stopwatch, store: store, settings: settings,
+                                  sound: SoundPlayer(), startTimer: false)
+        XCTAssertEqual(b.end(syncAfter: false).committeeID, c2.id, "every subject shares the committee")
+        XCTAssertEqual(store.sessions.first { $0.id == first.id }?.committeeID, c1.id, "old sessions keep their committee")
+        XCTAssertEqual(c2.daysToExam(), 10)
+
+        store.setCurrentCommittee(c1.id)
+        XCTAssertEqual(reload().currentCommitteeID, c1.id)
+        store.setCurrentCommittee(UUID())   // unknown ids are ignored
+        XCTAssertEqual(store.currentCommitteeID, c1.id)
+    }
+
+    func testCommitteeBreakdownPerSubject() {
+        let c1 = store.addCommittee(name: "C1"), c2 = store.addCommittee(name: "C2")
+        store.addSessions([session(active: 3600, committee: c1.id),
+                           session(start: Date().addingTimeInterval(-90000), active: 7200, committee: c2.id),
+                           session(start: Date().addingTimeInterval(-200000), active: 1800, committee: nil)])
+        let b = store.committeeBreakdown(subjectID: subject.id)
+        XCTAssertEqual(b.count, 3)
+        XCTAssertEqual(b.first { $0.committee?.id == c2.id }?.seconds, 7200)
+        XCTAssertEqual(b.first { $0.committee == nil }?.seconds, 1800)
+        XCTAssertEqual(store.seconds(subjectID: subject.id, committeeID: c1.id), 3600)
+        XCTAssertEqual(store.seconds(subjectID: nil, committeeID: nil), 1800)
+    }
+
+    // MARK: Plans survive and stay editable
+
+    func testPlansCoffeeAndAchievementsPersistEvenWithoutTheDataFile() throws {
+        let c = store.addCommittee(name: "304")
+        let p = try XCTUnwrap(store.addLesson(subjectID: subject.id, committeeID: c.id, name: " Renal.pdf ", pages: 30))
+        XCTAssertEqual(p.name, "Renal.pdf")
+        XCTAssertEqual(store.addLesson(subjectID: subject.id, committeeID: c.id, name: "renal.PDF")?.id, p.id, "no duplicates")
+        XCTAssertNil(store.addLesson(subjectID: subject.id, committeeID: c.id, name: "  "))
+        store.setLessonDone(p.id, done: true)
+        store.addCoffee(); store.addCoffee()
+        store.addSession(session())
+
+        try FileManager.default.removeItem(at: dir.appendingPathComponent("data.json"))
+        let b = reload()
+        XCTAssertEqual(b.committees.map(\.name), ["304"])
+        XCTAssertEqual(b.lessons.first?.isDone, true)
+        XCTAssertEqual(b.lessons.first?.pages, 30)
+        XCTAssertEqual(b.coffeeCount(), 2)
+        XCTAssertTrue(b.hasAchievement("first-session"))
+        XCTAssertTrue(b.hasAchievement("coffee-first"))
+        XCTAssertTrue(b.hasAchievement("lesson-done"))
+
+        b.setLessonDone(p.id, done: false)
+        b.dropLesson(p.id)
+        let c2 = reload()
+        XCTAssertEqual(c2.plannedLessonsCount(c.id), 0, "dropped lessons leave the plan")
+        XCTAssertEqual(c2.lessons.count, 1, "but stay in the record")
+    }
+
+    // MARK: Coffee
+
+    func testCoffeeCountsAndCorrections() {
+        XCTAssertEqual(store.coffeeCount(), 0)
+        store.undoCoffee()                         // nothing to undo: ignored
+        XCTAssertEqual(store.coffee.count, 0)
+        store.addCoffee(); store.addCoffee(); store.addCoffee()
+        store.undoCoffee()
+        XCTAssertEqual(store.coffeeCount(), 2)
+        XCTAssertEqual(store.coffee.count, 4, "a correction is a new entry, nothing is erased")
+        let yesterday = cal.date(byAdding: .day, value: -1, to: Date())!
+        store.addCoffee(at: yesterday)
+        XCTAssertEqual(store.coffeeByDay()[cal.startOfDay(for: yesterday)], 1)
+        XCTAssertEqual(store.coffeeTotal, 3)
+        store.addCoffee(); store.addCoffee()
+        XCTAssertTrue(store.hasAchievement("coffee-4"))
+        XCTAssertEqual(store.coffeeByHour().values.reduce(0, +), 5)
+    }
+
+    // MARK: Estimates and forecast
+
+    func testLessonEstimatesUseTheBestDataAvailable() throws {
+        let c = store.addCommittee(name: "304")
+        let p = try XCTUnwrap(store.addLesson(subjectID: subject.id, committeeID: c.id, name: "Renal.pdf"))
+        var e = store.estimate(for: p, defaultHours: 3)
+        XCTAssertEqual(e.basis, .standard)
+        XCTAssertEqual(e.total, 3 * 3600)
+
+        // two finished lessons: their average
+        for (i, name) in ["A.pdf", "B.pdf"].enumerated() {
+            store.addSession(session(file: name, start: Date().addingTimeInterval(Double(-10000 - i * 9000)), active: Double(3600 * (i + 1))))
+            store.completeLesson(named: name, subjectID: subject.id)
+        }
+        e = store.estimate(for: p, defaultHours: 3)
+        XCTAssertEqual(e.basis, .lessons)
+        XCTAssertEqual(e.total, 5400, accuracy: 1)
+
+        // pages and a known pace per page win
+        store.addSession(session(file: "Renal.pdf", active: 1200, pages: 10))
+        var withPages = p; withPages.pages = 40
+        store.updateLesson(withPages)
+        e = store.estimate(for: store.lesson(p.id)!, defaultHours: 3)
+        XCTAssertEqual(e.basis, .pages)
+        XCTAssertEqual(e.studied, 1200)
+        XCTAssertGreaterThan(e.total, 0)
+        XCTAssertEqual(e.remaining, max(0, e.total - 1200), accuracy: 0.5)
+    }
+
+    func testForecastSaysWhetherYouAreOnTrack() throws {
+        let now = Date()
+        let c = store.addCommittee(name: "304", examDate: cal.date(byAdding: .day, value: 4, to: now))
+        for name in ["1.pdf", "2.pdf", "3.pdf", "4.pdf"] { store.addLesson(subjectID: subject.id, committeeID: c.id, name: name) }
+        // 2 hours a day for the last 14 days
+        store.addSessions((0..<14).map { d in
+            session(file: "old.pdf", start: cal.startOfDay(for: cal.date(byAdding: .day, value: -d, to: now)!).addingTimeInterval(3600),
+                    active: 7200, committee: c.id)
+        })
+        let f = store.forecast(subjectID: subject.id, committeeID: c.id, defaultHours: 3, now: now)
+        XCTAssertEqual(f.lessonsLeft, 4)
+        XCTAssertEqual(f.remaining, 12 * 3600, accuracy: 1)
+        XCTAssertEqual(f.dailyPace, 7200, accuracy: 1)
+        XCTAssertEqual(f.daysToExam, 4)
+        XCTAssertEqual(f.neededPerDay ?? 0, 3 * 3600, accuracy: 1)
+        XCTAssertEqual(f.onTrack, false)
+        let finish = try XCTUnwrap(f.finishDate)
+        XCTAssertEqual(finish.timeIntervalSince(now), 6 * 86400, accuracy: 1)
+
+        for p in store.plannedLessons(subjectID: subject.id, committeeID: c.id) { store.setLessonDone(p.id, done: true) }
+        let done = store.forecast(subjectID: subject.id, committeeID: c.id, defaultHours: 3, now: now)
+        XCTAssertEqual(done.lessonsLeft, 0)
+        XCTAssertNil(done.neededPerDay)
+        XCTAssertTrue(store.hasAchievement("committee-done"))
+    }
+
+    // MARK: Challenges
+
+    func testDailyChallengePicksLessonsThatFitTheHours() {
+        let c = store.addCommittee(name: "304")
+        for name in ["1.pdf", "2.pdf", "3.pdf"] { store.addLesson(subjectID: subject.id, committeeID: c.id, name: name) }
+        let two = store.makeDailyChallenge(hours: 6, defaultHours: 3)
+        XCTAssertEqual(two.lessonIDs.count, 2, "two 3-hour PDFs fit in 6 hours")
+        XCTAssertEqual(store.todaysChallenge()?.lessonIDs, two.lessonIDs)
+        let one = store.makeDailyChallenge(hours: 1, defaultHours: 3)
+        XCTAssertEqual(one.lessonIDs.count, 1, "always at least one")
+        XCTAssertEqual(store.dailyChallenges.count, 1, "one challenge per day")
+
+        // a lesson already started comes first
+        store.addSession(session(file: "3.pdf", active: 1800, committee: c.id))
+        let next = store.makeDailyChallenge(hours: 3, defaultHours: 3)
+        XCTAssertEqual(store.lesson(next.lessonIDs[0])?.name, "3.pdf")
+
+        XCTAssertFalse(store.isComplete(next))
+        store.celebrations = []
+        store.quiet = false
+        for id in next.lessonIDs { store.setLessonDone(id, done: true) }
+        XCTAssertTrue(store.isComplete(next))
+        XCTAssertTrue(store.hasAchievement("daily-challenge", detail: next.day))
+        XCTAssertTrue(store.celebrations.contains { $0.key == "daily-challenge" }, "a banner is queued")
+    }
+
+    func testChallengeWithoutPlanIsAboutHours() {
+        let c = store.makeDailyChallenge(hours: 2, defaultHours: 3)
+        XCTAssertTrue(c.lessonIDs.isEmpty)
+        XCTAssertFalse(store.isComplete(c))
+        store.addSession(session(start: cal.startOfDay(for: Date()).addingTimeInterval(60), active: 7300))
+        XCTAssertTrue(store.isComplete(c))
+    }
+
+    // MARK: Achievements
+
+    func testAchievementsUnlockOnceAndOldHistoryIsQuiet() {
+        let now = Date()
+        // 8 days in a row, 1 hour each, one with 10 slides inside the limit
+        store.addSessions((0..<8).map { d in
+            session(start: cal.startOfDay(for: cal.date(byAdding: .day, value: -d, to: now)!).addingTimeInterval(10 * 3600), active: 3600,
+                    laps: d == 0 ? Array(repeating: 200, count: 10) + [400] : [])
+        })
+        for key in ["first-session", "hour-day", "streak-3", "streak-7", "on-pace"] {
+            XCTAssertTrue(store.hasAchievement(key), key)
+        }
+        XCTAssertFalse(store.hasAchievement("streak-30"))
+        XCTAssertEqual(store.timesUnlocked("streak-7"), 1)
+        store.evaluateAchievements(announce: true)
+        XCTAssertEqual(store.timesUnlocked("streak-7"), 1, "never twice")
+        XCTAssertEqual(store.longestStreak(days: store.daySeconds()), 8)
+
+        let b = reload()
+        XCTAssertTrue(b.celebrations.isEmpty, "loading the app never pops old achievements")
+        XCTAssertEqual(b.achievements.count, store.achievements.count)
+    }
+
+    func testNewSessionsQueueABanner() {
+        store.quiet = false
+        store.celebrations = []
+        store.addSession(session())
+        XCTAssertEqual(store.celebrations.first?.key, "first-session")
+        XCTAssertNotNil(AchievementInfo.info("first-session"))
+        XCTAssertEqual(Set(AchievementInfo.all.map(\.key)).count, AchievementInfo.all.count)
+    }
+
+    // MARK: Sharing the plan
+
+    func testPromptCalendarBlocksAndDriveLog() throws {
+        let c = store.addCommittee(name: "Committee 304", examDate: cal.date(byAdding: .day, value: 9, to: Date()))
+        store.addLesson(subjectID: subject.id, committeeID: c.id, name: "Renal.pdf", pages: 20)
+        store.addLesson(subjectID: subject.id, committeeID: c.id, name: "Cardio.pdf")
+        store.addSession(session(file: "Renal.pdf", active: 1800, committee: c.id))
+        let prompt = store.planningPrompt(defaultHours: 3, availableToday: 5)
+        for part in ["Committee 304", "exam in 9 days", "Physiology", "Renal.pdf", "Cardio.pdf", "Hours I can study today: 5.0"] {
+            XCTAssertTrue(prompt.contains(part), part)
+        }
+
+        let ch = store.makeDailyChallenge(hours: 8, defaultHours: 3)
+        let start = cal.date(bySettingHour: 9, minute: 7, second: 30, of: Date())!
+        let blocks = CalendarExport.blocks(store: store, challenge: ch, defaultHours: 3, now: start)
+        XCTAssertEqual(blocks.count, 2)
+        XCTAssertEqual(cal.component(.minute, from: blocks[0].start), 15, "starts at the next quarter hour")
+        XCTAssertEqual(blocks[1].start.timeIntervalSince(blocks[0].end), 600, "10 minute break")
+        XCTAssertTrue(blocks[0].title.contains("Physiology"))
+
+        let csv = StudyLog.csv(sessions: store.sessions, notes: store.notes, committees: store.committeeNames)
+        XCTAssertTrue(csv.contains("Committee 304"))
+        let fresh = Store(directory: dir.appendingPathComponent("other"), exportURL: nil)
+        XCTAssertEqual(fresh.restore(StudyLog.restore(from: csv)), 1)
+        XCTAssertEqual(fresh.committees.first?.id, c.id)
+        XCTAssertEqual(fresh.sessions.first?.committeeID, c.id)
+    }
+
+    func testThemesAndMotivation() {
+        XCTAssertEqual(Set(Theme.all.map(\.id)).count, Theme.all.count)
+        XCTAssertGreaterThanOrEqual(Theme.all.count, 15)
+        for t in Theme.all { XCTAssertNotNil(Color(hex: t.heatHex), t.id) }
+        XCTAssertEqual(Theme.named("nope").id, "system")
+        XCTAssertEqual(Set(Motivation.lines).count, Motivation.lines.count)
+        XCTAssertNotEqual(Motivation.line(offset: 0), Motivation.line(offset: 1))
+        XCTAssertNotNil(UIImage(named: "PixelCoffee"))
+        XCTAssertNotNil(UIImage(named: "PixelCap"))
+        XCTAssertNotNil(UIImage(named: "PixelBrain"))
+        XCTAssertNotNil(UIImage(named: "PixelHourglass"))
+        XCTAssertNotNil(UIFont(name: "Silkscreen-Regular", size: 12), "the pixel font is bundled")
+        for name in ["PixelExam", "PixelFlame", "FireCat", "PixelMedal", "PixelTree", "PixelSprout", "PixelAlarm", "PixelNotebook", "PixelSun", "PixelMoon"] {
+            XCTAssertNotNil(UIImage(named: name), name)
+        }
+        for info in AchievementInfo.all { if let i = info.image { XCTAssertNotNil(UIImage(named: i), info.key) } }
+    }
+
+    func testThemeSettingMigratesAndSetsHeatColour() {
+        let d = UserDefaults(suiteName: "theme-\(UUID().uuidString)")!
+        d.set("dark", forKey: AppSettings.Key.appearance)
+        let s = AppSettings(defaults: d)
+        XCTAssertEqual(s.themeID, "dark", "version 2 dark mode carries over")
+        s.themeID = "midnight-blue"
+        XCTAssertEqual(s.heatColorHex, "#3B82F6")
+        XCTAssertEqual(AppSettings(defaults: d).themeID, "midnight-blue")
+        s.plannedHoursToday = 4.5
+        XCTAssertEqual(AppSettings(defaults: d).plannedHoursToday, 4.5)
+    }
+}
+
+extension Store {
+    func plannedLessonsCount(_ committee: UUID) -> Int { lessons.filter { $0.committeeID == committee && !$0.dropped }.count }
+}

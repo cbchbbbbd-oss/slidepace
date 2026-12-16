@@ -1,0 +1,307 @@
+import SwiftUI
+import Charts
+
+struct StatsView: View {
+    @EnvironmentObject private var store: Store
+    @State private var range: StatsRange = .week
+
+    private var interval: DateInterval? { range.interval() }
+    private var sessions: [StudySession] { store.sessions(in: interval) }
+
+    var body: some View {
+        List {
+            Section {
+                Picker("Range", selection: $range) {
+                    ForEach(StatsRange.allCases) { r in Text(r.title).tag(r) }
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("statsRange")
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+            }
+
+            Section {
+                let total = sessions.reduce(0) { $0 + $1.activeSeconds }
+                let slides = sessions.reduce(0) { $0 + $1.slides }
+                let laps = sessions.reduce(0.0) { $0 + $1.laps.reduce(0, +) }
+                HStack(alignment: .top, spacing: 12) {
+                    Metric(title: "Study time", value: Fmt.duration(total), id: "statsTotal", big: true)
+                    Metric(title: "Sessions", value: Fmt.num(sessions.count), id: "statsSessions")
+                    Metric(title: "Slides", value: Fmt.num(slides), id: "statsSlides")
+                    Metric(title: "Per slide", value: slides > 0 ? Fmt.clock(laps / Double(slides)) : "–", id: "statsAvg")
+                }
+                .padding(.vertical, 6)
+            }
+
+            if let interval, range != .today, !sessions.isEmpty {
+                Section {
+                    DayChart(bars: store.dayBars(in: interval), interval: interval)
+                        .frame(height: 210)
+                        .padding(.vertical, 8)
+                } header: { Text("By day") }
+            }
+
+            Section {
+                let totals = store.totals(in: interval)
+                if totals.isEmpty {
+                    Text("Nothing studied in this period yet.").foregroundStyle(.secondary)
+                }
+                let maxSeconds = totals.first?.seconds ?? 1
+                ForEach(totals) { t in
+                    NavigationLink {
+                        SubjectStatsView(subjectID: t.id, fallbackName: t.name)
+                    } label: {
+                        SubjectBarRow(total: t, maxSeconds: maxSeconds)
+                    }
+                    .accessibilityIdentifier("statsRow-\(t.name)")
+                }
+            } header: { Text("By subject") }
+
+            if !sessions.isEmpty {
+                Section {
+                    ForEach(sessions.prefix(40)) { s in
+                        NavigationLink { SessionDetailView(sessionID: s.id) } label: {
+                            SessionRow(session: s, colorIndex: store.colorIndex(for: s.subjectID), noteCount: store.notes(for: s.id).count)
+                        }
+                    }
+                } header: { Text("Sessions") }
+            }
+        }
+        .listStyle(.insetGrouped)
+        .themedList()
+        .navigationTitle(Text("Statistics"))
+    }
+}
+
+struct DayChart: View {
+    let bars: [DayBar]
+    let interval: DateInterval
+
+    var body: some View {
+        let names = Array(Set(bars.map(\.subject))).sorted()
+        let colors = names.map { n in Palette.color(bars.first { $0.subject == n }?.colorIndex ?? 0) }
+        Chart(bars) { b in
+            BarMark(x: .value("Day", b.day, unit: .day), y: .value("Minutes", b.minutes))
+                .foregroundStyle(by: .value("Subject", b.subject))
+                .cornerRadius(3)
+        }
+        .chartForegroundStyleScale(domain: names, range: colors)
+        .chartXScale(domain: interval.start...interval.end)
+        .chartYAxisLabel("min")
+        .chartLegend(position: .bottom, alignment: .leading)
+        .environment(\.layoutDirection, .leftToRight)
+    }
+}
+
+struct SubjectBarRow: View {
+    let total: SubjectTotal
+    let maxSeconds: Double
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Circle().fill(Palette.color(total.colorIndex)).frame(width: 10, height: 10)
+                Text(total.name).font(.body.weight(.semibold))
+                Spacer()
+                Text(Fmt.duration(total.seconds)).font(.body.weight(.semibold).monospacedDigit())
+            }
+            GeometryReader { geo in
+                Capsule().fill(Palette.color(total.colorIndex).opacity(0.15))
+                    .overlay(alignment: .leading) {
+                        Capsule().fill(Palette.color(total.colorIndex))
+                            .frame(width: max(6, geo.size.width * total.seconds / max(1, maxSeconds)))
+                    }
+            }
+            .frame(height: 6)
+            Text("\(Fmt.num(total.sessions)) sessions · \(Fmt.num(total.slides)) slides")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+struct SessionRow: View {
+    let session: StudySession
+    let colorIndex: Int
+    var noteCount = 0
+
+    var body: some View {
+        HStack(spacing: 12) {
+            RoundedRectangle(cornerRadius: 3).fill(Palette.color(colorIndex)).frame(width: 4, height: 38)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(session.subjectName).font(.subheadline.weight(.semibold))
+                Text(session.fileName.isEmpty ? Lang.t("Untitled") : session.fileName)
+                    .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                HStack(spacing: 6) {
+                    Text(session.startedAt, format: .dateTime.day().month(.abbreviated).year().hour().minute())
+                    if session.source == .forest { Image(systemName: "tree.fill").foregroundStyle(Palette.under) }
+                    if session.mode == .stopwatch { Image(systemName: "stopwatch") }
+                    if noteCount > 0 { Image(systemName: "note.text") }
+                }
+                .font(.caption2).foregroundStyle(.tertiary)
+            }
+            Spacer()
+            VStack(alignment: .trailing, spacing: 3) {
+                Text(Fmt.duration(session.activeSeconds)).font(.subheadline.weight(.semibold).monospacedDigit())
+                if let p = session.pagesDone {
+                    Text("\(Fmt.num(p)) pages").font(.caption).foregroundStyle(.secondary)
+                } else if session.slides > 0 {
+                    Text("\(Fmt.num(session.slides)) slides").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("sessionRow-\(session.subjectName)")
+    }
+}
+
+struct SubjectStatsView: View {
+    @EnvironmentObject private var store: Store
+    let subjectID: UUID
+    let fallbackName: String
+    @State private var applied = false
+
+    var body: some View {
+        let subject = store.subject(subjectID)
+        let all = store.sessions.filter { $0.subjectID == subjectID }
+        let total = all.reduce(0) { $0 + $1.activeSeconds }
+        let slides = all.reduce(0) { $0 + $1.slides }
+        let lapSum = all.reduce(0.0) { $0 + $1.laps.reduce(0, +) }
+        List {
+            Section {
+                HStack(alignment: .top, spacing: 12) {
+                    Metric(title: "Study time", value: Fmt.duration(total), id: "subjectTotal", big: true)
+                    Metric(title: "Slides", value: Fmt.num(slides))
+                    Metric(title: "Per slide", value: slides > 0 ? Fmt.clock(lapSum / Double(slides)) : "–", id: "subjectAvg")
+                }
+                .padding(.vertical, 6)
+            }
+
+            Section {
+                if let subject {
+                    LabeledContent("Current limit") {
+                        Text(Fmt.clock(subject.secondsPerSlide)).monospacedDigit().accessibilityIdentifier("currentLimit")
+                    }
+                }
+                if let c = store.calibration(for: subjectID) {
+                    LabeledContent("Your typical slide") {
+                        Text(Fmt.clock(c.median)).monospacedDigit().accessibilityIdentifier("typicalLap")
+                    }
+                    LabeledContent("Suggested limit") {
+                        Text(Fmt.clock(c.suggested)).monospacedDigit().fontWeight(.semibold).accessibilityIdentifier("suggestedLimit")
+                    }
+                    if let subject, subject.secondsPerSlide != c.suggested {
+                        Button {
+                            store.setTarget(c.suggested, for: subjectID)
+                            applied = true
+                        } label: {
+                            Label("Use \(Fmt.clock(c.suggested)) as the limit", systemImage: "checkmark.circle")
+                        }
+                        .accessibilityIdentifier("applySuggestion")
+                    } else if applied {
+                        Label("Limit updated", systemImage: "checkmark.circle.fill").foregroundStyle(Palette.under)
+                            .accessibilityIdentifier("suggestionApplied")
+                    }
+                } else {
+                    Text("Study at least 8 slides in this subject to get a suggested limit.")
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("calibrationHint")
+                }
+            } header: {
+                Text("Pace")
+            } footer: {
+                Text("The suggested limit covers 3 out of 4 of your recent slides. Use it once it feels right, then stick to it.")
+            }
+
+            Section {
+                let files = store.files(for: subjectID)
+                if files.isEmpty { Text("No files yet.").foregroundStyle(.secondary) }
+                ForEach(files) { f in
+                    HStack {
+                        Image(systemName: "doc.text").foregroundStyle(Palette.color(subject?.colorIndex ?? 0))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(f.name).lineLimit(2)
+                            if let spp = f.secondsPerPage {
+                                Text("\(Fmt.num(f.pages)) pages · \(Fmt.clock(spp)) per page · \(Fmt.num(f.sessions)) sessions")
+                                    .font(.caption).foregroundStyle(.secondary)
+                            } else {
+                                Text("\(Fmt.num(f.slides)) slides · avg \(f.averageLap.map { Fmt.clock($0) } ?? "–")")
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                        Spacer()
+                        Text(Fmt.duration(f.seconds)).font(.subheadline.weight(.semibold).monospacedDigit())
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("fileRow-\(f.name)")
+                }
+            } header: { Text("Files") }
+
+            Section {
+                ForEach(all.prefix(60)) { s in
+                    NavigationLink { SessionDetailView(sessionID: s.id) } label: {
+                        SessionRow(session: s, colorIndex: subject?.colorIndex ?? 0, noteCount: store.notes(for: s.id).count)
+                    }
+                }
+            } header: { Text("Sessions") }
+        }
+        .listStyle(.insetGrouped)
+        .themedList()
+        .navigationTitle(Text(subject?.name ?? fallbackName))
+    }
+}
+
+/// One saved session. It cannot be edited or deleted; notes can be added.
+struct SessionDetailView: View {
+    @EnvironmentObject private var store: Store
+    let sessionID: UUID
+    @State private var draft = ""
+
+    var body: some View {
+        let s = store.sessions.first { $0.id == sessionID }
+        List {
+            if let s {
+                Section {
+                    LabeledContent("Subject", value: s.subjectName)
+                    if !s.fileName.isEmpty { LabeledContent("Lesson", value: s.fileName) }
+                    LabeledContent("Started") { Text(s.startedAt, format: .dateTime.day().month().year().hour().minute()) }
+                    LabeledContent("Ended") { Text(s.endedAt, format: .dateTime.hour().minute()) }
+                    LabeledContent("Studied", value: Fmt.clock(s.activeSeconds))
+                    LabeledContent("Mode") { Text(s.mode.title) }
+                    if let p = s.pagesPlanned { LabeledContent("Pages planned", value: Fmt.num(p)) }
+                    if let p = s.pagesDone { LabeledContent("Pages done", value: Fmt.num(p)) }
+                    if s.slides > 0 { LabeledContent("Slides", value: Fmt.num(s.slides)) }
+                    if let p = s.pagesForPace, p > 0 { LabeledContent("Per page", value: Fmt.clock(s.activeSeconds / Double(p))) }
+                    if s.source == .forest { Label(s.withered ? "From Forest (tree withered)" : "From Forest", systemImage: "tree") }
+                    if s.recovered { Label("Recovered after the app closed", systemImage: "arrow.counterclockwise") }
+                    if !s.note.isEmpty { Text(s.note).foregroundStyle(.secondary) }
+                } footer: {
+                    Text("This record is permanent and cannot be changed or deleted.")
+                }
+                Section {
+                    ForEach(store.notes(for: s.id)) { n in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(n.text)
+                            Text(n.createdAt, format: .dateTime.day().month().year().hour().minute())
+                                .font(.caption2).foregroundStyle(.tertiary)
+                        }
+                        .accessibilityIdentifier("noteRow")
+                    }
+                    HStack {
+                        TextField("Add a note or correction", text: $draft, axis: .vertical)
+                            .accessibilityIdentifier("noteField")
+                        Button("Add") {
+                            store.addNote(draft, to: s.id)
+                            draft = ""
+                        }
+                        .disabled(draft.trimmed.isEmpty)
+                        .accessibilityIdentifier("addNoteButton")
+                    }
+                } header: { Text("Notes") }
+            }
+        }
+        .listStyle(.insetGrouped)
+        .themedList()
+        .navigationTitle(Text("Session"))
+    }
+}

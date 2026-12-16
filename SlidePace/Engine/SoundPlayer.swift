@@ -1,0 +1,49 @@
+import AVFoundation
+import Combine
+
+enum AudioSessionManager {
+    /// Playback category so the timer can sound (and float) while other apps are in front.
+    /// Mixes with other audio, so a lecture recording or music keeps playing.
+    static func activate() {
+        let s = AVAudioSession.sharedInstance()
+        try? s.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+        try? s.setActive(true)
+    }
+
+    static func deactivate() {
+        try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+    }
+}
+
+@MainActor
+final class SoundPlayer: ObservableObject {
+    static let shared = SoundPlayer()
+
+    @Published private(set) var lastPlayed = ""
+    @Published private(set) var playCount = 0
+
+    private var players: [SoundOption: AVAudioPlayer] = [:]
+
+    static func url(for option: SoundOption) -> URL? {
+        guard let file = option.fileName else { return nil }
+        let name = (file as NSString).deletingPathExtension
+        return Bundle.main.url(forResource: name, withExtension: "wav")
+    }
+
+    func player(for option: SoundOption) -> AVAudioPlayer? {
+        if let p = players[option] { return p }
+        guard let url = SoundPlayer.url(for: option), let p = try? AVAudioPlayer(contentsOf: url) else { return nil }
+        p.prepareToPlay()
+        players[option] = p
+        return p
+    }
+
+    func play(_ option: SoundOption) {
+        lastPlayed = option.rawValue
+        guard option != .none, let p = player(for: option) else { return }
+        AudioSessionManager.activate()
+        p.currentTime = 0
+        p.play()
+        playCount += 1
+    }
+}

@@ -1,0 +1,45 @@
+import SwiftUI
+
+@main
+struct SlidePaceApp: App {
+    @StateObject private var store: Store
+    @StateObject private var settings: AppSettings
+
+    init() {
+        LaunchOptions.applyAtLaunch()
+        _store = StateObject(wrappedValue: Store.shared)
+        _settings = StateObject(wrappedValue: AppSettings.shared)
+    }
+
+    var body: some Scene {
+        WindowGroup {
+            RootView()
+                .environmentObject(store)
+                .environmentObject(settings)
+                .appEnvironment(settings, root: true)
+        }
+    }
+}
+
+/// Switches used by the automated tests. They do nothing in normal use.
+enum LaunchOptions {
+    static var arguments: [String] { ProcessInfo.processInfo.arguments }
+    static var isUITest: Bool { arguments.contains("-uitest") }
+    static var resetData: Bool { arguments.contains("-resetData") }
+    static var seedDemo: Bool { arguments.contains("-seedDemo") }
+    static var driveTestFolder: Bool { arguments.contains("-driveTestFolder") }
+    static func value(after flag: String) -> String? {
+        guard let i = arguments.firstIndex(of: flag), i + 1 < arguments.count else { return nil }
+        return arguments[i + 1]
+    }
+    static var isUnitTest: Bool { ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil }
+
+    @MainActor static func applyAtLaunch() {
+        guard resetData else { return }
+        Store.wipeFiles(in: Store.defaultDirectory)
+        for key in AppSettings.Key.all + ["AppleLanguages", "driveBookmark", "driveFolderName", ForestSync.emailKey, ForestSync.sinceKey] {
+            UserDefaults.standard.removeObject(forKey: key)
+        }
+        Keychain.delete(ForestSync.tokenAccount)
+    }
+}

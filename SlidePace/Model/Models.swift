@@ -1,0 +1,270 @@
+import SwiftUI
+import UIKit
+
+enum StudyMode: String, Codable, CaseIterable, Identifiable {
+    /// Counts down a time per slide; tap for the next slide.
+    case slides
+    /// Counts up from zero until you stop.
+    case stopwatch
+    var id: String { rawValue }
+    var title: LocalizedStringKey { self == .slides ? "Slide timer" : "Stopwatch" }
+}
+
+enum EntrySource: String, Codable {
+    case app, recovered, forest
+}
+
+struct Subject: Identifiable, Codable, Hashable {
+    var id = UUID()
+    var name: String
+    var colorIndex: Int
+    var secondsPerSlide: Int
+    var createdAt = Date()
+    var archived = false
+    var preferredMode: StudyMode = .slides
+
+    var color: Color { Palette.color(colorIndex) }
+    var uiColor: UIColor { Palette.uiColor(colorIndex) }
+
+    init(id: UUID = UUID(), name: String, colorIndex: Int, secondsPerSlide: Int, createdAt: Date = Date(),
+         archived: Bool = false, preferredMode: StudyMode = .slides) {
+        self.id = id; self.name = name; self.colorIndex = colorIndex; self.secondsPerSlide = secondsPerSlide
+        self.createdAt = createdAt; self.archived = archived; self.preferredMode = preferredMode
+    }
+
+    init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        colorIndex = try c.decodeIfPresent(Int.self, forKey: .colorIndex) ?? 0
+        secondsPerSlide = try c.decodeIfPresent(Int.self, forKey: .secondsPerSlide) ?? 300
+        createdAt = try c.decodeIfPresent(Date.self, forKey: .createdAt) ?? Date()
+        archived = try c.decodeIfPresent(Bool.self, forKey: .archived) ?? false
+        preferredMode = try c.decodeIfPresent(StudyMode.self, forKey: .preferredMode) ?? .slides
+    }
+}
+
+/// One study session. Once saved it is never changed or removed; corrections are added as notes.
+struct StudySession: Identifiable, Codable, Hashable {
+    var id = UUID()
+    var subjectID: UUID
+    var subjectName: String
+    /// Lesson or file name.
+    var fileName: String
+    var startedAt: Date
+    var endedAt: Date
+    var activeSeconds: Double
+    var laps: [Double]
+    var targetSeconds: Int
+    var mode: StudyMode = .slides
+    var pagesPlanned: Int? = nil
+    var pagesDone: Int? = nil
+    var note: String = ""
+    var source: EntrySource = .app
+    var forestPlantID: Int? = nil
+    var withered = false
+    /// The committee (exam block) this was studied for.
+    var committeeID: UUID? = nil
+
+    var slides: Int { laps.count }
+    var averageLap: Double? { laps.isEmpty ? nil : laps.reduce(0, +) / Double(laps.count) }
+    var overTargetCount: Int { laps.filter { $0 > Double(targetSeconds) }.count }
+    var recovered: Bool { source == .recovered }
+    /// Pages for pace estimates: pages done, else slides in slide mode.
+    var pagesForPace: Int? { pagesDone ?? (mode == .slides && !laps.isEmpty ? laps.count : nil) }
+
+    init(id: UUID = UUID(), subjectID: UUID, subjectName: String, fileName: String, startedAt: Date, endedAt: Date,
+         activeSeconds: Double, laps: [Double], targetSeconds: Int, mode: StudyMode = .slides,
+         pagesPlanned: Int? = nil, pagesDone: Int? = nil, note: String = "", source: EntrySource = .app,
+         forestPlantID: Int? = nil, withered: Bool = false) {
+        self.id = id; self.subjectID = subjectID; self.subjectName = subjectName; self.fileName = fileName
+        self.startedAt = startedAt; self.endedAt = endedAt; self.activeSeconds = activeSeconds; self.laps = laps
+        self.targetSeconds = targetSeconds; self.mode = mode; self.pagesPlanned = pagesPlanned; self.pagesDone = pagesDone
+        self.note = note; self.source = source; self.forestPlantID = forestPlantID; self.withered = withered
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id, subjectID, subjectName, fileName, startedAt, endedAt, activeSeconds, laps, targetSeconds
+        case mode, pagesPlanned, pagesDone, note, source, forestPlantID, withered, recovered, committeeID
+    }
+
+    init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        subjectID = try c.decode(UUID.self, forKey: .subjectID)
+        subjectName = try c.decodeIfPresent(String.self, forKey: .subjectName) ?? ""
+        fileName = try c.decodeIfPresent(String.self, forKey: .fileName) ?? ""
+        startedAt = try c.decode(Date.self, forKey: .startedAt)
+        endedAt = try c.decodeIfPresent(Date.self, forKey: .endedAt) ?? startedAt
+        activeSeconds = try c.decodeIfPresent(Double.self, forKey: .activeSeconds) ?? 0
+        laps = try c.decodeIfPresent([Double].self, forKey: .laps) ?? []
+        targetSeconds = try c.decodeIfPresent(Int.self, forKey: .targetSeconds) ?? 300
+        mode = try c.decodeIfPresent(StudyMode.self, forKey: .mode) ?? .slides
+        pagesPlanned = try c.decodeIfPresent(Int.self, forKey: .pagesPlanned)
+        pagesDone = try c.decodeIfPresent(Int.self, forKey: .pagesDone)
+        note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
+        let oldRecovered = try c.decodeIfPresent(Bool.self, forKey: .recovered) ?? false
+        source = try c.decodeIfPresent(EntrySource.self, forKey: .source) ?? (oldRecovered ? .recovered : .app)
+        forestPlantID = try c.decodeIfPresent(Int.self, forKey: .forestPlantID)
+        withered = try c.decodeIfPresent(Bool.self, forKey: .withered) ?? false
+        committeeID = try c.decodeIfPresent(UUID.self, forKey: .committeeID)
+    }
+
+    func encode(to e: Encoder) throws {
+        var c = e.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(subjectID, forKey: .subjectID)
+        try c.encode(subjectName, forKey: .subjectName)
+        try c.encode(fileName, forKey: .fileName)
+        try c.encode(startedAt, forKey: .startedAt)
+        try c.encode(endedAt, forKey: .endedAt)
+        try c.encode(activeSeconds, forKey: .activeSeconds)
+        try c.encode(laps, forKey: .laps)
+        try c.encode(targetSeconds, forKey: .targetSeconds)
+        try c.encode(mode, forKey: .mode)
+        try c.encodeIfPresent(pagesPlanned, forKey: .pagesPlanned)
+        try c.encodeIfPresent(pagesDone, forKey: .pagesDone)
+        try c.encode(note, forKey: .note)
+        try c.encode(source, forKey: .source)
+        try c.encodeIfPresent(forestPlantID, forKey: .forestPlantID)
+        try c.encode(withered, forKey: .withered)
+        try c.encodeIfPresent(committeeID, forKey: .committeeID)
+    }
+}
+
+/// A note added later to a saved session (the only way to correct it).
+struct SessionNote: Identifiable, Codable, Hashable {
+    var id = UUID()
+    var sessionID: UUID
+    var text: String
+    var createdAt = Date()
+}
+
+/// Written while a session is running, so study time survives if the app is closed.
+struct LiveSnapshot: Codable, Equatable {
+    var subjectID: UUID
+    var subjectName: String
+    var fileName: String
+    var startedAt: Date
+    var targetSeconds: Int
+    var activeSeconds: Double
+    var lapMarks: [Double]
+    var savedAt: Date
+    var mode: StudyMode? = nil
+    var pagesPlanned: Int? = nil
+    var committeeID: UUID? = nil
+
+    func asSession() -> StudySession {
+        let m = mode ?? .slides
+        var laps: [Double] = []
+        if m == .slides {
+            var previous = 0.0
+            for mark in lapMarks { laps.append(mark - previous); previous = mark }
+            let tail = activeSeconds - previous
+            if tail >= 5 { laps.append(tail) }
+        }
+        var s = StudySession(subjectID: subjectID, subjectName: subjectName, fileName: fileName,
+                             startedAt: startedAt, endedAt: savedAt, activeSeconds: activeSeconds,
+                             laps: laps, targetSeconds: targetSeconds, mode: m, pagesPlanned: pagesPlanned,
+                             source: .recovered)
+        s.committeeID = committeeID
+        return s
+    }
+}
+
+enum Palette {
+    static let rgb: [(Double, Double, Double)] = [
+        (0.36, 0.42, 0.95), // indigo
+        (0.05, 0.64, 0.60), // teal
+        (0.95, 0.44, 0.35), // coral
+        (0.93, 0.62, 0.10), // amber
+        (0.60, 0.38, 0.92), // violet
+        (0.22, 0.68, 0.34), // green
+        (0.92, 0.32, 0.55), // rose
+        (0.16, 0.58, 0.93), // sky
+    ]
+    static var count: Int { rgb.count }
+    static func wrap(_ i: Int) -> Int { ((i % count) + count) % count }
+    static func color(_ i: Int) -> Color { let c = rgb[wrap(i)]; return Color(red: c.0, green: c.1, blue: c.2) }
+    static func uiColor(_ i: Int) -> UIColor { let c = rgb[wrap(i)]; return UIColor(red: c.0, green: c.1, blue: c.2, alpha: 1) }
+    static let over = Color(red: 0.94, green: 0.30, blue: 0.27)
+    static let overUI = UIColor(red: 0.94, green: 0.30, blue: 0.27, alpha: 1)
+    static let under = Color(red: 0.20, green: 0.66, blue: 0.40)
+    /// Heatmap colours to choose from (any other colour can be picked too).
+    static let heat: [String] = ["#2EA043", "#E5484D", "#3E63DD", "#8E4EC6", "#F76B15", "#12A594", "#D6409F", "#0090FF"]
+}
+
+extension Color {
+    init?(hex: String) {
+        var s = hex.trimmingCharacters(in: .whitespacesAndNewlines)
+        if s.hasPrefix("#") { s.removeFirst() }
+        guard s.count == 6, let v = UInt32(s, radix: 16) else { return nil }
+        self.init(red: Double((v >> 16) & 0xFF) / 255, green: Double((v >> 8) & 0xFF) / 255, blue: Double(v & 0xFF) / 255)
+    }
+
+    var hexString: String {
+        let c = UIColor(self).resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        c.getRed(&r, green: &g, blue: &b, alpha: &a)
+        func x(_ v: CGFloat) -> Int { Int((min(1, max(0, v)) * 255).rounded()) }
+        return String(format: "#%02X%02X%02X", x(r), x(g), x(b))
+    }
+}
+
+enum Fmt {
+    /// 4:05 or 1:02:05. Always western digits.
+    static func clock(_ seconds: Double) -> String {
+        let s = max(0, Int(seconds.rounded(.down)))
+        let h = s / 3600, m = (s % 3600) / 60, sec = s % 60
+        return h > 0 ? String(format: "%d:%02d:%02d", h, m, sec) : String(format: "%d:%02d", m, sec)
+    }
+    static func clock(_ seconds: Int) -> String { clock(Double(seconds)) }
+
+    /// Remaining time, rounded up so a fresh 5 minute slide shows 5:00.
+    static func countdown(_ remaining: Double) -> String { clock(max(0, remaining).rounded(.up)) }
+
+    /// 2h 15m, 45m (localized units, western digits).
+    static func duration(_ seconds: Double) -> String {
+        let minutes = Int((max(0, seconds) / 60).rounded(.down))
+        let h = minutes / 60, m = minutes % 60
+        let hu = Lang.t("unit.hours"), mu = Lang.t("unit.minutes")
+        if h == 0 { return "\(m)\(mu)" }
+        if m == 0 { return "\(h)\(hu)" }
+        return "\(h)\(hu) \(m)\(mu)"
+    }
+
+    static func num(_ n: Int) -> String { String(n) }
+
+    static func time(_ d: Date) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "HH:mm"
+        return f.string(from: d)
+    }
+
+    static let iso: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime]
+        f.timeZone = .current
+        return f
+    }()
+}
+
+enum SoundOption: String, CaseIterable, Identifiable, Codable {
+    case beep, tone, chime, knock, none
+    var id: String { rawValue }
+    var fileName: String? { self == .none ? nil : "\(rawValue).wav" }
+    var title: LocalizedStringKey {
+        switch self {
+        case .beep: return "Beep"
+        case .tone: return "Toot"
+        case .chime: return "Chime"
+        case .knock: return "Knock"
+        case .none: return "No sound"
+        }
+    }
+}
+
+extension String {
+    var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
+}

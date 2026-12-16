@@ -1,0 +1,404 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct SettingsView: View {
+    @EnvironmentObject private var store: Store
+    @EnvironmentObject private var settings: AppSettings
+    @ObservedObject private var sync = SanadSync.shared
+    @ObservedObject private var sound = SoundPlayer.shared
+    @ObservedObject private var drive = DriveSync.shared
+    @ObservedObject private var forest = ForestSync.shared
+    @State private var exports: (json: URL, csv: URL)? = nil
+    @State private var pickingFolder = false
+    @State private var forestEmail = ""
+    @State private var forestPassword = ""
+    @State private var forestToken = ""
+    @State private var showTokenField = false
+
+    var body: some View {
+        Form {
+            appearanceSection
+            planningSection
+            heatmapSection
+            soundSection
+            studyingSection
+            driveSection
+            forestSection
+            sanadSection
+            dataSection
+            if !store.archivedSubjects.isEmpty { archivedSection }
+            Section {
+                LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "2.0")
+            }
+        }
+        .themedList()
+        .navigationTitle(Text("Settings"))
+        .fileImporter(isPresented: $pickingFolder, allowedContentTypes: [.folder]) { result in
+            if case .success(let url) = result { drive.link(url, store: store) }
+        }
+        .overlay(alignment: .bottomLeading) {
+            if LaunchOptions.isUITest {
+                VStack(spacing: 0) {
+                    TestProbe(id: "settingsLastSound", value: sound.lastPlayed.isEmpty ? "-" : sound.lastPlayed)
+                    TestProbe(id: "settingsPlayCount", value: Fmt.num(sound.playCount))
+                    TestProbe(id: "pendingCount", value: Fmt.num(store.pendingSync.count))
+                    TestProbe(id: "repeatValue", value: Fmt.num(settings.repeatSeconds))
+                    TestProbe(id: "driveRows", value: Fmt.num(drive.rows))
+                    TestProbe(id: "driveRestored", value: Fmt.num(drive.restored))
+                    TestProbe(id: "forestImported", value: Fmt.num(forest.lastImported))
+                    TestProbe(id: "forestPushed", value: Fmt.num(forest.lastPushed))
+                    TestProbe(id: "sessionCount", value: Fmt.num(store.sessions.count))
+                    TestProbe(id: "themeValue", value: settings.themeID)
+                    TestProbe(id: "heatColorValue", value: settings.heatColorHex)
+                }
+            }
+        }
+        .onAppear { exports = Exporter.writeFiles(store: store) }
+        .onChange(of: store.sessions.count) { _, _ in exports = Exporter.writeFiles(store: store) }
+    }
+
+    // MARK: Sections
+
+    private var appearanceSection: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 10) {
+                Label("Theme", systemImage: "paintpalette").font(.subheadline.weight(.semibold))
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 128), spacing: 12)], spacing: 12) {
+                    ForEach(Theme.all) { t in ThemeSwatch(theme: t, selected: settings.themeID == t.id) { settings.themeID = t.id } }
+                }
+            }
+            .padding(.vertical, 6)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("themePicker")
+            Picker(selection: $settings.language) {
+                Text(verbatim: "English").tag("en")
+                Text(verbatim: "العربية").tag("ar")
+            } label: { Label("Language", systemImage: "globe") }
+            .accessibilityIdentifier("languagePicker")
+        } header: { Text("Appearance") }
+    }
+
+    private var planningSection: some View {
+        Section {
+            Stepper(value: $settings.weeklyGoalHours, in: 1...100) {
+                LabeledContent("Weekly goal") {
+                    Text(Fmt.duration(Double(settings.weeklyGoalHours) * 3600)).monospacedDigit().accessibilityIdentifier("weeklyGoalValue")
+                }
+            }
+            .accessibilityIdentifier("settingsWeeklyGoal")
+            Stepper(value: $settings.defaultLessonHours, in: 0.5...12, step: 0.5) {
+                LabeledContent("A lesson / PDF takes") {
+                    Text(Fmt.duration(settings.defaultLessonHours * 3600)).monospacedDigit().accessibilityIdentifier("lessonHoursValue")
+                }
+            }
+            .accessibilityIdentifier("lessonHoursStepper")
+            NavigationLink { PlanScreen() } label: { Label("Committees and lessons", systemImage: "graduationcap") }
+                .accessibilityIdentifier("settingsPlan")
+        } header: {
+            Text("Plan and challenges")
+        } footer: {
+            Text("Until the app knows your pace, a lesson is guessed at this length. After you finish a few, it uses your real times.")
+        }
+    }
+
+    private var heatmapSection: some View {
+        Section {
+            HStack(spacing: 10) {
+                ForEach(Palette.heat, id: \.self) { hex in
+                    Button { settings.heatColorHex = hex } label: {
+                        Circle().fill(Color(hex: hex)!)
+                            .frame(width: 30, height: 30)
+                            .overlay(Circle().strokeBorder(Color.primary.opacity(settings.heatColorHex == hex ? 0.9 : 0), lineWidth: 2.5).padding(-4))
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityIdentifier("heatColor-\(hex)")
+                }
+                Spacer(minLength: 0)
+                ColorPicker("", selection: Binding(get: { settings.heatColor }, set: { settings.heatColorHex = $0.hexString }), supportsOpacity: false)
+                    .labelsHidden()
+                    .accessibilityIdentifier("heatColorPicker")
+            }
+            .padding(.vertical, 4)
+            HStack(spacing: 4) {
+                ForEach(0..<5, id: \.self) { l in
+                    RoundedRectangle(cornerRadius: 4).fill(Heat.color(l, base: settings.heatColor)).frame(height: 18)
+                }
+            }
+            Stepper(value: $settings.dailyGoalHours, in: 1...14) {
+                LabeledContent("Daily goal") { Text(Fmt.duration(settings.dailyGoalSeconds)).monospacedDigit().accessibilityIdentifier("goalValue") }
+            }
+            .accessibilityIdentifier("goalStepper")
+        } header: {
+            Text("Heatmap")
+        } footer: {
+            Text("Squares get darker the more you study. A full-colour day means you reached your daily goal.")
+        }
+    }
+
+    private var soundSection: some View {
+        Section {
+            Picker(selection: $settings.sound) {
+                ForEach(SoundOption.allCases) { o in Text(o.title).tag(o) }
+            } label: {
+                Label("Sound", systemImage: "bell")
+            }
+            .accessibilityIdentifier("soundPicker")
+            .onChange(of: settings.sound) { _, new in sound.play(new) }
+
+            Button {
+                sound.play(settings.sound)
+            } label: {
+                Label("Play sound", systemImage: "play.circle")
+            }
+            .disabled(settings.sound == .none)
+            .accessibilityIdentifier("previewSound")
+
+            Picker(selection: $settings.repeatSeconds) {
+                Text("Once").tag(0)
+                Text("Every 30 seconds").tag(30)
+                Text("Every minute").tag(60)
+                Text("Every 2 minutes").tag(120)
+            } label: {
+                Label("Remind me", systemImage: "repeat")
+            }
+            .accessibilityIdentifier("repeatPicker")
+        } header: {
+            Text("When a slide's time is up")
+        } footer: {
+            Text("You can also mute a single session from the speaker button on the timer screen.")
+        }
+    }
+
+    private var studyingSection: some View {
+        Section {
+            Toggle(isOn: $settings.autoFloat) {
+                Label("Float when I leave the app", systemImage: "pip")
+            }
+            .accessibilityIdentifier("autoFloatToggle")
+            Toggle(isOn: $settings.keepAwake) {
+                Label("Keep the screen awake", systemImage: "sun.max")
+            }
+            .accessibilityIdentifier("keepAwakeToggle")
+        } header: {
+            Text("Studying")
+        } footer: {
+            Text("The floating timer stays on top of your PDF app. Touch and hold the big circle (or tap the small preview) to float it any time. In the floating window, the play/pause button means \"next slide\". You can also put SlidePace itself in Slide Over.")
+        }
+    }
+
+    private var driveSection: some View {
+        Section {
+            if drive.isLinked {
+                LabeledContent {
+                    Text(drive.folderName ?? "–").accessibilityIdentifier("driveFolder")
+                } label: {
+                    Label("Folder", systemImage: "folder")
+                }
+                if let last = drive.lastSync {
+                    LabeledContent("Last saved") {
+                        Text("\(Text(last, format: .dateTime.hour().minute())) · \(Fmt.num(drive.rows)) entries")
+                    }
+                }
+                if drive.restored > 0 {
+                    Label("Restored \(Fmt.num(drive.restored)) sessions from the log", systemImage: "arrow.down.doc")
+                        .foregroundStyle(Palette.under)
+                }
+                Button {
+                    Task { await drive.sync(store: store) }
+                } label: { Label("Save now", systemImage: "arrow.triangle.2.circlepath") }
+                .disabled(drive.isBusy)
+                .accessibilityIdentifier("driveSyncButton")
+                Button { pickingFolder = true } label: { Label("Choose another folder", systemImage: "folder.badge.gearshape") }
+                Button(role: .destructive) { drive.unlink() } label: { Label("Stop saving to this folder", systemImage: "xmark.circle") }
+            } else {
+                Button { pickingFolder = true } label: { Label("Choose Google Drive folder", systemImage: "externaldrive.badge.icloud") }
+                    .accessibilityIdentifier("driveChooseButton")
+            }
+            if let err = drive.error {
+                Text(err).font(.footnote).foregroundStyle(Palette.over)
+            }
+        } header: {
+            Text("Google Drive log")
+        } footer: {
+            Text("Pick a folder from Google Drive in the Files picker (the Google Drive app must be installed). SlidePace keeps one small file there, SlidePace-log.csv, with every session: date, times, subject, lesson, pages and notes. If you reinstall the app, choose the same folder and your history comes back.")
+        }
+    }
+
+    private var forestSection: some View {
+        Section {
+            if forest.isConnected {
+                LabeledContent {
+                    Text(forest.email?.isEmpty == false ? forest.email! : Lang.t("Connected")).accessibilityIdentifier("forestAccount")
+                } label: {
+                    Label("Forest", systemImage: "tree")
+                }
+                Toggle("Plant a tree for every session", isOn: $settings.forestPush)
+                    .accessibilityIdentifier("forestPushToggle")
+                Toggle("Bring in new Forest sessions", isOn: $settings.forestAutoImport)
+                    .accessibilityIdentifier("forestImportToggle")
+                Button {
+                    Task { await forest.syncAll(store: store, settings: settings) }
+                } label: { Label("Sync with Forest now", systemImage: "arrow.triangle.2.circlepath") }
+                .disabled(forest.isBusy)
+                .accessibilityIdentifier("forestSyncButton")
+                Button(role: .destructive) { forest.disconnect() } label: { Label("Disconnect Forest", systemImage: "xmark.circle") }
+                    .accessibilityIdentifier("forestDisconnect")
+            } else {
+                TextField("Forest email", text: $forestEmail)
+                    .keyboardType(.emailAddress)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .accessibilityIdentifier("forestEmailField")
+                SecureField("Forest password", text: $forestPassword)
+                    .accessibilityIdentifier("forestPasswordField")
+                Button {
+                    let e = forestEmail, p = forestPassword
+                    forestPassword = ""
+                    Task { await forest.signIn(email: e, password: p, store: store, settings: settings) }
+                } label: { Label("Connect and import my history", systemImage: "link") }
+                .disabled(forestEmail.trimmed.isEmpty || forestPassword.isEmpty || forest.isBusy)
+                .accessibilityIdentifier("forestConnectButton")
+                DisclosureGroup("Use a sign-in token instead", isExpanded: $showTokenField) {
+                    TextField("remember_token", text: $forestToken)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .accessibilityIdentifier("forestTokenField")
+                    Button("Connect with token") {
+                        let t = forestToken
+                        forestToken = ""
+                        Task { await forest.connect(token: t, store: store) }
+                    }
+                    .disabled(forestToken.trimmed.isEmpty || forest.isBusy)
+                }
+            }
+            if forest.isBusy { ProgressView() }
+            if !forest.status.isEmpty {
+                Text(forest.status).font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("forestStatus")
+            }
+        } header: {
+            Text("Forest")
+        } footer: {
+            Text("Brings in all your Forest history, and plants a tree in Forest for each new session of 10 minutes or more (tagged with the subject name when you have a Forest tag with that name). Forest has no official link, so this uses the same connection as the Forest browser extension and may stop working if Forest changes it. Your password goes only to Forest; SlidePace keeps just the sign-in token on this iPad.")
+        }
+    }
+
+    private var sanadSection: some View {
+        Section {
+            TextField("https://…", text: $settings.webhookURL)
+                .keyboardType(.URL)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .accessibilityIdentifier("webhookField")
+            SecureField("Secret (optional)", text: $settings.webhookSecret)
+                .accessibilityIdentifier("secretField")
+            Toggle("Send after every session", isOn: $settings.autoSend)
+                .accessibilityIdentifier("autoSendToggle")
+            Button {
+                Task { await sync.sendTest(store: store, settings: settings) }
+            } label: {
+                Label("Send a test", systemImage: "paperplane")
+            }
+            .disabled(!settings.hasWebhook || sync.status == .sending)
+            .accessibilityIdentifier("sendTestButton")
+            Button {
+                Task { await sync.sendPending(store: store, settings: settings) }
+            } label: {
+                Label("Send unsent sessions (\(Fmt.num(store.pendingSync.count)))", systemImage: "arrow.up.circle")
+            }
+            .disabled(!settings.hasWebhook || store.pendingSync.isEmpty || sync.status == .sending)
+            .accessibilityIdentifier("sendPendingButton")
+            if !sync.statusText.isEmpty {
+                Text(sync.statusText)
+                    .font(.footnote)
+                    .foregroundStyle(statusColor)
+                    .accessibilityIdentifier("webhookStatus")
+            }
+        } header: {
+            Text("Sanad")
+        } footer: {
+            Text("Each finished session is sent as JSON (subject, lesson, minutes, pages, time per page and per slide) to this link — for example an n8n webhook your agent reads. The secret is sent as a Bearer token.")
+        }
+    }
+
+    private var dataSection: some View {
+        Section {
+            if let exports {
+                ShareLink(item: exports.csv) { Label("Export study log (CSV)", systemImage: "tablecells") }
+                    .accessibilityIdentifier("exportCSV")
+                ShareLink(item: exports.json) { Label("Export everything (JSON)", systemImage: "curlybraces") }
+                    .accessibilityIdentifier("exportJSON")
+            }
+            LabeledContent("Sessions saved", value: Fmt.num(store.sessions.count))
+            LabeledContent("Notes", value: Fmt.num(store.notes.count))
+        } header: {
+            Text("Your data")
+        } footer: {
+            Text("Saved sessions are permanent: they cannot be changed or deleted, only given notes. A full copy is also kept in the Files app: On My iPad › SlidePace.")
+        }
+    }
+
+    private var archivedSection: some View {
+        Section {
+            ForEach(store.archivedSubjects) { s in
+                HStack {
+                    Circle().fill(s.color).frame(width: 10, height: 10)
+                    Text(s.name)
+                    Spacer()
+                    Button("Bring back") { store.setArchived(false, for: s.id) }
+                        .buttonStyle(.borderless)
+                        .accessibilityIdentifier("unarchive-\(s.name)")
+                }
+            }
+        } header: { Text("Archived subjects") }
+    }
+
+    private var statusColor: Color {
+        switch sync.status {
+        case .delivered: return Palette.under
+        case .failed: return Palette.over
+        default: return .secondary
+        }
+    }
+}
+
+/// A small preview of a theme: its background, a card and its accent.
+struct ThemeSwatch: View {
+    let theme: Theme
+    let selected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 6) {
+                ZStack(alignment: .topLeading) {
+                    RoundedRectangle(cornerRadius: theme.pixel ? 0 : 10, style: .continuous)
+                        .fill(theme.background ?? Color(uiColor: .systemGroupedBackground))
+                    VStack(alignment: .leading, spacing: 5) {
+                        RoundedRectangle(cornerRadius: theme.pixel ? 0 : 5).fill(theme.card ?? Color(uiColor: .secondarySystemGroupedBackground))
+                            .frame(height: 22)
+                            .overlay(alignment: .leading) {
+                                Capsule().fill(theme.accent).frame(width: 34, height: 6).padding(.leading, 7)
+                            }
+                        HStack(spacing: 3) {
+                            ForEach(0..<5, id: \.self) { l in
+                                RoundedRectangle(cornerRadius: 2).fill(Heat.color(l, base: Color(hex: theme.heatHex)!)).frame(width: 10, height: 10)
+                            }
+                        }
+                    }
+                    .padding(8)
+                }
+                .frame(height: 62)
+                .environment(\.colorScheme, theme.scheme ?? .light)
+                .overlay(RoundedRectangle(cornerRadius: theme.pixel ? 0 : 10, style: .continuous)
+                    .strokeBorder(selected ? theme.accent : Color.primary.opacity(0.12), lineWidth: selected ? 3 : 1))
+                HStack(spacing: 4) {
+                    if selected { Image(systemName: "checkmark.circle.fill").foregroundStyle(theme.accent) }
+                    Text(Lang.t(theme.name)).font(.caption.weight(selected ? .bold : .medium)).lineLimit(1)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("theme-\(theme.id)")
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
