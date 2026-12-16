@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/Users/runner/work/slidepace/slidepace/ci/check_webhook.py", line 4, in <module>
+    lines = [json.loads(l) for l in open(sys.argv[1]) if l.strip()]
+                                    ~~~~^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/slidepace/slidepace/out/logs/webhook.jsonl'
