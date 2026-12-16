@@ -17,7 +17,7 @@ concurrency:
 jobs:
   build:
     runs-on: ${{ vars.MAC_RUNNER || 'macos-15-intel' }}
-    timeout-minutes: 110
+    timeout-minutes: 200
     defaults:
       run:
         shell: bash -eo pipefail {0}
