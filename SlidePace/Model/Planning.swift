@@ -92,7 +92,10 @@ struct AchievementInfo: Identifiable, Hashable {
     var image: String? = nil
     var id: String { key }
 
-    static let all: [AchievementInfo] = [
+    /// The app's own achievements plus any that came in a content pack.
+    @MainActor static var all: [AchievementInfo] { builtIn + ContentStore.shared.extraAchievements }
+
+    static let builtIn: [AchievementInfo] = [
         .init(key: "first-session", title: "First Blood", detail: "Saved your first study session", symbol: "flag.fill", image: "PixelSprout"),
         .init(key: "hour-day", title: "Deep Work", detail: "Studied one hour in a single day", symbol: "clock.fill", image: "PixelAlarm"),
         .init(key: "goal-day", title: "Goal Crusher", detail: "Hit your daily goal", symbol: "target", image: "PixelMedal"),
@@ -116,7 +119,7 @@ struct AchievementInfo: Identifiable, Hashable {
         .init(key: "committee-done", title: "Committee Cleared", detail: "Every planned lesson of a committee done", symbol: "graduationcap.fill", image: "PixelExam"),
     ]
 
-    static func info(_ key: String) -> AchievementInfo? { all.first { $0.key == key } }
+    @MainActor static func info(_ key: String) -> AchievementInfo? { all.first { $0.key == key } }
 }
 
 /// Short, hard-hitting lines for the motivation card (original lines, not quotes from real people).
@@ -164,8 +167,12 @@ enum Motivation {
         "Be relentless. The material is finite; your effort isn't.",
     ]
 
-    static func line(for date: Date = Date(), offset: Int = 0) -> String {
+    /// Built-in lines plus any that came in a content pack.
+    @MainActor static var all: [String] { lines + ContentStore.shared.quotes }
+
+    @MainActor static func line(for date: Date = Date(), offset: Int = 0) -> String {
+        let all = all
         let day = AppCalendar.current.ordinality(of: .day, in: .era, for: date) ?? 0
-        return lines[((day + offset) % lines.count + lines.count) % lines.count]
+        return all[((day + offset) % all.count + all.count) % all.count]
     }
 }

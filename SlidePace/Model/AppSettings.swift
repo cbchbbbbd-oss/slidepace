@@ -24,9 +24,10 @@ final class AppSettings: ObservableObject {
         static let plannedHoursDay = "plannedHoursDay"
         static let weeklyGoalHours = "weeklyGoalHours"
         static let lessonHours = "defaultLessonHours"
+        static let contentURL = "contentURL"
         static let all = [sound, repeatSeconds, autoFloat, keepAwake, webhookURL, webhookSecret, autoSend,
                           appearance, language, heatColor, dailyGoalHours, forestPush, forestAutoImport,
-                          theme, plannedHours, plannedHoursDay, weeklyGoalHours, lessonHours]
+                          theme, plannedHours, plannedHoursDay, weeklyGoalHours, lessonHours, contentURL]
     }
 
     private let defaults: UserDefaults
@@ -57,6 +58,8 @@ final class AppSettings: ObservableObject {
             if oldValue != themeID { heatColorHex = theme.heatHex }
         }
     }
+    /// Optional https link to a content.json with extra achievements, challenges and quotes.
+    @Published var contentURL: String { didSet { defaults.set(contentURL, forKey: Key.contentURL) } }
     /// Hours to study this week (the weekly challenge).
     @Published var weeklyGoalHours: Int { didSet { defaults.set(weeklyGoalHours, forKey: Key.weeklyGoalHours) } }
     /// Hours a lesson / PDF takes before the app has learned your pace.
@@ -92,6 +95,7 @@ final class AppSettings: ObservableObject {
             themeID = ["light", "dark"].contains(old) ? old : "system"
         }
         weeklyGoalHours = defaults.object(forKey: Key.weeklyGoalHours) as? Int ?? 30
+        contentURL = defaults.string(forKey: Key.contentURL) ?? ""
         defaultLessonHours = defaults.object(forKey: Key.lessonHours) as? Double ?? 3
         let goal = Double(defaults.object(forKey: Key.dailyGoalHours) as? Int ?? 6)
         if defaults.string(forKey: Key.plannedHoursDay) == AppSettings.dayStamp() {

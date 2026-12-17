@@ -8,6 +8,7 @@ struct SettingsView: View {
     @ObservedObject private var sound = SoundPlayer.shared
     @ObservedObject private var drive = DriveSync.shared
     @ObservedObject private var forest = ForestSync.shared
+    @ObservedObject private var content = ContentStore.shared
     @State private var exports: (json: URL, csv: URL)? = nil
     @State private var pickingFolder = false
     @State private var forestEmail = ""
@@ -26,6 +27,7 @@ struct SettingsView: View {
             soundSection
             studyingSection
             driveSection
+            contentSection
             forestSection
             sanadSection
             dataSection
@@ -241,6 +243,35 @@ struct SettingsView: View {
             Text("Backup to Google Drive")
         } footer: {
             Text("Pick a folder from Google Drive in the Files picker (the Google Drive app must be installed). SlidePace keeps two files there: SlidePace-log.csv (every session, easy to read) and SlidePace-backup.json (everything: sessions, notes, subjects, committees, lessons, coffee, achievements and settings). After deleting and reinstalling the app, choose the same folder and everything comes back. Nothing is ever deleted from these files.")
+        }
+    }
+
+    private var contentSection: some View {
+        Section {
+            LabeledContent("Extra achievements") {
+                Text(Fmt.num(content.extraAchievements.count)).accessibilityIdentifier("contentCount")
+            }
+            LabeledContent("Extra quotes") { Text(Fmt.num(content.quotes.count)) }
+            TextField("Content link (optional, https://…/content.json)", text: $settings.contentURL)
+                .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
+                .accessibilityIdentifier("contentURLField")
+            Button {
+                Task {
+                    if let url = URL(string: settings.contentURL.trimmed), !settings.contentURL.trimmed.isEmpty {
+                        await content.update(from: url)
+                    }
+                    await drive.sync(store: store)
+                    store.evaluateAchievements(announce: true)
+                }
+            } label: { Label("Check for new content", systemImage: "sparkles") }
+            .accessibilityIdentifier("checkContent")
+            if let s = content.status {
+                Text(s).font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("contentStatus")
+            }
+        } header: {
+            Text("New achievements and challenges")
+        } footer: {
+            Text("New achievements, challenges, quotes and pictures arrive without a new version of the app: they are read from a folder named SlidePace-content inside your backup folder (or from the link above) every time the app opens.")
         }
     }
 

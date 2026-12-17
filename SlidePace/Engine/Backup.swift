@@ -35,7 +35,7 @@ extension AppSettings {
          Key.keepAwake: keepAwake ? "1" : "0", Key.webhookURL: webhookURL, Key.autoSend: autoSend ? "1" : "0",
          Key.language: language, Key.heatColor: heatColorHex, Key.dailyGoalHours: String(dailyGoalHours),
          Key.theme: themeID, Key.weeklyGoalHours: String(weeklyGoalHours), Key.lessonHours: String(defaultLessonHours),
-         Key.forestPush: forestPush ? "1" : "0", Key.forestAutoImport: forestAutoImport ? "1" : "0"]
+         Key.forestPush: forestPush ? "1" : "0", Key.forestAutoImport: forestAutoImport ? "1" : "0", Key.contentURL: contentURL]
     }
 
     func apply(backup v: [String: String]) {
@@ -52,6 +52,7 @@ extension AppSettings {
         if let n = v[Key.lessonHours].flatMap(Double.init) { defaultLessonHours = n }
         if let b = v[Key.forestPush] { forestPush = b == "1" }
         if let b = v[Key.forestAutoImport] { forestAutoImport = b == "1" }
+        if let u = v[Key.contentURL], contentURL.isEmpty { contentURL = u }
         if let l = v[Key.language], ["en", "ar"].contains(l), l != language { language = l }
     }
 }

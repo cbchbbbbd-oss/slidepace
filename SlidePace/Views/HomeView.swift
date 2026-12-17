@@ -51,6 +51,10 @@ struct RootView: View {
     }
 
     private func syncEverything() async {
+        if let url = URL(string: settings.contentURL.trimmed), !settings.contentURL.trimmed.isEmpty {
+            await ContentStore.shared.update(from: url)
+            store.evaluateAchievements(announce: true)
+        }
         if settings.autoSend { await SanadSync.shared.sendPending(store: store, settings: settings) }
         await ForestSync.shared.syncAll(store: store, settings: settings)
         await DriveSync.shared.sync(store: store)
@@ -87,6 +91,7 @@ struct HomeView: View {
     let onStart: (StartTarget) -> Void
     @Environment(\.theme) private var theme
     @ObservedObject private var drive = DriveSync.shared
+    @ObservedObject private var content = ContentStore.shared
 
     @State private var editor: EditorTarget? = nil
     @State private var archiving: Subject? = nil
@@ -146,6 +151,7 @@ struct HomeView: View {
                         }
                     }
                 }
+                if !content.activeChallenges().isEmpty { SpecialChallengesCard() }
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .top, spacing: 16) {
                         DailyChallengeCard(onStartLesson: startLesson).frame(maxWidth: .infinity)

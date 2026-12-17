@@ -495,3 +495,49 @@ struct WeeklyChallengeCard: View {
         .accessibilityIdentifier("weeklyChallenge")
     }
 }
+
+// MARK: Challenges that came in a content pack
+
+struct SpecialChallengesCard: View {
+    @EnvironmentObject private var store: Store
+    @ObservedObject private var content = ContentStore.shared
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        Card(tint: .purple) {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 8) {
+                    PixelArt(name: "PixelMedal", size: 28)
+                    Text("Special challenges").font(.headline)
+                }
+                ForEach(content.activeChallenges()) { g in row(g) }
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("specialChallenges")
+    }
+
+    private func row(_ g: ContentPack.Goal) -> some View {
+        let value = store.progress(g)
+        let done = value >= g.target
+        return HStack(spacing: 12) {
+            PixelArt(name: g.image ?? "PixelMedal", size: 40)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack {
+                    Text(g.localizedTitle).font(.subheadline.weight(.semibold))
+                    Spacer()
+                    if done {
+                        Label("Done", systemImage: "checkmark.seal.fill").font(.caption.weight(.bold)).foregroundStyle(Palette.under)
+                    } else {
+                        Text(verbatim: "\(Store.short(value)) / \(Store.short(g.target))").font(theme.numberFont(14))
+                    }
+                }
+                if !g.localizedDetail.isEmpty { Text(g.localizedDetail).font(.caption).foregroundStyle(.secondary) }
+                ProgressView(value: min(1, value / g.target)).tint(done ? Palette.under : .purple)
+                if let to = g.to { Text(Lang.f("Ends %@", to)).font(.caption2).foregroundStyle(.tertiary) }
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("special-\(g.id)")
+    }
+}

@@ -9,7 +9,7 @@ final class PlanUITests: SlidePaceUITestCase {
         wait("committeeBar")
         tap("committeeBar")
         tap("newCommittee")
-        type(into: "committeeName", "Committee 304")
+        type(into: "committeeName", "Committee 304\n")
         XCTAssertEqual(toggleSwitch("committeeHasExam"), "1", "exam date switched on")
         tap("committeeSave")
         wait("selectCommittee-Committee 304")
@@ -151,5 +151,21 @@ final class PlanUITests: SlidePaceUITestCase {
         sleep(1)
         XCTAssertNotEqual(label("motivationText"), line)
         shot("home-pixel")
+    }
+
+    func testNewAchievementsArriveWithoutANewApp() {
+        launch(extra: ["-seedDemo"])
+        tap("settingsButton")
+        type(into: "contentURLField", "http://127.0.0.1:8765/content/content.json")
+        tap("checkContent")
+        waitLabel("contentStatus", contains: "Content up to date", timeout: 15)
+        waitLabel("contentCount", equals: "3")
+        goBack()
+        wait("special-ci-week", timeout: 10)
+        shot("special-challenges")
+        tap("achievementsButton")
+        wait("achievement-pack:ci-first-hour")
+        waitLabel("achievementCount", contains: "24")
+        shot("achievements-with-pack")
     }
 }

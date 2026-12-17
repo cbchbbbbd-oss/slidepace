@@ -401,6 +401,8 @@ struct EndSessionSheet: View {
                             .font(.title3.monospacedDigit().weight(.semibold))
                             .frame(width: 70)
                             .focused($pagesFocused)
+                            .submitLabel(.done)
+                            .onSubmit { pagesFocused = false }
                             .accessibilityIdentifier("pagesDoneField")
                         Button { step(1) } label: { stepIcon("plus") }
                             .buttonStyle(.borderless).accessibilityIdentifier("pagesPlus")

@@ -365,12 +365,75 @@ final class PlanningTests: XCTestCase {
         XCTAssertEqual(drive.rows, 0)
     }
 
+    // MARK: Content packs: new achievements without a new app
+
+    func testContentPackAddsAchievementsChallengesQuotesAndPictures() async throws {
+        let content = ContentStore.shared
+        defer { content.install(json: Data("{}".utf8), images: [:]) }
+        let png = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).pngData { ctx in
+            UIColor.red.setFill(); ctx.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
+        }
+        let json = """
+        {"quotes": ["Pack quote one.", "  "],
+         "achievements": [
+           {"id": "two-hours", "title": "Two Hours", "title_ar": "ساعتين", "image": "pic.png", "metric": "totalHours", "target": 2},
+           {"id": "physio", "title": "Physio Fan", "metric": "totalHours", "target": 0.5, "subject": "physiology"},
+           {"id": "nope", "title": "Unknown", "metric": "flyingHours", "target": 1}],
+         "challenges": [
+           {"id": "dec", "title": "December sprint", "metric": "totalHours", "target": 1, "from": "2000-01-01", "to": "2999-12-31"},
+           {"id": "old", "title": "Old sprint", "metric": "totalHours", "target": 1, "from": "2000-01-01", "to": "2000-01-31"}]}
+        """
+        XCTAssertTrue(content.install(json: Data(json.utf8), images: ["pic.png": png, "../evil.png": png, "fake.png": Data("x".utf8)]))
+        XCTAssertEqual(content.pack.achievements?.map(\.id), ["two-hours", "physio"], "unknown measures are dropped")
+        XCTAssertEqual(content.quotes, ["Pack quote one."])
+        XCTAssertTrue(Motivation.all.contains("Pack quote one."))
+        XCTAssertNotNil(ContentStore.image(named: "pic.png"))
+        XCTAssertNil(ContentStore.image(named: "../evil.png"))
+        XCTAssertNil(ContentStore.image(named: "fake.png"), "only real pictures are kept")
+        XCTAssertEqual(content.activeChallenges().map(\.id), ["dec"])
+        XCTAssertTrue(AchievementInfo.all.contains { $0.key == "pack:two-hours" })
+        XCTAssertEqual(AchievementInfo.all.count, AchievementInfo.builtIn.count + 4)
+
+        store.quiet = false
+        store.celebrations = []
+        store.addSession(session(active: 3600))
+        XCTAssertTrue(store.hasAchievement("pack:physio"), "subject names match without caring about case")
+        XCTAssertTrue(store.hasAchievement("pack:dec"))
+        XCTAssertFalse(store.hasAchievement("pack:old"), "only study inside the dates counts")
+        XCTAssertFalse(store.hasAchievement("pack:two-hours"))
+        XCTAssertEqual(store.progress(content.pack.achievements![0]), 1, accuracy: 0.01)
+        store.addSession(session(start: Date().addingTimeInterval(-20000), active: 3700))
+        XCTAssertTrue(store.hasAchievement("pack:two-hours"))
+        XCTAssertTrue(store.celebrations.contains { $0.key == "pack:two-hours" })
+
+        // a broken file changes nothing
+        XCTAssertFalse(content.install(json: Data("{ nope".utf8), images: [:]))
+        XCTAssertEqual(content.pack.achievements?.count, 2)
+    }
+
+    func testContentPackIsReadFromTheBackupFolder() async throws {
+        let content = ContentStore.shared
+        defer { content.install(json: Data("{}".utf8), images: [:]) }
+        let folder = dir.appendingPathComponent("Drive")
+        let packDir = folder.appendingPathComponent(ContentPack.folderName)
+        try FileManager.default.createDirectory(at: packDir, withIntermediateDirectories: true)
+        try Data(#"{"achievements": [{"id": "drive", "title": "From Drive", "metric": "coffeeTotal", "target": 1}]}"#.utf8)
+            .write(to: packDir.appendingPathComponent(ContentPack.fileName))
+        store.addCoffee()
+        let drive = DriveSync(defaults: UserDefaults(suiteName: "ct-\(UUID().uuidString)")!)
+        drive.testFolder = folder
+        await drive.sync(store: store)
+        XCTAssertEqual(content.pack.achievements?.first?.title, "From Drive")
+        XCTAssertTrue(store.hasAchievement("pack:drive"))
+    }
+
     func testThemesAndMotivation() {
         XCTAssertEqual(Set(Theme.all.map(\.id)).count, Theme.all.count)
         XCTAssertGreaterThanOrEqual(Theme.all.count, 15)
         for t in Theme.all { XCTAssertNotNil(Color(hex: t.heatHex), t.id) }
         XCTAssertEqual(Theme.named("nope").id, "system")
         XCTAssertEqual(Set(Motivation.lines).count, Motivation.lines.count)
+        XCTAssertGreaterThanOrEqual(Motivation.all.count, Motivation.lines.count)
         XCTAssertNotEqual(Motivation.line(offset: 0), Motivation.line(offset: 1))
         XCTAssertNotNil(UIImage(named: "PixelCoffee"))
         XCTAssertNotNil(UIImage(named: "PixelCap"))

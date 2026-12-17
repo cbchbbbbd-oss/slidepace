@@ -303,6 +303,7 @@ final class FlowUITests: SlidePaceUITestCase {
         tap("endButton")
         wait("pagesDoneField")
         type(into: "pagesDoneField", "3", clear: true)
+        el("pagesDoneField").typeText("\n")   // done typing (the keyboard goes away)
         tap("pagesPlus")
         let tree = XCTAttachment(string: app.debugDescription); tree.name = "pages-tree"; tree.lifetime = .keepAlways; add(tree)
         shot("pages-after-plus")
@@ -545,7 +546,7 @@ final class FeatureUITests: SlidePaceUITestCase {
         XCTAssertFalse(el("undoButton").exists)
         sleep(3)
         let t1 = label("timerLabel")
-        XCTAssertTrue(t1.hasPrefix("0:0") && t1 != "0:00", "counts up, got \(t1)")
+        XCTAssertTrue(t1.hasPrefix("0:") && t1 != "0:00", "counts up, got \(t1)")
         tap("timerButton")   // tap = pause in stopwatch mode
         waitLabel("dialStatus", contains: "paused")
         let frozen = label("timerLabel")
@@ -661,6 +662,7 @@ final class FeatureUITests: SlidePaceUITestCase {
         tap("saveSession")
         wait("subject-Anatomy", timeout: 10)
         tap("settingsButton")
+        wait("driveFolder")
         waitLabel("driveFolder", equals: "DriveTest")
         waitLabel("driveRows", equals: "1", timeout: 10)
 

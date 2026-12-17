@@ -360,6 +360,7 @@ extension Store {
         if goal > 0, weekSeconds(now: now) >= goal, let week = cal.dateInterval(of: .weekOfYear, for: now) {
             unlock("weekly-challenge", detail: AppSettings.dayStamp(week.start), announce: announce, into: &new)
         }
+        for key in reachedContentGoals(ContentStore.shared) { unlock(key, announce: announce, into: &new) }
         guard !new.isEmpty else { return }
         appendLines(new.map { LedgerLine(achievement: $0) })
         save()
@@ -412,4 +413,7 @@ extension Store {
     }
 
     nonisolated static func hrs(_ seconds: Double) -> String { String(format: "%.1fh", seconds / 3600) }
+    nonisolated static func short(_ v: Double) -> String {
+        v.rounded() == v ? String(Int(v)) : String(format: "%.1f", v)
+    }
 }

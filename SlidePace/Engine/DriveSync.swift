@@ -256,6 +256,9 @@ final class DriveSync: ObservableObject {
             rows = count
             lastSync = Date()
         }
+        // new achievements, challenges, quotes and pictures from SlidePace-content in the same folder
+        await ContentStore.shared.update(fromFolder: folder)
+        store.evaluateAchievements(announce: !freshInstall)
     }
 
     nonisolated static func read(_ file: URL, scope: URL) -> ReadResult {
