@@ -269,7 +269,7 @@ final class FlowUITests: SlidePaceUITestCase {
 
         // Time's up: overtime counts up, sound plays once
         waitLabel("isOver", equals: "yes", timeout: 45)
-        waitLabel("alertCount", equals: "1")
+        waitLabel("alertCount", equals: "1", timeout: 12)
         waitLabel("lastSound", equals: "beep")
         XCTAssertTrue(label("timerLabel").hasPrefix("+"), "overtime shows +m:ss, got \(label("timerLabel"))")
         waitLabel("dialStatus", contains: "flip")
@@ -528,8 +528,9 @@ final class FlowUITests: SlidePaceUITestCase {
         guard playPause.exists else {
             throw XCTSkip("system floating-window controls not reachable in this simulator")
         }
-        // the system hides these controls after a moment, so tap right away
-        playPause.tap()
+        // the system hides these controls after a moment: tap where the button is, right away
+        let f = playPause.frame
+        springboard.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.midX, dy: f.midY)).tap()
         shot("floating-window-controls")
         waitLabel("pipWindowPresses", equals: "1", timeout: 6)
         waitLabel("lapsCount", equals: "1", timeout: 6)

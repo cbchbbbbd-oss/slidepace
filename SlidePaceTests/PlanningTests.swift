@@ -557,10 +557,13 @@ final class PlanningTests: XCTestCase {
     func testOneTapActionsDriveTheRunningSession() async throws {
         do { _ = try await NextSlideIntent().perform(); XCTFail("needs a session") } catch {}
         let settings = AppSettings(defaults: UserDefaults(suiteName: "tap-\(UUID().uuidString)")!)
+        let t = FakeTime()
         let c = SessionController(subject: subject, fileName: "Renal.pdf", mode: .slides, store: store, settings: settings,
-                                  sound: SoundPlayer(), startTimer: false)
+                                  sound: SoundPlayer(), time: t, startTimer: false)
         XCTAssertTrue(SessionController.current === c)
+        t.advance(30)
         _ = try await NextSlideIntent().perform()
+        t.advance(30)
         _ = try await NextSlideIntent().perform()
         XCTAssertEqual(c.engine.completedLaps.count, 2)
         _ = try await UndoSlideIntent().perform()
