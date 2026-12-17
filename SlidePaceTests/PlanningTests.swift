@@ -427,6 +427,94 @@ final class PlanningTests: XCTestCase {
         XCTAssertTrue(store.hasAchievement("pack:drive"))
     }
 
+    // MARK: Home Screen widgets
+
+    func testWidgetTapsAreRecordedOnceAndDataIsPublished() throws {
+        let box = dir.appendingPathComponent("group")
+        try FileManager.default.createDirectory(at: box, withIntermediateDirectories: true)
+        let c = store.addCommittee(name: "304")
+        let p = try XCTUnwrap(store.addLesson(subjectID: subject.id, committeeID: c.id, name: "Renal.pdf"))
+        store.makeDailyChallenge(hours: 3, defaultHours: 3)
+        store.addSession(session())
+        let settings = AppSettings(defaults: UserDefaults(suiteName: "w-\(UUID().uuidString)")!)
+
+        WidgetSync.publish(store: store, settings: settings, dir: box)
+        let snap = try XCTUnwrap(WidgetBridge.readSnapshot(in: box))
+        XCTAssertEqual(snap.lessons.map(\.name), ["Renal.pdf"])
+        XCTAssertEqual(snap.heat.count, 18 * 7)
+        XCTAssertEqual(snap.todaySeconds, store.seconds(in: StatsRange.today.interval()), accuracy: 1)
+        XCTAssertEqual(snap.committee, "304")
+
+        // two coffees and a lesson tapped on the widget
+        let cup = WidgetBridge.Event(kind: "coffee", date: Date().addingTimeInterval(-60))
+        WidgetBridge.append(cup, in: box)
+        WidgetBridge.append(.init(kind: "coffee"), in: box)
+        WidgetBridge.append(.init(kind: "lesson", lessonID: p.id.uuidString, done: true), in: box)
+        XCTAssertEqual(WidgetSync.collect(store: store, dir: box), 3)
+        XCTAssertEqual(store.coffeeCount(), 2)
+        XCTAssertEqual(store.lesson(p.id)?.isDone, true)
+        XCTAssertTrue(WidgetBridge.readEvents(in: box).isEmpty)
+        // the same tap delivered twice is still one cup
+        WidgetSync.apply([cup], store: store)
+        XCTAssertEqual(store.coffeeCount(), 2)
+        WidgetSync.publish(store: store, settings: settings, dir: box)
+        XCTAssertEqual(WidgetBridge.readSnapshot(in: box)?.coffeeToday, 2)
+        XCTAssertEqual(WidgetBridge.readSnapshot(in: box)?.lessons.first?.done, true)
+    }
+
+    func testDeepLinksFromWidgetsWithoutAppGroup() throws {
+        let c = store.addCommittee(name: "304")
+        let p = try XCTUnwrap(store.addLesson(subjectID: subject.id, committeeID: c.id, name: "Cardio.pdf"))
+        XCTAssertTrue(WidgetSync.handle(URL(string: "slidepace://coffee")!, store: store))
+        XCTAssertEqual(store.coffeeCount(), 1)
+        XCTAssertTrue(WidgetSync.handle(URL(string: "slidepace://lesson/\(p.id.uuidString)")!, store: store))
+        XCTAssertEqual(store.lesson(p.id)?.isDone, true)
+        XCTAssertFalse(WidgetSync.handle(URL(string: "slidepace://lesson/nope")!, store: store))
+        XCTAssertFalse(WidgetSync.handle(URL(string: "https://example.com")!, store: store))
+    }
+
+    // MARK: Coffee and study
+
+    func testCoffeeInsightComparesWithDaysWithoutCoffee() {
+        let now = Date()
+        XCTAssertNil(store.coffeeInsight(now: now), "not enough cups yet")
+        for d in 1...12 {
+            let day = cal.startOfDay(for: cal.date(byAdding: .day, value: -d, to: now)!)
+            if d % 2 == 0 {
+                // coffee at 9:00, then two hours of study
+                store.addCoffee(at: day.addingTimeInterval(9 * 3600))
+                store.addSession(session(start: day.addingTimeInterval(9.5 * 3600), active: 7200))
+            } else {
+                // no coffee: half an hour at the same time
+                store.addSession(session(start: day.addingTimeInterval(9.5 * 3600), active: 1800))
+            }
+        }
+        // a late coffee, studying until 01:00
+        let late = cal.startOfDay(for: cal.date(byAdding: .day, value: -14, to: now)!).addingTimeInterval(22 * 3600)
+        store.addCoffee(at: late)
+        store.addSession(session(start: late.addingTimeInterval(600), active: 9000))
+        let late2 = cal.startOfDay(for: cal.date(byAdding: .day, value: -16, to: now)!).addingTimeInterval(22 * 3600)
+        store.addCoffee(at: late2)
+        store.addSession(session(start: late2.addingTimeInterval(600), active: 9000))
+
+        let i = try! XCTUnwrap(store.coffeeInsight(now: now))
+        XCTAssertEqual(i.cups, 8)
+        let morning = try! XCTUnwrap(i.slots.first { $0.id == "morning" })
+        XCTAssertEqual(morning.cups, 6)
+        XCTAssertEqual(morning.after, 7200, accuracy: 1)
+        // 8 coffee-free days since the first cup; 6 of them had half an hour at that time
+        XCTAssertEqual(morning.baseline ?? 0, 6 * 1800 / 8, accuracy: 1)
+        XCTAssertEqual(morning.change ?? 0, 7200 / 1350 - 1, accuracy: 0.01)
+        XCTAssertEqual(i.lateCups, 2)
+        XCTAssertEqual(i.lateKeepsGoing ?? 0, 9600, accuracy: 1)
+        XCTAssertEqual(i.best?.id, "morning")
+
+        // a −1 correction removes that day's cup
+        let day2 = cal.startOfDay(for: cal.date(byAdding: .day, value: -2, to: now)!)
+        store.undoCoffee(at: day2.addingTimeInterval(10 * 3600))
+        XCTAssertEqual(store.countedCups().count, 7)
+    }
+
     func testThemesAndMotivation() {
         XCTAssertEqual(Set(Theme.all.map(\.id)).count, Theme.all.count)
         XCTAssertGreaterThanOrEqual(Theme.all.count, 15)

@@ -8,8 +8,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "3.0"
-    CURRENT_PROJECT_VERSION: "3"
+    MARKETING_VERSION: "3.1"
+    CURRENT_PROJECT_VERSION: "4"
     TARGETED_DEVICE_FAMILY: "2"
     DEVELOPMENT_TEAM: ""
     CODE_SIGN_STYLE: Manual
@@ -22,6 +22,14 @@ targets:
     platform: iOS
     sources:
       - path: SlidePace
+      - path: Shared
+    dependencies:
+      - target: SlidePaceWidgets
+        embed: true
+    entitlements:
+      path: SlidePace/SlidePace.entitlements
+      properties:
+        com.apple.security.application-groups: [group.io.github.mohammedalsaifm4.slidepace]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.mohammedalsaifm4.slidepace
@@ -55,6 +63,9 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         UIFileSharingEnabled: true
+        CFBundleURLTypes:
+          - CFBundleURLName: io.github.mohammedalsaifm4.slidepace
+            CFBundleURLSchemes: [slidepace]
         UIAppFonts: [Silkscreen-Regular.ttf, Silkscreen-Bold.ttf]
         NSCalendarsWriteOnlyAccessUsageDescription: SlidePace adds today's study plan to your calendar.
         LSSupportsOpeningDocumentsInPlace: true
@@ -63,6 +74,36 @@ targets:
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
           NSAllowsLocalNetworking: true
+  SlidePaceWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: SlidePaceWidgets
+      - path: Shared
+    entitlements:
+      path: SlidePaceWidgets/SlidePaceWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.io.github.mohammedalsaifm4.slidepace]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.mohammedalsaifm4.slidepace.widgets
+        PRODUCT_NAME: SlidePaceWidgets
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        SKIP_INSTALL: YES
+    info:
+      path: SlidePaceWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: SlidePace
+        CFBundleExecutable: $(EXECUTABLE_NAME)
+        CFBundleIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER)
+        CFBundleInfoDictionaryVersion: "6.0"
+        CFBundleName: $(PRODUCT_NAME)
+        CFBundlePackageType: XPC!
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
   SlidePaceTests:
     type: bundle.unit-test
     platform: iOS

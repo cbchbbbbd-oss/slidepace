@@ -541,3 +541,94 @@ struct SpecialChallengesCard: View {
         .accessibilityIdentifier("special-\(g.id)")
     }
 }
+
+// MARK: Coffee and study
+
+struct CoffeeInsightCard: View {
+    @EnvironmentObject private var store: Store
+    @Environment(\.theme) private var theme
+    @State private var insight: CoffeeInsight?
+    @State private var loaded = false
+
+    var body: some View {
+        Card(tint: HeatmapScreen.coffeeColor) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 10) {
+                    PixelArt(name: "PixelCoffee", size: 34)
+                    Text("Coffee and your studying").font(.headline)
+                }
+                if let i = insight {
+                    headline(i)
+                    HStack(alignment: .top, spacing: 12) {
+                        Metric(title: "After a coffee", value: Fmt.duration(i.after), id: "coffeeAfter")
+                        Metric(title: "Same time, no coffee", value: i.baseline.map { Fmt.duration($0) } ?? "–")
+                        Metric(title: "Cups looked at", value: Fmt.num(i.cups))
+                    }
+                    ForEach(i.slots) { s in slotRow(s) }
+                    if let late = i.lateKeepsGoing, i.lateCups >= 2 {
+                        HStack(spacing: 8) {
+                            PixelArt(name: "PixelMoon", size: 22)
+                            Text(Lang.f("After a coffee from 9 pm, you kept studying for about %@.", Fmt.duration(late)))
+                                .font(.subheadline)
+                        }
+                    }
+                    Text("Study in the 3 hours after each cup, compared with the same hours on days without coffee.")
+                        .font(.caption).foregroundStyle(.secondary)
+                } else if loaded {
+                    Text(Lang.f("Log at least %@ coffees and keep studying; then this shows whether coffee helps you study more.", Fmt.num(CoffeeInsight.minimumCups)))
+                        .font(.subheadline).foregroundStyle(.secondary)
+                        .accessibilityIdentifier("coffeeInsightEmpty")
+                } else {
+                    ProgressView()
+                }
+            }
+        }
+        .task(id: store.coffee.count + store.sessions.count) {
+            insight = store.coffeeInsight()
+            loaded = true
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("coffeeInsight")
+    }
+
+    @ViewBuilder private func headline(_ i: CoffeeInsight) -> some View {
+        if let c = i.change {
+            let pct = Int((abs(c) * 100).rounded())
+            Text(c >= 0.05 ? Lang.f("You study %@%% more after a coffee.", Fmt.num(pct))
+                 : c <= -0.05 ? Lang.f("You study %@%% less after a coffee.", Fmt.num(pct))
+                 : Lang.t("Coffee doesn't change how much you study."))
+                .font(.title3.weight(.bold))
+                .foregroundStyle(c >= 0.05 ? Palette.under : c <= -0.05 ? Palette.over : .primary)
+                .accessibilityIdentifier("coffeeHeadline")
+            if let best = i.best, (best.change ?? 0) > 0.05 {
+                Text(Lang.f("Best time for coffee: %@.", slotTitle(best.id))).font(.subheadline.weight(.semibold))
+            }
+        } else {
+            Text("No coffee-free days to compare with yet.").font(.subheadline)
+        }
+    }
+
+    private func slotTitle(_ id: String) -> String {
+        switch id {
+        case "morning": return Lang.t("morning")
+        case "afternoon": return Lang.t("afternoon")
+        case "evening": return Lang.t("evening")
+        default: return Lang.t("night")
+        }
+    }
+
+    private func slotRow(_ s: CoffeeInsight.Slot) -> some View {
+        HStack(spacing: 10) {
+            PixelArt(name: s.id == "night" || s.id == "evening" ? "PixelMoon" : "PixelSun", size: 20)
+            Text(slotTitle(s.id)).font(.subheadline.weight(.medium)).frame(width: 90, alignment: .leading)
+            Text(Lang.f("%@ cups", Fmt.num(s.cups))).font(.caption).foregroundStyle(.secondary).frame(width: 64, alignment: .leading)
+            Text(Fmt.duration(s.after)).font(.subheadline.monospacedDigit())
+            Spacer()
+            if let c = s.change {
+                Text(verbatim: (c >= 0 ? "+" : "−") + "\(Int((abs(c) * 100).rounded()))%")
+                    .font(.subheadline.weight(.bold).monospacedDigit())
+                    .foregroundStyle(c >= 0 ? Palette.under : Palette.over)
+            }
+        }
+    }
+}

@@ -260,6 +260,12 @@ extension Store {
 
     func addCoffee(at date: Date = Date()) { appendCoffee(CoffeeEntry(date: date, delta: 1)) }
 
+    /// A cup logged on a widget: recorded once, however often it is collected.
+    func addCoffee(id: UUID, at date: Date) {
+        guard !coffee.contains(where: { $0.id == id }) else { return }
+        appendCoffee(CoffeeEntry(id: id, date: date, delta: 1))
+    }
+
     func undoCoffee(at date: Date = Date()) {
         guard coffeeCount(on: date) > 0 else { return }
         appendCoffee(CoffeeEntry(date: date, delta: -1))

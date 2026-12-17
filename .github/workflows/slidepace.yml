@@ -175,6 +175,12 @@ jobs:
           rm -rf build/ipa && mkdir -p build/ipa/Payload
           cp -R "$APP" build/ipa/Payload/
           chmod -R u+rwX,go+rX build/ipa/Payload
+          # carry the App Group in an ad-hoc signature so signing apps can see it (they sign again with your certificate)
+          APPX=build/ipa/Payload/SlidePace.app/PlugIns/SlidePaceWidgets.appex
+          test -d "$APPX" || { echo "widget extension missing"; exit 1; }
+          codesign -f -s - --entitlements SlidePaceWidgets/SlidePaceWidgets.entitlements "$APPX"
+          codesign -f -s - --entitlements SlidePace/SlidePace.entitlements build/ipa/Payload/SlidePace.app
+          codesign -d --entitlements - build/ipa/Payload/SlidePace.app 2>/dev/null | tee -a "$OUT/logs/51-info-plist.log" | grep -q application-groups
           (cd build/ipa && zip -qry "$OUT/SlidePace.ipa" Payload)
           ls -la "$OUT/SlidePace.ipa"
           shasum -a 256 "$OUT/SlidePace.ipa" | tee "$OUT/SlidePace.ipa.sha256"

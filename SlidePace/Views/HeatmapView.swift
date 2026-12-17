@@ -272,6 +272,7 @@ struct HeatmapScreen: View {
                 }
 
                 if let selectedRange, !isCoffee { DayDetail(range: selectedRange, subjectID: subjectID) }
+                if isCoffee { CoffeeInsightCard() }
 
                 summary
             }

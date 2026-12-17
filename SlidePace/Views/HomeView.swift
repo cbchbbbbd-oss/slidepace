@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 
 /// What the start sheet opens with.
 struct StartTarget: Identifiable {
@@ -42,9 +43,19 @@ struct RootView: View {
                 .appEnvironment(settings)
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { Task { await syncEverything() } }
+            if phase == .active {
+                WidgetSync.collect(store: store)
+                Task { await syncEverything() }
+            }
+            if phase == .background { WidgetSync.publish(store: store, settings: settings) }
+        }
+        .onOpenURL { url in WidgetSync.handle(url, store: store) }
+        .onReceive(store.objectWillChange.debounce(for: .seconds(1.5), scheduler: RunLoop.main)) { _ in
+            WidgetSync.publish(store: store, settings: settings)
         }
         .task {
+            WidgetSync.collect(store: store)
+            WidgetSync.publish(store: store, settings: settings)
             if LaunchOptions.driveTestFolder { await DriveSync.shared.sync(store: store) }
             await syncEverything()
         }

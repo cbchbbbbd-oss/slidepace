@@ -265,6 +265,7 @@ struct InsightsScreen: View {
                 }
                 overview
                 ForEach(store.activeSubjects) { s in subjectCard(s) }
+                CoffeeInsightCard()
                 actions
                 if let status { Text(status).font(.subheadline).foregroundStyle(.secondary).accessibilityIdentifier("insightStatus") }
             }

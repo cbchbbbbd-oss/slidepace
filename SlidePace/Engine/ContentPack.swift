@@ -35,7 +35,7 @@ struct ContentPack: Codable, Equatable {
 }
 
 /// What can be measured, for content achievements and challenges.
-enum Metric: String, CaseIterable {
+enum GoalMetric: String, CaseIterable {
     case totalHours, dayHours, weekHours, sessionHours, streakDays, daysStudied, slides, pages
     case coffeeTotal, coffeeDay, lessonsDone, committeesDone, challengesDone
     /// Any session of 10+ minutes that started before this hour (e.g. 6 → before 06:00).
@@ -43,7 +43,7 @@ enum Metric: String, CaseIterable {
     /// Any session of 10+ minutes that started at or after this hour (e.g. 23).
     case startedAfterHour
 
-    static func named(_ s: String) -> Metric? { Metric(rawValue: s) }
+    static func named(_ s: String) -> GoalMetric? { GoalMetric(rawValue: s) }
 }
 
 @MainActor
@@ -74,7 +74,7 @@ final class ContentStore: ObservableObject {
             return false
         }
         func valid(_ g: ContentPack.Goal) -> Bool {
-            Metric.named(g.metric) != nil && g.target > 0 && !g.id.trimmed.isEmpty && !g.title.trimmed.isEmpty
+            GoalMetric.named(g.metric) != nil && g.target > 0 && !g.id.trimmed.isEmpty && !g.title.trimmed.isEmpty
         }
         p.achievements = p.achievements?.filter(valid)
         p.challenges = p.challenges?.filter(valid)
@@ -195,7 +195,7 @@ extension Store {
 
     /// Where you stand on a content goal (same unit as its target).
     func progress(_ g: ContentPack.Goal) -> Double {
-        guard let m = Metric.named(g.metric) else { return 0 }
+        guard let m = GoalMetric.named(g.metric) else { return 0 }
         let (start, end) = window(g)
         let cal = AppCalendar.current
         let subjectID = g.subject.flatMap { name in subjects.first { $0.name.caseInsensitiveCompare(name) == .orderedSame }?.id }
