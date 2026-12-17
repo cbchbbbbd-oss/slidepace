@@ -47,9 +47,14 @@ struct RootView: View {
                 WidgetSync.collect(store: store)
                 Task { await syncEverything() }
             }
-            if phase == .background { WidgetSync.publish(store: store, settings: settings) }
+            if phase == .background {
+                WidgetSync.publish(store: store, settings: settings)
+                BackupOutbox.writeToDocuments(store: store, settings: settings)
+            }
         }
-        .onOpenURL { url in WidgetSync.handle(url, store: store) }
+        .onOpenURL { url in
+            if url.isFileURL { openFile(url) } else { WidgetSync.handle(url, store: store) }
+        }
         .onReceive(store.objectWillChange.debounce(for: .seconds(1.5), scheduler: RunLoop.main)) { _ in
             WidgetSync.publish(store: store, settings: settings)
         }
@@ -58,6 +63,23 @@ struct RootView: View {
             WidgetSync.publish(store: store, settings: settings)
             if LaunchOptions.driveTestFolder { await DriveSync.shared.sync(store: store) }
             await syncEverything()
+        }
+    }
+
+    /// A backup or a content file opened with SlidePace (from Files, Google Drive or a chat).
+    private func openFile(_ url: URL) {
+        let ok = url.startAccessingSecurityScopedResource()
+        defer { if ok { url.stopAccessingSecurityScopedResource() } }
+        guard let d = try? Data(contentsOf: url) else { return }
+        if let b = try? Store.decodeBackup(d) {
+            let fresh = store.sessions.isEmpty && store.coffee.isEmpty
+            let r = store.merge(b)
+            if fresh { settings.apply(backup: b.settings) }
+            store.notice = Lang.f("Brought back: %@ sessions, %@ lessons, %@ coffees, %@ achievements",
+                                  Fmt.num(r.sessions), Fmt.num(r.lessons), Fmt.num(r.coffee), Fmt.num(r.achievements))
+        } else if ContentStore.shared.install(json: d, images: [:]) || ContentStore.shared.status != nil {
+            store.evaluateAchievements(announce: true)
+            store.notice = ContentStore.shared.status
         }
     }
 
@@ -116,13 +138,14 @@ struct HomeView: View {
                 if let notice = store.notice {
                     NoticeBanner(text: notice) { withAnimation { store.notice = nil } }
                 }
-                if !drive.isLinked && !store.sessions.isEmpty {
+                if !drive.isLinked && !store.sessions.isEmpty
+                    && (BackupOutbox.lastShortcutBackup.map { Date().timeIntervalSince($0) > 3 * 86400 } ?? true) {
                     NavigationLink { SettingsView() } label: {
                         HStack(spacing: 12) {
                             Image(systemName: "exclamationmark.icloud.fill").font(.title2).foregroundStyle(.orange)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Your study data is only on this iPad").font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
-                                Text("Turn on the Google Drive backup so deleting the app never loses it.").font(.caption).foregroundStyle(.secondary)
+                                Text("Set up the Google Drive backup in Settings so deleting the app never loses it.").font(.caption).foregroundStyle(.secondary)
                             }
                             Spacer()
                             Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)

@@ -8,8 +8,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "3.1"
-    CURRENT_PROJECT_VERSION: "4"
+    MARKETING_VERSION: "3.2"
+    CURRENT_PROJECT_VERSION: "5"
     TARGETED_DEVICE_FAMILY: "2"
     DEVELOPMENT_TEAM: ""
     CODE_SIGN_STYLE: Manual
@@ -63,6 +63,11 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         UIFileSharingEnabled: true
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: SlidePace file
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.json]
         CFBundleURLTypes:
           - CFBundleURLName: io.github.mohammedalsaifm4.slidepace
             CFBundleURLSchemes: [slidepace]

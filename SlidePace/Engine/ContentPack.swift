@@ -9,9 +9,11 @@ struct ContentPack: Codable, Equatable {
     var quotes: [String]? = nil
     var achievements: [Goal]? = nil
     var challenges: [Goal]? = nil
+    /// Pictures inside the file itself: file name → base64 PNG/JPEG. One file carries everything.
+    var images: [String: String]? = nil
 
-    init(version: Int = 1, quotes: [String]? = nil, achievements: [Goal]? = nil, challenges: [Goal]? = nil) {
-        self.version = version; self.quotes = quotes; self.achievements = achievements; self.challenges = challenges
+    init(version: Int = 1, quotes: [String]? = nil, achievements: [Goal]? = nil, challenges: [Goal]? = nil, images: [String: String]? = nil) {
+        self.version = version; self.quotes = quotes; self.achievements = achievements; self.challenges = challenges; self.images = images
     }
 
     /// Every field is optional, so a hand-written file with only some of them still works.
@@ -21,6 +23,7 @@ struct ContentPack: Codable, Equatable {
         quotes = try c.decodeIfPresent([String].self, forKey: .quotes)
         achievements = try c.decodeIfPresent([Goal].self, forKey: .achievements)
         challenges = try c.decodeIfPresent([Goal].self, forKey: .challenges)
+        images = try c.decodeIfPresent([String: String].self, forKey: .images)
     }
 
     /// One achievement or challenge: reach `target` on `metric`, optionally for one subject and between two dates.
@@ -92,6 +95,11 @@ final class ContentStore: ObservableObject {
         p.achievements = p.achievements?.filter(valid)
         p.challenges = p.challenges?.filter(valid)
         p.quotes = p.quotes?.map(\.trimmed).filter { !$0.isEmpty }
+        var images = images
+        for (name, b64) in p.images ?? [:] {
+            if let d = Data(base64Encoded: b64, options: .ignoreUnknownCharacters) { images[name] = d }
+        }
+        p.images = nil   // pictures are kept as files, not in the stored pack
         for (name, data) in images where ContentStore.isSafeName(name) && UIImage(data: data) != nil {
             try? data.write(to: ContentStore.directory.appendingPathComponent(name), options: .atomic)
         }
@@ -103,6 +111,36 @@ final class ContentStore: ObservableObject {
         let n = (p.achievements?.count ?? 0) + (p.challenges?.count ?? 0)
         status = Lang.f("Content up to date: %@ extra achievements and challenges, %@ quotes", Fmt.num(n), Fmt.num(p.quotes?.count ?? 0))
         return changed
+    }
+
+    /// The pack with its pictures inside, for the backup file.
+    func packWithImages() -> ContentPack? {
+        guard pack != ContentPack() else { return nil }
+        var p = pack
+        var imgs: [String: String] = [:]
+        for name in imageNames {
+            if let d = try? Data(contentsOf: ContentStore.directory.appendingPathComponent(name)) { imgs[name] = d.base64EncodedString() }
+        }
+        p.images = imgs.isEmpty ? nil : imgs
+        return p
+    }
+
+    /// Installs a content file chosen in Files or opened with SlidePace.
+    @discardableResult
+    func install(fileAt url: URL) -> Bool {
+        let ok = url.startAccessingSecurityScopedResource()
+        defer { if ok { url.stopAccessingSecurityScopedResource() } }
+        guard let d = try? Data(contentsOf: url) else {
+            status = Lang.t("The content file could not be read.")
+            return false
+        }
+        // pictures named in the file can also sit next to it
+        var images: [String: Data] = [:]
+        for name in ContentStore.imageNames(in: d) {
+            if let img = try? Data(contentsOf: url.deletingLastPathComponent().appendingPathComponent(name)) { images[name] = img }
+        }
+        install(json: d, images: images)
+        return true
     }
 
     /// Picture names the pack asks for.

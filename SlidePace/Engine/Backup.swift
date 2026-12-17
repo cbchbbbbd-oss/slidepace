@@ -18,6 +18,8 @@ struct Backup: Codable {
     var dailyChallenges: [DailyChallenge]
     /// Your choices in Settings (never passwords or the webhook secret).
     var settings: [String: String]
+    /// Extra achievements, challenges and pictures you added.
+    var content: ContentPack? = nil
 
     static let fileName = "SlidePace-backup.json"
 
@@ -60,7 +62,8 @@ extension AppSettings {
 extension Store {
     func makeBackup(settings: [String: String]) -> Backup {
         Backup(subjects: subjects, sessions: sessions, notes: notes, committees: committees, currentCommitteeID: currentCommitteeID,
-               lessons: lessons, coffee: coffee, achievements: achievements, dailyChallenges: dailyChallenges, settings: settings)
+               lessons: lessons, coffee: coffee, achievements: achievements, dailyChallenges: dailyChallenges, settings: settings,
+               content: ContentStore.shared.packWithImages())
     }
 
     func backupData(settings: [String: String]) throws -> Data {
@@ -79,6 +82,10 @@ extension Store {
         let wasQuiet = quiet
         quiet = true
         defer { quiet = wasQuiet }
+        // extra achievements come back first, so they count when the history is checked
+        if let c = b.content, ContentStore.shared.pack == ContentPack(), let d = try? JSONEncoder().encode(c) {
+            ContentStore.shared.install(json: d, images: [:])
+        }
         r.subjects = adoptSubjects(b.subjects)
         let knownCommittees = Set(committees.map(\.id))
         let newCommittees = b.committees.filter { !knownCommittees.contains($0.id) }

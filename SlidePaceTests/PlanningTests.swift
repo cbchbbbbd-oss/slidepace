@@ -515,6 +515,44 @@ final class PlanningTests: XCTestCase {
         XCTAssertEqual(store.countedCups().count, 7)
     }
 
+    // MARK: Google Drive through Shortcuts
+
+    func testShortcutBackupActionAndContentInsideTheBackup() async throws {
+        let content = ContentStore.shared
+        defer { content.install(json: Data("{}".utf8), images: [:]) }
+        let png = UIGraphicsImageRenderer(size: CGSize(width: 6, height: 6)).pngData { ctx in
+            UIColor.blue.setFill(); ctx.fill(CGRect(x: 0, y: 0, width: 6, height: 6))
+        }
+        // one file with its picture inside
+        let pack = ContentPack(achievements: [.init(id: "inside", title: "Picture Inside", image: "inside.png", metric: "coffeeTotal", target: 1)],
+                               images: ["inside.png": png.base64EncodedString()])
+        XCTAssertTrue(content.install(json: try JSONEncoder().encode(pack), images: [:]))
+        XCTAssertNotNil(ContentStore.image(named: "inside.png"))
+        XCTAssertNil(content.pack.images, "pictures are stored as files, not in the pack")
+        XCTAssertEqual(content.packWithImages()?.images?["inside.png"], png.base64EncodedString())
+
+        store.addCoffee()
+        let backup = try store.backupData(settings: [:])
+        let decoded = try Store.decodeBackup(backup)
+        XCTAssertEqual(decoded.content?.achievements?.first?.id, "inside")
+
+        // the app is deleted: the content comes back with the backup
+        content.install(json: Data("{}".utf8), images: [:])
+        try? FileManager.default.removeItem(at: ContentStore.directory.appendingPathComponent("inside.png"))
+        ContentStore.imageCache.removeAllObjects()
+        let fresh = Store(directory: dir.appendingPathComponent("fresh"), exportURL: nil)
+        fresh.merge(decoded)
+        XCTAssertEqual(content.pack.achievements?.first?.id, "inside")
+        XCTAssertNotNil(ContentStore.image(named: "inside.png"))
+        XCTAssertTrue(fresh.hasAchievement("pack:inside"))
+
+        // the action the Shortcuts automation runs
+        UserDefaults.standard.removeObject(forKey: BackupOutbox.lastKey)
+        let result = try await GetBackupIntent().perform()
+        XCTAssertNotNil(result)
+        XCTAssertNotNil(BackupOutbox.lastShortcutBackup)
+    }
+
     func testThemesAndMotivation() {
         XCTAssertEqual(Set(Theme.all.map(\.id)).count, Theme.all.count)
         XCTAssertGreaterThanOrEqual(Theme.all.count, 15)

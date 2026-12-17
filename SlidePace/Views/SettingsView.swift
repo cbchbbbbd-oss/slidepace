@@ -16,6 +16,8 @@ struct SettingsView: View {
     @State private var forestToken = ""
     @State private var showTokenField = false
     @State private var pickingBackup = false
+    @State private var pickingContent = false
+    @Environment(\.openURL) private var openURL
     @State private var backupFile: URL? = nil
     @State private var restoreMessage: String? = nil
 
@@ -26,6 +28,7 @@ struct SettingsView: View {
             heatmapSection
             soundSection
             studyingSection
+            googleDriveSection
             driveSection
             contentSection
             forestSection
@@ -58,19 +61,28 @@ struct SettingsView: View {
                 }
             }
         }
-        .fileImporter(isPresented: $pickingBackup, allowedContentTypes: [.json]) { result in
-            guard case .success(let url) = result else { return }
-            let ok = url.startAccessingSecurityScopedResource()
-            defer { if ok { url.stopAccessingSecurityScopedResource() } }
-            if let data = try? Data(contentsOf: url), let b = try? Store.decodeBackup(data) {
-                let fresh = store.sessions.isEmpty && store.coffee.isEmpty
-                let r = store.merge(b)
-                if fresh { settings.apply(backup: b.settings) }
-                restoreMessage = restoreSummary(r)
-            } else {
-                restoreMessage = Lang.t("This is not a SlidePace backup file.")
+        .background(
+            Color.clear.fileImporter(isPresented: $pickingBackup, allowedContentTypes: [.json]) { result in
+                guard case .success(let url) = result else { return }
+                let ok = url.startAccessingSecurityScopedResource()
+                defer { if ok { url.stopAccessingSecurityScopedResource() } }
+                if let data = try? Data(contentsOf: url), let b = try? Store.decodeBackup(data) {
+                    let fresh = store.sessions.isEmpty && store.coffee.isEmpty
+                    let r = store.merge(b)
+                    if fresh { settings.apply(backup: b.settings) }
+                    restoreMessage = restoreSummary(r)
+                } else {
+                    restoreMessage = Lang.t("This is not a SlidePace backup file.")
+                }
             }
-        }
+        )
+        .background(
+            Color.clear.fileImporter(isPresented: $pickingContent, allowedContentTypes: [.json]) { result in
+                guard case .success(let url) = result else { return }
+                content.install(fileAt: url)
+                store.evaluateAchievements(announce: true)
+            }
+        )
         .onAppear { refreshFiles() }
         .onChange(of: store.sessions.count) { _, _ in refreshFiles() }
     }
@@ -233,16 +245,48 @@ struct SettingsView: View {
                 Button { pickingFolder = true } label: { Label("Choose another folder", systemImage: "folder.badge.gearshape") }
                 Button(role: .destructive) { drive.unlink() } label: { Label("Stop saving to this folder", systemImage: "xmark.circle") }
             } else {
-                Button { pickingFolder = true } label: { Label("Choose Google Drive folder", systemImage: "externaldrive.badge.icloud") }
+                Button { pickingFolder = true } label: { Label("Choose a folder", systemImage: "folder.badge.plus") }
                     .accessibilityIdentifier("driveChooseButton")
             }
             if let err = drive.error {
                 Text(err).font(.footnote).foregroundStyle(Palette.over)
             }
         } header: {
+            Text("Backup folder (iCloud Drive or a drive)")
+        } footer: {
+            Text("For folders the Files picker can choose (iCloud Drive, a USB drive, a Mac server). SlidePace keeps SlidePace-log.csv and SlidePace-backup.json there, plus your content folder. Not for On My iPad › SlidePace, which is deleted with the app.")
+        }
+    }
+
+    private var googleDriveSection: some View {
+        Section {
+            LabeledContent("Last sent by Shortcuts") {
+                Text(BackupOutbox.lastShortcutBackup.map { Heat.formatter("dMMMjm").string(from: $0) } ?? Lang.t("Never"))
+                    .accessibilityIdentifier("shortcutBackupLast")
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                Text("One-time setup in the Shortcuts app:").font(.subheadline.weight(.semibold))
+                Text("1. Automation › New › App › SlidePace › Is Closed › Run Immediately.")
+                Text("2. Add the action “Get SlidePace backup”.")
+                Text("3. Add “Save File”: choose Drive › a folder (e.g. SlidePace), turn off Ask Where to Save, turn on Overwrite If File Exists.")
+                Text("Every time you leave SlidePace, the full backup goes to Google Drive.").foregroundStyle(.secondary)
+            }
+            .font(.footnote)
+            Button { openURL(URL(string: "shortcuts://")!) } label: { Label("Open Shortcuts", systemImage: "square.2.layers.3d") }
+                .accessibilityIdentifier("openShortcuts")
+            if let backupFile {
+                ShareLink(item: backupFile) { Label("Save a backup to Google Drive now", systemImage: "square.and.arrow.up") }
+                    .accessibilityIdentifier("shareBackupNow")
+            }
+            Button { pickingBackup = true } label: { Label("Restore from Google Drive", systemImage: "arrow.down.doc") }
+                .accessibilityIdentifier("restoreFromDrive")
+            if let restoreMessage {
+                Text(restoreMessage).font(.footnote).foregroundStyle(Palette.under)
+            }
+        } header: {
             Text("Backup to Google Drive")
         } footer: {
-            Text("Pick a folder from Google Drive in the Files picker (the Google Drive app must be installed). SlidePace keeps two files there: SlidePace-log.csv (every session, easy to read) and SlidePace-backup.json (everything: sessions, notes, subjects, committees, lessons, coffee, achievements and settings). After deleting and reinstalling the app, choose the same folder and everything comes back. Nothing is ever deleted from these files.")
+            Text("After deleting and reinstalling the app: Restore from Google Drive › Drive › your folder › SlidePace-backup.json. Everything comes back: sessions, plans, coffee, achievements, extra content and settings. Nothing on the iPad is ever removed by a restore.")
         }
     }
 
@@ -255,6 +299,8 @@ struct SettingsView: View {
             TextField("Content link (optional, https://…/content.json)", text: $settings.contentURL)
                 .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
                 .accessibilityIdentifier("contentURLField")
+            Button { pickingContent = true } label: { Label("Add a content file", systemImage: "doc.badge.plus") }
+                .accessibilityIdentifier("addContentFile")
             Button {
                 Task {
                     if let url = URL(string: settings.contentURL.trimmed), !settings.contentURL.trimmed.isEmpty {
@@ -374,7 +420,7 @@ struct SettingsView: View {
     private func refreshFiles() {
         exports = Exporter.writeFiles(store: store)
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("export", isDirectory: true)
-            .appendingPathComponent("SlidePace-backup-\(AppSettings.dayStamp()).json")
+            .appendingPathComponent(Backup.fileName)
         if let d = try? store.backupData(settings: settings.backupValues()), (try? d.write(to: url, options: .atomic)) != nil {
             backupFile = url
         }

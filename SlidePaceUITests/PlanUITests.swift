@@ -176,4 +176,19 @@ final class PlanUITests: SlidePaceUITestCase {
         waitLabel("achievementCount", contains: "24")
         shot("achievements-with-pack")
     }
+
+    func testGoogleDriveBackupButtons() {
+        launch(extra: ["-seedDemo"])
+        wait("backupWarning")
+        tap("settingsButton")
+        waitLabel("shortcutBackupLast", contains: "Never")
+        wait("openShortcuts")
+        wait("restoreFromDrive")
+        tap("shareBackupNow")
+        sleep(2)
+        shot("share-backup-to-drive")
+        let outside = app.otherElements["PopoverDismissRegion"].firstMatch
+        if outside.exists { outside.tap() } else { app.swipeDown() }
+        wait("addContentFile")
+    }
 }
