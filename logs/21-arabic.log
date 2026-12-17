@@ -1,0 +1,117 @@
+Command line invocation:
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project SlidePace.xcodeproj -scheme SlidePace -destination id=8B4A592E-639B-42E0-B86A-6B732DB62A47 -derivedDataPath build/dd "-only-testing:SlidePaceUITests/ScreenshotTests" -resultBundlePath /Users/runner/work/slidepace/slidepace/out/Arabic.xcresult
+
+Writing result bundle at path:
+	/Users/runner/work/slidepace/slidepace/out/Arabic.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:8B4A592E-639B-42E0-B86A-6B732DB62A47, OS:26.2, name:SlidePaceTest }
+{ platform:iOS Simulator, arch:x86_64, id:8B4A592E-639B-42E0-B86A-6B732DB62A47, OS:26.2, name:SlidePaceTest }
+2026-12-17 01:49:04.382 xcodebuild[10120:33594] [MT] IDELaunchReport: 75ff445ba59e1780:75ff445ba59e1780: Finished with error: Simulator device failed to install the application.
+Domain: IXErrorDomain
+Code: 13
+Failure Reason: Missing bundle ID.
+User Info: {
+    DVTErrorCreationDateKey = "2026-12-17 01:49:04 +0000";
+    FunctionName = "+[IXPlaceholder _placeholderForBundle:client:withParent:installType:metadata:placeholderType:mayBeDeltaPackage:isFromSerializedPlaceholder:location:error:]";
+    IDERunOperationFailingWorker = IDELaunchiPhoneSimulatorLauncher;
+    SimCallingSelector = "installApplication:withOptions:error:";
+    SourceFileLine = 777;
+}
+--
+Failed to get bundle ID from /Users/runner/work/slidepace/slidepace/build/dd/Build/Products/Debug-iphonesimulator/SlidePaceUITests-Runner.app
+Domain: IXErrorDomain
+Code: 13
+Failure Reason: Missing bundle ID.
+User Info: {
+    FunctionName = "+[IXPlaceholder _placeholderForBundle:client:withParent:installType:metadata:placeholderType:mayBeDeltaPackage:isFromSerializedPlaceholder:location:error:]";
+    SourceFileLine = 777;
+}
+--
+
+2026-12-17 01:49:04.383 xcodebuild[10120:33594] [MT] IDELaunchReport: 75ff445ba59e1780:75ff445ba59e1780: com.apple.dt.IDERunOperationWorkerFinished {
+    "device_identifier" = "8B4A592E-639B-42E0-B86A-6B732DB62A47";
+    "device_model" = "iPad16,6";
+    "device_osBuild" = "26.2 (23C54)";
+    "device_osBuild_monotonic" = 2302005400;
+    "device_os_variant" = 1;
+    "device_platform" = "com.apple.platform.iphonesimulator";
+    "device_platform_family" = 2;
+    "device_reality" = 2;
+    "device_thinningType" = "iPad16,6-B";
+    "device_transport" = 4;
+    "launchSession_schemeCommand" = Test;
+    "launchSession_schemeCommand_enum" = 2;
+    "launchSession_targetArch" = arm64;
+    "launchSession_targetArch_enum" = 6;
+    "operation_duration_ms" = 877;
+    "operation_errorCode" = 13;
+    "operation_errorDomain" = IXErrorDomain;
+    "operation_errorWorker" = IDELaunchiPhoneSimulatorLauncher;
+    "operation_error_reportable" = 1;
+    "operation_name" = IDERunOperationWorkerGroup;
+    "param_consoleMode" = 0;
+    "param_debugger_attachToExtensions" = 0;
+    "param_debugger_attachToXPC" = 0;
+    "param_debugger_type" = 1;
+    "param_destination_isProxy" = 0;
+    "param_destination_platform" = "com.apple.platform.iphonesimulator";
+    "param_diag_MTE_enable" = 0;
+    "param_diag_MainThreadChecker_stopOnIssue" = 0;
+    "param_diag_MallocStackLogging_enableDuringAttach" = 0;
+    "param_diag_MallocStackLogging_enableForXPC" = 0;
+    "param_diag_allowLocationSimulation" = 1;
+    "param_diag_checker_mtc_enable" = 0;
+    "param_diag_checker_tpc_enable" = 1;
+    "param_diag_gpu_frameCapture_enable" = 3;
+    "param_diag_gpu_shaderValidation_enable" = 0;
+    "param_diag_gpu_validation_enable" = 1;
+    "param_diag_guardMalloc_enable" = 0;
+    "param_diag_memoryGraphOnResourceException" = 0;
+    "param_diag_queueDebugging_enable" = 1;
+    "param_diag_runtimeProfile_generate" = 0;
+    "param_diag_sanitizer_asan_enable" = 0;
+    "param_diag_sanitizer_tsan_enable" = 0;
+    "param_diag_sanitizer_tsan_stopOnIssue" = 0;
+    "param_diag_sanitizer_ubsan_enable" = 0;
+    "param_diag_sanitizer_ubsan_stopOnIssue" = 0;
+    "param_diag_showNonLocalizedStrings" = 0;
+    "param_diag_viewDebugging_enabled" = 0;
+    "param_diag_viewDebugging_insertDylibOnLaunch" = 0;
+    "param_install_style" = 2;
+    "param_launcher_UID" = 2;
+    "param_launcher_allowDeviceSensorReplayData" = 0;
+    "param_launcher_kind" = 0;
+    "param_launcher_style" = 0;
+    "param_launcher_substyle" = 64;
+    "param_lldbVersion_component_idx_1" = 0;
+    "param_lldbVersion_monotonic" = 170302360103;
+    "param_runnable_appExtensionHostRunMode" = 0;
+    "param_runnable_productType" = "com.apple.product-type.application";
+    "param_testing_launchedForTesting" = 1;
+    "param_testing_suppressSimulatorApp" = 1;
+    "param_testing_usingCLI" = 0;
+    "sdk_canonicalName" = "iphonesimulator26.2";
+    "sdk_osVersion" = "26.2";
+    "sdk_platformID" = 7;
+    "sdk_variant" = iphonesimulator;
+    "sdk_version_monotonic" = 2302005700;
+}
+
+
+*** If you believe this error represents a bug, please attach the result bundle at /Users/runner/work/slidepace/slidepace/out/Arabic.xcresult
+
+2026-12-17 01:50:24.675 xcodebuild[10120:33594] [MT] IDETestOperationsObserverDebug: 85.612 elapsed -- Testing started completed.
+2026-12-17 01:50:24.676 xcodebuild[10120:33594] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-17 01:50:24.676 xcodebuild[10120:33594] [MT] IDETestOperationsObserverDebug: 85.613 sec, +85.613 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/slidepace/slidepace/out/Arabic.xcresult
+
+Testing failed:
+	Simulator device failed to install the application.
+	SlidePaceUITests-Runner encountered an error (Failed to install or launch the test runner. (Underlying Error: Simulator device failed to install the application. Missing bundle ID. (Underlying Error: Failed to get bundle ID from /Users/runner/work/slidepace/slidepace/build/dd/Build/Products/Debug-iphonesimulator/SlidePaceUITests-Runner.app. Missing bundle ID.)))
+
+** TEST EXECUTE FAILED **
+
+Testing started
