@@ -129,11 +129,18 @@ class SlidePaceUITestCase: XCTestCase {
     }
 
     func toggleSwitch(_ id: String) -> String {
-        let s = wait(id)
+        _ = wait(id)
+        let sw = app.switches[id].firstMatch
+        let s = sw.exists ? sw : el(id)
         let before = (s.value as? String) ?? ""
-        s.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
+        s.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
         let p = NSPredicate(format: "value != %@", before)
-        _ = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: p, object: s)], timeout: 3)
+        if XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: p, object: s)], timeout: 3) != .completed {
+            // some rows only flip when the switch itself is tapped
+            let inner = s.switches.firstMatch
+            if inner.exists { inner.tap() } else { s.tap() }
+            _ = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: p, object: s)], timeout: 3)
+        }
         return (s.value as? String) ?? ""
     }
 }

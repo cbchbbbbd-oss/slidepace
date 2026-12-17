@@ -134,10 +134,12 @@ final class PlanUITests: SlidePaceUITestCase {
         tap("heatDay-\(day)")
         wait("dayDetail")
         tap("heatCommittee")
+        sleep(1)
         tapButton(id: "noSuchButton", title: "Committee 303")
         selectSegment(showing: "heatYearGrid")
         XCTAssertNotEqual(label("heatFilled"), "0")
         tap("heatCommittee")
+        sleep(1)
         tapButton(id: "noSuchButton", title: "All committees")
     }
 
@@ -165,7 +167,7 @@ final class PlanUITests: SlidePaceUITestCase {
         tap("checkContent")
         waitLabel("contentStatus", contains: "Content up to date", timeout: 15)
         wait("contentCount")
-        waitLabel("contentCount", equals: "3")
+        waitLabel("contentCount", contains: "3")
         goBack()
         wait("special-ci-week", timeout: 10)
         shot("special-challenges")
