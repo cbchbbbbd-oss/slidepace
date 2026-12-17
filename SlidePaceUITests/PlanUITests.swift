@@ -10,7 +10,12 @@ final class PlanUITests: SlidePaceUITestCase {
         tap("committeeBar")
         tap("newCommittee")
         type(into: "committeeName", "Committee 304\n")
-        XCTAssertEqual(toggleSwitch("committeeHasExam"), "1", "exam date switched on")
+        sleep(1)
+        let exam = app.switches["committeeHasExam"].firstMatch
+        XCTAssertTrue(exam.waitForExistence(timeout: 5))
+        exam.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        if (exam.value as? String) != "1" { exam.switches.firstMatch.tap() }
+        waitValue("committeeHasExam", "1")
         tap("committeeSave")
         wait("selectCommittee-Committee 304")
 
@@ -159,6 +164,7 @@ final class PlanUITests: SlidePaceUITestCase {
         type(into: "contentURLField", "http://127.0.0.1:8765/content/content.json")
         tap("checkContent")
         waitLabel("contentStatus", contains: "Content up to date", timeout: 15)
+        wait("contentCount")
         waitLabel("contentCount", equals: "3")
         goBack()
         wait("special-ci-week", timeout: 10)

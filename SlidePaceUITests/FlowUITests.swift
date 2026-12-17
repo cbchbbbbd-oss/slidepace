@@ -420,13 +420,14 @@ final class FlowUITests: SlidePaceUITestCase {
 
         // Export share sheets open
         app.swipeUp()
-        for id in ["exportJSON", "exportCSV"] {
+        for id in ["exportBackup", "exportJSON", "exportCSV"] {
             tap(id)
             sleep(2)
             shot("share-\(id)")
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.08, dy: 0.08)).tap()
+            // close the share popover by tapping outside it (never on a button of the page)
+            let outside = app.otherElements["PopoverDismissRegion"].firstMatch
+            if outside.exists { outside.tap() } else { app.swipeDown() }
             sleep(1)
-            if !el(id).isHittable { app.coordinate(withNormalizedOffset: CGVector(dx: 0.08, dy: 0.5)).tap() }
             wait(id)
         }
 

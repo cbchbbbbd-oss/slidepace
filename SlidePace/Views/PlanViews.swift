@@ -201,7 +201,6 @@ struct CommitteeEditor: View {
                 if let c = committee { name = c.name; hasExam = c.examDate != nil; exam = c.examDate ?? exam }
             }
         }
-        .presentationDetents([.medium])
     }
 }
 
@@ -239,7 +238,6 @@ struct LessonEditor: View {
             }
             .onAppear { text = name; pagesText = pages.map(String.init) ?? "" }
         }
-        .presentationDetents([.medium])
     }
 }
 

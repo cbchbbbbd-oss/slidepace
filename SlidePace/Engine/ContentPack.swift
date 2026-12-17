@@ -10,6 +10,19 @@ struct ContentPack: Codable, Equatable {
     var achievements: [Goal]? = nil
     var challenges: [Goal]? = nil
 
+    init(version: Int = 1, quotes: [String]? = nil, achievements: [Goal]? = nil, challenges: [Goal]? = nil) {
+        self.version = version; self.quotes = quotes; self.achievements = achievements; self.challenges = challenges
+    }
+
+    /// Every field is optional, so a hand-written file with only some of them still works.
+    init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: CodingKeys.self)
+        version = try c.decodeIfPresent(Int.self, forKey: .version) ?? 1
+        quotes = try c.decodeIfPresent([String].self, forKey: .quotes)
+        achievements = try c.decodeIfPresent([Goal].self, forKey: .achievements)
+        challenges = try c.decodeIfPresent([Goal].self, forKey: .challenges)
+    }
+
     /// One achievement or challenge: reach `target` on `metric`, optionally for one subject and between two dates.
     struct Goal: Codable, Equatable, Identifiable {
         var id: String
