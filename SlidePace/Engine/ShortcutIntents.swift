@@ -37,7 +37,7 @@ struct RestoreBackupIntent: AppIntent {
     static let title: LocalizedStringResource = "Restore SlidePace backup"
     static let description = IntentDescription("Brings back everything in a SlidePace backup file. Nothing on this iPad is removed.")
 
-    @Parameter(title: "Backup file", supportedContentTypes: [.json])
+    @Parameter(title: "Backup file", supportedTypeIdentifiers: ["public.json"])
     var file: IntentFile
 
     @MainActor
