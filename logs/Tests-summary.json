@@ -1,0 +1,74 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "57F29134-A702-4E56-A99E-4BD753A00AD9",
+        "deviceName" : "SlidePaceTest",
+        "modelName" : "iPad Pro 13-inch (M4) (16GB)",
+        "osBuildNumber" : "23C54",
+        "osVersion" : "26.2",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 3,
+      "passedTests" : 92,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "SlidePace · Built with macOS 15.8.3",
+  "expectedFailures" : 0,
+  "failedTests" : 3,
+  "finishTime" : 1797518293.036,
+  "passedTests" : 92,
+  "result" : "Failed",
+  "skippedTests" : 0,
+  "startTime" : 1797514394.427,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "XCTAssertEqual failed: (\"0\") is not equal to (\"2\")",
+      "targetName" : "SlidePaceTests",
+      "testIdentifier" : 41,
+      "testIdentifierString" : "PlanningTests/testOneTapActionsDriveTheRunningSession()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceTests/PlanningTests/testOneTapActionsDriveTheRunningSession",
+      "testName" : "testOneTapActionsDriveTheRunningSession()"
+    },
+    {
+      "failureText" : "Failed to get matching snapshot: No matches found for first query match sequence: `Descendants matching type Button` -> `Elements matching predicate 'label CONTAINS[c] \"pause\" OR label CONTAINS[c] \"play\" OR identifier CONTAINS[c] \"play\"'`, given input App element pid: 2584",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 82,
+      "testIdentifierString" : "FlowUITests/testFloatingWindowButtonCountsSlide()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/FlowUITests/testFloatingWindowButtonCountsSlide",
+      "testName" : "testFloatingWindowButtonCountsSlide()"
+    },
+    {
+      "failureText" : "XCTAssertEqual failed: (\"XCTWaiterResult(rawValue: 2)\") is not equal to (\"XCTWaiterResult(rawValue: 1)\") - alertCount is '0', expected '1'",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 84,
+      "testIdentifierString" : "FlowUITests/testStudySessionEveryControl()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/FlowUITests/testStudySessionEveryControl",
+      "testName" : "testStudySessionEveryControl()"
+    }
+  ],
+  "title" : "Test - SlidePace",
+  "topInsights" : [
+    {
+      "category" : "Longest Test Runs",
+      "impact" : "19% of duration",
+      "text" : "1 longest test run with outlier durations exceeding 722.84s (three standard deviations)"
+    },
+    {
+      "category" : "Longest Test Runs",
+      "impact" : "55% of duration",
+      "text" : "2 longest test runs with outlier durations exceeding 1.28s (three standard deviations)"
+    }
+  ],
+  "totalTestCount" : 95
+}
