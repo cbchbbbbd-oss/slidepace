@@ -1,0 +1,106 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "C491DA17-BB89-41DC-AD52-ADF6D074AF52",
+        "deviceName" : "SlidePaceTest",
+        "modelName" : "iPad Pro 13-inch (M4) (16GB)",
+        "osBuildNumber" : "23C54",
+        "osVersion" : "26.2",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 7,
+      "passedTests" : 78,
+      "skippedTests" : 1,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "SlidePace · Built with macOS 15.8.3",
+  "expectedFailures" : 0,
+  "failedTests" : 7,
+  "finishTime" : 1797470636.078,
+  "passedTests" : 78,
+  "result" : "Failed",
+  "skippedTests" : 1,
+  "startTime" : 1797467391.888,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "Test exceeded execution time allowance of 7 minutes",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 86,
+      "testIdentifierString" : "ScreenshotTests/testCaptureScreens()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/ScreenshotTests/testCaptureScreens",
+      "testName" : "testCaptureScreens()"
+    },
+    {
+      "failureText" : "XCTAssertEqual failed: (\"0\") is not equal to (\"1\") - exam date switched on",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 81,
+      "testIdentifierString" : "PlanUITests/testCommitteePlanChallengeAndFinishingALesson()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/PlanUITests/testCommitteePlanChallengeAndFinishingALesson",
+      "testName" : "testCommitteePlanChallengeAndFinishingALesson()"
+    },
+    {
+      "failureText" : "XCTAssertEqual failed: (\"XCTWaiterResult(rawValue: 2)\") is not equal to (\"XCTWaiterResult(rawValue: 1)\") - driveFolder is '<missing>', expected 'DriveTest'",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 70,
+      "testIdentifierString" : "FeatureUITests/testDriveLogIsWrittenAndRestoresAfterReinstall()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/FeatureUITests/testDriveLogIsWrittenAndRestoresAfterReinstall",
+      "testName" : "testDriveLogIsWrittenAndRestoresAfterReinstall()"
+    },
+    {
+      "failureText" : "Test exceeded execution time allowance of 7 minutes",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 76,
+      "testIdentifierString" : "FlowUITests/testSettingsSoundsTogglesAndSanad()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/FlowUITests/testSettingsSoundsTogglesAndSanad",
+      "testName" : "testSettingsSoundsTogglesAndSanad()"
+    },
+    {
+      "failureText" : "XCTAssertTrue failed - counts up, got 0:11",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 73,
+      "testIdentifierString" : "FeatureUITests/testStopwatchWithPagesAndEstimate()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/FeatureUITests/testStopwatchWithPagesAndEstimate",
+      "testName" : "testStopwatchWithPagesAndEstimate()"
+    },
+    {
+      "failureText" : "XCTAssertEqual failed: (\"XCTWaiterResult(rawValue: 2)\") is not equal to (\"XCTWaiterResult(rawValue: 1)\") - pagesDoneField value is 'Optional(3)', expected '4'",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 77,
+      "testIdentifierString" : "FlowUITests/testStudySessionEveryControl()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/FlowUITests/testStudySessionEveryControl",
+      "testName" : "testStudySessionEveryControl()"
+    },
+    {
+      "failureText" : "Test exceeded execution time allowance of 7 minutes",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 78,
+      "testIdentifierString" : "FlowUITests/testSubjectsEditorButtons()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/FlowUITests/testSubjectsEditorButtons",
+      "testName" : "testSubjectsEditorButtons()"
+    }
+  ],
+  "title" : "Test - SlidePace",
+  "topInsights" : [
+    {
+      "category" : "Common Failures",
+      "impact" : "42% of failures",
+      "text" : "3 runs of 3 tests failed with Test exceeded execution time allowance of 7 minutes"
+    },
+    {
+      "category" : "Longest Test Runs",
+      "impact" : "34% of duration",
+      "text" : "1 longest test run with outlier durations exceeding 0.79s (three standard deviations)"
+    }
+  ],
+  "totalTestCount" : 86
+}
