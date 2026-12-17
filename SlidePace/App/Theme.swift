@@ -85,9 +85,7 @@ struct PixelArt: View {
     let name: String
     var size: CGFloat = 40
     var body: some View {
-        Group {
-            if let ui = ContentStore.image(named: name) { Image(uiImage: ui).resizable() } else { Image(name).resizable() }
-        }
-        .interpolation(.none).scaledToFit().frame(width: size, height: size)
+        let image = ContentStore.image(named: name).map { Image(uiImage: $0) } ?? Image(name)
+        return image.resizable().interpolation(.none).scaledToFit().frame(width: size, height: size)
     }
 }
