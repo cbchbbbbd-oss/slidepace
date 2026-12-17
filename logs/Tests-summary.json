@@ -1,0 +1,61 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "E3C06048-45B6-4D83-B321-F12D9C801A0C",
+        "deviceName" : "SlidePaceTest",
+        "modelName" : "iPad Pro 13-inch (M4) (16GB)",
+        "osBuildNumber" : "23C54",
+        "osVersion" : "26.2",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 2,
+      "passedTests" : 92,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "SlidePace · Built with macOS 15.8.3",
+  "expectedFailures" : 0,
+  "failedTests" : 2,
+  "finishTime" : 1797507516.919,
+  "passedTests" : 92,
+  "result" : "Failed",
+  "skippedTests" : 0,
+  "startTime" : 1797503842.842,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "Failed to get matching snapshot: No matches found for first query match sequence: `Descendants matching type Button` -> `Elements matching predicate 'label CONTAINS[c] \"pause\" OR label CONTAINS[c] \"play\" OR identifier CONTAINS[c] \"play\"'`, given input App element pid: 3695",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 81,
+      "testIdentifierString" : "FlowUITests/testFloatingWindowButtonCountsSlide()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/FlowUITests/testFloatingWindowButtonCountsSlide",
+      "testName" : "testFloatingWindowButtonCountsSlide()"
+    },
+    {
+      "failureText" : "XCTAssertTrue failed - missing element backupWarning",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 89,
+      "testIdentifierString" : "PlanUITests/testGoogleDriveBackupButtons()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/PlanUITests/testGoogleDriveBackupButtons",
+      "testName" : "testGoogleDriveBackupButtons()"
+    }
+  ],
+  "title" : "Test - SlidePace",
+  "topInsights" : [
+    {
+      "category" : "Longest Test Runs",
+      "impact" : "34% of duration",
+      "text" : "1 longest test run with outlier durations exceeding 0.66s (three standard deviations)"
+    }
+  ],
+  "totalTestCount" : 94
+}
