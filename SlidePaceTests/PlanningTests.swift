@@ -551,6 +551,7 @@ final class PlanningTests: XCTestCase {
         let result = try await GetBackupIntent().perform()
         XCTAssertNotNil(result)
         XCTAssertNotNil(BackupOutbox.lastShortcutBackup)
+        UserDefaults.standard.removeObject(forKey: BackupOutbox.lastKey)
     }
 
     func testThemesAndMotivation() {

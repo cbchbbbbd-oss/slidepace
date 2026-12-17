@@ -37,7 +37,7 @@ enum LaunchOptions {
     @MainActor static func applyAtLaunch() {
         guard resetData else { return }
         Store.wipeFiles(in: Store.defaultDirectory)
-        for key in AppSettings.Key.all + ["AppleLanguages", "driveBookmark", "driveFolderName", ForestSync.emailKey, ForestSync.sinceKey] {
+        for key in AppSettings.Key.all + ["AppleLanguages", "driveBookmark", "driveFolderName", ForestSync.emailKey, ForestSync.sinceKey, BackupOutbox.lastKey] {
             UserDefaults.standard.removeObject(forKey: key)
         }
         Keychain.delete(ForestSync.tokenAccount)
