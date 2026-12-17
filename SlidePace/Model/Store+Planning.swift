@@ -12,6 +12,11 @@ struct LessonEstimate: Equatable {
     let studied: Double
     let basis: EstimateBasis
     var remaining: Double { max(0, total - studied) }
+    /// Studied about as long as the estimate, but not marked done yet.
+    var almostDone: Bool { remaining < 5 * 60 }
+
+    /// "about 2h 10m left", or "almost done — tick it when finished".
+    var leftText: String { almostDone ? Lang.t("almost done — tick it when finished") : Lang.f("about %@ left", Fmt.duration(remaining)) }
 }
 
 /// The code-only forecast for one subject in one committee.
@@ -231,7 +236,7 @@ extension Store {
                 picked.append(lesson.id)
                 budget -= cost
             }
-            if budget <= 0 { break }
+            if budget <= 0 || picked.count >= 4 { break }
         }
         let c = DailyChallenge(day: day, lessonIDs: picked, hours: hours, createdAt: now)
         dailyChallenges.removeAll { $0.day == day }

@@ -160,7 +160,7 @@ struct HeatmapScreen: View {
     @Environment(\.theme) private var theme
 
     static let noCommittee = UUID(uuidString: "00000000-0000-0000-0000-000000000000")!
-    static let coffeeColor = Color(hex: "#7B4A2A")!
+    static let coffeeColor = Color(hex: "#B5703F")!
 
     private var cal: Calendar { Heat.calendar }
     private var period: DateInterval { cal.dateInterval(of: scale.component, for: anchor)! }

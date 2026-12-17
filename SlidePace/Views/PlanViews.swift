@@ -132,7 +132,7 @@ struct LessonRow: View {
                     if let p = lesson.pages { Text(Lang.f("%@ pages", Fmt.num(p))) }
                     Text(Lang.f("studied %@", Fmt.duration(e.studied)))
                     if !lesson.isDone {
-                        Text("· " + Lang.f("about %@ left", Fmt.duration(e.remaining)))
+                        Text("· " + e.leftText)
                         Text(basis(e.basis)).foregroundStyle(.tertiary)
                     }
                 }
@@ -272,6 +272,7 @@ struct InsightsScreen: View {
         }
         .background(theme.bg.ignoresSafeArea())
         .navigationTitle(Text("Forecast"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     private var overview: some View {

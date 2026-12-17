@@ -429,7 +429,7 @@ struct DailyChallengeCard: View {
             .accessibilityIdentifier("challengeCheck-\(p.name)")
             VStack(alignment: .leading, spacing: 1) {
                 Text(p.name).font(.subheadline.weight(.semibold)).strikethrough(p.isDone).lineLimit(1)
-                Text("\(subject?.name ?? "") · " + (p.isDone ? Lang.t("Done") : Lang.f("about %@ left", Fmt.duration(e.remaining))))
+                Text("\(subject?.name ?? "") · " + (p.isDone ? Lang.t("Done") : e.leftText))
                     .font(.caption).foregroundStyle(.secondary)
             }
             Spacer()

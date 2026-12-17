@@ -10,8 +10,7 @@ final class PlanUITests: SlidePaceUITestCase {
         tap("committeeBar")
         tap("newCommittee")
         type(into: "committeeName", "Committee 304")
-        _ = toggleSwitch("committeeHasExam")
-        wait("committeeExamDate")
+        XCTAssertEqual(toggleSwitch("committeeHasExam"), "1", "exam date switched on")
         tap("committeeSave")
         wait("selectCommittee-Committee 304")
 
