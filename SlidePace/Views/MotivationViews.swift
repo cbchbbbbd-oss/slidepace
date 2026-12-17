@@ -620,7 +620,7 @@ struct CoffeeInsightCard: View {
     private func slotRow(_ s: CoffeeInsight.Slot) -> some View {
         HStack(spacing: 10) {
             PixelArt(name: s.id == "night" || s.id == "evening" ? "PixelMoon" : "PixelSun", size: 20)
-            Text(slotTitle(s.id)).font(.subheadline.weight(.medium)).frame(width: 90, alignment: .leading)
+            Text(slotTitle(s.id).localizedCapitalized).font(.subheadline.weight(.medium)).frame(width: 90, alignment: .leading)
             Text(Lang.f("%@ cups", Fmt.num(s.cups))).font(.caption).foregroundStyle(.secondary).frame(width: 64, alignment: .leading)
             Text(Fmt.duration(s.after)).font(.subheadline.monospacedDigit())
             Spacer()
