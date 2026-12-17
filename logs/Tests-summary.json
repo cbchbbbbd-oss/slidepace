@@ -1,0 +1,93 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "F3ABB6D3-32B0-4694-B5CA-409D652DE4A8",
+        "deviceName" : "SlidePaceTest",
+        "modelName" : "iPad Pro 13-inch (M4) (16GB)",
+        "osBuildNumber" : "23C54",
+        "osVersion" : "26.2",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 6,
+      "passedTests" : 86,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "SlidePace · Built with macOS 15.8.3",
+  "expectedFailures" : 0,
+  "failedTests" : 6,
+  "finishTime" : 1797476904.173,
+  "passedTests" : 86,
+  "result" : "Failed",
+  "skippedTests" : 0,
+  "startTime" : 1797473901.22,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "XCTAssertTrue failed",
+      "targetName" : "SlidePaceTests",
+      "testIdentifier" : 33,
+      "testIdentifierString" : "PlanningTests/testContentPackAddsAchievementsChallengesQuotesAndPictures()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceTests/PlanningTests/testContentPackAddsAchievementsChallengesQuotesAndPictures",
+      "testName" : "testContentPackAddsAchievementsChallengesQuotesAndPictures()"
+    },
+    {
+      "failureText" : "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(\"From Drive\")\")",
+      "targetName" : "SlidePaceTests",
+      "testIdentifier" : 34,
+      "testIdentifierString" : "PlanningTests/testContentPackIsReadFromTheBackupFolder()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceTests/PlanningTests/testContentPackIsReadFromTheBackupFolder",
+      "testName" : "testContentPackIsReadFromTheBackupFolder()"
+    },
+    {
+      "failureText" : "XCTAssertEqual failed: (\"0\") is not equal to (\"1\") - exam date switched on",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 86,
+      "testIdentifierString" : "PlanUITests/testCommitteePlanChallengeAndFinishingALesson()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/PlanUITests/testCommitteePlanChallengeAndFinishingALesson",
+      "testName" : "testCommitteePlanChallengeAndFinishingALesson()"
+    },
+    {
+      "failureText" : "Failed to get matching snapshot: No matches found for first query match sequence: `Descendants matching type Button` -> `Elements matching predicate 'label CONTAINS[c] \"pause\" OR label CONTAINS[c] \"play\" OR identifier CONTAINS[c] \"play\"'`, given input App element pid: 2668",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 80,
+      "testIdentifierString" : "FlowUITests/testFloatingWindowButtonCountsSlide()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/FlowUITests/testFloatingWindowButtonCountsSlide",
+      "testName" : "testFloatingWindowButtonCountsSlide()"
+    },
+    {
+      "failureText" : "XCTAssertEqual failed: (\"XCTWaiterResult(rawValue: 2)\") is not equal to (\"XCTWaiterResult(rawValue: 1)\") - contentCount is '<missing>', expected '3'",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 89,
+      "testIdentifierString" : "PlanUITests/testNewAchievementsArriveWithoutANewApp()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/PlanUITests/testNewAchievementsArriveWithoutANewApp",
+      "testName" : "testNewAchievementsArriveWithoutANewApp()"
+    },
+    {
+      "failureText" : "Test exceeded execution time allowance of 7 minutes",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 81,
+      "testIdentifierString" : "FlowUITests/testSettingsSoundsTogglesAndSanad()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/FlowUITests/testSettingsSoundsTogglesAndSanad",
+      "testName" : "testSettingsSoundsTogglesAndSanad()"
+    }
+  ],
+  "title" : "Test - SlidePace",
+  "topInsights" : [
+    {
+      "category" : "Longest Test Runs",
+      "impact" : "42% of duration",
+      "text" : "2 longest test runs with outlier durations exceeding 0.70s (three standard deviations)"
+    }
+  ],
+  "totalTestCount" : 92
+}

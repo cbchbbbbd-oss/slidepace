@@ -1,0 +1,9 @@
+3 webhook calls
+test | اختبار اتصال من SlidePace ✓
+sessions | ذاكرت Biochemistry لمدة 0 دقيقة، 2 صفحة، 2 سلايد، متوسط 0:08 للسلايد (الحد 0:15)، 0.1 دقيقة للصفحة.
+test | اختبار اتصال من SlidePace ✓
+Traceback (most recent call last):
+  File "/Users/runner/work/slidepace/slidepace/ci/check_webhook.py", line 24, in <module>
+    assert kinds.count("sessions") >= 2, f"expected the manual send and the automatic send, got {kinds}"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: expected the manual send and the automatic send, got ['test', 'sessions', 'test']
