@@ -1,0 +1,22 @@
+Command line invocation:
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project SlidePace.xcodeproj -scheme SlidePace -destination id=08799AD4-365D-4C40-A845-8DE0A40851D4 -derivedDataPath build/dd "-only-testing:SlidePaceUITests/ScreenshotTests" -test-timeouts-enabled YES -default-test-execution-time-allowance 1500 -resultBundlePath /Users/runner/work/slidepace/slidepace/out/Dark.xcresult
+
+Writing result bundle at path:
+	/Users/runner/work/slidepace/slidepace/out/Dark.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:08799AD4-365D-4C40-A845-8DE0A40851D4, OS:26.2, name:SlidePaceTest }
+{ platform:iOS Simulator, arch:x86_64, id:08799AD4-365D-4C40-A845-8DE0A40851D4, OS:26.2, name:SlidePaceTest }
+2026-12-17 10:18:41.140 xcodebuild[11140:36563] [MT] IDETestOperationsObserverDebug: 29.854 elapsed -- Testing started completed.
+2026-12-17 10:18:41.141 xcodebuild[11140:36563] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-17 10:18:41.141 xcodebuild[11140:36563] [MT] IDETestOperationsObserverDebug: 29.854 sec, +29.854 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/slidepace/slidepace/out/Dark.xcresult
+
+Testing failed:
+	Test target SlidePaceUITests encountered an error (The bundle identifier for SlidePace.app couldn’t be read. The application may be damaged or incomplete: “/Users/runner/work/slidepace/slidepace/build/dd/Build/Products/Debug-iphonesimulator/SlidePace.app”.)
+
+** TEST EXECUTE FAILED **
+
+Testing started
