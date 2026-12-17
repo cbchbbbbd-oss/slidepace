@@ -1,0 +1,440 @@
+Command line invocation:
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcodebuild -project SlidePace.xcodeproj -scheme SlidePace -configuration Release -sdk iphoneos -destination generic/platform=iOS -derivedDataPath build/device CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= DEVELOPMENT_TEAM= build
+
+Build settings from command line:
+    CODE_SIGN_IDENTITY = 
+    CODE_SIGNING_ALLOWED = NO
+    CODE_SIGNING_REQUIRED = NO
+    DEVELOPMENT_TEAM = 
+    SDKROOT = iphoneos26.2
+
+note: Using codesigning identity override: 
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target 'SlidePace' in project 'SlidePace' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.2.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/actool --print-asset-tag-combinations --output-format xml1 /Users/runner/work/slidepace/slidepace/SlidePace/Resources/Assets.xcassets
+
+ExecuteExternalTool /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+
+ExecuteExternalTool /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: b5ef6ef343173d4c29510091be5bce0b
+Build description path: /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/XCBuildData/b5ef6ef343173d4c29510091be5bce0b.xcbuilddata
+ClangStatCache /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.2.sdk /Users/runner/work/slidepace/slidepace/build/device/SDKStatCaches.noindex/iphoneos26.2-23C57-dc75598d0054f22ec865fa860f139d722dd23b4ebda140f7210d155ff1243552.sdkstatcache
+    cd /Users/runner/work/slidepace/slidepace/SlidePace.xcodeproj
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.2.sdk -o /Users/runner/work/slidepace/slidepace/build/device/SDKStatCaches.noindex/iphoneos26.2-23C57-dc75598d0054f22ec865fa860f139d722dd23b4ebda140f7210d155ff1243552.sdkstatcache
+
+CreateBuildDirectory /Users/runner/work/slidepace/slidepace/build/device/Build/Products
+    cd /Users/runner/work/slidepace/slidepace/SlidePace.xcodeproj
+    builtin-create-build-directory /Users/runner/work/slidepace/slidepace/build/device/Build/Products
+
+CreateBuildDirectory /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex
+    cd /Users/runner/work/slidepace/slidepace/SlidePace.xcodeproj
+    builtin-create-build-directory /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex
+
+WriteAuxiliaryFile /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace-97164eb6ce97d6ce19c89e847cabac9c-VFS-iphoneos/all-product-headers.yaml
+    cd /Users/runner/work/slidepace/slidepace/SlidePace.xcodeproj
+    write-file /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace-97164eb6ce97d6ce19c89e847cabac9c-VFS-iphoneos/all-product-headers.yaml
+
+CreateBuildDirectory /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos
+    cd /Users/runner/work/slidepace/slidepace/SlidePace.xcodeproj
+    builtin-create-build-directory /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos
+
+CreateBuildDirectory /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+    cd /Users/runner/work/slidepace/slidepace/SlidePace.xcodeproj
+    builtin-create-build-directory /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/ExplicitPrecompiledModules
+    cd /Users/runner/work/slidepace/slidepace/SlidePace.xcodeproj
+    builtin-create-build-directory /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos
+    cd /Users/runner/work/slidepace/slidepace/SlidePace.xcodeproj
+    builtin-create-build-directory /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos
+
+WriteAuxiliaryFile /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/SlidePace.hmap (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    write-file /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/SlidePace.hmap
+
+WriteAuxiliaryFile /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/SlidePace.DependencyStaticMetadataFileList (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    write-file /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/SlidePace.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/SlidePace.DependencyMetadataFileList (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    write-file /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/SlidePace.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/SlidePace-project-headers.hmap (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    write-file /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/SlidePace-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/SlidePace-own-target-headers.hmap (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    write-file /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/SlidePace-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/SlidePace-generated-files.hmap (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    write-file /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/SlidePace-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/SlidePace-all-target-headers.hmap (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    write-file /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/SlidePace-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/SlidePace-all-non-framework-target-headers.hmap (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    write-file /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/SlidePace-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace_const_extract_protocols.json (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    write-file /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace.SwiftFileList (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    write-file /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace.SwiftConstValuesFileList (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    write-file /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace.LinkFileList (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    write-file /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace-OutputFileMap.json (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    write-file /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace-OutputFileMap.json
+
+MkDir /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    /bin/mkdir -p /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app
+
+MkDir /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/assetcatalog_output/thinned (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    /bin/mkdir -p /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/assetcatalog_output/thinned
+
+MkDir /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/assetcatalog_output/unthinned (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    /bin/mkdir -p /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/assetcatalog_output/unthinned
+
+CpResource /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app/tone.wav /Users/runner/work/slidepace/slidepace/SlidePace/Resources/Sounds/tone.wav (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/slidepace/slidepace/SlidePace/Resources/Sounds/tone.wav /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app
+
+GenerateAssetSymbols /Users/runner/work/slidepace/slidepace/SlidePace/Resources/Assets.xcassets (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/actool /Users/runner/work/slidepace/slidepace/SlidePace/Resources/Assets.xcassets --compile /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/assetcatalog_dependencies --output-partial-info-plist /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/assetcatalog_generated_info.plist --app-icon AppIcon --accent-color AccentColor --compress-pngs --enable-on-demand-resources YES --development-region en --target-device iphone --target-device ipad --minimum-deployment-target 17.0 --platform iphoneos --bundle-identifier io.github.mohammedalsaifm4.slidepace --generate-swift-asset-symbol-extensions NO --generate-swift-asset-symbols /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/DerivedSources/GeneratedAssetSymbols.swift --generate-objc-asset-symbols /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/DerivedSources/GeneratedAssetSymbols.h --generate-asset-symbol-index /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/* com.apple.actool.compilation-results */
+/Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/DerivedSources/GeneratedAssetSymbols.h
+/Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/DerivedSources/GeneratedAssetSymbols.swift
+
+
+CpResource /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app/knock.wav /Users/runner/work/slidepace/slidepace/SlidePace/Resources/Sounds/knock.wav (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/slidepace/slidepace/SlidePace/Resources/Sounds/knock.wav /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app
+
+CpResource /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app/chime.wav /Users/runner/work/slidepace/slidepace/SlidePace/Resources/Sounds/chime.wav (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/slidepace/slidepace/SlidePace/Resources/Sounds/chime.wav /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app
+
+CpResource /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app/beep.wav /Users/runner/work/slidepace/slidepace/SlidePace/Resources/Sounds/beep.wav (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/slidepace/slidepace/SlidePace/Resources/Sounds/beep.wav /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app
+
+CpResource /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app/Silkscreen-Regular.ttf /Users/runner/work/slidepace/slidepace/SlidePace/Resources/Fonts/Silkscreen-Regular.ttf (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/slidepace/slidepace/SlidePace/Resources/Fonts/Silkscreen-Regular.ttf /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app
+
+CpResource /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app/Silkscreen-Bold.ttf /Users/runner/work/slidepace/slidepace/SlidePace/Resources/Fonts/Silkscreen-Bold.ttf (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/slidepace/slidepace/SlidePace/Resources/Fonts/Silkscreen-Bold.ttf /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app
+
+CpResource /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app/OFL-Silkscreen.txt /Users/runner/work/slidepace/slidepace/SlidePace/Resources/Fonts/OFL-Silkscreen.txt (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/slidepace/slidepace/SlidePace/Resources/Fonts/OFL-Silkscreen.txt /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app
+
+CopyStringsFile /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app/en.lproj/Localizable.strings /Users/runner/work/slidepace/slidepace/SlidePace/Resources/en.lproj/Localizable.strings (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    builtin-copyStrings --validate --outputencoding binary --outfilename Localizable.strings --outdir /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app/en.lproj -- /Users/runner/work/slidepace/slidepace/SlidePace/Resources/en.lproj/Localizable.strings
+/Users/runner/work/slidepace/slidepace/SlidePace/Resources/en.lproj/Localizable.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'SlidePace' from project 'SlidePace')
+
+CopyStringsFile /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app/ar.lproj/Localizable.strings /Users/runner/work/slidepace/slidepace/SlidePace/Resources/ar.lproj/Localizable.strings (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    builtin-copyStrings --validate --outputencoding binary --outfilename Localizable.strings --outdir /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app/ar.lproj -- /Users/runner/work/slidepace/slidepace/SlidePace/Resources/ar.lproj/Localizable.strings
+/Users/runner/work/slidepace/slidepace/SlidePace/Resources/ar.lproj/Localizable.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'SlidePace' from project 'SlidePace')
+
+CompileAssetCatalogVariant thinned /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app /Users/runner/work/slidepace/slidepace/SlidePace/Resources/Assets.xcassets (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/actool /Users/runner/work/slidepace/slidepace/SlidePace/Resources/Assets.xcassets --compile /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/assetcatalog_output/thinned --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/assetcatalog_dependencies_thinned --output-partial-info-plist /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/assetcatalog_generated_info.plist_thinned --app-icon AppIcon --accent-color AccentColor --compress-pngs --enable-on-demand-resources YES --development-region en --target-device iphone --target-device ipad --minimum-deployment-target 17.0 --platform iphoneos
+/* com.apple.actool.compilation-results */
+/Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/assetcatalog_generated_info.plist_thinned
+/Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/assetcatalog_output/thinned/AppIcon60x60@2x.png
+/Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/assetcatalog_output/thinned/AppIcon76x76@2x~ipad.png
+/Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/assetcatalog_output/thinned/Assets.car
+
+
+SwiftDriver SlidePace normal arm64 com.apple.xcode.tools.swift.compiler (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    builtin-SwiftDriver -- /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name SlidePace -O -whole-module-optimization -enforce-exclusivity\=checked @/Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.2.sdk -target arm64-apple-ios17.0 -g -module-cache-path /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos -F /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos -c -num-threads 4 -Xcc -ivfsstatcache -Xcc /Users/runner/work/slidepace/slidepace/build/device/SDKStatCaches.noindex/iphoneos26.2-23C57-dc75598d0054f22ec865fa860f139d722dd23b4ebda140f7210d155ff1243552.sdkstatcache -output-file-map /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/SlidePace-generated-files.hmap -Xcc -I/Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/SlidePace-own-target-headers.hmap -Xcc -I/Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/SlidePace-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/SlidePace-project-headers.hmap -Xcc -I/Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/include -Xcc -I/Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace-Swift.h -working-directory /Users/runner/work/slidepace/slidepace -no-emit-module-separately-wmo
+
+SwiftDriver\ Compilation SlidePace normal arm64 com.apple.xcode.tools.swift.compiler (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    builtin-Swift-Compilation -- /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name SlidePace -O -whole-module-optimization -enforce-exclusivity\=checked @/Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.2.sdk -target arm64-apple-ios17.0 -g -module-cache-path /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos -F /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos -c -num-threads 4 -Xcc -ivfsstatcache -Xcc /Users/runner/work/slidepace/slidepace/build/device/SDKStatCaches.noindex/iphoneos26.2-23C57-dc75598d0054f22ec865fa860f139d722dd23b4ebda140f7210d155ff1243552.sdkstatcache -output-file-map /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/SlidePace-generated-files.hmap -Xcc -I/Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/SlidePace-own-target-headers.hmap -Xcc -I/Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/SlidePace-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/SlidePace-project-headers.hmap -Xcc -I/Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/include -Xcc -I/Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace-Swift.h -working-directory /Users/runner/work/slidepace/slidepace -no-emit-module-separately-wmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/_Builtin_float-ASNQHSK9HG3LLPZT4S60AAFSJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/_Builtin_stdbool-5FT9RSNCQZGDD21TZUEHBN7BN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/ptrauth-CU95003WUFZAT59TJ9VJODTOS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/SwiftShims-8OBPTUV6SJY9M8QMI5T4YKDO8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/_AvailabilityInternal-77C2JJ1TN8HOC5GL56PHCL0VA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/_Builtin_stdarg-6RCCIUDOVSRHSGL1V2SEOAAP4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/_Builtin_stddef-4YANSD7E48G8KCP8I834MAFZZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/DeveloperToolsSupport-F4F7A26JEU3FIO3VH6Q1SMX2Y.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/ptrcheck-S4QCCEOXETBGQWXMGIK9Z66Y.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/_SwiftConcurrencyShims-6TZJP6Y8GW2SHEX9LECDX1DRL.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/_DarwinFoundation1-74T5ESCR705IM1WNU75RJCN2X.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/_DarwinFoundation2-9K8V7YLO870PNKY72KQK3OBAX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/_Builtin_limits-5FSJ94XS46Q4H7NZY0IYQRX1O.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/_Builtin_tgmath-8LWPV2ETCK8CDZD9SO4ADNPLJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/sys_types-CPWFIJP5X85VAR7BNMQHT6O58.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/_Builtin_stdint-7EFPLV9FUI9HJOI8LREBLVLCM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/_DarwinFoundation3-ET42Z7UI9ORDG37O6EVTMGS5A.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/_Builtin_stdatomic-29255L14LR0ZKZNTNQ8XNNZME.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/_Builtin_intrinsics-N738Y6O5MMKYL1B1RLHDPAJY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/_Builtin_inttypes-5YFF0CX4VMZN8W4Y1W3HPOOY6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/Darwin-A9VD6R4UVJD88IVG0KJ5Z8E3M.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/simd-40VNDWE06BDGSGKP17ZZQBAJS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/ObjectiveC-8U8D9EULU4QPH9TLL66V1LZVK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/MachO-60DDRTSQ38PQ33BZBVK7RS2O6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/os_object-CH0ZCCS0DQJPSMQF0XA5SE770.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/os_workgroup-7ATCAUWR4Z9OLRU3GVMBWGPO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/Dispatch-7LNOEC142W6HL4F1BOZQAX5JY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/CoreFoundation-DHI2E04X2A82M5M2T542HYBOT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/XPC-25MO2WEFCA6UBZRLRYR9CBD1Y.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/dnssd-AP886WESWS75PH2LY3FDYRQN0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/os-DYP3CX54YL1CLK6XCLRMA5DFZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/CoreGraphics-CGERTZOJ98B867STN4N56HEPO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/Security-LWO9YQ26H1IDJ723A5XKK0X5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/CoreAudioTypes-AW6BT71IRVDU72JRONADULWLC.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/AddressBook-5HEWZG9X49QJH44HPU4MWOJIS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/CoreText-CT45G08XJUF0KGFGBXK0N3E23.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/CoreAudio-9JHYA1VOX6WP592NL16WJ4ECD.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/ImageIO-2YYVKLWG6JA41T3X8JL1FHT5C.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/CFNetwork-E18YBI6B678N5Y35093KXM1AP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/Spatial-9T6ZBNN05UY18XFBKSWMLKBCC.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/Foundation-DJEUCU9TNPAJBW0FIH5U9REBZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/UniformTypeIdentifiers-6ROQ6YONYHWHMY370GNCQON3Z.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/Symbols-125LDAPL4I51A91MC118SBN6A.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/OSLog-A7SOOFDQKH8L6ZOJNFUB09R6R.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/_LocationEssentials-3HIA71BG8DPJ09IXGELRBYAR9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/Network-5BFFQLGNBLAKBXBSF796F1F47.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/FileProvider-8GUMYNRFU2DQXYIUR2T45QG00.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/IOSurface-D3Z3SL2P8H0INZM7HZNQQX153.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/CoreData-8RGJI6GCP86RTBQM9WJ87G9F7.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/Metal-3JJ6OJUQWDAAG4MCDTT0HYNA2.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/CoreTransferable-AKFULRWICHTJU5DNEKLLTY4RV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/AVRouting-3NEGPIL5N6TXCDZQXGXK2G8JR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/UserNotifications-AHXZKRL3ALKCRJJCJK3LV2DMP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/OpenGLES-8XMUH62BO4J0QG82OMOGEYN6E.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/CoreLocation-43Z41SCJKTBAKD4IWM8LM72SN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/UIUtilities-DZERNRJ7NU7DGMRJCEX60PD0E.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/CoreMIDI-4JQ30FYEPKGZOFZWGDIRPJL9Z.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/EventKit-EPZTOZUH485YN124CETP8JOTM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/Accessibility-E8G23P49QG9NCLFB84INU4KXY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/CoreVideo-2KGRAGH0G59SK4KVT3VN17UH8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/DataDetection-5UCV95Q6P5CK0KPNRDORGJQ6B.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/AudioToolbox-B6RH6I16NVBUCQSLUGH1Q6ZQO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/CoreImage-DRESGTNCD544V7BDSXZ8AH26D.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/QuartzCore-71SNFGF640B4DTD8PAI5IPNSR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/CoreMedia-8FQ8MYUDV3FZKNCCNYN2EURHI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/SwiftUICore-EL9MWDKEYXIL74GAX7SQ6NAG0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/UIKit-EKCS7Z3QZBB18CMYCJD01YK60.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/MediaToolbox-DHK7LFD0F014VQ20EVLUL0CM8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/AVFAudio-9135ZHIII6HM4MV6HGIOZB7QV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/AVFoundation-8Z6E7441SGYEGJD3F6RGVUTEJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/AVKit-7FH3AWNAS47HABTH64ITVVEXH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/SwiftUI-3203STZCQTRW3YY6U4BIUVKVW.pcm
+
+SwiftCompile normal arm64 Compiling\ AppSettings.swift,\ Backup.swift,\ CalendarExport.swift,\ Components.swift,\ DriveSync.swift,\ FloatingTimer.swift,\ ForestSync.swift,\ HeatmapView.swift,\ HomeView.swift,\ Lang.swift,\ Models.swift,\ MotivationViews.swift,\ PlanViews.swift,\ Planning.swift,\ SanadSync.swift,\ SessionController.swift,\ SessionEngine.swift,\ SessionView.swift,\ SettingsView.swift,\ SlidePaceApp.swift,\ SoundPlayer.swift,\ StatsView.swift,\ Store+Planning.swift,\ Store.swift,\ SubjectEditor.swift,\ Theme.swift,\ GeneratedAssetSymbols.swift /Users/runner/work/slidepace/slidepace/SlidePace/Model/AppSettings.swift /Users/runner/work/slidepace/slidepace/SlidePace/Engine/Backup.swift /Users/runner/work/slidepace/slidepace/SlidePace/Engine/CalendarExport.swift /Users/runner/work/slidepace/slidepace/SlidePace/Views/Components.swift /Users/runner/work/slidepace/slidepace/SlidePace/Engine/DriveSync.swift /Users/runner/work/slidepace/slidepace/SlidePace/Engine/FloatingTimer.swift /Users/runner/work/slidepace/slidepace/SlidePace/Engine/ForestSync.swift /Users/runner/work/slidepace/slidepace/SlidePace/Views/HeatmapView.swift /Users/runner/work/slidepace/slidepace/SlidePace/Views/HomeView.swift /Users/runner/work/slidepace/slidepace/SlidePace/App/Lang.swift /Users/runner/work/slidepace/slidepace/SlidePace/Model/Models.swift /Users/runner/work/slidepace/slidepace/SlidePace/Views/MotivationViews.swift /Users/runner/work/slidepace/slidepace/SlidePace/Views/PlanViews.swift /Users/runner/work/slidepace/slidepace/SlidePace/Model/Planning.swift /Users/runner/work/slidepace/slidepace/SlidePace/Engine/SanadSync.swift /Users/runner/work/slidepace/slidepace/SlidePace/Engine/SessionController.swift /Users/runner/work/slidepace/slidepace/SlidePace/Engine/SessionEngine.swift /Users/runner/work/slidepace/slidepace/SlidePace/Views/SessionView.swift /Users/runner/work/slidepace/slidepace/SlidePace/Views/SettingsView.swift /Users/runner/work/slidepace/slidepace/SlidePace/App/SlidePaceApp.swift /Users/runner/work/slidepace/slidepace/SlidePace/Engine/SoundPlayer.swift /Users/runner/work/slidepace/slidepace/SlidePace/Views/StatsView.swift /Users/runner/work/slidepace/slidepace/SlidePace/Model/Store+Planning.swift /Users/runner/work/slidepace/slidepace/SlidePace/Model/Store.swift /Users/runner/work/slidepace/slidepace/SlidePace/Views/SubjectEditor.swift /Users/runner/work/slidepace/slidepace/SlidePace/App/Theme.swift /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/DerivedSources/GeneratedAssetSymbols.swift /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/os.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/UniformTypeIdentifiers.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/CoreData.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/_DarwinFoundation3.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/CoreMIDI.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/ObjectiveC.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/AudioToolbox.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/Combine.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/Symbols.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/SwiftUICore.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/Synchronization.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/CoreTransferable.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/AVKit.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/XPC.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/FileProvider.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/CoreVideo.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/Network.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/Distributed.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/_AVKit_SwiftUI.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/QuartzCore.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/CoreFoundation.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/Foundation.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/EventKit.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/Charts.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/CoreMedia.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/CoreAudio.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/Accessibility.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/UIKit.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/Spatial.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/AVFAudio.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/OSLog.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/_StringProcessing.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/_Builtin_float.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/CoreText.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/_DarwinFoundation2.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/_Concurrency.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/CoreGraphics.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/System.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/simd.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/Metal.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/SwiftUI.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/Dispatch.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/Swift.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/AVFoundation.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/DeveloperToolsSupport.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/Darwin.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/CoreLocation.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/TipKit.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/Observation.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/DataDetection.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/_DarwinFoundation1.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.2/CoreImage.swiftmodule/arm64e-apple-ios.swiftmodule /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/CoreAudio-9JHYA1VOX6WP592NL16WJ4ECD.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/AVKit-7FH3AWNAS47HABTH64ITVVEXH.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/_DarwinFoundation2-9K8V7YLO870PNKY72KQK3OBAX.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/CFNetwork-E18YBI6B678N5Y35093KXM1AP.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/_Builtin_tgmath-8LWPV2ETCK8CDZD9SO4ADNPLJ.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/UIUtilities-DZERNRJ7NU7DGMRJCEX60PD0E.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/Foundation-DJEUCU9TNPAJBW0FIH5U9REBZ.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/_AvailabilityInternal-77C2JJ1TN8HOC5GL56PHCL0VA.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/MediaToolbox-DHK7LFD0F014VQ20EVLUL0CM8.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/Darwin-A9VD6R4UVJD88IVG0KJ5Z8E3M.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/AudioToolbox-B6RH6I16NVBUCQSLUGH1Q6ZQO.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/AVRouting-3NEGPIL5N6TXCDZQXGXK2G8JR.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/MachO-60DDRTSQ38PQ33BZBVK7RS2O6.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/CoreData-8RGJI6GCP86RTBQM9WJ87G9F7.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/DeveloperToolsSupport-F4F7A26JEU3FIO3VH6Q1SMX2Y.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/CoreMedia-8FQ8MYUDV3FZKNCCNYN2EURHI.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/Spatial-9T6ZBNN05UY18XFBKSWMLKBCC.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/Metal-3JJ6OJUQWDAAG4MCDTT0HYNA2.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/QuartzCore-71SNFGF640B4DTD8PAI5IPNSR.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/CoreLocation-43Z41SCJKTBAKD4IWM8LM72SN.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/OpenGLES-8XMUH62BO4J0QG82OMOGEYN6E.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/_SwiftConcurrencyShims-6TZJP6Y8GW2SHEX9LECDX1DRL.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/os-DYP3CX54YL1CLK6XCLRMA5DFZ.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/_Builtin_stdbool-5FT9RSNCQZGDD21TZUEHBN7BN.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/UIKit-EKCS7Z3QZBB18CMYCJD01YK60.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/CoreFoundation-DHI2E04X2A82M5M2T542HYBOT.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/Network-5BFFQLGNBLAKBXBSF796F1F47.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/ptrcheck-S4QCCEOXETBGQWXMGIK9Z66Y.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/AVFAudio-9135ZHIII6HM4MV6HGIOZB7QV.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/_LocationEssentials-3HIA71BG8DPJ09IXGELRBYAR9.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/ptrauth-CU95003WUFZAT59TJ9VJODTOS.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/CoreText-CT45G08XJUF0KGFGBXK0N3E23.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/_Builtin_limits-5FSJ94XS46Q4H7NZY0IYQRX1O.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/_Builtin_stddef-4YANSD7E48G8KCP8I834MAFZZ.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/_Builtin_stdarg-6RCCIUDOVSRHSGL1V2SEOAAP4.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/DataDetection-5UCV95Q6P5CK0KPNRDORGJQ6B.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/XPC-25MO2WEFCA6UBZRLRYR9CBD1Y.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/CoreTransferable-AKFULRWICHTJU5DNEKLLTY4RV.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/CoreImage-DRESGTNCD544V7BDSXZ8AH26D.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/Security-LWO9YQ26H1IDJ723A5XKK0X5.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/EventKit-EPZTOZUH485YN124CETP8JOTM.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/IOSurface-D3Z3SL2P8H0INZM7HZNQQX153.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/ObjectiveC-8U8D9EULU4QPH9TLL66V1LZVK.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/_Builtin_stdatomic-29255L14LR0ZKZNTNQ8XNNZME.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/SwiftShims-8OBPTUV6SJY9M8QMI5T4YKDO8.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/dnssd-AP886WESWS75PH2LY3FDYRQN0.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/OSLog-A7SOOFDQKH8L6ZOJNFUB09R6R.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/UniformTypeIdentifiers-6ROQ6YONYHWHMY370GNCQON3Z.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/FileProvider-8GUMYNRFU2DQXYIUR2T45QG00.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/_Builtin_stdint-7EFPLV9FUI9HJOI8LREBLVLCM.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/_Builtin_float-ASNQHSK9HG3LLPZT4S60AAFSJ.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/CoreVideo-2KGRAGH0G59SK4KVT3VN17UH8.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/Dispatch-7LNOEC142W6HL4F1BOZQAX5JY.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/CoreMIDI-4JQ30FYEPKGZOFZWGDIRPJL9Z.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/Symbols-125LDAPL4I51A91MC118SBN6A.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/os_object-CH0ZCCS0DQJPSMQF0XA5SE770.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/UserNotifications-AHXZKRL3ALKCRJJCJK3LV2DMP.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/CoreAudioTypes-AW6BT71IRVDU72JRONADULWLC.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/sys_types-CPWFIJP5X85VAR7BNMQHT6O58.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/AVFoundation-8Z6E7441SGYEGJD3F6RGVUTEJ.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/CoreGraphics-CGERTZOJ98B867STN4N56HEPO.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/_Builtin_intrinsics-N738Y6O5MMKYL1B1RLHDPAJY.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/ImageIO-2YYVKLWG6JA41T3X8JL1FHT5C.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/Accessibility-E8G23P49QG9NCLFB84INU4KXY.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/os_workgroup-7ATCAUWR4Z9OLRU3GVMBWGPO.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/SwiftUI-3203STZCQTRW3YY6U4BIUVKVW.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/_DarwinFoundation1-74T5ESCR705IM1WNU75RJCN2X.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/simd-40VNDWE06BDGSGKP17ZZQBAJS.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/AddressBook-5HEWZG9X49QJH44HPU4MWOJIS.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/SwiftUICore-EL9MWDKEYXIL74GAX7SQ6NAG0.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/_Builtin_inttypes-5YFF0CX4VMZN8W4Y1W3HPOOY6.pcm /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/_DarwinFoundation3-ET42Z7UI9ORDG37O6EVTMGS5A.pcm /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace-dependencies-1.json (in target 'SlidePace' from project 'SlidePace')
+CompileSwift normal arm64 (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    
+/Users/runner/work/slidepace/slidepace/SlidePace/Engine/DriveSync.swift:206:54: warning: main actor-isolated static property 'shared' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+    func sync(store: Store, settings: AppSettings = .shared) async {
+                                                     ^
+/Users/runner/work/slidepace/slidepace/SlidePace/Model/AppSettings.swift:6:16: note: static property declared here
+    static let shared = AppSettings()
+               ^
+/Users/runner/work/slidepace/slidepace/SlidePace/Engine/SessionController.swift:24:32: warning: main actor-isolated static property 'shared' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+         sound: SoundPlayer = .shared, time: TimeSource = SystemTime(), startTimer: Bool = true) {
+                               ^
+/Users/runner/work/slidepace/slidepace/SlidePace/Engine/SoundPlayer.swift:20:16: note: static property declared here
+    static let shared = SoundPlayer()
+               ^
+
+LinkAssetCatalog /Users/runner/work/slidepace/slidepace/SlidePace/Resources/Assets.xcassets (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    builtin-linkAssetCatalog --thinned /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/assetcatalog_output/thinned --thinned-dependencies /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/assetcatalog_dependencies_thinned --thinned-info-plist-content /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/assetcatalog_generated_info.plist_thinned --unthinned /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/assetcatalog_output/unthinned --unthinned-dependencies /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/assetcatalog_dependencies_unthinned --unthinned-info-plist-content /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/assetcatalog_generated_info.plist_unthinned --output /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app --plist-output /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/assetcatalog_generated_info.plist
+note: Emplaced /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app/AppIcon76x76@2x~ipad.png (in target 'SlidePace' from project 'SlidePace')
+note: Emplaced /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app/AppIcon60x60@2x.png (in target 'SlidePace' from project 'SlidePace')
+note: Emplaced /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app/Assets.car (in target 'SlidePace' from project 'SlidePace')
+
+ProcessInfoPlistFile /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app/Info.plist /Users/runner/work/slidepace/slidepace/SlidePace/Info.plist (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    builtin-infoPlistUtility /Users/runner/work/slidepace/slidepace/SlidePace/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app/PkgInfo -expandbuildsettings -format binary -platform iphoneos -additionalcontentfile /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/assetcatalog_generated_info.plist -requiredArchitecture arm64 -o /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app/Info.plist
+
+SwiftDriverJobDiscovery normal arm64 Compiling AppSettings.swift, Backup.swift, CalendarExport.swift, Components.swift, DriveSync.swift, FloatingTimer.swift, ForestSync.swift, HeatmapView.swift, HomeView.swift, Lang.swift, Models.swift, MotivationViews.swift, PlanViews.swift, Planning.swift, SanadSync.swift, SessionController.swift, SessionEngine.swift, SessionView.swift, SettingsView.swift, SlidePaceApp.swift, SoundPlayer.swift, StatsView.swift, Store+Planning.swift, Store.swift, SubjectEditor.swift, Theme.swift, GeneratedAssetSymbols.swift (in target 'SlidePace' from project 'SlidePace')
+
+SwiftDriver\ Compilation\ Requirements SlidePace normal arm64 com.apple.xcode.tools.swift.compiler (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name SlidePace -O -whole-module-optimization -enforce-exclusivity\=checked @/Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.2.sdk -target arm64-apple-ios17.0 -g -module-cache-path /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos -F /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos -c -num-threads 4 -Xcc -ivfsstatcache -Xcc /Users/runner/work/slidepace/slidepace/build/device/SDKStatCaches.noindex/iphoneos26.2-23C57-dc75598d0054f22ec865fa860f139d722dd23b4ebda140f7210d155ff1243552.sdkstatcache -output-file-map /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/slidepace/slidepace/build/device/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/SlidePace-generated-files.hmap -Xcc -I/Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/SlidePace-own-target-headers.hmap -Xcc -I/Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/SlidePace-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/SlidePace-project-headers.hmap -Xcc -I/Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/include -Xcc -I/Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace-Swift.h -working-directory /Users/runner/work/slidepace/slidepace -no-emit-module-separately-wmo
+
+SwiftMergeGeneratedHeaders /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/DerivedSources/SlidePace-Swift.h /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace-Swift.h (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace-Swift.h -o /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/DerivedSources/SlidePace-Swift.h
+
+Copy /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.swiftmodule/arm64-apple-ios.swiftdoc /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace.swiftdoc (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace.swiftdoc /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.swiftmodule/arm64-apple-ios.swiftdoc
+
+Copy /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.swiftmodule/arm64-apple-ios.abi.json /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace.abi.json (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace.abi.json /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.swiftmodule/arm64-apple-ios.abi.json
+
+Copy /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.swiftmodule/arm64-apple-ios.swiftmodule /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace.swiftmodule (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace.swiftmodule /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.swiftmodule/arm64-apple-ios.swiftmodule
+
+Copy /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace.swiftsourceinfo (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace.swiftsourceinfo /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo
+
+Ld /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app/SlidePace normal (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0 -isysroot /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.2.sdk -Os -L/Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos -L/Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos -F/Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos -F/Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos -filelist /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @executable_path/Frameworks -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace_lto.o -Xlinker -dependency_info -Xlinker /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace.swiftmodule @/Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace-linker-args.resp -o /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app/SlidePace
+
+CopySwiftLibs /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app/SlidePace --scan-folder /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app/Frameworks --scan-folder /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app/PlugIns --scan-folder /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app/SystemExtensions --scan-folder /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app/Extensions --platform iphoneos --toolchain /Users/runner/Library/Developer/DVTDownloads/MetalToolchain/mounts/058e1b31129b642e40598a87b55aa54b2a29e538/Metal.xctoolchain --toolchain /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os --back-deploy-swift-span
+Ignoring --strip-bitcode because --sign was not passed
+
+ExtractAppIntentsMetadata (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Users/runner/Library/Developer/DVTDownloads/MetalToolchain/mounts/058e1b31129b642e40598a87b55aa54b2a29e538/Metal.xctoolchain --module-name SlidePace --sdk-root /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.2.sdk --xcode-version 17C529 --platform-family iOS --deployment-target 17.0 --bundle-identifier io.github.mohammedalsaifm4.slidepace --output /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app --target-triple arm64-apple-ios17.0 --binary-file /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app/SlidePace --dependency-file /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace_dependency_info.dat --stringsdata-file /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace.SwiftFileList --metadata-file-list /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/SlidePace.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/SlidePace.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/Objects-normal/arm64/SlidePace.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-17 00:21:25.288 appintentsmetadataprocessor[91833:683923] Starting appintentsmetadataprocessor export
+2026-12-17 00:21:25.298 appintentsmetadataprocessor[91833:683923] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+GenerateDSYMFile /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app.dSYM /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app/SlidePace (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app/SlidePace -o /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app.dSYM
+
+AppIntentsSSUTraining (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app/Info.plist --temp-dir-path /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/ssu --bundle-id io.github.mohammedalsaifm4.slidepace --product-path /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app --extracted-metadata-path /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app/Metadata.appintents --metadata-file-list /Users/runner/work/slidepace/slidepace/build/device/Build/Intermediates.noindex/SlidePace.build/Release-iphoneos/SlidePace.build/SlidePace.DependencyMetadataFileList --archive-ssu-assets
+2026-12-17 00:21:25.417 appintentsnltrainingprocessor[91842:683943] Parsing options for appintentsnltrainingprocessor
+2026-12-17 00:21:25.421 appintentsnltrainingprocessor[91842:683943] No AppShortcuts found - Skipping.
+
+RegisterExecutionPolicyException /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    builtin-RegisterExecutionPolicyException /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app
+
+Validate /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    builtin-validationUtility /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app (in target 'SlidePace' from project 'SlidePace')
+    cd /Users/runner/work/slidepace/slidepace
+    /usr/bin/touch -c /Users/runner/work/slidepace/slidepace/build/device/Build/Products/Release-iphoneos/SlidePace.app
+
+** BUILD SUCCEEDED **
+
