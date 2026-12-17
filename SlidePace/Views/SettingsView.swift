@@ -28,6 +28,7 @@ struct SettingsView: View {
             heatmapSection
             soundSection
             studyingSection
+            oneTapSection
             googleDriveSection
             driveSection
             contentSection
@@ -255,6 +256,24 @@ struct SettingsView: View {
             Text("Backup folder (iCloud Drive or a drive)")
         } footer: {
             Text("For folders the Files picker can choose (iCloud Drive, a USB drive, a Mac server). SlidePace keeps SlidePace-log.csv and SlidePace-backup.json there, plus your content folder. Not for On My iPad › SlidePace, which is deleted with the app.")
+        }
+    }
+
+    private var oneTapSection: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("1. Shortcuts app › + › add the action “Next slide” (SlidePace) › name it Next slide.")
+                Text("2. Settings › Accessibility › Touch › AssistiveTouch › on.")
+                Text("3. Custom Actions › Single-Tap › Next slide. (Double-Tap › Undo last slide, Long Press › Pause or resume.)")
+                Text("4. Idle Opacity low, and drag the button next to the floating timer.").foregroundStyle(.secondary)
+            }
+            .font(.footnote)
+            Button { openURL(URL(string: "shortcuts://")!) } label: { Label("Open Shortcuts", systemImage: "square.2.layers.3d") }
+                .accessibilityIdentifier("openShortcutsSlide")
+        } header: {
+            Text("One tap = next slide, from any app")
+        } footer: {
+            Text("The AssistiveTouch button stays on the screen over every app. One tap counts the slide straight away, even while you read in another app. You can also say “Hey Siri, next slide in SlidePace”.")
         }
     }
 

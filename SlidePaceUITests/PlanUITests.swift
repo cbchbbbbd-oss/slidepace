@@ -181,6 +181,7 @@ final class PlanUITests: SlidePaceUITestCase {
         launch(extra: ["-seedDemo"])
         wait("backupWarning")
         tap("settingsButton")
+        wait("shortcutBackupLast")
         waitLabel("shortcutBackupLast", contains: "Never")
         wait("openShortcuts")
         wait("restoreFromDrive")

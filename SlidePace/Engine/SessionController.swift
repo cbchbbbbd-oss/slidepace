@@ -30,6 +30,7 @@ final class SessionController: ObservableObject, Identifiable {
                                estimate: estimate, time: time)
         engine.committeeID = store.currentCommitteeID
         engine.repeatInterval = Double(settings.repeatSeconds)
+        SessionController.current = self
         engine.onAlert = { [weak self] in self?.playAlert() }
         engine.onChange = { [weak self] in self?.engineChanged() }
         floating.autoFloat = settings.autoFloat
@@ -60,6 +61,9 @@ final class SessionController: ObservableObject, Identifiable {
         if !engine.isPaused, Date().timeIntervalSince(lastLiveSave) > 10 { saveLive() }
     }
 
+    /// The session on screen (for the Shortcuts / AssistiveTouch actions).
+    static weak var current: SessionController?
+
     // MARK: User actions
 
     func nextSlide() { engine.nextSlide() }
@@ -81,6 +85,7 @@ final class SessionController: ObservableObject, Identifiable {
         timer?.invalidate()
         timer = nil
         var session = engine.finish()
+        if SessionController.current === self { SessionController.current = nil }
         session.pagesDone = pagesDone
         session.note = note.trimmed
         floating.detach()

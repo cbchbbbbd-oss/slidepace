@@ -525,11 +525,12 @@ final class FlowUITests: SlidePaceUITestCase {
             tree2.name = "springboard-tree-after-tap"; tree2.lifetime = .keepAlways; add(tree2)
             playPause = buttons.firstMatch
         }
-        shot("floating-window-controls")
-        guard playPause.waitForExistence(timeout: 3) else {
+        guard playPause.exists else {
             throw XCTSkip("system floating-window controls not reachable in this simulator")
         }
+        // the system hides these controls after a moment, so tap right away
         playPause.tap()
+        shot("floating-window-controls")
         waitLabel("pipWindowPresses", equals: "1", timeout: 6)
         waitLabel("lapsCount", equals: "1", timeout: 6)
     }

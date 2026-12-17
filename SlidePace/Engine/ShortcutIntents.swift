@@ -64,8 +64,55 @@ struct LogCoffeeIntent: AppIntent {
     }
 }
 
+// MARK: One tap from anywhere (AssistiveTouch, Siri, a keyboard shortcut)
+
+enum SessionIntentError: Error, CustomLocalizedStringResourceConvertible {
+    case noSession
+    var localizedStringResource: LocalizedStringResource { "Start a session in SlidePace first." }
+}
+
+struct NextSlideIntent: AppIntent {
+    static let title: LocalizedStringResource = "Next slide"
+    static let description = IntentDescription("Counts the slide and starts the next one in the running SlidePace session. In stopwatch mode it pauses or resumes.")
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        guard let c = SessionController.current else { throw SessionIntentError.noSession }
+        if c.engine.mode == .stopwatch { c.togglePause() } else { c.nextSlide() }
+        return .result()
+    }
+}
+
+struct UndoSlideIntent: AppIntent {
+    static let title: LocalizedStringResource = "Undo last slide"
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        guard let c = SessionController.current else { throw SessionIntentError.noSession }
+        c.undo()
+        return .result()
+    }
+}
+
+struct PauseResumeIntent: AppIntent {
+    static let title: LocalizedStringResource = "Pause or resume SlidePace"
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        guard let c = SessionController.current else { throw SessionIntentError.noSession }
+        c.togglePause()
+        return .result()
+    }
+}
+
 struct SlidePaceShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
+        AppShortcut(intent: NextSlideIntent(), phrases: ["Next slide in \(.applicationName)", "\(.applicationName) next slide"],
+                    shortTitle: "Next slide", systemImageName: "forward.end.fill")
+        AppShortcut(intent: UndoSlideIntent(), phrases: ["Undo slide in \(.applicationName)"],
+                    shortTitle: "Undo slide", systemImageName: "arrow.uturn.backward")
+        AppShortcut(intent: PauseResumeIntent(), phrases: ["Pause \(.applicationName)"],
+                    shortTitle: "Pause or resume", systemImageName: "playpause.fill")
         AppShortcut(intent: GetBackupIntent(), phrases: ["Back up \(.applicationName)"],
                     shortTitle: "Get backup", systemImageName: "externaldrive.badge.checkmark")
         AppShortcut(intent: RestoreBackupIntent(), phrases: ["Restore \(.applicationName)"],

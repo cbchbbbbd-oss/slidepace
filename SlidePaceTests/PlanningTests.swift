@@ -554,6 +554,25 @@ final class PlanningTests: XCTestCase {
         UserDefaults.standard.removeObject(forKey: BackupOutbox.lastKey)
     }
 
+    func testOneTapActionsDriveTheRunningSession() async throws {
+        do { _ = try await NextSlideIntent().perform(); XCTFail("needs a session") } catch {}
+        let settings = AppSettings(defaults: UserDefaults(suiteName: "tap-\(UUID().uuidString)")!)
+        let c = SessionController(subject: subject, fileName: "Renal.pdf", mode: .slides, store: store, settings: settings,
+                                  sound: SoundPlayer(), startTimer: false)
+        XCTAssertTrue(SessionController.current === c)
+        _ = try await NextSlideIntent().perform()
+        _ = try await NextSlideIntent().perform()
+        XCTAssertEqual(c.engine.completedLaps.count, 2)
+        _ = try await UndoSlideIntent().perform()
+        XCTAssertEqual(c.engine.completedLaps.count, 1)
+        _ = try await PauseResumeIntent().perform()
+        XCTAssertTrue(c.engine.isPaused)
+        _ = try await PauseResumeIntent().perform()
+        XCTAssertFalse(c.engine.isPaused)
+        c.end(syncAfter: false)
+        XCTAssertNil(SessionController.current)
+    }
+
     func testThemesAndMotivation() {
         XCTAssertEqual(Set(Theme.all.map(\.id)).count, Theme.all.count)
         XCTAssertGreaterThanOrEqual(Theme.all.count, 15)
