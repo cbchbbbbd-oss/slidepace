@@ -1,0 +1,61 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "AD63F1F0-9CB5-47A5-B89F-D05B3F102E14",
+        "deviceName" : "SlidePaceTest",
+        "modelName" : "iPad Pro 13-inch (M4) (16GB)",
+        "osBuildNumber" : "23C54",
+        "osVersion" : "26.2",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 2,
+      "passedTests" : 93,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "SlidePace · Built with macOS 15.8.3",
+  "expectedFailures" : 0,
+  "failedTests" : 2,
+  "finishTime" : 1797839306.07,
+  "passedTests" : 93,
+  "result" : "Failed",
+  "skippedTests" : 0,
+  "startTime" : 1797835648.725,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "XCTAssertTrue failed - missing element settingsButton",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 77,
+      "testIdentifierString" : "FeatureUITests/testDriveLogIsWrittenAndRestoresAfterReinstall()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/FeatureUITests/testDriveLogIsWrittenAndRestoresAfterReinstall",
+      "testName" : "testDriveLogIsWrittenAndRestoresAfterReinstall()"
+    },
+    {
+      "failureText" : "XCTAssertEqual failed: (\"XCTWaiterResult(rawValue: 2)\") is not equal to (\"XCTWaiterResult(rawValue: 1)\") - alertCount is '0', expected '1'",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 84,
+      "testIdentifierString" : "FlowUITests/testStudySessionEveryControl()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/FlowUITests/testStudySessionEveryControl",
+      "testName" : "testStudySessionEveryControl()"
+    }
+  ],
+  "title" : "Test - SlidePace",
+  "topInsights" : [
+    {
+      "category" : "Longest Test Runs",
+      "impact" : "33% of duration",
+      "text" : "1 longest test run with outlier durations exceeding 0.58s (three standard deviations)"
+    }
+  ],
+  "totalTestCount" : 95
+}
