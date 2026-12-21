@@ -9,8 +9,45 @@ OUT = sys.argv[2]
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 
+# A stand-in for the Google Apps Script "Drive Relay": POST /relay answers with a 302 like Apps Script does,
+# and the result is fetched with a GET from /relay-result/<n>. Files live in memory, in relay.json on exit.
+RELAY_TOKEN = "relay-test-token"
+RELAY_FILES = {}
+RELAY_RESULTS = {}
+RELAY_LOG = OUT.replace(".jsonl", "") + "-relay.jsonl"
+
+def relay(req):
+    if req.get("token") != RELAY_TOKEN:
+        return {"ok": False, "error": "unauthorized"}
+    action = req.get("action", "save")
+    if action == "ping":
+        return {"ok": True, "time": "now"}
+    if req.get("folder") not in ("SlidePace", "Hermes (1)"):
+        return {"ok": False, "error": "folder not allowed"}
+    key = req["folder"] + "/" + str(req.get("name", ""))
+    if action == "get":
+        if key not in RELAY_FILES:
+            content_path = os.path.join(HERE, "content", "content.json")
+            if req.get("name") == "SlidePace-content.json" and os.path.isfile(content_path):
+                return {"ok": True, "content": open(content_path).read()}
+            return {"ok": False, "error": "not found"}
+        return {"ok": True, "content": RELAY_FILES[key]}
+    content = str(req.get("content") or "")
+    if not content:
+        return {"ok": False, "error": "empty content refused"}
+    RELAY_FILES[key] = content
+    return {"ok": True, "name": req.get("name"), "size": len(content)}
+
 class H(BaseHTTPRequestHandler):
     def do_GET(self):
+        if self.path.startswith("/relay-result/"):
+            data = json.dumps(RELAY_RESULTS.pop(self.path.rsplit("/", 1)[-1], {"ok": False, "error": "gone"})).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
         name = self.path.rsplit("/", 1)[-1]
         path = os.path.join(HERE, "content", name)
         if not self.path.startswith("/content/") or not os.path.isfile(path):
@@ -25,6 +62,22 @@ class H(BaseHTTPRequestHandler):
     def do_POST(self):
         n = int(self.headers.get("Content-Length", 0))
         body = self.rfile.read(n).decode("utf-8", "replace")
+        if self.path == "/relay":
+            try:
+                req = json.loads(body)
+            except Exception:
+                req = {}
+            result = relay(req)
+            with open(RELAY_LOG, "a") as f:
+                f.write(json.dumps({"action": req.get("action"), "name": req.get("name"), "ok": result["ok"],
+                                    "size": len(str(req.get("content") or ""))}) + "\n")
+            rid = str(len(RELAY_RESULTS) + 1) + "-" + str(id(result))
+            RELAY_RESULTS[rid] = result
+            self.send_response(302)
+            self.send_header("Location", "/relay-result/" + rid)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         rec = {"path": self.path, "authorization": self.headers.get("Authorization"),
                "content_type": self.headers.get("Content-Type"), "body": body}
         with open(OUT, "a") as f:

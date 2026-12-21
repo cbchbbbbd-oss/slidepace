@@ -17,6 +17,9 @@ struct SettingsView: View {
     @State private var showTokenField = false
     @State private var pickingBackup = false
     @State private var pickingContent = false
+    @ObservedObject private var relay = RelaySync.shared
+    @State private var relayURL = RelaySync.shared.urlText
+    @State private var relayToken = ""
     @Environment(\.openURL) private var openURL
     @State private var backupFile: URL? = nil
     @State private var restoreMessage: String? = nil
@@ -279,25 +282,49 @@ struct SettingsView: View {
 
     private var googleDriveSection: some View {
         Section {
-            LabeledContent("Last sent by Shortcuts") {
-                Text(BackupOutbox.lastShortcutBackup.map { Heat.formatter("dMMMjm").string(from: $0) } ?? Lang.t("Never"))
-                    .accessibilityIdentifier("shortcutBackupLast")
+            TextField("Relay link (https://script.google.com/macros/s/…/exec)", text: $relayURL)
+                .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
+                .accessibilityIdentifier("relayURLField")
+            SecureField(relay.hasToken ? Lang.t("Token saved — type to replace") : Lang.t("Token"), text: $relayToken)
+                .textInputAutocapitalization(.never).autocorrectionDisabled()
+                .accessibilityIdentifier("relayTokenField")
+            Button {
+                relay.configure(url: relayURL, token: relayToken)
+                relayToken = ""
+                Task { await relay.test() }
+            } label: { Label("Save and test", systemImage: "checkmark.shield") }
+            .disabled(relayURL.trimmed.isEmpty || (relayToken.trimmed.isEmpty && !relay.hasToken))
+            .accessibilityIdentifier("relaySaveTest")
+            LabeledContent("Last saved to Drive") {
+                Text(relay.lastSaved.map { Heat.formatter("dMMMjm").string(from: $0) } ?? Lang.t("Never"))
+                    .accessibilityIdentifier("relayLastSaved")
             }
-            VStack(alignment: .leading, spacing: 6) {
-                Text("One-time setup in the Shortcuts app:").font(.subheadline.weight(.semibold))
-                Text("1. Automation › New › App › SlidePace › Is Closed › Run Immediately.")
-                Text("2. Add the action “Get SlidePace backup”.")
-                Text("3. Add “Save File”: choose Drive › a folder (e.g. SlidePace), turn off Ask Where to Save, turn on Overwrite If File Exists.")
-                Text("Every time you leave SlidePace, the full backup goes to Google Drive.").foregroundStyle(.secondary)
+            Button {
+                Task { await relay.send(store: store, settings: settings, force: true) }
+            } label: { Label("Save to Google Drive now", systemImage: "icloud.and.arrow.up") }
+            .disabled(!relay.isConfigured || relay.isBusy)
+            .accessibilityIdentifier("relaySendNow")
+            Button {
+                Task { _ = await relay.restore(store: store, settings: settings) }
+            } label: { Label("Restore from Google Drive", systemImage: "arrow.down.doc") }
+            .disabled(!relay.isConfigured || relay.isBusy)
+            .accessibilityIdentifier("relayRestore")
+            if relay.isBusy { ProgressView() }
+            if let s = relay.status {
+                Text(s).font(.footnote).foregroundStyle(Palette.under).accessibilityIdentifier("relayStatus")
             }
-            .font(.footnote)
-            Button { openURL(URL(string: "shortcuts://")!) } label: { Label("Open Shortcuts", systemImage: "square.2.layers.3d") }
-                .accessibilityIdentifier("openShortcuts")
+            if let e = relay.error {
+                Text(e).font(.footnote).foregroundStyle(Palette.over).accessibilityIdentifier("relayError")
+            }
+            if relay.isConfigured {
+                Button(role: .destructive) { relay.forget(); relayURL = "" } label: { Label("Remove link and token", systemImage: "xmark.circle") }
+                    .accessibilityIdentifier("relayForget")
+            }
             if let backupFile {
-                ShareLink(item: backupFile) { Label("Save a backup to Google Drive now", systemImage: "square.and.arrow.up") }
+                ShareLink(item: backupFile) { Label("Share a backup file", systemImage: "square.and.arrow.up") }
                     .accessibilityIdentifier("shareBackupNow")
             }
-            Button { pickingBackup = true } label: { Label("Restore from Google Drive", systemImage: "arrow.down.doc") }
+            Button { pickingBackup = true } label: { Label("Restore from a file", systemImage: "doc") }
                 .accessibilityIdentifier("restoreFromDrive")
             if let restoreMessage {
                 Text(restoreMessage).font(.footnote).foregroundStyle(Palette.under)
@@ -305,7 +332,7 @@ struct SettingsView: View {
         } header: {
             Text("Backup to Google Drive")
         } footer: {
-            Text("After deleting and reinstalling the app: Restore from Google Drive › Drive › your folder › SlidePace-backup.json. Everything comes back: sessions, plans, coffee, achievements, extra content and settings. Nothing on the iPad is ever removed by a restore.")
+            Text("Uses the Drive Relay script in your own Google account. SlidePace saves SlidePace-backup.json and SlidePace-log.csv in Google Drive › SlidePace after every session and whenever you leave the app, plus one dated copy a day in SlidePace › history. After reinstalling: paste the link and token again, then Restore from Google Drive. The token stays in this iPad's Keychain and is never put in the backup.")
         }
     }
 

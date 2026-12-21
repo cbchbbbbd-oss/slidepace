@@ -177,19 +177,39 @@ final class PlanUITests: SlidePaceUITestCase {
         shot("achievements-with-pack")
     }
 
-    func testGoogleDriveBackupButtons() {
+    func testGoogleDriveRelayBackupAndRestore() {
         launch(extra: ["-seedDemo"])
         wait("backupWarning")
         tap("settingsButton")
-        wait("shortcutBackupLast")
-        waitLabel("shortcutBackupLast", contains: "Never")
-        wait("openShortcuts")
-        wait("restoreFromDrive")
-        tap("shareBackupNow")
-        sleep(2)
-        shot("share-backup-to-drive")
-        let outside = app.otherElements["PopoverDismissRegion"].firstMatch
-        if outside.exists { outside.tap() } else { app.swipeDown() }
-        wait("addContentFile")
+        wait("relayURLField")
+        XCTAssertFalse(el("relaySendNow").isEnabled, "nothing to send to before the link is set")
+        // a wrong token is refused by the relay
+        type(into: "relayURLField", "http://127.0.0.1:8765/relay")
+        type(into: "relayTokenField", "wrong")
+        tap("relaySaveTest")
+        waitLabel("relayError", contains: "unauthorized", timeout: 15)
+        type(into: "relayTokenField", "relay-test-token")
+        tap("relaySaveTest")
+        waitLabel("relayStatus", contains: "Google Drive", timeout: 15)
+        waitLabel("relayLastSaved", contains: "Never")
+        tap("relaySendNow")
+        let saved = NSPredicate(format: "NOT (label CONTAINS[c] 'Never')")
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: saved, object: el("relayLastSaved"))], timeout: 20), .completed)
+        shot("relay-saved")
+
+        // delete the app's data: a fresh start with the same link brings everything back
+        launch(extra: [])
+        tap("settingsButton")
+        type(into: "relayURLField", "http://127.0.0.1:8765/relay", clear: true)
+        type(into: "relayTokenField", "relay-test-token")
+        tap("relaySaveTest")
+        waitLabel("relayStatus", contains: "Google Drive", timeout: 15)
+        tap("relayRestore")
+        waitLabel("relayStatus", contains: "sessions", timeout: 30)
+        XCTAssertFalse(label("relayStatus").contains(": 0 sessions"), "sessions came back: \(label("relayStatus"))")
+        shot("relay-restored")
+        goBack()
+        wait("subject-Pathology", timeout: 10)
+        XCTAssertFalse(el("backupWarning").exists, "with the relay set there is no warning")
     }
 }

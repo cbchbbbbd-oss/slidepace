@@ -40,6 +40,8 @@ enum LaunchOptions {
         for key in AppSettings.Key.all + ["AppleLanguages", "driveBookmark", "driveFolderName", ForestSync.emailKey, ForestSync.sinceKey, BackupOutbox.lastKey] {
             UserDefaults.standard.removeObject(forKey: key)
         }
+        for key in ["relayURL", "relayToken"] { Keychain.delete(key) }
+        for key in ["relayLastSaved", "relayPending"] { UserDefaults.standard.removeObject(forKey: key) }
         Keychain.delete(ForestSync.tokenAccount)
     }
 }

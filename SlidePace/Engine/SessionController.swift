@@ -99,6 +99,7 @@ final class SessionController: ObservableObject, Identifiable {
             let store = store, settings = settings
             Task {
                 if settings.autoSend && settings.hasWebhook { await SanadSync.shared.sendPending(store: store, settings: settings) }
+                await RelaySync.shared.send(store: store, settings: settings, force: true)
                 await DriveSync.shared.sync(store: store)
                 await ForestSync.shared.plantPending(store: store, settings: settings)
             }

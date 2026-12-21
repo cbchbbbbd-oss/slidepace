@@ -48,6 +48,7 @@ struct RootView: View {
                 Task { await syncEverything() }
             }
             if phase == .background {
+                RelaySync.shared.sendInBackground(store: store, settings: settings)
                 WidgetSync.publish(store: store, settings: settings)
                 BackupOutbox.writeToDocuments(store: store, settings: settings)
             }
@@ -84,6 +85,8 @@ struct RootView: View {
     }
 
     private func syncEverything() async {
+        if RelaySync.shared.pending { await RelaySync.shared.send(store: store, settings: settings, force: true) }
+        await RelaySync.shared.fetchContent(store: store)
         if let url = URL(string: settings.contentURL.trimmed), !settings.contentURL.trimmed.isEmpty {
             await ContentStore.shared.update(from: url)
             store.evaluateAchievements(announce: true)
@@ -124,6 +127,7 @@ struct HomeView: View {
     let onStart: (StartTarget) -> Void
     @Environment(\.theme) private var theme
     @ObservedObject private var drive = DriveSync.shared
+    @ObservedObject private var relay = RelaySync.shared
     @ObservedObject private var content = ContentStore.shared
 
     @State private var editor: EditorTarget? = nil
@@ -138,7 +142,7 @@ struct HomeView: View {
                 if let notice = store.notice {
                     NoticeBanner(text: notice) { withAnimation { store.notice = nil } }
                 }
-                if !drive.isLinked && !store.sessions.isEmpty
+                if !drive.isLinked && !store.sessions.isEmpty && !relay.isConfigured
                     && (BackupOutbox.lastShortcutBackup.map { Date().timeIntervalSince($0) > 3 * 86400 } ?? true) {
                     NavigationLink { SettingsView() } label: {
                         HStack(spacing: 12) {
