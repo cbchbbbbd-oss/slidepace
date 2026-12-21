@@ -282,7 +282,7 @@ struct SettingsView: View {
 
     private var googleDriveSection: some View {
         Section {
-            TextField("Relay link (https://script.google.com/macros/s/…/exec)", text: $relayURL)
+            TextField("Relay link (ends with /exec)", text: $relayURL)
                 .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
                 .accessibilityIdentifier("relayURLField")
             SecureField(relay.hasToken ? Lang.t("Token saved — type to replace") : Lang.t("Token"), text: $relayToken)
