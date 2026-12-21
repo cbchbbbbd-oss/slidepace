@@ -115,6 +115,23 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(e.slideNumber, 1)
     }
 
+    func testUndoToASlideThatRanOverWithoutBeepingBeepsOnce() {
+        let (e, t) = makeEngine(seconds: 60)
+        var sounds = 0
+        e.onAlert = { sounds += 1 }
+        t.advance(20); e.tick()
+        XCTAssertTrue(e.nextSlide())          // went on before the limit: slide 1 never beeped
+        t.advance(50)
+        e.undo()                               // slide 1 is now at 70 s, past its minute
+        XCTAssertTrue(e.isOver)
+        e.tick(); XCTAssertEqual(sounds, 1)
+        e.tick(); XCTAssertEqual(sounds, 1)    // only once
+        XCTAssertTrue(e.nextSlide())
+        t.advance(2)
+        e.undo()                               // back again: it already beeped
+        e.tick(); XCTAssertEqual(sounds, 1)
+    }
+
     func testTargetIsClampedToQuarterMinutes() {
         let (e, _) = makeEngine()
         e.setTarget(5); XCTAssertEqual(e.target, 15)

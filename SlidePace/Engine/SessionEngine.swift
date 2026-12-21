@@ -37,6 +37,8 @@ final class SessionEngine: ObservableObject {
     private var resumedAt: Date?
     private var alertedLap = -1
     private var alertedStep = -1
+    /// Slides (by number) that already beeped, so Undo does not beep again for them but still beeps for one that never did.
+    private var beepedSlides = Set<Int>()
 
     init(subject: Subject, fileName: String, mode: StudyMode = .slides, pagesPlanned: Int? = nil,
          estimate: Double? = nil, time: TimeSource = SystemTime()) {
@@ -102,6 +104,7 @@ final class SessionEngine: ObservableObject {
         lapMarks.append(a)
         alertedLap = -1
         alertedStep = -1
+        beepedSlides = beepedSlides.filter { $0 < lapMarks.count }
         changed()
         return true
     }
@@ -110,6 +113,8 @@ final class SessionEngine: ObservableObject {
         guard !isFinished, !lapMarks.isEmpty else { return }
         lapMarks.removeLast()
         syncAlertState()
+        // a slide that ran over while it was not the current one (for example you went on before the limit, came back late) still beeps once
+        if isOver && !beepedSlides.contains(lapMarks.count) { alertedLap = -1; alertedStep = -1 }
         changed()
     }
 
@@ -177,6 +182,7 @@ final class SessionEngine: ObservableObject {
     }
 
     private func fire() {
+        beepedSlides.insert(lapMarks.count)
         alertCount += 1
         onAlert?()
     }
