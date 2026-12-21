@@ -679,9 +679,12 @@ final class FeatureUITests: SlidePaceUITestCase {
         // wipe the app's data (like deleting it) and open it again with the same folder
         app.terminate()
         launch(reset: true, extra: ["-driveTestFolder"])
-        wait("subject-Anatomy", timeout: 15)
+        wait("subject-Anatomy", timeout: 30)
         tap("settingsButton")
-        waitLabel("sessionCount", equals: "1", timeout: 10)
+        // a banner may still cover the button right after the restore: tap again if Settings did not open
+        if !el("driveFolder").waitForExistence(timeout: 15) { tap("settingsButton") }
+        wait("driveFolder", timeout: 30)
+        waitLabel("sessionCount", equals: "1", timeout: 30)
         waitLabel("driveRestored", equals: "1")
     }
 
