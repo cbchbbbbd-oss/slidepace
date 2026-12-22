@@ -91,7 +91,7 @@ jobs:
           set +e
           ONLY=$(echo "$COMMIT_MSG" | sed -n 's/.*\[only:\([^]]*\)\].*/\1/p')
           FILTER=""
-          [ -n "$ONLY" ] && FILTER="-only-testing:$ONLY" && echo "only: $ONLY"
+          [ -n "$ONLY" ] && FILTER=$(for o in $ONLY; do printf -- "-only-testing:%s " "$o"; done) && echo "only: $ONLY"
           xcodebuild test-without-building -project SlidePace.xcodeproj -scheme SlidePace \
             -destination "id=$UDID" -derivedDataPath build/dd -parallel-testing-enabled NO $FILTER \
             -test-timeouts-enabled YES -default-test-execution-time-allowance 900 -maximum-test-execution-time-allowance 1500 \

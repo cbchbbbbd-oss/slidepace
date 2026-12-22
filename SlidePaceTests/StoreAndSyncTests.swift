@@ -422,6 +422,7 @@ final class ForestTests: XCTestCase {
     func testSameHourInBothAppsCountsOnce() async {
         await forest.signIn(email: "me@x.com", password: "pw", store: store, settings: settings)
         let now = Date(), s = session(60, endedAgo: 5, now: now)
+        forest.setConnectedSince(now.addingTimeInterval(-86400))
         store.addSessions([s])
         // Forest was running too: a tree over the same hour, and another one much earlier
         let old = StubProtocol.responder

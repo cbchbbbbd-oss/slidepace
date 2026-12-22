@@ -659,6 +659,7 @@ final class FeatureUITests: SlidePaceUITestCase {
         app.buttons["العربية"].tap()
         XCTAssertTrue(app.staticTexts["المواد"].waitForExistence(timeout: 8), "the app switched to Arabic")
         shot("home-arabic-switched")
+        sleep(2)   // the whole screen is being rebuilt in the other language
         tap("settingsButton")
         tap("languagePicker")
         app.buttons["English"].tap()
