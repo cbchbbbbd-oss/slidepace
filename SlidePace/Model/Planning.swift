@@ -6,6 +6,8 @@ struct Committee: Identifiable, Codable, Hashable {
     var name: String
     var examDate: Date? = nil
     var createdAt = Date()
+    /// When the current revision round (going through everything again) began.
+    var revisionStartedAt: Date? = nil
 
     init(id: UUID = UUID(), name: String, examDate: Date? = nil, createdAt: Date = Date()) {
         self.id = id; self.name = name; self.examDate = examDate; self.createdAt = createdAt
@@ -17,6 +19,7 @@ struct Committee: Identifiable, Codable, Hashable {
         name = try c.decodeIfPresent(String.self, forKey: .name) ?? "Committee"
         examDate = try c.decodeIfPresent(Date.self, forKey: .examDate)
         createdAt = try c.decodeIfPresent(Date.self, forKey: .createdAt) ?? Date()
+        revisionStartedAt = try c.decodeIfPresent(Date.self, forKey: .revisionStartedAt)
     }
 
     func daysToExam(from now: Date = Date()) -> Int? {
@@ -37,8 +40,23 @@ struct PlannedLesson: Identifiable, Codable, Hashable {
     var doneAt: Date? = nil
     /// Taken off the plan (kept so the history of the plan stays readable).
     var dropped = false
+    // From the committee's timetable (all optional: lessons typed by hand have none of it).
+    /// "2026-12-22": the day of the lecture.
+    var day: String? = nil
+    var start: String? = nil
+    var end: String? = nil
+    var lecturer: String? = nil
+    var online = false
+    /// The lecture was cancelled. Kept, but it no longer counts as work left.
+    var cancelled = false
+    /// Came from an imported timetable.
+    var scheduled = false
+    /// Every time you went through it again after finishing it.
+    var revisedAt: [Date] = []
 
     var isDone: Bool { doneAt != nil }
+    /// Still part of the plan.
+    var counts: Bool { !dropped && !cancelled }
 
     init(id: UUID = UUID(), subjectID: UUID, committeeID: UUID, name: String, pages: Int? = nil,
          createdAt: Date = Date(), doneAt: Date? = nil) {
@@ -56,6 +74,14 @@ struct PlannedLesson: Identifiable, Codable, Hashable {
         createdAt = try c.decodeIfPresent(Date.self, forKey: .createdAt) ?? Date()
         doneAt = try c.decodeIfPresent(Date.self, forKey: .doneAt)
         dropped = try c.decodeIfPresent(Bool.self, forKey: .dropped) ?? false
+        day = try c.decodeIfPresent(String.self, forKey: .day)
+        start = try c.decodeIfPresent(String.self, forKey: .start)
+        end = try c.decodeIfPresent(String.self, forKey: .end)
+        lecturer = try c.decodeIfPresent(String.self, forKey: .lecturer)
+        online = try c.decodeIfPresent(Bool.self, forKey: .online) ?? false
+        cancelled = try c.decodeIfPresent(Bool.self, forKey: .cancelled) ?? false
+        scheduled = try c.decodeIfPresent(Bool.self, forKey: .scheduled) ?? false
+        revisedAt = try c.decodeIfPresent([Date].self, forKey: .revisedAt) ?? []
     }
 }
 

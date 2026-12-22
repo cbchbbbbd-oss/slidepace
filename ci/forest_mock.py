@@ -50,6 +50,9 @@ class H(BaseHTTPRequestHandler):
             return self.send(401, {"error": "unauthorized"})
         if u.path == "/api/v1/tags":
             return self.send(200, {"tags": TAGS})
+        if u.path == "/api/v1/users/7":
+            alive = [p for p in PLANTS + PLANTED if p["is_success"]]
+            return self.send(200, {"id": 7, "health_tree_count": len(alive), "dead_tree_count": len(PLANTS) + len(PLANTED) - len(alive), "total_minutes": 0})
         if u.path == "/api/v1/plants":
             q = parse_qs(u.query)
             since = q.get("from_date", ["1970-01-01T00:00:00.000Z"])[0]

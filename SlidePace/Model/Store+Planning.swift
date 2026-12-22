@@ -87,7 +87,9 @@ extension Store {
 
     func plannedLessons(subjectID: UUID, committeeID: UUID?) -> [PlannedLesson] {
         guard let committeeID else { return [] }
-        return lessons.filter { $0.subjectID == subjectID && $0.committeeID == committeeID && !$0.dropped }
+        // timetable order first, then the order they were added
+        return lessons.filter { $0.subjectID == subjectID && $0.committeeID == committeeID && $0.counts }
+            .enumerated().sorted { ($0.element.day ?? "", $0.element.start ?? "", $0.offset) < ($1.element.day ?? "", $1.element.start ?? "", $1.offset) }.map(\.element)
     }
 
     func lesson(_ id: UUID) -> PlannedLesson? { lessons.first { $0.id == id } }
@@ -225,7 +227,7 @@ extension Store {
         let day = AppSettings.dayStamp(now)
         var budget = max(0.5, hours) * 3600
         var picked: [UUID] = []
-        let candidates = lessons.filter { $0.committeeID == currentCommitteeID && currentCommitteeID != nil && !$0.isDone && !$0.dropped }
+        let candidates = lessons.filter { $0.committeeID == currentCommitteeID && currentCommitteeID != nil && !$0.isDone && $0.counts && ($0.day ?? day) <= day }
             .map { ($0, estimate(for: $0, defaultHours: defaultHours)) }
         // lessons you already started come first, then the plan order
         let ordered = candidates.filter { $0.1.studied > 0 } + candidates.filter { $0.1.studied <= 0 }
@@ -355,7 +357,7 @@ extension Store {
             unlock("lesson-done", detail: p.id.uuidString, announce: announce && lessonJustDone, into: &new)
         }
         for c in committees {
-            let plan = lessons.filter { $0.committeeID == c.id && !$0.dropped }
+            let plan = lessons.filter { $0.committeeID == c.id && $0.counts }
             if plan.count >= 3 && plan.allSatisfy(\.isDone) { unlock("committee-done", detail: c.id.uuidString, announce: announce, into: &new) }
         }
         // a challenge counts only on its own day

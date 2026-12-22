@@ -278,7 +278,7 @@ struct HeatmapScreen: View {
             }
             .padding(20)
         }
-        .background(theme.bg.ignoresSafeArea())
+        .background(WorldBackdrop(style: .quiet))
         .navigationTitle(Text("Heatmap"))
         .overlay(alignment: .bottomLeading) {
             if LaunchOptions.isUITest {

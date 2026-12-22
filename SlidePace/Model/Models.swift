@@ -12,6 +12,8 @@ enum StudyMode: String, Codable, CaseIterable, Identifiable {
 
 enum EntrySource: String, Codable {
     case app, recovered, forest
+    /// Study time you added by hand when finishing a lesson.
+    case manual
 }
 
 struct Subject: Identifiable, Codable, Hashable {

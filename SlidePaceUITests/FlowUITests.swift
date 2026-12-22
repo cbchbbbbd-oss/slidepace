@@ -701,6 +701,8 @@ final class FeatureUITests: SlidePaceUITestCase {
         let count = Int(label("forestImported")) ?? 0
         XCTAssertGreaterThan(count, 300, "three years of Forest history")
         waitLabel("sessionCount", equals: String(count))
+        waitLabel("forestCheck", contains: String(count))   // every Forest session is here
+        shot("forest-checked")
         goBack()
         wait("subject-Pathology", timeout: 10)   // Forest tags became subjects
 

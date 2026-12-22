@@ -142,14 +142,14 @@ struct AchievementsScreen: View {
             }
             .padding(20)
         }
-        .background(theme.bg.ignoresSafeArea())
+        .background(WorldBackdrop(style: .quiet))
         .navigationTitle(Text("Achievements"))
     }
 
     private func tile(_ info: AchievementInfo) -> some View {
         let unlocked = store.achievements.filter { $0.key == info.key }
         let on = !unlocked.isEmpty
-        return Card(tint: on ? theme.accent : nil) {
+        return Card {
             HStack(spacing: 14) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 12, style: .continuous).fill(on ? theme.accent.opacity(0.16) : Color.primary.opacity(0.06))
@@ -225,7 +225,7 @@ struct CoffeeCard: View {
                 PixelArt(name: "PixelCoffee", size: 52)
                     .scaleEffect(bump ? 1.15 : 1)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Coffee today").font(.caption.weight(.medium)).foregroundStyle(.secondary).textCase(.uppercase)
+                    Text("Coffee today").font(.subheadline).foregroundStyle(.secondary)
                     Text(Fmt.num(today)).font(theme.numberFont(30)).accessibilityIdentifier("coffeeToday")
                 }
                 Spacer(minLength: 0)
@@ -262,37 +262,25 @@ struct MotivationCard: View {
     @Environment(\.theme) private var theme
 
     var body: some View {
-        HStack(alignment: .center, spacing: 16) {
-            Image(systemName: "quote.opening")
-                .font(.system(size: 26, weight: .black))
-                .foregroundStyle(theme.accent)
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
             Text(Motivation.line(offset: offset))
-                .font(.system(size: 21, weight: .heavy, design: .default))
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .font(theme.pixel ? .system(size: 18, weight: .heavy) : .system(size: 19, weight: .semibold, design: .serif).italic())
+                .foregroundStyle(.primary)
                 .fixedSize(horizontal: false, vertical: true)
                 .contentTransition(.opacity)
                 .accessibilityIdentifier("motivationText")
             Button {
                 withAnimation(.easeInOut(duration: 0.25)) { offset += 1 }
             } label: {
-                Image(systemName: "arrow.triangle.2.circlepath").font(.system(size: 15, weight: .bold))
-                    .frame(width: 38, height: 38).background(Circle().fill(Color.white.opacity(0.12)))
-                    .foregroundStyle(.white)
+                Image(systemName: "arrow.triangle.2.circlepath").font(.system(size: 14, weight: .bold))
+                    .frame(width: 36, height: 30)
+                    .foregroundStyle(theme.accent)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.borderless)
             .accessibilityLabel(Text("Another one"))
             .accessibilityIdentifier("motivationNext")
         }
-        .padding(20)
-        .background(
-            Group {
-                if theme.pixel { PixelFrame() } else {
-                    RoundedRectangle(cornerRadius: 22, style: .continuous)
-                        .fill(LinearGradient(colors: [Color(white: 0.09), Color(white: 0.16)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                }
-            }
-        )
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("motivationCard")
@@ -309,26 +297,23 @@ struct CommitteeBar: View {
         NavigationLink { PlanScreen() } label: {
             HStack(spacing: 12) {
                 PixelArt(name: "PixelExam", size: 34)
-                if let c = store.currentCommittee {
-                    Text(c.name).font(.headline).foregroundStyle(.primary).accessibilityIdentifier("currentCommittee")
-                    if let d = c.daysToExam() {
-                        Text(d > 0 ? Lang.f("Exam in %@ days", Fmt.num(d)) : d == 0 ? Lang.t("Exam today") : Lang.t("Exam passed"))
-                            .font(.subheadline.weight(.semibold))
-                            .padding(.horizontal, 10).padding(.vertical, 4)
-                            .background(Capsule().fill((d <= 7 ? Palette.over : theme.accent).opacity(0.15)))
-                            .foregroundStyle(d <= 7 ? Palette.over : theme.accent)
-                            .accessibilityIdentifier("examCountdown")
+                VStack(alignment: .leading, spacing: 1) {
+                    if let c = store.currentCommittee {
+                        Text(c.name).font(theme.titleFont(20)).foregroundStyle(.primary).lineLimit(1).minimumScaleFactor(0.7).accessibilityIdentifier("currentCommittee")
+                        if let d = c.daysToExam() {
+                            Text(d > 0 ? Lang.f("Exam in %@ days", Fmt.num(d)) : d == 0 ? Lang.t("Exam today") : Lang.t("Exam passed"))
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(d <= 7 && d >= 0 ? Palette.over : theme.accent)
+                                .lineLimit(1)
+                                .accessibilityIdentifier("examCountdown")
+                        }
+                    } else {
+                        Text("Set your committee").font(theme.titleFont(19)).foregroundStyle(.primary).lineLimit(1).minimumScaleFactor(0.7)
+                        Text("Track hours per exam block").font(.caption).foregroundStyle(.secondary).lineLimit(1)
                     }
-                } else {
-                    Text("Set your committee").font(.headline).foregroundStyle(.primary)
-                    Text("Track hours per exam block").font(.subheadline).foregroundStyle(.secondary)
                 }
-                Spacer()
-                Text("Plan").font(.subheadline.weight(.semibold)).foregroundStyle(theme.accent)
-                Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
             }
-            .padding(.horizontal, 18).padding(.vertical, 14)
-            .background(CardBackground(radius: 18))
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("committeeBar")
@@ -348,9 +333,9 @@ struct DailyChallengeCard: View {
         Card(tint: .orange) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    HStack(spacing: 8) {
+                    HStack(spacing: 10) {
                         PixelArt(name: "PixelAlarm", size: 28)
-                        Text("Today's challenge").font(.headline).foregroundStyle(.primary)
+                        Text("Today's challenge").font(theme.titleFont(21)).foregroundStyle(.primary)
                     }
                     Spacer()
                     if let c = challenge, store.isComplete(c) {
@@ -374,7 +359,7 @@ struct DailyChallengeCard: View {
                 }
                 .environment(\.layoutDirection, Lang.direction)
                 if let c = challenge {
-                    let lessons = c.lessonIDs.compactMap { store.lesson($0) }.filter { !$0.dropped }
+                    let lessons = c.lessonIDs.compactMap { store.lesson($0) }.filter(\.counts)
                     if lessons.isEmpty {
                         let today = store.seconds(in: StatsRange.today.interval())
                         Text(store.currentCommittee == nil
@@ -401,7 +386,8 @@ struct DailyChallengeCard: View {
 
     /// Makes today's challenge, and remakes it when it has no lessons yet but the plan now has some.
     private func ensure() {
-        let open = store.lessons.contains { $0.committeeID == store.currentCommitteeID && !$0.isDone && !$0.dropped }
+        let today = AppSettings.dayStamp()
+        let open = store.lessons.contains { $0.committeeID == store.currentCommitteeID && !$0.isDone && $0.counts && ($0.day ?? today) <= today }
         if let c = store.todaysChallenge(), !(c.lessonIDs.isEmpty && open) { return }
         store.makeDailyChallenge(hours: settings.plannedHoursToday, defaultHours: settings.defaultLessonHours)
     }
@@ -458,7 +444,7 @@ struct WeeklyChallengeCard: View {
         let cal = AppCalendar.current
         let week = cal.dateInterval(of: .weekOfYear, for: Date())!
         let daysLeft = max(1, cal.dateComponents([.day], from: cal.startOfDay(for: Date()), to: week.end).day ?? 1)
-        Card(tint: theme.accent) {
+        Card {
             HStack(spacing: 18) {
                 ZStack {
                     Circle().stroke(Color.primary.opacity(0.08), lineWidth: 10)
@@ -470,7 +456,7 @@ struct WeeklyChallengeCard: View {
                 .frame(width: 84, height: 84)
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
-                        Text("Weekly challenge").font(.headline)
+                        Text("Weekly challenge").font(theme.titleFont(19)).lineLimit(1).minimumScaleFactor(0.7)
                         Spacer()
                         Text(verbatim: "\(Int((p * 100).rounded()))%").font(theme.numberFont(18)).foregroundStyle(theme.accent)
                             .accessibilityIdentifier("weekPercent")
@@ -508,7 +494,7 @@ struct SpecialChallengesCard: View {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 8) {
                     PixelArt(name: "PixelMedal", size: 28)
-                    Text("Special challenges").font(.headline)
+                    Text("Special challenges").font(theme.titleFont(20))
                 }
                 ForEach(content.activeChallenges()) { g in row(g) }
             }
@@ -555,7 +541,7 @@ struct CoffeeInsightCard: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {
                     PixelArt(name: "PixelCoffee", size: 34)
-                    Text("Coffee and your studying").font(.headline)
+                    Text("Coffee and your studying").font(theme.titleFont(20))
                 }
                 if let i = insight {
                     headline(i)

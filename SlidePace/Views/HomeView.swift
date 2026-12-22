@@ -25,22 +25,28 @@ struct RootView: View {
     @State private var startingSubject: StartTarget? = nil
     @State private var pendingStart: StartRequest? = nil
     @State private var activeSession: SessionController? = nil
+    @State private var incoming: IncomingFile? = nil
 
     var body: some View {
         NavigationStack {
             HomeView(onStart: { startingSubject = $0 })
         }
         .achievementBanners(store)
+        .modifier(WorldDriver(store: store, settings: settings))
         .sheet(item: $startingSubject, onDismiss: beginPendingSession) { t in
             StartSessionSheet(subject: t.subject, file: t.file, pages: t.pages) { pendingStart = $0 }
                 .environmentObject(store)
                 .appEnvironment(settings)
+        }
+        .sheet(item: $incoming) { f in
+            ImportScheduleSheet(file: f).environmentObject(store).environmentObject(settings).appEnvironment(settings)
         }
         .fullScreenCover(item: $activeSession) { controller in
             SessionView(controller: controller) { activeSession = nil }
                 .environmentObject(store)
                 .environmentObject(settings)
                 .appEnvironment(settings)
+                .modifier(WorldDriver(store: store, settings: settings))
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
@@ -67,7 +73,7 @@ struct RootView: View {
         }
     }
 
-    /// A backup or a content file opened with SlidePace (from Files, Google Drive or a chat).
+    /// A backup, a content file or a timetable opened with SlidePace (from Files, Google Drive or a chat).
     private func openFile(_ url: URL) {
         let ok = url.startAccessingSecurityScopedResource()
         defer { if ok { url.stopAccessingSecurityScopedResource() } }
@@ -81,6 +87,8 @@ struct RootView: View {
         } else if ContentStore.shared.install(json: d, images: [:]) || ContentStore.shared.status != nil {
             store.evaluateAchievements(announce: true)
             store.notice = ContentStore.shared.status
+        } else {
+            incoming = IncomingFile(name: url.lastPathComponent, data: d)
         }
     }
 
@@ -126,6 +134,7 @@ struct HomeView: View {
     @EnvironmentObject private var settings: AppSettings
     let onStart: (StartTarget) -> Void
     @Environment(\.theme) private var theme
+    @Environment(\.colorScheme) private var scheme
     @ObservedObject private var drive = DriveSync.shared
     @ObservedObject private var relay = RelaySync.shared
     @ObservedObject private var content = ContentStore.shared
@@ -137,133 +146,39 @@ struct HomeView: View {
     private var week: DateInterval? { StatsRange.week.interval() }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                if let notice = store.notice {
-                    NoticeBanner(text: notice) { withAnimation { store.notice = nil } }
-                }
-                if !drive.isLinked && !store.sessions.isEmpty && !relay.isConfigured
-                    && (BackupOutbox.lastShortcutBackup.map { Date().timeIntervalSince($0) > 3 * 86400 } ?? true) {
-                    NavigationLink { SettingsView() } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: "exclamationmark.icloud.fill").font(.title2).foregroundStyle(.orange)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Your study data is only on this iPad").font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
-                                Text("Set up the Google Drive backup in Settings so deleting the app never loses it.").font(.caption).foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                            Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+        GeometryReader { geo in
+            let wide = geo.size.width >= 820
+            let edge: CGFloat = geo.size.width < 520 ? 16 : 28
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    HomeHero(wide: geo.size.width >= 640)
+                        .padding(.bottom, wide ? 10 : 2)
+                    if let notice = store.notice {
+                        NoticeBanner(text: notice) { withAnimation { store.notice = nil } }
+                    }
+                    if needsBackup { backupWarning }
+                    if wide {
+                        HStack(alignment: .top, spacing: 18) {
+                            VStack(spacing: 18) { mainColumn }.frame(maxWidth: .infinity)
+                            VStack(spacing: 18) { sideColumn }.frame(width: min(420, geo.size.width * 0.38))
                         }
-                        .padding(14)
-                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.orange.opacity(0.12)))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("backupWarning")
-                }
-                CommitteeBar()
-                summaryCard
-                MotivationCard()
-                HStack(alignment: .firstTextBaseline) {
-                    Text("Subjects").font(.title2.weight(.bold))
-                    Spacer()
-                    Button { editor = .new } label: {
-                        Label("Add subject", systemImage: "plus")
-                            .font(.subheadline.weight(.semibold))
-                    }
-                    .buttonStyle(.bordered)
-                    .buttonBorderShape(.capsule)
-                    .accessibilityIdentifier("addSubjectButton")
-                }
-                if store.activeSubjects.isEmpty {
-                    emptyState
-                } else {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 230), spacing: 16)], spacing: 16) {
-                        ForEach(store.activeSubjects) { subject in
-                            SubjectCard(subject: subject,
-                                        todaySeconds: store.seconds(in: today, subjectID: subject.id),
-                                        totalSeconds: store.seconds(in: nil, subjectID: subject.id),
-                                        committee: committeeLine(subject),
-                                        onStart: { onStart(StartTarget(subject: subject)) },
-                                        onEdit: { editor = .edit(subject) },
-                                        onArchive: { archiving = subject })
-                        }
-                    }
-                }
-                if !content.activeChallenges().isEmpty { SpecialChallengesCard() }
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .top, spacing: 16) {
-                        DailyChallengeCard(onStartLesson: startLesson).frame(maxWidth: .infinity)
-                        VStack(spacing: 16) {
-                            WeeklyChallengeCard()
-                            CoffeeCard()
-                        }
-                        .frame(width: 360)
-                    }
-                    .frame(minWidth: 760)
-                    VStack(spacing: 16) {
-                        DailyChallengeCard(onStartLesson: startLesson)
+                    } else {
+                        SubjectsPanel(onStart: onStart, editor: $editor, archiving: $archiving)
+                        mainColumn
                         WeeklyChallengeCard()
                         CoffeeCard()
                     }
+                    heatmap
+                    links(wide: wide)
                 }
-                NavigationLink { HeatmapScreen() } label: {
-                    Card {
-                        VStack(alignment: .leading, spacing: 12) {
-                            HStack {
-                                Label("Heatmap", systemImage: "square.grid.3x3.fill")
-                                    .font(.headline)
-                                    .foregroundStyle(.primary)
-                                Spacer()
-                                Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
-                            }
-                            MiniYearHeatmap(days: store.daySeconds(), goal: settings.dailyGoalSeconds, color: settings.heatColor, weeks: 26)
-                                .frame(height: 104)
-                        }
-                    }
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("homeHeatmap")
-
-                HStack(spacing: 16) {
-                    NavigationLink { InsightsScreen() } label: {
-                        shortcut(image: "PixelBrain", title: "Forecast", detail: forecastLine)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("homeInsights")
-                    NavigationLink { AchievementsScreen() } label: {
-                        shortcut(image: "PixelCap", title: "Achievements",
-                                 detail: Lang.f("%@ of %@ unlocked", Fmt.num(AchievementInfo.all.filter { store.hasAchievement($0.key) }.count),
-                                                Fmt.num(AchievementInfo.all.count)))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("homeAchievements")
-                }
-
+                .padding(.horizontal, edge)
+                .padding(.top, 10)
+                .padding(.bottom, 28)
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 12)
+            .background(alignment: .top) { background }
         }
-        .background(theme.bg.ignoresSafeArea())
+        .toolbar(.hidden, for: .navigationBar)
         .navigationTitle("SlidePace")
-        .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                NavigationLink { PlanScreen() } label: { Image(systemName: "graduationcap") }
-                    .accessibilityLabel(Text("Plan"))
-                    .accessibilityIdentifier("planButton")
-                NavigationLink { AchievementsScreen() } label: { Image(systemName: "trophy") }
-                    .accessibilityLabel(Text("Achievements"))
-                    .accessibilityIdentifier("achievementsButton")
-                NavigationLink { HeatmapScreen() } label: { Image(systemName: "square.grid.3x3") }
-                    .accessibilityLabel(Text("Heatmap"))
-                    .accessibilityIdentifier("heatmapButton")
-                NavigationLink { StatsView() } label: { Image(systemName: "chart.bar.xaxis") }
-                    .accessibilityLabel(Text("Statistics"))
-                    .accessibilityIdentifier("statsButton")
-                NavigationLink { SettingsView() } label: { Image(systemName: "gearshape") }
-                    .accessibilityLabel(Text("Settings"))
-                    .accessibilityIdentifier("settingsButton")
-            }
-        }
         .sheet(item: $editor) { target in
             Group {
                 switch target {
@@ -291,6 +206,91 @@ struct HomeView: View {
         }
     }
 
+    /// The world, with the side the words are on kept calm enough to read.
+    private var background: some View {
+        ZStack {
+            WorldBackdrop(style: .live)
+            if settings.worldOn {
+                LinearGradient(colors: [theme.bg.opacity(scheme == .dark ? 0.72 : 0.66), theme.bg.opacity(0.30), .clear], startPoint: .leading, endPoint: UnitPoint(x: 0.66, y: 0.5))
+                    .ignoresSafeArea()
+            }
+        }
+    }
+
+    @ViewBuilder private var mainColumn: some View {
+        if settings.scheduleOn { DayLecturesPanel(onStart: startLesson) }
+        DailyChallengeCard(onStartLesson: startLesson)
+        if !content.activeChallenges().isEmpty { SpecialChallengesCard() }
+    }
+
+    @ViewBuilder private var sideColumn: some View {
+        SubjectsPanel(onStart: onStart, editor: $editor, archiving: $archiving)
+        CoffeeCard()
+        WeeklyChallengeCard()
+    }
+
+    private var needsBackup: Bool {
+        !drive.isLinked && !store.sessions.isEmpty && !relay.isConfigured
+            && (BackupOutbox.lastShortcutBackup.map { Date().timeIntervalSince($0) > 3 * 86400 } ?? true)
+    }
+
+    private var backupWarning: some View {
+        NavigationLink { SettingsView() } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "exclamationmark.icloud.fill").font(.title2).foregroundStyle(.orange)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Your study data is only on this iPad").font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
+                    Text("Set up the Google Drive backup in Settings so deleting the app never loses it.").font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+            }
+            .padding(.horizontal, 18).padding(.vertical, 13)
+            .background(CardBackground(tint: .orange))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("backupWarning")
+    }
+
+    private var heatmap: some View {
+        NavigationLink { HeatmapScreen() } label: {
+            Card {
+                VStack(alignment: .leading, spacing: 14) {
+                    PanelTitle(title: "Heatmap") {
+                        Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                    }
+                    MiniYearHeatmap(days: store.daySeconds(), goal: settings.dailyGoalSeconds, color: settings.heatColor, weeks: 26)
+                        .frame(height: 104)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("homeHeatmap")
+    }
+
+    @ViewBuilder private func links(wide: Bool) -> some View {
+        let layout = wide ? AnyLayout(HStackLayout(spacing: 18)) : AnyLayout(VStackLayout(spacing: 14))
+        layout {
+            NavigationLink { InsightsScreen() } label: { shortcut(image: "PixelBrain", title: "Forecast", detail: forecastLine) }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("homeInsights")
+            if store.currentCommittee != nil {
+                NavigationLink { RevisionScreen(onStart: startLesson) } label: {
+                    shortcut(image: "PixelHourglass", title: "Revise it all", detail: Lang.t("What it cost, and what it will cost again"))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("homeRevision")
+            }
+            NavigationLink { AchievementsScreen() } label: {
+                shortcut(image: "PixelCap", title: "Achievements",
+                         detail: Lang.f("%@ of %@ unlocked", Fmt.num(AchievementInfo.all.filter { store.hasAchievement($0.key) }.count),
+                                        Fmt.num(AchievementInfo.all.count)))
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("homeAchievements")
+        }
+    }
+
     private func startLesson(_ p: PlannedLesson) {
         guard let s = store.subject(p.subjectID) else { return }
         onStart(StartTarget(subject: s, file: p.name, pages: p.pages))
@@ -304,6 +304,162 @@ struct HomeView: View {
         return left > 0 ? Lang.f("About %@ left this committee", Fmt.duration(left)) : Lang.t("Your pace, your finish dates")
     }
 
+    private func shortcut(image: String, title: LocalizedStringKey, detail: String) -> some View {
+        Card {
+            HStack(spacing: 14) {
+                PixelArt(name: image, size: 44)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title).font(theme.titleFont(18)).foregroundStyle(.primary)
+                    Text(detail).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+            }
+        }
+    }
+}
+
+/// The top of the home screen: today's hours in the open, in front of the world.
+struct HomeHero: View {
+    @EnvironmentObject private var store: Store
+    @EnvironmentObject private var settings: AppSettings
+    @Environment(\.theme) private var theme
+    let wide: Bool
+
+    var body: some View {
+        let todaySeconds = store.seconds(in: StatsRange.today.interval())
+        let goal = settings.dailyGoalSeconds
+        let streak = store.streak()
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center, spacing: 12) {
+                CommitteeBar()
+                Spacer(minLength: 8)
+                nav
+            }
+            Text(verbatim: Heat.formatter("EEEEdMMMM").string(from: Date()))
+                .font(.headline).foregroundStyle(.secondary)
+                .padding(.top, wide ? 34 : 20)
+            HStack(alignment: .lastTextBaseline, spacing: 14) {
+                BigDuration(seconds: todaySeconds, size: wide ? 82 : 58)
+                    .accessibilityIdentifier("todayTotal")
+                Text(Lang.f("of %@ today", Fmt.duration(goal)))
+                    .font(.title3.weight(.medium)).foregroundStyle(.secondary)
+                    .accessibilityIdentifier("goalProgress")
+            }
+            GoalLine(share: min(1, todaySeconds / goal))
+                .frame(maxWidth: 520)
+                .padding(.top, 6)
+            HStack(alignment: .center, spacing: wide ? 30 : 18) {
+                fact(Fmt.duration(store.seconds(in: StatsRange.week.interval())), "This week", id: "weekTotal")
+                fact(Fmt.num(store.slides(in: StatsRange.today.interval())), "Slides today", id: "slidesToday")
+                HStack(spacing: 8) {
+                    StreakFlame(days: streak, size: 32)
+                    fact(Lang.f("%@ days", Fmt.num(streak)), "Streak", id: "streak")
+                }
+            }
+            .padding(.top, 18)
+            MotivationCard().padding(.top, 18).frame(maxWidth: 640, alignment: .leading)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func fact(_ value: String, _ title: LocalizedStringKey, id: String) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(value).font(theme.numberFont(21)).lineLimit(1).minimumScaleFactor(0.6).accessibilityIdentifier(id)
+            Text(title).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+        }
+    }
+
+    private var nav: some View {
+        HStack(spacing: wide ? 6 : 0) {
+            link("graduationcap", "Plan", "planButton") { PlanScreen() }
+            link("trophy", "Achievements", "achievementsButton") { AchievementsScreen() }
+            link("square.grid.3x3", "Heatmap", "heatmapButton") { HeatmapScreen() }
+            link("chart.bar.xaxis", "Statistics", "statsButton") { StatsView() }
+            link("sparkles", "Worlds", "worldsButton") { WorldsScreen() }
+            link("gearshape", "Settings", "settingsButton") { SettingsView() }
+        }
+        .padding(.horizontal, 6).padding(.vertical, 3)
+        .background(CardBackground(radius: theme.radius == 0 ? 0 : 24))
+    }
+
+    private func link<D: View>(_ symbol: String, _ title: LocalizedStringKey, _ id: String, @ViewBuilder to: @escaping () -> D) -> some View {
+        NavigationLink { to() } label: {
+            Image(systemName: symbol).font(.system(size: 18, weight: .semibold))
+                .frame(width: wide ? 44 : 38, height: 42)
+                .foregroundStyle(theme.accent)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(title))
+        .accessibilityIdentifier(id)
+    }
+}
+
+/// The day's goal as a ruler: a mark for every hour, filled as far as you got.
+struct GoalLine: View {
+    let share: Double
+    @EnvironmentObject private var settings: AppSettings
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        GeometryReader { g in
+            let hours = max(1, settings.dailyGoalHours)
+            ZStack(alignment: .leading) {
+                Rectangle().fill(Color.primary.opacity(0.18)).frame(height: 3)
+                Rectangle().fill(theme.accent).frame(width: max(share > 0 ? 5 : 0, g.size.width * share), height: 5)
+                HStack(spacing: 0) {
+                    ForEach(0...hours, id: \.self) { h in
+                        Rectangle().fill(Double(h) / Double(hours) <= share && share > 0 ? theme.accent : Color.primary.opacity(0.35)).frame(width: 2, height: 11)
+                        if h < hours { Spacer(minLength: 0) }
+                    }
+                }
+            }
+            .frame(height: 12)
+        }
+        .frame(height: 12)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Every subject as a line in a ledger: its colour, pace, hours, and one tap to begin.
+struct SubjectsPanel: View {
+    @EnvironmentObject private var store: Store
+    @Environment(\.theme) private var theme
+    let onStart: (StartTarget) -> Void
+    @Binding var editor: EditorTarget?
+    @Binding var archiving: Subject?
+
+    var body: some View {
+        Card(padding: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                PanelTitle(title: "Subjects") {
+                    if !store.activeSubjects.isEmpty {
+                        Button { editor = .new } label: {
+                            Label("Add subject", systemImage: "plus").font(.subheadline.weight(.semibold)).foregroundStyle(theme.accent)
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityIdentifier("addSubjectButton")
+                    }
+                }
+                .padding(.horizontal, 20).padding(.top, 18).padding(.bottom, 10)
+                if store.activeSubjects.isEmpty { empty } else {
+                    ForEach(store.activeSubjects) { s in
+                        Divider().padding(.leading, 20).opacity(0.7)
+                        SubjectRow(subject: s,
+                                   todaySeconds: store.seconds(in: StatsRange.today.interval(), subjectID: s.id),
+                                   totalSeconds: store.seconds(in: nil, subjectID: s.id),
+                                   committee: committeeLine(s),
+                                   onStart: { onStart(StartTarget(subject: s)) },
+                                   onEdit: { editor = .edit(s) },
+                                   onArchive: { archiving = s })
+                    }
+                    Color.clear.frame(height: 6)
+                }
+            }
+        }
+    }
+
     private func committeeLine(_ s: Subject) -> String? {
         guard let c = store.currentCommittee else { return nil }
         let plan = store.plannedLessons(subjectID: s.id, committeeID: c.id)
@@ -312,77 +468,20 @@ struct HomeView: View {
         return t
     }
 
-    private func shortcut(image: String, title: LocalizedStringKey, detail: String) -> some View {
-        Card {
-            HStack(spacing: 14) {
-                PixelArt(name: image, size: 48)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(title).font(.headline).foregroundStyle(.primary)
-                    Text(detail).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
-            }
+    private var empty: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Add your first subject").font(.headline)
+            Text("Set how long one slide should take, or just run the stopwatch. SlidePace keeps every study hour.")
+                .font(.subheadline).foregroundStyle(.secondary)
+            Button { editor = .new } label: { Label("Add subject", systemImage: "plus").padding(.horizontal, 6) }
+                .buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("emptyAddSubject")
         }
-    }
-
-    private var summaryCard: some View {
-        let todaySeconds = store.seconds(in: today)
-        let goal = settings.dailyGoalSeconds
-        let streak = store.streak()
-        return Card(tint: theme.accent) {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .top, spacing: 16) {
-                    Metric(title: "Today", value: Fmt.duration(todaySeconds), id: "todayTotal", big: true)
-                    Metric(title: "This week", value: Fmt.duration(store.seconds(in: week)), id: "weekTotal", big: true)
-                    Metric(title: "Slides today", value: Fmt.num(store.slides(in: today)), id: "slidesToday", big: true)
-                    HStack(alignment: .center, spacing: 8) {
-                        StreakFlame(days: streak, size: 36)
-                        Metric(title: "Streak", value: Lang.f("%@ days", Fmt.num(streak)), id: "streak", big: true)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                VStack(alignment: .leading, spacing: 6) {
-                    GeometryReader { geo in
-                        Capsule().fill(Color.primary.opacity(0.08))
-                            .overlay(alignment: .leading) {
-                                Capsule().fill(settings.heatColor)
-                                    .frame(width: max(8, geo.size.width * min(1, todaySeconds / goal)))
-                            }
-                    }
-                    .frame(height: 8)
-                    Text("\(Fmt.duration(todaySeconds)) of \(Fmt.duration(goal)) daily goal")
-                        .font(.caption).foregroundStyle(.secondary)
-                        .accessibilityIdentifier("goalProgress")
-                }
-            }
-        }
-    }
-
-    private var emptyState: some View {
-        Card {
-            VStack(spacing: 14) {
-                Image(systemName: "rectangle.stack.badge.plus")
-                    .font(.system(size: 42, weight: .regular))
-                    .foregroundStyle(.tint)
-                Text("Add your first subject").font(.title3.weight(.semibold))
-                Text("Set how long one slide should take, or just run the stopwatch. SlidePace keeps every study hour.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: 420)
-                Button { editor = .new } label: { Text("Add subject").padding(.horizontal, 8) }
-                    .buttonStyle(.borderedProminent)
-                    .buttonBorderShape(.capsule)
-                    .accessibilityIdentifier("emptyAddSubject")
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 24)
-        }
+        .padding(.horizontal, 20).padding(.bottom, 20)
     }
 }
 
-struct SubjectCard: View {
+struct SubjectRow: View {
     let subject: Subject
     let todaySeconds: Double
     let totalSeconds: Double
@@ -390,84 +489,50 @@ struct SubjectCard: View {
     let onStart: () -> Void
     let onEdit: () -> Void
     let onArchive: () -> Void
+    @Environment(\.theme) private var theme
 
     var body: some View {
-        Button(action: onStart) {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 10) {
-                    Circle().fill(subject.color).frame(width: 12, height: 12)
-                    Text(subject.name)
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(.primary)
-                        .lineLimit(2)
-                        .multilineTextAlignment(.leading)
-                    Spacer(minLength: 36)
-                }
-                Label {
-                    if subject.preferredMode == .stopwatch {
-                        Text("Stopwatch")
-                    } else {
-                        Text("\(Fmt.clock(subject.secondsPerSlide)) per slide")
+        HStack(spacing: 0) {
+            Button(action: onStart) {
+                HStack(spacing: 14) {
+                    Rectangle().fill(subject.color).frame(width: 4).frame(minHeight: 48)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(subject.name).font(theme.titleFont(18)).foregroundStyle(.primary).lineLimit(1).minimumScaleFactor(0.7)
+                        Text(subject.preferredMode == .stopwatch ? Lang.t("Stopwatch") : Lang.f("%@ per slide", Fmt.clock(subject.secondsPerSlide)))
+                            .font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                        if let committee {
+                            Text(committee).font(.caption).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
+                        }
                     }
-                } icon: {
-                    Image(systemName: subject.preferredMode == .stopwatch ? "stopwatch" : "timer")
-                }
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(subject.color)
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Today").font(.caption).foregroundStyle(.secondary)
-                        Text(Fmt.duration(todaySeconds)).font(.headline.monospacedDigit()).foregroundStyle(.primary)
-                    }
-                    Spacer()
+                    Spacer(minLength: 6)
                     VStack(alignment: .trailing, spacing: 2) {
-                        Text("Total").font(.caption).foregroundStyle(.secondary)
-                        Text(Fmt.duration(totalSeconds)).font(.headline.monospacedDigit()).foregroundStyle(.primary)
+                        Text(Fmt.duration(todaySeconds)).font(theme.numberFont(17)).foregroundStyle(todaySeconds > 0 ? .primary : .secondary).lineLimit(1)
+                        Text(Lang.f("%@ in total", Fmt.duration(totalSeconds))).font(.caption).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
                     }
+                    RoundIcon(symbol: "play.fill", size: 38, fill: subject.color, ink: .white)
                 }
-                if let committee {
-                    Label(committee, systemImage: "graduationcap")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
-                HStack {
-                    Spacer()
-                    Label("Start", systemImage: "play.fill")
-                        .font(.subheadline.weight(.semibold))
-                        .padding(.horizontal, 14).padding(.vertical, 8)
-                        .background(Capsule().fill(subject.color))
-                        .foregroundStyle(.white)
-                }
+                .padding(.vertical, 11)
+                .contentShape(Rectangle())
             }
-            .padding(18)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(CardBackground(tint: subject.color))
-            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        }
-        .buttonStyle(PressScaleStyle())
-        .accessibilityIdentifier("subject-\(subject.name)")
-        .overlay(alignment: .topTrailing) {
+            .buttonStyle(PressScaleStyle())
+            .accessibilityIdentifier("subject-\(subject.name)")
+            .contextMenu {
+                Button(action: onEdit) { Label("Edit", systemImage: "pencil") }
+                Button(action: onArchive) { Label("Archive", systemImage: "archivebox") }
+            }
             Menu {
                 Button(action: onEdit) { Label("Edit", systemImage: "pencil") }
                     .accessibilityIdentifier("editSubject")
                 Button(action: onArchive) { Label("Archive", systemImage: "archivebox") }
                     .accessibilityIdentifier("archiveSubject")
             } label: {
-                Image(systemName: "ellipsis")
-                    .font(.system(size: 15, weight: .bold))
-                    .frame(width: 34, height: 34)
-                    .background(Circle().fill(Color.primary.opacity(0.06)))
-                    .foregroundStyle(.secondary)
+                Image(systemName: "ellipsis").font(.system(size: 15, weight: .bold)).rotationEffect(.degrees(90))
+                    .frame(width: 34, height: 48).foregroundStyle(.secondary).contentShape(Rectangle())
             }
-            .padding(12)
             .accessibilityLabel(Text("More"))
             .accessibilityIdentifier("subjectMenu-\(subject.name)")
         }
-        .contextMenu {
-            Button(action: onEdit) { Label("Edit", systemImage: "pencil") }
-            Button(action: onArchive) { Label("Archive", systemImage: "archivebox") }
-        }
+        .padding(.leading, 20).padding(.trailing, 6)
     }
 }
 

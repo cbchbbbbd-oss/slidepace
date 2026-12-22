@@ -13,7 +13,7 @@ struct PaceAdjuster: View {
                 .accessibilityLabel(Text("Less time"))
                 .disabled(seconds <= 15)
             Text(Fmt.clock(seconds))
-                .font(.system(size: large ? 30 : 20, weight: .semibold, design: .rounded).monospacedDigit())
+                .font(.system(size: large ? 30 : 20, weight: .semibold).monospacedDigit())
                 .frame(minWidth: large ? 96 : 64)
                 .contentTransition(.numericText())
                 .accessibilityIdentifier("\(idPrefix)Value")
@@ -46,26 +46,27 @@ struct Metric: View {
     @Environment(\.theme) private var theme
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 3) {
             Text(title)
-                .font(.caption.weight(.medium))
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
-                .textCase(.uppercase)
-            Text(value)
-                .font(theme.numberFont(big ? 30 : 22))
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.7)
+            Text(value)
+                .font(theme.numberFont(big ? 27 : 20))
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
                 .accessibilityIdentifier(id ?? "")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
+/// A panel. `tint` is what the panel is about (a subject, coffee): it shows as a coloured spine, not as a wash of colour.
 struct Card<Content: View>: View {
     var tint: Color? = nil
-    var padding: CGFloat = 18
+    var padding: CGFloat = 20
     @ViewBuilder var content: Content
-    @Environment(\.theme) private var theme
 
     var body: some View {
         content
@@ -75,30 +76,95 @@ struct Card<Content: View>: View {
     }
 }
 
-/// The surface behind every card: rounded and soft, or square with a hard border in the pixel theme.
+/// The surface behind every panel. Its shape belongs to the theme: soft, sharp, papery, or square with hard pixel edges.
 struct CardBackground: View {
     var tint: Color? = nil
-    var radius: CGFloat = 22
+    var radius: CGFloat? = nil
     @Environment(\.theme) private var theme
+    @Environment(\.worldShown) private var worldShown
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
+        let dark = scheme == .dark
         if theme.pixel {
             Rectangle().fill(theme.cardColor)
-                .overlay(Rectangle().fill((tint ?? .clear).opacity(0.10)))
+                .overlay(alignment: .leading) { if let tint { Rectangle().fill(tint).frame(width: 9).padding(.vertical, 3).padding(.leading, 3) } }
                 .overlay(Rectangle().strokeBorder(Color.black, lineWidth: 3))
                 .background(Rectangle().fill(Color.black).offset(x: 4, y: 4))
         } else {
-            RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .fill(theme.cardColor)
-                .overlay(
-                    RoundedRectangle(cornerRadius: radius, style: .continuous)
-                        .fill(LinearGradient(colors: [(tint ?? .clear).opacity(theme.isDark && theme.background != nil ? 0.22 : 0.16), .clear],
-                                             startPoint: .topLeading, endPoint: .bottomTrailing))
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: radius, style: .continuous)
-                        .strokeBorder(theme.background != nil && theme.isDark ? Color.white.opacity(0.06) : .clear, lineWidth: 1)
-                )
+            let shape = RoundedRectangle(cornerRadius: radius ?? theme.radius, style: .continuous)
+            shape.fill(theme.cardColor.opacity(worldShown ? (dark ? 0.80 : 0.86) : 1))
+                .overlay(alignment: .leading) {
+                    if let tint { Rectangle().fill(tint).frame(width: 4) }
+                }
+                .clipShape(shape)
+                .overlay(shape.strokeBorder(dark ? Color.white.opacity(0.10) : Color.black.opacity(0.07), lineWidth: 1))
+        }
+    }
+}
+
+/// A round button used in panels.
+struct RoundIcon: View {
+    let symbol: String
+    var size: CGFloat = 40
+    var fill: Color = Color.primary.opacity(0.08)
+    var ink: Color = .primary
+    @Environment(\.theme) private var theme
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.system(size: size * 0.38, weight: .bold))
+            .frame(width: size, height: size)
+            .background(theme.pixel ? AnyShape(Rectangle()).fill(fill) : AnyShape(Circle()).fill(fill))
+            .foregroundStyle(ink)
+            .contentShape(Rectangle())
+    }
+}
+
+/// "3h 12m" with large figures and small units.
+struct BigDuration: View {
+    let seconds: Double
+    var size: CGFloat = 76
+    @Environment(\.theme) private var theme
+    var body: some View {
+        let s = Fmt.duration(seconds)
+        s.reduce(Text(verbatim: "")) { t, ch in
+            t + Text(verbatim: String(ch)).font(ch.isNumber ? theme.numberFont(size) : ch == " " ? .system(size: size * 0.3) : theme.titleFont(size * 0.40))
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.5)
+        .accessibilityLabel(Text(verbatim: s))
+    }
+}
+
+/// A clock whose figures never jump sideways, in any lettering.
+struct SteadyClock: View {
+    let text: String
+    let size: CGFloat
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(Array(text.enumerated()), id: \.offset) { i, ch in
+                Text(verbatim: String(ch))
+                    .contentTransition(.numericText())
+                    .frame(width: ch.isNumber ? size * 0.66 : size * 0.32)
+            }
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.4)
+        .environment(\.layoutDirection, .leftToRight)
+    }
+}
+
+/// A title in the theme's lettering.
+struct PanelTitle<Trailing: View>: View {
+    let title: LocalizedStringKey
+    var size: CGFloat = 21
+    @ViewBuilder var trailing: Trailing
+    @Environment(\.theme) private var theme
+    var body: some View {
+        HStack(alignment: .center, spacing: 10) {
+            Text(title).font(theme.titleFont(size)).foregroundStyle(.primary)
+            Spacer(minLength: 8)
+            trailing
         }
     }
 }
@@ -117,7 +183,7 @@ struct NoticeBanner: View {
                 .accessibilityIdentifier("closeNotice")
         }
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.accentColor.opacity(0.12)))
+        .background(CardBackground(tint: .accentColor))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("recoveredNotice")
     }

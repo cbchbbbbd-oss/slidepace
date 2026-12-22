@@ -32,6 +32,7 @@ enum Keychain {
 /// A plant (focus session) as Forest's server describes it.
 struct ForestPlant: Decodable, Equatable {
     var id: Int
+    var user_id: Int? = nil
     var start_time: String
     var end_time: String
     var tag: Int?
@@ -46,6 +47,30 @@ struct ForestTag: Decodable, Equatable {
     var deleted: Bool?
 }
 
+/// Decodes what it can: one odd record must not lose three years of history.
+private struct Lossy<T: Decodable>: Decodable {
+    let value: T?
+    init(from d: Decoder) throws { value = try? T(from: d) }
+}
+
+/// Forest's own totals, to check that nothing was left behind.
+struct ForestProfile: Decodable, Equatable {
+    var total_minutes: Int?
+    var health_tree_count: Int?
+    var dead_tree_count: Int?
+}
+
+/// The result of comparing Forest with SlidePace.
+struct ForestCheck: Equatable {
+    var inForest: Int
+    var here: Int
+    var hours: Double
+    var oldest: Date?
+    /// Trees Forest counts on your profile, when it says.
+    var profileTrees: Int?
+    var complete: Bool { here >= inForest }
+}
+
 /// Two-way link with Forest, through the same (unofficial) server the Forest browser extension uses.
 /// Your Forest password is sent only to Forest; SlidePace keeps just the sign-in token, in the iPad keychain.
 @MainActor
@@ -54,6 +79,7 @@ final class ForestSync: ObservableObject {
     static let tokenAccount = "forest.token"
     static let emailKey = "forestEmail"
     static let sinceKey = "forestSince"
+    static let fullKey = "forestLastFull"
     static let marker = "[SlidePace]"
 
     @Published private(set) var email: String?
@@ -62,6 +88,8 @@ final class ForestSync: ObservableObject {
     @Published private(set) var status = ""
     @Published private(set) var lastImported = 0
     @Published private(set) var lastPushed = 0
+    /// Set after a full pull.
+    @Published private(set) var check: ForestCheck?
 
     var baseURL: URL
     var urlSession: URLSession
@@ -108,7 +136,7 @@ final class ForestSync: ObservableObject {
             guard let token = ForestSync.findToken(in: data) else { throw ForestError.noToken }
             finishConnect(token: token, email: email.trimmed)
             isBusy = false
-            await importHistory(store: store)
+            await importHistory(store: store, full: true)
         } catch {
             isBusy = false
             status = error.localizedDescription
@@ -122,7 +150,7 @@ final class ForestSync: ObservableObject {
         finishConnect(token: t, email: email ?? "")
         do {
             _ = try await tags()
-            await importHistory(store: store)
+            await importHistory(store: store, full: true)
         } catch {
             disconnect()
             status = error.localizedDescription
@@ -141,6 +169,8 @@ final class ForestSync: ObservableObject {
         Keychain.delete(ForestSync.tokenAccount)
         defaults.removeObject(forKey: ForestSync.emailKey)
         defaults.removeObject(forKey: ForestSync.sinceKey)
+        defaults.removeObject(forKey: ForestSync.fullKey)
+        check = nil
         email = nil
         isConnected = false
     }
@@ -159,23 +189,47 @@ final class ForestSync: ObservableObject {
 
     // MARK: Pull (Forest → SlidePace)
 
-    func importHistory(store: Store) async {
+    /// Brings in Forest sessions. `full` asks for the whole history and checks it against Forest's own numbers;
+    /// otherwise only the last days are asked for (and the whole history again once a week, for trees that synced late).
+    func importHistory(store: Store, full: Bool = false) async {
         guard isConnected, !isBusy else { return }
         isBusy = true
         defer { isBusy = false }
-        status = Lang.t("Importing from Forest…")
+        let lastFull = defaults.object(forKey: ForestSync.fullKey) as? Date
+        let everything = full || store.sync.forestLastPull == nil || lastFull.map { Date().timeIntervalSince($0) > 7 * 86400 } ?? true
+        status = Lang.t(everything ? "Bringing in your whole Forest history…" : "Importing from Forest…")
         do {
-            let tagNames = try await tags()
-            let from = store.sync.forestLastPull.map { $0.addingTimeInterval(-3 * 86400) } ?? Date(timeIntervalSince1970: 1_262_304_000)
-            let plants = try await plants(since: from)
+            let tagNames = try await tags(includeDeleted: true)
+            var plants = try await plants(since: everything ? Date(timeIntervalSince1970: 1_262_304_000) : store.sync.forestLastPull!.addingTimeInterval(-3 * 86400))
+            if everything {
+                // asked both ways, in case the server limits one of them
+                var ids = Set(plants.map(\.id))
+                if let more = try? await self.plants(since: nil) { plants += more.filter { ids.insert($0.id).inserted } }
+            }
             let made = ForestSync.sessions(from: plants, tagNames: tagNames, store: store)
             store.addSessions(made)
             store.markForestImported(plants.map(\.id), pulledAt: Date())
             lastImported = made.count
             status = Lang.f("Imported %@ sessions from Forest", String(made.count))
+            if everything {
+                defaults.set(Date(), forKey: ForestSync.fullKey)
+                check = await compare(plants, store: store)
+            }
         } catch {
             status = error.localizedDescription
         }
+    }
+
+    /// Counts every Forest session against what SlidePace holds.
+    private func compare(_ plants: [ForestPlant], store: Store) async -> ForestCheck {
+        let real = plants.filter { $0.deleted != true && (ForestSync.parseDate($0.end_time) ?? .distantPast) > (ForestSync.parseDate($0.start_time) ?? .distantFuture) }
+        let have = Set(store.sessions.compactMap(\.forestPlantID))
+        var c = ForestCheck(inForest: real.count, here: real.filter { have.contains($0.id) || store.knowsForestPlant($0.id) }.count, hours: 0)
+        for p in real { if let a = ForestSync.parseDate(p.start_time), let b = ForestSync.parseDate(p.end_time) { c.hours += b.timeIntervalSince(a) / 3600; c.oldest = min(c.oldest ?? a, a) } }
+        if let user = plants.compactMap(\.user_id).first, let d = try? await request("users/\(user)", method: "GET"), let p = try? JSONDecoder().decode(ForestProfile.self, from: d) {
+            c.profileTrees = p.health_tree_count.map { $0 + (p.dead_tree_count ?? 0) }
+        }
+        return c
     }
 
     /// Turns Forest plants into sessions, skipping ones SlidePace already has or planted itself.
@@ -193,10 +247,14 @@ final class ForestSync: ObservableObject {
         return out
     }
 
+    nonisolated(unsafe) private static let isoFraction: ISO8601DateFormatter = { let f = ISO8601DateFormatter(); f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]; return f }()
+    nonisolated(unsafe) private static let isoPlain: ISO8601DateFormatter = { let f = ISO8601DateFormatter(); f.formatOptions = [.withInternetDateTime]; return f }()
+
     nonisolated static func parseDate(_ s: String) -> Date? {
-        let a = ISO8601DateFormatter(); a.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        let b = ISO8601DateFormatter(); b.formatOptions = [.withInternetDateTime]
-        return a.date(from: s) ?? b.date(from: s)
+        let a = isoFraction, b = isoPlain
+        if let d = a.date(from: s) ?? b.date(from: s) { return d }
+        // some records have no time zone: Forest keeps UTC
+        return s.count >= 19 ? b.date(from: String(s.prefix(19)) + "Z") : nil
     }
 
     nonisolated static func formatDate(_ d: Date) -> String {
@@ -208,12 +266,10 @@ final class ForestSync: ObservableObject {
     // MARK: Push (SlidePace → Forest)
 
     /// Plants a tree for every app session saved since Forest was connected that is long enough and not planted yet.
-    func plantPending(store: Store, settings: AppSettings) async {
-        guard isConnected, settings.forestPush, !isBusy, let since = connectedSince else { return }
-        let pending = store.sessions.filter {
-            $0.source != .forest && $0.endedAt >= since && store.sync.forestPushed[$0.id] == nil
-                && $0.activeSeconds >= minimumMinutes * 60
-        }
+    /// `everything` also sends sessions from before Forest was connected, skipping times Forest already has a tree for.
+    func plantPending(store: Store, settings: AppSettings, everything: Bool = false) async {
+        guard isConnected, settings.forestPush || everything, !isBusy, let since = connectedSince else { return }
+        let pending = waiting(store: store, since: everything ? .distantPast : since)
         guard !pending.isEmpty else { return }
         isBusy = true
         defer { isBusy = false }
@@ -244,6 +300,17 @@ final class ForestSync: ObservableObject {
         }
     }
 
+    /// App sessions Forest doesn't have yet.
+    func waiting(store: Store, since: Date) -> [StudySession] {
+        let trees = store.sessions.filter { $0.source == .forest }.map { ($0.startedAt, $0.endedAt) }
+        return store.sessions.filter { s in
+            guard s.source != .forest, s.source != .manual, s.endedAt >= since, store.sync.forestPushed[s.id] == nil, s.activeSeconds >= minimumMinutes * 60 else { return false }
+            let start = s.endedAt.addingTimeInterval(-s.activeSeconds)
+            let shared = trees.reduce(0.0) { $0 + max(0, min($1.1, s.endedAt).timeIntervalSince(max($1.0, start))) }
+            return shared < s.activeSeconds * 0.5
+        }
+    }
+
     /// Forest trees last at most 2 hours, so longer sessions become several trees (studied time only).
     static func chunks(for s: StudySession) -> [(Date, Date)] {
         let maxChunk = 120.0 * 60
@@ -266,23 +333,25 @@ final class ForestSync: ObservableObject {
 
     // MARK: HTTP
 
-    private func tags() async throws -> [Int: String] {
+    private func tags(includeDeleted: Bool = false) async throws -> [Int: String] {
         let data = try await request("tags", method: "GET")
         let any = try JSONSerialization.jsonObject(with: data)
         let list = (any as? [String: Any])?["tags"] ?? any
-        let tags = try JSONDecoder().decode([ForestTag].self, from: JSONSerialization.data(withJSONObject: list))
+        let tags = try JSONDecoder().decode([Lossy<ForestTag>].self, from: JSONSerialization.data(withJSONObject: list)).compactMap(\.value)
         var out: [Int: String] = [:]
-        for t in tags where t.deleted != true { out[t.tag_id] = t.title }
+        // old sessions keep the name of a tag you deleted since
+        for t in tags where t.deleted != true || includeDeleted { out[t.tag_id] = t.title }
         return out
     }
 
-    private func plants(since: Date) async throws -> [ForestPlant] {
+    /// nil = no date at all: the server's full list.
+    private func plants(since: Date?) async throws -> [ForestPlant] {
         var comps = URLComponents(url: baseURL.appendingPathComponent("plants"), resolvingAgainstBaseURL: false)!
-        comps.queryItems = [URLQueryItem(name: "from_date", value: ForestSync.formatDate(since))]
+        if let since { comps.queryItems = [URLQueryItem(name: "from_date", value: ForestSync.formatDate(since))] }
         let data = try await request(url: comps.url!, method: "GET")
         let any = try JSONSerialization.jsonObject(with: data)
         let list = (any as? [String: Any])?["plants"] ?? any
-        return try JSONDecoder().decode([ForestPlant].self, from: JSONSerialization.data(withJSONObject: list))
+        return try JSONDecoder().decode([Lossy<ForestPlant>].self, from: JSONSerialization.data(withJSONObject: list)).compactMap(\.value)
     }
 
     private func request(_ path: String, method: String, body: Data? = nil, auth: Bool = true) async throws -> Data {
@@ -290,7 +359,7 @@ final class ForestSync: ObservableObject {
     }
 
     private func request(url: URL, method: String, body: Data? = nil, auth: Bool = true) async throws -> Data {
-        var req = URLRequest(url: url, timeoutInterval: 30)
+        var req = URLRequest(url: url, timeoutInterval: 90)
         req.httpMethod = method
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.setValue("application/json", forHTTPHeaderField: "Accept")
@@ -300,8 +369,14 @@ final class ForestSync: ObservableObject {
             req.setValue("remember_token=\(token)", forHTTPHeaderField: "Cookie")
         }
         req.httpBody = body
-        let (data, response) = try await urlSession.data(for: req)
-        let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+        var (data, response) = try await urlSession.data(for: req)
+        var code = (response as? HTTPURLResponse)?.statusCode ?? 0
+        // busy server: wait a little and ask again (reading only, so nothing is planted twice)
+        for wait in [2.0, 6.0] where method == "GET" && (code == 429 || code >= 500) {
+            try await Task.sleep(for: .seconds(LaunchOptions.isUnitTest ? 0.01 : wait))
+            (data, response) = try await urlSession.data(for: req)
+            code = (response as? HTTPURLResponse)?.statusCode ?? 0
+        }
         guard (200..<300).contains(code) else { throw ForestError.http(code) }
         return data
     }

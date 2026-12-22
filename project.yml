@@ -8,8 +8,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "3.3"
-    CURRENT_PROJECT_VERSION: "8"
+    MARKETING_VERSION: "4.0"
+    CURRENT_PROJECT_VERSION: "9"
     TARGETED_DEVICE_FAMILY: "2"
     DEVELOPMENT_TEAM: ""
     CODE_SIGN_STYLE: Manual
@@ -67,11 +67,11 @@ targets:
           - CFBundleTypeName: SlidePace file
             CFBundleTypeRole: Viewer
             LSHandlerRank: Alternate
-            LSItemContentTypes: [public.json]
+            LSItemContentTypes: [public.json, com.adobe.pdf, org.openxmlformats.wordprocessingml.document, org.openxmlformats.spreadsheetml.sheet]
         CFBundleURLTypes:
           - CFBundleURLName: io.github.mohammedalsaifm4.slidepace
             CFBundleURLSchemes: [slidepace]
-        UIAppFonts: [Silkscreen-Regular.ttf, Silkscreen-Bold.ttf]
+        UIAppFonts: [Silkscreen-Regular.ttf, Silkscreen-Bold.ttf, SPBricolage-Bold.ttf, SPFraunces-SemiBold.ttf, SPCinzel-Bold.ttf, SPReemKufi-SemiBold.ttf, SPAlexandria-SemiBold.ttf, SPZenMaru-Bold.ttf, SPInstrument-Regular.ttf, SPChakra-SemiBold.ttf]
         NSCalendarsWriteOnlyAccessUsageDescription: SlidePace adds today's study plan to your calendar.
         LSSupportsOpeningDocumentsInPlace: true
         ITSAppUsesNonExemptEncryption: false

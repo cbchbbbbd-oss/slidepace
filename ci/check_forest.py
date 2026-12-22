@@ -6,7 +6,7 @@ print(f"{len(lines)} Forest requests")
 signins = [l for l in lines if l["path"] == "/api/v1/sessions"]
 assert len(signins) >= 2, "expected a wrong and a right sign-in"
 gets = [l for l in lines if l["method"] == "GET" and l["path"].startswith("/api/v1/plants")]
-assert gets and all("from_date=" in g["path"] for g in gets), gets[:2]
+assert any("from_date=" in g["path"] for g in gets) and any("from_date=" not in g["path"] for g in gets), gets[:3]
 posts = [l for l in lines if l["method"] == "POST" and l["path"] == "/api/v1/plants"]
 assert len(posts) == 1, f"expected exactly one planted tree, got {len(posts)}"
 for l in lines:

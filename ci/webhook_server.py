@@ -48,7 +48,23 @@ class H(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(data)
             return
+        if self.path == "/schedule/today.json":
+            # a timetable around today: two lectures yesterday, three today, one tomorrow
+            import datetime as dt
+            t = dt.date.today()
+            rows = [(-1, "08:30", "Pathology", "Cell Injury", "Deniz Aksoy"), (-1, "09:30", "Pharmacology", "Autonomic Drugs", "Selin Kaya"),
+                    (0, "08:30", "Medical Pathology", "Hepatitis", "Deniz Aksoy"), (0, "10:30", "Pharmacology", "Laxatives", "Selin Kaya"), (0, "13:30", "Radiology", "Liver Imaging", "Ece Gökçe Polat"),
+                    (1, "09:30", "Pathology", "Cirrhosis", "Deniz Aksoy")]
+            data = json.dumps({"committee": "MED 304", "exam_date": str(t + dt.timedelta(days=17)), "exam_start": "09:30", "lectures": [
+                {"date": str(t + dt.timedelta(days=d)), "start": s, "end": s[:3] + "50", "subject": sub, "title": title, "lecturer": who} for d, s, sub, title, who in rows]}).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(data))); self.end_headers(); self.wfile.write(data); return
         name = self.path.rsplit("/", 1)[-1]
+        if self.path.startswith("/fixtures/"):
+            path = os.path.join(HERE, "..", "SlidePaceTests", "Fixtures", name)
+            if not os.path.isfile(path):
+                self.send_response(404); self.end_headers(); return
+            data = open(path, "rb").read()
+            self.send_response(200); self.send_header("Content-Length", str(len(data))); self.end_headers(); self.wfile.write(data); return
         path = os.path.join(HERE, "content", name)
         if not self.path.startswith("/content/") or not os.path.isfile(path):
             self.send_response(404); self.end_headers(); return

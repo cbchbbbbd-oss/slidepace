@@ -15,6 +15,7 @@ struct SettingsView: View {
     @State private var forestPassword = ""
     @State private var forestToken = ""
     @State private var showTokenField = false
+    @State private var older = 0
     @State private var pickingBackup = false
     @State private var pickingContent = false
     @ObservedObject private var relay = RelaySync.shared
@@ -26,7 +27,9 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
+            Group {
             appearanceSection
+            worldSection
             planningSection
             heatmapSection
             soundSection
@@ -42,8 +45,11 @@ struct SettingsView: View {
             Section {
                 LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "2.0")
             }
+            }
+            .themedRows()
         }
-        .themedList()
+        .scrollContentBackground(.hidden)
+        .background(WorldBackdrop(style: .live))
         .navigationTitle(Text("Settings"))
         .fileImporter(isPresented: $pickingFolder, allowedContentTypes: [.folder]) { result in
             if case .success(let url) = result { drive.link(url, store: store) }
@@ -88,6 +94,7 @@ struct SettingsView: View {
             }
         )
         .onAppear { refreshFiles() }
+        .task(id: "\(store.sessions.count) \(forest.isConnected) \(forest.lastPushed)") { older = forest.isConnected ? forest.waiting(store: store, since: .distantPast).count : 0 }
         .onChange(of: store.sessions.count) { _, _ in refreshFiles() }
     }
 
@@ -97,7 +104,7 @@ struct SettingsView: View {
         Section {
             VStack(alignment: .leading, spacing: 10) {
                 Label("Theme", systemImage: "paintpalette").font(.subheadline.weight(.semibold))
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 128), spacing: 12)], spacing: 12) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 14)], spacing: 16) {
                     ForEach(Theme.all) { t in ThemeSwatch(theme: t, selected: settings.themeID == t.id) { settings.themeID = t.id } }
                 }
             }
@@ -110,6 +117,21 @@ struct SettingsView: View {
             } label: { Label("Language", systemImage: "globe") }
             .accessibilityIdentifier("languagePicker")
         } header: { Text("Appearance") }
+    }
+
+    private var worldSection: some View {
+        Section {
+            Toggle("Living world", isOn: $settings.worldOn).accessibilityIdentifier("settingsWorld")
+            if settings.worldOn {
+                Picker("Movement", selection: $settings.worldMotion) { ForEach(WorldMotion.allCases) { Text($0.title).tag($0) } }
+                    .accessibilityIdentifier("settingsWorldMotion")
+                Toggle("While studying too", isOn: $settings.worldInSession).accessibilityIdentifier("settingsWorldSession")
+                Toggle("Grows with today's hours", isOn: $settings.worldGrows).accessibilityIdentifier("settingsWorldGrows")
+            }
+            NavigationLink { WorldsScreen() } label: { Label("See the worlds full screen", systemImage: "sparkles") }.accessibilityIdentifier("settingsWorlds")
+        } header: { Text("World") } footer: {
+            Text("Every theme has its own world. The closer you get to today's goal, the fuller it becomes: more blossom, more stars, more lights. It rests in Low Power Mode and when Reduce Motion is on.")
+        }
     }
 
     private var planningSection: some View {
@@ -126,6 +148,7 @@ struct SettingsView: View {
                 }
             }
             .accessibilityIdentifier("lessonHoursStepper")
+            Toggle("Each day's lectures on the home screen", isOn: $settings.scheduleOn).accessibilityIdentifier("settingsSchedule")
             NavigationLink { PlanScreen() } label: { Label("Committees and lessons", systemImage: "graduationcap") }
                 .accessibilityIdentifier("settingsPlan")
         } header: {
@@ -384,6 +407,27 @@ struct SettingsView: View {
                 } label: { Label("Sync with Forest now", systemImage: "arrow.triangle.2.circlepath") }
                 .disabled(forest.isBusy)
                 .accessibilityIdentifier("forestSyncButton")
+                Button {
+                    Task { await forest.importHistory(store: store, full: true) }
+                } label: { Label("Bring in everything again and check it", systemImage: "checkmark.shield") }
+                .disabled(forest.isBusy)
+                .accessibilityIdentifier("forestFullButton")
+                if older > 0 {
+                    Button {
+                        Task { await forest.plantPending(store: store, settings: settings, everything: true) }
+                    } label: { Label(Lang.f("Send %@ SlidePace sessions Forest doesn't have", Fmt.num(older)), systemImage: "arrow.up.circle") }
+                    .disabled(forest.isBusy)
+                    .accessibilityIdentifier("forestSendAll")
+                }
+                if let c = forest.check {
+                    LabeledContent("In Forest") { Text(Lang.f("%@ sessions · %@", Fmt.num(c.inForest), Fmt.duration(c.hours * 3600))).monospacedDigit() }
+                    LabeledContent("Here") {
+                        Label(Fmt.num(c.here), systemImage: c.complete ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                            .foregroundStyle(c.complete ? Palette.under : Palette.over).monospacedDigit().accessibilityIdentifier("forestCheck")
+                    }
+                    if let d = c.oldest { LabeledContent("Oldest session") { Text(verbatim: Heat.formatter("dMMMyyyy").string(from: d)) } }
+                    if let n = c.profileTrees, n > c.inForest { Text(Lang.f("Your Forest profile counts %@ trees; the server handed over %@.", Fmt.num(n), Fmt.num(c.inForest))).font(.footnote).foregroundStyle(.orange) }
+                }
                 Button(role: .destructive) { forest.disconnect() } label: { Label("Disconnect Forest", systemImage: "xmark.circle") }
                     .accessibilityIdentifier("forestDisconnect")
             } else {
@@ -527,44 +571,37 @@ struct SettingsView: View {
     }
 }
 
-/// A small preview of a theme: its background, a card and its accent.
+/// A theme as a postcard of its world.
 struct ThemeSwatch: View {
     let theme: Theme
     let selected: Bool
+    var prefix = "theme"
     let action: () -> Void
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
+        let id = theme.worldID(scheme)
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 6) {
-                ZStack(alignment: .topLeading) {
-                    RoundedRectangle(cornerRadius: theme.pixel ? 0 : 10, style: .continuous)
-                        .fill(theme.background ?? Color(uiColor: .systemGroupedBackground))
-                    VStack(alignment: .leading, spacing: 5) {
-                        RoundedRectangle(cornerRadius: theme.pixel ? 0 : 5).fill(theme.card ?? Color(uiColor: .secondarySystemGroupedBackground))
-                            .frame(height: 22)
-                            .overlay(alignment: .leading) {
-                                Capsule().fill(theme.accent).frame(width: 34, height: 6).padding(.leading, 7)
-                            }
-                        HStack(spacing: 3) {
-                            ForEach(0..<5, id: \.self) { l in
-                                RoundedRectangle(cornerRadius: 2).fill(Heat.color(l, base: Color(hex: theme.heatHex)!)).frame(width: 10, height: 10)
-                            }
-                        }
-                    }
-                    .padding(8)
+            VStack(alignment: .leading, spacing: 7) {
+                ZStack {
+                    theme.background ?? Color(uiColor: .systemGroupedBackground)
+                    if let i = UIImage(named: "world-\(id).jpg") { Image(uiImage: i).resizable().scaledToFill() }
                 }
-                .frame(height: 62)
-                .environment(\.colorScheme, theme.scheme ?? .light)
-                .overlay(RoundedRectangle(cornerRadius: theme.pixel ? 0 : 10, style: .continuous)
-                    .strokeBorder(selected ? theme.accent : Color.primary.opacity(0.12), lineWidth: selected ? 3 : 1))
-                HStack(spacing: 4) {
-                    if selected { Image(systemName: "checkmark.circle.fill").foregroundStyle(theme.accent) }
-                    Text(Lang.t(theme.name)).font(.caption.weight(selected ? .bold : .medium)).lineLimit(1)
+                .frame(height: 96)
+                .frame(maxWidth: .infinity)
+                .clipShape(RoundedRectangle(cornerRadius: min(14, theme.radius), style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: min(14, theme.radius), style: .continuous)
+                    .strokeBorder(selected ? Color.primary : Color.primary.opacity(0.15), lineWidth: selected ? 3 : 1))
+                HStack(spacing: 5) {
+                    if selected { Image(systemName: "checkmark.circle.fill").font(.footnote) }
+                    Text(Lang.t(theme.name)).font(theme.titleFont(15)).lineLimit(1).minimumScaleFactor(0.7)
                 }
+                .foregroundStyle(.primary)
             }
+            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("theme-\(theme.id)")
+        .buttonStyle(PressScaleStyle())
+        .accessibilityIdentifier("\(prefix)-\(theme.id)")
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

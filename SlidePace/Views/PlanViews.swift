@@ -10,9 +10,11 @@ struct PlanScreen: View {
     @State private var editingCommittee: Committee?
     @State private var newCommittee = false
     @State private var addingTo: Subject?
+    @State private var importing = false
 
     var body: some View {
         List {
+            Group {
             Section {
                 HStack(spacing: 14) {
                     PixelArt(name: "PixelExam", size: 54)
@@ -22,6 +24,8 @@ struct PlanScreen: View {
                 ForEach(Array(store.committees.reversed())) { c in committeeRow(c) }
                 Button { newCommittee = true } label: { Label("New committee", systemImage: "plus.circle.fill") }
                     .accessibilityIdentifier("newCommittee")
+                Button { importing = true } label: { Label("Insert timetable", systemImage: "tray.and.arrow.down") }
+                    .accessibilityIdentifier("planImport")
             } header: {
                 Text("Committees")
             }
@@ -29,6 +33,8 @@ struct PlanScreen: View {
             if let c = store.currentCommittee {
                 ForEach(store.activeSubjects) { s in subjectSection(s, committee: c) }
             }
+            }
+            .themedRows()
         }
         .listStyle(.insetGrouped)
         .themedList()
@@ -39,6 +45,7 @@ struct PlanScreen: View {
                     .accessibilityIdentifier("openInsights")
             }
         }
+        .sheet(isPresented: $importing) { ImportScheduleSheet(file: nil).environmentObject(store).environmentObject(settings).appEnvironment(settings) }
         .sheet(isPresented: $newCommittee) {
             CommitteeEditor(committee: nil) { name, date in store.addCommittee(name: name, examDate: date) }
                 .appEnvironment(settings)
@@ -69,7 +76,7 @@ struct PlanScreen: View {
             .accessibilityLabel(Text("Make current"))
             .accessibilityIdentifier("selectCommittee-\(c.name)")
             VStack(alignment: .leading, spacing: 2) {
-                Text(c.name).font(.headline)
+                Text(c.name).font(theme.titleFont(18))
                 HStack(spacing: 8) {
                     Text(Fmt.duration(store.seconds(subjectID: nil, committeeID: c.id)))
                     if let d = c.examDate { Text("· " + Lang.f("Exam %@", Heat.formatter("dMMMyyyy").string(from: d))) }
@@ -129,6 +136,7 @@ struct LessonRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(lesson.name).strikethrough(lesson.isDone)
                 HStack(spacing: 6) {
+                    if let d = lesson.day { Text(DayText.short(d)) }
                     if let p = lesson.pages { Text(Lang.f("%@ pages", Fmt.num(p))) }
                     Text(Lang.f("studied %@", Fmt.duration(e.studied)))
                     if !lesson.isDone {
@@ -256,7 +264,7 @@ struct InsightsScreen: View {
                 HStack(spacing: 16) {
                     PixelArt(name: "PixelBrain", size: 64)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Forecast").font(.largeTitle.weight(.bold))
+                        Text("Forecast").font(theme.titleFont(34))
                         Text("Worked out from your own study history: your pace, your hours, what's left.")
                             .font(.subheadline).foregroundStyle(.secondary)
                     }
@@ -269,14 +277,14 @@ struct InsightsScreen: View {
             }
             .padding(20)
         }
-        .background(theme.bg.ignoresSafeArea())
+        .background(WorldBackdrop(style: .quiet))
         .navigationTitle(Text("Forecast"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
     private var overview: some View {
         let best = store.bestHours()
-        return Card(tint: theme.accent) {
+        return Card {
             HStack(alignment: .top, spacing: 12) {
                 Metric(title: "Daily average", value: Fmt.duration(store.dailyPace(subjectID: nil)), id: "avgDaily", big: true)
                 Metric(title: "This week", value: Fmt.duration(store.weekSeconds()))
@@ -299,8 +307,7 @@ struct InsightsScreen: View {
         return Card(tint: s.color) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    Circle().fill(s.color).frame(width: 11, height: 11)
-                    Text(s.name).font(.title3.weight(.bold))
+                    Text(s.name).font(theme.titleFont(21))
                     Spacer()
                     Text(Lang.f("%@ in total", Fmt.duration(total))).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
                 }

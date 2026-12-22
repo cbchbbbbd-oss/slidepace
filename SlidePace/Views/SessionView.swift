@@ -11,6 +11,9 @@ struct SessionView: View {
     @State private var confirmEnd = false
     @State private var pausedBeforeEnd = false
     @State private var tapPulse = false
+    @Environment(\.theme) private var theme
+    @Environment(\.colorScheme) private var scheme
+    @ObservedObject private var settings = AppSettings.shared
 
     init(controller: SessionController, onClose: @escaping () -> Void) {
         self.controller = controller
@@ -57,6 +60,8 @@ struct SessionView: View {
             .appEnvironment(AppSettings.shared)
         }
         .onChange(of: scenePhase) { _, phase in controller.scenePhaseChanged(phase) }
+        .onChange(of: engine.isOver) { _, over in if over { WorldEngine.shared.pulse("over") } }
+        .onChange(of: engine.lapMarks.count) { a, b in if b > a { WorldEngine.shared.pulse("slide") } }
         .statusBarHidden(false)
     }
 
@@ -64,8 +69,12 @@ struct SessionView: View {
 
     private var background: some View {
         ZStack {
-            Color(uiColor: .systemBackground)
-            LinearGradient(colors: [accent.opacity(0.10), .clear], startPoint: .top, endPoint: .center)
+            WorldBackdrop(style: .session)
+            // calmer towards the middle, where the clock is
+            if settings.worldOn && settings.worldInSession {
+                RadialGradient(colors: [theme.bg.opacity(0.72), theme.bg.opacity(0.18)], center: .center, startRadius: 120, endRadius: 760)
+                LinearGradient(colors: [theme.bg.opacity(0.55), .clear], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.2))
+            }
             if engine.isOver && !engine.isPaused {
                 Palette.over.opacity(0.09).transition(.opacity)
             }
@@ -77,8 +86,8 @@ struct SessionView: View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 8) {
-                    Circle().fill(accent).frame(width: 10, height: 10)
-                    Text(engine.subject.name).font(.headline).lineLimit(1)
+                    Rectangle().fill(accent).frame(width: 4, height: 24)
+                    Text(engine.subject.name).font(theme.titleFont(24)).lineLimit(1)
                 }
                 if !engine.fileName.isEmpty {
                     Text(engine.fileName).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
@@ -100,8 +109,8 @@ struct SessionView: View {
                 Image(systemName: controller.muted ? "speaker.slash.fill" : "speaker.wave.2.fill")
                     .font(.system(size: 17, weight: .semibold))
                     .frame(width: 42, height: 42)
-                    .background(Circle().fill(Color.primary.opacity(0.07)))
-                    .foregroundStyle(controller.muted ? Color.secondary : accent)
+                    .background(CardBackground(radius: 21))
+                    .foregroundStyle(controller.muted ? Color.secondary : theme.accent)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(controller.muted ? Text("Sound off") : Text("Sound on"))
@@ -134,6 +143,8 @@ struct SessionView: View {
                 Text("Limit").font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
                 PaceAdjuster(seconds: targetBinding, idPrefix: "target", tint: accent)
             }
+            .padding(.horizontal, 16).padding(.vertical, 8)
+            .background(CardBackground(radius: min(24, theme.radius)))
             if let last = engine.lastLap {
                 Text("Last slide \(Fmt.clock(last))")
                     .font(.footnote.monospacedDigit())
@@ -213,38 +224,51 @@ struct TimerDial: View {
     let onTap: () -> Void
     let onLongPress: () -> Void
 
+    @Environment(\.theme) private var theme
+    @Environment(\.colorScheme) private var scheme
+
     var body: some View {
         let over = engine.isOver
-        let line = max(14, diameter * 0.055)
+        let line = max(5, diameter * 0.016)
         ZStack {
             Circle()
-                .fill(Color(uiColor: .secondarySystemBackground).opacity(0.6))
-                .padding(line / 2)
-            Circle()
-                .stroke(Color.primary.opacity(0.07), lineWidth: line)
-            Circle()
+                .fill(theme.cardColor.opacity(scheme == .dark ? 0.70 : 0.82))
+            // sixty marks, like a watch; the hand's path is the slide's time
+            Canvas { g, size in
+                let c = CGPoint(x: size.width / 2, y: size.height / 2), r = size.width / 2
+                for i in 0..<60 {
+                    let a = Double(i) / 60 * 2 * .pi - .pi / 2, long = i % 5 == 0
+                    let passed = over || Double(i) / 60 < engine.progress
+                    let r1 = r - diameter * 0.052, r0 = r1 - diameter * (long ? 0.038 : 0.020)
+                    var p = Path()
+                    p.move(to: CGPoint(x: c.x + cos(a) * r0, y: c.y + sin(a) * r0))
+                    p.addLine(to: CGPoint(x: c.x + cos(a) * r1, y: c.y + sin(a) * r1))
+                    g.stroke(p, with: .color(passed ? (over ? Palette.over : color) : Color.primary.opacity(long ? 0.34 : 0.17)), style: StrokeStyle(lineWidth: long ? 2.6 : 1.5, lineCap: theme.pixel ? .butt : .round))
+                }
+            }
+            Circle().inset(by: line / 2)
+                .stroke(Color.primary.opacity(0.10), lineWidth: line)
+            Circle().inset(by: line / 2)
                 .trim(from: 0, to: over ? 1 : engine.progress)
-                .stroke(over ? Palette.over : color, style: StrokeStyle(lineWidth: line, lineCap: .round))
+                .stroke(over ? Palette.over : color, style: StrokeStyle(lineWidth: line, lineCap: theme.pixel ? .butt : .round))
                 .rotationEffect(.degrees(-90))
                 .animation(.linear(duration: 0.22), value: engine.progress)
                 .animation(.easeInOut(duration: 0.3), value: over)
-            VStack(spacing: diameter * 0.02) {
+            VStack(spacing: diameter * 0.012) {
                 Text(engine.isPaused ? "Paused" : (engine.isStopwatch ? "Studying" : (over ? "Flip the slide" : "Remaining")))
-                    .font(.system(size: max(13, diameter * 0.04), weight: .semibold))
+                    .font(.system(size: max(13, diameter * 0.040), weight: .semibold))
                     .textCase(.uppercase)
                     .foregroundStyle(over && !engine.isPaused ? Palette.over : .secondary)
                     .accessibilityIdentifier("dialStatus")
-                Text(engine.displayTime)
-                    .font(.system(size: diameter * 0.22, weight: .semibold, design: .rounded).monospacedDigit())
+                SteadyClock(text: engine.displayTime, size: diameter * (engine.displayTime.count > 5 ? 0.17 : 0.235))
+                    .font(theme.numberFont(diameter * (engine.displayTime.count > 5 ? 0.17 : 0.235)))
                     .foregroundStyle(over ? Palette.over : (engine.isPaused ? Color.secondary : Color.primary))
-                    .contentTransition(.numericText(countsDown: !over))
                     .animation(.snappy(duration: 0.25), value: engine.displayTime)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                    .environment(\.layoutDirection, .leftToRight)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text(verbatim: engine.displayTime))
                     .accessibilityIdentifier("timerLabel")
                 Text(engine.isStopwatch ? "Stopwatch" : "Slide \(Fmt.num(engine.slideNumber))")
-                    .font(.system(size: max(15, diameter * 0.05), weight: .medium, design: .rounded))
+                    .font(theme.titleFont(max(15, diameter * 0.052)))
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("slideNumber")
             }
@@ -282,8 +306,8 @@ struct LapStrip: View {
                             Text(Fmt.clock(lap)).font(.footnote.weight(.semibold).monospacedDigit())
                         }
                         .padding(.horizontal, 10).padding(.vertical, 6)
-                        .background(Capsule().fill((lap > target ? Palette.over : Palette.under).opacity(0.15)))
-                        .foregroundStyle(lap > target ? Palette.over : Palette.under)
+                        .background(CardBackground(tint: lap > target ? Palette.over : Palette.under, radius: 8))
+                        .foregroundStyle(.primary)
                         .id(i)
                     }
                 }
@@ -310,6 +334,7 @@ struct ControlButton: View {
     var compact = false
     let action: () -> Void
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.theme) private var theme
 
     var body: some View {
         Button(action: action) {
@@ -318,10 +343,9 @@ struct ControlButton: View {
                 Text(title).font(.footnote.weight(.semibold))
             }
             .frame(maxWidth: .infinity, minHeight: compact ? 60 : 74)
-            .background(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(prominent ? AnyShapeStyle(tint) : AnyShapeStyle(Color.primary.opacity(0.06)))
-            )
+            .background {
+                if prominent { RoundedRectangle(cornerRadius: min(18, theme.radius), style: .continuous).fill(tint) } else { CardBackground(radius: min(18, theme.radius)) }
+            }
             .foregroundStyle(prominent ? Color.white : tint)
             .opacity(isEnabled ? 1 : 0.4)
         }

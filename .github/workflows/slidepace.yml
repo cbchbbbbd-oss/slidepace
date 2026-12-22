@@ -50,6 +50,9 @@ jobs:
           xcrun simctl bootstatus "$UDID" -b
           echo "UDID=$UDID" >> "$GITHUB_ENV"
 
+      - name: Build the living worlds page
+        run: python3 ci/build_world.py
+
       - name: Generate Xcode project
         run: |
           # the release binary (brew builds it from source on Intel Macs, which takes over 20 minutes)

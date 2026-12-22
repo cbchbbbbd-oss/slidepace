@@ -69,7 +69,11 @@ enum WidgetSync {
             return d > now ? -1 : Heat.level(days[d] ?? 0, full: settings.dailyGoalSeconds)
         }
         let challenge = store.todaysChallenge(now: now)
-        s.lessons = (challenge?.lessonIDs ?? []).compactMap { store.lesson($0) }.filter { !$0.dropped }.map { p in
+        // the day's lectures (and what piled up) when there is a timetable, otherwise today's challenge
+        let stamp = AppSettings.dayStamp(now)
+        let due = settings.scheduleOn ? store.lectures(on: stamp).filter(\.counts) + store.piledUp(before: stamp) : []
+        let shown = due.isEmpty ? (challenge?.lessonIDs ?? []).compactMap { store.lesson($0) }.filter(\.counts) : Array(due.prefix(8))
+        s.lessons = shown.map { p in
             let subj = store.subject(p.subjectID)
             return .init(id: p.id.uuidString, name: p.name, subject: subj?.name ?? "", colorHex: subj?.color.hexString ?? "#888888", done: p.isDone)
         }
