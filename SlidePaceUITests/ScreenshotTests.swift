@@ -132,7 +132,7 @@ final class ScreenshotTests: SlidePaceUITestCase {
 
         // the timetable, once more in this language
         app.terminate()
-        launch(extra: ["-scheduleFile", "http://127.0.0.1:8765/schedule/today.json"])
+        launch(extra: ["-scheduleFile", "http://127.0.0.1:8765/schedule/today.json", "-appearance", theme], language: lang)
         tap("importSchedule")
         waitLabel("importCount", contains: "6", timeout: 20)
         shot("\(p)-40-import")
