@@ -1,0 +1,61 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "87229AC6-AAA6-4D58-AF2A-112A653404FB",
+        "deviceName" : "SlidePaceTest",
+        "modelName" : "iPad Pro 13-inch (M4) (16GB)",
+        "osBuildNumber" : "23C54",
+        "osVersion" : "26.2",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 2,
+      "passedTests" : 114,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "SlidePace · Built with macOS 15.8.3",
+  "expectedFailures" : 0,
+  "failedTests" : 2,
+  "finishTime" : 1797943953.023,
+  "passedTests" : 114,
+  "result" : "Failed",
+  "skippedTests" : 0,
+  "startTime" : 1797939475.226,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional([50])\")",
+      "targetName" : "SlidePaceTests",
+      "testIdentifier" : 20,
+      "testIdentifierString" : "ForestTests/testSameHourInBothAppsCountsOnce()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceTests/ForestTests/testSameHourInBothAppsCountsOnce",
+      "testName" : "testSameHourInBothAppsCountsOnce()"
+    },
+    {
+      "failureText" : "XCTAssertTrue failed - missing element languagePicker",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 93,
+      "testIdentifierString" : "FeatureUITests/testDarkModeAndArabic()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/FeatureUITests/testDarkModeAndArabic",
+      "testName" : "testDarkModeAndArabic()"
+    }
+  ],
+  "title" : "Test - SlidePace",
+  "topInsights" : [
+    {
+      "category" : "Longest Test Runs",
+      "impact" : "38% of duration",
+      "text" : "1 longest test run with outlier durations exceeding 2.16s (three standard deviations)"
+    }
+  ],
+  "totalTestCount" : 116
+}
