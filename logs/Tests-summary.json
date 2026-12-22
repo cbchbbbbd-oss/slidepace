@@ -1,0 +1,61 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "B89B26CC-2563-46A1-9B50-2DC8FF4471E5",
+        "deviceName" : "SlidePaceTest",
+        "modelName" : "iPad Pro 13-inch (M4) (16GB)",
+        "osBuildNumber" : "23C54",
+        "osVersion" : "26.2",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 2,
+      "passedTests" : 86,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "SlidePace · Built with macOS 15.8.3",
+  "expectedFailures" : 0,
+  "failedTests" : 2,
+  "finishTime" : 1797909250.399,
+  "passedTests" : 86,
+  "result" : "Failed",
+  "skippedTests" : 0,
+  "startTime" : 1797908989.22,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "XCTAssertEqual failed: (\"47\") is not equal to (\"49\") - extra: []",
+      "targetName" : "SlidePaceTests",
+      "testIdentifier" : 61,
+      "testIdentifierString" : "ScheduleTests/testPDFTimetablesAreReadCompletely()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceTests/ScheduleTests/testPDFTimetablesAreReadCompletely",
+      "testName" : "testPDFTimetablesAreReadCompletely()"
+    },
+    {
+      "failureText" : "XCTAssertEqual failed: (\"#3B9BF6\") is not equal to (\"#3B82F6\")",
+      "targetName" : "SlidePaceTests",
+      "testIdentifier" : 47,
+      "testIdentifierString" : "PlanningTests/testThemeSettingMigratesAndSetsHeatColour()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceTests/PlanningTests/testThemeSettingMigratesAndSetsHeatColour",
+      "testName" : "testThemeSettingMigratesAndSetsHeatColour()"
+    }
+  ],
+  "title" : "Test - SlidePace",
+  "topInsights" : [
+    {
+      "category" : "Longest Test Runs",
+      "impact" : "54% of duration",
+      "text" : "2 longest test runs with outlier durations exceeding 2.13s (three standard deviations)"
+    }
+  ],
+  "totalTestCount" : 88
+}
