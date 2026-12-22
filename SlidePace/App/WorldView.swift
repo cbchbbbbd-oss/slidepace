@@ -86,7 +86,7 @@ final class WorldEngine: NSObject, ObservableObject, WKNavigationDelegate {
 
     /// Nothing but the page inside the app may load here.
     nonisolated func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-        let url = action.request.url?.absoluteString ?? ""
+        let url = MainActor.assumeIsolated { action.request.url?.absoluteString ?? "" }
         decisionHandler(url.isEmpty || url == "about:blank" ? .allow : .cancel)
     }
 
