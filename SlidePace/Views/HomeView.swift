@@ -361,6 +361,18 @@ struct HomeHero: View {
             MotivationCard().padding(.top, 18).frame(maxWidth: 640, alignment: .leading)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        // a soft veil under the numbers, so blossoms and leaves behind them never eat the small text
+        .background(alignment: .leading) {
+            if settings.worldOn {
+                GeometryReader { g in
+                    Ellipse().fill(theme.bg).opacity(0.62)
+                        .frame(width: min(g.size.width, 620), height: g.size.height * 0.95)
+                        .offset(x: -70, y: g.size.height * 0.12)
+                        .blur(radius: 46)
+                }
+                .allowsHitTesting(false).accessibilityHidden(true)
+            }
+        }
     }
 
     private func fact(_ value: String, _ title: LocalizedStringKey, id: String) -> some View {
