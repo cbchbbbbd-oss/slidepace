@@ -112,7 +112,7 @@ final class ForestSync: ObservableObject {
     private var token: String? { Keychain.get(ForestSync.tokenAccount) }
     /// Sessions saved from this moment on are planted in Forest (older ones may already be there).
     var connectedSince: Date? { defaults.object(forKey: ForestSync.sinceKey) as? Date }
-    /// For the tests.
+    /// Lets the tests connect "yesterday".
     func setConnectedSince(_ d: Date) { defaults.set(d, forKey: ForestSync.sinceKey) }
 
     // MARK: Sign in
