@@ -128,5 +128,28 @@ final class ScreenshotTests: SlidePaceUITestCase {
         XCUIDevice.shared.orientation = .portrait
         sleep(2)
         shot("\(p)-17-stopwatch-portrait")
+        tap("endButton"); tap("saveSession")
+
+        // the timetable, once more in this language
+        app.terminate()
+        launch(extra: ["-scheduleFile", "http://127.0.0.1:8765/schedule/today.json"])
+        tap("importSchedule")
+        waitLabel("importCount", contains: "6", timeout: 20)
+        shot("\(p)-40-import")
+        tap("importConfirm"); tap("importDone")
+        wait("lectureCheck-Hepatitis")
+        sleep(1)
+        shot("\(p)-41-lectures")
+        tap("scheduleMessage")
+        type(into: "messageText", "محاضرة الراديولوجي اليوم تأجلت لبكرة الساعة 10:30")
+        tap("messageRead")
+        wait("messageItem-Liver Imaging")
+        shot("\(p)-42-message")
+        tap("messageApply")
+        wait("messageApplied")
+        tap("messageClose")
+        tap("homeRevision")
+        wait("revisionFirst")
+        shot("\(p)-43-revision")
     }
 }

@@ -153,6 +153,7 @@ final class ScheduleTests: XCTestCase {
         XCTAssertEqual(plan.lessons, 49)
         XCTAssertEqual(plan.guessed, 45)
         XCTAssertEqual(plan.first, plan.again, accuracy: 1)
+        XCTAssertEqual(plan.spent, 16000, accuracy: 1)
         XCTAssertNil(plan.learned)
         XCTAssertEqual(store.revisionPlan(committeeID: c.id, speed: 0.3, defaultHours: 1).again, plan.first * 0.3, accuracy: 1)
         // after revising three lessons at a quarter of the time, the app knows your own speed

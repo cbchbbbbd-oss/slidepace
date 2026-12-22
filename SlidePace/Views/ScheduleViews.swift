@@ -723,7 +723,7 @@ struct RevisionScreen: View {
                         HStack(alignment: .top, spacing: 24) {
                             VStack(alignment: .leading, spacing: 0) {
                                 Text("It cost you").font(.subheadline).foregroundStyle(.secondary)
-                                BigDuration(seconds: plan.first, size: 44).accessibilityIdentifier("revisionFirst")
+                                BigDuration(seconds: plan.spent, size: 44).accessibilityIdentifier("revisionFirst")
                             }
                             Image(systemName: "arrow.forward").font(.title2.weight(.bold)).foregroundStyle(.tertiary).padding(.top, 34)
                             VStack(alignment: .leading, spacing: 0) {
@@ -761,7 +761,7 @@ struct RevisionScreen: View {
                                     Text(Lang.f("%@ lessons · %@ timed", Fmt.num(r.lessons), Fmt.num(r.measured))).font(.caption).foregroundStyle(.secondary)
                                 }
                                 Spacer()
-                                Text(Fmt.duration(r.first)).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                                Text(Fmt.duration(r.spent)).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
                                 Image(systemName: "arrow.forward").font(.caption2.weight(.bold)).foregroundStyle(.tertiary)
                                 Text(Fmt.duration(r.again)).font(theme.numberFont(18)).frame(minWidth: 84, alignment: .trailing)
                             }
@@ -821,7 +821,7 @@ struct RevisionScreen: View {
                             .accessibilityIdentifier("reviseCheck-\(p.name)")
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(p.name).font(.body.weight(.medium)).strikethrough(store.isRevised(p)).lineLimit(2)
-                                Text(verbatim: (store.subject(p.subjectID)?.name ?? "") + " · " + Lang.f("took %@", Fmt.duration(store.cost(of: p).seconds))).font(.caption).foregroundStyle(.secondary)
+                                Text(verbatim: (store.subject(p.subjectID)?.name ?? "") + " · " + (store.cost(of: p).seconds >= 60 ? Lang.f("took %@", Fmt.duration(store.cost(of: p).seconds)) : Lang.t("No time recorded yet"))).font(.caption).foregroundStyle(.secondary)
                             }
                             Spacer()
                             if !store.isRevised(p) {

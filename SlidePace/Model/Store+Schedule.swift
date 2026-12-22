@@ -18,12 +18,15 @@ struct RevisionPlan: Equatable {
         /// What it cost the first time.
         var first: Double
         var again: Double
+        /// Only the time that was really recorded.
+        var spent: Double
     }
     var rows: [Row] = []
     var lessons = 0
     var pages = 0
     var first = 0.0
     var again = 0.0
+    var spent = 0.0
     /// Lessons with no recorded time, counted at your average.
     var guessed = 0
     /// Your own revision speed (0.4 = 40% of the first time), once three lessons have been revised.
@@ -221,9 +224,10 @@ extension Store {
         for s in subjects {
             let l = mine.filter { $0.subjectID == s.id }
             guard !l.isEmpty else { continue }
-            var row = RevisionPlan.Row(id: s.id, name: s.name, lessons: l.count, measured: 0, first: 0, again: 0)
+            var row = RevisionPlan.Row(id: s.id, name: s.name, lessons: l.count, measured: 0, first: 0, again: 0, spent: 0)
             for p in l {
                 let c = split(p).first
+                row.spent += c
                 let first: Double
                 if c >= 300 { first = c; row.measured += 1 } else { first = estimate(for: p, defaultHours: defaultHours).total; plan.guessed += 1 }
                 row.first += first
@@ -231,7 +235,7 @@ extension Store {
                 plan.pages += p.pages ?? 0
             }
             plan.rows.append(row)
-            plan.lessons += l.count; plan.first += row.first; plan.again += row.again
+            plan.lessons += l.count; plan.first += row.first; plan.again += row.again; plan.spent += row.spent
         }
         plan.rows.sort { $0.again > $1.again }
         return plan
