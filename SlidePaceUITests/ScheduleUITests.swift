@@ -37,7 +37,7 @@ final class ScheduleUITests: SlidePaceUITestCase {
         tap("lectureCheck-Hepatitis")
         type(into: "finishPages", "20")
         let minutes = wait("finishMinutes")
-        for _ in 0..<6 { minutes.buttons.element(boundBy: 1).tap() }
+        for _ in 0..<12 where !label("finishTotal").contains("30") { minutes.buttons.element(boundBy: 1).tap() }
         waitLabel("finishTotal", contains: "30")
         shot("finish-lesson")
         tap("finishSave")

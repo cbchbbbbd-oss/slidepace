@@ -545,6 +545,7 @@ struct SubjectRow: View {
             .accessibilityIdentifier("subjectMenu-\(subject.name)")
         }
         .padding(.leading, 20).padding(.trailing, 6)
+        .fixedSize(horizontal: false, vertical: true)   // the colour bar must not stretch a short list
     }
 }
 

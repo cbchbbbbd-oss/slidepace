@@ -111,7 +111,7 @@ struct DayLecturesPanel: View {
             Divider().opacity(0.7).padding(.top, 6)
             Button { withAnimation(.snappy) { showNext.toggle() } } label: {
                 HStack(spacing: 8) {
-                    Text(Lang.f("%@: %@ lectures", DayText.full(next), Fmt.num(l.count))).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
+                    Text(l.count == 1 ? Lang.f("%@: one lecture", DayText.full(next)) : Lang.f("%@: %@ lectures", DayText.full(next), Fmt.num(l.count))).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
                     if let first = l.first?.start { Text(Lang.f("first at %@", first)).font(.subheadline).foregroundStyle(.secondary) }
                     Spacer()
                     Image(systemName: showNext ? "chevron.up" : "chevron.down").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
