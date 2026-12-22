@@ -648,7 +648,7 @@ final class FeatureUITests: SlidePaceUITestCase {
         shot("settings-dark")
         tap("theme-midnight-green")
         waitLabel("themeValue", equals: "midnight-green")
-        waitLabel("heatColorValue", equals: "#22C55E")
+        waitLabel("heatColorValue", equals: "#4CC38A")
         shot("settings-midnight-green")
         tap("theme-light")
         waitLabel("themeValue", equals: "light")

@@ -51,7 +51,10 @@ enum ScheduleFileReader {
                     words = recognise(cg, scale: scale)
                     gray = grayscale(cg, scale: scale)
                 }
-            } else if let cg = render(page, size: size, scale: scale, gray: true) { gray = grayscale(cg, scale: scale) }
+            } else if let cg = render(page, size: size, scale: scale, gray: true) {
+                gray = grayscale(cg, scale: scale)
+                if let g = gray { words = PageGrid.tighten(words, to: g) }
+            }
             grids += PageGrid.grids(words: words, image: gray, pageHeight: Double(size.height), firstID: i * 100_000)
             text += PageGrid.lines(words) + "\n"
         }

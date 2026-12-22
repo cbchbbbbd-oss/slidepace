@@ -26,7 +26,7 @@ struct GrayImage {
         for x in stride(from: a, through: b, by: max(1, (b - a) / 160)) {
             n += 1
             let c = v(x, py), d = max(3, Int(2.2 * scale))
-            if (v(x, py - d) - c > 28 && v(x, py + d) - c > 28) || (c < 90 && v(x, py - d) > 130 && v(x, py + d) > 130) { hit += 1 }
+            if (v(x, py - d) - c > 14 && v(x, py + d) - c > 14) || (c < 90 && v(x, py - d) > 130 && v(x, py + d) > 130) { hit += 1 }
         }
         return Double(hit) / Double(n)
     }
@@ -38,17 +38,40 @@ struct GrayImage {
         for y in stride(from: a, through: b, by: max(1, (b - a) / 160)) {
             n += 1
             let c = v(px, y), d = max(3, Int(2.2 * scale))
-            if (v(px - d, y) - c > 28 && v(px + d, y) - c > 28) || (c < 90 && v(px - d, y) > 130 && v(px + d, y) > 130) { hit += 1 }
+            if (v(px - d, y) - c > 14 && v(px + d, y) - c > 14) || (c < 90 && v(px - d, y) > 130 && v(px + d, y) > 130) { hit += 1 }
         }
         return Double(hit) / Double(n)
     }
 
+    /// Top and bottom of the writing around the middle of a box.
+    func ink(x0: Double, x1: Double, y0: Double, y1: Double) -> (Double, Double)? {
+        let a = Int(x0 * scale), b = Int(x1 * scale), top = Int(y0 * scale), bottom = Int(y1 * scale), mid = (top + bottom) / 2
+        guard b > a + 2, bottom > top + 4 else { return nil }
+        let paper = v(a - 1, mid)
+        func written(_ y: Int) -> Bool {
+            var n = 0
+            for x in a...b where abs(v(x, y) - paper) > 40 { n += 1 }
+            return n > 0 && n * 10 < (b - a + 1) * 9      // a full row is a line of the table, not writing
+        }
+        let gap = max(1, (bottom - top) / 12)               // the dot of an i
+        guard let start = (0...(bottom - top) / 3).lazy.flatMap({ [mid - $0, mid + $0] }).first(where: written) else { return nil }
+        var up = start, down = start
+        while let y = (1...gap).lazy.map({ up - $0 }).first(where: { $0 >= top && written($0) }) { up = y }
+        while let y = (1...gap).lazy.map({ down + $0 }).first(where: { $0 <= bottom && written($0) }) { down = y }
+        return (Double(up) / scale, Double(down + 1) / scale)
+    }
+
     /// Heights of the horizontal lines crossing x0…x1 between y0 and y1.
     func lines(from y0: Double, to y1: Double, x0: Double, x1: Double, minimum: Double = 0.8) -> [Double] {
-        cluster(stride(from: y0, through: y1, by: 1 / scale).filter { horizontal($0, x0, x1) >= minimum }, gap: 3 / scale)
+        cluster(rows(y0, y1).filter { horizontal($0, x0, x1) >= minimum }, gap: 3 / scale)
     }
     func columns(from x0: Double, to x1: Double, y0: Double, y1: Double, minimum: Double = 0.8) -> [Double] {
-        cluster(stride(from: x0, through: x1, by: 1 / scale).filter { vertical($0, y0, y1) >= minimum }, gap: 3 / scale)
+        cluster(rows(x0, x1).filter { vertical($0, y0, y1) >= minimum }, gap: 3 / scale)
+    }
+    /// Every pixel row (or column) between two places, none skipped by rounding.
+    func rows(_ a: Double, _ b: Double) -> [Double] {
+        let i = Int((a * scale).rounded()), j = Int((b * scale).rounded())
+        return i <= j ? (i...j).map { Double($0) / scale } : []
     }
     private func cluster(_ v: [Double], gap: Double) -> [Double] {
         var out: [Double] = [], cur: [Double] = []
@@ -70,6 +93,17 @@ enum PageGrid {
             } else { out.append(w) }
         }
         return out
+    }
+
+    /// The iPad reports a word's box with room above and below it, enough to touch the table's lines.
+    /// This pulls each box in to the ink that is really on the page.
+    static func tighten(_ words: [PageWord], to image: GrayImage) -> [PageWord] {
+        words.map { w in
+            guard let (y0, y1) = image.ink(x0: w.x0, x1: w.x1, y0: w.y0, y1: w.y1), y1 - y0 > w.height * 0.3 else { return w }
+            var t = w
+            t.y0 = y0; t.y1 = y1
+            return t
+        }
     }
 
     static func grids(words: [PageWord], image: GrayImage?, pageHeight: Double, firstID: Int = 0) -> [Grid] {
@@ -118,10 +152,19 @@ enum PageGrid {
             let rowH = times.count > 1 ? (times.last!.cy - times[0].cy) / Double(times.count - 1) : 40
             var ys: [Double] = [], drawn = false
             if let image {
-                ys = image.lines(from: max(0, h.y0 - 4), to: min(limit, pageHeight), x0: tx0 + 1, x1: tx1 - 1, minimum: 0.85).filter { y in !times.contains { y > $0.y0 + 1 && y < $0.y1 - 1 } }
+                ys = image.lines(from: max(0, h.y0 - 4), to: min(limit, pageHeight), x0: tx0 + 1, x1: tx1 - 1, minimum: 0.85).filter { y in !times.contains { abs(y - $0.cy) < $0.height * 0.3 } }
                 // every pair of hours needs a line between them, otherwise the lines are not the table's
                 let between = zip(times, times.dropFirst()).filter { a, b in ys.contains { $0 > a.cy && $0 < b.cy } }.count
-                drawn = between >= times.count - 1 - (times.count / 6)
+                drawn = between >= times.count - 1 - (times.count / 3)
+                // a low row can hide its line behind the hours: look for it across the page, else split half way
+                if drawn {
+                    for (a, b) in zip(times, times.dropFirst()) where !ys.contains(where: { $0 > a.cy && $0 < b.cy }) {
+                        let inside = image.rows(a.cy + a.height * 0.3, b.cy - b.height * 0.3)
+                        let best = inside.map { y in (y, (0..<nColumns).map { image.horizontal(y, edges[$0] + step * 0.06, edges[$0 + 1] - step * 0.06) }.reduce(0, +) / Double(nColumns)) }.max { $0.1 < $1.1 }
+                        if let best, best.1 >= 0.4 { ys.append(best.0) } else { ys.append((a.cy + b.cy) / 2) }
+                    }
+                    ys.sort()
+                }
             }
             if !drawn {
                 // no lines: are the hours written at the top of their row, or in the middle?
