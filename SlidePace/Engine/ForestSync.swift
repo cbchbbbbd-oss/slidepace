@@ -80,7 +80,7 @@ final class ForestSync: ObservableObject {
     static let emailKey = "forestEmail"
     static let sinceKey = "forestSince"
     static let fullKey = "forestLastFull"
-    static let marker = "[SlidePace]"
+    nonisolated static let marker = "[SlidePace]"
 
     @Published private(set) var email: String?
     @Published private(set) var isConnected = false
@@ -112,6 +112,8 @@ final class ForestSync: ObservableObject {
     private var token: String? { Keychain.get(ForestSync.tokenAccount) }
     /// Sessions saved from this moment on are planted in Forest (older ones may already be there).
     var connectedSince: Date? { defaults.object(forKey: ForestSync.sinceKey) as? Date }
+    /// For the tests.
+    func setConnectedSince(_ d: Date) { defaults.set(d, forKey: ForestSync.sinceKey) }
 
     // MARK: Sign in
 
@@ -206,6 +208,12 @@ final class ForestSync: ObservableObject {
                 var ids = Set(plants.map(\.id))
                 if let more = try? await self.plants(since: nil) { plants += more.filter { ids.insert($0.id).inserted } }
             }
+            // Forest and SlidePace running at the same time are one hour of study, not two
+            let trees = ForestSync.grown(plants)
+            for s in store.sessions where s.source != .forest && s.source != .manual && store.sync.forestPushed[s.id] == nil {
+                let same = ForestSync.trees(trees, coveringHalfOf: s)
+                if !same.isEmpty { store.markForestPushed(s.id, plants: same) }
+            }
             let made = ForestSync.sessions(from: plants, tagNames: tagNames, store: store)
             store.addSessions(made)
             store.markForestImported(plants.map(\.id), pulledAt: Date())
@@ -235,8 +243,11 @@ final class ForestSync: ObservableObject {
     /// Turns Forest plants into sessions, skipping ones SlidePace already has or planted itself.
     static func sessions(from plants: [ForestPlant], tagNames: [Int: String], store: Store) -> [StudySession] {
         var out: [StudySession] = []
+        let mine = store.sessions.filter { $0.source != .forest && $0.source != .manual }.map(span)
         for p in plants where p.deleted != true && !store.knowsForestPlant(p.id) && !(p.note ?? "").contains(marker) {
             guard let start = parseDate(p.start_time), let end = parseDate(p.end_time), end > start else { continue }
+            // already counted by the timer here
+            if mine.reduce(0.0, { $0 + shared((start, end), $1) }) >= end.timeIntervalSince(start) * 0.5 { continue }
             let tagName = p.tag.flatMap { tagNames[$0] } ?? ""
             let subject = store.subjectNamed(tagName.isEmpty ? "Forest" : tagName)
             out.append(StudySession(subjectID: subject.id, subjectName: subject.name, fileName: (p.note ?? "").trimmed,
@@ -245,6 +256,32 @@ final class ForestSync: ObservableObject {
                                     forestPlantID: p.id, withered: p.is_success == false))
         }
         return out
+    }
+
+    /// The studied time of a session, as one stretch that ends when the session ended.
+    nonisolated static func span(_ s: StudySession) -> (Date, Date) { (s.endedAt.addingTimeInterval(-s.activeSeconds), s.endedAt) }
+    nonisolated static func shared(_ a: (Date, Date), _ b: (Date, Date)) -> Double { max(0, min(a.1, b.1).timeIntervalSince(max(a.0, b.0))) }
+
+    struct Tree { var id: Int; var time: (Date, Date) }
+
+    /// Trees planted in the Forest app itself, not by SlidePace.
+    nonisolated static func grown(_ plants: [ForestPlant]) -> [Tree] {
+        plants.compactMap { p in
+            guard p.deleted != true, !(p.note ?? "").contains(marker), let a = parseDate(p.start_time), let b = parseDate(p.end_time), b > a else { return nil }
+            return Tree(id: p.id, time: (a, b))
+        }
+    }
+
+    /// The trees that grew during a session, when they cover at least half of it.
+    nonisolated static func trees(_ trees: [Tree], coveringHalfOf s: StudySession) -> [Int] {
+        guard s.activeSeconds > 0 else { return [] }
+        let mine = span(s)
+        var ids: [Int] = [], sum = 0.0
+        for t in trees {
+            let both = shared(t.time, mine)
+            if both > 0 { ids.append(t.id); sum += both }
+        }
+        return sum >= s.activeSeconds * 0.5 ? ids : []
     }
 
     nonisolated(unsafe) private static let isoFraction: ISO8601DateFormatter = { let f = ISO8601DateFormatter(); f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]; return f }()
@@ -269,18 +306,33 @@ final class ForestSync: ObservableObject {
     /// `everything` also sends sessions from before Forest was connected, skipping times Forest already has a tree for.
     func plantPending(store: Store, settings: AppSettings, everything: Bool = false) async {
         guard isConnected, settings.forestPush || everything, !isBusy, let since = connectedSince else { return }
-        let pending = waiting(store: store, since: everything ? .distantPast : since)
-        guard !pending.isEmpty else { return }
+        let from = everything ? Date.distantPast : since
+        // every session of 10 minutes or more, and the short ones of a day together once they add up to 10
+        var jobs = waiting(store: store, since: from).map { [$0] } + shortOnes(store: store, since: from)
+        guard !jobs.isEmpty else { return }
+        jobs.sort { $0[0].startedAt < $1[0].startedAt }
         isBusy = true
         defer { isBusy = false }
         var planted = 0
         do {
             let tagNames = try await tags()
-            for s in pending.sorted(by: { $0.startedAt < $1.startedAt }) {
-                let tagID = tagNames.first { $0.value.caseInsensitiveCompare(s.subjectName) == .orderedSame }?.key ?? 0
+            // what is in Forest right now: a tree sent before the connection dropped, or one grown in Forest at the same time
+            let first = jobs.flatMap { $0 }.map { ForestSync.span($0).0 }.min()!
+            let there = try await plants(since: first.addingTimeInterval(-3 * 3600)).filter { $0.deleted != true }
+            let trees = ForestSync.grown(there)
+            let sent = there.filter { ($0.note ?? "").contains(ForestSync.marker) }
+            for job in jobs {
+                let last = job.last!
+                if job.count == 1 {
+                    let same = ForestSync.trees(trees, coveringHalfOf: last)
+                    if !same.isEmpty { store.markForestPushed(last.id, plants: same); continue }
+                }
+                let tagID = tagNames.first { $0.value.caseInsensitiveCompare(last.subjectName) == .orderedSame }?.key ?? 0
+                let files = job.map(\.fileName).filter { !$0.isEmpty }.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+                let note = "\(ForestSync.marker) \(last.subjectName)\(files.isEmpty ? "" : " – " + files.joined(separator: ", "))"
                 var ids: [Int] = []
-                for (start, end) in ForestSync.chunks(for: s) {
-                    let note = "\(ForestSync.marker) \(s.subjectName)\(s.fileName.isEmpty ? "" : " – " + s.fileName)"
+                for (start, end) in ForestSync.chunks(end: last.endedAt, seconds: job.reduce(0) { $0 + $1.activeSeconds }) {
+                    if let old = sent.first(where: { p in ForestSync.parseDate(p.start_time).map { abs($0.timeIntervalSince(start)) < 2 } ?? false }) { ids.append(old.id); continue }
                     let plant: [String: Any] = ["plant": [
                         "start_time": ForestSync.formatDate(start), "end_time": ForestSync.formatDate(end),
                         "updated_at": ForestSync.formatDate(end.addingTimeInterval(1)), "note": note, "tag": tagID,
@@ -288,9 +340,9 @@ final class ForestSync: ObservableObject {
                         "trees": [["is_dead": false, "phase": 4, "tree_type": 114]],
                     ]]
                     let data = try await request("plants", method: "POST", body: try JSONSerialization.data(withJSONObject: plant))
-                    if let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any], let id = obj["id"] as? Int { ids.append(id) }
+                    if let id = ForestSync.findID(in: data) { ids.append(id) }
                 }
-                store.markForestPushed(s.id, plants: ids)
+                for s in job { store.markForestPushed(s.id, plants: ids) }
                 planted += 1
             }
             lastPushed += planted
@@ -298,6 +350,25 @@ final class ForestSync: ObservableObject {
         } catch {
             status = error.localizedDescription
         }
+    }
+
+    nonisolated static func findID(in data: Data) -> Int? {
+        guard let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        return o["id"] as? Int ?? (o["plant"] as? [String: Any])?["id"] as? Int
+    }
+
+    /// Forest doesn't count less than 10 minutes, so a day's short sessions of one subject wait until together they are enough for a tree.
+    func shortOnes(store: Store, since: Date) -> [[StudySession]] {
+        let short = store.sessions.filter { $0.source != .forest && $0.source != .manual && $0.endedAt >= since && store.sync.forestPushed[$0.id] == nil && $0.activeSeconds > 0 && $0.activeSeconds < minimumMinutes * 60 }
+        let groups = Dictionary(grouping: short) { "\($0.subjectName.lowercased())|\(AppSettings.dayStamp($0.endedAt))" }
+        return groups.values.filter { $0.reduce(0) { $0 + $1.activeSeconds } >= minimumMinutes * 60 }.map { $0.sorted { $0.endedAt < $1.endedAt } }
+    }
+
+    /// Today's study here, and how much of it is in Forest.
+    func today(store: Store, now: Date = Date()) -> (here: Double, inForest: Double) {
+        let day = AppCalendar.current.startOfDay(for: now)
+        let l = store.sessions.filter { $0.endedAt >= day && $0.endedAt <= now.addingTimeInterval(60) }
+        return (l.reduce(0) { $0 + $1.activeSeconds }, l.filter { $0.source == .forest || store.sync.forestPushed[$0.id] != nil }.reduce(0) { $0 + $1.activeSeconds })
     }
 
     /// App sessions Forest doesn't have yet.
@@ -312,11 +383,12 @@ final class ForestSync: ObservableObject {
     }
 
     /// Forest trees last at most 2 hours, so longer sessions become several trees (studied time only).
-    static func chunks(for s: StudySession) -> [(Date, Date)] {
+    static func chunks(for s: StudySession) -> [(Date, Date)] { chunks(end: s.endedAt, seconds: s.activeSeconds) }
+    static func chunks(end: Date, seconds: Double) -> [(Date, Date)] {
         let maxChunk = 120.0 * 60
         var out: [(Date, Date)] = []
-        var remaining = s.activeSeconds
-        var start = s.endedAt.addingTimeInterval(-s.activeSeconds)
+        var remaining = seconds
+        var start = end.addingTimeInterval(-seconds)
         while remaining > 1 {
             let len = min(maxChunk, remaining)
             out.append((start, start.addingTimeInterval(len)))

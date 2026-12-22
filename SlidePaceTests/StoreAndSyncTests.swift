@@ -388,6 +388,76 @@ final class ForestTests: XCTestCase {
         XCTAssertEqual(store.sessions.count, 2, "no duplicates on the next sync")
     }
 
+    private func session(_ minutes: Double, endedAgo: Double, now: Date, file: String = "") -> StudySession {
+        let end = now.addingTimeInterval(-endedAgo * 60)
+        return StudySession(subjectID: store.subjectNamed("Pathology").id, subjectName: "Pathology", fileName: file, startedAt: end.addingTimeInterval(-minutes * 60),
+                            endedAt: end, activeSeconds: minutes * 60, laps: [], targetSeconds: 300, mode: .stopwatch)
+    }
+    private var posts: [[String: Any]] {
+        StubProtocol.requests.filter { $0.0.httpMethod == "POST" }.compactMap { (try? JSONSerialization.jsonObject(with: $0.1) as? [String: [String: Any]])?["plant"] }
+    }
+
+    func testShortSessionsOfADayBecomeOneTree() async {
+        await forest.signIn(email: "me@x.com", password: "pw", store: store, settings: settings)
+        let now = AppCalendar.current.startOfDay(for: Date()).addingTimeInterval(20 * 3600)
+        forest.setConnectedSince(now.addingTimeInterval(-86400))
+        let a = session(6, endedAgo: 60, now: now, file: "A"), b = session(3, endedAgo: 40, now: now, file: "B")
+        store.addSessions([a, b])
+        StubProtocol.requests = []
+        await forest.plantPending(store: store, settings: settings)
+        XCTAssertTrue(posts.isEmpty, "9 minutes: Forest would refuse it")
+        let c = session(5, endedAgo: 10, now: now, file: "A")
+        store.addSessions([c])
+        await forest.plantPending(store: store, settings: settings)
+        XCTAssertEqual(posts.count, 1)
+        let p = posts[0], s = ForestSync.parseDate(p["start_time"] as! String)!, e = ForestSync.parseDate(p["end_time"] as! String)!
+        XCTAssertEqual(e.timeIntervalSince(s), 14 * 60, accuracy: 0.1, "exactly the time that was studied")
+        XCTAssertEqual(p["note"] as? String, "[SlidePace] Pathology – A, B")
+        XCTAssertTrue([a, b, c].allSatisfy { store.sync.forestPushed[$0.id] != nil })
+        StubProtocol.requests = []
+        await forest.plantPending(store: store, settings: settings)
+        XCTAssertTrue(posts.isEmpty)
+    }
+
+    func testSameHourInBothAppsCountsOnce() async {
+        await forest.signIn(email: "me@x.com", password: "pw", store: store, settings: settings)
+        let now = Date(), s = session(60, endedAgo: 5, now: now)
+        store.addSessions([s])
+        // Forest was running too: a tree over the same hour, and another one much earlier
+        let old = StubProtocol.responder
+        let same = (ForestSync.formatDate(now.addingTimeInterval(-63 * 60)), ForestSync.formatDate(now.addingTimeInterval(-4 * 60)))
+        let other = (ForestSync.formatDate(now.addingTimeInterval(-300 * 60)), ForestSync.formatDate(now.addingTimeInterval(-270 * 60)))
+        StubProtocol.responder = { req, body in
+            guard req.httpMethod == "GET", req.url!.path.hasSuffix("/plants") else { return old!(req, body) }
+            return (200, Data(#"[{"id":50,"start_time":"\#(same.0)","end_time":"\#(same.1)","tag":3},{"id":51,"start_time":"\#(other.0)","end_time":"\#(other.1)","tag":3}]"#.utf8))
+        }
+        let before = store.sessions.count
+        StubProtocol.requests = []
+        await forest.plantPending(store: store, settings: settings)
+        XCTAssertTrue(posts.isEmpty, "Forest already has this hour")
+        XCTAssertEqual(store.sync.forestPushed[s.id], [50])
+        await forest.importHistory(store: store)
+        XCTAssertEqual(store.sessions.count, before + 1, "only the other tree is new")
+        XCTAssertNil(store.sessions.first { $0.forestPlantID == 50 })
+        let t = forest.today(store: store, now: now)
+        XCTAssertEqual(t.here, t.inForest, accuracy: 1)
+    }
+
+    func testATreeSentBeforeTheConnectionDroppedIsNotSentAgain() async {
+        await forest.signIn(email: "me@x.com", password: "pw", store: store, settings: settings)
+        let now = Date(), s = session(60, endedAgo: 0, now: now)
+        store.addSessions([s])
+        let old = StubProtocol.responder, times = (ForestSync.formatDate(now.addingTimeInterval(-3600)), ForestSync.formatDate(now))
+        StubProtocol.responder = { req, body in
+            guard req.httpMethod == "GET", req.url!.path.hasSuffix("/plants") else { return old!(req, body) }
+            return (200, Data(#"[{"id":77,"start_time":"\#(times.0)","end_time":"\#(times.1)","tag":3,"note":"[SlidePace] Pathology"}]"#.utf8))
+        }
+        StubProtocol.requests = []
+        await forest.plantPending(store: store, settings: settings)
+        XCTAssertTrue(posts.isEmpty)
+        XCTAssertEqual(store.sync.forestPushed[s.id], [77])
+    }
+
     func testNewSessionsArePlantedWithTagAndSplitIntoTwoHourTrees() async throws {
         await forest.signIn(email: "me@x.com", password: "pw", store: store, settings: settings)
         let p = store.subjectNamed("Pathology")

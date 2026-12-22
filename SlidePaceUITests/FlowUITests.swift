@@ -731,6 +731,8 @@ final class FeatureUITests: SlidePaceUITestCase {
         wait("subject-Pathology", timeout: 10)
         tap("settingsButton")
         waitLabel("forestPushed", equals: "1", timeout: 20)
+        wait("forestToday")
+        shot("forest-planted")
 
         // syncing again brings nothing twice
         tap("forestSyncButton")

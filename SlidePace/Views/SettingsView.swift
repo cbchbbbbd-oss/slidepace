@@ -419,6 +419,12 @@ struct SettingsView: View {
                     .disabled(forest.isBusy)
                     .accessibilityIdentifier("forestSendAll")
                 }
+                let today = forest.today(store: store)
+                LabeledContent("Today in Forest") {
+                    Text(Lang.f("%@ of %@", Fmt.duration(today.inForest), Fmt.duration(today.here))).monospacedDigit()
+                        .foregroundStyle(today.here - today.inForest < 60 ? Palette.under : .secondary)
+                }
+                .accessibilityElement(children: .combine).accessibilityIdentifier("forestToday")
                 if let c = forest.check {
                     LabeledContent("In Forest") { Text(Lang.f("%@ sessions · %@", Fmt.num(c.inForest), Fmt.duration(c.hours * 3600))).monospacedDigit() }
                     LabeledContent("Here") {
@@ -466,7 +472,7 @@ struct SettingsView: View {
         } header: {
             Text("Forest")
         } footer: {
-            Text("Brings in all your Forest history, and plants a tree in Forest for each new session of 10 minutes or more (tagged with the subject name when you have a Forest tag with that name). Forest has no official link, so this uses the same connection as the Forest browser extension and may stop working if Forest changes it. Your password goes only to Forest; SlidePace keeps just the sign-in token on this iPad.")
+            Text("Brings in all your Forest history, and plants a tree in Forest with the same time and length as soon as a session ends (tagged with the subject name when you have a Forest tag with that name). Forest needs at least 10 minutes, so short sessions of a subject are added together. If there was no internet, they are sent the next time the app opens. If Forest was running at the same time, that time is counted once. Forest has no official link, so this uses the same connection as the Forest browser extension and may stop working if Forest changes it. Your password goes only to Forest; SlidePace keeps just the sign-in token on this iPad.")
         }
     }
 
