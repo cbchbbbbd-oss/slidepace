@@ -86,6 +86,17 @@ final class ScheduleTests: XCTestCase {
         do { _ = try await ScheduleFileReader.read(data: Data([0xD0, 0xCF, 0x11, 0xE0, 0, 0]), fileName: "old.doc", today: today, lecturers: [:]); XCTFail("old Word") } catch { XCTAssertTrue(error.localizedDescription.contains(".doc")) }
     }
 
+    /// The iPad reports text boxes taller than the letters; they are pulled in to the ink, lines of the table left out.
+    func testTallTextBoxesArePulledIn() {
+        var px = [UInt8](repeating: 255, count: 100 * 60)
+        for x in 0..<100 { px[10 * 100 + x] = 0 }                        // a table line
+        for y in 20..<30 { for x in stride(from: 20, to: 60, by: 3) { px[y * 100 + x] = 0 } }
+        let img = GrayImage(width: 100, height: 60, pixels: px, scale: 1)
+        let w = PageGrid.tighten([PageWord(text: "a", x0: 20, y0: 8, x1: 60, y1: 34)], to: img)[0]
+        XCTAssertEqual(w.y0, 20); XCTAssertEqual(w.y1, 30)
+        XCTAssertEqual(img.lines(from: 0, to: 59, x0: 0, x1: 99), [10])
+    }
+
     // MARK: Into the app
 
     private func load() async throws -> Committee {
