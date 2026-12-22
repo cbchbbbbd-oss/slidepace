@@ -601,7 +601,7 @@ final class PlanningTests: XCTestCase {
         let s = AppSettings(defaults: d)
         XCTAssertEqual(s.themeID, "dark", "version 2 dark mode carries over")
         s.themeID = "midnight-blue"
-        XCTAssertEqual(s.heatColorHex, "#3B82F6")
+        XCTAssertEqual(s.heatColorHex, "#3B9BF6")
         XCTAssertEqual(AppSettings(defaults: d).themeID, "midnight-blue")
         s.plannedHoursToday = 4.5
         XCTAssertEqual(AppSettings(defaults: d).plannedHoursToday, 4.5)

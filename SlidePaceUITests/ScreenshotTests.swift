@@ -74,13 +74,19 @@ final class ScreenshotTests: SlidePaceUITestCase {
         shot("\(p)-23-coffee-heatmap")
         goBack()
         if p == "en-light" {
-            for t in ["midnight-green", "midnight-blue", "dracula", "catppuccin", "pixel", "paper"] {
+            for t in ["dark", "sakura", "pixel", "midnight-blue", "ember", "gold", "tokyo-night", "dracula", "nord", "gruvbox", "paper"] {
                 tap("settingsButton")
                 tap("theme-\(t)")
                 goBack()
                 wait("todayTotal")
                 sleep(1)
                 shot("\(p)-30-theme-\(t)")
+                if ["sakura", "dark", "tokyo-night"].contains(t) {
+                    tap("subject-Pathology"); tap("startButton")
+                    wait("timerLabel", timeout: 10); sleep(2)
+                    shot("\(p)-31-session-\(t)")
+                    tap("endButton"); tap("saveSession"); wait("todayTotal")
+                }
             }
             tap("settingsButton"); tap("theme-light"); goBack()
         }

@@ -147,7 +147,13 @@ enum PageGrid {
             var ids = (0..<nR).map { r in (0..<nC).map { c in id + r * nC + c } }
             id += nR * nC + 1
             if drawn, let image {
-                for c in 0..<nC { for r in 1..<nR where image.horizontal(ys[r], edges[c] + step * 0.06, edges[c + 1] - step * 0.06) < 0.45 && image.horizontal(ys[r] + 1 / image.scale, edges[c] + step * 0.06, edges[c + 1] - step * 0.06) < 0.45 && image.horizontal(ys[r] - 1 / image.scale, edges[c] + step * 0.06, edges[c + 1] - step * 0.06) < 0.45 { ids[r][c] = ids[r - 1][c] } }
+                func line(_ y: Double, _ c: Int) -> Bool {
+                    // the line can sit a pixel or two off where the hours column has it
+                    for k in -4...4 where image.horizontal(y + Double(k) / image.scale, edges[c] + step * 0.06, edges[c + 1] - step * 0.06) >= 0.45 { return true }
+                    return false
+                }
+                func text(_ r: Int, _ c: Int) -> String { lines(words.filter { $0.cy > ys[r] && $0.cy < ys[r + 1] && $0.cx > edges[c] && $0.cx < edges[c + 1] }) }
+                for c in 0..<nC { for r in 1..<nR where !line(ys[r], c) && !ScheduleReader.isBreak(text(r - 1, c)) { ids[r][c] = ids[r - 1][c] } }
             }
             var texts: [Int: [PageWord]] = [:]
             for w in words where w.cy > ys[0] && w.cy < ys[nR] && w.cx > edges[0] && w.cx < edges[nC] {

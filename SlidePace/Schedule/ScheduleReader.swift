@@ -193,6 +193,7 @@ struct ScheduleReader {
     // MARK: One cell
 
     private static let skip = try! NSRegularExpression(pattern: "^(independent |self |free )?(study|studying)( hours?| time)?$|^free( hours?| time)?$|^midday.*$|^lunch.*$|^break$|^ogle.*$|^serbest.*$|^bos$|^no (class|classes|lecture|lectures)$|^x+$|^self learning$|^independent learning$|^استراحه$|^بريك$")
+    static func isBreak(_ text: String) -> Bool { hit(skip, MedSubject.plain(text)) }
     private static let holiday = try! NSRegularExpression(pattern: "holiday|christmas|new year|bayram|tatil|republic day|national day|\\beid\\b|ramadan|yilbasi|عطله|اجازه|عيد")
     private static let exam = try! NSRegularExpression(pattern: "\\b(exam|exams|examination|sinav|sinavi)\\b|امتحان|اختبار")
     private static let examNot = try! NSRegularExpression(pattern: "system examination|examination of|physical examination|clinical examination|examination methods|cvs examination|review")
