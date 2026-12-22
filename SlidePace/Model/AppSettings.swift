@@ -137,7 +137,7 @@ final class AppSettings: ObservableObject {
     }
 
     /// The start of a "2026-12-22" day here.
-    static func date(from stamp: String) -> Date? {
+    nonisolated static func date(from stamp: String) -> Date? {
         let p = stamp.split(separator: "-").compactMap { Int($0) }
         guard p.count == 3 else { return nil }
         return AppCalendar.current.date(from: DateComponents(year: p[0], month: p[1], day: p[2]))

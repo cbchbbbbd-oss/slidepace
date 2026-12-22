@@ -216,6 +216,37 @@ struct SessionView: View {
     }
 }
 
+/// Sixty marks, like a watch; the ones already passed take the subject's colour.
+private struct DialMarks: View {
+    let progress: Double
+    let over: Bool
+    let color: Color
+    let square: Bool
+
+    var body: some View {
+        Canvas { g, size in
+            let radius: CGFloat = min(size.width, size.height) / 2
+            let centre = CGPoint(x: size.width / 2, y: size.height / 2)
+            let cap: CGLineCap = square ? .butt : .round
+            for i in 0..<60 {
+                let long = i % 5 == 0
+                let share = Double(i) / 60
+                let angle = CGFloat(share * 2 * Double.pi - Double.pi / 2)
+                let outer: CGFloat = radius * 0.896
+                let inner: CGFloat = outer - radius * (long ? 0.076 : 0.040)
+                let dx = cos(angle), dy = sin(angle)
+                var p = Path()
+                p.move(to: CGPoint(x: centre.x + dx * inner, y: centre.y + dy * inner))
+                p.addLine(to: CGPoint(x: centre.x + dx * outer, y: centre.y + dy * outer))
+                let passed = over || share < progress
+                let ink: Color = passed ? color : Color.primary.opacity(long ? 0.34 : 0.17)
+                g.stroke(p, with: .color(ink), style: StrokeStyle(lineWidth: long ? 2.6 : 1.5, lineCap: cap))
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
 struct TimerDial: View {
     @ObservedObject var engine: SessionEngine
     let color: Color
@@ -233,19 +264,7 @@ struct TimerDial: View {
         ZStack {
             Circle()
                 .fill(theme.cardColor.opacity(scheme == .dark ? 0.70 : 0.82))
-            // sixty marks, like a watch; the hand's path is the slide's time
-            Canvas { g, size in
-                let c = CGPoint(x: size.width / 2, y: size.height / 2), r = size.width / 2
-                for i in 0..<60 {
-                    let a = Double(i) / 60 * 2 * .pi - .pi / 2, long = i % 5 == 0
-                    let passed = over || Double(i) / 60 < engine.progress
-                    let r1 = r - diameter * 0.052, r0 = r1 - diameter * (long ? 0.038 : 0.020)
-                    var p = Path()
-                    p.move(to: CGPoint(x: c.x + cos(a) * r0, y: c.y + sin(a) * r0))
-                    p.addLine(to: CGPoint(x: c.x + cos(a) * r1, y: c.y + sin(a) * r1))
-                    g.stroke(p, with: .color(passed ? (over ? Palette.over : color) : Color.primary.opacity(long ? 0.34 : 0.17)), style: StrokeStyle(lineWidth: long ? 2.6 : 1.5, lineCap: theme.pixel ? .butt : .round))
-                }
-            }
+            DialMarks(progress: engine.progress, over: over, color: over ? Palette.over : color, square: theme.pixel)
             Circle().inset(by: line / 2)
                 .stroke(Color.primary.opacity(0.10), lineWidth: line)
             Circle().inset(by: line / 2)
