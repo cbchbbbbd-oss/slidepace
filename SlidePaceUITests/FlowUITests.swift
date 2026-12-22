@@ -106,8 +106,16 @@ class SlidePaceUITestCase: XCTestCase {
         f.typeText(text)
     }
 
+    /// Leaves the screen and waits until it is really gone (a tap during the animation does nothing).
     func goBack() {
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        let title = app.navigationBars.firstMatch.identifier
+        for _ in 0..<3 {
+            let bar = app.navigationBars[title].firstMatch
+            let named = bar.buttons["BackButton"].firstMatch
+            (named.exists ? named : bar.buttons.element(boundBy: 0)).tap()
+            let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: bar)
+            if XCTWaiter.wait(for: [gone], timeout: 3) == .completed { return }
+        }
     }
 
     func shot(_ name: String) {
