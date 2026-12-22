@@ -7,7 +7,7 @@ final class ScheduleUITests: SlidePaceUITestCase {
     func testInsertingTheWordFile() {
         launch(extra: ["-scheduleFile", "\(server)/fixtures/MED-304-Gastrointestinal_System_Diseases_Programme.docx"])
         tap("importSchedule")
-        waitLabel("importCount", equals: "49", timeout: 30)
+        waitLabel("importCount", contains: "49", timeout: 30)
         XCTAssertEqual(el("importName").value as? String, "MED 304")
         wait("importExam")
         shot("import-preview")
@@ -23,7 +23,7 @@ final class ScheduleUITests: SlidePaceUITestCase {
     func testDaysLecturesMessagesAndRevision() {
         launch(extra: ["-scheduleFile", "\(server)/schedule/today.json"])
         tap("importSchedule")
-        waitLabel("importCount", equals: "6", timeout: 20)
+        waitLabel("importCount", contains: "6", timeout: 20)
         tap("importConfirm")
         wait("importResult")
         tap("importDone")

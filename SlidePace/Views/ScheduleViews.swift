@@ -420,15 +420,16 @@ struct ImportScheduleSheet: View {
                 .padding(.vertical, 6)
             }
             Section {
-                DisclosureGroup("Paste text, or read it with ChatGPT", isExpanded: $showPaste) {
+                DisclosureGroup(isExpanded: $showPaste) {
                     TextEditor(text: $pasted).frame(minHeight: 130).font(.footnote.monospaced()).accessibilityIdentifier("importText")
                     Button { read(Data(pasted.utf8), "pasted.txt") } label: { Label("Read this text", systemImage: "text.viewfinder") }
                         .disabled(pasted.trimmed.isEmpty)
                         .accessibilityIdentifier("importReadText")
                     Button { UIPasteboard.general.string = ScheduleReader.prompt; copied = true } label: { Label(Lang.t(copied ? "Copied" : "Copy the request for ChatGPT"), systemImage: copied ? "checkmark" : "doc.on.doc") }
                         .accessibilityIdentifier("importCopyPrompt")
+                } label: {
+                    Text("Paste text, or read it with ChatGPT").accessibilityIdentifier("importPaste")
                 }
-                .accessibilityIdentifier("importPaste")
             } footer: {
                 Text("If a file is hard to read: copy the request, send it to ChatGPT with the file, and paste the answer here.")
             }
