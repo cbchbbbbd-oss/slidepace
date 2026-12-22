@@ -1,0 +1,871 @@
+Command line invocation:
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project SlidePace.xcodeproj -scheme SlidePace -destination id=55FE38BD-BA13-4BB6-ABD2-BF8F62FFBD4B -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:SlidePaceUITests/ScheduleUITests" -test-timeouts-enabled YES -default-test-execution-time-allowance 900 -maximum-test-execution-time-allowance 1500 -resultBundlePath /Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+Writing result bundle at path:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:55FE38BD-BA13-4BB6-ABD2-BF8F62FFBD4B, OS:26.2, name:SlidePaceTest }
+{ platform:iOS Simulator, arch:x86_64, id:55FE38BD-BA13-4BB6-ABD2-BF8F62FFBD4B, OS:26.2, name:SlidePaceTest }
+2026-12-22 04:50:58.786720+0000 SlidePaceUITests-Runner[9306:30185] [Default] Running tests...
+2026-12-22 04:50:58.863656+0000 SlidePaceUITests-Runner[9306:30185] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+2026-12-22 04:50:58.868582+0000 SlidePaceUITests-Runner[9306:30414] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-22 04:50:58.912841+0000 SlidePaceUITests-Runner[9306:30411] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-22 04:51:08.974.
+Test Suite 'SlidePaceUITests.xctest' started at 2026-12-22 04:51:08.975.
+Test Suite 'ScheduleUITests' started at 2026-12-22 04:51:08.975.
+Test Case '-[SlidePaceUITests.ScheduleUITests testDaysLecturesMessagesAndRevision]' started.
+    t =     0.00s Start Test at 2026-12-22 04:51:08.977
+    t =     0.76s Set Up
+    t =     0.78s Open io.github.mohammedalsaifm4.slidepace
+    t =     0.78s     Launch io.github.mohammedalsaifm4.slidepace
+    t =    10.55s         Setting up automation session
+    t =    12.34s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    15.73s Waiting 3.0s for "importSchedule" Any to exist
+    t =    16.74s     Checking `Expect predicate `existsNoRetry == 1` for object "importSchedule" Any`
+    t =    16.74s         Checking existence of `"importSchedule" Any`
+    t =    17.40s Waiting 5.0s for "importSchedule" Any to exist
+    t =    18.46s     Checking `Expect predicate `existsNoRetry == 1` for object "importSchedule" Any`
+    t =    18.46s         Checking existence of `"importSchedule" Any`
+    t =    18.62s Tap "importSchedule" Any
+    t =    18.62s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    18.62s     Find the "importSchedule" Any
+    t =    18.76s     Check for interrupting elements affecting "importSchedule" Button
+    t =    18.96s         Wait for com.apple.springboard to idle
+    t =    19.24s     Synthesize event
+    t =    19.68s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    21.10s Checking `Expect predicate `label == "6"` for object "importCount" Any`
+    t =    21.10s     Find the "importCount" Any
+    t =    23.48s     Capturing element debug description
+    t =    24.11s Checking `Expect predicate `label == "6"` for object "importCount" Any`
+    t =    24.11s     Find the "importCount" Any
+    t =    24.97s     Capturing element debug description
+    t =    25.28s         Requesting snapshot of accessibility hierarchy for app with pid 9908
+    t =    25.50s         Requesting snapshot of accessibility hierarchy for app with pid 9908
+    t =    25.63s         Find: Descendants matching type Any
+    t =    25.63s         Find: Elements matching predicate '"importCount" IN identifiers'
+    t =    25.64s         Requesting snapshot of accessibility hierarchy for app with pid 9908
+    t =    25.76s         Find: Descendants matching type Any
+    t =    25.76s         Requesting snapshot of accessibility hierarchy for app with pid 9908
+    t =    28.14s Checking `Expect predicate `label == "6"` for object "importCount" Any`
+    t =    28.14s     Find the "importCount" StaticText
+    t =    28.80s     Capturing element debug description
+    t =    28.99s         Requesting snapshot of accessibility hierarchy for app with pid 9908
+    t =    29.13s         Requesting snapshot of accessibility hierarchy for app with pid 9908
+    t =    29.26s         Find: Descendants matching type Any
+    t =    29.26s         Find: Elements matching predicate '"importCount" IN identifiers'
+    t =    29.27s         Requesting snapshot of accessibility hierarchy for app with pid 9908
+    t =    29.40s         Find: Descendants matching type Any
+    t =    29.40s         Requesting snapshot of accessibility hierarchy for app with pid 9908
+    t =    31.12s Checking `Expect predicate `label == "6"` for object "importCount" Any`
+    t =    31.12s     Find the "importCount" StaticText
+    t =    31.67s     Capturing element debug description
+    t =    31.82s         Requesting snapshot of accessibility hierarchy for app with pid 9908
+    t =    31.97s         Requesting snapshot of accessibility hierarchy for app with pid 9908
+    t =    32.09s         Find: Descendants matching type Any
+    t =    32.10s         Find: Elements matching predicate '"importCount" IN identifiers'
+    t =    32.11s         Requesting snapshot of accessibility hierarchy for app with pid 9908
+    t =    32.23s         Find: Descendants matching type Any
+    t =    32.24s         Requesting snapshot of accessibility hierarchy for app with pid 9908
+    t =    34.12s Checking `Expect predicate `label == "6"` for object "importCount" Any`
+    t =    34.12s     Find the "importCount" StaticText
+    t =    34.56s     Capturing element debug description
+    t =    34.67s         Requesting snapshot of accessibility hierarchy for app with pid 9908
+    t =    34.81s         Requesting snapshot of accessibility hierarchy for app with pid 9908
+    t =    34.94s         Find: Descendants matching type Any
+    t =    34.94s         Find: Elements matching predicate '"importCount" IN identifiers'
+    t =    34.95s         Requesting snapshot of accessibility hierarchy for app with pid 9908
+    t =    35.08s         Find: Descendants matching type Any
+    t =    35.09s         Requesting snapshot of accessibility hierarchy for app with pid 9908
+    t =    37.12s Checking `Expect predicate `label == "6"` for object "importCount" Any`
+    t =    37.12s     Find the "importCount" StaticText
+    t =    37.52s     Capturing element debug description
+    t =    37.62s         Requesting snapshot of accessibility hierarchy for app with pid 9908
+    t =    37.78s         Requesting snapshot of accessibility hierarchy for app with pid 9908
+    t =    37.90s         Find: Descendants matching type Any
+    t =    37.91s         Find: Elements matching predicate '"importCount" IN identifiers'
+    t =    37.92s         Requesting snapshot of accessibility hierarchy for app with pid 9908
+    t =    38.04s         Find: Descendants matching type Any
+    t =    38.04s         Requesting snapshot of accessibility hierarchy for app with pid 9908
+    t =    40.10s Checking `Expect predicate `label == "6"` for object "importCount" Any`
+    t =    40.10s     Find the "importCount" StaticText
+    t =    40.40s     Capturing element debug description
+    t =    40.44s Checking existence of `"importCount" Any`
+    t =    41.30s Find the "importCount" Any
+/Users/runner/work/slidepace/slidepace/SlidePaceUITests/ScheduleUITests.swift:26: error: -[SlidePaceUITests.ScheduleUITests testDaysLecturesMessagesAndRevision] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - importCount is 'Lectures, 6', expected '6'
+    t =    42.53s Tear Down
+Test Case '-[SlidePaceUITests.ScheduleUITests testDaysLecturesMessagesAndRevision]' failed (42.848 seconds).
+Test Case '-[SlidePaceUITests.ScheduleUITests testEveryWorldIsAlive]' started.
+    t =     0.00s Start Test at 2026-12-22 04:51:51.826
+    t =     0.06s Set Up
+    t =     0.06s Setting device orientation to Landscape Left
+    t =     0.08s     Device orientation changed to Landscape Left
+    t =     0.41s     Interface orientation changed to Landscape Right
+    t =     1.13s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     1.15s     Wait for com.apple.springboard to idle
+    t =     1.20s Open io.github.mohammedalsaifm4.slidepace
+    t =     1.20s     Launch io.github.mohammedalsaifm4.slidepace
+    t =     1.20s         Terminate io.github.mohammedalsaifm4.slidepace:9908
+    t =     5.40s         Setting up automation session
+    t =     7.60s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    11.01s Waiting 3.0s for "worldsButton" Any to exist
+    t =    12.02s     Checking `Expect predicate `existsNoRetry == 1` for object "worldsButton" Any`
+    t =    12.03s         Checking existence of `"worldsButton" Any`
+    t =    12.20s Waiting 5.0s for "worldsButton" Any to exist
+    t =    13.24s     Checking `Expect predicate `existsNoRetry == 1` for object "worldsButton" Any`
+    t =    13.24s         Checking existence of `"worldsButton" Any`
+    t =    13.32s Tap "worldsButton" Any
+    t =    13.32s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    13.33s     Find the "worldsButton" Any
+    t =    13.41s     Check for interrupting elements affecting "worldsButton" Button
+    t =    13.53s         Wait for com.apple.springboard to idle
+    t =    13.65s     Synthesize event
+    t =    13.98s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    14.14s Waiting 3.0s for "worldToggle" Any to exist
+    t =    15.14s     Checking `Expect predicate `existsNoRetry == 1` for object "worldToggle" Any`
+    t =    15.15s         Checking existence of `"worldToggle" Any`
+    t =    15.32s Waiting 5.0s for "worldToggle" Any to exist
+    t =    16.37s     Checking `Expect predicate `existsNoRetry == 1` for object "worldToggle" Any`
+    t =    16.38s         Checking existence of `"worldToggle" Any`
+    t =    16.44s Find the "world-light" Button
+    t =    16.53s Find the "world-light" Button
+    t =    16.60s Find the "world-light" Button
+    t =    16.66s Find the "world-light" Button
+    t =    16.75s Find the "world-light" Button
+    t =    16.84s Find the "world-light" Button
+    t =    16.92s Find the "world-light" Button
+    t =    17.03s Find the "world-light" Button
+    t =    17.12s Find the "world-light" Button
+    t =    17.21s Find the "world-light" Button
+    t =    17.29s Tap "world-light" Button
+    t =    17.29s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    17.29s     Find the "world-light" Button
+    t =    17.33s     Check for interrupting elements affecting "world-light" Button
+    t =    17.41s         Wait for com.apple.springboard to idle
+    t =    17.45s     Synthesize event
+    t =    17.80s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    18.84s Checking `Expect predicate `label == "light moving"` for object "worldState" Any`
+    t =    18.84s     Find the "worldState" Any
+    t =    18.90s Find the "worldClock" Any
+    t =    20.97s Find the "worldClock" Any
+    t =    21.57s Added attachment named 'world-light'
+    t =    21.58s Find the "world-dark" Button
+    t =    21.68s Find the "world-dark" Button
+    t =    21.78s Find the "world-dark" Button
+    t =    21.86s Find the "world-dark" Button
+    t =    21.94s Find the "world-dark" Button
+    t =    22.02s Find the "world-dark" Button
+    t =    22.11s Find the "world-dark" Button
+    t =    22.19s Find the "world-dark" Button
+    t =    22.28s Find the "world-dark" Button
+    t =    22.36s Find the "world-dark" Button
+    t =    22.45s Tap "world-dark" Button
+    t =    22.45s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    22.45s     Find the "world-dark" Button
+    t =    22.51s     Check for interrupting elements affecting "world-dark" Button
+    t =    22.57s         Wait for com.apple.springboard to idle
+    t =    22.61s     Synthesize event
+    t =    23.01s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    24.78s Checking `Expect predicate `label == "dark moving"` for object "worldState" Any`
+    t =    24.79s     Find the "worldState" Any
+    t =    25.09s Find the "worldClock" Any
+    t =    27.59s Find the "worldClock" Any
+    t =    28.33s Added attachment named 'world-dark'
+    t =    28.33s Find the "world-sakura" Button
+    t =    28.52s Find the "world-sakura" Button
+    t =    28.77s Find the "world-sakura" Button
+    t =    29.32s Find the "world-sakura" Button
+    t =    29.51s Find the "world-sakura" Button
+    t =    29.64s Find the "world-sakura" Button
+    t =    29.73s Find the "world-sakura" Button
+    t =    29.85s Find the "world-sakura" Button
+    t =    29.96s Find the "world-sakura" Button
+    t =    30.06s Find the "world-sakura" Button
+    t =    30.18s Tap "world-sakura" Button
+    t =    30.18s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    30.19s     Find the "world-sakura" Button
+    t =    30.29s     Check for interrupting elements affecting "world-sakura" Button
+    t =    30.49s         Wait for com.apple.springboard to idle
+    t =    30.58s     Synthesize event
+    t =    30.97s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    32.12s Checking `Expect predicate `label == "sakura moving"` for object "worldState" Any`
+    t =    32.12s     Find the "worldState" Any
+    t =    32.93s Find the "worldClock" Any
+    t =    35.11s Find the "worldClock" Any
+    t =    35.81s Added attachment named 'world-sakura'
+    t =    35.82s Find the "world-pixel" Button
+    t =    35.95s Find the "world-pixel" Button
+    t =    36.08s Find the "world-pixel" Button
+    t =    36.20s Find the "world-pixel" Button
+    t =    36.34s Find the "world-pixel" Button
+    t =    36.42s Find the "world-pixel" Button
+    t =    36.51s Find the "world-pixel" Button
+    t =    36.61s Find the "world-pixel" Button
+    t =    36.69s Find the "world-pixel" Button
+    t =    36.77s Find the "world-pixel" Button
+    t =    36.87s Tap "world-pixel" Button
+    t =    36.87s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    36.87s     Find the "world-pixel" Button
+    t =    36.94s     Check for interrupting elements affecting "world-pixel" Button
+    t =    37.00s         Wait for com.apple.springboard to idle
+    t =    37.04s     Synthesize event
+    t =    37.36s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    38.44s Checking `Expect predicate `label == "pixel moving"` for object "worldState" Any`
+    t =    38.44s     Find the "worldState" Any
+    t =    39.12s Find the "worldClock" Any
+    t =    41.43s Find the "worldClock" Any
+    t =    42.15s Added attachment named 'world-pixel'
+    t =    42.15s Find the "world-midnight-blue" Button
+    t =    42.46s Find the "world-midnight-blue" Button
+    t =    42.99s Find the "world-midnight-blue" Button
+    t =    44.10s Find the "world-midnight-blue" Button
+    t =    44.37s Find the "world-midnight-blue" Button
+    t =    45.10s Find the "world-midnight-blue" Button
+    t =    45.58s Find the "world-midnight-blue" Button
+    t =    45.99s Find the "world-midnight-blue" Button
+    t =    46.34s Find the "world-midnight-blue" Button
+    t =    46.69s Find the "world-midnight-blue" Button
+    t =    47.22s Tap "world-midnight-blue" Button
+    t =    47.22s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    47.47s     Find the "world-midnight-blue" Button
+    t =    47.86s     Check for interrupting elements affecting "world-midnight-blue" Button
+    t =    48.16s         Wait for com.apple.springboard to idle
+    t =    48.33s     Synthesize event
+    t =    48.77s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    50.03s Checking `Expect predicate `label == "midnight-blue moving"` for object "worldState" Any`
+    t =    50.04s     Find the "worldState" Any
+    t =    50.68s Find the "worldClock" Any
+    t =    52.99s Find the "worldClock" Any
+    t =    53.87s Added attachment named 'world-midnight-blue'
+    t =    53.87s Find the "world-midnight-green" Button
+    t =    54.03s Find the "world-midnight-green" Button
+    t =    54.24s Find the "world-midnight-green" Button
+    t =    54.39s Find the "world-midnight-green" Button
+    t =    54.52s Find the "world-midnight-green" Button
+    t =    54.66s Find the "world-midnight-green" Button
+    t =    54.82s Find the "world-midnight-green" Button
+    t =    54.99s Find the "world-midnight-green" Button
+    t =    55.67s Find the "world-midnight-green" Button
+    t =    55.85s Find the "world-midnight-green" Button
+    t =    56.23s Tap "world-midnight-green" Button
+    t =    56.23s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    56.57s     Find the "world-midnight-green" Button
+    t =    56.76s     Check for interrupting elements affecting "world-midnight-green" Button
+    t =    56.98s         Wait for com.apple.springboard to idle
+    t =    57.08s     Synthesize event
+    t =    57.48s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    58.58s Checking `Expect predicate `label == "midnight-green moving"` for object "worldState" Any`
+    t =    58.59s     Find the "worldState" Any
+    t =    58.76s Find the "worldClock" Any
+    t =    60.84s Find the "worldClock" Any
+    t =    61.50s Added attachment named 'world-midnight-green'
+    t =    61.50s Find the "world-midnight-violet" Button
+    t =    61.67s Find the "world-midnight-violet" Button
+    t =    61.83s Find the "world-midnight-violet" Button
+    t =    62.07s Find the "world-midnight-violet" Button
+    t =    62.31s Find the "world-midnight-violet" Button
+    t =    62.47s Find the "world-midnight-violet" Button
+    t =    62.71s Find the "world-midnight-violet" Button
+    t =    62.90s Find the "world-midnight-violet" Button
+    t =    63.05s Find the "world-midnight-violet" Button
+    t =    63.47s Find the "world-midnight-violet" Button
+    t =    63.74s Tap "world-midnight-violet" Button
+    t =    63.74s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    63.79s     Find the "world-midnight-violet" Button
+    t =    63.93s     Check for interrupting elements affecting "world-midnight-violet" Button
+    t =    64.04s         Wait for com.apple.springboard to idle
+    t =    64.22s     Synthesize event
+    t =    64.56s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    65.64s Checking `Expect predicate `label == "midnight-violet moving"` for object "worldState" Any`
+    t =    65.65s     Find the "worldState" Any
+    t =    65.91s Find the "worldClock" Any
+    t =    68.08s Find the "worldClock" Any
+    t =    69.38s Added attachment named 'world-midnight-violet'
+    t =    69.39s Find the "world-ember" Button
+    t =    69.62s Swipe left ScrollView (First Match)
+    t =    69.62s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    69.73s     Find the ScrollView (First Match)
+    t =    70.16s     Check for interrupting elements affecting ScrollView
+    t =    70.42s         Wait for com.apple.springboard to idle
+    t =    70.52s     Synthesize event
+    t =    71.75s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    73.86s Find the "world-ember" Button
+    t =    74.69s Find the "world-ember" Button
+    t =    74.95s Find the "world-ember" Button
+    t =    75.30s Find the "world-ember" Button
+    t =    75.52s Find the "world-ember" Button
+    t =    75.68s Find the "world-ember" Button
+    t =    75.94s Find the "world-ember" Button
+    t =    76.05s Find the "world-ember" Button
+    t =    76.22s Find the "world-ember" Button
+    t =    76.37s Tap "world-ember" Button
+    t =    76.37s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    76.38s     Find the "world-ember" Button
+    t =    76.49s     Check for interrupting elements affecting "world-ember" Button
+    t =    76.59s         Wait for com.apple.springboard to idle
+    t =    76.64s     Synthesize event
+    t =    76.99s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    78.30s Checking `Expect predicate `label == "ember moving"` for object "worldState" Any`
+    t =    78.30s     Find the "worldState" Any
+    t =    78.78s Find the "worldClock" Any
+    t =    80.91s Find the "worldClock" Any
+    t =    81.67s Added attachment named 'world-ember'
+    t =    81.68s Find the "world-gold" Button
+    t =    81.94s Find the "world-gold" Button
+    t =    82.08s Find the "world-gold" Button
+    t =    82.22s Find the "world-gold" Button
+    t =    82.45s Find the "world-gold" Button
+    t =    82.69s Find the "world-gold" Button
+    t =    82.81s Find the "world-gold" Button
+    t =    83.01s Find the "world-gold" Button
+    t =    83.13s Find the "world-gold" Button
+    t =    83.26s Find the "world-gold" Button
+    t =    83.37s Tap "world-gold" Button
+    t =    83.37s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    83.37s     Find the "world-gold" Button
+    t =    83.48s     Check for interrupting elements affecting "world-gold" Button
+    t =    83.60s         Wait for com.apple.springboard to idle
+    t =    83.65s     Synthesize event
+    t =    83.99s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    85.04s Checking `Expect predicate `label == "gold moving"` for object "worldState" Any`
+    t =    85.04s     Find the "worldState" Any
+    t =    85.16s Find the "worldClock" Any
+    t =    87.26s Find the "worldClock" Any
+    t =    87.85s Added attachment named 'world-gold'
+    t =    87.86s Find the "world-tokyo-night" Button
+    t =    87.97s Find the "world-tokyo-night" Button
+    t =    88.08s Find the "world-tokyo-night" Button
+    t =    88.16s Find the "world-tokyo-night" Button
+    t =    88.27s Find the "world-tokyo-night" Button
+    t =    88.36s Find the "world-tokyo-night" Button
+    t =    88.45s Find the "world-tokyo-night" Button
+    t =    88.55s Find the "world-tokyo-night" Button
+    t =    88.62s Find the "world-tokyo-night" Button
+    t =    88.71s Find the "world-tokyo-night" Button
+    t =    88.80s Tap "world-tokyo-night" Button
+    t =    88.80s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    88.81s     Find the "world-tokyo-night" Button
+    t =    88.87s     Check for interrupting elements affecting "world-tokyo-night" Button
+    t =    88.98s         Wait for com.apple.springboard to idle
+    t =    89.02s     Synthesize event
+    t =    89.37s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    90.48s Checking `Expect predicate `label == "tokyo-night moving"` for object "worldState" Any`
+    t =    90.49s     Find the "worldState" Any
+    t =    90.59s Find the "worldClock" Any
+    t =    92.64s Find the "worldClock" Any
+    t =    93.23s Added attachment named 'world-tokyo-night'
+    t =    93.23s Find the "world-dracula" Button
+    t =    93.35s Swipe left ScrollView (First Match)
+    t =    93.35s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    93.36s     Find the ScrollView (First Match)
+    t =    93.40s     Check for interrupting elements affecting ScrollView
+    t =    93.49s         Wait for com.apple.springboard to idle
+    t =    93.53s     Synthesize event
+    t =    94.05s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    96.18s Find the "world-dracula" Button
+    t =    96.29s Find the "world-dracula" Button
+    t =    96.37s Find the "world-dracula" Button
+    t =    96.47s Find the "world-dracula" Button
+    t =    96.55s Find the "world-dracula" Button
+    t =    96.62s Find the "world-dracula" Button
+    t =    96.71s Find the "world-dracula" Button
+    t =    96.80s Find the "world-dracula" Button
+    t =    96.89s Find the "world-dracula" Button
+    t =    97.00s Tap "world-dracula" Button
+    t =    97.00s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    97.01s     Find the "world-dracula" Button
+    t =    97.14s     Check for interrupting elements affecting "world-dracula" Button
+    t =    97.23s         Wait for com.apple.springboard to idle
+    t =    97.27s     Synthesize event
+    t =    97.60s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    98.69s Checking `Expect predicate `label == "dracula moving"` for object "worldState" Any`
+    t =    98.69s     Find the "worldState" Any
+    t =    98.80s Find the "worldClock" Any
+    t =   100.90s Find the "worldClock" Any
+    t =   101.99s Added attachment named 'world-dracula'
+    t =   102.00s Find the "world-nord" Button
+    t =   102.90s Find the "world-nord" Button
+    t =   103.30s Find the "world-nord" Button
+    t =   103.57s Find the "world-nord" Button
+    t =   103.82s Find the "world-nord" Button
+    t =   104.09s Find the "world-nord" Button
+    t =   104.31s Find the "world-nord" Button
+    t =   104.45s Find the "world-nord" Button
+    t =   104.58s Find the "world-nord" Button
+    t =   104.72s Find the "world-nord" Button
+    t =   104.84s Tap "world-nord" Button
+    t =   104.84s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   104.85s     Find the "world-nord" Button
+    t =   104.98s     Check for interrupting elements affecting "world-nord" Button
+    t =   105.06s         Wait for com.apple.springboard to idle
+    t =   105.10s     Synthesize event
+    t =   105.49s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   106.53s Checking `Expect predicate `label == "nord moving"` for object "worldState" Any`
+    t =   106.53s     Find the "worldState" Any
+    t =   106.60s Find the "worldClock" Any
+    t =   108.66s Find the "worldClock" Any
+    t =   109.26s Added attachment named 'world-nord'
+    t =   109.27s Find the "world-rose-pine" Button
+    t =   109.42s Find the "world-rose-pine" Button
+    t =   109.55s Find the "world-rose-pine" Button
+    t =   109.87s Find the "world-rose-pine" Button
+    t =   110.07s Find the "world-rose-pine" Button
+    t =   110.23s Find the "world-rose-pine" Button
+    t =   110.32s Find the "world-rose-pine" Button
+    t =   110.45s Find the "world-rose-pine" Button
+    t =   110.54s Find the "world-rose-pine" Button
+    t =   110.70s Find the "world-rose-pine" Button
+    t =   110.80s Tap "world-rose-pine" Button
+    t =   110.80s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   110.80s     Find the "world-rose-pine" Button
+    t =   110.88s     Check for interrupting elements affecting "world-rose-pine" Button
+    t =   110.98s         Wait for com.apple.springboard to idle
+    t =   111.02s     Synthesize event
+    t =   111.37s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   112.44s Checking `Expect predicate `label == "rose-pine moving"` for object "worldState" Any`
+    t =   112.44s     Find the "worldState" Any
+    t =   112.55s Find the "worldClock" Any
+    t =   114.69s Find the "worldClock" Any
+    t =   115.33s Added attachment named 'world-rose-pine'
+    t =   115.34s Find the "world-catppuccin" Button
+    t =   115.56s Find the "world-catppuccin" Button
+    t =   115.67s Find the "world-catppuccin" Button
+    t =   115.80s Find the "world-catppuccin" Button
+    t =   115.92s Find the "world-catppuccin" Button
+    t =   116.11s Find the "world-catppuccin" Button
+    t =   116.26s Find the "world-catppuccin" Button
+    t =   116.37s Find the "world-catppuccin" Button
+    t =   116.58s Find the "world-catppuccin" Button
+    t =   116.82s Find the "world-catppuccin" Button
+    t =   117.08s Tap "world-catppuccin" Button
+    t =   117.08s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   117.08s     Find the "world-catppuccin" Button
+    t =   117.18s     Check for interrupting elements affecting "world-catppuccin" Button
+    t =   117.33s         Wait for com.apple.springboard to idle
+    t =   117.37s     Synthesize event
+    t =   117.71s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   118.75s Checking `Expect predicate `label == "catppuccin moving"` for object "worldState" Any`
+    t =   118.75s     Find the "worldState" Any
+    t =   118.82s Find the "worldClock" Any
+    t =   120.88s Find the "worldClock" Any
+    t =   121.45s Added attachment named 'world-catppuccin'
+    t =   121.46s Find the "world-gruvbox" Button
+    t =   121.58s Swipe left ScrollView (First Match)
+    t =   121.58s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   121.58s     Find the ScrollView (First Match)
+    t =   121.62s     Check for interrupting elements affecting ScrollView
+    t =   121.70s         Wait for com.apple.springboard to idle
+    t =   121.73s     Synthesize event
+    t =   122.27s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   124.39s Find the "world-gruvbox" Button
+    t =   124.49s Find the "world-gruvbox" Button
+    t =   124.59s Find the "world-gruvbox" Button
+    t =   124.69s Find the "world-gruvbox" Button
+    t =   124.80s Find the "world-gruvbox" Button
+    t =   124.91s Find the "world-gruvbox" Button
+    t =   125.02s Find the "world-gruvbox" Button
+    t =   125.12s Find the "world-gruvbox" Button
+    t =   125.22s Find the "world-gruvbox" Button
+    t =   125.31s Tap "world-gruvbox" Button
+    t =   125.31s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   125.32s     Find the "world-gruvbox" Button
+    t =   125.42s     Check for interrupting elements affecting "world-gruvbox" Button
+    t =   125.54s         Wait for com.apple.springboard to idle
+    t =   125.57s     Synthesize event
+    t =   125.89s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   126.96s Checking `Expect predicate `label == "gruvbox moving"` for object "worldState" Any`
+    t =   126.96s     Find the "worldState" Any
+    t =   127.15s Find the "worldClock" Any
+    t =   129.24s Find the "worldClock" Any
+    t =   129.88s Added attachment named 'world-gruvbox'
+    t =   129.89s Find the "world-solarized" Button
+    t =   130.04s Find the "world-solarized" Button
+    t =   130.17s Find the "world-solarized" Button
+    t =   130.30s Find the "world-solarized" Button
+    t =   130.40s Find the "world-solarized" Button
+    t =   130.51s Find the "world-solarized" Button
+    t =   130.62s Find the "world-solarized" Button
+    t =   130.78s Find the "world-solarized" Button
+    t =   130.89s Find the "world-solarized" Button
+    t =   131.00s Find the "world-solarized" Button
+    t =   131.10s Tap "world-solarized" Button
+    t =   131.10s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   131.10s     Find the "world-solarized" Button
+    t =   131.20s     Check for interrupting elements affecting "world-solarized" Button
+    t =   131.27s         Wait for com.apple.springboard to idle
+    t =   131.31s     Synthesize event
+    t =   131.64s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   132.74s Checking `Expect predicate `label == "solarized moving"` for object "worldState" Any`
+    t =   132.74s     Find the "worldState" Any
+    t =   132.90s Find the "worldClock" Any
+    t =   135.01s Find the "worldClock" Any
+    t =   135.58s Added attachment named 'world-solarized'
+    t =   135.58s Find the "world-paper" Button
+    t =   135.73s Find the "world-paper" Button
+    t =   135.84s Find the "world-paper" Button
+    t =   135.96s Find the "world-paper" Button
+    t =   136.07s Find the "world-paper" Button
+    t =   136.20s Find the "world-paper" Button
+    t =   136.32s Find the "world-paper" Button
+    t =   136.42s Find the "world-paper" Button
+    t =   136.54s Find the "world-paper" Button
+    t =   136.70s Find the "world-paper" Button
+    t =   136.82s Tap "world-paper" Button
+    t =   136.82s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   136.83s     Find the "world-paper" Button
+    t =   136.93s     Check for interrupting elements affecting "world-paper" Button
+    t =   137.01s         Wait for com.apple.springboard to idle
+    t =   137.03s     Synthesize event
+    t =   137.35s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   138.39s Checking `Expect predicate `label == "paper moving"` for object "worldState" Any`
+    t =   138.39s     Find the "worldState" Any
+    t =   138.51s Find the "worldClock" Any
+    t =   140.59s Find the "worldClock" Any
+    t =   141.03s Added attachment named 'world-paper'
+    t =   141.03s Waiting 3.0s for "worldToggle" Any to exist
+    t =   142.04s     Checking `Expect predicate `existsNoRetry == 1` for object "worldToggle" Any`
+    t =   142.07s         Checking existence of `"worldToggle" Any`
+    t =   142.14s Waiting 5.0s for "worldToggle" Any to exist
+    t =   143.17s     Checking `Expect predicate `existsNoRetry == 1` for object "worldToggle" Any`
+    t =   143.18s         Checking existence of `"worldToggle" Any`
+    t =   143.25s Checking existence of `"worldToggle" Switch`
+    t =   143.30s Find the "worldToggle" Switch
+    t =   143.35s Tap "worldToggle" Switch[0.95, 0.50]
+    t =   143.35s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   143.35s     Find the "worldToggle" Switch
+    t =   143.42s     Check for interrupting elements affecting "worldToggle" Switch
+    t =   143.48s         Wait for com.apple.springboard to idle
+    t =   143.52s     Synthesize event
+    t =   143.53s         Find the "worldToggle" Switch
+    t =   143.60s         Find the "worldToggle" Switch
+    t =   143.66s         Find the "worldToggle" Switch
+    t =   144.00s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   146.27s Checking `Expect predicate `value != "1"` for object "worldToggle" Switch`
+    t =   146.28s     Find the "worldToggle" Switch
+    t =   146.36s Find the "worldToggle" Switch
+    t =   147.42s Checking `Expect predicate `label CONTAINS[c] "still"` for object "worldState" Any`
+    t =   147.43s     Find the "worldState" Any
+    t =   147.49s Waiting 3.0s for "worldToggle" Any to exist
+    t =   148.52s     Checking `Expect predicate `existsNoRetry == 1` for object "worldToggle" Any`
+    t =   148.53s         Checking existence of `"worldToggle" Any`
+    t =   148.56s Waiting 5.0s for "worldToggle" Any to exist
+    t =   149.57s     Checking `Expect predicate `existsNoRetry == 1` for object "worldToggle" Any`
+    t =   149.57s         Checking existence of `"worldToggle" Any`
+    t =   149.63s Checking existence of `"worldToggle" Switch`
+    t =   149.65s Find the "worldToggle" Switch
+    t =   149.67s Tap "worldToggle" Switch[0.95, 0.50]
+    t =   149.67s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   149.67s     Find the "worldToggle" Switch
+    t =   149.69s     Check for interrupting elements affecting "worldToggle" Switch
+    t =   149.75s         Wait for com.apple.springboard to idle
+    t =   149.77s     Synthesize event
+    t =   149.77s         Find the "worldToggle" Switch
+    t =   149.80s         Find the "worldToggle" Switch
+    t =   149.84s         Find the "worldToggle" Switch
+    t =   150.17s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   152.56s Checking `Expect predicate `value != "0"` for object "worldToggle" Switch`
+    t =   152.57s     Find the "worldToggle" Switch
+    t =   152.61s Find the "worldToggle" Switch
+    t =   153.69s Checking `Expect predicate `label CONTAINS[c] "moving"` for object "worldState" Any`
+    t =   153.70s     Find the "worldState" Any
+    t =   153.75s Setting device orientation to Portrait
+    t =   153.78s     Device orientation changed to Portrait
+    t =   153.97s     Interface orientation changed to Portrait
+    t =   154.50s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   155.87s     Wait for com.apple.springboard to idle
+    t =   156.04s Tear Down
+Test Case '-[SlidePaceUITests.ScheduleUITests testEveryWorldIsAlive]' passed (157.474 seconds).
+Test Case '-[SlidePaceUITests.ScheduleUITests testInsertingTheWordFile]' started.
+    t =     0.00s Start Test at 2026-12-22 04:54:29.307
+    t =     0.14s Set Up
+    t =     0.15s Open io.github.mohammedalsaifm4.slidepace
+    t =     0.15s     Launch io.github.mohammedalsaifm4.slidepace
+    t =     0.15s         Terminate io.github.mohammedalsaifm4.slidepace:11717
+    t =     2.72s         Setting up automation session
+    t =     5.16s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     7.88s Waiting 3.0s for "importSchedule" Any to exist
+    t =     8.93s     Checking `Expect predicate `existsNoRetry == 1` for object "importSchedule" Any`
+    t =     8.93s         Checking existence of `"importSchedule" Any`
+    t =     9.14s Waiting 5.0s for "importSchedule" Any to exist
+    t =    10.17s     Checking `Expect predicate `existsNoRetry == 1` for object "importSchedule" Any`
+    t =    10.17s         Checking existence of `"importSchedule" Any`
+    t =    10.29s Tap "importSchedule" Any
+    t =    10.29s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    10.29s     Find the "importSchedule" Any
+    t =    10.44s     Check for interrupting elements affecting "importSchedule" Button
+    t =    10.50s         Wait for com.apple.springboard to idle
+    t =    10.55s     Synthesize event
+    t =    10.86s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    12.15s Checking `Expect predicate `label == "49"` for object "importCount" Any`
+    t =    12.15s     Find the "importCount" Any
+    t =    12.77s     Capturing element debug description
+    t =    12.89s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    13.09s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    13.22s         Find: Descendants matching type Any
+    t =    13.22s         Find: Elements matching predicate '"importCount" IN identifiers'
+    t =    13.23s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    13.37s         Find: Descendants matching type Any
+    t =    13.37s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    15.13s Checking `Expect predicate `label == "49"` for object "importCount" Any`
+    t =    15.13s     Find the "importCount" StaticText
+    t =    15.53s     Capturing element debug description
+    t =    15.66s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    15.80s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    15.93s         Find: Descendants matching type Any
+    t =    15.93s         Find: Elements matching predicate '"importCount" IN identifiers'
+    t =    15.94s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    16.07s         Find: Descendants matching type Any
+    t =    16.08s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    18.13s Checking `Expect predicate `label == "49"` for object "importCount" Any`
+    t =    18.13s     Find the "importCount" StaticText
+    t =    18.53s     Capturing element debug description
+    t =    18.64s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    18.78s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    18.89s         Find: Descendants matching type Any
+    t =    18.90s         Find: Elements matching predicate '"importCount" IN identifiers'
+    t =    18.90s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    19.02s         Find: Descendants matching type Any
+    t =    19.03s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    21.16s Checking `Expect predicate `label == "49"` for object "importCount" Any`
+    t =    21.16s     Find the "importCount" StaticText
+    t =    21.80s     Capturing element debug description
+    t =    21.98s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    22.12s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    22.23s         Find: Descendants matching type Any
+    t =    22.23s         Find: Elements matching predicate '"importCount" IN identifiers'
+    t =    22.24s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    22.36s         Find: Descendants matching type Any
+    t =    22.36s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    24.12s Checking `Expect predicate `label == "49"` for object "importCount" Any`
+    t =    24.12s     Find the "importCount" StaticText
+    t =    24.56s     Capturing element debug description
+    t =    24.71s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    24.86s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    24.97s         Find: Descendants matching type Any
+    t =    24.98s         Find: Elements matching predicate '"importCount" IN identifiers'
+    t =    24.99s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    25.10s         Find: Descendants matching type Any
+    t =    25.11s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    27.12s Checking `Expect predicate `label == "49"` for object "importCount" Any`
+    t =    27.12s     Find the "importCount" StaticText
+    t =    27.72s     Capturing element debug description
+    t =    27.84s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    27.99s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    28.11s         Find: Descendants matching type Any
+    t =    28.11s         Find: Elements matching predicate '"importCount" IN identifiers'
+    t =    28.12s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    28.23s         Find: Descendants matching type Any
+    t =    28.24s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    30.13s Checking `Expect predicate `label == "49"` for object "importCount" Any`
+    t =    30.13s     Find the "importCount" StaticText
+    t =    30.53s     Capturing element debug description
+    t =    30.68s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    30.87s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    30.99s         Find: Descendants matching type Any
+    t =    30.99s         Find: Elements matching predicate '"importCount" IN identifiers'
+    t =    31.00s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    31.12s         Find: Descendants matching type Any
+    t =    31.13s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    33.16s Checking `Expect predicate `label == "49"` for object "importCount" Any`
+    t =    33.16s     Find the "importCount" StaticText
+    t =    33.59s     Capturing element debug description
+    t =    33.70s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    33.88s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    34.00s         Find: Descendants matching type Any
+    t =    34.00s         Find: Elements matching predicate '"importCount" IN identifiers'
+    t =    34.01s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    34.13s         Find: Descendants matching type Any
+    t =    34.14s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    36.17s Checking `Expect predicate `label == "49"` for object "importCount" Any`
+    t =    36.17s     Find the "importCount" StaticText
+    t =    36.80s     Capturing element debug description
+    t =    36.94s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    37.09s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    37.22s         Find: Descendants matching type Any
+    t =    37.22s         Find: Elements matching predicate '"importCount" IN identifiers'
+    t =    37.23s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    37.36s         Find: Descendants matching type Any
+    t =    37.36s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    39.13s Checking `Expect predicate `label == "49"` for object "importCount" Any`
+    t =    39.13s     Find the "importCount" StaticText
+    t =    39.58s     Capturing element debug description
+    t =    39.75s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    39.89s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    40.02s         Find: Descendants matching type Any
+    t =    40.02s         Find: Elements matching predicate '"importCount" IN identifiers'
+    t =    40.03s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    40.15s         Find: Descendants matching type Any
+    t =    40.16s         Requesting snapshot of accessibility hierarchy for app with pid 15897
+    t =    41.33s Checking existence of `"importCount" StaticText`
+    t =    41.71s Find the "importCount" StaticText
+/Users/runner/work/slidepace/slidepace/SlidePaceUITests/ScheduleUITests.swift:10: error: -[SlidePaceUITests.ScheduleUITests testInsertingTheWordFile] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - importCount is 'Lectures, 49', expected '49'
+    t =    42.09s Tear Down
+Test Case '-[SlidePaceUITests.ScheduleUITests testInsertingTheWordFile]' failed (42.373 seconds).
+Test Case '-[SlidePaceUITests.ScheduleUITests testPastedTextAndEditingALecture]' started.
+    t =     0.00s Start Test at 2026-12-22 04:55:11.678
+    t =     0.02s Set Up
+    t =     0.02s Open io.github.mohammedalsaifm4.slidepace
+    t =     0.02s     Launch io.github.mohammedalsaifm4.slidepace
+    t =     0.02s         Terminate io.github.mohammedalsaifm4.slidepace:15897
+    t =     1.30s         Setting up automation session
+    t =     2.97s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     5.13s Waiting 3.0s for "importSchedule" Any to exist
+    t =     6.15s     Checking `Expect predicate `existsNoRetry == 1` for object "importSchedule" Any`
+    t =     6.15s         Checking existence of `"importSchedule" Any`
+    t =     6.38s Waiting 5.0s for "importSchedule" Any to exist
+    t =     7.39s     Checking `Expect predicate `existsNoRetry == 1` for object "importSchedule" Any`
+    t =     7.39s         Checking existence of `"importSchedule" Any`
+    t =     7.50s Tap "importSchedule" Any
+    t =     7.50s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     7.51s     Find the "importSchedule" Any
+    t =     7.61s     Check for interrupting elements affecting "importSchedule" Button
+    t =     7.66s         Wait for com.apple.springboard to idle
+    t =     7.71s     Synthesize event
+    t =     8.00s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     8.15s Waiting 3.0s for "importPickFile" Any to exist
+    t =     9.15s     Checking `Expect predicate `existsNoRetry == 1` for object "importPickFile" Any`
+    t =     9.15s         Checking existence of `"importPickFile" Any`
+    t =     9.51s Waiting 5.0s for "importPickFile" Any to exist
+    t =    10.52s     Checking `Expect predicate `existsNoRetry == 1` for object "importPickFile" Any`
+    t =    10.52s         Checking existence of `"importPickFile" Any`
+    t =    10.83s Waiting 3.0s for "importPickPhoto" Any to exist
+    t =    11.84s     Checking `Expect predicate `existsNoRetry == 1` for object "importPickPhoto" Any`
+    t =    11.84s         Checking existence of `"importPickPhoto" Any`
+    t =    12.14s Waiting 5.0s for "importPickPhoto" Any to exist
+    t =    13.16s     Checking `Expect predicate `existsNoRetry == 1` for object "importPickPhoto" Any`
+    t =    13.16s         Checking existence of `"importPickPhoto" Any`
+    t =    13.40s Waiting 3.0s for "importPaste" Any to exist
+    t =    14.41s     Checking `Expect predicate `existsNoRetry == 1` for object "importPaste" Any`
+    t =    14.41s         Checking existence of `"importPaste" Any`
+    t =    14.70s Waiting 5.0s for "importPaste" Any to exist
+    t =    15.73s     Checking `Expect predicate `existsNoRetry == 1` for object "importPaste" Any`
+    t =    15.73s         Checking existence of `"importPaste" Any`
+    t =    16.00s Tap "importPaste" Any
+    t =    16.00s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    16.01s     Find the "importPaste" Any
+    t =    16.29s     Check for interrupting elements affecting "importPaste" Button
+    t =    16.36s         Wait for com.apple.springboard to idle
+    t =    16.41s     Synthesize event
+    t =    16.71s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    17.04s Waiting 3.0s for "importCopyPrompt" Any to exist
+    t =    18.04s     Checking `Expect predicate `existsNoRetry == 1` for object "importCopyPrompt" Any`
+    t =    18.04s         Checking existence of `"importCopyPrompt" Any`
+    t =    18.39s         Capturing element debug description
+    t =    19.11s     Checking `Expect predicate `existsNoRetry == 1` for object "importCopyPrompt" Any`
+    t =    19.11s         Checking existence of `"importCopyPrompt" Any`
+    t =    19.45s         Capturing element debug description
+    t =    20.04s     Checking `Expect predicate `existsNoRetry == 1` for object "importCopyPrompt" Any`
+    t =    20.04s         Checking existence of `"importCopyPrompt" Any`
+    t =    20.34s         Capturing element debug description
+    t =    20.34s     Checking existence of `"importCopyPrompt" Any`
+    t =    20.66s Collecting debug information to assist test failure triage
+    t =    20.66s     Requesting snapshot of accessibility hierarchy for app with pid 18701
+    t =    20.78s Checking existence of `CollectionView (First Match)`
+    t =    20.86s Checking existence of `CollectionView (First Match)`
+    t =    20.94s Checking existence of `"importCopyPrompt" Any`
+    t =    21.26s Swipe up CollectionView (First Match)
+    t =    21.26s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    21.26s     Find the CollectionView (First Match)
+    t =    21.34s     Check for interrupting elements affecting CollectionView
+    t =    21.40s         Wait for com.apple.springboard to idle
+    t =    21.42s     Synthesize event
+    t =    21.86s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    22.55s Checking existence of `"importCopyPrompt" Any`
+    t =    23.01s Swipe up CollectionView at {{226.0, 358.0}, {580.0, 650.0}}
+    t =    23.01s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    23.02s     Find the CollectionView at {{226.0, 358.0}, {580.0, 650.0}}
+    t =    23.12s     Check for interrupting elements affecting CollectionView
+    t =    23.21s         Wait for com.apple.springboard to idle
+    t =    23.24s     Synthesize event
+    t =    23.70s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    24.88s Checking existence of `"importCopyPrompt" Any`
+    t =    25.32s Swipe up CollectionView at {{226.0, 358.0}, {580.0, 650.0}}
+    t =    25.32s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    25.56s     Find the CollectionView at {{226.0, 358.0}, {580.0, 650.0}}
+    t =    25.66s     Check for interrupting elements affecting CollectionView
+    t =    25.72s         Wait for com.apple.springboard to idle
+    t =    25.74s     Synthesize event
+    t =    26.19s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    26.98s Checking existence of `"importCopyPrompt" Any`
+    t =    27.34s Swipe up CollectionView at {{226.0, 358.0}, {580.0, 650.0}}
+    t =    27.34s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    27.34s     Find the CollectionView at {{226.0, 358.0}, {580.0, 650.0}}
+    t =    27.43s     Check for interrupting elements affecting CollectionView
+    t =    27.49s         Wait for com.apple.springboard to idle
+    t =    27.51s     Synthesize event
+    t =    27.94s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    28.73s Checking existence of `"importCopyPrompt" Any`
+    t =    29.09s Swipe up CollectionView at {{226.0, 358.0}, {580.0, 650.0}}
+    t =    29.09s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    29.09s     Find the CollectionView at {{226.0, 358.0}, {580.0, 650.0}}
+    t =    29.18s     Check for interrupting elements affecting CollectionView
+    t =    29.24s         Wait for com.apple.springboard to idle
+    t =    29.26s     Synthesize event
+    t =    29.71s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    30.48s Checking existence of `"importCopyPrompt" Any`
+    t =    30.83s Swipe up CollectionView at {{226.0, 358.0}, {580.0, 650.0}}
+    t =    30.83s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    30.83s     Find the CollectionView at {{226.0, 358.0}, {580.0, 650.0}}
+    t =    30.92s     Check for interrupting elements affecting CollectionView
+    t =    30.98s         Wait for com.apple.springboard to idle
+    t =    31.00s     Synthesize event
+    t =    31.44s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    32.23s Checking existence of `"importCopyPrompt" Any`
+    t =    32.58s Swipe up CollectionView at {{226.0, 358.0}, {580.0, 650.0}}
+    t =    32.58s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    32.58s     Find the CollectionView at {{226.0, 358.0}, {580.0, 650.0}}
+    t =    32.67s     Check for interrupting elements affecting CollectionView
+    t =    32.73s         Wait for com.apple.springboard to idle
+    t =    32.75s     Synthesize event
+    t =    33.21s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    33.98s Checking existence of `"importCopyPrompt" Any`
+    t =    34.33s Swipe up CollectionView at {{226.0, 358.0}, {580.0, 650.0}}
+    t =    34.33s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    34.33s     Find the CollectionView at {{226.0, 358.0}, {580.0, 650.0}}
+    t =    34.42s     Check for interrupting elements affecting CollectionView
+    t =    34.48s         Wait for com.apple.springboard to idle
+    t =    34.50s     Synthesize event
+    t =    34.93s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    35.73s Checking existence of `"importCopyPrompt" Any`
+    t =    36.08s Swipe down CollectionView at {{226.0, 358.0}, {580.0, 650.0}}
+    t =    36.08s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    36.09s     Find the CollectionView at {{226.0, 358.0}, {580.0, 650.0}}
+    t =    36.18s     Check for interrupting elements affecting CollectionView
+    t =    36.23s         Wait for com.apple.springboard to idle
+    t =    36.25s     Synthesize event
+    t =    36.68s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    37.19s Checking existence of `"importCopyPrompt" Any`
+    t =    37.57s Swipe down CollectionView at {{226.0, 358.0}, {580.0, 650.0}}
+    t =    37.57s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    37.57s     Find the CollectionView at {{226.0, 358.0}, {580.0, 650.0}}
+    t =    37.67s     Check for interrupting elements affecting CollectionView
+    t =    37.74s         Wait for com.apple.springboard to idle
+    t =    37.76s     Synthesize event
+    t =    38.21s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    38.70s Checking existence of `"importCopyPrompt" Any`
+    t =    38.93s Swipe down CollectionView at {{226.0, 358.0}, {580.0, 650.0}}
+    t =    38.93s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    38.93s     Find the CollectionView at {{226.0, 358.0}, {580.0, 650.0}}
+    t =    40.03s         Find the CollectionView at {{226.0, 358.0}, {580.0, 650.0}} (retry 1)
+    t =    41.13s         Find the CollectionView at {{226.0, 358.0}, {580.0, 650.0}} (retry 2)
+    t =    41.21s Requesting snapshot of accessibility hierarchy for app with pid 18701
+/Users/runner/work/slidepace/slidepace/SlidePaceUITests/FlowUITests.swift:37: error: -[SlidePaceUITests.ScheduleUITests testPastedTextAndEditingALecture] : Failed to swipe down CollectionView at {{226.0, 358.0}, {580.0, 650.0}}: No matches found for first query match sequence: `Descendants matching type CollectionView`, given input App element pid: 18701
+    t =    41.27s Tear Down
+Test Case '-[SlidePaceUITests.ScheduleUITests testPastedTextAndEditingALecture]' failed (41.568 seconds).
+Test Suite 'ScheduleUITests' failed at 2026-12-22 04:55:53.245.
+	 Executed 4 tests, with 3 failures (0 unexpected) in 284.263 (284.270) seconds
+Test Suite 'SlidePaceUITests.xctest' failed at 2026-12-22 04:55:53.246.
+	 Executed 4 tests, with 3 failures (0 unexpected) in 284.263 (284.271) seconds
+Test Suite 'Selected tests' failed at 2026-12-22 04:55:53.246.
+	 Executed 4 tests, with 3 failures (0 unexpected) in 284.263 (284.272) seconds
+2026-12-22 04:56:22.174 xcodebuild[8626:28224] [MT] IDETestOperationsObserverDebug: 340.128 elapsed -- Testing started completed.
+2026-12-22 04:56:22.175 xcodebuild[8626:28224] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-22 04:56:22.175 xcodebuild[8626:28224] [MT] IDETestOperationsObserverDebug: 340.128 sec, +340.128 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+** TEST EXECUTE FAILED **
+
+Testing started
