@@ -475,9 +475,9 @@ struct SubjectsPanel: View {
     private func committeeLine(_ s: Subject) -> String? {
         guard let c = store.currentCommittee else { return nil }
         let plan = store.plannedLessons(subjectID: s.id, committeeID: c.id)
-        var t = "\(c.name): \(Fmt.duration(store.seconds(subjectID: s.id, committeeID: c.id)))"
-        if !plan.isEmpty { t += " · \(plan.filter(\.isDone).count)/\(plan.count)" }
-        return t
+        let time = Fmt.duration(store.seconds(subjectID: s.id, committeeID: c.id)), done = "\(plan.filter(\.isDone).count)/\(plan.count)"
+        if Lang.isArabic { return Lang.line([c.name, time] + (plan.isEmpty ? [] : [done])) }
+        return "\(c.name): \(time)" + (plan.isEmpty ? "" : " · \(done)")
     }
 
     private var empty: some View {

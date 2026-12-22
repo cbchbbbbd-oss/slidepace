@@ -26,6 +26,11 @@ enum Lang {
     static func f(_ key: String, _ args: CVarArg...) -> String {
         String(format: t(key), arguments: args)
     }
+
+    /// Joins pieces into one line. In Arabic each piece keeps its own direction, so an English name can't shuffle the numbers after it.
+    static func line(_ parts: [String]) -> String {
+        isArabic ? "\u{200F}" + parts.map { "\u{2068}" + $0 + "\u{2069}" }.joined(separator: " · ") : parts.joined(separator: " · ")
+    }
 }
 
 /// Gregorian calendar in the iPad's time zone and week start (an Arabic region could otherwise switch it to Hijri).

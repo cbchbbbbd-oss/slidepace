@@ -88,6 +88,13 @@ struct DayChart: View {
         .chartForegroundStyleScale(domain: names, range: colors)
         .chartXScale(domain: interval.start...interval.end)
         .chartYAxisLabel("min")
+        .chartXAxis {
+            AxisMarks { v in
+                AxisGridLine(); AxisTick()
+                // our own dates: an Arabic region would otherwise write them in Hijri
+                AxisValueLabel { if let d = v.as(Date.self) { Text(verbatim: Heat.formatter("dMMM").string(from: d)) } }
+            }
+        }
         .chartLegend(position: .bottom, alignment: .leading)
         .environment(\.layoutDirection, .leftToRight)
     }

@@ -106,8 +106,7 @@ struct PlanScreen: View {
                 Circle().fill(s.color).frame(width: 9, height: 9)
                 Text(s.name)
                 Spacer()
-                Text(Lang.f("%@ this committee", Fmt.duration(f.studied)))
-                if !plan.isEmpty { Text("· \(f.lessonsDone)/\(plan.count)") }
+                Text(verbatim: Lang.line([Lang.f("%@ this committee", Fmt.duration(f.studied))] + (plan.isEmpty ? [] : ["\(f.lessonsDone)/\(plan.count)"])))
             }
         } footer: {
             if f.lessonsLeft > 0 {
