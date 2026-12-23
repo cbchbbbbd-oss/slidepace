@@ -77,7 +77,7 @@ struct DayDial: View, Animatable {
         let quarters = hours <= 8 ? 4 : 2
         for i in 0..<(hours * quarters) {
             let long = i % quarters == 0
-            let a = angle(Double(i) / Double(quarters) * 3600).radians
+            let a = CGFloat(angle(Double(i) / Double(quarters) * 3600).radians)
             let outer = ring - line * 0.5 - r * 0.035, inner = outer - r * (long ? 0.062 : 0.028)
             var p = Path()
             p.move(to: CGPoint(x: c.x + cos(a) * inner, y: c.y + sin(a) * inner))
@@ -86,13 +86,13 @@ struct DayDial: View, Animatable {
             g.stroke(p, with: .color(passed ? theme.accent : .primary.opacity(long ? 0.4 : 0.2)), style: StrokeStyle(lineWidth: long ? 2.4 : 1.4, lineCap: theme.pixel ? .butt : .round))
         }
         for h in 1...hours where hours <= 12 || h % 2 == 0 {
-            let a = angle(Double(h) * 3600).radians, at = r * 0.735
+            let a = CGFloat(angle(Double(h) * 3600).radians), at = r * 0.735
             let passed = Double(h) * 3600 <= shown
             g.draw(Text(verbatim: String(h)).font(theme.numberFont(r * 0.105)).foregroundStyle(passed ? theme.accent : Color.secondary),
                    at: CGPoint(x: c.x + cos(a) * at, y: c.y + sin(a) * at))
         }
         // the hand
-        let a = angle(min(shown, whole)).radians
+        let a = CGFloat(angle(min(shown, whole)).radians)
         let tip = CGPoint(x: c.x + cos(a) * (ring + line * 0.5), y: c.y + sin(a) * (ring + line * 0.5))
         let tail = CGPoint(x: c.x + cos(a) * (ring - line * 1.35), y: c.y + sin(a) * (ring - line * 1.35))
         let hand = Path { $0.move(to: tail); $0.addLine(to: tip) }
@@ -120,7 +120,8 @@ struct LengthRuler: View {
                     .onChanged { g in
                         let from = start ?? Double(minutes)
                         start = from
-                        let v = min(Double(Countdown.range.upperBound), max(Double(Countdown.range.lowerBound), from - g.translation.width / step * Double(Countdown.step)))
+                        let moved = Double(g.translation.width / step) * Double(Countdown.step)
+                        let v = min(Double(Countdown.range.upperBound), max(Double(Countdown.range.lowerBound), from - moved))
                         pull = v
                         let m = Countdown.clamp(Int(v.rounded()))
                         if m != minutes { minutes = m; UISelectionFeedbackGenerator().selectionChanged() }
@@ -153,11 +154,13 @@ private struct RulerMarks: View, Animatable {
                 let x = mid + CGFloat(Double(m) - value) / CGFloat(Countdown.step) * step
                 guard x > -20, x < size.width + 20 else { continue }
                 // the marks fade towards both ends, so the ruler looks as if it runs on
-                let fade = max(0, 1 - pow(abs(x - mid) / (size.width / 2), 2.2))
+                let fade = max(0, 1 - pow(Double(abs(x - mid) / (size.width / 2)), 2.2))
                 let big = m % 30 == 0, on = Double(m) <= value + 0.01
                 var p = Path()
-                p.move(to: CGPoint(x: x, y: 6)); p.addLine(to: CGPoint(x: x, y: big ? 27 : m % 15 == 0 ? 20 : 15))
-                g.stroke(p, with: .color((on ? tint : Color.primary).opacity((on ? 1 : big ? 0.5 : 0.28) * fade)), style: StrokeStyle(lineWidth: big ? 2.6 : 1.6, lineCap: theme.pixel ? .butt : .round))
+                p.move(to: CGPoint(x: x, y: 6)); let foot: CGFloat = big ? 27 : m % 15 == 0 ? 20 : 15
+                p.addLine(to: CGPoint(x: x, y: foot))
+                let strength: Double = on ? 1 : big ? 0.5 : 0.28
+                g.stroke(p, with: .color((on ? tint : Color.primary).opacity(strength * fade)), style: StrokeStyle(lineWidth: big ? 2.6 : 1.6, lineCap: theme.pixel ? .butt : .round))
                 if big { g.draw(Text(verbatim: String(m)).font(theme.numberFont(13)).foregroundStyle(Color.secondary.opacity(fade)), at: CGPoint(x: x, y: 41)) }
             }
             var needle = Path()
@@ -451,9 +454,11 @@ struct Burst: View {
         for b in Burst.bits.prefix(count) {
             let t = time - b.delay
             guard t > 0 else { continue }
-            let out = (1 - exp(-t * 2.6)) * b.speed * reach
-            let x = c.x + cos(b.angle) * out, y = c.y + sin(b.angle) * out * 0.8 + t * t * size.height * 0.16
-            let fade = max(0, min(1, (2.6 - time) / 0.9)), s = b.size * (theme.pixel ? 1.3 : 1)
+            let out = CGFloat((1 - exp(-t * 2.6)) * b.speed) * reach
+            let x: CGFloat = c.x + CGFloat(cos(b.angle)) * out
+            let y: CGFloat = c.y + CGFloat(sin(b.angle)) * out * 0.8 + CGFloat(t * t * 0.16) * size.height
+            let fade: Double = max(0, min(1, (2.6 - time) / 0.9))
+            let s = CGFloat(b.size * (theme.pixel ? 1.3 : 1))
             var h = g
             h.translateBy(x: x, y: y)
             if !theme.pixel { h.rotate(by: .radians(b.spin * t)) }
