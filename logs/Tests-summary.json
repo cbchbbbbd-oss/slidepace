@@ -1,0 +1,69 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "x86_64",
+        "deviceId" : "ACF29BC2-6123-44CE-A14D-60FBF9B7DDB0",
+        "deviceName" : "SlidePaceTest",
+        "modelName" : "iPad Pro 13-inch (M4) (16GB)",
+        "osBuildNumber" : "23C54",
+        "osVersion" : "26.2",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 3,
+      "passedTests" : 118,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "SlidePace · Built with macOS 15.8.3",
+  "expectedFailures" : 0,
+  "failedTests" : 3,
+  "finishTime" : 1798041000.284,
+  "passedTests" : 118,
+  "result" : "Failed",
+  "skippedTests" : 0,
+  "startTime" : 1798035895.524,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "XCTAssertTrue failed - missing element challengeDone",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 119,
+      "testIdentifierString" : "PlanUITests/testCommitteePlanChallengeAndFinishingALesson()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/PlanUITests/testCommitteePlanChallengeAndFinishingALesson",
+      "testName" : "testCommitteePlanChallengeAndFinishingALesson()"
+    },
+    {
+      "failureText" : "XCTAssertEqual failed: (\"0\") is not equal to (\"1\")",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 117,
+      "testIdentifierString" : "FlowUITests/testSettingsSoundsTogglesAndSanad()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/FlowUITests/testSettingsSoundsTogglesAndSanad",
+      "testName" : "testSettingsSoundsTogglesAndSanad()"
+    },
+    {
+      "failureText" : "XCTAssertEqual failed: (\"XCTWaiterResult(rawValue: 2)\") is not equal to (\"XCTWaiterResult(rawValue: 1)\") - subject-Ghost should be gone",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 118,
+      "testIdentifierString" : "FlowUITests/testSubjectsEditorButtons()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/FlowUITests/testSubjectsEditorButtons",
+      "testName" : "testSubjectsEditorButtons()"
+    }
+  ],
+  "title" : "Test - SlidePace",
+  "topInsights" : [
+    {
+      "category" : "Longest Test Runs",
+      "impact" : "59% of duration",
+      "text" : "1 longest test run with outlier durations exceeding 16.74s (three standard deviations)"
+    }
+  ],
+  "totalTestCount" : 121
+}
