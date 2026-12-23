@@ -299,6 +299,25 @@ final class CountdownTests: XCTestCase {
         }
     }
 
+    /// The day clock and the challenges beside other apps (Slide Over) and in a small window.
+    func testTheNewPanelsInNarrowWindows() throws {
+        for (n, m) in [("Pathology", 95.0), ("Pharmacology and therapeutics", 40), ("Physiology", 65)] {
+            let s = store.subjects.first { $0.name == n } ?? store.addSubject(name: n, colorIndex: store.subjects.count, secondsPerSlide: 300)
+            save(m, of: Int(m), to: s, ended: cal.startOfDay(for: Date()).addingTimeInterval(m * 600))
+        }
+        store.makeDailyChallenge(hours: 5, defaultHours: 3)
+        settings.dailyGoalHours = 5
+        for (width, name) in [(308.0, "narrow"), (468, "window"), (587, "portrait"), (882, "landscape")] {
+            let view = VStack(spacing: 20) { DayClock(width: width); ChallengesPanel(onStartLesson: { _ in }).frame(width: min(width, 430)) }
+                .environmentObject(store!).environmentObject(settings!).environment(\.theme, settings.theme)
+                .frame(width: width).padding(16).background(Color(uiColor: .systemGroupedBackground))
+            let r = ImageRenderer(content: view); r.scale = 2
+            let img = try XCTUnwrap(r.uiImage)
+            XCTAssertEqual(img.size.width, width + 32, accuracy: 1, "nothing pushes the layout wider")
+            let a = XCTAttachment(image: img); a.name = "panels-\(name)"; a.lifetime = .keepAlways; add(a)
+        }
+    }
+
     func testButtonsOutsideTheAppReachTheSession() async {
         let t = FakeTime()
         let c = SessionController(subject: subject, fileName: "", store: store, settings: settings, sound: SoundPlayer(), time: t, startTimer: false)
