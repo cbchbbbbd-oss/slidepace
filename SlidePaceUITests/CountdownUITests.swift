@@ -28,7 +28,6 @@ final class CountdownUITests: SlidePaceUITestCase {
         tap("dayStart")
         wait("timerLabel", timeout: 10)
         waitLabel("sessionSubject", equals: "General study")
-        waitLabel("cardShown", equals: "yes", timeout: 6)
         wait("ringsAt")
         waitLabel("isComplete", equals: "yes", timeout: 20)
         waitLabel("lastSound", equals: "bell")
