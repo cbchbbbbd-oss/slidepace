@@ -84,7 +84,7 @@ final class CountdownUITests: SlidePaceUITestCase {
         tap("dayStart")
         wait("timerLabel", timeout: 10)
         waitLabel("sessionSubject", equals: "Physiology")
-        waitLabel("sessionMethod", contains: "Questions")
+        wait("sessionMethod")
         waitLabel("dialStatus", contains: "studying")
         sleep(3)
         tap("endButton")

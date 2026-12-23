@@ -39,7 +39,9 @@ struct DayDial: View, Animatable {
     var body: some View {
         let reached = total >= goal
         ZStack {
-            Circle().fill(theme.cardColor.opacity(scheme == .dark ? 0.80 : 0.90))
+            Circle().fill(theme.cardColor)
+                .overlay { Circle().strokeBorder(theme.pixel ? Color.black : Color.primary.opacity(0.07), lineWidth: theme.pixel ? 3 : 1).padding(theme.pixel ? -3 : -1) }
+                .shadow(color: .black.opacity(theme.pixel ? 0 : scheme == .dark ? 0.35 : 0.10), radius: 16, y: 6)
             Canvas { g, box in draw(&g, box) }
             VStack(spacing: size * 0.004) {
                 Text("Today").font(.system(size: max(12, size * 0.042), weight: .semibold)).foregroundStyle(.secondary)

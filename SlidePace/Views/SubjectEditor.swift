@@ -260,6 +260,7 @@ struct StartSessionSheet: View {
                 .controlSize(.large)
                 .tint(subject.color)
                 .padding(20)
+                .background(SheetFade())
                 .accessibilityIdentifier("startButton")
             }
             .navigationTitle(Text("New session"))

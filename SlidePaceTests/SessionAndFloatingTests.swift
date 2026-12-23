@@ -102,8 +102,8 @@ final class SessionControllerTests: XCTestCase {
         t.advance(30); c.nextSlide()
         t.advance(20); c.togglePause()
         let reopened = Store(directory: dir, exportURL: nil)
-        XCTAssertEqual(reopened.sessions.count, 1)
-        XCTAssertEqual(reopened.sessions[0].laps, [30, 20])
+        XCTAssertEqual(reopened.sessions.count, 0, "it is not over: it opens again")
+        XCTAssertEqual(reopened.resumable?.asSession().laps, [30, 20])
         _ = c
     }
 }

@@ -371,7 +371,7 @@ struct ChallengesPanel: View {
         return VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Daily challenges").font(theme.titleFont(22)).lineLimit(1).minimumScaleFactor(0.7)
+                    Text("Daily challenges").font(theme.titleFont(22)).lineLimit(1).fixedSize()
                     Text(won ? Lang.t("The day is yours") : Lang.t("Win them all for today's crown"))
                         .font(.subheadline).foregroundStyle(won ? Palette.under : .secondary).lineLimit(1).minimumScaleFactor(0.8)
                 }

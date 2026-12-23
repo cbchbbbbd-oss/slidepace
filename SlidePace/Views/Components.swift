@@ -136,6 +136,16 @@ struct BigDuration: View {
     }
 }
 
+/// Behind the button at the foot of a sheet: what scrolls under it blurs away instead of running through it.
+struct SheetFade: View {
+    var body: some View {
+        Rectangle().fill(.regularMaterial)
+            .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.3), .init(color: .black, location: 1)], startPoint: .top, endPoint: .bottom))
+            .ignoresSafeArea()
+            .allowsHitTesting(false).accessibilityHidden(true)
+    }
+}
+
 /// A clock whose figures never jump sideways, in any lettering.
 struct SteadyClock: View {
     let text: String

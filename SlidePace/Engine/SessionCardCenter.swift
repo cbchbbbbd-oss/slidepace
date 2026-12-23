@@ -17,6 +17,8 @@ final class SessionCardCenter: ObservableObject {
     private var activity: Activity<SessionCardAttributes>?
     private var queue: Task<Void, Never>?
     @Published private(set) var shown = false
+    /// Why there is no card, in the system's words.
+    @Published private(set) var problem: String?
 
     /// Some signing tools leave out the app's extension; the card needs it, a notification doesn't.
     static let hasExtension: Bool = {
@@ -72,13 +74,22 @@ final class SessionCardCenter: ObservableObject {
     func begin(_ c: SessionController, enabled: Bool) {
         guard !LaunchOptions.isUnitTest else { return }
         let running = Activity<SessionCardAttributes>.activities.filter { $0.activityState == .active || $0.activityState == .stale }
-        guard enabled, support == .card else { end(); return }
+        guard enabled, support == .card else {
+            problem = enabled ? "support: \(support)" : nil
+            end()
+            return
+        }
         if let a = running.first, a.attributes.arabic == Lang.isArabic {
             activity = a
             update(c)
         } else {
             end()
-            activity = try? Activity.request(attributes: SessionCardAttributes(words: Self.words, arabic: Lang.isArabic), content: Self.content(c), pushType: nil)
+            do {
+                activity = try Activity.request(attributes: SessionCardAttributes(words: Self.words, arabic: Lang.isArabic), content: Self.content(c), pushType: nil)
+                problem = nil
+            } catch {
+                problem = String(describing: error)
+            }
         }
         shown = activity != nil
     }

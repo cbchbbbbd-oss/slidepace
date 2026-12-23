@@ -70,7 +70,7 @@ struct DayLecturesPanel: View {
                 Text("Put your committee's timetable in").font(theme.titleFont(20))
                 Text("Choose the Word, PDF, Excel or a photo of it. Every day's lectures then appear here by themselves.")
                     .font(.subheadline).foregroundStyle(.secondary)
-                Button { importing = true } label: { Label("Insert timetable", systemImage: "tray.and.arrow.down").padding(.horizontal, 6) }
+                Button { importing = true } label: { Label("Insert timetable", systemImage: "tray.and.arrow.down").foregroundStyle(theme.onAccent).padding(.horizontal, 6) }
                     .buttonStyle(.borderedProminent)
                     .padding(.top, 6)
                     .accessibilityIdentifier("importSchedule")
