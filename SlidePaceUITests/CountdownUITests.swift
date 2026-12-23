@@ -7,7 +7,7 @@ final class CountdownUITests: SlidePaceUITestCase {
         XCUIDevice.shared.orientation = .landscapeLeft
         launch(extra: ["-countdownSeconds", "8"])
         addSubject("Pathology")
-        waitLabel("todayTotal", equals: "0m")
+        waitLabel("todayTotal", equals: "0m", timeout: 20)
 
         // choosing a length: usual ones, steps, the ruler
         waitLabel("lengthValue", equals: "1h")

@@ -115,10 +115,11 @@ final class SessionCardCenter: ObservableObject {
         activity = nil
         shown = false
         guard !LaunchOptions.isUnitTest else { return }
-        let before = queue
+        // the cards that are up now, not one that is put up a moment later
+        let old = Activity<SessionCardAttributes>.activities, before = queue
         queue = Task {
             await before?.value
-            for a in Activity<SessionCardAttributes>.activities { await a.end(nil, dismissalPolicy: .immediate) }
+            for a in old { await a.end(nil, dismissalPolicy: .immediate) }
         }
     }
 
