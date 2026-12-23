@@ -1,0 +1,672 @@
+Command line invocation:
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project SlidePace.xcodeproj -scheme SlidePace -destination id=F7B5711F-63AE-4C0D-BB8D-4A9D0A9991AA -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:SlidePaceUITests/FeatureUITests/testForestImportAndPlant" -test-timeouts-enabled YES -default-test-execution-time-allowance 900 -maximum-test-execution-time-allowance 1500 -resultBundlePath /Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+Writing result bundle at path:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:F7B5711F-63AE-4C0D-BB8D-4A9D0A9991AA, OS:26.2, name:SlidePaceTest }
+{ platform:iOS Simulator, arch:x86_64, id:F7B5711F-63AE-4C0D-BB8D-4A9D0A9991AA, OS:26.2, name:SlidePaceTest }
+2026-12-23 02:51:51.937073+0000 SlidePaceUITests-Runner[10476:33456] [Default] Running tests...
+2026-12-23 02:51:52.023864+0000 SlidePaceUITests-Runner[10476:33456] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-23 02:51:58.501.
+Test Suite 'SlidePaceUITests.xctest' started at 2026-12-23 02:51:58.501.
+Test Suite 'FeatureUITests' started at 2026-12-23 02:51:58.502.
+Test Case '-[SlidePaceUITests.FeatureUITests testForestImportAndPlant]' started.
+    t =     0.00s Start Test at 2026-12-23 02:51:58.503
+    t =     0.43s Set Up
+    t =     0.44s Open io.github.mohammedalsaifm4.slidepace
+    t =     0.44s     Launch io.github.mohammedalsaifm4.slidepace
+    t =     9.44s         Setting up automation session
+    t =    10.76s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    15.02s Waiting 3.0s for "settingsButton" Any to exist
+    t =    16.04s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsButton" Any`
+    t =    16.04s         Checking existence of `"settingsButton" Any`
+    t =    16.21s Waiting 5.0s for "settingsButton" Any to exist
+    t =    17.27s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsButton" Any`
+    t =    17.27s         Checking existence of `"settingsButton" Any`
+    t =    17.32s Tap "settingsButton" Any
+    t =    17.32s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    17.33s     Find the "settingsButton" Any
+    t =    17.38s     Check for interrupting elements affecting "settingsButton" Button
+    t =    17.53s         Wait for com.apple.springboard to idle
+    t =    17.72s     Synthesize event
+    t =    18.15s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    19.12s Waiting 3.0s for "forestOldSignIn" Any to exist
+    t =    20.17s     Checking `Expect predicate `existsNoRetry == 1` for object "forestOldSignIn" Any`
+    t =    20.17s         Checking existence of `"forestOldSignIn" Any`
+    t =    20.91s         Capturing element debug description
+    t =    21.13s     Checking `Expect predicate `existsNoRetry == 1` for object "forestOldSignIn" Any`
+    t =    21.13s         Checking existence of `"forestOldSignIn" Any`
+    t =    21.60s         Capturing element debug description
+    t =    22.13s     Checking `Expect predicate `existsNoRetry == 1` for object "forestOldSignIn" Any`
+    t =    22.13s         Checking existence of `"forestOldSignIn" Any`
+    t =    22.42s         Capturing element debug description
+    t =    22.42s     Checking existence of `"forestOldSignIn" Any`
+    t =    23.52s Collecting debug information to assist test failure triage
+    t =    23.52s     Requesting snapshot of accessibility hierarchy for app with pid 11031
+    t =    23.78s Checking existence of `CollectionView (First Match)`
+    t =    23.83s Checking existence of `CollectionView (First Match)`
+    t =    23.86s Checking existence of `"forestOldSignIn" Any`
+    t =    24.44s Swipe up CollectionView (First Match)
+    t =    24.44s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    24.44s     Find the CollectionView (First Match)
+    t =    24.47s     Check for interrupting elements affecting CollectionView
+    t =    24.57s         Wait for com.apple.springboard to idle
+    t =    24.61s     Synthesize event
+    t =    25.10s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    27.47s Checking existence of `"forestOldSignIn" Any`
+    t =    28.54s Swipe up CollectionView at {{0.0, 0.0}, {1032.0, 1376.0}}
+    t =    28.54s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    29.11s     Find the CollectionView at {{0.0, 0.0}, {1032.0, 1376.0}}
+    t =    29.17s     Check for interrupting elements affecting CollectionView
+    t =    29.35s         Wait for com.apple.springboard to idle
+    t =    29.39s     Synthesize event
+    t =    29.88s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    32.15s Checking existence of `"forestOldSignIn" Any`
+    t =    33.12s Swipe up CollectionView at {{0.0, 0.0}, {1032.0, 1376.0}}
+    t =    33.12s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    33.15s     Find the CollectionView at {{0.0, 0.0}, {1032.0, 1376.0}}
+    t =    33.20s     Check for interrupting elements affecting CollectionView
+    t =    33.39s         Wait for com.apple.springboard to idle
+    t =    33.47s     Synthesize event
+    t =    34.06s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    36.32s Checking existence of `"forestOldSignIn" Any`
+    t =    36.99s Checking existence of `"forestOldSignIn" Any`
+    t =    37.58s Checking existence of `"forestOldSignIn" Any`
+    t =    38.14s Checking existence of `"forestOldSignIn" Any`
+    t =    38.67s Checking existence of `"forestOldSignIn" Any`
+    t =    39.15s Checking existence of `"forestOldSignIn" Any`
+    t =    39.70s Checking existence of `"forestOldSignIn" Any`
+    t =    40.18s Checking existence of `"forestOldSignIn" Any`
+    t =    40.68s Checking existence of `"forestOldSignIn" Any`
+    t =    41.11s Checking existence of `"forestOldSignIn" Any`
+    t =    41.55s Checking existence of `"forestOldSignIn" Any`
+    t =    41.89s Checking existence of `"forestOldSignIn" Any`
+    t =    42.36s Checking existence of `"forestOldSignIn" Any`
+    t =    42.91s Checking existence of `"forestOldSignIn" Any`
+    t =    43.41s Checking existence of `"forestOldSignIn" Any`
+    t =    43.91s Checking existence of `"forestOldSignIn" Any`
+    t =    44.36s Checking existence of `"forestOldSignIn" Any`
+    t =    44.85s Waiting 5.0s for "forestOldSignIn" Any to exist
+    t =    45.89s     Checking `Expect predicate `existsNoRetry == 1` for object "forestOldSignIn" Any`
+    t =    45.89s         Checking existence of `"forestOldSignIn" Any`
+    t =    46.48s Tap "forestOldSignIn" Any
+    t =    46.48s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    46.48s     Find the "forestOldSignIn" Any
+    t =    47.04s     Check for interrupting elements affecting "forestOldSignIn" Button
+    t =    47.17s         Wait for com.apple.springboard to idle
+    t =    47.23s     Synthesize event
+    t =    47.57s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    47.95s Waiting 3.0s for "forestEmailField" Any to exist
+    t =    48.95s     Checking `Expect predicate `existsNoRetry == 1` for object "forestEmailField" Any`
+    t =    48.95s         Checking existence of `"forestEmailField" Any`
+    t =    49.51s Waiting 5.0s for "forestEmailField" Any to exist
+    t =    50.53s     Checking `Expect predicate `existsNoRetry == 1` for object "forestEmailField" Any`
+    t =    50.53s         Checking existence of `"forestEmailField" Any`
+    t =    51.01s Tap "forestEmailField" Any
+    t =    51.01s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    51.01s     Find the "forestEmailField" Any
+    t =    51.46s     Check for interrupting elements affecting "forestEmailField" TextField
+    t =    51.56s         Wait for com.apple.springboard to idle
+    t =    51.66s     Synthesize event
+    t =    51.98s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    54.05s Type 'me@example.com' into "forestEmailField" TextField
+    t =    54.05s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    54.45s     Find the "forestEmailField" TextField
+    t =    56.55s     Check for interrupting elements affecting "forestEmailField" TextField
+    t =    56.98s         Wait for com.apple.springboard to idle
+    t =    57.10s     Synthesize event
+    t =    57.58s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    57.61s Waiting 3.0s for "forestPasswordField" Any to exist
+    t =    58.64s     Checking `Expect predicate `existsNoRetry == 1` for object "forestPasswordField" Any`
+    t =    58.64s         Checking existence of `"forestPasswordField" Any`
+    t =    60.60s Waiting 5.0s for "forestPasswordField" Any to exist
+    t =    61.62s     Checking `Expect predicate `existsNoRetry == 1` for object "forestPasswordField" Any`
+    t =    61.62s         Checking existence of `"forestPasswordField" Any`
+    t =    63.95s Tap "forestPasswordField" Any
+    t =    63.95s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    63.96s     Find the "forestPasswordField" Any
+    t =    64.97s     Check for interrupting elements affecting "forestPasswordField" SecureTextField
+    t =    65.45s         Wait for com.apple.springboard to idle
+    t =    65.54s     Synthesize event
+    t =    65.60s         Scroll element to visible
+    t =    65.61s         Find the "forestPasswordField" SecureTextField
+    t =    67.39s         Computed hit point {526, 112} after scrolling to visible
+    t =    67.74s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    68.13s Type 'wrong' into "forestPasswordField" SecureTextField
+    t =    68.13s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    68.55s     Find the "forestPasswordField" SecureTextField
+    t =    69.69s     Check for interrupting elements affecting "forestPasswordField" SecureTextField
+    t =    69.79s         Wait for com.apple.springboard to idle
+    t =    69.86s     Synthesize event
+    t =    70.16s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    70.17s Waiting 3.0s for "forestConnectButton" Any to exist
+    t =    71.20s     Checking `Expect predicate `existsNoRetry == 1` for object "forestConnectButton" Any`
+    t =    71.20s         Checking existence of `"forestConnectButton" Any`
+    t =    71.79s Waiting 5.0s for "forestConnectButton" Any to exist
+    t =    72.83s     Checking `Expect predicate `existsNoRetry == 1` for object "forestConnectButton" Any`
+    t =    72.83s         Checking existence of `"forestConnectButton" Any`
+    t =    73.43s Tap "forestConnectButton" Any
+    t =    73.43s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    73.43s     Find the "forestConnectButton" Any
+    t =    74.09s     Check for interrupting elements affecting "forestConnectButton" Button
+    t =    74.19s         Wait for com.apple.springboard to idle
+    t =    74.26s     Synthesize event
+    t =    74.58s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    75.67s Checking `Expect predicate `label CONTAINS[c] "did not accept"` for object "forestStatus" Any`
+    t =    75.67s     Find the "forestStatus" Any
+    t =    76.28s Waiting 3.0s for "forestSignIn" Any to exist
+    t =    77.30s     Checking `Expect predicate `existsNoRetry == 1` for object "forestSignIn" Any`
+    t =    77.30s         Checking existence of `"forestSignIn" Any`
+    t =    78.14s         Capturing element debug description
+    t =    78.33s     Checking `Expect predicate `existsNoRetry == 1` for object "forestSignIn" Any`
+    t =    78.33s         Checking existence of `"forestSignIn" Any`
+    t =    79.51s         Capturing element debug description
+    t =    79.52s     Checking existence of `"forestSignIn" Any`
+    t =    80.67s Collecting debug information to assist test failure triage
+    t =    80.67s     Requesting snapshot of accessibility hierarchy for app with pid 11031
+    t =    80.91s Checking existence of `CollectionView (First Match)`
+    t =    81.06s Checking existence of `CollectionView (First Match)`
+    t =    81.21s Checking existence of `"forestSignIn" Any`
+    t =    81.97s Swipe up CollectionView (First Match)
+    t =    81.97s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    81.97s     Find the CollectionView (First Match)
+    t =    82.07s     Check for interrupting elements affecting CollectionView
+    t =    82.18s         Wait for com.apple.springboard to idle
+    t =    82.23s     Synthesize event
+    t =    82.67s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    83.94s Checking existence of `"forestSignIn" Any`
+    t =    84.62s Swipe up CollectionView at {{0.0, 0.0}, {1032.0, 1376.0}}
+    t =    84.62s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    84.85s     Find the CollectionView at {{0.0, 0.0}, {1032.0, 1376.0}}
+    t =    84.96s     Check for interrupting elements affecting CollectionView
+    t =    85.05s         Wait for com.apple.springboard to idle
+    t =    85.09s     Synthesize event
+    t =    85.54s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    86.53s Checking existence of `"forestSignIn" Any`
+    t =    87.17s Swipe up CollectionView at {{0.0, 0.0}, {1032.0, 1376.0}}
+    t =    87.17s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    87.40s     Find the CollectionView at {{0.0, 0.0}, {1032.0, 1376.0}}
+    t =    87.50s     Check for interrupting elements affecting CollectionView
+    t =    87.65s         Wait for com.apple.springboard to idle
+    t =    87.70s     Synthesize event
+    t =    88.18s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    89.28s Checking existence of `"forestSignIn" Any`
+    t =    90.31s Swipe up CollectionView at {{0.0, 0.0}, {1032.0, 1376.0}}
+    t =    90.31s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    90.51s     Find the CollectionView at {{0.0, 0.0}, {1032.0, 1376.0}}
+    t =    90.67s     Check for interrupting elements affecting CollectionView
+    t =    90.83s         Wait for com.apple.springboard to idle
+    t =    90.89s     Synthesize event
+    t =    91.41s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    92.58s Checking existence of `"forestSignIn" Any`
+    t =    93.64s Swipe up CollectionView at {{0.0, 0.0}, {1032.0, 1376.0}}
+    t =    93.64s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    93.85s     Find the CollectionView at {{0.0, 0.0}, {1032.0, 1376.0}}
+    t =    94.02s     Check for interrupting elements affecting CollectionView
+    t =    94.17s         Wait for com.apple.springboard to idle
+    t =    94.23s     Synthesize event
+    t =    94.72s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    95.83s Checking existence of `"forestSignIn" Any`
+    t =    97.29s Swipe up CollectionView at {{0.0, 0.0}, {1032.0, 1376.0}}
+    t =    97.29s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    97.50s     Find the CollectionView at {{0.0, 0.0}, {1032.0, 1376.0}}
+    t =    97.69s     Check for interrupting elements affecting CollectionView
+    t =    97.80s         Wait for com.apple.springboard to idle
+    t =    97.85s     Synthesize event
+    t =    98.32s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    98.84s Checking existence of `"forestSignIn" Any`
+    t =   100.59s Swipe up CollectionView at {{0.0, 0.0}, {1032.0, 1376.0}}
+    t =   100.59s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   101.19s     Find the CollectionView at {{0.0, 0.0}, {1032.0, 1376.0}}
+    t =   101.37s     Check for interrupting elements affecting CollectionView
+    t =   101.51s         Wait for com.apple.springboard to idle
+    t =   101.55s     Synthesize event
+    t =   102.01s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   102.82s Checking existence of `"forestSignIn" Any`
+    t =   103.92s Swipe up CollectionView at {{0.0, 0.0}, {1032.0, 1376.0}}
+    t =   103.92s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   104.14s     Find the CollectionView at {{0.0, 0.0}, {1032.0, 1376.0}}
+    t =   104.25s     Check for interrupting elements affecting CollectionView
+    t =   104.36s         Wait for com.apple.springboard to idle
+    t =   104.42s     Synthesize event
+    t =   104.89s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   106.10s Checking existence of `"forestSignIn" Any`
+    t =   107.51s Swipe down CollectionView at {{0.0, 0.0}, {1032.0, 1376.0}}
+    t =   107.51s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   107.74s     Find the CollectionView at {{0.0, 0.0}, {1032.0, 1376.0}}
+    t =   107.91s     Check for interrupting elements affecting CollectionView
+    t =   108.03s         Wait for com.apple.springboard to idle
+    t =   108.07s     Synthesize event
+    t =   108.59s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   110.95s Checking existence of `"forestSignIn" Any`
+    t =   112.54s Checking existence of `"forestSignIn" Any`
+    t =   113.86s Checking existence of `"forestSignIn" Any`
+    t =   115.15s Checking existence of `"forestSignIn" Any`
+    t =   116.43s Checking existence of `"forestSignIn" Any`
+    t =   117.70s Checking existence of `"forestSignIn" Any`
+    t =   118.90s Checking existence of `"forestSignIn" Any`
+    t =   120.21s Checking existence of `"forestSignIn" Any`
+    t =   121.45s Checking existence of `"forestSignIn" Any`
+    t =   122.74s Checking existence of `"forestSignIn" Any`
+    t =   123.71s Checking existence of `"forestSignIn" Any`
+    t =   124.64s Waiting 5.0s for "forestSignIn" Any to exist
+    t =   125.67s     Checking `Expect predicate `existsNoRetry == 1` for object "forestSignIn" Any`
+    t =   125.67s         Checking existence of `"forestSignIn" Any`
+    t =   126.78s Tap "forestSignIn" Any
+    t =   126.78s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   126.78s     Find the "forestSignIn" Any
+    t =   127.80s     Check for interrupting elements affecting "forestSignIn" Button
+    t =   128.00s         Wait for com.apple.springboard to idle
+    t =   128.14s     Synthesize event
+    t =   128.49s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   129.89s Waiting 20.0s for "Continue with Apple" Link to exist
+    t =   130.93s     Checking `Expect predicate `existsNoRetry == 1` for object "Continue with Apple" Link`
+    t =   130.95s         Checking existence of `"Continue with Apple" Link`
+    t =   131.41s         Capturing element debug description
+    t =   131.95s     Checking `Expect predicate `existsNoRetry == 1` for object "Continue with Apple" Link`
+    t =   131.96s         Checking existence of `"Continue with Apple" Link`
+    t =   132.14s         Capturing element debug description
+    t =   132.93s     Checking `Expect predicate `existsNoRetry == 1` for object "Continue with Apple" Link`
+    t =   132.93s         Checking existence of `"Continue with Apple" Link`
+    t =   133.24s         Capturing element debug description
+    t =   133.97s     Checking `Expect predicate `existsNoRetry == 1` for object "Continue with Apple" Link`
+    t =   133.97s         Checking existence of `"Continue with Apple" Link`
+    t =   134.34s Waiting 3.0s for "forestPageCancel" Any to exist
+    t =   135.35s     Checking `Expect predicate `existsNoRetry == 1` for object "forestPageCancel" Any`
+    t =   135.35s         Checking existence of `"forestPageCancel" Any`
+    t =   135.52s Waiting 5.0s for "forestPageCancel" Any to exist
+    t =   136.53s     Checking `Expect predicate `existsNoRetry == 1` for object "forestPageCancel" Any`
+    t =   136.53s         Checking existence of `"forestPageCancel" Any`
+    t =   136.71s Tap "forestPageCancel" Any
+    t =   136.71s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   136.71s     Find the "forestPageCancel" Any
+    t =   136.88s     Check for interrupting elements affecting "forestPageCancel" Other
+    t =   137.04s         Wait for com.apple.springboard to idle
+    t =   137.13s     Synthesize event
+    t =   138.00s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   138.71s Waiting 3.0s for "forestSignIn" Any to exist
+    t =   139.75s     Checking `Expect predicate `existsNoRetry == 1` for object "forestSignIn" Any`
+    t =   139.75s         Checking existence of `"forestSignIn" Any`
+    t =   141.24s Waiting 5.0s for "forestSignIn" Any to exist
+    t =   142.28s     Checking `Expect predicate `existsNoRetry == 1` for object "forestSignIn" Any`
+    t =   142.29s         Checking existence of `"forestSignIn" Any`
+    t =   143.42s Tap "forestSignIn" Any
+    t =   143.42s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   143.42s     Find the "forestSignIn" Any
+    t =   144.81s     Check for interrupting elements affecting "forestSignIn" Button
+    t =   144.96s         Wait for com.apple.springboard to idle
+    t =   145.06s     Synthesize event
+    t =   145.47s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   145.97s Waiting 20.0s for "No thanks" Link to exist
+    t =   147.02s     Checking `Expect predicate `existsNoRetry == 1` for object "No thanks" Link`
+    t =   147.02s         Checking existence of `"No thanks" Link`
+    t =   147.36s         Capturing element debug description
+    t =   147.98s     Checking `Expect predicate `existsNoRetry == 1` for object "No thanks" Link`
+    t =   147.98s         Checking existence of `"No thanks" Link`
+    t =   148.13s Tap "No thanks" Link
+    t =   148.13s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   148.14s     Find the "No thanks" Link
+    t =   148.29s     Check for interrupting elements affecting "No thanks" Link
+    t =   148.43s         Wait for com.apple.springboard to idle
+    t =   148.47s     Synthesize event
+    t =   149.06s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   151.35s Checking `Expect predicate `label CONTAINS[c] "did not accept"` for object "forestStatus" Any`
+    t =   151.35s     Find the "forestStatus" Any
+    t =   152.57s Waiting 3.0s for "forestSignIn" Any to exist
+    t =   153.60s     Checking `Expect predicate `existsNoRetry == 1` for object "forestSignIn" Any`
+    t =   153.60s         Checking existence of `"forestSignIn" Any`
+    t =   154.35s Waiting 5.0s for "forestSignIn" Any to exist
+    t =   155.36s     Checking `Expect predicate `existsNoRetry == 1` for object "forestSignIn" Any`
+    t =   155.36s         Checking existence of `"forestSignIn" Any`
+    t =   155.99s Tap "forestSignIn" Any
+    t =   155.99s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   155.99s     Find the "forestSignIn" Any
+    t =   156.78s     Check for interrupting elements affecting "forestSignIn" Button
+    t =   156.88s         Wait for com.apple.springboard to idle
+    t =   156.93s     Synthesize event
+    t =   157.27s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   157.45s Waiting 20.0s for "Continue with Apple" Link to exist
+    t =   158.48s     Checking `Expect predicate `existsNoRetry == 1` for object "Continue with Apple" Link`
+    t =   158.49s         Checking existence of `"Continue with Apple" Link`
+    t =   158.69s         Capturing element debug description
+    t =   159.50s     Checking `Expect predicate `existsNoRetry == 1` for object "Continue with Apple" Link`
+    t =   159.50s         Checking existence of `"Continue with Apple" Link`
+    t =   159.93s Added attachment named 'forest-sign-in'
+    t =   159.93s Tap "Continue with Apple" Link
+    t =   159.93s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   159.93s     Find the "Continue with Apple" Link
+    t =   160.06s     Check for interrupting elements affecting "Continue with Apple" Link
+    t =   160.17s         Wait for com.apple.springboard to idle
+    t =   160.21s     Synthesize event
+    t =   160.62s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   160.62s Waiting 20.0s for "Use Face ID" Link to exist
+    t =   161.67s     Checking `Expect predicate `existsNoRetry == 1` for object "Use Face ID" Link`
+    t =   161.67s         Checking existence of `"Use Face ID" Link`
+    t =   161.86s Tap "Use Face ID" Link
+    t =   161.86s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   161.86s     Find the "Use Face ID" Link
+    t =   161.98s     Check for interrupting elements affecting "Use Face ID" Link
+    t =   162.11s         Wait for com.apple.springboard to idle
+    t =   162.13s     Synthesize event
+    t =   162.61s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   164.68s Checking `Expect predicate `label == "me@example.com"` for object "forestAccount" Any`
+    t =   164.68s     Find the "forestAccount" Any
+    t =   166.98s Checking `Expect predicate `label != "0"` for object "forestImported" Any`
+    t =   166.98s     Find the "forestImported" Any
+    t =   167.07s Find the "forestImported" Any
+    t =   168.15s Checking `Expect predicate `label == "997"` for object "sessionCount" Any`
+    t =   168.15s     Find the "sessionCount" Any
+    t =   169.33s Checking `Expect predicate `label CONTAINS[c] "997"` for object "forestCheck" Any`
+    t =   169.33s     Find the "forestCheck" Any
+    t =   170.43s Added attachment named 'forest-checked'
+    t =   170.44s Find the NavigationBar (First Match)
+    t =   170.46s Checking existence of `"BackButton" Button`
+    t =   170.49s Tap "BackButton" Button
+    t =   170.49s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   170.49s     Find the "BackButton" Button
+    t =   170.52s     Check for interrupting elements affecting "BackButton" Button
+    t =   170.63s         Wait for com.apple.springboard to idle
+    t =   170.68s     Synthesize event
+    t =   171.01s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   173.05s Checking `Expect predicate `exists == 0` for object "Settings" NavigationBar`
+    t =   173.06s     Checking existence of `"Settings" NavigationBar`
+    t =   173.22s Waiting 3.0s for "subject-Pathology" Any to exist
+    t =   174.22s     Checking `Expect predicate `existsNoRetry == 1` for object "subject-Pathology" Any`
+    t =   174.22s         Checking existence of `"subject-Pathology" Any`
+    t =   174.32s Waiting 7.0s for "subject-Pathology" Any to exist
+    t =   175.33s     Checking `Expect predicate `existsNoRetry == 1` for object "subject-Pathology" Any`
+    t =   175.33s         Checking existence of `"subject-Pathology" Any`
+    t =   175.73s Waiting 3.0s for "heatmapButton" Any to exist
+    t =   176.73s     Checking `Expect predicate `existsNoRetry == 1` for object "heatmapButton" Any`
+    t =   176.74s         Checking existence of `"heatmapButton" Any`
+    t =   176.83s Waiting 5.0s for "heatmapButton" Any to exist
+    t =   177.87s     Checking `Expect predicate `existsNoRetry == 1` for object "heatmapButton" Any`
+    t =   177.87s         Checking existence of `"heatmapButton" Any`
+    t =   177.96s Tap "heatmapButton" Any
+    t =   177.96s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   177.97s     Find the "heatmapButton" Any
+    t =   178.06s     Check for interrupting elements affecting "heatmapButton" Button
+    t =   178.14s         Wait for com.apple.springboard to idle
+    t =   178.23s     Synthesize event
+    t =   178.56s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   178.70s Tap Button (Element at index 3)
+    t =   178.70s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   179.50s     Find the Button (Element at index 3)
+    t =   179.78s     Check for interrupting elements affecting "Year" Button
+    t =   179.85s         Wait for com.apple.springboard to idle
+    t =   179.89s     Synthesize event
+    t =   180.30s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   181.41s Waiting 3.0s for "heatPrev" Any to exist
+    t =   182.43s     Checking `Expect predicate `existsNoRetry == 1` for object "heatPrev" Any`
+    t =   182.43s         Checking existence of `"heatPrev" Any`
+    t =   182.50s Waiting 5.0s for "heatPrev" Any to exist
+    t =   183.52s     Checking `Expect predicate `existsNoRetry == 1` for object "heatPrev" Any`
+    t =   183.52s         Checking existence of `"heatPrev" Any`
+    t =   183.59s Tap "heatPrev" Any
+    t =   183.60s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   183.60s     Find the "heatPrev" Any
+    t =   183.67s     Check for interrupting elements affecting "heatPrev" Button
+    t =   183.74s         Wait for com.apple.springboard to idle
+    t =   183.80s     Synthesize event
+    t =   184.12s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   184.12s Waiting 3.0s for "heatPrev" Any to exist
+    t =   185.13s     Checking `Expect predicate `existsNoRetry == 1` for object "heatPrev" Any`
+    t =   185.13s         Checking existence of `"heatPrev" Any`
+    t =   185.23s Waiting 5.0s for "heatPrev" Any to exist
+    t =   186.27s     Checking `Expect predicate `existsNoRetry == 1` for object "heatPrev" Any`
+    t =   186.27s         Checking existence of `"heatPrev" Any`
+    t =   186.34s Tap "heatPrev" Any
+    t =   186.34s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   186.34s     Find the "heatPrev" Any
+    t =   186.43s     Check for interrupting elements affecting "heatPrev" Button
+    t =   186.48s         Wait for com.apple.springboard to idle
+    t =   186.53s     Synthesize event
+    t =   186.87s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   186.87s Find the "heatFilled" Any
+    t =   186.96s Find the NavigationBar (First Match)
+    t =   186.99s Checking existence of `"BackButton" Button`
+    t =   187.02s Tap "BackButton" Button
+    t =   187.02s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   187.02s     Find the "BackButton" Button
+    t =   187.08s     Check for interrupting elements affecting "BackButton" Button
+    t =   187.12s         Wait for com.apple.springboard to idle
+    t =   187.14s     Synthesize event
+    t =   187.47s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   189.45s Checking `Expect predicate `exists == 0` for object "Heatmap" NavigationBar`
+    t =   189.46s     Checking existence of `"Heatmap" NavigationBar`
+    t =   189.65s Waiting 3.0s for "subject-Pathology" Any to exist
+    t =   190.67s     Checking `Expect predicate `existsNoRetry == 1` for object "subject-Pathology" Any`
+    t =   190.68s         Checking existence of `"subject-Pathology" Any`
+    t =   190.79s Waiting 5.0s for "subject-Pathology" Any to exist
+    t =   191.84s     Checking `Expect predicate `existsNoRetry == 1` for object "subject-Pathology" Any`
+    t =   191.84s         Checking existence of `"subject-Pathology" Any`
+    t =   191.99s Tap "subject-Pathology" Any
+    t =   191.99s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   192.00s     Find the "subject-Pathology" Any
+    t =   192.19s     Check for interrupting elements affecting "subject-Pathology" Button
+    t =   192.31s         Wait for com.apple.springboard to idle
+    t =   192.38s     Synthesize event
+    t =   192.72s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   193.01s Waiting 3.0s for "startButton" Any to exist
+    t =   194.07s     Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =   194.07s         Checking existence of `"startButton" Any`
+    t =   194.41s Waiting 5.0s for "startButton" Any to exist
+    t =   195.42s     Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =   195.42s         Checking existence of `"startButton" Any`
+    t =   195.72s Tap "startButton" Any
+    t =   195.72s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   195.72s     Find the "startButton" Any
+    t =   196.08s     Check for interrupting elements affecting "startButton" Button
+    t =   196.19s         Wait for com.apple.springboard to idle
+    t =   196.26s     Synthesize event
+    t =   196.62s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   197.45s Waiting 3.0s for "timerLabel" Any to exist
+    t =   198.49s     Checking `Expect predicate `existsNoRetry == 1` for object "timerLabel" Any`
+    t =   198.49s         Checking existence of `"timerLabel" Any`
+    t =   198.60s Waiting 7.0s for "timerLabel" Any to exist
+    t =   199.65s     Checking `Expect predicate `existsNoRetry == 1` for object "timerLabel" Any`
+    t =   199.65s         Checking existence of `"timerLabel" Any`
+    t =   202.75s Waiting 3.0s for "endButton" Any to exist
+    t =   203.82s     Checking `Expect predicate `existsNoRetry == 1` for object "endButton" Any`
+    t =   203.82s         Checking existence of `"endButton" Any`
+    t =   203.96s Waiting 5.0s for "endButton" Any to exist
+    t =   205.02s     Checking `Expect predicate `existsNoRetry == 1` for object "endButton" Any`
+    t =   205.02s         Checking existence of `"endButton" Any`
+    t =   205.09s Tap "endButton" Any
+    t =   205.09s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   205.10s     Find the "endButton" Any
+    t =   205.18s     Check for interrupting elements affecting "endButton" Button
+    t =   205.28s         Wait for com.apple.springboard to idle
+    t =   205.34s     Synthesize event
+    t =   205.68s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   205.91s Waiting 3.0s for "saveSession" Any to exist
+    t =   206.98s     Checking `Expect predicate `existsNoRetry == 1` for object "saveSession" Any`
+    t =   206.98s         Checking existence of `"saveSession" Any`
+    t =   207.43s Waiting 5.0s for "saveSession" Any to exist
+    t =   208.48s     Checking `Expect predicate `existsNoRetry == 1` for object "saveSession" Any`
+    t =   208.48s         Checking existence of `"saveSession" Any`
+    t =   208.97s Tap "saveSession" Any
+    t =   208.97s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   208.98s     Find the "saveSession" Any
+    t =   209.44s     Check for interrupting elements affecting "saveSession" Button
+    t =   209.59s         Wait for com.apple.springboard to idle
+    t =   209.64s     Synthesize event
+    t =   209.97s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   210.04s Waiting 3.0s for "subject-Pathology" Any to exist
+    t =   211.07s     Checking `Expect predicate `existsNoRetry == 1` for object "subject-Pathology" Any`
+    t =   211.07s         Checking existence of `"subject-Pathology" Any`
+    t =   211.27s Ignoring failure to get hierarchy for remote element in process 11219 ((null))
+    t =   211.30s Waiting 7.0s for "subject-Pathology" Any to exist
+    t =   212.33s     Checking `Expect predicate `existsNoRetry == 1` for object "subject-Pathology" Any`
+    t =   212.33s         Checking existence of `"subject-Pathology" Any`
+    t =   212.45s Waiting 3.0s for "settingsButton" Any to exist
+    t =   213.47s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsButton" Any`
+    t =   213.47s         Checking existence of `"settingsButton" Any`
+    t =   213.54s Waiting 5.0s for "settingsButton" Any to exist
+    t =   214.55s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsButton" Any`
+    t =   214.55s         Checking existence of `"settingsButton" Any`
+    t =   214.64s Tap "settingsButton" Any
+    t =   214.64s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   214.64s     Find the "settingsButton" Any
+    t =   214.70s     Check for interrupting elements affecting "settingsButton" Button
+    t =   214.77s         Wait for com.apple.springboard to idle
+    t =   214.82s     Synthesize event
+    t =   215.15s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   216.35s Checking `Expect predicate `label == "1"` for object "forestPushed" Any`
+    t =   216.35s     Find the "forestPushed" Any
+    t =   216.49s Waiting 3.0s for "forestToday" Any to exist
+    t =   217.51s     Checking `Expect predicate `existsNoRetry == 1` for object "forestToday" Any`
+    t =   217.51s         Checking existence of `"forestToday" Any`
+    t =   218.08s         Capturing element debug description
+    t =   218.50s     Checking `Expect predicate `existsNoRetry == 1` for object "forestToday" Any`
+    t =   218.50s         Checking existence of `"forestToday" Any`
+    t =   219.03s         Capturing element debug description
+    t =   219.50s     Checking `Expect predicate `existsNoRetry == 1` for object "forestToday" Any`
+    t =   219.50s         Checking existence of `"forestToday" Any`
+    t =   219.81s         Capturing element debug description
+    t =   219.81s     Checking existence of `"forestToday" Any`
+    t =   220.38s Collecting debug information to assist test failure triage
+    t =   220.38s     Requesting snapshot of accessibility hierarchy for app with pid 11031
+    t =   220.56s Checking existence of `CollectionView (First Match)`
+    t =   220.60s Checking existence of `CollectionView (First Match)`
+    t =   220.64s Checking existence of `"forestToday" Any`
+    t =   221.10s Swipe up CollectionView (First Match)
+    t =   221.10s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   221.10s     Find the CollectionView (First Match)
+    t =   221.13s     Check for interrupting elements affecting CollectionView
+    t =   221.21s         Wait for com.apple.springboard to idle
+    t =   221.24s     Synthesize event
+    t =   221.70s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   223.97s Checking existence of `"forestToday" Any`
+    t =   225.51s Swipe up CollectionView at {{0.0, 0.0}, {1032.0, 1376.0}}
+    t =   225.51s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   225.75s     Find the CollectionView at {{0.0, 0.0}, {1032.0, 1376.0}}
+    t =   225.79s     Check for interrupting elements affecting CollectionView
+    t =   225.90s         Wait for com.apple.springboard to idle
+    t =   225.93s     Synthesize event
+    t =   226.38s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   228.66s Checking existence of `"forestToday" Any`
+    t =   230.00s Swipe up CollectionView at {{0.0, 0.0}, {1032.0, 1376.0}}
+    t =   230.00s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   230.27s     Find the CollectionView at {{0.0, 0.0}, {1032.0, 1376.0}}
+    t =   230.31s     Check for interrupting elements affecting CollectionView
+    t =   230.41s         Wait for com.apple.springboard to idle
+    t =   230.44s     Synthesize event
+    t =   230.91s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   233.13s Checking existence of `"forestToday" Any`
+    t =   234.07s Checking existence of `"forestToday" Any`
+    t =   234.65s Checking existence of `"forestToday" Any`
+    t =   235.26s Checking existence of `"forestToday" Any`
+    t =   235.95s Checking existence of `"forestToday" Any`
+    t =   236.66s Checking existence of `"forestToday" Any`
+    t =   237.24s Checking existence of `"forestToday" Any`
+    t =   237.79s Checking existence of `"forestToday" Any`
+    t =   238.39s Checking existence of `"forestToday" Any`
+    t =   238.97s Checking existence of `"forestToday" Any`
+    t =   239.49s Checking existence of `"forestToday" Any`
+    t =   240.01s Checking existence of `"forestToday" Any`
+    t =   240.58s Checking existence of `"forestToday" Any`
+    t =   241.20s Checking existence of `"forestToday" Any`
+    t =   242.04s Checking existence of `"forestToday" Any`
+    t =   242.86s Checking existence of `"forestToday" Any`
+    t =   243.61s Checking existence of `"forestToday" Any`
+    t =   244.60s Waiting 5.0s for "forestToday" Any to exist
+    t =   245.62s     Checking `Expect predicate `existsNoRetry == 1` for object "forestToday" Any`
+    t =   245.62s         Checking existence of `"forestToday" Any`
+    t =   247.13s Added attachment named 'forest-planted'
+    t =   247.13s Waiting 3.0s for "forestSyncButton" Any to exist
+    t =   248.16s     Checking `Expect predicate `existsNoRetry == 1` for object "forestSyncButton" Any`
+    t =   248.16s         Checking existence of `"forestSyncButton" Any`
+    t =   248.81s Waiting 5.0s for "forestSyncButton" Any to exist
+    t =   249.85s     Checking `Expect predicate `existsNoRetry == 1` for object "forestSyncButton" Any`
+    t =   249.85s         Checking existence of `"forestSyncButton" Any`
+    t =   250.49s Tap "forestSyncButton" Any
+    t =   250.49s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   250.50s     Find the "forestSyncButton" Any
+    t =   251.15s     Check for interrupting elements affecting "forestSyncButton" Button
+    t =   251.24s         Wait for com.apple.springboard to idle
+    t =   251.30s     Synthesize event
+    t =   251.62s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   252.73s Checking `Expect predicate `label == "0"` for object "forestImported" Any`
+    t =   252.73s     Find the "forestImported" Any
+    t =   253.84s Checking `Expect predicate `label == "998"` for object "sessionCount" Any`
+    t =   253.84s     Find the "sessionCount" Any
+    t =   253.93s Waiting 3.0s for "forestDisconnect" Any to exist
+    t =   254.96s     Checking `Expect predicate `existsNoRetry == 1` for object "forestDisconnect" Any`
+    t =   254.96s         Checking existence of `"forestDisconnect" Any`
+    t =   255.66s         Capturing element debug description
+    t =   255.97s     Checking `Expect predicate `existsNoRetry == 1` for object "forestDisconnect" Any`
+    t =   255.97s         Checking existence of `"forestDisconnect" Any`
+    t =   256.61s         Capturing element debug description
+    t =   256.93s     Checking `Expect predicate `existsNoRetry == 1` for object "forestDisconnect" Any`
+    t =   256.93s         Checking existence of `"forestDisconnect" Any`
+    t =   257.23s         Capturing element debug description
+    t =   257.23s     Checking existence of `"forestDisconnect" Any`
+    t =   258.63s Collecting debug information to assist test failure triage
+    t =   258.63s     Requesting snapshot of accessibility hierarchy for app with pid 11031
+    t =   258.80s Checking existence of `CollectionView (First Match)`
+    t =   258.83s Checking existence of `CollectionView (First Match)`
+    t =   258.88s Checking existence of `"forestDisconnect" Any`
+    t =   259.85s Swipe up CollectionView (First Match)
+    t =   259.85s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   259.86s     Find the CollectionView (First Match)
+    t =   259.92s     Check for interrupting elements affecting CollectionView
+    t =   260.04s         Wait for com.apple.springboard to idle
+    t =   260.08s     Synthesize event
+    t =   260.62s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   262.85s Checking existence of `"forestDisconnect" Any`
+    t =   263.78s Checking existence of `"forestDisconnect" Any`
+    t =   264.44s Checking existence of `"forestDisconnect" Any`
+    t =   265.26s Checking existence of `"forestDisconnect" Any`
+    t =   265.99s Checking existence of `"forestDisconnect" Any`
+    t =   266.77s Checking existence of `"forestDisconnect" Any`
+    t =   267.49s Checking existence of `"forestDisconnect" Any`
+    t =   268.21s Checking existence of `"forestDisconnect" Any`
+    t =   268.91s Checking existence of `"forestDisconnect" Any`
+    t =   269.49s Checking existence of `"forestDisconnect" Any`
+    t =   270.05s Checking existence of `"forestDisconnect" Any`
+    t =   270.68s Checking existence of `"forestDisconnect" Any`
+    t =   271.25s Checking existence of `"forestDisconnect" Any`
+    t =   271.80s Checking existence of `"forestDisconnect" Any`
+    t =   272.35s Checking existence of `"forestDisconnect" Any`
+    t =   272.90s Checking existence of `"forestDisconnect" Any`
+    t =   273.45s Checking existence of `"forestDisconnect" Any`
+    t =   274.00s Checking existence of `"forestDisconnect" Any`
+    t =   274.58s Checking existence of `"forestDisconnect" Any`
+    t =   275.18s Waiting 5.0s for "forestDisconnect" Any to exist
+    t =   276.20s     Checking `Expect predicate `existsNoRetry == 1` for object "forestDisconnect" Any`
+    t =   276.20s         Checking existence of `"forestDisconnect" Any`
+    t =   276.83s Tap "forestDisconnect" Any
+    t =   276.83s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   276.83s     Find the "forestDisconnect" Any
+    t =   277.41s     Check for interrupting elements affecting "forestDisconnect" Button
+    t =   277.53s         Wait for com.apple.springboard to idle
+    t =   277.59s     Synthesize event
+    t =   277.91s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   278.56s Waiting 3.0s for "forestSignIn" Any to exist
+    t =   279.60s     Checking `Expect predicate `existsNoRetry == 1` for object "forestSignIn" Any`
+    t =   279.60s         Checking existence of `"forestSignIn" Any`
+    t =   280.26s Waiting 5.0s for "forestSignIn" Any to exist
+    t =   281.27s     Checking `Expect predicate `existsNoRetry == 1` for object "forestSignIn" Any`
+    t =   281.27s         Checking existence of `"forestSignIn" Any`
+    t =   281.93s Tear Down
+Test Case '-[SlidePaceUITests.FeatureUITests testForestImportAndPlant]' passed (282.906 seconds).
+Test Suite 'FeatureUITests' passed at 2026-12-23 02:56:41.410.
+	 Executed 1 test, with 0 failures (0 unexpected) in 282.906 (282.908) seconds
+Test Suite 'SlidePaceUITests.xctest' passed at 2026-12-23 02:56:41.410.
+	 Executed 1 test, with 0 failures (0 unexpected) in 282.906 (282.909) seconds
+Test Suite 'Selected tests' passed at 2026-12-23 02:56:41.411.
+	 Executed 1 test, with 0 failures (0 unexpected) in 282.906 (282.910) seconds
+2026-12-23 02:56:43.580 xcodebuild[8752:28892] [MT] IDETestOperationsObserverDebug: 309.853 elapsed -- Testing started completed.
+2026-12-23 02:56:43.581 xcodebuild[8752:28892] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-23 02:56:43.581 xcodebuild[8752:28892] [MT] IDETestOperationsObserverDebug: 309.853 sec, +309.853 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
