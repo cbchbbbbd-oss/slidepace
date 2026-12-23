@@ -39,7 +39,7 @@ struct ScheduleImportResult: Equatable {
     var committee = ""
 }
 
-/// Which days and piles are open on the home screen. A new day opens by itself and closes the ones before it.
+/// Which days and piles are open on the home screen, remembered for the day. A new day opens by itself and closes the ones before it.
 struct LectureFolds: Equatable {
     private(set) var today: String
     var days: Set<String>
