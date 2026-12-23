@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ${{ vars.MAC_RUNNER || 'macos-15' }}
+    runs-on: ${{ vars.MAC_RUNNER || 'macos-15-intel' }}
     timeout-minutes: 330
     defaults:
       run:
@@ -94,7 +94,7 @@ jobs:
           [ -n "$ONLY" ] && FILTER=$(for o in $ONLY; do printf -- "-only-testing:%s " "$o"; done) && echo "only: $ONLY"
           xcodebuild test-without-building -project SlidePace.xcodeproj -scheme SlidePace \
             -destination "id=$UDID" -derivedDataPath build/dd -parallel-testing-enabled NO $FILTER \
-            -test-timeouts-enabled YES -default-test-execution-time-allowance 900 -maximum-test-execution-time-allowance 1500 \
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 2400 -maximum-test-execution-time-allowance 2700 \
             -resultBundlePath "$OUT/Tests.xcresult" > "$OUT/logs/20-tests.log" 2>&1
           rc=$?
           set -e

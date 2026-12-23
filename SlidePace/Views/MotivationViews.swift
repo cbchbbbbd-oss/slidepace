@@ -408,9 +408,10 @@ struct ChallengesPanel: View {
             PixelArt(name: q.image, size: 40).saturation(done ? 1 : 0.9)
             VStack(alignment: .leading, spacing: 5) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(q.title).font(theme.titleFont(17)).lineLimit(1).minimumScaleFactor(0.7).strikethrough(done, color: .secondary).layoutPriority(1)
+                    Text(q.title).font(theme.titleFont(17)).lineLimit(2).fixedSize(horizontal: false, vertical: true).strikethrough(done, color: .secondary)
                     Spacer(minLength: 4)
-                    if !done { Text(standing(q, now)).font(.subheadline.weight(.semibold).monospacedDigit()).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.6) }
+                    // a countdown's length is already in its title
+                    if !done, q.kind != .countdown { Text(standing(q, now)).font(.subheadline.weight(.semibold).monospacedDigit()).foregroundStyle(.secondary).lineLimit(1).fixedSize() }
                 }
                 if done {
                     Text("Done").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.under)
@@ -464,7 +465,6 @@ struct ChallengesPanel: View {
     private func standing(_ q: Quest, _ now: Double) -> String {
         switch q.kind {
         case .hours, .early: return Fmt.duration(now * 60) + " / " + Fmt.duration(Double(q.target) * 60)
-        case .countdown: return Fmt.duration(Double(q.target) * 60)
         default: return "\(Int(now))/\(q.target)"
         }
     }
