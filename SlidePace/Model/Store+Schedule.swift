@@ -39,6 +39,33 @@ struct ScheduleImportResult: Equatable {
     var committee = ""
 }
 
+/// Which days and piles are open on the home screen. A new day opens by itself and closes the ones before it.
+struct LectureFolds: Equatable {
+    private(set) var today: String
+    var days: Set<String>
+    var pile: Bool
+    /// One subject at a time, so the list stays short.
+    var subject: UUID?
+
+    init(_ saved: String, today: String) {
+        let p = saved.components(separatedBy: "|")
+        self.today = today
+        pile = p.count == 4 && p[2] == "1"
+        if p.count == 4, p[0] == today {
+            days = Set(p[1].split(separator: ",").map(String.init))
+            subject = UUID(uuidString: p[3])
+        } else {
+            days = [today]
+            subject = nil
+        }
+    }
+
+    var saved: String { [today, days.sorted().joined(separator: ","), pile ? "1" : "0", subject?.uuidString ?? ""].joined(separator: "|") }
+
+    mutating func toggle(day: String) { if days.remove(day) == nil { days.insert(day) } }
+    mutating func toggle(subject s: UUID) { subject = subject == s ? nil : s }
+}
+
 extension Store {
 
     // MARK: The day's lectures
@@ -53,6 +80,26 @@ extension Store {
     func piledUp(before day: String) -> [PlannedLesson] {
         lessons.filter { $0.committeeID == currentCommitteeID && currentCommitteeID != nil && $0.scheduled && $0.counts && !$0.isDone && ($0.day ?? "9") < day }
             .sorted { ($0.day ?? "", $0.start ?? "") > ($1.day ?? "", $1.start ?? "") }
+    }
+
+    /// The committee's days that have come so far, oldest first. A day joins when it starts, never before.
+    func lectureDays(through day: String) -> [String] {
+        Set(lessons.filter { $0.committeeID == currentCommitteeID && currentCommitteeID != nil && $0.scheduled && !$0.dropped }.compactMap(\.day)).filter { $0 <= day }.sorted()
+    }
+
+    struct SubjectPile: Identifiable, Equatable {
+        var id: UUID
+        /// In the order they were taught.
+        var lessons: [PlannedLesson]
+    }
+
+    /// What piled up, subject by subject, the biggest pile first.
+    func piles(before day: String) -> [SubjectPile] {
+        Dictionary(grouping: piledUp(before: day), by: \.subjectID)
+            .map { SubjectPile(id: $0.key, lessons: $0.value.reversed()) }
+            .sorted { a, b in
+                a.lessons.count != b.lessons.count ? a.lessons.count > b.lessons.count : (subject(a.id)?.name ?? "") < (subject(b.id)?.name ?? "")
+            }
     }
 
     /// Postponed with no new date yet.

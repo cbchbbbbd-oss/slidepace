@@ -28,10 +28,47 @@ final class ScheduleUITests: SlidePaceUITestCase {
         wait("importResult")
         tap("importDone")
 
-        // three today, two piled up from yesterday
+        // three today, two piled up from yesterday, and nothing of tomorrow
         waitLabel("dayLecturesCount", contains: "3 of 3", timeout: 10)
         waitLabel("piledUp", contains: "2")
+        let days = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'lectureDay-'"))
+        XCTAssertEqual(days.count, 2, "yesterday and today; tomorrow comes tomorrow")
+        wait("lectureCheck-Hepatitis")
+        XCTAssertFalse(el("lectureCheck-Cirrhosis").exists)
+        XCTAssertFalse(el("lectureCheck-Cell Injury").exists, "yesterday is folded")
         shot("day-lectures")
+
+        // today folds and unfolds; so does yesterday
+        XCTAssertEqual(days.element(boundBy: 0).value as? String, "Open")
+        days.element(boundBy: 0).tap()
+        waitGone("lectureCheck-Hepatitis")
+        days.element(boundBy: 0).tap()
+        wait("lectureCheck-Hepatitis")
+        days.element(boundBy: 1).tap()
+        wait("lectureCheck-Cell Injury")
+        shot("day-lectures-two-open")
+        days.element(boundBy: 1).tap()
+        waitGone("lectureCheck-Cell Injury")
+        // oldest first puts yesterday on top
+        let newest = days.element(boundBy: 0).identifier
+        tap("lectureOrder")
+        sleep(1)
+        XCTAssertEqual(days.element(boundBy: 1).identifier, newest)
+        tap("lectureOrder")
+
+        // the pile: subjects first, one open at a time, its lectures numbered
+        tap("piledUp")
+        wait("pile-Pathology"); wait("pile-Pharmacology")
+        shot("pile-subjects")
+        tap("pile-Pathology")
+        wait("lectureCheck-Cell Injury")
+        XCTAssertTrue(app.staticTexts["1. Cell Injury"].exists)
+        shot("pile-open")
+        tap("pile-Pharmacology")
+        wait("lectureCheck-Autonomic Drugs")
+        waitGone("lectureCheck-Cell Injury")
+        tap("pile-Pharmacology")
+        waitGone("lectureCheck-Autonomic Drugs")
 
         // studied without the timer: 20 pages in 30 minutes
         tap("lectureCheck-Hepatitis")
@@ -66,13 +103,14 @@ final class ScheduleUITests: SlidePaceUITestCase {
         tap("messageClose")
         waitLabel("dayLecturesCount", contains: "1 of 2", timeout: 8)
 
-        // cross off one of the pile, open tomorrow
+        // cross off one of the pile
+        tap("pile-Pathology")
         tap("lectureMenu-Cell Injury")
         tapButton(id: "noSuchButton", title: "Cross it off")
-        waitLabel("piledUp", contains: "1")
-        tap("nextLectureDay")
-        wait("lectureCheck-Cirrhosis")
-
+        waitLabel("piledUp", contains: ": 1")
+        waitGone("pile-Pathology")
+        tap("piledUp")
+        waitGone("pile-Pharmacology")
         // what it would cost to do it all again
         tap("homeRevision")
         wait("revisionFirst")

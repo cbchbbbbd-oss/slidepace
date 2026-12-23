@@ -18,7 +18,7 @@ enum DayText {
 
 // MARK: The day's lectures on the home screen
 
-/// Today's lectures from the committee's timetable, and everything that piled up before it.
+/// The committee day by day: today is open, earlier days fold away, and what piled up waits at the end, subject by subject.
 struct DayLecturesPanel: View {
     @EnvironmentObject private var store: Store
     @EnvironmentObject private var settings: AppSettings
@@ -29,10 +29,21 @@ struct DayLecturesPanel: View {
     @State private var messaging = false
     @State private var finishing: PlannedLesson?
     @State private var editing: PlannedLesson?
-    @State private var showAllPiled = false
-    @State private var showNext = false
+    @State private var today = AppSettings.dayStamp()
+    @AppStorage("lectureFolds") private var savedFolds = ""
+    @AppStorage("lecturesOldestFirst") private var oldestFirst = false
 
-    private var today: String { AppSettings.dayStamp() }
+    private var folds: LectureFolds { LectureFolds(savedFolds, today: today) }
+    private func fold(_ change: (inout LectureFolds) -> Void) {
+        var f = folds
+        change(&f)
+        withAnimation(.snappy) { savedFolds = f.saved }
+    }
+    /// Midnight, or coming back the next morning: the new day's lectures open.
+    private func checkDay() {
+        let now = AppSettings.dayStamp()
+        if now != today { withAnimation(.snappy) { today = now } }
+    }
 
     var body: some View {
         Card(padding: 0) {
@@ -44,6 +55,10 @@ struct DayLecturesPanel: View {
         .sheet(isPresented: $messaging) { ScheduleMessageSheet().environmentObject(store).environmentObject(settings).appEnvironment(settings) }
         .sheet(item: $finishing) { p in FinishLessonSheet(lesson: p).environmentObject(store).environmentObject(settings).appEnvironment(settings) }
         .sheet(item: $editing) { p in LectureEditor(lesson: p).environmentObject(store).environmentObject(settings).appEnvironment(settings) }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in checkDay() }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in checkDay() }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in checkDay() }
+        .onAppear { checkDay() }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("dayLectures")
     }
@@ -68,62 +83,151 @@ struct DayLecturesPanel: View {
     @ViewBuilder private var schedule: some View {
         let now = store.lectures(on: today)
         let open = now.filter { $0.counts && !$0.isDone }
-        let piled = store.piledUp(before: today)
+        let days = store.lectureDays(through: today)
+        let piles = store.piles(before: today)
         let waiting = store.undated
         VStack(alignment: .leading, spacing: 4) {
-            PanelTitle(title: "Today's lectures", size: 23) {
+            PanelTitle(title: "Lectures", size: 23) {
                 HStack(spacing: 4) {
+                    if days.count > 1 {
+                        tool(oldestFirst ? "arrow.up" : "arrow.down", oldestFirst ? "Newest day first" : "Oldest day first", "lectureOrder") { withAnimation(.snappy) { oldestFirst.toggle() } }
+                    }
                     tool("bubble.left.and.text.bubble.right", "The timetable changed", "scheduleMessage") { messaging = true }
                     tool("tray.and.arrow.down", "Insert timetable", "importSchedule") { importing = true }
                 }
             }
-            Text(headline(total: now.filter(\.counts).count, open: open.count, piled: piled.count))
+            Text(headline(total: now.filter(\.counts).count, open: open.count, piled: 0))
                 .font(.subheadline).foregroundStyle(.secondary)
                 .accessibilityIdentifier("dayLecturesCount")
         }
-        .padding(.horizontal, 20).padding(.top, 18).padding(.bottom, 8)
+        .padding(.horizontal, 20).padding(.top, 18).padding(.bottom, 10)
 
-        if now.isEmpty {
+        if days.isEmpty, let next = store.nextLectureDay(after: today) {
+            Text(Lang.f("The first lectures are on %@. The day appears here by itself.", DayText.full(next))).font(.subheadline)
+                .padding(.horizontal, 20).padding(.vertical, 12)
+        } else if now.isEmpty {
             Text("No lectures today. A good day to clear the pile.").font(.subheadline)
                 .padding(.horizontal, 20).padding(.vertical, 12)
         }
-        ForEach(now) { p in row(p, late: false) }
-
-        if !piled.isEmpty {
-            heading(Lang.f("Piled up: %@", Fmt.num(piled.count)), color: Palette.over).accessibilityIdentifier("piledUp")
-            ForEach(showAllPiled ? piled : Array(piled.prefix(5))) { p in row(p, late: true) }
-            if piled.count > 5 {
-                Button { withAnimation(.snappy) { showAllPiled.toggle() } } label: {
-                    Label(showAllPiled ? Lang.t("Show fewer") : Lang.f("Show all %@", Fmt.num(piled.count)), systemImage: showAllPiled ? "chevron.up" : "chevron.down")
-                        .font(.subheadline.weight(.semibold)).foregroundStyle(theme.accent)
-                }
-                .buttonStyle(.borderless)
-                .padding(.horizontal, 20).padding(.vertical, 10)
-                .accessibilityIdentifier("showAllPiled")
-            }
-        }
+        ForEach(oldestFirst ? days : days.reversed(), id: \.self) { d in dayFold(d) }
+        if !piles.isEmpty { pile(piles) }
         if !waiting.isEmpty {
             heading(Lang.f("Postponed, no date yet: %@", Fmt.num(waiting.count)), color: .orange)
             ForEach(waiting) { p in row(p, late: false) }
         }
-        if let next = store.nextLectureDay(after: today) {
-            let l = store.lectures(on: next).filter(\.counts)
-            Divider().opacity(0.7).padding(.top, 6)
-            Button { withAnimation(.snappy) { showNext.toggle() } } label: {
-                HStack(spacing: 8) {
-                    Text(l.count == 1 ? Lang.f("%@: one lecture", DayText.full(next)) : Lang.f("%@: %@ lectures", DayText.full(next), Fmt.num(l.count))).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
-                    if let first = l.first?.start { Text(Lang.f("first at %@", first)).font(.subheadline).foregroundStyle(.secondary) }
-                    Spacer()
-                    Image(systemName: showNext ? "chevron.up" : "chevron.down").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
+        Color.clear.frame(height: 6)
+    }
+
+    /// One day: only its name while closed, its lectures when open.
+    @ViewBuilder private func dayFold(_ day: String) -> some View {
+        let l = store.lectures(on: day)
+        let count = l.filter(\.counts)
+        let done = count.filter(\.isDone).count
+        let isOpen = folds.days.contains(day)
+        VStack(spacing: 0) {
+            Divider().opacity(0.7)
+            Button { fold { $0.toggle(day: day) } } label: {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 7) {
+                        HStack(spacing: 8) {
+                            Text(DayText.full(day)).font(theme.titleFont(17)).foregroundStyle(.primary).lineLimit(1).minimumScaleFactor(0.75)
+                            if day == today {
+                                Text("Today").font(.caption.weight(.bold)).foregroundStyle(theme.accent)
+                                    .padding(.horizontal, 8).padding(.vertical, 2).background(theme.accent.opacity(0.16), in: Capsule())
+                            }
+                        }
+                        // a mark for each lecture in its subject's colour, solid once studied
+                        HStack(spacing: 4) {
+                            ForEach(count) { p in
+                                Capsule().fill((store.subject(p.subjectID)?.color ?? .gray).opacity(p.isDone ? 1 : 0.34)).frame(maxWidth: 26).frame(height: 4)
+                            }
+                        }
+                        .accessibilityHidden(true)
+                    }
+                    Spacer(minLength: 6)
+                    if !count.isEmpty && done == count.count { Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.under).accessibilityHidden(true) }
+                    Text(verbatim: "\u{200E}\(done)/\(count.count)").font(.subheadline.weight(.semibold).monospacedDigit()).foregroundStyle(.secondary)
+                    chevron(isOpen)
                 }
-                .padding(.horizontal, 20).padding(.vertical, 14)
+                .padding(.horizontal, 20).padding(.vertical, 13)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityIdentifier("nextLectureDay")
-            if showNext { ForEach(l) { p in row(p, late: false) } }
+            .accessibilityValue(Text(Lang.t(isOpen ? "Open" : "Closed")))
+            .accessibilityIdentifier("lectureDay-\(day)")
+            if isOpen {
+                VStack(spacing: 0) { ForEach(l) { p in row(p, late: false) } }
+                    .background(theme.accent.opacity(0.045))
+                    .transition(.opacity)
+            }
         }
-        Color.clear.frame(height: 6)
+    }
+
+    /// Everything left from earlier days: closed it is one line, open it is the subjects, and a subject opens to its numbered lectures.
+    @ViewBuilder private func pile(_ piles: [Store.SubjectPile]) -> some View {
+        let all = piles.flatMap(\.lessons)
+        VStack(spacing: 0) {
+            Divider().opacity(0.7)
+            Button { fold { $0.pile.toggle() } } label: {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(Lang.f("Piled up: %@", Fmt.num(all.count))).font(theme.titleFont(17)).foregroundStyle(Palette.over)
+                        Text(left(all)).font(.footnote).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 6)
+                    chevron(folds.pile)
+                }
+                .padding(.horizontal, 20).padding(.vertical, 13)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(Text(Lang.t(folds.pile ? "Open" : "Closed")))
+            .accessibilityIdentifier("piledUp")
+            if folds.pile {
+                ForEach(piles) { g in subjectPile(g) }.transition(.opacity)
+            }
+        }
+    }
+
+    @ViewBuilder private func subjectPile(_ g: Store.SubjectPile) -> some View {
+        let subject = store.subject(g.id)
+        let isOpen = folds.subject == g.id
+        VStack(spacing: 0) {
+            Divider().padding(.leading, 20).opacity(0.7)
+            Button { fold { $0.toggle(subject: g.id) } } label: {
+                HStack(spacing: 12) {
+                    Rectangle().fill(subject?.color ?? .gray).frame(width: 4, height: 34)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(subject?.name ?? "").font(.body.weight(.semibold)).foregroundStyle(.primary).lineLimit(1)
+                        Text(left(g.lessons)).font(.footnote).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 6)
+                    Text(Fmt.num(g.lessons.count)).font(theme.numberFont(22)).foregroundStyle(subject?.color ?? .secondary)
+                    chevron(isOpen)
+                }
+                .padding(.horizontal, 20).padding(.vertical, 10)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(Text(Lang.t(isOpen ? "Open" : "Closed")))
+            .accessibilityIdentifier("pile-\(subject?.name ?? "")")
+            if isOpen {
+                VStack(spacing: 0) {
+                    ForEach(Array(g.lessons.enumerated()), id: \.element.id) { i, p in row(p, late: true, number: i + 1) }
+                }
+                .background((subject?.color ?? .gray).opacity(0.07))
+                .transition(.opacity)
+            }
+        }
+    }
+
+    private func left(_ l: [PlannedLesson]) -> String {
+        Lang.f("about %@ left", Fmt.duration(l.reduce(0) { $0 + store.estimate(for: $1, defaultHours: settings.defaultLessonHours).remaining }))
+    }
+
+    private func chevron(_ open: Bool) -> some View {
+        Image(systemName: "chevron.down").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
+            .rotationEffect(.degrees(open ? 180 : 0)).frame(width: 20)
     }
 
     private func headline(total: Int, open: Int, piled: Int) -> String {
@@ -144,7 +248,7 @@ struct DayLecturesPanel: View {
             .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 4)
     }
 
-    private func row(_ p: PlannedLesson, late: Bool) -> some View {
+    private func row(_ p: PlannedLesson, late: Bool, number: Int? = nil) -> some View {
         let subject = store.subject(p.subjectID)
         let cost = store.cost(of: p)
         let e = store.estimate(for: p, defaultHours: settings.defaultLessonHours)
@@ -164,7 +268,7 @@ struct DayLecturesPanel: View {
                 .accessibilityLabel(Text(Lang.t(p.isDone ? "Mark not done" : "I studied it")))
                 .accessibilityIdentifier("lectureCheck-\(p.name)")
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(p.name).font(.body.weight(.semibold)).strikethrough(p.isDone || p.cancelled).foregroundStyle(p.isDone || p.cancelled ? .secondary : .primary).lineLimit(2)
+                    Text(verbatim: (number.map { Fmt.num($0) + ". " } ?? "") + p.name).font(.body.weight(.semibold)).strikethrough(p.isDone || p.cancelled).foregroundStyle(p.isDone || p.cancelled ? .secondary : .primary).lineLimit(2)
                     HStack(spacing: 6) {
                         if late, let d = p.day { Text(DayText.short(d)).foregroundStyle(Palette.over) } else if let h = DayText.hours(p.start, nil) { Text(verbatim: h).monospacedDigit() }
                         Text(subject?.name ?? "").foregroundStyle(subject?.color ?? .secondary).fontWeight(.semibold)

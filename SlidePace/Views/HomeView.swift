@@ -129,6 +129,12 @@ enum EditorTarget: Identifiable {
     }
 }
 
+/// Whether the home screen has been scrolled away from its top.
+private struct ScrolledKey: PreferenceKey {
+    static let defaultValue = false
+    static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
+}
+
 struct HomeView: View {
     @EnvironmentObject private var store: Store
     @EnvironmentObject private var settings: AppSettings
@@ -141,6 +147,7 @@ struct HomeView: View {
 
     @State private var editor: EditorTarget? = nil
     @State private var archiving: Subject? = nil
+    @State private var scrolled = false
 
     private var today: DateInterval? { StatsRange.today.interval() }
     private var week: DateInterval? { StatsRange.week.interval() }
@@ -174,8 +181,23 @@ struct HomeView: View {
                 .padding(.horizontal, edge)
                 .padding(.top, 10)
                 .padding(.bottom, 28)
+                .background(alignment: .top) {
+                    GeometryReader { g in
+                        Color.clear.preference(key: ScrolledKey.self, value: g.frame(in: .named("home")).minY < -6)
+                    }
+                }
             }
+            .coordinateSpace(name: "home")
+            .onPreferenceChange(ScrolledKey.self) { v in Task { @MainActor in if scrolled != v { withAnimation(.easeOut(duration: 0.18)) { scrolled = v } } } }
             .background(alignment: .top) { background }
+            // what scrolls up fades out under the clock instead of running into it
+            .overlay(alignment: .top) {
+                LinearGradient(stops: [.init(color: theme.bg.opacity(0.96), location: 0), .init(color: theme.bg.opacity(0.9), location: 0.62), .init(color: theme.bg.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
+                    .frame(height: geo.safeAreaInsets.top + 14)
+                    .offset(y: -geo.safeAreaInsets.top)
+                    .opacity(scrolled ? 1 : 0)
+                    .allowsHitTesting(false).accessibilityHidden(true)
+            }
         }
         .toolbar(.hidden, for: .navigationBar)
         .navigationTitle("SlidePace")

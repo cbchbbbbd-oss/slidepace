@@ -97,6 +97,21 @@ final class ScheduleTests: XCTestCase {
         XCTAssertEqual(img.lines(from: 0, to: 59, x0: 0, x1: 99), [10])
     }
 
+    func testANewDayOpensItself() {
+        var f = LectureFolds("", today: "2026-12-23")
+        XCTAssertEqual(f.days, ["2026-12-23"])
+        XCTAssertFalse(f.pile)
+        let patho = UUID()
+        f.toggle(day: "2026-12-21"); f.toggle(day: "2026-12-23"); f.pile = true; f.toggle(subject: patho)
+        XCTAssertEqual(LectureFolds(f.saved, today: "2026-12-23"), f, "the same day stays as it was left")
+        let next = LectureFolds(f.saved, today: "2026-12-24")
+        XCTAssertEqual(next.days, ["2026-12-24"], "only the new day is open")
+        XCTAssertNil(next.subject)
+        f.toggle(subject: patho)
+        XCTAssertNil(f.subject)
+        XCTAssertEqual(LectureFolds("nonsense", today: "2026-12-24").days, ["2026-12-24"])
+    }
+
     // MARK: Into the app
 
     private func load() async throws -> Committee {
@@ -113,6 +128,12 @@ final class ScheduleTests: XCTestCase {
         XCTAssertEqual(store.subjects.filter { MedSubject.key(for: $0.name) == "pathology" }.map(\.name), ["Patho"], "Medical Pathology goes to the subject you already had")
         XCTAssertEqual(store.lectures(on: today).count, 8)
         XCTAssertEqual(store.piledUp(before: today).count, 8)
+        XCTAssertEqual(store.lectureDays(through: today), ["2026-12-21", today], "days that have come, nothing ahead")
+        XCTAssertEqual(store.lectureDays(through: "2026-12-20"), [])
+        let piles = store.piles(before: today)
+        XCTAssertEqual(piles.map(\.lessons.count).reduce(0, +), 8)
+        XCTAssertEqual(piles.map(\.lessons.count), piles.map(\.lessons.count).sorted(by: >))
+        XCTAssertEqual(piles[0].lessons.map { $0.start ?? "" }, piles[0].lessons.map { $0.start ?? "" }.sorted(), "numbered in the order they were taught")
         // a newer version of the file: one lecture moved, one new
         var newer = try await truth()
         newer.lectures[0].day = "2026-12-23"
