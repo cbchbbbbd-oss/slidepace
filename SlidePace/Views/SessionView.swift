@@ -293,7 +293,7 @@ struct SessionView: View {
                 TestProbe(id: "lapsCount", value: Fmt.num(engine.lapMarks.count))
                 TestProbe(id: "isOver", value: engine.isOver ? "yes" : "no")
                 TestProbe(id: "isComplete", value: engine.isComplete ? "yes" : "no")
-                TestProbe(id: "cardShown", value: SessionCardCenter.shared.isShowing ? "yes" : "no: \(SessionCardCenter.shared.problem ?? "nothing tried")")
+                TestProbe(id: "cardShown", value: SessionCardCenter.shared.isShowing ? "yes" : "no: \(SessionCardCenter.shared.trace)")
             }
         }
     }

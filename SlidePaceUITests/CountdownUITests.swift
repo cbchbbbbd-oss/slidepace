@@ -162,8 +162,8 @@ final class CountdownUITests: SlidePaceUITestCase {
         type(into: "startFileField", "Inflammation")
         tap("startButton")
         wait("timerLabel", timeout: 10)
-        waitLabel("cardShown", equals: "yes", timeout: 8)
         sleep(3)
+        let card = label("cardShown")
         XCUIDevice.shared.press(.home)
         sleep(2)
         shot("left-the-app")
@@ -173,6 +173,7 @@ final class CountdownUITests: SlidePaceUITestCase {
         sleep(3)
         shot("card-slides")
         let tree = XCTAttachment(string: springboard.debugDescription); tree.name = "card-tree"; tree.lifetime = .keepAlways; add(tree)
+        XCTAssertEqual(card, "yes")
         let next = springboard.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Next slide'")).firstMatch
         XCTAssertTrue(next.waitForExistence(timeout: 6), "the card has its button")
         next.tap()
