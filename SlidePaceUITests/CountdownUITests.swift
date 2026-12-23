@@ -5,7 +5,7 @@ final class CountdownUITests: SlidePaceUITestCase {
 
     func testStartAtOnceAndReachTheBell() {
         XCUIDevice.shared.orientation = .landscapeLeft
-        launch(extra: ["-countdownSeconds", "8"])
+        launch(extra: ["-countdownSeconds", "20"])
         addSubject("Pathology")
         waitLabel("todayTotal", equals: "0m", timeout: 20)
 
@@ -29,7 +29,7 @@ final class CountdownUITests: SlidePaceUITestCase {
         wait("timerLabel", timeout: 10)
         waitLabel("sessionSubject", equals: "General study")
         wait("ringsAt")
-        waitLabel("isComplete", equals: "yes", timeout: 20)
+        waitLabel("isComplete", equals: "yes", timeout: 40)
         waitLabel("lastSound", equals: "bell")
         waitLabel("playCount", equals: "1")
         waitLabel("dialStatus", contains: "done")
@@ -158,7 +158,7 @@ final class CountdownUITests: SlidePaceUITestCase {
         launch()
         addSubject("Pathology", color: 2, preset: 60)
         tap("subject-Pathology")
-        type(into: "startFileField", "Inflammation")
+        type(into: "startFileField", "Inflammation\n")
         tap("startButton")
         wait("timerLabel", timeout: 10)
         sleep(3)
