@@ -82,6 +82,7 @@ class SlidePaceUITestCase: XCTestCase {
     func waitGone(_ id: String, timeout: TimeInterval = 6, file: StaticString = #filePath, line: UInt = #line) {
         let p = NSPredicate(format: "exists == false")
         let r = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: p, object: el(id))], timeout: timeout)
+        if r != .completed, !el(id).exists { return }
         XCTAssertEqual(r, .completed, "\(id) should be gone", file: file, line: line)
     }
 
@@ -148,7 +149,8 @@ class SlidePaceUITestCase: XCTestCase {
         let before = (s.value as? String) ?? ""
         s.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
         let p = NSPredicate(format: "value != %@", before)
-        if XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: p, object: s)], timeout: 3) != .completed {
+        // looked at once more before tapping again, or a slow machine would switch it straight back
+        if XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: p, object: s)], timeout: 5) != .completed, s.value as? String == before {
             // some rows only flip when the switch itself is tapped
             let inner = s.switches.firstMatch
             if inner.exists { inner.tap() } else { s.tap() }
