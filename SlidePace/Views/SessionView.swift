@@ -674,9 +674,9 @@ struct EndSessionSheet: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
                 .tint(accent)
+                .accessibilityIdentifier("saveSession")
                 .padding(20)
                 .background(SheetFade())
-                .accessibilityIdentifier("saveSession")
             }
         }
     }

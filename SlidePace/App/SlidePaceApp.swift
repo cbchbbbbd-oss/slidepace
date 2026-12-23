@@ -35,7 +35,8 @@ enum LaunchOptions {
         guard let i = arguments.firstIndex(of: flag), i + 1 < arguments.count else { return nil }
         return arguments[i + 1]
     }
-    static var isUnitTest: Bool { ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil }
+    /// The variable is there for the app under a UI test too; that one should behave like the real thing.
+    static var isUnitTest: Bool { !isUITest && ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil }
 
     @MainActor static func applyAtLaunch() {
         guard resetData else { return }

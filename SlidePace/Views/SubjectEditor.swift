@@ -259,9 +259,9 @@ struct StartSessionSheet: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
                 .tint(subject.color)
+                .accessibilityIdentifier("startButton")
                 .padding(20)
                 .background(SheetFade())
-                .accessibilityIdentifier("startButton")
             }
             .navigationTitle(Text("New session"))
             .navigationBarTitleDisplayMode(.inline)
