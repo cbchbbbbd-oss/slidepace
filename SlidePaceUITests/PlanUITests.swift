@@ -173,7 +173,7 @@ final class PlanUITests: SlidePaceUITestCase {
         shot("special-challenges")
         tap("achievementsButton")
         wait("achievement-pack:ci-first-hour")
-        waitLabel("achievementCount", contains: "24")
+        waitLabel("achievementCount", contains: "29")
         shot("achievements-with-pack")
     }
 

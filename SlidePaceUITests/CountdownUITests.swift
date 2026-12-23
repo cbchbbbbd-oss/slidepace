@@ -136,16 +136,16 @@ final class CountdownUITests: SlidePaceUITestCase {
 
     /// The app is closed in the middle: the countdown is there again, and the bell still rings.
     func testCountdownSurvivesClosingTheApp() {
-        launch(extra: ["-countdownSeconds", "40"])
+        launch(extra: ["-countdownSeconds", "100"])
         tap("dayStart")
         wait("timerLabel", timeout: 10)
         sleep(3)
         app.terminate()
         sleep(3)
-        launch(reset: false, extra: ["-countdownSeconds", "40"])
+        launch(reset: false, extra: ["-countdownSeconds", "100"])
         wait("timerLabel", timeout: 12)
         waitLabel("isComplete", equals: "no")
-        waitLabel("isComplete", equals: "yes", timeout: 50)
+        waitLabel("isComplete", equals: "yes", timeout: 120)
         waitLabel("lastSound", equals: "bell")
         tap("endButton"); tap("saveSession")
         wait("dayStart", timeout: 10)

@@ -36,7 +36,7 @@ final class SessionController: ObservableObject, Identifiable {
         self.init(engine: e, store: store, settings: settings, sound: sound, startTimer: startTimer)
     }
 
-    /// Goes on with a countdown that was running when the app was closed.
+    /// Goes on with a session that was running when the app was closed.
     convenience init(resuming snap: LiveSnapshot, store: Store, settings: AppSettings,
                      sound: SoundPlayer = .shared, time: TimeSource = SystemTime(), startTimer: Bool = true) {
         let subject = store.subject(snap.subjectID) ?? Subject(id: snap.subjectID, name: snap.subjectName, colorIndex: 0, secondsPerSlide: 300)
@@ -187,7 +187,7 @@ final class SessionController: ObservableObject, Identifiable {
         guard inBackground else { return }
         cancelReminder()
         if engine.isCountdown { scheduleBell() } else { scheduleSlideReminder() }
-        if settings.sessionCard && !card.isShowing { card.postQuietly(self) }
+        if settings.sessionCard && card.needsNotification { card.postQuietly(self) }
     }
 
     private func scheduleSlideReminder() {

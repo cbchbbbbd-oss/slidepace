@@ -116,11 +116,11 @@ struct Quest: Identifiable, Codable, Hashable {
     var title: String {
         let n = Fmt.num(target)
         switch kind {
-        case .lessons: return target == 1 ? Lang.t("Finish today's lecture") : Lang.f("Finish %@ lectures", n)
+        case .lessons: return target == 1 ? Lang.t("Finish today's lecture") : target == 2 ? Lang.t("Finish 2 lectures") : Lang.f("Finish %@ lectures", n)
         case .hours: return Lang.f("Study %@", Fmt.duration(Double(target) * 60))
         case .countdown: return Lang.f("One countdown of %@", Fmt.duration(Double(target) * 60))
-        case .bells: return Lang.f("Reach the bell %@ times", n)
-        case .subjects: return Lang.f("Study %@ subjects", n)
+        case .bells: return target == 2 ? Lang.t("Reach the bell twice") : Lang.f("Reach the bell %@ times", n)
+        case .subjects: return target == 2 ? Lang.t("Study 2 subjects") : Lang.f("Study %@ subjects", n)
         case .early: return Lang.f("%@ in the morning", Fmt.duration(Double(target) * 60))
         case .slides: return Lang.f("Flip %@ slides", n)
         }

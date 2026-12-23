@@ -340,14 +340,16 @@ struct ChallengesPanel: View {
     var body: some View {
         let challenge = store.todaysChallenge()
         let quests = challenge?.quests ?? []
-        let done = challenge.map { c in quests.filter { store.isDone($0, in: c) }.count } ?? 0
+        // worked out once: where each challenge stands, and whether it is won
+        let standings = challenge.map { c in quests.map { q in (now: store.progress(q, in: c), won: store.hasAchievement(q.recordKey, detail: c.day)) } } ?? []
+        let done = zip(quests, standings).filter { $1.won || $1.now >= Double($0.target) }.count
         Card(padding: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 header(done: done, of: quests.count)
                 if let c = challenge {
-                    ForEach(quests) { q in
+                    ForEach(Array(zip(quests, standings)), id: \.0.id) { q, s in
                         Divider().padding(.leading, 74).opacity(0.7)
-                        row(q, c)
+                        row(q, c, now: s.now, done: s.won || s.now >= Double(q.target))
                         if q.kind == .lessons, lessonsOpen { lessons(c) }
                     }
                 }
@@ -373,7 +375,7 @@ struct ChallengesPanel: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Daily challenges").font(theme.titleFont(22)).lineLimit(1).fixedSize()
                     Text(won ? Lang.t("The day is yours") : Lang.t("Win them all for today's crown"))
-                        .font(.subheadline).foregroundStyle(won ? Palette.under : .secondary).lineLimit(1).minimumScaleFactor(0.8)
+                        .font(.subheadline).foregroundStyle(won ? Palette.under : .secondary).lineLimit(2).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 6)
                 if won {
@@ -400,16 +402,15 @@ struct ChallengesPanel: View {
     static let gold = Color(red: 0.93, green: 0.66, blue: 0.12)
     private var bar: AnyShape { theme.pixel ? AnyShape(Rectangle()) : AnyShape(Capsule()) }
 
-    private func row(_ q: Quest, _ c: DailyChallenge) -> some View {
-        let now = store.progress(q, in: c), done = store.isDone(q, in: c)
+    private func row(_ q: Quest, _ c: DailyChallenge, now: Double, done: Bool) -> some View {
         let main = q.kind == .lessons || (q.kind == .hours && c.lessonIDs.isEmpty)
         return HStack(spacing: 14) {
             PixelArt(name: q.image, size: 40).saturation(done ? 1 : 0.9)
             VStack(alignment: .leading, spacing: 5) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(q.title).font(theme.titleFont(17)).lineLimit(1).minimumScaleFactor(0.7).strikethrough(done, color: .secondary)
+                    Text(q.title).font(theme.titleFont(17)).lineLimit(1).minimumScaleFactor(0.7).strikethrough(done, color: .secondary).layoutPriority(1)
                     Spacer(minLength: 4)
-                    if !done { Text(standing(q, now)).font(.subheadline.weight(.semibold).monospacedDigit()).foregroundStyle(.secondary).lineLimit(1).fixedSize() }
+                    if !done { Text(standing(q, now)).font(.subheadline.weight(.semibold).monospacedDigit()).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.6) }
                 }
                 if done {
                     Text("Done").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.under)
@@ -470,7 +471,7 @@ struct ChallengesPanel: View {
 
     private var hours: some View {
         HStack(spacing: 10) {
-            Text("Hours I have today").font(.subheadline).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
+            Text("Hours I have today").font(.subheadline).foregroundStyle(.secondary).lineLimit(2).minimumScaleFactor(0.8)
             Spacer(minLength: 4)
             Button { change(-0.5) } label: { stepIcon("minus") }.buttonStyle(.borderless)
                 .disabled(settings.plannedHoursToday <= 0.5)
@@ -487,8 +488,9 @@ struct ChallengesPanel: View {
 
     /// The last seven days: a ring that fills with the day's challenges, and a crown when all were won.
     private var week: some View {
-        HStack(spacing: 0) {
-            ForEach(store.questWeek(), id: \.day) { d in
+        let days = store.questWeek()
+        return HStack(spacing: 0) {
+            ForEach(days, id: \.day) { d in
                 let today = AppCalendar.current.isDateInToday(d.day)
                 VStack(spacing: 5) {
                     ZStack {
@@ -504,7 +506,7 @@ struct ChallengesPanel: View {
         }
         .padding(.horizontal, 14).padding(.vertical, 14)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(Lang.f("%@ crowns in the last 7 days", Fmt.num(store.questWeek().filter(\.conquered).count))))
+        .accessibilityLabel(Text(Lang.f("%@ crowns in the last 7 days", Fmt.num(days.filter(\.conquered).count))))
         .accessibilityIdentifier("questWeek")
     }
 

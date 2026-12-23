@@ -5,6 +5,7 @@ class SlidePaceUITestCase: XCTestCase {
 
     override func setUp() {
         continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait   // whatever the test before left behind
         app = XCUIApplication()
     }
 

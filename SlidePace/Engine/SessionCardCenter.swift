@@ -99,6 +99,9 @@ final class SessionCardCenter: ObservableObject {
 
     var isShowing: Bool { activity.map { $0.activityState == .active || $0.activityState == .stale } ?? false }
 
+    /// The card can't be put up on this iPad. (Swiped away or not allowed is your decision, and stays that way.)
+    var needsNotification: Bool { support == .notification || (support == .card && activity == nil) }
+
     /// Updates are sent one after the other, so an old one can never land on a newer one.
     func update(_ c: SessionController) {
         guard let a = activity else { return }
