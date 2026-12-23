@@ -77,6 +77,9 @@ struct ForestCheck: Equatable {
 final class ForestSync: ObservableObject {
     static let shared = ForestSync()
     static let tokenAccount = "forest.token"
+    static let accessAccount = "forest.access"
+    static let refreshAccount = "forest.refresh"
+    static let originKey = "forestAuthOrigin"
     static let emailKey = "forestEmail"
     static let sinceKey = "forestSince"
     static let fullKey = "forestLastFull"
@@ -106,10 +109,12 @@ final class ForestSync: ObservableObject {
         cfg.httpShouldSetCookies = false
         urlSession = URLSession(configuration: cfg)
         email = defaults.string(forKey: ForestSync.emailKey)
-        isConnected = Keychain.get(ForestSync.tokenAccount) != nil
+        isConnected = Keychain.get(ForestSync.tokenAccount) != nil || Keychain.get(ForestSync.refreshAccount) != nil
+        if let o = defaults.string(forKey: ForestSync.originKey), let api = ForestSignIn.servers[o], let url = URL(string: api) { baseURL = url }
     }
 
     private var token: String? { Keychain.get(ForestSync.tokenAccount) }
+    private var access: String? { Keychain.get(ForestSync.accessAccount) }
     /// Sessions saved from this moment on are planted in Forest (older ones may already be there).
     var connectedSince: Date? { defaults.object(forKey: ForestSync.sinceKey) as? Date }
     /// Lets the tests connect "yesterday".
@@ -118,12 +123,13 @@ final class ForestSync: ObservableObject {
     // MARK: Sign in
 
     enum ForestError: LocalizedError {
-        case http(Int), noToken, notConnected
+        case http(Int), noToken, notConnected, signInAgain
         var errorDescription: String? {
             switch self {
             case .http(let c): return c == 401 || c == 403 ? Lang.t("Forest did not accept the sign-in") : "HTTP \(c)"
             case .noToken: return Lang.t("Forest did not return a sign-in token")
             case .notConnected: return Lang.t("Connect Forest first")
+            case .signInAgain: return Lang.t("Forest asks you to sign in again. Nothing is lost.")
             }
         }
     }
@@ -145,22 +151,76 @@ final class ForestSync: ObservableObject {
         }
     }
 
-    /// Alternative to the password: the remember_token from the Forest browser extension.
-    func connect(token: String, store: Store) async {
-        let t = token.trimmed
-        guard !t.isEmpty else { return }
-        finishConnect(token: t, email: email ?? "")
+    /// Finishes a sign-in made on Forest's own page.
+    func finish(_ signIn: ForestSignIn, _ answer: ForestSignIn.Answer, store: Store, settings: AppSettings) async {
+        guard !isBusy else { return }
+        guard case .code(let code, let origin) = answer, let api = ForestSignIn.servers[origin].flatMap(URL.init(string:)) else {
+            if case .older = answer { status = Lang.t("This is an older Forest account: type its password below.") } else { status = Lang.t("Forest did not accept the sign-in") }
+            return
+        }
+        isBusy = true
+        status = Lang.t("Signing in…")
         do {
-            _ = try await tags()
+            let t = try await tokens(["grant_type": "authorization_code", "code": code, "code_verifier": signIn.verifier], origin: origin)
+            guard let refresh = t.refresh_token else { throw ForestError.noToken }
+            Keychain.delete(ForestSync.tokenAccount)
+            Keychain.set(t.access_token, for: ForestSync.accessAccount)
+            Keychain.set(refresh, for: ForestSync.refreshAccount)
+            defaults.set(origin, forKey: ForestSync.originKey)
+            baseURL = api
+            let me = try? await request("users/signin", method: "POST")
+            let user = me.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
+            connected(as: user?["email"] as? String ?? user?["name"] as? String ?? "")
+            isBusy = false
             await importHistory(store: store, full: true)
+            await plantPending(store: store, settings: settings)
         } catch {
-            disconnect()
+            isBusy = false
+            if !isConnected { forgetTokens() }
             status = error.localizedDescription
         }
     }
 
+    private struct Tokens: Decodable { var access_token: String; var refresh_token: String? }
+
+    private func tokens(_ body: [String: String], origin: String) async throws -> Tokens {
+        guard ForestSignIn.servers[origin] != nil, let url = URL(string: origin + "/oauth/tokens") else { throw ForestError.notConnected }
+        var req = URLRequest(url: url, timeoutInterval: 60)
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.httpBody = try JSONSerialization.data(withJSONObject: body)
+        let (data, response) = try await urlSession.data(for: req)
+        let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard (200..<300).contains(code) else { throw ForestError.http(code) }
+        guard let t = try? JSONDecoder().decode(Tokens.self, from: data) else { throw ForestError.noToken }
+        return t
+    }
+
+    /// The pass Forest gives lasts a short while; this gets the next one. Only a clear "no" from Forest ends the connection.
+    private func renew() async throws {
+        guard let refresh = Keychain.get(ForestSync.refreshAccount) else { throw ForestError.signInAgain }
+        do {
+            let t = try await tokens(["grant_type": "refresh_token", "refresh_token": refresh], origin: defaults.string(forKey: ForestSync.originKey) ?? "https://auth.seekrtech.com")
+            Keychain.set(t.access_token, for: ForestSync.accessAccount)
+            if let r = t.refresh_token { Keychain.set(r, for: ForestSync.refreshAccount) }
+        } catch ForestError.http(let c) where c == 400 || c == 401 || c == 403 {
+            forgetTokens()
+            isConnected = false
+            throw ForestError.signInAgain
+        }
+    }
+
+    private func forgetTokens() {
+        for a in [ForestSync.tokenAccount, ForestSync.accessAccount, ForestSync.refreshAccount] { Keychain.delete(a) }
+    }
+
     private func finishConnect(token: String, email: String) {
+        forgetTokens()
         Keychain.set(token, for: ForestSync.tokenAccount)
+        connected(as: email)
+    }
+
+    private func connected(as email: String) {
         defaults.set(email, forKey: ForestSync.emailKey)
         if defaults.object(forKey: ForestSync.sinceKey) == nil { defaults.set(Date(), forKey: ForestSync.sinceKey) }
         self.email = email
@@ -168,7 +228,8 @@ final class ForestSync: ObservableObject {
     }
 
     func disconnect() {
-        Keychain.delete(ForestSync.tokenAccount)
+        forgetTokens()
+        defaults.removeObject(forKey: ForestSync.originKey)
         defaults.removeObject(forKey: ForestSync.emailKey)
         defaults.removeObject(forKey: ForestSync.sinceKey)
         defaults.removeObject(forKey: ForestSync.fullKey)
@@ -437,12 +498,20 @@ final class ForestSync: ObservableObject {
         req.setValue("application/json", forHTTPHeaderField: "Accept")
         req.setValue("chrome-extension://kjacjjdnoddnpbbcjilcajfhhbdhkpgk", forHTTPHeaderField: "Origin")
         if auth {
-            guard let token else { throw ForestError.notConnected }
-            req.setValue("remember_token=\(token)", forHTTPHeaderField: "Cookie")
+            if let access { req.setValue("Bearer \(access)", forHTTPHeaderField: "Authorization") }
+            else if let token { req.setValue("remember_token=\(token)", forHTTPHeaderField: "Cookie") }
+            else { throw ForestError.notConnected }
         }
         req.httpBody = body
         var (data, response) = try await urlSession.data(for: req)
         var code = (response as? HTTPURLResponse)?.statusCode ?? 0
+        // the pass ran out (Forest did nothing with this request): get a new one and ask once more
+        if auth, code == 401 || code == 403, access != nil {
+            try await renew()
+            req.setValue("Bearer \(access ?? "")", forHTTPHeaderField: "Authorization")
+            (data, response) = try await urlSession.data(for: req)
+            code = (response as? HTTPURLResponse)?.statusCode ?? 0
+        }
         // busy server: wait a little and ask again (reading only, so nothing is planted twice)
         for wait in [2.0, 6.0] where method == "GET" && (code == 429 || code >= 500) {
             try await Task.sleep(for: .seconds(LaunchOptions.isUnitTest ? 0.01 : wait))

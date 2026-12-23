@@ -696,14 +696,29 @@ final class FeatureUITests: SlidePaceUITestCase {
     }
 
     func testForestImportAndPlant() {
-        launch(extra: ["-forestBase", "http://127.0.0.1:8766/api/v1", "-forestMinMinutes", "0"])
+        launch(extra: ["-forestBase", "http://127.0.0.1:8766/api/v1", "-forestAuth", "http://127.0.0.1:8766", "-forestMinMinutes", "0"])
         tap("settingsButton")
+        // the older way still says no to a wrong password
+        tap("forestOldSignIn")
         type(into: "forestEmailField", "me@example.com")
         type(into: "forestPasswordField", "wrong")
         tap("forestConnectButton")
         waitLabel("forestStatus", contains: "did not accept", timeout: 15)
-        type(into: "forestPasswordField", "pw")
-        tap("forestConnectButton")
+
+        // Forest's own page: leaving it, refusing, and then signing in with Apple
+        tap("forestSignIn")
+        XCTAssertTrue(app.webViews.links["Continue with Apple"].waitForExistence(timeout: 20), "Forest's page opens")
+        tap("forestPageCancel")
+        tap("forestSignIn")
+        XCTAssertTrue(app.webViews.links["No thanks"].waitForExistence(timeout: 20))
+        app.webViews.links["No thanks"].tap()
+        waitLabel("forestStatus", contains: "did not accept", timeout: 15)
+        tap("forestSignIn")
+        XCTAssertTrue(app.webViews.links["Continue with Apple"].waitForExistence(timeout: 20))
+        shot("forest-sign-in")
+        app.webViews.links["Continue with Apple"].tap()
+        XCTAssertTrue(app.webViews.links["Use Face ID"].waitForExistence(timeout: 20))
+        app.webViews.links["Use Face ID"].tap()
         waitLabel("forestAccount", equals: "me@example.com", timeout: 15)
         let imported = NSPredicate(format: "label != '0'")
         XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: imported, object: el("forestImported"))], timeout: 20), .completed)
@@ -740,6 +755,6 @@ final class FeatureUITests: SlidePaceUITestCase {
         waitLabel("forestImported", equals: "0", timeout: 20)
         waitLabel("sessionCount", equals: String(count + 1))
         tap("forestDisconnect")
-        wait("forestEmailField")
+        wait("forestSignIn")
     }
 }

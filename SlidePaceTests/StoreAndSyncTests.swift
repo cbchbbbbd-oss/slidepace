@@ -333,7 +333,7 @@ final class ForestTests: XCTestCase {
         dir = FileManager.default.temporaryDirectory.appendingPathComponent("forest-\(UUID().uuidString)")
         store = Store(directory: dir, exportURL: nil)
         settings = AppSettings(defaults: UserDefaults(suiteName: "test-\(UUID().uuidString)")!)
-        Keychain.delete(ForestSync.tokenAccount)
+        for a in [ForestSync.tokenAccount, ForestSync.accessAccount, ForestSync.refreshAccount] { Keychain.delete(a) }
         forest = ForestSync(defaults: UserDefaults(suiteName: "test-\(UUID().uuidString)")!)
         forest.urlSession = StubProtocol.session()
         forest.baseURL = URL(string: "https://forest.test/api/v1")!
@@ -361,7 +361,7 @@ final class ForestTests: XCTestCase {
         }
     }
     override func tearDown() {
-        Keychain.delete(ForestSync.tokenAccount)
+        for a in [ForestSync.tokenAccount, ForestSync.accessAccount, ForestSync.refreshAccount] { Keychain.delete(a) }
         try? FileManager.default.removeItem(at: dir)
     }
 
@@ -369,6 +369,57 @@ final class ForestTests: XCTestCase {
         await forest.signIn(email: "me@x.com", password: "nope", store: store, settings: settings)
         XCTAssertFalse(forest.isConnected)
         XCTAssertTrue(store.sessions.isEmpty)
+    }
+
+    func testForestPageAnswers() {
+        let r = ForestSignIn.redirect.absoluteString
+        XCTAssertNil(ForestSignIn.answer(from: URL(string: "https://auth.seekrtech.com/entry?code=1")!), "still Forest's page")
+        XCTAssertEqual(ForestSignIn.answer(from: URL(string: r + "?code=abc&origin=https%3A%2F%2Fauth.seekrtech.com")!), .code("abc", origin: "https://auth.seekrtech.com"))
+        XCTAssertEqual(ForestSignIn.answer(from: URL(string: r + "?code=abc&origin=https%3A%2F%2Fevil.example")!), .failed, "a code goes to Forest only")
+        XCTAssertEqual(ForestSignIn.answer(from: URL(string: r + "?sign_in_with_legacy=me%40x.com")!), .older(email: "me@x.com"))
+        XCTAssertEqual(ForestSignIn.answer(from: URL(string: r)!), .failed)
+        XCTAssertEqual(ForestSignIn.challenge("test"), "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08")
+        let q = URLComponents(url: ForestSignIn().page, resolvingAgainstBaseURL: false)!.queryItems!
+        XCTAssertEqual(q.first { $0.name == "scope" }?.value, "/")
+        XCTAssertNotEqual(ForestSignIn().verifier, ForestSignIn().verifier)
+    }
+
+    func testSignInOnForestsPageRenewsItsPass() async {
+        let old = StubProtocol.responder!, page = ForestSignIn()
+        var valid = "a1", refused = false
+        StubProtocol.responder = { req, body in
+            if req.url!.path == "/oauth/tokens" {
+                let b = (try? JSONSerialization.jsonObject(with: body) as? [String: String]) ?? [:]
+                if b["grant_type"] == "authorization_code" {
+                    return b["code"] == "good" && b["code_verifier"] == page.verifier ? (200, Data(#"{"access_token":"a1","refresh_token":"r1"}"#.utf8)) : (400, Data())
+                }
+                if refused || b["refresh_token"] != "r1" { return (403, Data()) }
+                valid = "a2"
+                return (200, Data(#"{"access_token":"a2"}"#.utf8))
+            }
+            guard req.value(forHTTPHeaderField: "Authorization") == "Bearer \(valid)" else { return (401, Data()) }
+            if req.url!.path.hasSuffix("/users/signin") { return (200, Data(#"{"id":7,"email":"a@privaterelay.appleid.com"}"#.utf8)) }
+            var r = req
+            r.setValue("remember_token=tok123", forHTTPHeaderField: "Cookie")
+            return old(r, body)
+        }
+        let origin = "https://auth.seekrtech.com"
+        await forest.finish(page, .code("bad", origin: origin), store: store, settings: settings)
+        XCTAssertFalse(forest.isConnected)
+        await forest.finish(page, .code("good", origin: origin), store: store, settings: settings)
+        XCTAssertTrue(forest.isConnected)
+        XCTAssertEqual(forest.email, "a@privaterelay.appleid.com")
+        XCTAssertEqual(store.sessions.count, 2)
+        valid = "gone"                                   // the pass runs out
+        await forest.importHistory(store: store)
+        XCTAssertEqual(Keychain.get(ForestSync.accessAccount), "a2", "a new pass was fetched by itself")
+        XCTAssertTrue(forest.isConnected)
+        valid = "gone"; refused = true                   // signed out in Forest
+        let since = forest.connectedSince
+        await forest.importHistory(store: store)
+        XCTAssertFalse(forest.isConnected)
+        XCTAssertEqual(forest.connectedSince, since, "sessions made meanwhile are still sent after signing in again")
+        XCTAssertEqual(store.sessions.count, 2, "nothing is lost")
     }
 
     func testSignInImportsHistoryOnceAndMapsTags() async {

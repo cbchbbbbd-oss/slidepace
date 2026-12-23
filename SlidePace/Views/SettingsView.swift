@@ -13,8 +13,8 @@ struct SettingsView: View {
     @State private var pickingFolder = false
     @State private var forestEmail = ""
     @State private var forestPassword = ""
-    @State private var forestToken = ""
-    @State private var showTokenField = false
+    @State private var forestPage: ForestSignIn? = nil
+    @State private var showOldSignIn = false
     @State private var older = 0
     @State private var pickingBackup = false
     @State private var pickingContent = false
@@ -51,6 +51,12 @@ struct SettingsView: View {
         .scrollContentBackground(.hidden)
         .background(WorldBackdrop(style: .live))
         .navigationTitle(Text("Settings"))
+        .sheet(item: $forestPage) { page in
+            ForestSignInSheet(signIn: page) { answer in
+                if case .older(let email) = answer { forestEmail = email; showOldSignIn = true }
+                Task { await forest.finish(page, answer, store: store, settings: settings) }
+            }
+        }
         .fileImporter(isPresented: $pickingFolder, allowedContentTypes: [.folder]) { result in
             if case .success(let url) = result { drive.link(url, store: store) }
         }
@@ -438,31 +444,28 @@ struct SettingsView: View {
                 Button(role: .destructive) { forest.disconnect() } label: { Label("Disconnect Forest", systemImage: "xmark.circle") }
                     .accessibilityIdentifier("forestDisconnect")
             } else {
-                TextField("Forest email", text: $forestEmail)
-                    .keyboardType(.emailAddress)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .accessibilityIdentifier("forestEmailField")
-                SecureField("Forest password", text: $forestPassword)
-                    .accessibilityIdentifier("forestPasswordField")
                 Button {
-                    let e = forestEmail, p = forestPassword
-                    forestPassword = ""
-                    Task { await forest.signIn(email: e, password: p, store: store, settings: settings) }
-                } label: { Label("Connect and import my history", systemImage: "link") }
-                .disabled(forestEmail.trimmed.isEmpty || forestPassword.isEmpty || forest.isBusy)
-                .accessibilityIdentifier("forestConnectButton")
-                DisclosureGroup("Use a sign-in token instead", isExpanded: $showTokenField) {
-                    TextField("remember_token", text: $forestToken)
+                    forestPage = ForestSignIn()
+                } label: { Label("Sign in with my Forest account", systemImage: "person.crop.circle.badge.checkmark").fontWeight(.semibold) }
+                .disabled(forest.isBusy)
+                .accessibilityIdentifier("forestSignIn")
+                DisclosureGroup(isExpanded: $showOldSignIn) {
+                    TextField("Forest email", text: $forestEmail)
+                        .keyboardType(.emailAddress)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                        .accessibilityIdentifier("forestTokenField")
-                    Button("Connect with token") {
-                        let t = forestToken
-                        forestToken = ""
-                        Task { await forest.connect(token: t, store: store) }
-                    }
-                    .disabled(forestToken.trimmed.isEmpty || forest.isBusy)
+                        .accessibilityIdentifier("forestEmailField")
+                    SecureField("Forest password", text: $forestPassword)
+                        .accessibilityIdentifier("forestPasswordField")
+                    Button {
+                        let e = forestEmail, p = forestPassword
+                        forestPassword = ""
+                        Task { await forest.signIn(email: e, password: p, store: store, settings: settings) }
+                    } label: { Label("Connect and import my history", systemImage: "link") }
+                    .disabled(forestEmail.trimmed.isEmpty || forestPassword.isEmpty || forest.isBusy)
+                    .accessibilityIdentifier("forestConnectButton")
+                } label: {
+                    Text("Older account: email and password").accessibilityIdentifier("forestOldSignIn")
                 }
             }
             if forest.isBusy { ProgressView() }
@@ -472,7 +475,7 @@ struct SettingsView: View {
         } header: {
             Text("Forest")
         } footer: {
-            Text("Brings in all your Forest history, and plants a tree in Forest with the same time and length as soon as a session ends (tagged with the subject name when you have a Forest tag with that name). Forest needs at least 10 minutes, so short sessions of a subject are added together. If there was no internet, they are sent the next time the app opens. If Forest was running at the same time, that time is counted once. Forest has no official link, so this uses the same connection as the Forest browser extension and may stop working if Forest changes it. Your password goes only to Forest; SlidePace keeps just the sign-in token on this iPad.")
+            Text("Brings in all your Forest history, and plants a tree in Forest with the same time and length as soon as a session ends (tagged with the subject name when you have a Forest tag with that name). Forest needs at least 10 minutes, so short sessions of a subject are added together. If there was no internet, they are sent the next time the app opens. If Forest was running at the same time, that time is counted once. You sign in on Forest's own page (Apple or email), so SlidePace never sees your password; it keeps only the pass Forest gives it, in this iPad's Keychain. Forest has no official link, so this uses the same connection as the Forest browser extension and may stop working if Forest changes it.")
         }
     }
 

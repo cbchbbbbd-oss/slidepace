@@ -1,5 +1,5 @@
 """Stand-in for Forest's server during UI tests: 3 years of plants, sign-in, tags, planting. Logs every request."""
-import json, random, sys
+import hashlib, html, json, random, sys
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import urlparse, parse_qs
@@ -25,11 +25,13 @@ for d in range(0, 3 * 365):
                            "is_success": rng.random() > 0.05, "user_id": 7})
             pid += 1
 PLANTED = []
+CHALLENGES = {}   # one-time codes and the challenge each was made for
+PASSES = set()    # access passes that are valid now
 
 class H(BaseHTTPRequestHandler):
     def log(self, body=""):
         with open(LOG, "a") as f:
-            f.write(json.dumps({"method": self.command, "path": self.path, "cookie": self.headers.get("Cookie"),
+            f.write(json.dumps({"method": self.command, "path": self.path, "cookie": self.headers.get("Cookie"), "auth": self.headers.get("Authorization"),
                                 "origin": self.headers.get("Origin"), "body": body}) + "\n")
 
     def send(self, code, obj):
@@ -41,11 +43,32 @@ class H(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def authed(self):
-        return self.headers.get("Cookie") == f"remember_token={TOKEN}"
+        return self.headers.get("Cookie") == f"remember_token={TOKEN}" or (self.headers.get("Authorization") or "")[7:] in PASSES
+
+    def entry(self, u):
+        """Forest's sign-in page: Apple goes through another page first, like the real one."""
+        q = {k: v[0] for k, v in parse_qs(u.query).items()}
+        need = {"response_type": "code", "code_challenge_method": "S256", "audience": "seekrtech.forest", "scope": "/", "platform": "web"}
+        ok = all(q.get(k) == v for k, v in need.items()) and len(q.get("code_challenge", "")) == 64
+        origin = f"http://127.0.0.1:{PORT}"
+        if u.path == "/entry":
+            body = f"<h1>{'Forest' if ok else 'BAD REQUEST'}</h1><p><a href='/apple?{html.escape(u.query)}'>Continue with Apple</a></p><p><a href='{q.get('redirect_uri')}?error=denied'>No thanks</a></p>"
+        else:
+            code = f"code-{len(CHALLENGES)}"
+            CHALLENGES[code] = q["code_challenge"]
+            body = f"<h1>Apple</h1><p><a href='{q['redirect_uri']}?code={code}&origin={origin}'>Use Face ID</a></p>"
+        data = f"<!doctype html><meta name=viewport content='width=device-width'><body style='font:28px sans-serif;padding:40px'>{body}".encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
 
     def do_GET(self):
         self.log()
         u = urlparse(self.path)
+        if u.path in ("/entry", "/apple"):
+            return self.entry(u)
         if not self.authed():
             return self.send(401, {"error": "unauthorized"})
         if u.path == "/api/v1/tags":
@@ -71,9 +94,26 @@ class H(BaseHTTPRequestHandler):
             if s.get("email") == "me@example.com" and s.get("password") == "pw":
                 return self.send(200, {"remember_token": TOKEN, "user_id": 7})
             return self.send(403, {"error": "wrong"})
+        if u.path == "/oauth/tokens":
+            b = json.loads(body)
+            if b.get("grant_type") == "authorization_code":
+                want = CHALLENGES.pop(b.get("code"), None)
+                if want is None or hashlib.sha256(b.get("code_verifier", "").encode()).hexdigest() != want:
+                    return self.send(400, {"error": "invalid_grant"})
+                PASSES.add("pass-1")
+                return self.send(200, {"access_token": "pass-1", "refresh_token": "renew-1"})
+            if b.get("refresh_token") == "renew-1":
+                PASSES.add("pass-2")
+                return self.send(200, {"access_token": "pass-2"})
+            return self.send(403, {"error": "invalid_grant"})
         if not self.authed():
             return self.send(401, {"error": "unauthorized"})
+        if u.path == "/api/v1/users/signin":
+            return self.send(200, {"id": 7, "name": "Me", "email": "me@example.com"})
         if u.path == "/api/v1/plants":
+            PASSES.discard("pass-1")   # the first pass runs out here: the app must renew it and send the tree again
+            if not self.authed():
+                return self.send(401, {"error": "expired"})
             p = json.loads(body)["plant"]
             new = dict(p, id=100000 + len(PLANTED), user_id=7)
             PLANTED.append(new)
