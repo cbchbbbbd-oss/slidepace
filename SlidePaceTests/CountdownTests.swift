@@ -262,6 +262,43 @@ final class CountdownTests: XCTestCase {
         XCTAssertLessThan(size ?? 9999, 3000, "the system takes at most 4 KB")
     }
 
+    /// Pictures of the card in every state, at the two widths an iPad gives it. It must fit in 160 points.
+    func testTheCardFitsInEveryState() throws {
+        let t = FakeTime(); t.current = Date()
+        func slides(_ gone: Double, pause: Bool = false) -> SessionEngine {
+            let e = SessionEngine(subject: subject, fileName: "Inflammation – Lecture 3.pdf", time: t)
+            for _ in 0..<11 { t.advance(280); e.nextSlide() }
+            t.advance(gone); if pause { e.pause() }
+            return e
+        }
+        func countdown(_ gone: Double, pause: Bool = false) -> SessionEngine {
+            let e = SessionEngine(subject: store.generalSubject(), fileName: "", mode: .countdown, countdown: 5400, time: t)
+            e.method = .questions
+            t.advance(gone); if pause { e.pause() } else { e.tick() }
+            return e
+        }
+        let watch = SessionEngine(subject: subject, fileName: "Neoplasia", mode: .stopwatch, pagesPlanned: 30, estimate: 4000, time: t)
+        t.advance(1500)
+        for (name, make) in [("slides", { slides(75) }), ("over", { slides(340) }), ("slides-paused", { slides(75, pause: true) }), ("countdown", { countdown(1980) }),
+                             ("countdown-paused", { countdown(1980, pause: true) }), ("done", { countdown(5400) }), ("stopwatch", { watch })] as [(String, () -> SessionEngine)] {
+            for language in ["en", "ar"] {
+                Lang.code = language
+                defer { Lang.code = "en" }
+                let e = make()
+                let s = SessionCardCenter.state(e, today: 6100)
+                for width in [500.0, 425.0] where language == "en" || width == 500 {
+                    let view = SessionCardView(words: SessionCardCenter.words, s: s, stale: e.isOver, isArabic: language == "ar")
+                        .frame(width: width).background(Color.cardInk).clipShape(RoundedRectangle(cornerRadius: 26))
+                    let r = ImageRenderer(content: view); r.scale = 2
+                    let img = try XCTUnwrap(r.uiImage)
+                    XCTAssertLessThanOrEqual(img.size.height, 160, "\(name) \(language) \(width)")
+                    XCTAssertGreaterThanOrEqual(img.size.height, 84)
+                    let a = XCTAttachment(image: img); a.name = "card-\(name)-\(language)-\(Int(width))"; a.lifetime = .keepAlways; add(a)
+                }
+            }
+        }
+    }
+
     func testButtonsOutsideTheAppReachTheSession() async {
         let t = FakeTime()
         let c = SessionController(subject: subject, fileName: "", store: store, settings: settings, sound: SoundPlayer(), time: t, startTimer: false)
