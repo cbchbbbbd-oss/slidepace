@@ -1,0 +1,61 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "D66B591B-7530-410E-8BD8-B392ADD4D2B9",
+        "deviceName" : "SlidePaceTest",
+        "modelName" : "iPad Pro 13-inch (M4) (16GB)",
+        "osBuildNumber" : "23C54",
+        "osVersion" : "26.2",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 2,
+      "passedTests" : 29,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "SlidePace · Built with macOS 15.8.3",
+  "expectedFailures" : 0,
+  "failedTests" : 2,
+  "finishTime" : 1798004696.894,
+  "passedTests" : 29,
+  "result" : "Failed",
+  "skippedTests" : 0,
+  "startTime" : 1798003824.606,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "XCTAssertEqual failed: (\"XCTWaiterResult(rawValue: 2)\") is not equal to (\"XCTWaiterResult(rawValue: 1)\") - cardShown is 'no: nothing tried', expected 'yes'",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 29,
+      "testIdentifierString" : "CountdownUITests/testStartAtOnceAndReachTheBell()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/CountdownUITests/testStartAtOnceAndReachTheBell",
+      "testName" : "testStartAtOnceAndReachTheBell()"
+    },
+    {
+      "failureText" : "XCTAssertTrue failed - missing element timerLabel",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 31,
+      "testIdentifierString" : "CountdownUITests/testTheCardInNotificationCenter()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/CountdownUITests/testTheCardInNotificationCenter",
+      "testName" : "testTheCardInNotificationCenter()"
+    }
+  ],
+  "title" : "Test - SlidePace",
+  "topInsights" : [
+    {
+      "category" : "Longest Test Runs",
+      "impact" : "31% of duration",
+      "text" : "1 longest test run with outlier durations exceeding 0.38s (three standard deviations)"
+    }
+  ],
+  "totalTestCount" : 31
+}
