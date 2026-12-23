@@ -1,7 +1,7 @@
 """Stand-in for Forest's server during UI tests: 3 years of plants, sign-in, tags, planting. Logs every request."""
 import hashlib, html, json, random, sys
 from datetime import datetime, timedelta, timezone
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
 PORT = int(sys.argv[1])
@@ -124,4 +124,4 @@ class H(BaseHTTPRequestHandler):
         pass
 
 print(f"{len(PLANTS)} plants", flush=True)
-HTTPServer(("127.0.0.1", PORT), H).serve_forever()
+ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()

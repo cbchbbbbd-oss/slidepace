@@ -91,6 +91,14 @@ struct ForestSignInSheet: View {
             }
         }
         .interactiveDismissDisabled()
+        .modifier(PageSized())
+    }
+}
+
+/// Room enough for the whole page on an iPad.
+private struct PageSized: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 18, *) { content.presentationSizing(.page) } else { content }
     }
 }
 
