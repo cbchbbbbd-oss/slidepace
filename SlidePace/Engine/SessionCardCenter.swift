@@ -73,7 +73,6 @@ final class SessionCardCenter: ObservableObject {
     /// Puts the card up when a session starts (only possible while the app is on screen).
     func begin(_ c: SessionController, enabled: Bool) {
         guard !LaunchOptions.isUnitTest else { return }
-        steps.append("begin")
         let running = Activity<SessionCardAttributes>.activities.filter { $0.activityState == .active || $0.activityState == .stale }
         guard enabled, support == .card else {
             problem = enabled ? "support: \(support)" : nil
@@ -96,8 +95,7 @@ final class SessionCardCenter: ObservableObject {
     }
 
     /// For the tests: what the system says about the card.
-    var trace: String { "\(problem ?? "-") | \(activity.map { "\($0.activityState)" } ?? "no activity") | \(steps.suffix(6).joined(separator: ">")) | \(Activity<SessionCardAttributes>.activities.map { "\($0.activityState)" })" }
-    private var steps: [String] = []
+    var trace: String { "\(problem ?? "-") | \(activity.map { "\($0.activityState)" } ?? "no activity") | \(Activity<SessionCardAttributes>.activities.map { "\($0.activityState)" })" }
 
     var isShowing: Bool { activity.map { $0.activityState == .active || $0.activityState == .stale } ?? false }
 
@@ -111,7 +109,6 @@ final class SessionCardCenter: ObservableObject {
     func flush() async { await queue?.value }
 
     func end() {
-        steps.append("end")
         activity = nil
         shown = false
         guard !LaunchOptions.isUnitTest else { return }

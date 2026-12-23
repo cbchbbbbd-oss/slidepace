@@ -282,6 +282,7 @@ struct SessionDetailView: View {
                         Label(s.finishedCountdown ? Lang.t("Reached the bell") : Lang.t("Stopped before the bell: the time counts, the awards don't"),
                               systemImage: s.finishedCountdown ? "bell.fill" : "bell.slash")
                             .foregroundStyle(s.finishedCountdown ? Palette.under : .secondary)
+                            .accessibilityElement(children: .combine)
                             .accessibilityIdentifier("countdownResult")
                     }
                     if let p = s.pagesPlanned { LabeledContent("Pages planned", value: Fmt.num(p)) }

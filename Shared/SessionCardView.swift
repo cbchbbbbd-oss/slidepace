@@ -55,8 +55,10 @@ struct SessionCardView: View {
                     .monospacedDigit()
                     .foregroundStyle(s.paused && !done ? Color.white.opacity(0.5) : ink)
                     .lineLimit(1).minimumScaleFactor(0.5)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // a running clock takes all the width it gets, so its text is told which side to stand on
+                    .multilineTextAlignment(isArabic ? .trailing : .leading)
                     .environment(\.layoutDirection, .leftToRight)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 if !done { buttons }
             }
             .frame(height: 46)
@@ -119,7 +121,7 @@ struct SessionCardView: View {
         VStack(alignment: .leading, spacing: 1) {
             Text(title).font(.system(size: 12, weight: .medium)).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
             value.font(.system(size: 16, weight: .semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
-                .multilineTextAlignment(isArabic ? .trailing : .leading)
+                .multilineTextAlignment(.leading)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

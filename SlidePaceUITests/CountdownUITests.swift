@@ -175,15 +175,25 @@ final class CountdownUITests: SlidePaceUITestCase {
         XCTAssertEqual(card, "yes")
         let next = springboard.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Next slide'")).firstMatch
         XCTAssertTrue(next.waitForExistence(timeout: 6), "the card has its button")
+        // the first time, iPadOS asks under the card
+        let allow = springboard.buttons.matching(NSPredicate(format: "label == 'Allow'")).firstMatch
+        if allow.exists { allow.tap(); sleep(2) }
         next.tap()
-        sleep(3)
+        let second = springboard.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Slide 2'")).firstMatch
+        let counted = second.waitForExistence(timeout: 25)
         shot("card-next-slide")
         let pause = springboard.buttons.matching(NSPredicate(format: "label ==[c] 'Pause'")).firstMatch
-        if pause.exists { pause.tap(); sleep(3); shot("card-paused") }
+        XCTAssertTrue(pause.waitForExistence(timeout: 5))
+        pause.tap()
+        let still = springboard.staticTexts.matching(NSPredicate(format: "label == 'Paused'")).firstMatch.waitForExistence(timeout: 25)
+        shot("card-paused")
+        let after = XCTAttachment(string: springboard.debugDescription); after.name = "card-tree-after"; after.lifetime = .keepAlways; add(after)
         app.activate()
         wait("timerLabel", timeout: 10)
         waitLabel("lapsCount", equals: "1")
         waitLabel("dialStatus", contains: "paused")
+        XCTAssertTrue(counted, "the card itself moves on to slide 2")
+        XCTAssertTrue(still, "the card says it is paused")
         tap("endButton"); tap("saveSession")
         wait("dayStart", timeout: 10)
 

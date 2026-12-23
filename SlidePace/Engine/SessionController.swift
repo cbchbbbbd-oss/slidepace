@@ -18,6 +18,7 @@ final class SessionController: ObservableObject, Identifiable {
     private var lastLiveSave = Date.distantPast
     private var cancellables = Set<AnyCancellable>()
     static let reminderID = "slidepace.slide-reminder"
+    static let reminderIDs = [reminderID] + (1...5).map { "\(reminderID).\($0)" }
     private var inBackground = false
     private var bellTask: Task<Void, Never>?
     private let card = SessionCardCenter.shared
@@ -197,8 +198,12 @@ final class SessionController: ObservableObject, Identifiable {
         if !muted, let file = settings.sound.fileName {
             content.sound = UNNotificationSound(named: UNNotificationSoundName(file))
         }
-        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: engine.remaining, repeats: false)
-        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: Self.reminderID, content: content, trigger: trigger))
+        // and again as often as you asked for in Settings, five times at most
+        let again = settings.repeatSeconds > 0 ? 5 : 0
+        for i in 0...again {
+            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: engine.remaining + Double(i * settings.repeatSeconds), repeats: false)
+            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: Self.reminderIDs[i], content: content, trigger: trigger))
+        }
     }
 
     /// The bell of a countdown while the app is asleep: a real alarm where the iPad allows it, otherwise a notification.
@@ -231,7 +236,7 @@ final class SessionController: ObservableObject, Identifiable {
 
     private func cancelReminder() {
         bellTask?.cancel()
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.reminderID])
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: Self.reminderIDs)
         if engine.isCountdown { BellAlarm.cancel() }
     }
 
