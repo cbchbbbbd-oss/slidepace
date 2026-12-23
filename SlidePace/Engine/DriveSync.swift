@@ -6,7 +6,7 @@ import Combine
 enum StudyLog {
     static let columns = ["id", "kind", "source", "date", "start", "end", "minutes", "active_seconds", "subject", "lesson",
                           "mode", "pages_planned", "pages_done", "slides", "target_seconds", "avg_seconds_per_slide",
-                          "laps", "withered", "forest_id", "note", "ref_id", "subject_id", "committee", "committee_id"]
+                          "laps", "withered", "forest_id", "note", "ref_id", "subject_id", "committee", "committee_id", "method"]
 
     static func csv(sessions: [StudySession], notes: [SessionNote], committees: [UUID: String] = [:]) -> String {
         let day = DateFormatter()
@@ -22,7 +22,7 @@ enum StudyLog {
                 String(s.targetSeconds), s.averageLap.map { String(Int($0.rounded())) } ?? "",
                 s.laps.map { String(format: "%.1f", $0) }.joined(separator: "|"), s.withered ? "1" : "0",
                 s.forestPlantID.map(String.init) ?? "", s.note, "", s.subjectID.uuidString,
-                s.committeeID.flatMap { committees[$0] } ?? "", s.committeeID?.uuidString ?? "",
+                s.committeeID.flatMap { committees[$0] } ?? "", s.committeeID?.uuidString ?? "", s.method ?? "",
             ]
             rows.append(r.map(quote).joined(separator: ","))
         }
@@ -107,6 +107,7 @@ enum StudyLog {
                 source: EntrySource(rawValue: v(r, "source")) ?? .app, forestPlantID: Int(v(r, "forest_id")),
                 withered: v(r, "withered") == "1")
             session.committeeID = committeeID
+            session.method = v(r, "method").isEmpty ? nil : v(r, "method")
             out.sessions.append(session)
         }
         return out

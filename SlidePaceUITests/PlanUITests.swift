@@ -100,7 +100,7 @@ final class PlanUITests: SlidePaceUITestCase {
         XCTAssertNotEqual(label("weekProgress"), before)
 
         tap("achievementsButton")
-        waitLabel("achievementCount", contains: "21")
+        waitLabel("achievementCount", contains: "26")
         wait("achievement-first-session")
         shot("achievements")
         goBack()

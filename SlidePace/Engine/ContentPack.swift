@@ -251,7 +251,7 @@ extension Store {
         let cal = AppCalendar.current
         let subjectID = g.subject.flatMap { name in subjects.first { $0.name.caseInsensitiveCompare(name) == .orderedSame }?.id }
         if g.subject != nil && subjectID == nil { return 0 }
-        let list = sessions.filter { $0.startedAt >= start && $0.startedAt < end && (subjectID == nil || $0.subjectID == subjectID) }
+        let list = awardSessions.filter { $0.startedAt >= start && $0.startedAt < end && (subjectID == nil || $0.subjectID == subjectID) }
         func dayTotals() -> [Date: Double] {
             var d: [Date: Double] = [:]
             for s in list { d[cal.startOfDay(for: s.startedAt), default: 0] += s.activeSeconds }

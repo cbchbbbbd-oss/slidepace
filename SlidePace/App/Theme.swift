@@ -36,6 +36,8 @@ struct Theme: Identifiable, Equatable {
     var bg: Color { background ?? Color(uiColor: .systemGroupedBackground) }
     var cardColor: Color { card ?? Color(uiColor: .secondarySystemGroupedBackground) }
     var isDark: Bool { scheme == .dark }
+    /// Text on top of the accent colour: the dark worlds have light accents.
+    var onAccent: Color { isDark ? bg : .white }
 
     /// The name of the world to show ("system" becomes the light or dark one).
     func worldID(_ scheme: ColorScheme) -> String { id == "system" ? (scheme == .dark ? "dark" : "light") : id }

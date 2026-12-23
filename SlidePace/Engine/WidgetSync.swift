@@ -51,7 +51,7 @@ enum WidgetSync {
         let cal = AppCalendar.current
         var s = WidgetBridge.Snapshot()
         s.updatedAt = now
-        s.todaySeconds = store.seconds(in: cal.dateInterval(of: .day, for: now))
+        s.todaySeconds = store.todaySeconds(now: now)
         s.goalSeconds = settings.dailyGoalSeconds
         s.weekSeconds = store.weekSeconds(now: now)
         s.weeklyGoalSeconds = Double(settings.weeklyGoalHours) * 3600
@@ -77,12 +77,12 @@ enum WidgetSync {
             let subj = store.subject(p.subjectID)
             return .init(id: p.id.uuidString, name: p.name, subject: subj?.name ?? "", colorHex: subj?.color.hexString ?? "#888888", done: p.isDone)
         }
-        s.subjects = store.totals(in: cal.dateInterval(of: .day, for: now)).map {
+        s.subjects = store.todayShares(now: now).map {
             .init(id: $0.id.uuidString, name: $0.name, colorHex: Palette.color($0.colorIndex).hexString, seconds: $0.seconds)
         }
         s.committee = store.currentCommittee?.name
         s.examInDays = store.currentCommittee?.daysToExam(from: now)
-        s.achievementsToday = store.achievements.filter { cal.isDate($0.date, inSameDayAs: now) }
+        s.achievementsToday = store.achievements.filter { cal.isDate($0.date, inSameDayAs: now) && !$0.key.hasPrefix(Quest.prefix) }
             .compactMap { AchievementInfo.info($0.key)?.title }
         return s
     }

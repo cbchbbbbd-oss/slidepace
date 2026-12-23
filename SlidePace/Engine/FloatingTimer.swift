@@ -18,7 +18,11 @@ struct FrameState: Equatable {
     @MainActor init(engine e: SessionEngine) {
         subjectName = e.subject.name
         timeText = e.displayTime
-        if e.isStopwatch {
+        if e.isCountdown {
+            slideText = Lang.f("of %@", Fmt.duration(e.target))
+            statusText = e.isComplete ? Lang.t("Done")
+                : e.ringsAt.map { Lang.f("Rings at %@", Fmt.time($0)) } ?? Lang.t("Paused")
+        } else if e.isStopwatch {
             slideText = e.pagesPlanned.map { Lang.f("%@ pages", Fmt.num($0)) } ?? Lang.t("Stopwatch")
             statusText = e.isPaused ? Lang.t("Paused")
                 : e.expectedFinish.map { Lang.f("Done around %@", Fmt.time($0)) } ?? Lang.t("Studying")
@@ -217,7 +221,7 @@ final class FloatingTimer: NSObject, ObservableObject {
     func handleWindowPlayPause() {
         guard let e = engine else { return }
         windowButtonPresses += 1
-        if e.isPaused { e.resume() } else if e.isStopwatch { e.pause() } else { e.nextSlide() }
+        if e.isPaused { e.resume() } else if e.hasSlides { e.nextSlide() } else { e.pause() }
         refresh(force: true)
     }
 

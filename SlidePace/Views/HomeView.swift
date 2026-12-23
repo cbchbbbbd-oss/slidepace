@@ -15,6 +15,11 @@ struct StartRequest {
     var mode: StudyMode
     var seconds: Int
     var pages: Int?
+    /// Countdown only.
+    var minutes: Int? = nil
+    var method: StudyMethod? = nil
+    /// Keep the mode and pace as this subject's own.
+    var remember = true
 }
 
 struct RootView: View {
@@ -26,6 +31,7 @@ struct RootView: View {
     @State private var pendingStart: StartRequest? = nil
     @State private var activeSession: SessionController? = nil
     @State private var incoming: IncomingFile? = nil
+    @ObservedObject private var quick = QuickStart.shared
 
     var body: some View {
         NavigationStack {
@@ -60,12 +66,19 @@ struct RootView: View {
             }
         }
         .onOpenURL { url in
-            if url.isFileURL { openFile(url) } else { WidgetSync.handle(url, store: store) }
+            if url.isFileURL { openFile(url) } else if url.host == "start" {
+                let m = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "minutes" }?.value.flatMap(Int.init)
+                quick.countdown(minutes: m ?? settings.countdownMinutes)
+            } else { WidgetSync.handle(url, store: store) }
         }
+        .onReceive(quick.$request) { r in if let r { beginNow(r) } }
         .onReceive(store.objectWillChange.debounce(for: .seconds(1.5), scheduler: RunLoop.main)) { _ in
             WidgetSync.publish(store: store, settings: settings)
         }
         .task {
+            // a session that was running when the iPad closed the app opens again by itself
+            if activeSession == nil, let c = SessionController.takeWaiting(store: store, settings: settings) { activeSession = c }
+            if activeSession == nil { SessionCardCenter.shared.end() }
             WidgetSync.collect(store: store)
             WidgetSync.publish(store: store, settings: settings)
             if LaunchOptions.driveTestFolder { await DriveSync.shared.sync(store: store) }
@@ -104,17 +117,27 @@ struct RootView: View {
         await DriveSync.shared.sync(store: store)
     }
 
+    /// Starts at once. A sheet that is open closes first.
+    private func beginNow(_ r: StartRequest) {
+        Task { @MainActor in
+            quick.request = nil
+            guard activeSession == nil else { return }
+            pendingStart = r
+            if startingSubject != nil { startingSubject = nil } else { beginPendingSession() }
+        }
+    }
+
     private func beginPendingSession() {
         guard let p = pendingStart else { return }
         pendingStart = nil
         var s = store.subject(p.subject.id) ?? p.subject
-        if s.secondsPerSlide != p.seconds || s.preferredMode != p.mode {
+        if p.remember, s.secondsPerSlide != p.seconds || s.preferredMode != p.mode {
             s.secondsPerSlide = p.seconds
             s.preferredMode = p.mode
             store.updateSubject(s)
         }
         activeSession = SessionController(subject: s, fileName: p.file, mode: p.mode, pagesPlanned: p.pages,
-                                          store: store, settings: settings)
+                                          countdown: p.minutes.map { LaunchOptions.countdownSeconds ?? $0 * 60 }, method: p.method, store: store, settings: settings)
     }
 }
 
@@ -149,33 +172,46 @@ struct HomeView: View {
     @State private var archiving: Subject? = nil
     @State private var scrolled = false
 
-    private var today: DateInterval? { StatsRange.today.interval() }
-    private var week: DateInterval? { StatsRange.week.interval() }
-
     var body: some View {
         GeometryReader { geo in
             let wide = geo.size.width >= 820
             let edge: CGFloat = geo.size.width < 520 ? 16 : 28
+            let side = min(430, geo.size.width * 0.375)
+            let main = wide ? geo.size.width - edge * 2 - side - 20 : geo.size.width - edge * 2
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    HomeHero(wide: geo.size.width >= 640)
-                        .padding(.bottom, wide ? 10 : 2)
+                VStack(alignment: .leading, spacing: 20) {
+                    HomeTopBar(wide: geo.size.width >= 640)
                     if let notice = store.notice {
                         NoticeBanner(text: notice) { withAnimation { store.notice = nil } }
                     }
                     if needsBackup { backupWarning }
                     if wide {
-                        HStack(alignment: .top, spacing: 18) {
-                            VStack(spacing: 18) { mainColumn }.frame(maxWidth: .infinity)
-                            VStack(spacing: 18) { sideColumn }.frame(width: min(420, geo.size.width * 0.38))
+                        HStack(alignment: .top, spacing: 20) {
+                            VStack(alignment: .leading, spacing: 20) {
+                                HomeHeader(wide: main >= 700)
+                                DayClock(width: main)
+                                lectures
+                                heatmap
+                            }
+                            .frame(width: main)
+                            VStack(spacing: 20) {
+                                challenges
+                                SubjectsPanel(onStart: onStart, editor: $editor, archiving: $archiving)
+                                WeeklyChallengeCard()
+                                CoffeeCard()
+                            }
+                            .frame(width: side)
                         }
                     } else {
+                        HomeHeader(wide: false)
+                        DayClock(width: main)
+                        challenges
                         SubjectsPanel(onStart: onStart, editor: $editor, archiving: $archiving)
-                        mainColumn
+                        lectures
                         WeeklyChallengeCard()
                         CoffeeCard()
+                        heatmap
                     }
-                    heatmap
                     links(wide: wide)
                 }
                 .padding(.horizontal, edge)
@@ -239,16 +275,14 @@ struct HomeView: View {
         }
     }
 
-    @ViewBuilder private var mainColumn: some View {
+    @ViewBuilder private var lectures: some View {
         if settings.scheduleOn { DayLecturesPanel(onStart: startLesson) }
-        DailyChallengeCard(onStartLesson: startLesson)
-        if !content.activeChallenges().isEmpty { SpecialChallengesCard() }
     }
 
-    @ViewBuilder private var sideColumn: some View {
-        SubjectsPanel(onStart: onStart, editor: $editor, archiving: $archiving)
-        CoffeeCard()
-        WeeklyChallengeCard()
+    /// Top right: what there is to win today.
+    @ViewBuilder private var challenges: some View {
+        ChallengesPanel(onStartLesson: startLesson)
+        if !content.activeChallenges().isEmpty { SpecialChallengesCard() }
     }
 
     private var needsBackup: Bool {
@@ -341,66 +375,16 @@ struct HomeView: View {
     }
 }
 
-/// The top of the home screen: today's hours in the open, in front of the world.
-struct HomeHero: View {
-    @EnvironmentObject private var store: Store
-    @EnvironmentObject private var settings: AppSettings
+/// The committee on one side, every other screen on the other.
+struct HomeTopBar: View {
     @Environment(\.theme) private var theme
     let wide: Bool
 
     var body: some View {
-        let todaySeconds = store.seconds(in: StatsRange.today.interval())
-        let goal = settings.dailyGoalSeconds
-        let streak = store.streak()
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .center, spacing: 12) {
-                CommitteeBar()
-                Spacer(minLength: 8)
-                nav
-            }
-            Text(verbatim: Heat.formatter("EEEEdMMMM").string(from: Date()))
-                .font(.headline).foregroundStyle(.secondary)
-                .padding(.top, wide ? 34 : 20)
-            HStack(alignment: .lastTextBaseline, spacing: 14) {
-                BigDuration(seconds: todaySeconds, size: wide ? 82 : 58)
-                    .accessibilityIdentifier("todayTotal")
-                Text(Lang.f("of %@ today", Fmt.duration(goal)))
-                    .font(.title3.weight(.medium)).foregroundStyle(.secondary)
-                    .accessibilityIdentifier("goalProgress")
-            }
-            GoalLine(share: min(1, todaySeconds / goal))
-                .frame(maxWidth: 520)
-                .padding(.top, 6)
-            HStack(alignment: .center, spacing: wide ? 30 : 18) {
-                fact(Fmt.duration(store.seconds(in: StatsRange.week.interval())), "This week", id: "weekTotal")
-                fact(Fmt.num(store.slides(in: StatsRange.today.interval())), "Slides today", id: "slidesToday")
-                HStack(spacing: 8) {
-                    StreakFlame(days: streak, size: 32)
-                    fact(Lang.f("%@ days", Fmt.num(streak)), "Streak", id: "streak")
-                }
-            }
-            .padding(.top, 18)
-            MotivationCard().padding(.top, 18).frame(maxWidth: 640, alignment: .leading)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        // a soft veil under the numbers, so blossoms and leaves behind them never eat the small text
-        .background(alignment: .leading) {
-            if settings.worldOn {
-                GeometryReader { g in
-                    Ellipse().fill(theme.bg).opacity(0.62)
-                        .frame(width: min(g.size.width, 620), height: g.size.height * 0.95)
-                        .offset(x: -70, y: g.size.height * 0.12)
-                        .blur(radius: 46)
-                }
-                .allowsHitTesting(false).accessibilityHidden(true)
-            }
-        }
-    }
-
-    private func fact(_ value: String, _ title: LocalizedStringKey, id: String) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(value).font(theme.numberFont(21)).lineLimit(1).minimumScaleFactor(0.6).accessibilityIdentifier(id)
-            Text(title).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+        HStack(alignment: .center, spacing: 12) {
+            CommitteeBar()
+            Spacer(minLength: 8)
+            nav
         }
     }
 
@@ -430,29 +414,48 @@ struct HomeHero: View {
     }
 }
 
-/// The day's goal as a ruler: a mark for every hour, filled as far as you got.
-struct GoalLine: View {
-    let share: Double
+/// The day, a line to get you going, and the three numbers that say how the week goes. In the open, in front of the world.
+struct HomeHeader: View {
+    @EnvironmentObject private var store: Store
     @EnvironmentObject private var settings: AppSettings
     @Environment(\.theme) private var theme
+    let wide: Bool
 
     var body: some View {
-        GeometryReader { g in
-            let hours = max(1, settings.dailyGoalHours)
-            ZStack(alignment: .leading) {
-                Rectangle().fill(Color.primary.opacity(0.18)).frame(height: 3)
-                Rectangle().fill(theme.accent).frame(width: max(share > 0 ? 5 : 0, g.size.width * share), height: 5)
-                HStack(spacing: 0) {
-                    ForEach(0...hours, id: \.self) { h in
-                        Rectangle().fill(Double(h) / Double(hours) <= share && share > 0 ? theme.accent : Color.primary.opacity(0.35)).frame(width: 2, height: 11)
-                        if h < hours { Spacer(minLength: 0) }
-                    }
+        let layout = wide ? AnyLayout(HStackLayout(alignment: .bottom, spacing: 24)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
+        layout {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(verbatim: Heat.formatter("EEEEdMMMM").string(from: Date()))
+                    .font(.headline).foregroundStyle(.secondary)
+                MotivationCard()
+            }
+            if wide { Spacer(minLength: 0) }
+            HStack(alignment: .bottom, spacing: wide ? 24 : 20) {
+                let streak = store.streak()
+                fact(Fmt.duration(store.seconds(in: StatsRange.week.interval())), "This week", id: "weekTotal")
+                fact(Fmt.num(store.slides(in: StatsRange.today.interval())), "Slides today", id: "slidesToday")
+                HStack(alignment: .bottom, spacing: 8) {
+                    StreakFlame(days: streak, size: 34)
+                    fact(Lang.f("%@ days", Fmt.num(streak)), "Streak", id: "streak")
                 }
             }
-            .frame(height: 12)
+            .fixedSize(horizontal: wide, vertical: false)
         }
-        .frame(height: 12)
-        .accessibilityHidden(true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // a soft veil under the words, so blossoms and leaves behind them never eat the small text
+        .background {
+            if settings.worldOn {
+                RoundedRectangle(cornerRadius: 60).fill(theme.bg).opacity(0.62).padding(.horizontal, -40).padding(.vertical, -10).blur(radius: 38)
+                    .allowsHitTesting(false).accessibilityHidden(true)
+            }
+        }
+    }
+
+    private func fact(_ value: String, _ title: LocalizedStringKey, id: String) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(value).font(theme.numberFont(21)).lineLimit(1).minimumScaleFactor(0.6).accessibilityIdentifier(id)
+            Text(title).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+        }
     }
 }
 
@@ -481,7 +484,7 @@ struct SubjectsPanel: View {
                     ForEach(store.activeSubjects) { s in
                         Divider().padding(.leading, 20).opacity(0.7)
                         SubjectRow(subject: s,
-                                   todaySeconds: store.seconds(in: StatsRange.today.interval(), subjectID: s.id),
+                                   todaySeconds: store.todaySeconds(subjectID: s.id),
                                    totalSeconds: store.seconds(in: nil, subjectID: s.id),
                                    committee: committeeLine(s),
                                    onStart: { onStart(StartTarget(subject: s)) },
@@ -532,7 +535,7 @@ struct SubjectRow: View {
                     Rectangle().fill(subject.color).frame(width: 4).frame(minHeight: 48)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(subject.name).font(theme.titleFont(18)).foregroundStyle(.primary).lineLimit(1).minimumScaleFactor(0.7)
-                        Text(subject.preferredMode == .stopwatch ? Lang.t("Stopwatch") : Lang.f("%@ per slide", Fmt.clock(subject.secondsPerSlide)))
+                        Text(subject.preferredMode == .stopwatch ? Lang.t("Stopwatch") : subject.preferredMode == .countdown ? Lang.t("Countdown") : Lang.f("%@ per slide", Fmt.clock(subject.secondsPerSlide)))
                             .font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
                         if let committee {
                             Text(committee).font(.caption).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)

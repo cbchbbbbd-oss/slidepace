@@ -9,6 +9,7 @@ struct SlidePaceApp: App {
         LaunchOptions.applyAtLaunch()
         _store = StateObject(wrappedValue: Store.shared)
         _settings = StateObject(wrappedValue: AppSettings.shared)
+        SessionController.connectOutside()
     }
 
     var body: some Scene {
@@ -28,6 +29,8 @@ enum LaunchOptions {
     static var resetData: Bool { arguments.contains("-resetData") }
     static var seedDemo: Bool { arguments.contains("-seedDemo") }
     static var driveTestFolder: Bool { arguments.contains("-driveTestFolder") }
+    /// Makes every countdown this short, so a test can wait for the bell.
+    static var countdownSeconds: Int? { value(after: "-countdownSeconds").flatMap(Int.init) }
     static func value(after flag: String) -> String? {
         guard let i = arguments.firstIndex(of: flag), i + 1 < arguments.count else { return nil }
         return arguments[i + 1]
@@ -37,7 +40,7 @@ enum LaunchOptions {
     @MainActor static func applyAtLaunch() {
         guard resetData else { return }
         Store.wipeFiles(in: Store.defaultDirectory)
-        for key in AppSettings.Key.all + ["AppleLanguages", "driveBookmark", "driveFolderName", ForestSync.emailKey, ForestSync.sinceKey, ForestSync.fullKey, ForestSync.originKey, BackupOutbox.lastKey, "lectureFolds", "lecturesOldestFirst"] {
+        for key in AppSettings.Key.all + ["AppleLanguages", "driveBookmark", "driveFolderName", ForestSync.emailKey, ForestSync.sinceKey, ForestSync.fullKey, ForestSync.originKey, BackupOutbox.lastKey, "lectureFolds", "lecturesOldestFirst", "challengeLessons"] {
             UserDefaults.standard.removeObject(forKey: key)
         }
         for key in ["relayURL", "relayToken"] { Keychain.delete(key) }

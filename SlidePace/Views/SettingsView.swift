@@ -232,12 +232,42 @@ struct SettingsView: View {
         }
     }
 
+    private var cardLine: String {
+        switch SessionCardCenter.shared.support {
+        case .card: return Lang.t("Time, slides and buttons in Notification Center while you study.")
+        case .switchedOff: return Lang.t("Turned off for SlidePace in the iPad's Settings › Apps › SlidePace › Live Activities.")
+        case .notification: return Lang.t("Shown as a quiet notification (this installation has no widgets).")
+        }
+    }
+
     private var studyingSection: some View {
         Section {
+            Toggle(isOn: $settings.sessionCard) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Label("Session on the Lock Screen", systemImage: "lock.ipad")
+                    Text(cardLine).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            .accessibilityIdentifier("sessionCardToggle")
             Toggle(isOn: $settings.autoFloat) {
-                Label("Float when I leave the app", systemImage: "pip")
+                VStack(alignment: .leading, spacing: 2) {
+                    Label("Floating window when I leave the app", systemImage: "pip")
+                    Text(settings.autoFloat ? Lang.t("On: a small window stays over other apps. It uses more battery.") : Lang.t("Off: nothing follows you. The timer keeps running.")).font(.caption).foregroundStyle(.secondary)
+                }
             }
             .accessibilityIdentifier("autoFloatToggle")
+            if BellAlarm.isPossible {
+                Toggle(isOn: $settings.bellBreaksThrough) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Label("Bell rings like an alarm", systemImage: "alarm")
+                        Text("The end of a countdown is heard in silent mode and Focus too.").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                .accessibilityIdentifier("bellAlarmToggle")
+                .onChange(of: settings.bellBreaksThrough) { _, on in if on { Task { await BellAlarm.ask() } } }
+            }
+            Button { sound.ring() } label: { Label("Hear the bell", systemImage: "bell.and.waves.left.and.right") }
+                .accessibilityIdentifier("previewBell")
             Toggle(isOn: $settings.keepAwake) {
                 Label("Keep the screen awake", systemImage: "sun.max")
             }
@@ -245,7 +275,7 @@ struct SettingsView: View {
         } header: {
             Text("Studying")
         } footer: {
-            Text("The floating timer stays on top of your PDF app. Touch and hold the big circle (or tap the small preview) to float it any time. In the floating window, the play/pause button means \"next slide\". You can also put SlidePace itself in Slide Over.")
+            Text("Swipe down from the top of the screen while you study: the card shows the time left, the slides done and today's hours, with buttons for the next slide and pause. You can still float the timer once by hand with the button next to the speaker.")
         }
     }
 

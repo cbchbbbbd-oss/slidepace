@@ -6,8 +6,63 @@ enum StudyMode: String, Codable, CaseIterable, Identifiable {
     case slides
     /// Counts up from zero until you stop.
     case stopwatch
+    /// One length for the whole sitting (up to 3 hours). Runs down to zero, then the bell rings.
+    case countdown
     var id: String { rawValue }
-    var title: LocalizedStringKey { self == .slides ? "Slide timer" : "Stopwatch" }
+    var title: LocalizedStringKey {
+        switch self {
+        case .slides: return "Slide timer"
+        case .stopwatch: return "Stopwatch"
+        case .countdown: return "Countdown"
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .slides: return "rectangle.stack"
+        case .stopwatch: return "stopwatch"
+        case .countdown: return "hourglass"
+        }
+    }
+    /// A mode added in a later version reads as a slide session instead of making the whole file unreadable.
+    init(from d: Decoder) throws { self = StudyMode(rawValue: try d.singleValueContainer().decode(String.self)) ?? .slides }
+}
+
+/// The lengths a countdown can have.
+enum Countdown {
+    static let step = 5
+    static let range = 5...180
+    static let presets = [25, 45, 60, 90, 120, 180]
+    static func clamp(_ minutes: Int) -> Int {
+        min(range.upperBound, max(range.lowerBound, Int((Double(minutes) / Double(step)).rounded()) * step))
+    }
+    /// The smallest length that covers this many seconds.
+    static func covering(_ seconds: Double) -> Int { clamp(Int((seconds / 60 / Double(step)).rounded(.up)) * step) }
+}
+
+/// How you were studying (optional): the countdown can belong to a lesson, a subject, or just a way of studying.
+enum StudyMethod: String, Codable, CaseIterable, Identifiable {
+    case reading, questions, flashcards, revision, video, writing
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .reading: return "Reading"
+        case .questions: return "Questions"
+        case .flashcards: return "Flashcards"
+        case .revision: return "Revision"
+        case .video: return "Video lecture"
+        case .writing: return "Writing notes"
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .reading: return "book"
+        case .questions: return "checklist"
+        case .flashcards: return "rectangle.on.rectangle.angled"
+        case .revision: return "arrow.triangle.2.circlepath"
+        case .video: return "play.rectangle"
+        case .writing: return "pencil.line"
+        }
+    }
 }
 
 enum EntrySource: String, Codable {
@@ -27,6 +82,11 @@ struct Subject: Identifiable, Codable, Hashable {
 
     var color: Color { Palette.color(colorIndex) }
     var uiColor: UIColor { Palette.uiColor(colorIndex) }
+
+    /// Study time with no subject chosen. The id is the same on every iPad, so a restore never makes a second one.
+    static let generalID = UUID(uuidString: "5C1DE9AC-0000-4000-8000-000000000001")!
+    static let generalName = "General study"
+    var isGeneral: Bool { id == Subject.generalID }
 
     init(id: UUID = UUID(), name: String, colorIndex: Int, secondsPerSlide: Int, createdAt: Date = Date(),
          archived: Bool = false, preferredMode: StudyMode = .slides) {
@@ -67,6 +127,17 @@ struct StudySession: Identifiable, Codable, Hashable {
     var withered = false
     /// The committee (exam block) this was studied for.
     var committeeID: UUID? = nil
+    /// How it was studied (a `StudyMethod`, kept as text so new ones never break old files).
+    var method: String? = nil
+
+    /// The subject's name as shown on screen.
+    var shownSubject: String { subjectID == Subject.generalID ? Lang.t(Subject.generalName) : subjectName }
+
+    /// A countdown that reached zero.
+    var finishedCountdown: Bool { mode == .countdown && activeSeconds >= Double(targetSeconds) - 1 }
+    /// A countdown stopped before the bell: its time counts everywhere, but it earns no awards.
+    var stoppedEarly: Bool { mode == .countdown && !finishedCountdown }
+    var countsForAwards: Bool { !stoppedEarly }
 
     var slides: Int { laps.count }
     var averageLap: Double? { laps.isEmpty ? nil : laps.reduce(0, +) / Double(laps.count) }
@@ -87,7 +158,7 @@ struct StudySession: Identifiable, Codable, Hashable {
 
     enum CodingKeys: String, CodingKey {
         case id, subjectID, subjectName, fileName, startedAt, endedAt, activeSeconds, laps, targetSeconds
-        case mode, pagesPlanned, pagesDone, note, source, forestPlantID, withered, recovered, committeeID
+        case mode, pagesPlanned, pagesDone, note, source, forestPlantID, withered, recovered, committeeID, method
     }
 
     init(from d: Decoder) throws {
@@ -110,6 +181,7 @@ struct StudySession: Identifiable, Codable, Hashable {
         forestPlantID = try c.decodeIfPresent(Int.self, forKey: .forestPlantID)
         withered = try c.decodeIfPresent(Bool.self, forKey: .withered) ?? false
         committeeID = try c.decodeIfPresent(UUID.self, forKey: .committeeID)
+        method = try c.decodeIfPresent(String.self, forKey: .method)
     }
 
     func encode(to e: Encoder) throws {
@@ -131,6 +203,7 @@ struct StudySession: Identifiable, Codable, Hashable {
         try c.encodeIfPresent(forestPlantID, forKey: .forestPlantID)
         try c.encode(withered, forKey: .withered)
         try c.encodeIfPresent(committeeID, forKey: .committeeID)
+        try c.encodeIfPresent(method, forKey: .method)
     }
 }
 
@@ -155,6 +228,10 @@ struct LiveSnapshot: Codable, Equatable {
     var mode: StudyMode? = nil
     var pagesPlanned: Int? = nil
     var committeeID: UUID? = nil
+    /// Countdown only: the length already reached before it was made longer.
+    var reachedTarget: Int? = nil
+    var paused: Bool? = nil
+    var method: String? = nil
 
     func asSession() -> StudySession {
         let m = mode ?? .slides
@@ -165,11 +242,13 @@ struct LiveSnapshot: Codable, Equatable {
             let tail = activeSeconds - previous
             if tail >= 5 { laps.append(tail) }
         }
+        let length = m == .countdown && activeSeconds < Double(targetSeconds) - 1 ? reachedTarget ?? targetSeconds : targetSeconds
         var s = StudySession(subjectID: subjectID, subjectName: subjectName, fileName: fileName,
                              startedAt: startedAt, endedAt: savedAt, activeSeconds: activeSeconds,
-                             laps: laps, targetSeconds: targetSeconds, mode: m, pagesPlanned: pagesPlanned,
+                             laps: laps, targetSeconds: length, mode: m, pagesPlanned: pagesPlanned,
                              source: .recovered)
         s.committeeID = committeeID
+        s.method = method
         return s
     }
 }

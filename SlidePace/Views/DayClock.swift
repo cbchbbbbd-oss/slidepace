@@ -1,0 +1,463 @@
+import SwiftUI
+
+/// Something asked the app to start studying at once (a shortcut, a challenge, a link).
+@MainActor
+final class QuickStart: ObservableObject {
+    static let shared = QuickStart()
+    @Published var request: StartRequest?
+
+    func countdown(minutes: Int, subject: Subject? = nil, file: String = "", method: StudyMethod? = nil) {
+        request = StartRequest(subject: subject ?? Store.shared.generalSubject(), file: file, mode: .countdown, seconds: 300, pages: nil,
+                               minutes: Countdown.clamp(minutes), method: method, remember: false)
+    }
+
+    func stopwatch(subject: Subject? = nil, method: StudyMethod? = nil) {
+        request = StartRequest(subject: subject ?? Store.shared.generalSubject(), file: "", mode: .stopwatch, seconds: 300, pages: nil,
+                               minutes: nil, method: method, remember: false)
+    }
+}
+
+// MARK: The clock of the day
+
+/// A clock whose numerals are hours of study. Every subject is an arc in its own colour, and the hand is where you are now.
+struct DayDial: View, Animatable {
+    let shares: [SubjectTotal]
+    let goal: Double
+    let size: CGFloat
+    /// Total to draw (moves up from zero when the screen appears).
+    var shown: Double
+
+    var animatableData: Double { get { shown } set { shown = newValue } }
+
+    @Environment(\.theme) private var theme
+    @Environment(\.colorScheme) private var scheme
+
+    private var total: Double { shares.reduce(0) { $0 + $1.seconds } }
+    /// Hours around the dial: the goal, or more once you pass it.
+    private var hours: Int { max(1, max(Int((goal / 3600).rounded(.up)), Int((total / 3600).rounded(.up)))) }
+
+    var body: some View {
+        let reached = total >= goal
+        ZStack {
+            Circle().fill(theme.cardColor.opacity(scheme == .dark ? 0.80 : 0.90))
+            Canvas { g, box in draw(&g, box) }
+            VStack(spacing: size * 0.004) {
+                Text("Today").font(.system(size: max(12, size * 0.042), weight: .semibold)).foregroundStyle(.secondary)
+                BigDuration(seconds: total, size: size * 0.185)
+                    .accessibilityIdentifier("todayTotal")
+                Text(reached ? Lang.t("Goal reached") : Lang.f("of %@", Fmt.duration(goal)))
+                    .font(.system(size: max(13, size * 0.045), weight: .semibold))
+                    .foregroundStyle(reached ? Palette.under : .secondary)
+                    .accessibilityIdentifier("goalProgress")
+            }
+            .frame(width: size * 0.58)
+        }
+        .frame(width: size, height: size)
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityElement(children: .contain)
+    }
+
+    private func draw(_ g: inout GraphicsContext, _ box: CGSize) {
+        let r = min(box.width, box.height) / 2, c = CGPoint(x: box.width / 2, y: box.height / 2)
+        let whole = Double(hours) * 3600
+        let line = r * 0.085, ring = r - line * 0.5 - r * 0.012
+        func angle(_ s: Double) -> Angle { .degrees(s / whole * 360 - 90) }
+        func arc(_ a: Double, _ b: Double) -> Path { Path { $0.addArc(center: c, radius: ring, startAngle: angle(a), endAngle: angle(b), clockwise: false) } }
+        g.stroke(arc(0, whole), with: .color(.primary.opacity(0.09)), style: StrokeStyle(lineWidth: line))
+        // each subject's share, one after the other
+        var from = 0.0
+        let gap = shares.count > 1 ? whole * 0.0035 : 0
+        for s in shares {
+            let to = min(shown, from + s.seconds)
+            if to - gap > from { g.stroke(arc(from, to - gap), with: .color(Palette.color(s.colorIndex)), style: StrokeStyle(lineWidth: line, lineCap: .butt)) }
+            from += s.seconds
+            if from >= shown { break }
+        }
+        // hour marks with their numerals, quarter hours between them
+        let quarters = hours <= 8 ? 4 : 2
+        for i in 0..<(hours * quarters) {
+            let long = i % quarters == 0
+            let a = angle(Double(i) / Double(quarters) * 3600).radians
+            let outer = ring - line * 0.5 - r * 0.035, inner = outer - r * (long ? 0.062 : 0.028)
+            var p = Path()
+            p.move(to: CGPoint(x: c.x + cos(a) * inner, y: c.y + sin(a) * inner))
+            p.addLine(to: CGPoint(x: c.x + cos(a) * outer, y: c.y + sin(a) * outer))
+            let passed = Double(i) / Double(quarters) * 3600 <= shown && shown > 0
+            g.stroke(p, with: .color(passed ? theme.accent : .primary.opacity(long ? 0.4 : 0.2)), style: StrokeStyle(lineWidth: long ? 2.4 : 1.4, lineCap: theme.pixel ? .butt : .round))
+        }
+        for h in 1...hours where hours <= 12 || h % 2 == 0 {
+            let a = angle(Double(h) * 3600).radians, at = r * 0.735
+            let passed = Double(h) * 3600 <= shown
+            g.draw(Text(verbatim: String(h)).font(theme.numberFont(r * 0.105)).foregroundStyle(passed ? theme.accent : Color.secondary),
+                   at: CGPoint(x: c.x + cos(a) * at, y: c.y + sin(a) * at))
+        }
+        // the hand
+        let a = angle(min(shown, whole)).radians
+        let tip = CGPoint(x: c.x + cos(a) * (ring + line * 0.5), y: c.y + sin(a) * (ring + line * 0.5))
+        let tail = CGPoint(x: c.x + cos(a) * (ring - line * 1.35), y: c.y + sin(a) * (ring - line * 1.35))
+        let hand = Path { $0.move(to: tail); $0.addLine(to: tip) }
+        g.stroke(hand, with: .color(theme.cardColor), style: StrokeStyle(lineWidth: r * 0.050, lineCap: .round))
+        g.stroke(hand, with: .color(.primary), style: StrokeStyle(lineWidth: r * 0.026, lineCap: .round))
+    }
+}
+
+// MARK: Choosing a length
+
+/// A ruler you pull sideways, one mark for every 5 minutes up to 3 hours.
+struct LengthRuler: View {
+    @Binding var minutes: Int
+    var tint: Color
+    @State private var pull: Double?
+    @State private var start: Double?
+    private let step: CGFloat = 15
+
+    var body: some View {
+        RulerMarks(value: pull ?? Double(minutes), tint: tint, step: step)
+            .frame(height: 54)
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 6)
+                    .onChanged { g in
+                        let from = start ?? Double(minutes)
+                        start = from
+                        let v = min(Double(Countdown.range.upperBound), max(Double(Countdown.range.lowerBound), from - g.translation.width / step * Double(Countdown.step)))
+                        pull = v
+                        let m = Countdown.clamp(Int(v.rounded()))
+                        if m != minutes { minutes = m; UISelectionFeedbackGenerator().selectionChanged() }
+                    }
+                    .onEnded { _ in
+                        start = nil
+                        withAnimation(.snappy(duration: 0.2)) { pull = nil }
+                    }
+            )
+            .environment(\.layoutDirection, .leftToRight)
+            .accessibilityElement()
+            .accessibilityLabel(Text("Length"))
+            .accessibilityValue(Text(verbatim: Fmt.duration(Double(minutes) * 60)))
+            .accessibilityAdjustableAction { d in minutes = Countdown.clamp(minutes + (d == .increment ? 5 : -5)) }
+            .accessibilityIdentifier("lengthRuler")
+    }
+}
+
+private struct RulerMarks: View, Animatable {
+    var value: Double
+    let tint: Color
+    let step: CGFloat
+    @Environment(\.theme) private var theme
+    var animatableData: Double { get { value } set { value = newValue } }
+
+    var body: some View {
+        Canvas { g, size in
+            let mid = size.width / 2
+            for m in stride(from: Countdown.range.lowerBound, through: Countdown.range.upperBound, by: Countdown.step) {
+                let x = mid + CGFloat(Double(m) - value) / CGFloat(Countdown.step) * step
+                guard x > -20, x < size.width + 20 else { continue }
+                // the marks fade towards both ends, so the ruler looks as if it runs on
+                let fade = max(0, 1 - pow(abs(x - mid) / (size.width / 2), 2.2))
+                let big = m % 30 == 0, on = Double(m) <= value + 0.01
+                var p = Path()
+                p.move(to: CGPoint(x: x, y: 6)); p.addLine(to: CGPoint(x: x, y: big ? 27 : m % 15 == 0 ? 20 : 15))
+                g.stroke(p, with: .color((on ? tint : Color.primary).opacity((on ? 1 : big ? 0.5 : 0.28) * fade)), style: StrokeStyle(lineWidth: big ? 2.6 : 1.6, lineCap: theme.pixel ? .butt : .round))
+                if big { g.draw(Text(verbatim: String(m)).font(theme.numberFont(13)).foregroundStyle(Color.secondary.opacity(fade)), at: CGPoint(x: x, y: 41)) }
+            }
+            var needle = Path()
+            needle.move(to: CGPoint(x: mid, y: 0)); needle.addLine(to: CGPoint(x: mid, y: 30))
+            g.stroke(needle, with: .color(.primary), style: StrokeStyle(lineWidth: 3.4, lineCap: theme.pixel ? .butt : .round))
+        }
+    }
+}
+
+/// The whole length picker: the time in big figures, the ruler, and the usual lengths.
+struct LengthPicker: View {
+    @Binding var minutes: Int
+    var tint: Color
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        VStack(spacing: 6) {
+            HStack(alignment: .center, spacing: 12) {
+                stepButton("minus", -5, id: "lengthMinus", label: "Less time").disabled(minutes <= Countdown.range.lowerBound)
+                VStack(spacing: 0) {
+                    BigDuration(seconds: Double(minutes) * 60, size: 46)
+                        .contentTransition(.numericText())
+                        .accessibilityIdentifier("lengthValue")
+                    TimelineView(.everyMinute) { t in
+                        Text(Lang.f("Rings at %@", Fmt.time(t.date.addingTimeInterval(Double(minutes) * 60))))
+                            .font(.subheadline).foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                stepButton("plus", 5, id: "lengthPlus", label: "More time").disabled(minutes >= Countdown.range.upperBound)
+            }
+            .environment(\.layoutDirection, .leftToRight)
+            LengthRuler(minutes: $minutes, tint: tint)
+            HStack(spacing: 7) {
+                ForEach(Countdown.presets, id: \.self) { p in
+                    Button { withAnimation(.snappy(duration: 0.3)) { minutes = p } } label: {
+                        Text(verbatim: short(p)).font(.system(size: 14, weight: .semibold).monospacedDigit())
+                            .frame(maxWidth: .infinity, minHeight: 34)
+                            .background(chip.fill(minutes == p ? tint.opacity(0.24) : Color.primary.opacity(0.06)))
+                            .overlay(chip.stroke(minutes == p ? tint : .clear, lineWidth: 1.5))
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text(verbatim: Fmt.duration(Double(p) * 60)))
+                    .accessibilityAddTraits(minutes == p ? .isSelected : [])
+                    .accessibilityIdentifier("length-\(p)")
+                }
+            }
+            .environment(\.layoutDirection, .leftToRight)
+        }
+    }
+
+    private var chip: AnyShape { theme.pixel ? AnyShape(Rectangle()) : AnyShape(RoundedRectangle(cornerRadius: min(10, theme.radius), style: .continuous)) }
+    private func short(_ m: Int) -> String { m < 60 ? "\(m)" : m % 60 == 0 ? "\(m / 60):00" : "\(m / 60):\(String(format: "%02d", m % 60))" }
+
+    private func stepButton(_ symbol: String, _ delta: Int, id: String, label: LocalizedStringKey) -> some View {
+        Button { withAnimation(.snappy(duration: 0.2)) { minutes = Countdown.clamp(minutes + delta) } } label: {
+            RoundIcon(symbol: symbol, size: 42, fill: tint.opacity(0.15), ink: tint)
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel(Text(label))
+        .accessibilityIdentifier(id)
+    }
+}
+
+// MARK: Today, with Start inside it
+
+/// The heart of the home screen: how much you studied today, and one press to add to it.
+struct DayClock: View {
+    @EnvironmentObject private var store: Store
+    @EnvironmentObject private var settings: AppSettings
+    @Environment(\.theme) private var theme
+    /// The width it may use.
+    let width: CGFloat
+
+    @State private var shown = 0.0
+    @State private var subjectID: UUID?
+    @State private var method: StudyMethod?
+
+    private var beside: Bool { width >= 700 }
+    private var dial: CGFloat { beside ? min(384, width * 0.43) : min(width * 0.72, 330) }
+    private var subject: Subject? { subjectID.flatMap { store.subject($0) }.flatMap { $0.archived ? nil : $0 } }
+    private var tint: Color { subject?.color ?? theme.accent }
+    private var ink: Color { subject == nil ? theme.onAccent : .white }
+
+    var body: some View {
+        let shares = store.todayShares()
+        let total = shares.reduce(0) { $0 + $1.seconds }
+        VStack(alignment: .leading, spacing: 14) {
+            Group {
+                if beside {
+                    HStack(spacing: -dial * 0.5) {
+                        DayDial(shares: shares, goal: settings.dailyGoalSeconds, size: dial, shown: shown).zIndex(1)
+                        launcher.padding(.leading, dial * 0.5 + 26).padding([.trailing, .vertical], 22).background(CardBackground())
+                    }
+                } else {
+                    VStack(spacing: -dial * 0.30) {
+                        DayDial(shares: shares, goal: settings.dailyGoalSeconds, size: dial, shown: shown).zIndex(1)
+                        launcher.padding(.top, dial * 0.30 + 14).padding([.horizontal, .bottom], 20).background(CardBackground())
+                    }
+                }
+            }
+            if !shares.isEmpty { legend(shares) }
+        }
+        .onAppear {
+            guard shown == 0 else { shown = total; return }
+            if LaunchOptions.isUITest || UIAccessibility.isReduceMotionEnabled { shown = total } else { withAnimation(.easeOut(duration: 1.1).delay(0.15)) { shown = total } }
+        }
+        .onChange(of: total) { _, t in withAnimation(.easeOut(duration: 0.9)) { shown = t } }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("dayClock")
+    }
+
+    private func legend(_ shares: [SubjectTotal]) -> some View {
+        FlowLayout(spacing: 8) {
+            ForEach(shares) { s in
+                HStack(spacing: 7) {
+                    Circle().fill(Palette.color(s.colorIndex)).frame(width: 9, height: 9)
+                    Text(s.name).font(.subheadline.weight(.medium)).lineLimit(1)
+                    Text(Fmt.duration(s.seconds)).font(theme.numberFont(15)).lineLimit(1)
+                }
+                .padding(.horizontal, 12).padding(.vertical, 7)
+                .background(CardBackground(radius: min(17, theme.radius)))
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("share-\(s.name)")
+            }
+        }
+    }
+
+    private var launcher: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 6) {
+                modeButton(.countdown, "Countdown", id: "dayMode-countdown")
+                modeButton(.stopwatch, "Stopwatch", id: "dayMode-stopwatch")
+            }
+            .padding(4)
+            .background(shape(14).fill(Color.primary.opacity(0.06)))
+            Group {
+                if settings.quickMode == .countdown {
+                    LengthPicker(minutes: $settings.countdownMinutes, tint: tint)
+                } else {
+                    VStack(spacing: 8) {
+                        SteadyClock(text: "0:00", size: 58).font(theme.numberFont(58))
+                        Text("Counts up until you stop. Pause any time.").font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+            .frame(minHeight: 158)
+            HStack(spacing: 10) { subjectMenu; methodMenu }
+            Button(action: start) {
+                HStack(spacing: 10) {
+                    Image(systemName: "play.fill").font(.system(size: 20, weight: .bold))
+                    Text("Start studying").font(theme.titleFont(21)).lineLimit(1).minimumScaleFactor(0.7)
+                }
+                .frame(maxWidth: .infinity, minHeight: 60)
+                .foregroundStyle(ink)
+                .background(shape(18).fill(tint))
+                .overlay { if theme.pixel { Rectangle().strokeBorder(Color.black, lineWidth: 3) } }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PressScaleStyle())
+            .accessibilityIdentifier("dayStart")
+        }
+    }
+
+    private func start() {
+        UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+        if settings.quickMode == .countdown {
+            QuickStart.shared.countdown(minutes: settings.countdownMinutes, subject: subject, method: method)
+        } else {
+            QuickStart.shared.stopwatch(subject: subject, method: method)
+        }
+    }
+
+    private func shape(_ r: CGFloat) -> AnyShape { theme.pixel ? AnyShape(Rectangle()) : AnyShape(RoundedRectangle(cornerRadius: min(r, theme.radius), style: .continuous)) }
+
+    private func modeButton(_ m: StudyMode, _ title: LocalizedStringKey, id: String) -> some View {
+        let on = settings.quickMode == m
+        return Button { withAnimation(.snappy(duration: 0.22)) { settings.quickMode = m } } label: {
+            HStack(spacing: 7) {
+                Image(systemName: m.symbol).font(.system(size: 14, weight: .bold))
+                Text(title).font(.system(size: 16, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .frame(maxWidth: .infinity, minHeight: 38)
+            .foregroundStyle(on ? Color.primary : .secondary)
+            .background { if on { shape(11).fill(theme.cardColor).shadow(color: .black.opacity(theme.pixel ? 0 : 0.14), radius: 4, y: 1) } }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+        .accessibilityIdentifier(id)
+    }
+
+    private func menuLabel(_ text: String, _ symbol: String, dot: Color? = nil) -> some View {
+        HStack(spacing: 8) {
+            if let dot { Circle().fill(dot).frame(width: 10, height: 10) } else { Image(systemName: symbol).font(.system(size: 13, weight: .semibold)).foregroundStyle(.secondary) }
+            Text(text).font(.system(size: 15, weight: .medium)).foregroundStyle(.primary).lineLimit(1).minimumScaleFactor(0.7)
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.up.chevron.down").font(.system(size: 11, weight: .bold)).foregroundStyle(.secondary)
+        }
+        .padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 42)
+        .background(shape(12).fill(Color.primary.opacity(0.06)))
+        .contentShape(Rectangle())
+    }
+
+    private var subjectMenu: some View {
+        Menu {
+            Button { subjectID = nil } label: { Label("No subject", systemImage: "circle.dashed") }.accessibilityIdentifier("daySubject-none")
+            ForEach(store.activeSubjects) { s in
+                Button { subjectID = s.id } label: { Text(s.name) }.accessibilityIdentifier("daySubject-\(s.name)")
+            }
+        } label: {
+            menuLabel(subject?.name ?? Lang.t("No subject"), "books.vertical", dot: subject?.color)
+        }
+        .accessibilityIdentifier("daySubject")
+    }
+
+    private var methodMenu: some View {
+        Menu {
+            Button { method = nil } label: { Text("Any method") }.accessibilityIdentifier("dayMethod-none")
+            ForEach(StudyMethod.allCases) { m in
+                Button { method = m } label: { Label(Lang.t(m.title), systemImage: m.symbol) }.accessibilityIdentifier("dayMethod-\(m.rawValue)")
+            }
+        } label: {
+            menuLabel(method.map { Lang.t($0.title) } ?? Lang.t("Any method"), method?.symbol ?? "sparkle.magnifyingglass")
+        }
+        .accessibilityIdentifier("dayMethod")
+    }
+}
+
+/// Puts things side by side and starts a new line when there is no room left.
+struct FlowLayout: Layout {
+    var spacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let rows = place(subviews, in: proposal.width ?? .infinity)
+        return CGSize(width: min(proposal.width ?? rows.width, rows.width), height: rows.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for (i, p) in place(subviews, in: bounds.width).points.enumerated() {
+            let s = subviews[i].sizeThatFits(.init(width: bounds.width, height: nil))
+            subviews[i].place(at: CGPoint(x: bounds.minX + p.x, y: bounds.minY + p.y), proposal: .init(width: min(s.width, bounds.width), height: s.height))
+        }
+    }
+
+    private func place(_ subviews: Subviews, in width: CGFloat) -> (points: [CGPoint], width: CGFloat, height: CGFloat) {
+        var points: [CGPoint] = [], x: CGFloat = 0, y: CGFloat = 0, line: CGFloat = 0, widest: CGFloat = 0
+        for v in subviews {
+            var s = v.sizeThatFits(.init(width: width, height: nil))
+            s.width = min(s.width, width)
+            if x > 0, x + s.width > width { x = 0; y += line + spacing; line = 0 }
+            points.append(CGPoint(x: x, y: y))
+            x += s.width + spacing
+            line = max(line, s.height)
+            widest = max(widest, x - spacing)
+        }
+        return (points, widest, y + line)
+    }
+}
+
+// MARK: Celebration
+
+/// Squares of light thrown up from the middle, falling back down. Two and a half seconds, then gone.
+struct Burst: View {
+    let colors: [Color]
+    var count = 150
+    @State private var began = Date()
+    @Environment(\.theme) private var theme
+
+    private struct Bit { var angle, speed, size, spin, delay: Double; var color: Int }
+    private static let bits: [Bit] = {
+        var seed = UInt64(77)
+        func r() -> Double { seed = seed &* 6364136223846793005 &+ 1442695040888963407; return Double(seed >> 11) / Double(1 << 53) }
+        return (0..<240).map { i in Bit(angle: r() * 2 * .pi, speed: 0.35 + r() * 0.95, size: 5 + r() * 9, spin: (r() - 0.5) * 11, delay: r() * 0.16, color: i) }
+    }()
+
+    var body: some View {
+        if UIAccessibility.isReduceMotionEnabled { EmptyView() } else if LaunchOptions.isUITest {
+            Canvas { g, s in draw(&g, s, 0.75) }.allowsHitTesting(false).accessibilityHidden(true)
+        } else {
+            TimelineView(.animation) { t in Canvas { g, s in draw(&g, s, t.date.timeIntervalSince(began)) } }
+                .allowsHitTesting(false).accessibilityHidden(true)
+        }
+    }
+
+    private func draw(_ g: inout GraphicsContext, _ size: CGSize, _ time: Double) {
+        guard time < 2.8 else { return }
+        let c = CGPoint(x: size.width / 2, y: size.height * 0.46), reach = max(size.width, size.height) * 0.62
+        for b in Burst.bits.prefix(count) {
+            let t = time - b.delay
+            guard t > 0 else { continue }
+            let out = (1 - exp(-t * 2.6)) * b.speed * reach
+            let x = c.x + cos(b.angle) * out, y = c.y + sin(b.angle) * out * 0.8 + t * t * size.height * 0.16
+            let fade = max(0, min(1, (2.6 - time) / 0.9)), s = b.size * (theme.pixel ? 1.3 : 1)
+            var h = g
+            h.translateBy(x: x, y: y)
+            if !theme.pixel { h.rotate(by: .radians(b.spin * t)) }
+            h.fill(Path(CGRect(x: -s / 2, y: -s / 2, width: s, height: theme.pixel ? s : s * 0.62)), with: .color(colors[b.color % max(1, colors.count)].opacity(fade)))
+        }
+    }
+}

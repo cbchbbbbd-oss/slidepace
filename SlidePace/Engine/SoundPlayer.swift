@@ -30,6 +30,21 @@ final class SoundPlayer: ObservableObject {
         return Bundle.main.url(forResource: name, withExtension: "wav")
     }
 
+    /// The bell at the end of a countdown: three strikes, like a school bell heard from the desk.
+    nonisolated static let bellFile = "bell.wav"
+    private lazy var bell: AVAudioPlayer? = Bundle.main.url(forResource: "bell", withExtension: "wav").flatMap { try? AVAudioPlayer(contentsOf: $0) }
+
+    func ring() {
+        lastPlayed = "bell"
+        guard let bell else { return }
+        AudioSessionManager.activate()
+        bell.currentTime = 0
+        bell.play()
+        playCount += 1
+    }
+
+    func stopRinging() { if bell?.isPlaying == true { bell?.setVolume(0, fadeDuration: 0.4); DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { [weak self] in self?.bell?.stop(); self?.bell?.volume = 1 } } }
+
     func player(for option: SoundOption) -> AVAudioPlayer? {
         if let p = players[option] { return p }
         guard let url = SoundPlayer.url(for: option), let p = try? AVAudioPlayer(contentsOf: url) else { return nil }

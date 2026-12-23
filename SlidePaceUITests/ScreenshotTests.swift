@@ -129,6 +129,28 @@ final class ScreenshotTests: SlidePaceUITestCase {
         sleep(2)
         shot("\(p)-17-stopwatch-portrait")
         tap("endButton"); tap("saveSession")
+        wait("dayStart")
+        sleep(1)
+        shot("\(p)-24-home-portrait")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(1)
+        // the countdown: chosen in the day clock, running, stopped early
+        tap("length-90")
+        tap("dayStart")
+        wait("ringsAt", timeout: 10)
+        sleep(2)
+        shot("\(p)-25-countdown")
+        tap("endButton")
+        wait("earlyWarning")
+        sleep(1)
+        shot("\(p)-26-stop-early")
+        tap("discardSession")
+        wait("dayStart")
+        tap("subject-Pathology")
+        app.segmentedControls["modePicker"].firstMatch.buttons.element(boundBy: 2).tap()
+        sleep(1)
+        shot("\(p)-27-start-countdown")
+        tap("startCancel")
 
         // the timetable, once more in this language
         app.terminate()

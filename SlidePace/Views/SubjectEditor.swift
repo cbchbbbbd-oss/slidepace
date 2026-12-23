@@ -98,6 +98,8 @@ struct StartSessionSheet: View {
     @State private var fileName = ""
     @State private var seconds: Int
     @State private var mode: StudyMode
+    @State private var minutes = AppSettings.shared.countdownMinutes
+    @State private var method: StudyMethod?
     @State private var pagesText = ""
 
     init(subject: Subject, file: String = "", pages: Int? = nil, onStart: @escaping (StartRequest) -> Void) {
@@ -131,6 +133,14 @@ struct StartSessionSheet: View {
                     }
                     .pickerStyle(.segmented)
                     .accessibilityIdentifier("modePicker")
+
+                    if mode == .countdown {
+                        VStack(alignment: .leading, spacing: 10) {
+                            LengthPicker(minutes: $minutes, tint: subject.color)
+                            Label("Runs down to zero, then the bell rings. If you stop before it, the time counts but the awards don't.", systemImage: "bell")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                        }
+                    }
 
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Lesson or file").font(.headline)
@@ -192,6 +202,11 @@ struct StartSessionSheet: View {
                                     .font(.subheadline)
                                     .foregroundStyle(subject.color)
                                     .accessibilityIdentifier("estimateLabel")
+                                if mode == .countdown {
+                                    Button { withAnimation(.snappy) { minutes = Countdown.covering(est) } } label: { Text("Use it").font(.subheadline.weight(.semibold)) }
+                                        .buttonStyle(.bordered).tint(subject.color)
+                                        .accessibilityIdentifier("useEstimate")
+                                }
                             }
                         }
                         if let r = store.secondsPerPage(subjectID: subject.id, file: fileName.trimmed) {
@@ -208,19 +223,36 @@ struct StartSessionSheet: View {
                                 Spacer()
                             }
                         }
-                    } else {
+                    } else if mode == .stopwatch {
                         Label("The clock counts up until you stop. Pause any time.", systemImage: "stopwatch")
                             .font(.subheadline).foregroundStyle(.secondary)
+                    }
+
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Study method").font(.headline)
+                        FlowLayout(spacing: 8) {
+                            ForEach(StudyMethod.allCases) { m in
+                                Button { method = method == m ? nil : m } label: {
+                                    Label(Lang.t(m.title), systemImage: m.symbol).font(.footnote.weight(.semibold)).lineLimit(1)
+                                        .padding(.horizontal, 12).padding(.vertical, 8)
+                                        .background(Capsule().fill(method == m ? subject.color.opacity(0.28) : Color.primary.opacity(0.06)))
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityAddTraits(method == m ? .isSelected : [])
+                                .accessibilityIdentifier("method-\(m.rawValue)")
+                            }
+                        }
                     }
                 }
                 .padding(24)
             }
             .safeAreaInset(edge: .bottom) {
                 Button {
-                    onStart(StartRequest(subject: subject, file: fileName.trimmed, mode: mode, seconds: seconds, pages: pages))
+                    if mode == .countdown { AppSettings.shared.countdownMinutes = minutes }
+                    onStart(StartRequest(subject: subject, file: fileName.trimmed, mode: mode, seconds: seconds, pages: pages, minutes: minutes, method: method))
                     dismiss()
                 } label: {
-                    Label("Start studying", systemImage: mode == .slides ? "play.fill" : "stopwatch.fill")
+                    Label("Start studying", systemImage: mode == .stopwatch ? "stopwatch.fill" : mode == .countdown ? "hourglass" : "play.fill")
                         .font(.headline)
                         .frame(maxWidth: .infinity, minHeight: 34)
                 }

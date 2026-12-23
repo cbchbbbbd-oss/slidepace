@@ -16,6 +16,7 @@ final class SessionEngine: ObservableObject {
     var estimate: Double?
     /// Committee this session counts toward.
     var committeeID: UUID?
+    var method: StudyMethod?
 
     @Published private(set) var target: Double
     @Published private(set) var isPaused = false
@@ -23,7 +24,16 @@ final class SessionEngine: ObservableObject {
     @Published private(set) var lapMarks: [Double] = []
     @Published private(set) var alertCount = 0
     @Published private(set) var frame = 0
+    /// Countdown only: it reached zero. The clock stands still there until you save or make it longer.
+    @Published private(set) var isComplete = false
+    /// When the countdown reached zero (even if the app was asleep at that moment).
+    private(set) var completedAt: Date?
+    var sinceCompletion: Double? { completedAt.map { time.now().timeIntervalSince($0) } }
+    /// The longest length already reached, when a finished countdown was made longer.
+    private(set) var reachedTarget: Double?
     private(set) var isFinished = false
+    /// After the app was closed with the clock running: the time in between. You decide whether you were studying.
+    @Published private(set) var gap: Double?
 
     var repeatInterval: Double = 0
     var onAlert: (() -> Void)?
@@ -41,7 +51,7 @@ final class SessionEngine: ObservableObject {
     private var beepedSlides = Set<Int>()
 
     init(subject: Subject, fileName: String, mode: StudyMode = .slides, pagesPlanned: Int? = nil,
-         estimate: Double? = nil, time: TimeSource = SystemTime()) {
+         estimate: Double? = nil, countdown: Double? = nil, time: TimeSource = SystemTime()) {
         self.subject = subject
         self.fileName = fileName
         self.mode = mode
@@ -51,7 +61,47 @@ final class SessionEngine: ObservableObject {
         let now = time.now()
         startedAt = now
         resumedAt = now
-        target = Double(subject.secondsPerSlide)
+        target = mode == .countdown ? countdown ?? 3600 : Double(subject.secondsPerSlide)
+    }
+
+    /// Picks a session up again after the app was closed: the clock never stopped for it, unless it was paused.
+    init(resuming s: LiveSnapshot, subject: Subject, time: TimeSource = SystemTime()) {
+        self.subject = subject
+        fileName = s.fileName
+        mode = s.mode ?? .countdown
+        pagesPlanned = s.pagesPlanned
+        committeeID = s.committeeID
+        method = s.method.flatMap(StudyMethod.init(rawValue:))
+        self.time = time
+        startedAt = s.startedAt
+        target = Double(s.targetSeconds)
+        reachedTarget = s.reachedTarget.map(Double.init)
+        accumulated = s.activeSeconds
+        lapMarks = s.lapMarks
+        if mode == .countdown && s.activeSeconds >= Double(s.targetSeconds) {
+            isPaused = true
+            isComplete = true
+            completedAt = s.savedAt
+        } else if s.paused == true {
+            isPaused = true
+        } else {
+            resumedAt = s.savedAt
+            // a countdown has an end, so it simply goes on; the others could have been left running for hours
+            let away = time.now().timeIntervalSince(s.savedAt)
+            if mode != .countdown && away > 60 { gap = away }
+        }
+    }
+
+    /// The time the app was closed was study time.
+    func keepGap() { gap = nil }
+
+    /// It wasn't: the clock goes on from where it was when the app closed.
+    func dropGap() {
+        guard gap != nil, resumedAt != nil else { gap = nil; return }
+        gap = nil
+        resumedAt = time.now()
+        syncAlertState()
+        changed()
     }
 
     // MARK: Derived values
@@ -64,10 +114,18 @@ final class SessionEngine: ObservableObject {
         return out
     }
     var isStopwatch: Bool { mode == .stopwatch }
+    var isCountdown: Bool { mode == .countdown }
+    /// Only the slide timer has slides, a limit per slide and Undo.
+    var hasSlides: Bool { mode == .slides }
     var currentLapElapsed: Double { max(0, activeSeconds - (lapMarks.last ?? 0)) }
     var remaining: Double { isStopwatch ? .infinity : target - currentLapElapsed }
-    var isOver: Bool { !isStopwatch && currentLapElapsed >= target }
-    var overtime: Double { isStopwatch ? 0 : max(0, currentLapElapsed - target) }
+    /// The slide has had its time. (A countdown never runs over: it completes.)
+    var isOver: Bool { hasSlides && currentLapElapsed >= target }
+    var overtime: Double { hasSlides ? max(0, currentLapElapsed - target) : 0 }
+    /// Seconds still missing before this countdown earns its awards (0 once a length was reached).
+    var missing: Double { isCountdown && !isComplete && reachedTarget == nil ? max(0, target - activeSeconds) : 0 }
+    /// Clock time the countdown will ring.
+    var ringsAt: Date? { isCountdown && !isPaused && !isComplete ? time.now().addingTimeInterval(max(0, remaining)) : nil }
     var progress: Double {
         if isStopwatch {
             if let estimate, estimate > 0 { return min(1, activeSeconds / estimate) }
@@ -86,6 +144,7 @@ final class SessionEngine: ObservableObject {
     /// Big label in the dial: "4:12" while counting down, "+0:32" once over.
     var displayTime: String {
         if isStopwatch { return Fmt.clock(activeSeconds) }
+        if isComplete { return Fmt.clock(target) }
         return isOver ? "+" + Fmt.clock(overtime) : Fmt.countdown(remaining)
     }
 
@@ -96,9 +155,9 @@ final class SessionEngine: ObservableObject {
     /// Tap on the dial. Returns true when a slide was recorded.
     @discardableResult
     func nextSlide() -> Bool {
-        guard !isFinished else { return false }
+        guard !isFinished, !isComplete else { return false }
         if isPaused { resume(); return false }
-        guard !isStopwatch else { return false }
+        guard hasSlides else { return false }
         let a = activeSeconds
         guard a - (lapMarks.last ?? 0) >= SessionEngine.minimumLap else { return false }
         lapMarks.append(a)
@@ -119,6 +178,7 @@ final class SessionEngine: ObservableObject {
     }
 
     func pause() {
+        completeIfDue()
         guard !isFinished, !isPaused, let r = resumedAt else { return }
         accumulated += max(0, time.now().timeIntervalSince(r))
         resumedAt = nil
@@ -127,7 +187,7 @@ final class SessionEngine: ObservableObject {
     }
 
     func resume() {
-        guard !isFinished, isPaused else { return }
+        guard !isFinished, isPaused, !isComplete else { return }
         resumedAt = time.now()
         isPaused = false
         changed()
@@ -141,10 +201,41 @@ final class SessionEngine: ObservableObject {
         changed()
     }
 
-    /// Called several times a second. Fires the alert when a slide runs over its time.
+    /// Makes the countdown longer. It can't be made shorter, so the length you chose means something.
+    /// After the bell this carries on studying; what was already reached stays reached.
+    func extendCountdown(by seconds: Int) {
+        let longer = min(Double(Countdown.range.upperBound * 60), target + Double(seconds))
+        guard isCountdown, !isFinished, longer > target else { return }
+        if isComplete {
+            reachedTarget = target
+            isComplete = false
+            completedAt = nil
+            isPaused = false
+            resumedAt = time.now()
+        }
+        target = longer
+        changed()
+    }
+
+    var canExtend: Bool { isCountdown && target < Double(Countdown.range.upperBound * 60) }
+
+    /// Zero: the time studied is exactly the length you chose, however late the app notices.
+    private func completeIfDue() {
+        guard isCountdown, !isComplete, !isFinished, let r = resumedAt, activeSeconds >= target else { return }
+        completedAt = r.addingTimeInterval(max(0, target - accumulated))
+        accumulated = target
+        resumedAt = nil
+        isPaused = true
+        isComplete = true
+        fire()
+        changed()
+    }
+
+    /// Called several times a second. Fires the alert when a slide runs over its time, or the countdown reaches zero.
     func tick() {
         frame &+= 1
-        guard !isPaused, !isFinished, isOver else { return }
+        completeIfDue()
+        guard !isPaused, !isFinished, gap == nil, isOver else { return }
         let lap = lapMarks.count, step = currentStep
         if alertedLap != lap {
             alertedLap = lap
@@ -160,19 +251,23 @@ final class SessionEngine: ObservableObject {
         if !isPaused { pause() }
         var laps = completedLaps
         let tail = currentLapElapsed
-        if !isStopwatch && tail >= 5 { laps.append(tail) }
+        if hasSlides && tail >= 5 { laps.append(tail) }
         isFinished = true
+        // made longer after the bell but stopped before the new end: the length already reached is what counts
+        let length = isCountdown && !isComplete ? reachedTarget ?? target : target
         var s = StudySession(subjectID: subject.id, subjectName: subject.name, fileName: fileName,
-                             startedAt: startedAt, endedAt: now ?? time.now(), activeSeconds: activeSeconds,
-                             laps: isStopwatch ? [] : laps, targetSeconds: Int(target), mode: mode, pagesPlanned: pagesPlanned)
+                             startedAt: startedAt, endedAt: completedAt ?? now ?? time.now(), activeSeconds: activeSeconds,
+                             laps: hasSlides ? laps : [], targetSeconds: Int(length), mode: mode, pagesPlanned: pagesPlanned)
         s.committeeID = committeeID
+        s.method = method?.rawValue
         return s
     }
 
     func snapshot() -> LiveSnapshot {
         LiveSnapshot(subjectID: subject.id, subjectName: subject.name, fileName: fileName, startedAt: startedAt,
                      targetSeconds: Int(target), activeSeconds: activeSeconds, lapMarks: lapMarks, savedAt: time.now(),
-                     mode: mode, pagesPlanned: pagesPlanned, committeeID: committeeID)
+                     mode: mode, pagesPlanned: pagesPlanned, committeeID: committeeID,
+                     reachedTarget: reachedTarget.map { Int($0) }, paused: isPaused, method: method?.rawValue)
     }
 
     // MARK: Private

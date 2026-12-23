@@ -313,5 +313,6 @@ struct SlidePaceWidgets: WidgetBundle {
         TodayWidget()
         CoffeeWidget()
         HeatWidget()
+        SessionCardWidget()
     }
 }

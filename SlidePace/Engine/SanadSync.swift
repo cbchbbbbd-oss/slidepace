@@ -21,6 +21,10 @@ struct SanadSession: Codable, Equatable {
     var note: String
     var source: String
     var recovered: Bool
+    /// Countdown sessions: the length chosen, and whether it reached the bell.
+    var planned_minutes: Int? = nil
+    var completed: Bool? = nil
+    var method: String? = nil
 
     init(_ s: StudySession) {
         id = s.id.uuidString
@@ -41,6 +45,11 @@ struct SanadSession: Codable, Equatable {
         note = s.note
         source = s.source.rawValue
         recovered = s.recovered
+        if s.mode == .countdown {
+            planned_minutes = s.targetSeconds / 60
+            completed = s.finishedCountdown
+        }
+        method = s.method
     }
 
     /// One Arabic line Sanad can repeat as is.
@@ -48,6 +57,7 @@ struct SanadSession: Codable, Equatable {
         var line = "ذاكرت \(subject)"
         if !file.isEmpty { line += " (\(file))" }
         line += " لمدة \(Int(active_minutes.rounded())) دقيقة"
+        if let planned = planned_minutes { line += completed == true ? "، كمّل عداد \(planned) دقيقة للجرس" : "، وقف قبل الجرس (العداد \(planned) دقيقة)" }
         if let p = pages_done { line += "، \(p) صفحة" }
         if slides > 0 { line += "، \(slides) سلايد" }
         if let avg = avg_seconds_per_slide { line += "، متوسط \(Fmt.clock(avg)) للسلايد (الحد \(Fmt.clock(target_seconds_per_slide)))" }

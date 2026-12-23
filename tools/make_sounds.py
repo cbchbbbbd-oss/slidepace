@@ -66,8 +66,24 @@ def knock():
     k = one()
     return np.concatenate([k, silence(0.13), k * 0.85, silence(0.05)])
 
+def bell():
+    # the end of a countdown: three strikes of a bronze bell, each ringing on under the next
+    partials = ((0.5, 0.55, 3.2), (1.0, 1.0, 2.4), (1.19, 0.50, 1.7), (1.5, 0.30, 1.2), (2.0, 0.62, 1.3), (2.51, 0.22, 0.7), (3.01, 0.20, 0.5), (4.1, 0.13, 0.28), (5.4, 0.08, 0.16))
+    def strike(f, dur):
+        n = int(SR * dur); t = np.arange(n) / SR
+        y = sum(a * np.sin(2 * np.pi * f * k * t + k) * np.exp(-t / d) for k, a, d in partials)
+        # two almost equal voices beat against each other, as in a cast bell
+        y += 0.35 * np.sin(2 * np.pi * f * 1.003 * t) * np.exp(-t / 2.2)
+        click = np.random.default_rng(3).normal(0, 1, n) * np.exp(-t / 0.004) * 0.18
+        return (y + click) * env(n, 0.0015, 0.9)
+    out = np.zeros(int(SR * 7.4))
+    for i, at in enumerate((0.0, 1.35, 2.70)):
+        s = strike(659.3, 7.4 - at) * (0.86, 0.93, 1.0)[i]
+        a = int(SR * at); out[a:a + len(s)] += s
+    return out
+
 if __name__ == "__main__":
     out = sys.argv[1]
-    for name, fn in [("beep", beep), ("tone", toot), ("chime", chime), ("knock", knock)]:
+    for name, fn in [("beep", beep), ("tone", toot), ("chime", chime), ("knock", knock), ("bell", bell)]:
         write(f"{out}/{name}.wav", normalize(fn()))
         print("wrote", name)

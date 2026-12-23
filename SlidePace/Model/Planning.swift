@@ -85,13 +85,98 @@ struct PlannedLesson: Identifiable, Codable, Hashable {
     }
 }
 
-/// Today's challenge: lessons picked to fit the hours you said you have.
+/// One of the day's challenges. Its target is counted in its own unit (minutes, lectures, slides, subjects, bells).
+struct Quest: Identifiable, Codable, Hashable {
+    enum Kind: String, Codable {
+        /// The lectures picked for today.
+        case lessons
+        /// Minutes of study today.
+        case hours
+        /// One countdown of at least this many minutes, without stopping early.
+        case countdown
+        /// So many countdowns to the bell.
+        case bells
+        /// So many different subjects, 20 minutes or more of each.
+        case subjects
+        /// Minutes in the morning (5 to 12).
+        case early
+        case slides
+        init(from d: Decoder) throws { self = Kind(rawValue: try d.singleValueContainer().decode(String.self)) ?? .hours }
+    }
+    var kind: Kind
+    var target: Int
+    var id: String { kind.rawValue }
+
+    init(_ kind: Kind, _ target: Int) { self.kind = kind; self.target = target }
+
+    /// A finished one is recorded with the achievements (kept for ever, and in every backup), once a day.
+    static let prefix = "quest:"
+    var recordKey: String { Quest.prefix + kind.rawValue }
+
+    var title: String {
+        let n = Fmt.num(target)
+        switch kind {
+        case .lessons: return target == 1 ? Lang.t("Finish today's lecture") : Lang.f("Finish %@ lectures", n)
+        case .hours: return Lang.f("Study %@", Fmt.duration(Double(target) * 60))
+        case .countdown: return Lang.f("One countdown of %@", Fmt.duration(Double(target) * 60))
+        case .bells: return Lang.f("Reach the bell %@ times", n)
+        case .subjects: return Lang.f("Study %@ subjects", n)
+        case .early: return Lang.f("%@ in the morning", Fmt.duration(Double(target) * 60))
+        case .slides: return Lang.f("Flip %@ slides", n)
+        }
+    }
+
+    var detail: String {
+        switch kind {
+        case .lessons: return Lang.t("Picked to fit the hours you have")
+        case .hours: return Lang.t("All subjects together")
+        case .countdown: return Lang.t("No stopping before the bell")
+        case .bells: return Lang.t("Any length counts")
+        case .subjects: return Lang.t("20 minutes or more of each")
+        case .early: return Lang.t("Between 5 and 12")
+        case .slides: return Lang.t("With the slide timer")
+        }
+    }
+
+    var image: String { Quest.look(kind).image }
+    static func look(_ k: Kind) -> (title: String, image: String) {
+        switch k {
+        case .lessons: return ("Lectures done", "PixelNotebook")
+        case .hours: return ("Hours done", "PixelHourglass")
+        case .countdown: return ("Straight to the bell", "PixelAlarm")
+        case .bells: return ("Bell after bell", "PixelAlarm")
+        case .subjects: return ("Well mixed", "PixelBrain")
+        case .early: return ("Early start", "PixelSun")
+        case .slides: return ("Slides flipped", "PixelExam")
+        }
+    }
+
+    /// The day's challenges. The same day always gives the same ones; `old` keeps those already handed out.
+    static func pick(day: Int, hour: Int, hours: Double, lessons: Int, subjects: Int, usesSlides: Bool, old: [Quest]? = nil) -> [Quest] {
+        var out: [Quest] = []
+        if lessons > 0 { out.append(Quest(.lessons, lessons)) }
+        out.append(Quest(.hours, max(30, Int((hours * 60).rounded()))))
+        if let c = old?.first(where: { $0.kind == .countdown }) { out.append(c) } else {
+            let length = [60, 90, 45, 60, 120, 60, 90][day % 7]
+            out.append(Quest(.countdown, hours < 1.5 ? 25 : hours < 3 ? min(45, length) : hours < 5 ? min(90, length) : length))
+        }
+        var pool = [Quest(.bells, 2)]
+        if subjects >= 2 { pool.append(Quest(.subjects, hours >= 4 ? min(3, subjects) : 2)) }
+        if hour < 10 { pool.append(Quest(.early, 30)) }
+        if usesSlides { pool.append(Quest(.slides, hours >= 5 ? 40 : 20)) }
+        out.append(old?.first { ![.lessons, .hours, .countdown].contains($0.kind) } ?? pool[day % pool.count])
+        return out
+    }
+}
+
+/// Today's challenge: lessons picked to fit the hours you said you have, and the day's other challenges.
 struct DailyChallenge: Identifiable, Codable, Hashable {
     var id: String { day }
     var day: String
     var lessonIDs: [UUID]
     var hours: Double
     var createdAt = Date()
+    var quests: [Quest]? = nil
 }
 
 /// One cup of coffee (+1), or the correction of a mis-tap (−1). Never removed.
@@ -142,10 +227,21 @@ struct AchievementInfo: Identifiable, Hashable {
         .init(key: "marathon", title: "Marathon", detail: "A single session of 3 hours", symbol: "figure.run", image: "PixelBrain"),
         .init(key: "coffee-first", title: "Fuel Up", detail: "Logged your first coffee", symbol: "cup.and.saucer.fill", image: "PixelCoffee"),
         .init(key: "coffee-4", title: "Caffeine Engine", detail: "4 coffees in one day", symbol: "cup.and.saucer.fill", image: "PixelCoffee"),
+        .init(key: "bell-1", title: "To the Bell", detail: "Finished a countdown without stopping early", symbol: "bell.fill", image: "PixelAlarm"),
+        .init(key: "bell-90", title: "Ninety Straight", detail: "Finished a countdown of 90 minutes or more", symbol: "hourglass", image: "PixelHourglass"),
+        .init(key: "bell-25", title: "Bell Ringer", detail: "Reached the bell 25 times", symbol: "bell.and.waves.left.and.right.fill", image: "PixelMedal"),
+        .init(key: "quest-day", title: "Day Conquered", detail: "Finished every challenge of a day", symbol: "crown.fill", image: "PixelCap"),
+        .init(key: "quest-7", title: "Seven Crowns", detail: "Conquered 7 days", symbol: "crown.fill", image: "PixelTree"),
         .init(key: "committee-done", title: "Committee Cleared", detail: "Every planned lesson of a committee done", symbol: "graduationcap.fill", image: "PixelExam"),
     ]
 
-    @MainActor static func info(_ key: String) -> AchievementInfo? { all.first { $0.key == key } }
+    @MainActor static func info(_ key: String) -> AchievementInfo? {
+        if key.hasPrefix(Quest.prefix) {
+            guard let k = Quest.Kind(rawValue: String(key.dropFirst(Quest.prefix.count))) else { return nil }
+            return AchievementInfo(key: key, title: Quest.look(k).title, detail: "One of today's challenges", symbol: "bolt.fill", image: Quest.look(k).image)
+        }
+        return all.first { $0.key == key }
+    }
 }
 
 /// Short, hard-hitting lines for the motivation card (original lines, not quotes from real people).

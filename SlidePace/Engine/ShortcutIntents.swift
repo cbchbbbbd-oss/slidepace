@@ -73,12 +73,12 @@ enum SessionIntentError: Error, CustomLocalizedStringResourceConvertible {
 
 struct NextSlideIntent: AppIntent {
     static let title: LocalizedStringResource = "Next slide"
-    static let description = IntentDescription("Counts the slide and starts the next one in the running SlidePace session. In stopwatch mode it pauses or resumes.")
+    static let description = IntentDescription("Counts the slide and starts the next one in the running SlidePace session. With the stopwatch or a countdown it pauses or resumes.")
 
     @MainActor
     func perform() async throws -> some IntentResult {
         guard let c = SessionController.current else { throw SessionIntentError.noSession }
-        if c.engine.mode == .stopwatch { c.togglePause() } else { c.nextSlide() }
+        if c.engine.hasSlides { c.nextSlide() } else { c.togglePause() }
         return .result()
     }
 }
@@ -105,6 +105,22 @@ struct PauseResumeIntent: AppIntent {
     }
 }
 
+/// Studying begins at once, without choosing a subject.
+struct StartCountdownIntent: AppIntent {
+    static let title: LocalizedStringResource = "Start a study countdown"
+    static let description = IntentDescription("Opens SlidePace and starts a countdown right away. Choose the subject when you save it.")
+    static let openAppWhenRun = true
+
+    @Parameter(title: "Minutes", default: 60, inclusiveRange: (5, 180))
+    var minutes: Int
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        QuickStart.shared.countdown(minutes: minutes)
+        return .result()
+    }
+}
+
 struct SlidePaceShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: NextSlideIntent(), phrases: ["Next slide in \(.applicationName)", "\(.applicationName) next slide"],
@@ -113,6 +129,8 @@ struct SlidePaceShortcuts: AppShortcutsProvider {
                     shortTitle: "Undo slide", systemImageName: "arrow.uturn.backward")
         AppShortcut(intent: PauseResumeIntent(), phrases: ["Pause \(.applicationName)"],
                     shortTitle: "Pause or resume", systemImageName: "playpause.fill")
+        AppShortcut(intent: StartCountdownIntent(), phrases: ["Start studying in \(.applicationName)", "Start a countdown in \(.applicationName)"],
+                    shortTitle: "Start a countdown", systemImageName: "hourglass")
         AppShortcut(intent: GetBackupIntent(), phrases: ["Back up \(.applicationName)"],
                     shortTitle: "Get backup", systemImageName: "externaldrive.badge.checkmark")
         AppShortcut(intent: RestoreBackupIntent(), phrases: ["Restore \(.applicationName)"],

@@ -8,7 +8,12 @@ final class AppSettings: ObservableObject {
     enum Key {
         static let sound = "sound"
         static let repeatSeconds = "repeatSeconds"
-        static let autoFloat = "autoFloat"
+        /// A new name on purpose: from 4.4 the floating window stays off until you turn it on, whatever older versions saved.
+        static let autoFloat = "floatOnLeaving"
+        static let sessionCard = "sessionCard"
+        static let bellBreaksThrough = "bellBreaksThrough"
+        static let countdownMinutes = "countdownMinutes"
+        static let quickMode = "quickMode"
         static let keepAwake = "keepAwake"
         static let webhookURL = "webhookURL"
         static let webhookSecret = "webhookSecret"
@@ -31,7 +36,7 @@ final class AppSettings: ObservableObject {
         static let worldGrows = "worldGrows"
         static let scheduleOn = "scheduleOn"
         static let revisionSpeed = "revisionSpeed"
-        static let all = [sound, repeatSeconds, autoFloat, keepAwake, webhookURL, webhookSecret, autoSend,
+        static let all = [sound, repeatSeconds, autoFloat, sessionCard, bellBreaksThrough, countdownMinutes, quickMode, keepAwake, webhookURL, webhookSecret, autoSend,
                           appearance, language, heatColor, dailyGoalHours, forestPush, forestAutoImport,
                           theme, plannedHours, plannedHoursDay, weeklyGoalHours, lessonHours, contentURL,
                           worldOn, worldMotion, worldInSession, worldGrows, scheduleOn, revisionSpeed]
@@ -43,6 +48,14 @@ final class AppSettings: ObservableObject {
     /// 0 = remind once when the slide time is up; otherwise remind again every N seconds while over.
     @Published var repeatSeconds: Int { didSet { defaults.set(repeatSeconds, forKey: Key.repeatSeconds) } }
     @Published var autoFloat: Bool { didSet { defaults.set(autoFloat, forKey: Key.autoFloat) } }
+    /// The running session on the Lock Screen and in Notification Center.
+    @Published var sessionCard: Bool { didSet { defaults.set(sessionCard, forKey: Key.sessionCard) } }
+    /// The countdown's bell rings like an alarm, through silent mode and Focus (iPadOS 26 and later).
+    @Published var bellBreaksThrough: Bool { didSet { defaults.set(bellBreaksThrough, forKey: Key.bellBreaksThrough) } }
+    /// The length last used for a countdown.
+    @Published var countdownMinutes: Int { didSet { defaults.set(countdownMinutes, forKey: Key.countdownMinutes) } }
+    /// What the big Start button starts: a countdown or the stopwatch.
+    @Published var quickMode: StudyMode { didSet { defaults.set(quickMode.rawValue, forKey: Key.quickMode) } }
     @Published var keepAwake: Bool { didSet { defaults.set(keepAwake, forKey: Key.keepAwake) } }
     @Published var webhookURL: String { didSet { defaults.set(webhookURL, forKey: Key.webhookURL) } }
     @Published var webhookSecret: String { didSet { defaults.set(webhookSecret, forKey: Key.webhookSecret) } }
@@ -93,7 +106,11 @@ final class AppSettings: ObservableObject {
         self.defaults = defaults
         sound = SoundOption(rawValue: defaults.string(forKey: Key.sound) ?? "") ?? .beep
         repeatSeconds = defaults.object(forKey: Key.repeatSeconds) as? Int ?? 0
-        autoFloat = defaults.object(forKey: Key.autoFloat) as? Bool ?? true
+        autoFloat = defaults.object(forKey: Key.autoFloat) as? Bool ?? false
+        sessionCard = defaults.object(forKey: Key.sessionCard) as? Bool ?? true
+        bellBreaksThrough = defaults.object(forKey: Key.bellBreaksThrough) as? Bool ?? true
+        countdownMinutes = Countdown.clamp(defaults.object(forKey: Key.countdownMinutes) as? Int ?? 60)
+        quickMode = defaults.string(forKey: Key.quickMode) == StudyMode.stopwatch.rawValue ? .stopwatch : .countdown
         keepAwake = defaults.object(forKey: Key.keepAwake) as? Bool ?? true
         webhookURL = defaults.string(forKey: Key.webhookURL) ?? ""
         webhookSecret = defaults.string(forKey: Key.webhookSecret) ?? ""

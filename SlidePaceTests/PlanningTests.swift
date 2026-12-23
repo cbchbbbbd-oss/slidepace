@@ -442,7 +442,7 @@ final class PlanningTests: XCTestCase {
         let snap = try XCTUnwrap(WidgetBridge.readSnapshot(in: box))
         XCTAssertEqual(snap.lessons.map(\.name), ["Renal.pdf"])
         XCTAssertEqual(snap.heat.count, 18 * 7)
-        XCTAssertEqual(snap.todaySeconds, store.seconds(in: StatsRange.today.interval()), accuracy: 1)
+        XCTAssertEqual(snap.todaySeconds, store.todaySeconds(), accuracy: 1)
         XCTAssertEqual(snap.committee, "304")
 
         // two coffees and a lesson tapped on the widget

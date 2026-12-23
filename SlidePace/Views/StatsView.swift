@@ -136,13 +136,14 @@ struct SessionRow: View {
         HStack(spacing: 12) {
             RoundedRectangle(cornerRadius: 3).fill(Palette.color(colorIndex)).frame(width: 4, height: 38)
             VStack(alignment: .leading, spacing: 3) {
-                Text(session.subjectName).font(.subheadline.weight(.semibold))
+                Text(session.shownSubject).font(.subheadline.weight(.semibold))
                 Text(session.fileName.isEmpty ? Lang.t("Untitled") : session.fileName)
                     .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 HStack(spacing: 6) {
                     Text(session.startedAt, format: .dateTime.day().month(.abbreviated).year().hour().minute())
                     if session.source == .forest { Image(systemName: "tree.fill").foregroundStyle(Palette.under) }
-                    if session.mode == .stopwatch { Image(systemName: "stopwatch") }
+                    if session.mode != .slides { Image(systemName: session.mode.symbol) }
+                    if session.finishedCountdown { Image(systemName: "bell.fill").foregroundStyle(Palette.under) }
                     if noteCount > 0 { Image(systemName: "note.text") }
                 }
                 .font(.caption2).foregroundStyle(.tertiary)
@@ -269,12 +270,20 @@ struct SessionDetailView: View {
         List {
             if let s {
                 Section {
-                    LabeledContent("Subject", value: s.subjectName)
+                    LabeledContent("Subject", value: s.shownSubject)
                     if !s.fileName.isEmpty { LabeledContent("Lesson", value: s.fileName) }
                     LabeledContent("Started") { Text(s.startedAt, format: .dateTime.day().month().year().hour().minute()) }
                     LabeledContent("Ended") { Text(s.endedAt, format: .dateTime.hour().minute()) }
                     LabeledContent("Studied", value: Fmt.clock(s.activeSeconds))
                     LabeledContent("Mode") { Text(s.mode.title) }
+                    if let m = s.method.flatMap(StudyMethod.init(rawValue:)) { LabeledContent("Study method", value: Lang.t(m.title)) }
+                    if s.mode == .countdown {
+                        LabeledContent("Countdown", value: Fmt.duration(Double(s.targetSeconds)))
+                        Label(s.finishedCountdown ? Lang.t("Reached the bell") : Lang.t("Stopped before the bell: the time counts, the awards don't"),
+                              systemImage: s.finishedCountdown ? "bell.fill" : "bell.slash")
+                            .foregroundStyle(s.finishedCountdown ? Palette.under : .secondary)
+                            .accessibilityIdentifier("countdownResult")
+                    }
                     if let p = s.pagesPlanned { LabeledContent("Pages planned", value: Fmt.num(p)) }
                     if let p = s.pagesDone { LabeledContent("Pages done", value: Fmt.num(p)) }
                     if s.slides > 0 { LabeledContent("Slides", value: Fmt.num(s.slides)) }

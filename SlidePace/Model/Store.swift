@@ -81,6 +81,8 @@ final class Store: ObservableObject {
     /// Achievements waiting to be shown as a banner.
     @Published var celebrations: [UnlockedAchievement] = []
     @Published var notice: String?
+    /// A session that was running (or paused) when the app was closed. It opens again where it is now.
+    @Published var resumable: LiveSnapshot?
 
     let directory: URL
     let exportURL: URL?
@@ -305,8 +307,22 @@ final class Store: ObservableObject {
         save()
     }
 
-    var activeSubjects: [Subject] { subjects.filter { !$0.archived } }
-    var archivedSubjects: [Subject] { subjects.filter { $0.archived } }
+    var activeSubjects: [Subject] { subjects.filter { !$0.archived && !$0.isGeneral } }
+    var archivedSubjects: [Subject] { subjects.filter { $0.archived && !$0.isGeneral } }
+
+    /// Where study time goes when no subject was chosen. Made the first time it is needed.
+    func generalSubject() -> Subject {
+        if let s = subject(Subject.generalID) { return s }
+        let s = Subject(id: Subject.generalID, name: Subject.generalName, colorIndex: 7, secondsPerSlide: 300, preferredMode: .countdown)
+        subjects.append(s)
+        save()
+        return s
+    }
+
+    /// A subject's name as shown on screen.
+    func displayName(_ id: UUID, fallback: String = "") -> String {
+        id == Subject.generalID ? Lang.t(Subject.generalName) : subject(id)?.name ?? fallback
+    }
 
     func subject(_ id: UUID) -> Subject? { subjects.first { $0.id == id } }
 
@@ -403,8 +419,11 @@ final class Store: ObservableObject {
 
     func recoverLiveSession() {
         guard let data = try? Data(contentsOf: liveURL) else { return }
+        guard let snap = try? Store.makeDecoder().decode(LiveSnapshot.self, from: data) else { clearLive(); return }
+        // saved by 4.4 or later: the session goes on (the iPad closes sleeping apps by itself, that must cost nothing)
+        if snap.paused != nil, snap.mode != nil { resumable = snap; return }
         clearLive()
-        guard let snap = try? Store.makeDecoder().decode(LiveSnapshot.self, from: data), snap.activeSeconds >= 5 else { return }
+        guard snap.activeSeconds >= 5 else { return }
         let session = snap.asSession()
         addSession(session)
         notice = Lang.f("Recovered an unfinished session: %@ · %@", session.subjectName, Fmt.duration(session.activeSeconds))
@@ -421,6 +440,28 @@ final class Store: ObservableObject {
         sessions(in: interval).filter { subjectID == nil || $0.subjectID == subjectID }.reduce(0) { $0 + $1.activeSeconds }
     }
 
+    /// Study time inside this calendar day, so a session that passes midnight is shared between the two days (like the heatmap).
+    func todaySeconds(subjectID: UUID? = nil, now: Date = Date()) -> Double {
+        let cal = AppCalendar.current, day = cal.dateInterval(of: .day, for: now)!
+        var sum = 0.0
+        for (hour, by) in hourBuckets(calendar: cal) where hour >= day.start && hour < day.end {
+            sum += subjectID.map { by[$0] ?? 0 } ?? by.values.reduce(0, +)
+        }
+        return sum
+    }
+
+    /// Each subject's share of today, biggest first.
+    func todayShares(now: Date = Date()) -> [SubjectTotal] {
+        let cal = AppCalendar.current, day = cal.dateInterval(of: .day, for: now)!
+        var map: [UUID: Double] = [:]
+        for (hour, by) in hourBuckets(calendar: cal) where hour >= day.start && hour < day.end {
+            for (id, v) in by { map[id, default: 0] += v }
+        }
+        return map.filter { $0.value >= 1 }.map { id, secs in
+            SubjectTotal(id: id, name: displayName(id, fallback: sessions.first { $0.subjectID == id }?.subjectName ?? "?"), colorIndex: colorIndex(for: id), seconds: secs, slides: 0, sessions: 0)
+        }.sorted { ($0.seconds, $1.name) > ($1.seconds, $0.name) }
+    }
+
     func slides(in interval: DateInterval?) -> Int { sessions(in: interval).reduce(0) { $0 + $1.slides } }
 
     func colorIndex(for subjectID: UUID) -> Int { subject(subjectID)?.colorIndex ?? 0 }
@@ -428,7 +469,7 @@ final class Store: ObservableObject {
     func totals(in interval: DateInterval?) -> [SubjectTotal] {
         var map: [UUID: (String, Double, Int, Int)] = [:]
         for s in sessions(in: interval) {
-            var t = map[s.subjectID] ?? (subject(s.subjectID)?.name ?? s.subjectName, 0, 0, 0)
+            var t = map[s.subjectID] ?? (displayName(s.subjectID, fallback: s.subjectName), 0, 0, 0)
             t.1 += s.activeSeconds; t.2 += s.slides; t.3 += 1
             map[s.subjectID] = t
         }
@@ -483,7 +524,7 @@ final class Store: ObservableObject {
         var bars: [DayBar] = []
         for (day, subjects) in map {
             for (id, minutes) in subjects {
-                let name = subject(id)?.name ?? sessions.first { $0.subjectID == id }?.subjectName ?? "?"
+                let name = displayName(id, fallback: sessions.first { $0.subjectID == id }?.subjectName ?? "?")
                 bars.append(DayBar(day: day, subject: name, colorIndex: colorIndex(for: id), minutes: minutes))
             }
         }

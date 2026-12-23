@@ -34,6 +34,8 @@ extension AppSettings {
     /// Settings worth carrying to a fresh install.
     func backupValues() -> [String: String] {
         [Key.sound: sound.rawValue, Key.repeatSeconds: String(repeatSeconds), Key.autoFloat: autoFloat ? "1" : "0",
+         Key.sessionCard: sessionCard ? "1" : "0", Key.bellBreaksThrough: bellBreaksThrough ? "1" : "0",
+         Key.countdownMinutes: String(countdownMinutes), Key.quickMode: quickMode.rawValue,
          Key.keepAwake: keepAwake ? "1" : "0", Key.webhookURL: webhookURL, Key.autoSend: autoSend ? "1" : "0",
          Key.language: language, Key.heatColor: heatColorHex, Key.dailyGoalHours: String(dailyGoalHours),
          Key.theme: themeID, Key.weeklyGoalHours: String(weeklyGoalHours), Key.lessonHours: String(defaultLessonHours),
@@ -46,6 +48,10 @@ extension AppSettings {
         if let s = v[Key.sound].flatMap(SoundOption.init(rawValue:)) { sound = s }
         if let n = v[Key.repeatSeconds].flatMap(Int.init) { repeatSeconds = n }
         if let b = v[Key.autoFloat] { autoFloat = b == "1" }
+        if let b = v[Key.sessionCard] { sessionCard = b == "1" }
+        if let b = v[Key.bellBreaksThrough] { bellBreaksThrough = b == "1" }
+        if let n = v[Key.countdownMinutes].flatMap(Int.init) { countdownMinutes = Countdown.clamp(n) }
+        if let m = v[Key.quickMode] { quickMode = m == StudyMode.stopwatch.rawValue ? .stopwatch : .countdown }
         if let b = v[Key.keepAwake] { keepAwake = b == "1" }
         if let u = v[Key.webhookURL], webhookURL.isEmpty { webhookURL = u }
         if let b = v[Key.autoSend] { autoSend = b == "1" }

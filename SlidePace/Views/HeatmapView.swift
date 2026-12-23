@@ -92,7 +92,7 @@ struct DayDetail: View {
             RoundedRectangle(cornerRadius: 2).fill(Palette.color(store.colorIndex(for: s.subjectID))).frame(width: 4)
             VStack(alignment: .leading, spacing: 3) {
                 HStack {
-                    Text(store.subject(s.subjectID)?.name ?? s.subjectName).font(.subheadline.weight(.semibold))
+                    Text(store.displayName(s.subjectID, fallback: s.subjectName)).font(.subheadline.weight(.semibold))
                     if let c = store.committee(s.committeeID) {
                         Text(c.name).font(.caption.weight(.medium))
                             .padding(.horizontal, 7).padding(.vertical, 2)
@@ -104,8 +104,10 @@ struct DayDetail: View {
                 if !s.fileName.isEmpty { Text(s.fileName).font(.subheadline).foregroundStyle(.secondary).lineLimit(1) }
                 HStack(spacing: 10) {
                     Label("\(Fmt.time(s.startedAt))–\(Fmt.time(s.endedAt))", systemImage: "clock")
-                    Label(s.mode == .stopwatch ? Lang.t("Stopwatch") : Lang.f("%@ slides", Fmt.num(s.slides)),
-                          systemImage: s.mode == .stopwatch ? "stopwatch" : "rectangle.stack")
+                    Label(s.mode == .stopwatch ? Lang.t("Stopwatch") : s.mode == .countdown ? Lang.f("Countdown %@", Fmt.duration(Double(s.targetSeconds))) : Lang.f("%@ slides", Fmt.num(s.slides)),
+                          systemImage: s.mode.symbol)
+                    if s.finishedCountdown { Image(systemName: "bell.fill").foregroundStyle(Palette.under).accessibilityLabel(Text("Finished")) }
+                    if let m = s.method.flatMap(StudyMethod.init(rawValue:)) { Label(Lang.t(m.title), systemImage: m.symbol) }
                     if let p = s.pagesDone { Label(Lang.f("%@ pages", Fmt.num(p)), systemImage: "doc.text") }
                     if s.source == .forest { Label("Forest", systemImage: "tree") }
                 }
@@ -225,7 +227,7 @@ struct HeatmapScreen: View {
                             Button { subjectID = s.id } label: { Label(s.name, systemImage: subjectID == s.id ? "checkmark" : "circle.fill") }
                         }
                     } label: {
-                        Label(subjectID.flatMap { store.subject($0)?.name } ?? Lang.t("All subjects"), systemImage: "line.3.horizontal.decrease.circle")
+                        Label(subjectID.map { store.displayName($0) } ?? Lang.t("All subjects"), systemImage: "line.3.horizontal.decrease.circle")
                     }
                     .accessibilityIdentifier("heatSubject")
                     .disabled(isCoffee)

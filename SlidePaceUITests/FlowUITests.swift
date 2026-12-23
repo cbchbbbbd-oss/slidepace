@@ -415,8 +415,14 @@ final class FlowUITests: SlidePaceUITestCase {
             waitLabel("repeatValue", equals: value)
         }
 
+        XCTAssertEqual(toggleSwitch("sessionCardToggle"), "0")
+        XCTAssertEqual(toggleSwitch("sessionCardToggle"), "1")
+        XCTAssertEqual(toggleSwitch("autoFloatToggle"), "1", "the floating window is off until you want it")
         XCTAssertEqual(toggleSwitch("autoFloatToggle"), "0")
-        XCTAssertEqual(toggleSwitch("autoFloatToggle"), "1")
+        XCTAssertEqual(toggleSwitch("bellAlarmToggle"), "0")
+        XCTAssertEqual(toggleSwitch("bellAlarmToggle"), "1")
+        tap("previewBell")
+        waitLabel("settingsLastSound", equals: "bell")
         XCTAssertEqual(toggleSwitch("keepAwakeToggle"), "0")
         XCTAssertEqual(toggleSwitch("keepAwakeToggle"), "1")
 
@@ -475,18 +481,31 @@ final class FlowUITests: SlidePaceUITestCase {
         sleep(1)
         app.terminate()
 
+        // the session is simply there again, still paused, with its slide
         launch(reset: false)
-        wait("recoveredNotice", timeout: 10)
+        wait("timerLabel", timeout: 12)
+        waitLabel("dialStatus", contains: "paused")
+        waitLabel("lapsCount", equals: "1")
+        tap("endButton")
+        tap("saveSession")
+        wait("subject-Physiology", timeout: 10)
         tap("statsButton")
         wait("statsRow-Physiology")
         goBack()
-        tap("closeNotice")
-        waitGone("recoveredNotice")
+
+        // once saved it does not come back
+        app.terminate()
+        launch(reset: false)
+        wait("dayStart", timeout: 10)
+        XCTAssertFalse(el("timerLabel").exists)
     }
 
     /// Leaving the app with a session running opens the floating timer on its own.
     func testAutoFloatWhenLeavingApp() {
         launch()
+        tap("settingsButton")
+        XCTAssertEqual(toggleSwitch("autoFloatToggle"), "1")
+        goBack()
         addSubject("Histology", color: 6, preset: 60, minusTaps: 2)
         tap("subject-Histology")
         tap("startButton")
