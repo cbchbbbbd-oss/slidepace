@@ -108,8 +108,8 @@ struct DayDial: View, Animatable {
 
 /// The time of day, to the minute, for the few words on screen that depend on it.
 ///
-/// A plain timer on purpose: SwiftUI's own `TimelineView(.everyMinute)` could freeze the home screen
-/// when the minute changed while a sheet or a menu was open over it.
+/// One plain timer, asleep between minutes. (There are reports of SwiftUI's `TimelineView(.everyMinute)` hanging inside
+/// scrolling content; it never did here, but this is all the screen needs.)
 @MainActor
 final class MinuteClock: ObservableObject {
     static let shared = MinuteClock()
