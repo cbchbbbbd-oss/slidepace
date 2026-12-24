@@ -52,6 +52,9 @@ enum Heat {
         f.setLocalizedDateFormatFromTemplate(template)
         return f
     }
+
+    /// 24 Dec 2026, 10:24, always in the Gregorian calendar.
+    static func dateTime(_ d: Date) -> String { formatter("dMMMyyyyjmm").string(from: d) }
 }
 
 /// Small year-style heatmap for the home screen: as many recent weeks as fit the width.

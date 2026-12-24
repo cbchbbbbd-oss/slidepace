@@ -486,7 +486,7 @@ struct SubjectsPanel: View {
                         SubjectRow(subject: s,
                                    todaySeconds: store.todaySeconds(subjectID: s.id),
                                    totalSeconds: store.seconds(in: nil, subjectID: s.id),
-                                   committee: committeeLine(s),
+                                   committee: committeeTime(s),
                                    onStart: { onStart(StartTarget(subject: s)) },
                                    onEdit: { editor = .edit(s) },
                                    onArchive: { archiving = s })
@@ -497,12 +497,10 @@ struct SubjectsPanel: View {
         }
     }
 
-    private func committeeLine(_ s: Subject) -> String? {
+    private func committeeTime(_ s: Subject) -> SubjectRow.CommitteeTime? {
         guard let c = store.currentCommittee else { return nil }
         let plan = store.plannedLessons(subjectID: s.id, committeeID: c.id)
-        let time = Fmt.duration(store.seconds(subjectID: s.id, committeeID: c.id)), done = "\(plan.filter(\.isDone).count)/\(plan.count)"
-        if Lang.isArabic { return Lang.line([c.name, time] + (plan.isEmpty ? [] : [done])) }
-        return "\(c.name): \(time)" + (plan.isEmpty ? "" : " · \(done)")
+        return .init(name: c.name, facts: [Fmt.duration(store.seconds(subjectID: s.id, committeeID: c.id))] + (plan.isEmpty ? [] : ["\(plan.filter(\.isDone).count)/\(plan.count)"]))
     }
 
     private var empty: some View {
@@ -519,10 +517,16 @@ struct SubjectsPanel: View {
 }
 
 struct SubjectRow: View {
+    /// What the current committee asked of this subject so far: time studied, lessons done.
+    struct CommitteeTime {
+        let name: String
+        let facts: [String]
+        var line: String { Lang.isArabic ? Lang.line([name] + facts) : "\(name): " + facts.joined(separator: " · ") }
+    }
     let subject: Subject
     let todaySeconds: Double
     let totalSeconds: Double
-    var committee: String? = nil
+    var committee: CommitteeTime? = nil
     let onStart: () -> Void
     let onEdit: () -> Void
     let onArchive: () -> Void
@@ -538,7 +542,15 @@ struct SubjectRow: View {
                         Text(subject.preferredMode == .stopwatch ? Lang.t("Stopwatch") : subject.preferredMode == .countdown ? Lang.t("Countdown") : Lang.f("%@ per slide", Fmt.clock(subject.secondsPerSlide)))
                             .font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
                         if let committee {
-                            Text(committee).font(.caption).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
+                            // on one line where there is room, on two in a narrow column
+                            ViewThatFits(in: .horizontal) {
+                                Text(committee.line).lineLimit(1)
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(committee.name).lineLimit(1)
+                                    Text(Lang.line(committee.facts)).lineLimit(1).minimumScaleFactor(0.8)
+                                }
+                            }
+                            .font(.caption).foregroundStyle(.secondary)
                         }
                     }
                     Spacer(minLength: 6)

@@ -579,11 +579,37 @@ final class SoundTests: XCTestCase {
         XCTAssertEqual(Color(hex: "#E5484D")!.hexString, "#E5484D")
     }
 
+    func testCountsAgreeWithTheirNumber() {
+        defer { Lang.code = "en" }
+        Lang.code = "en"
+        for (n, text) in [(0, "0 days"), (1, "1 day"), (2, "2 days"), (31, "31 days")] { XCTAssertEqual(Lang.f("%@ days", Fmt.num(n)), text) }
+        XCTAssertEqual(Lang.f("%@ sessions · %@ slides", "1", "30"), "1 session · 30 slides")
+        XCTAssertEqual(Lang.f("%@ per slide", "5:00"), "5:00 per slide", "other phrases are left alone")
+        Lang.code = "ar"
+        for (n, text) in [(0, "0 يوم"), (1, "يوم"), (2, "يومين"), (3, "3 أيام"), (10, "10 أيام"), (11, "11 يوم"), (31, "31 يوم"), (100, "100 يوم"), (103, "103 أيام")] {
+            XCTAssertEqual(Lang.f("%@ days", Fmt.num(n)), text)
+        }
+        XCTAssertEqual(Lang.f("Exam in %@ days", "2"), "الامتحان بعد يومين")
+        XCTAssertEqual(Lang.f("%@ times · last %@", "2", "24"), "مرتين · آخرها 24")
+        XCTAssertEqual(Lang.f("%@ pages · %@ per page · %@ sessions", "1305", "3:32", "64"), "1305 صفحات · 3:32 للصفحة · 64 جلسة")
+        XCTAssertEqual(Lang.f("Brought back: %@ sessions, %@ lessons, %@ coffees, %@ achievements", "721", "2", "5", "1"), "رجع: 721 جلسة، درسين، 5 قهوات، إنجاز")
+    }
+
+    func testDatesOnScreenAreGregorian() {
+        defer { Lang.code = "en" }
+        let d = AppCalendar.current.date(from: DateComponents(year: 2026, month: 12, day: 24, hour: 10, minute: 24))!
+        for code in ["en", "ar"] {
+            Lang.code = code
+            let s = Heat.dateTime(d)
+            XCTAssertTrue(s.contains("2026") && s.contains("24") && s.contains("10:24"), s)
+        }
+    }
+
     func testArabicTranslationsAreComplete() throws {
         let ar = try XCTUnwrap(Bundle.main.path(forResource: "ar", ofType: "lproj").flatMap(Bundle.init(path:)))
         for key in ["Start studying", "Stopwatch", "Heatmap", "Pages done", "Slide %@", "Done around %@", "Today's challenge",
                     "Weekly challenge", "Coffee today", "Achievements", "Forecast", "Plan", "New committee", "I finished this lesson",
-                    "Backup to Google Drive", "Restore from a backup file", "First Blood", "Committee Cleared"] {
+                    "Backup to Google Drive", "Restore from a backup file", "First Blood", "Committee Cleared", "Exam tomorrow", "just in time for the exam"] {
             XCTAssertNotEqual(ar.localizedString(forKey: key, value: "MISSING", table: nil), "MISSING", key)
         }
     }

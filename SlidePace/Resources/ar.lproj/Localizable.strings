@@ -3,9 +3,9 @@
 "unit.minutes" = " د";
 
 "%@ per slide" = "%@ لكل سلايد";
-"%@ sessions · %@ slides" = "%@ جلسات · %@ سلايد";
-"%@ slides" = "%@ سلايد";
-"%@ slides · avg %@" = "%@ سلايد · متوسط %@";
+"%@ sessions · %@ slides" = "%@ {جلسة|جلستين|جلسات|جلسة} · %@ {سلايد|سلايدين|سلايدات|سلايد}";
+"%@ slides" = "%@ {سلايد|سلايدين|سلايدات|سلايد}";
+"%@ slides · avg %@" = "%@ {سلايد|سلايدين|سلايدات|سلايد} · متوسط %@";
 "%@ studied · avg %@" = "%@ مذاكرة · متوسط %@";
 "%@ will be removed. Its study history is kept." = "سيتم حذف %@. سجل مذاكرتها يبقى محفوظ.";
 "%@ · %@ slides" = "%@ · %@ سلايد";
@@ -25,7 +25,7 @@
 "Current limit" = "الحد الحالي";
 "Delete" = "حذف";
 "Delete subject?" = "حذف المادة؟";
-"Delivered (%@) · %@ sessions" = "تم الإرسال (%@) · %@ جلسات";
+"Delivered (%@) · %@ sessions" = "تم الإرسال (%@) · %@ {جلسة|جلستين|جلسات|جلسة}";
 "Discard session" = "تجاهل الجلسة";
 "Each finished session is sent as JSON (subject, file, minutes, slides, time per slide) to this link — for example an n8n webhook your agent reads. The secret is sent as a Bearer token." = "كل جلسة تنتهي تنرسل بصيغة JSON (المادة، الملف، الدقائق، عدد السلايدات، وقت كل سلايد) لهذا الرابط — مثلًا Webhook في n8n يقرأه الوكيل حقك. الرمز السري ينرسل كـ Bearer token.";
 "Edit" = "تعديل";
@@ -127,12 +127,12 @@
 
 /* v2 */
 "%@ leaves the home screen. All its study history stays, and you can bring it back in Settings." = "%@ تختفي من الصفحة الرئيسية. سجل مذاكرتها كله يبقى، وتقدر ترجعها من الإعدادات.";
-"%@ pages · %@ per page · %@ sessions" = "%@ صفحة · %@ للصفحة · %@ جلسات";
+"%@ pages · %@ per page · %@ sessions" = "%@ {صفحة|صفحتين|صفحات|صفحة} · %@ للصفحة · %@ {جلسة|جلستين|جلسات|جلسة}";
 "%@ · %@ entries" = "%@ · %@ سجل";
-"%@ days" = "%@ يوم";
+"%@ days" = "%@ {يوم|يومين|أيام|يوم}";
 "%@ of %@ daily goal" = "%@ من هدف اليوم %@";
-"%@ pages" = "%@ صفحة";
-"%@ pages planned" = "%@ صفحة مخطط لها";
+"%@ pages" = "%@ {صفحة|صفحتين|صفحات|صفحة}";
+"%@ pages planned" = "%@ {صفحة|صفحتين|صفحات|صفحة} مخطط لها";
 "About %@ at your pace" = "تقريبًا %@ حسب سرعتك";
 "Add" = "إضافة";
 "Add a note or correction" = "أضف ملاحظة أو تصحيح";
@@ -178,7 +178,7 @@
 "Full square = your daily goal" = "المربع الكامل = هدفك اليومي";
 "Google Drive log" = "سجل جوجل درايف";
 "Heatmap" = "الخريطة الحرارية";
-"Imported %@ sessions from Forest" = "تم سحب %@ جلسة من فورست";
+"Imported %@ sessions from Forest" = "تم سحب %@ {جلسة|جلستين|جلسات|جلسة} من فورست";
 "Importing from Forest…" = "جاري السحب من فورست…";
 "Language" = "اللغة";
 "Last saved" = "آخر حفظ";
@@ -201,7 +201,7 @@
 "Planted %@ trees in Forest" = "تمت زراعة %@ شجرة في فورست";
 "Previous" = "السابق";
 "Recovered after the app closed" = "تم استرجاعها بعد ما انقفل التطبيق";
-"Restored %@ sessions from the log" = "تم استرجاع %@ جلسة من السجل";
+"Restored %@ sessions from the log" = "تم استرجاع %@ {جلسة|جلستين|جلسات|جلسة} من السجل";
 "Save now" = "احفظ الحين";
 "Saved sessions are permanent. If something is wrong, add a note to the session later." = "الجلسات المحفوظة نهائية. إذا فيها خطأ، أضف ملاحظة عليها بعدين.";
 "Saved sessions are permanent: they cannot be changed or deleted, only given notes. A full copy is also kept in the Files app: On My iPad › SlidePace." = "الجلسات المحفوظة نهائية: ما تنحذف ولا تتعدل، تقدر بس تضيف لها ملاحظات. ونسخة كاملة محفوظة كمان في تطبيق الملفات: على iPad › SlidePace.";
@@ -229,7 +229,7 @@
 "%@ studied" = "%@ مذاكرة";
 
 /* v3 */
-"%@ times · last %@" = "%@ مرات · آخرها %@";
+"%@ times · last %@" = "%@ {مرة|مرتين|مرات|مرة} · آخرها %@";
 "(default)" = "(تقدير افتراضي)";
 "(your average lesson)" = "(متوسط دروسك)";
 "(your page pace)" = "(سرعتك بالصفحة)";
@@ -269,7 +269,7 @@
 "Exam" = "الامتحان";
 "Exam %@" = "الامتحان %@";
 "Exam date" = "تاريخ الامتحان";
-"Exam in %@ days" = "الامتحان بعد %@ يوم";
+"Exam in %@ days" = "الامتحان بعد %@ {يوم|يومين|أيام|يوم}";
 "Exam passed" = "الامتحان مضى";
 "Exam today" = "الامتحان اليوم";
 "Fewer hours" = "ساعات أقل";
@@ -321,8 +321,8 @@
 "Worked out from your own study history: your pace, your hours, what's left." = "محسوبة من تاريخ مذاكرتك: سرعتك، ساعاتك، والباقي.";
 "Your pace" = "سرعتك";
 "Your pace, your finish dates" = "سرعتك ومواعيد انتهائك";
-"%@ cups" = "%@ أكواب";
-"%@ cups in total" = "%@ كوب بالمجموع";
+"%@ cups" = "%@ {كوب|كوبين|أكواب|كوب}";
+"%@ cups in total" = "%@ {كوب|كوبين|أكواب|كوب} بالمجموع";
 "%@ of %@ unlocked" = "%@ من %@ مفتوحة";
 "%@ in total" = "%@ بالمجموع";
 "%@ this committee" = "%@ هذي اللجنة";
@@ -382,7 +382,7 @@
 "Pixel Pomodoro" = "بكسل بومودورو";
 "Backup to Google Drive" = "النسخ الاحتياطي في Google Drive";
 "Pick a folder from Google Drive in the Files picker (the Google Drive app must be installed). SlidePace keeps two files there: SlidePace-log.csv (every session, easy to read) and SlidePace-backup.json (everything: sessions, notes, subjects, committees, lessons, coffee, achievements and settings). After deleting and reinstalling the app, choose the same folder and everything comes back. Nothing is ever deleted from these files." = "اختر مجلد من Google Drive في نافذة الملفات (لازم تطبيق Google Drive يكون منزّل). SlidePace يحفظ فيه ملفين: SlidePace-log.csv (كل الجلسات، سهل القراءة) و SlidePace-backup.json (كل شي: الجلسات والملاحظات والمواد واللجان والدروس والقهوة والإنجازات والإعدادات). إذا حذفت التطبيق ورجعت نزلته، اختر نفس المجلد وكل شي يرجع. ولا شي ينحذف من هذي الملفات أبدًا.";
-"Brought back: %@ sessions, %@ lessons, %@ coffees, %@ achievements" = "رجع: %@ جلسة، %@ درس، %@ قهوة، %@ إنجاز";
+"Brought back: %@ sessions, %@ lessons, %@ coffees, %@ achievements" = "رجع: %@ {جلسة|جلستين|جلسات|جلسة}، %@ {درس|درسين|دروس|درس}، %@ {قهوة|قهوتين|قهوات|قهوة}، %@ {إنجاز|إنجازين|إنجازات|إنجاز}";
 "Save a full backup file" = "احفظ ملف نسخة احتياطية كاملة";
 "Restore from a backup file" = "استرجع من ملف نسخة احتياطية";
 "This is not a SlidePace backup file." = "هذا مو ملف نسخة احتياطية من SlidePace.";
@@ -594,7 +594,7 @@
 "No subject in the file" = "المادة مو مكتوبة في الملف";
 "goes to %@" = "تنحط في %@";
 "Without a lecturer" = "بدون اسم دكتور";
-"%@ lectures added · %@ changed · %@ already there" = "انضافت %@ محاضرة · تغيّرت %@ · موجودة من قبل %@";
+"%@ lectures added · %@ changed · %@ already there" = "انضافت %@ {محاضرة|محاضرتين|محاضرات|محاضرة} · تغيّرت %@ · موجودة من قبل %@";
 "%@ is in" = "دخل جدول %@";
 "Postponed, no date yet" = "مؤجلة، ما تحدد موعدها";
 "Moves to %@" = "تنتقل إلى %@";
@@ -604,10 +604,10 @@
 "Half the time" = "نص الوقت";
 "%@ a day" = "%@ في اليوم";
 "%@ lessons · %@ timed" = "الدروس %@ · المسجّل وقتها %@";
-"%@ lessons" = "%@ درس";
+"%@ lessons" = "%@ {درس|درسين|دروس|درس}";
 "%@ without recorded time, counted at your average" = "%@ بدون وقت مسجّل، حسبتها بمعدلك";
-"Done in %@ days, on %@" = "تخلص خلال %@ يوم، يوم %@";
-"%@ days before the exam" = "قبل الامتحان بـ %@ يوم";
+"Done in %@ days, on %@" = "تخلص خلال %@ {يوم|يومين|أيام|يوم}، يوم %@";
+"%@ days before the exam" = "قبل الامتحان بـ %@ {يوم|يومين|أيام|يوم}";
 "too late: you need %@ a day" = "ما يلحق: تحتاج %@ في اليوم";
 "Moves online" = "تصير أونلاين";
 "Back in the classroom" = "ترجع حضوري";
@@ -616,8 +616,8 @@
 "In Forest" = "في فورست";
 "Here" = "هنا";
 "Oldest session" = "أقدم جلسة";
-"Send %@ SlidePace sessions Forest doesn't have" = "أرسل %@ جلسة مو موجودة في فورست";
-"%@ sessions · %@" = "%@ جلسة · %@";
+"Send %@ SlidePace sessions Forest doesn't have" = "أرسل %@ {جلسة|جلستين|جلسات|جلسة} مو موجودة في فورست";
+"%@ sessions · %@" = "%@ {جلسة|جلستين|جلسات|جلسة} · %@";
 "Your Forest profile counts %@ trees; the server handed over %@." = "حسابك في فورست يقول %@ شجرة، والسيرفر أعطاني %@.";
 "Imported" = "انسحبت";
 "Today in Forest" = "اليوم في فورست";
@@ -684,16 +684,16 @@
 "The day is yours" = "اليوم لك";
 "Challenge complete!" = "خلصت التحدي!";
 "Finish today's lecture" = "خلص محاضرة اليوم";
-"Finish %@ lectures" = "خلص %@ محاضرات";
+"Finish %@ lectures" = "خلص %@ {محاضرة|محاضرتين|محاضرات|محاضرة}";
 "Study %@" = "ذاكر %@";
 "One countdown of %@" = "عداد واحد %@";
-"Reach the bell %@ times" = "وصّل للجرس %@ مرات";
+"Reach the bell %@ times" = "وصّل للجرس %@ {مرة|مرتين|مرات|مرة}";
 "Finish 2 lectures" = "خلص محاضرتين";
 "Reach the bell twice" = "وصّل للجرس مرتين";
 "Study 2 subjects" = "ذاكر مادتين";
-"Study %@ subjects" = "ذاكر %@ مواد";
+"Study %@ subjects" = "ذاكر %@ {مادة|مادتين|مواد|مادة}";
 "%@ in the morning" = "%@ في الصباح";
-"Flip %@ slides" = "اقلب %@ سلايد";
+"Flip %@ slides" = "اقلب %@ {سلايد|سلايدين|سلايدات|سلايد}";
 "Picked to fit the hours you have" = "مختارة على قد ساعاتك";
 "All subjects together" = "كل المواد مع بعض";
 "No stopping before the bell" = "بدون توقف قبل الجرس";
@@ -709,7 +709,7 @@
 "Early start" = "بداية بدري";
 "Slides flipped" = "قلبت السلايدات";
 "One of today's challenges" = "من تحديات اليوم";
-"%@ crowns in the last 7 days" = "%@ تيجان في آخر 7 أيام";
+"%@ crowns in the last 7 days" = "%@ {تاج|تاجين|تيجان|تاج} في آخر 7 أيام";
 "Hide the lectures" = "أخفِ المحاضرات";
 "Show the lectures" = "اعرض المحاضرات";
 "%@ more from countdowns stopped early (time only)" = "%@ زيادة من عدادات وقفتها بدري (وقت بس)";
@@ -730,7 +730,7 @@
 "Since" = "من";
 "Done around" = "تخلص تقريبًا";
 "Studied %@" = "ذاكرت %@";
-"%@ slides done" = "%@ سلايد خلصت";
+"%@ slides done" = "%@ {سلايد|سلايدين|سلايدات|سلايد} خلصت";
 "since %@" = "من %@";
 "Stop" = "إيقاف";
 "Session on the Lock Screen" = "الجلسة على شاشة القفل";
@@ -744,3 +744,5 @@
 "The end of a countdown is heard in silent mode and Focus too." = "تسمع نهاية العداد حتى مع الصامت ووضع التركيز.";
 "Hear the bell" = "اسمع الجرس";
 "Swipe down from the top of the screen while you study: the card shows the time left, the slides done and today's hours, with buttons for the next slide and pause. You can still float the timer once by hand with the button next to the speaker." = "اسحب من أعلى الشاشة وأنت تذاكر: تطلع لك بطاقة فيها الوقت الباقي والسلايدات وساعات اليوم، وأزرار السلايد التالي والإيقاف. وتقدر تطلع النافذة العائمة مرة وحدة بيدك من الزر اللي جنب السماعة.";
+"Exam tomorrow" = "الامتحان بكرة";
+"just in time for the exam" = "على حد الامتحان";

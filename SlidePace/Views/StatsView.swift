@@ -120,7 +120,7 @@ struct SubjectBarRow: View {
                     }
             }
             .frame(height: 6)
-            Text("\(Fmt.num(total.sessions)) sessions · \(Fmt.num(total.slides)) slides")
+            Text(Lang.f("%@ sessions · %@ slides", Fmt.num(total.sessions), Fmt.num(total.slides)))
                 .font(.caption).foregroundStyle(.secondary)
         }
         .padding(.vertical, 4)
@@ -140,7 +140,7 @@ struct SessionRow: View {
                 Text(session.fileName.isEmpty ? Lang.t("Untitled") : session.fileName)
                     .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 HStack(spacing: 6) {
-                    Text(session.startedAt, format: .dateTime.day().month(.abbreviated).year().hour().minute())
+                    Text(Heat.dateTime(session.startedAt))
                     if session.source == .forest { Image(systemName: "tree.fill").foregroundStyle(Palette.under) }
                     if session.mode != .slides { Image(systemName: session.mode.symbol) }
                     if session.finishedCountdown { Image(systemName: "bell.fill").foregroundStyle(Palette.under) }
@@ -152,9 +152,9 @@ struct SessionRow: View {
             VStack(alignment: .trailing, spacing: 3) {
                 Text(Fmt.duration(session.activeSeconds)).font(.subheadline.weight(.semibold).monospacedDigit())
                 if let p = session.pagesDone {
-                    Text("\(Fmt.num(p)) pages").font(.caption).foregroundStyle(.secondary)
+                    Text(Lang.f("%@ pages", Fmt.num(p))).font(.caption).foregroundStyle(.secondary)
                 } else if session.slides > 0 {
-                    Text("\(Fmt.num(session.slides)) slides").font(.caption).foregroundStyle(.secondary)
+                    Text(Lang.f("%@ slides", Fmt.num(session.slides))).font(.caption).foregroundStyle(.secondary)
                 }
             }
         }
@@ -230,10 +230,10 @@ struct SubjectStatsView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(f.name).lineLimit(2)
                             if let spp = f.secondsPerPage {
-                                Text("\(Fmt.num(f.pages)) pages · \(Fmt.clock(spp)) per page · \(Fmt.num(f.sessions)) sessions")
+                                Text(Lang.f("%@ pages · %@ per page · %@ sessions", Fmt.num(f.pages), Fmt.clock(spp), Fmt.num(f.sessions)))
                                     .font(.caption).foregroundStyle(.secondary)
                             } else {
-                                Text("\(Fmt.num(f.slides)) slides · avg \(f.averageLap.map { Fmt.clock($0) } ?? "–")")
+                                Text(Lang.f("%@ slides · avg %@", Fmt.num(f.slides), f.averageLap.map { Fmt.clock($0) } ?? "–"))
                                     .font(.caption).foregroundStyle(.secondary)
                             }
                         }
@@ -272,8 +272,8 @@ struct SessionDetailView: View {
                 Section {
                     LabeledContent("Subject", value: s.shownSubject)
                     if !s.fileName.isEmpty { LabeledContent("Lesson", value: s.fileName) }
-                    LabeledContent("Started") { Text(s.startedAt, format: .dateTime.day().month().year().hour().minute()) }
-                    LabeledContent("Ended") { Text(s.endedAt, format: .dateTime.hour().minute()) }
+                    LabeledContent("Started") { Text(Heat.dateTime(s.startedAt)) }
+                    LabeledContent("Ended") { Text(Heat.formatter("jmm").string(from: s.endedAt)) }
                     LabeledContent("Studied", value: Fmt.clock(s.activeSeconds))
                     LabeledContent("Mode") { Text(s.mode.title) }
                     if let m = s.method.flatMap(StudyMethod.init(rawValue:)) { LabeledContent("Study method", value: Lang.t(m.title)) }
@@ -299,7 +299,7 @@ struct SessionDetailView: View {
                     ForEach(store.notes(for: s.id)) { n in
                         VStack(alignment: .leading, spacing: 4) {
                             Text(n.text)
-                            Text(n.createdAt, format: .dateTime.day().month().year().hour().minute())
+                            Text(Heat.dateTime(n.createdAt))
                                 .font(.caption2).foregroundStyle(.tertiary)
                         }
                         .accessibilityIdentifier("noteRow")

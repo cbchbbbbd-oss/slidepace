@@ -898,9 +898,9 @@ struct RevisionScreen: View {
         guard p.again > 0 else { return "" }
         let days = Int((p.again / (perDay * 3600)).rounded(.up))
         let end = AppCalendar.current.date(byAdding: .day, value: max(0, days - 1), to: Date()) ?? Date()
-        var t = Lang.f("Done in %@ days, on %@", Fmt.num(days), Heat.formatter("EEEdMMM").string(from: end))
+        var t = Lang.f("Done in %@ days, on %@", Fmt.num(days), Heat.formatter(Lang.isArabic ? "EEEEdMMMM" : "EEEdMMM").string(from: end))
         if let left = c?.daysToExam(), left > 0 {
-            t += " · " + (days <= left ? Lang.f("%@ days before the exam", Fmt.num(left - days)) : Lang.f("too late: you need %@ a day", Fmt.duration(p.again / Double(left))))
+            t += " · " + (days == left ? Lang.t("just in time for the exam") : days < left ? Lang.f("%@ days before the exam", Fmt.num(left - days)) : Lang.f("too late: you need %@ a day", Fmt.duration(p.again / Double(left))))
         }
         return t
     }

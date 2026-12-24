@@ -266,7 +266,7 @@ struct SessionView: View {
     private var stopwatchRow: some View {
         VStack(spacing: 6) {
             if let p = engine.pagesPlanned {
-                Text("\(Fmt.num(p)) pages planned").font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
+                Text(Lang.f("%@ pages planned", Fmt.num(p))).font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
                     .accessibilityIdentifier("pagesPlannedLabel")
             }
             if let finish = engine.expectedFinish {

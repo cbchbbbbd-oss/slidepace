@@ -243,25 +243,17 @@ struct SettingsView: View {
     private var studyingSection: some View {
         Section {
             Toggle(isOn: $settings.sessionCard) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Label("Session on the Lock Screen", systemImage: "lock.ipad")
-                    Text(cardLine).font(.caption).foregroundStyle(.secondary)
-                }
+                SwitchLabel(title: "Session on the Lock Screen", symbol: "lock.ipad", detail: cardLine)
             }
             .accessibilityIdentifier("sessionCardToggle")
             Toggle(isOn: $settings.autoFloat) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Label("Floating window when I leave the app", systemImage: "pip")
-                    Text(settings.autoFloat ? Lang.t("On: a small window stays over other apps. It uses more battery.") : Lang.t("Off: nothing follows you. The timer keeps running.")).font(.caption).foregroundStyle(.secondary)
-                }
+                SwitchLabel(title: "Floating window when I leave the app", symbol: "pip",
+                            detail: settings.autoFloat ? Lang.t("On: a small window stays over other apps. It uses more battery.") : Lang.t("Off: nothing follows you. The timer keeps running."))
             }
             .accessibilityIdentifier("autoFloatToggle")
             if BellAlarm.isPossible {
                 Toggle(isOn: $settings.bellBreaksThrough) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Label("Bell rings like an alarm", systemImage: "alarm")
-                        Text("The end of a countdown is heard in silent mode and Focus too.").font(.caption).foregroundStyle(.secondary)
-                    }
+                    SwitchLabel(title: "Bell rings like an alarm", symbol: "alarm", detail: Lang.t("The end of a countdown is heard in silent mode and Focus too."))
                 }
                 .accessibilityIdentifier("bellAlarmToggle")
                 .onChange(of: settings.bellBreaksThrough) { _, on in if on { Task { await BellAlarm.ask() } } }
@@ -293,7 +285,7 @@ struct SettingsView: View {
                     }
                 }
                 if drive.restored > 0 {
-                    Label("Restored \(Fmt.num(drive.restored)) sessions from the log", systemImage: "arrow.down.doc")
+                    Label(Lang.f("Restored %@ sessions from the log", Fmt.num(drive.restored)), systemImage: "arrow.down.doc")
                         .foregroundStyle(Palette.under)
                 }
                 if drive.lastRestore.total > 0 {
@@ -643,5 +635,22 @@ struct ThemeSwatch: View {
         .buttonStyle(PressScaleStyle())
         .accessibilityIdentifier("\(prefix)-\(theme.id)")
         .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+/// A switch's symbol, its name, and one line about what it does. The symbol stands beside the name, as in every other row.
+private struct SwitchLabel: View {
+    let title: LocalizedStringKey
+    let symbol: String
+    let detail: String
+    var body: some View {
+        Label {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                Text(detail).font(.caption).foregroundStyle(.secondary)
+            }
+        } icon: {
+            Image(systemName: symbol)
+        }
     }
 }

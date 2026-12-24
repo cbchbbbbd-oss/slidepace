@@ -24,8 +24,58 @@ enum Lang {
     }
 
     static func f(_ key: String, _ args: CVarArg...) -> String {
-        String(format: t(key), arguments: args)
+        let form = code == "en" ? englishForms[key] ?? t(key) : t(key)
+        let s = String(format: form, arguments: args)
+        return form.contains("{") ? agree(s) : s
     }
+
+    /// Makes each noun go with the number before it. A phrase holds the forms in braces:
+    /// Arabic "%@ {يوم|يومين|أيام|يوم}" for 1 | 2 | 3 to 10 | the rest (1 and 2 are said by the word alone), English "%@ {day|days}".
+    static func agree(_ s: String) -> String {
+        var out = "", rest = Substring(s)
+        while let open = rest.firstIndex(of: "{"), let close = rest[open...].firstIndex(of: "}") {
+            let head = String(rest[..<open])
+            let forms = rest[rest.index(after: open)..<close].split(separator: "|", omittingEmptySubsequences: false).map(String.init)
+            rest = rest[rest.index(after: close)...]
+            // the number stands right before the braces
+            var end = head.endIndex
+            while end > head.startIndex, head[head.index(before: end)] == " " { end = head.index(before: end) }
+            var start = end
+            while start > head.startIndex, head[head.index(before: start)].isNumber { start = head.index(before: start) }
+            let n = Int(head[start..<end]) ?? 0
+            if forms.count == 4 {
+                out += n == 1 || n == 2 ? String(head[..<start]) + forms[n - 1] : head + forms[(3...10).contains(n % 100) ? 2 : 3]
+            } else {
+                out += head + (n == 1 ? forms[0] : forms[forms.count - 1])
+            }
+        }
+        return out + String(rest)
+    }
+
+    /// English phrases that can be about one thing. (The Arabic forms are in its own file.)
+    private static let englishForms: [String: String] = [
+        "%@ days": "%@ {day|days}",
+        "Done in %@ days, on %@": "Done in %@ {day|days}, on %@",
+        "%@ days before the exam": "%@ {day|days} before the exam",
+        "%@ sessions · %@ slides": "%@ {session|sessions} · %@ {slide|slides}",
+        "%@ sessions · %@": "%@ {session|sessions} · %@",
+        "%@ slides": "%@ {slide|slides}",
+        "%@ slides · avg %@": "%@ {slide|slides} · avg %@",
+        "%@ slides done": "%@ {slide|slides} done",
+        "%@ pages": "%@ {page|pages}",
+        "%@ pages planned": "%@ {page|pages} planned",
+        "%@ pages · %@ per page · %@ sessions": "%@ {page|pages} · %@ per page · %@ {session|sessions}",
+        "%@ lessons": "%@ {lesson|lessons}",
+        "%@ lectures added · %@ changed · %@ already there": "%@ {lecture|lectures} added · %@ changed · %@ already there",
+        "%@ cups": "%@ {cup|cups}",
+        "%@ cups in total": "%@ {cup|cups} in total",
+        "Delivered (%@) · %@ sessions": "Delivered (%@) · %@ {session|sessions}",
+        "Restored %@ sessions from the log": "Restored %@ {session|sessions} from the log",
+        "Imported %@ sessions from Forest": "Imported %@ {session|sessions} from Forest",
+        "Send %@ SlidePace sessions Forest doesn't have": "Send %@ SlidePace {session|sessions} Forest doesn't have",
+        "Brought back: %@ sessions, %@ lessons, %@ coffees, %@ achievements":
+            "Brought back: %@ {session|sessions}, %@ {lesson|lessons}, %@ {coffee|coffees}, %@ {achievement|achievements}",
+    ]
 
     /// Joins pieces into one line. In Arabic each piece keeps its own direction, so an English name can't shuffle the numbers after it.
     static func line(_ parts: [String]) -> String {
@@ -70,6 +120,7 @@ struct AppEnvironment: ViewModifier {
     func body(content: Content) -> some View {
         let v = content
             .environment(\.locale, Lang.locale)
+            .environment(\.calendar, AppCalendar.current)
             .environment(\.layoutDirection, Lang.direction)
             .environment(\.theme, settings.theme)
             .preferredColorScheme(settings.theme.scheme)

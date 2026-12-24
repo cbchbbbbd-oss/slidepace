@@ -17,4 +17,19 @@ for k, f in sorted(found.items(), key=lambda x: x[1]):
     key = re.sub(r'\\\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)', '%@', k)
     if key not in have and k not in have: out.append((f.split('/')[-1], key))
 for f, k in out: print(f'{f}: {k}')
-sys.exit(0)
+
+# phrases with forms in braces ("%@ {يوم|يومين|أيام|يوم}") only work through Lang.f
+arabic = dict(re.findall(r'^"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)";', open('SlidePace/Resources/ar.lproj/Localizable.strings').read(), re.M))
+forms = {k for k, v in arabic.items() if '{' in v}
+bad = []
+for k in forms:
+    for body in re.findall(r'\{([^{}]*)\}', arabic[k]):
+        if body.count('|') != 3: bad.append(f'{k}: needs four forms, has {{{body}}}')
+    if k.count('%@') != arabic[k].count('%@'): bad.append(f'{k}: number of %@')
+for f in glob.glob('SlidePace/**/*.swift', recursive=True):
+    s = open(f).read()
+    for m in re.finditer(lit, s):
+        key = re.sub(r'\\\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)', '%@', m[1])
+        if key in forms and not s[:m.start()].rstrip().endswith('Lang.f(') and not f.endswith('Lang.swift'): bad.append(f'{f}: "{m[1]}" must go through Lang.f')
+for b in bad: print('FORMS', b)
+sys.exit(1 if bad else 0)

@@ -441,7 +441,7 @@ final class FlowUITests: SlidePaceUITestCase {
         waitLabel("webhookStatus", contains: "Delivered (200)", timeout: 15)
         tap("sendPendingButton")
         waitLabel("pendingCount", equals: "0", timeout: 15)
-        waitLabel("webhookStatus", contains: "1 sessions")
+        waitLabel("webhookStatus", contains: "1 session")
         XCTAssertFalse(wait("sendPendingButton").isEnabled)
         XCTAssertEqual(toggleSwitch("autoSendToggle"), "0")
         XCTAssertEqual(toggleSwitch("autoSendToggle"), "1")

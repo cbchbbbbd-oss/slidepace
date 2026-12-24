@@ -18,7 +18,7 @@ jobs:
     needs: first
     if: ${{ !cancelled() && needs.first.outputs.done != 'yes' }}
     uses: ./.github/workflows/check.yml
-    with: { runner: macos-15, shard: "${{ inputs.shard }}" }
+    with: { runner: macos-26, shard: "${{ inputs.shard }}" }
   third:
     needs: [first, second]
     if: ${{ !cancelled() && needs.first.outputs.done != 'yes' && needs.second.outputs.done != 'yes' }}

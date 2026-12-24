@@ -322,7 +322,10 @@ struct InsightsScreen: View {
                     }
                     .frame(height: 10)
                     .clipShape(Capsule())
-                    FlowRow(items: breakdown.map { "\($0.committee?.name ?? Lang.t("Before committees")): \(Fmt.duration($0.seconds))" })
+                    FlowRow(items: breakdown.map { b in
+                        let name = b.committee?.name ?? Lang.t("Before committees"), time = Fmt.duration(b.seconds)
+                        return Lang.isArabic ? Lang.line([name, time]) : "\(name): \(time)"
+                    })
                 }
                 Divider()
                 HStack(alignment: .top, spacing: 12) {

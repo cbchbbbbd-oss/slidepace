@@ -172,16 +172,17 @@ struct AchievementsScreen: View {
                 }
                 .frame(width: 56, height: 56)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(Lang.t(info.title)).font(.headline)
+                    Text(Lang.t(info.title)).font(.headline).lineLimit(1).minimumScaleFactor(0.75)
                     Text(Lang.t(info.detail)).font(.caption).foregroundStyle(.secondary).lineLimit(2)
                     if let last = unlocked.last {
                         Text(unlocked.count > 1 ? Lang.f("%@ times · last %@", Fmt.num(unlocked.count), Heat.formatter("dMMMyyyy").string(from: last.date))
                              : Heat.formatter("dMMMyyyy").string(from: last.date))
-                            .font(.caption2.weight(.semibold)).foregroundStyle(theme.accent)
+                            .font(.caption2.weight(.semibold)).foregroundStyle(theme.accent).lineLimit(1).minimumScaleFactor(0.8)
                     }
                 }
                 Spacer(minLength: 0)
             }
+            .frame(minHeight: 74)   // as tall as its neighbours, whatever it says
             .opacity(on ? 1 : 0.7)
         }
         .accessibilityElement(children: .combine)
@@ -306,7 +307,7 @@ struct CommitteeBar: View {
                     if let c = store.currentCommittee {
                         Text(c.name).font(theme.titleFont(20)).foregroundStyle(.primary).lineLimit(1).minimumScaleFactor(0.7).accessibilityIdentifier("currentCommittee")
                         if let d = c.daysToExam() {
-                            Text(d > 0 ? Lang.f("Exam in %@ days", Fmt.num(d)) : d == 0 ? Lang.t("Exam today") : Lang.t("Exam passed"))
+                            Text(d > 1 ? Lang.f("Exam in %@ days", Fmt.num(d)) : d == 1 ? Lang.t("Exam tomorrow") : d == 0 ? Lang.t("Exam today") : Lang.t("Exam passed"))
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(d <= 7 && d >= 0 ? Palette.over : theme.accent)
                                 .lineLimit(1)
@@ -538,7 +539,7 @@ struct ChallengesPanel: View {
             .accessibilityIdentifier("challengeCheck-\(p.name)")
             VStack(alignment: .leading, spacing: 1) {
                 Text(p.name).font(.subheadline.weight(.semibold)).strikethrough(p.isDone).lineLimit(1)
-                Text(verbatim: "\(subject?.name ?? "") · " + (p.isDone ? Lang.t("Done") : e.leftText))
+                Text(verbatim: Lang.line([subject?.name ?? "", p.isDone ? Lang.t("Done") : e.leftText].filter { !$0.isEmpty }))
                     .font(.caption).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer(minLength: 4)
