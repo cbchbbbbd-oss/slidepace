@@ -1,0 +1,81 @@
+Command line invocation:
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project SlidePace.xcodeproj -scheme SlidePace -destination id=A06FB97E-B554-44BE-90E9-A8D16B1BF9C6 -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:SlidePaceUITests/FreezeHuntTests/testRealMinutes" -test-timeouts-enabled YES -default-test-execution-time-allowance 3000 -maximum-test-execution-time-allowance 3000
+
+2026-12-24 18:09:54.611893+0000 SlidePaceUITests-Runner[28211:77254] [Default] Running tests...
+2026-12-24 18:09:54.915682+0000 SlidePaceUITests-Runner[28211:77254] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-24 18:10:31.631.
+Test Suite 'SlidePaceUITests.xctest' started at 2026-12-24 18:10:31.634.
+Test Suite 'FreezeHuntTests' started at 2026-12-24 18:10:31.635.
+Test Case '-[SlidePaceUITests.FreezeHuntTests testRealMinutes]' started.
+    t =     0.01s Start Test at 2026-12-24 18:10:31.642
+    t =    36.35s Set Up
+    t =    36.76s     Setting device orientation to Portrait
+    t =    37.01s         Device orientation changed to Portrait
+    t =    37.72s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =    38.51s         Wait for com.apple.springboard to idle
+    t =    39.46s Open io.github.mohammedalsaifm4.slidepace
+    t =    39.46s     Launch io.github.mohammedalsaifm4.slidepace
+    t =    95.11s         Setting up automation session
+    t =   104.56s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   121.85s Waiting 6.0s for "emptyAddSubject" Any to exist
+    t =   122.95s     Checking `Expect predicate `existsNoRetry == 1` for object "emptyAddSubject" Any`
+    t =   123.03s         Checking existence of `"emptyAddSubject" Any`
+    t =   128.14s         Capturing element debug description
+    t =   128.15s     Checking existence of `"emptyAddSubject" Any`
+    t =   135.76s Waiting 5.0s for "emptyAddSubject" Any to exist
+    t =   136.82s     Checking `Expect predicate `existsNoRetry == 1` for object "emptyAddSubject" Any`
+    t =   137.63s         Checking existence of `"emptyAddSubject" Any`
+    t =   141.11s         Capturing element debug description
+    t =   141.12s     Checking existence of `"emptyAddSubject" Any`
+    t =   157.39s Tap "emptyAddSubject" Any
+    t =   157.39s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   157.40s     Find the "emptyAddSubject" Any
+    t =   159.03s     Check for interrupting elements affecting "emptyAddSubject" Button
+    t =   160.09s         Wait for com.apple.springboard to idle
+    t =   160.42s     Synthesize event
+    t =   161.65s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   165.91s Waiting 6.0s for "subjectNameField" Any to exist
+    t =   166.96s     Checking `Expect predicate `existsNoRetry == 1` for object "subjectNameField" Any`
+    t =   166.96s         Checking existence of `"subjectNameField" Any`
+    t =   172.18s         Capturing element debug description
+    t =   172.18s     Checking existence of `"subjectNameField" Any`
+    t =   184.63s Waiting 5.0s for "subjectNameField" Any to exist
+    t =   185.64s     Checking `Expect predicate `existsNoRetry == 1` for object "subjectNameField" Any`
+    t =   185.64s         Checking existence of `"subjectNameField" Any`
+    t =   189.98s         Capturing element debug description
+    t =   189.98s     Checking existence of `"subjectNameField" Any`
+    t =   194.78s Tap "subjectNameField" Any
+    t =   194.78s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   194.79s     Find the "subjectNameField" Any
+    t =   199.36s     Check for interrupting elements affecting "subjectNameField" TextField
+    t =   200.17s         Wait for com.apple.springboard to idle
+    t =   200.43s     Synthesize event
+    t =   200.78s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   251.10s Type 'Pathology' into "subjectNameField" TextField
+    t =   251.10s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   258.86s     Find the "subjectNameField" TextField
+    t =   289.89s         Find the "subjectNameField" TextField (retry 1)
+    t =   320.93s         Find the "subjectNameField" TextField (retry 2)
+    t =   350.96s         Collecting debug information to assist test failure triage
+    t =   350.96s             Requesting snapshot of accessibility hierarchy for app with pid 30929
+    t =   411.00s         Requesting snapshot of accessibility hierarchy for app with pid 30929
+/Users/runner/work/slidepace/slidepace/SlidePaceUITests/FlowUITests.swift:111: error: -[SlidePaceUITests.FreezeHuntTests testRealMinutes] : Failed to get matching snapshot: Timed out while evaluating UI query.
+    t =   668.02s Tear Down
+Test Case '-[SlidePaceUITests.FreezeHuntTests testRealMinutes]' failed (682.647 seconds).
+Test Suite 'FreezeHuntTests' failed at 2026-12-24 18:21:54.288.
+	 Executed 1 test, with 1 failure (0 unexpected) in 682.647 (682.653) seconds
+Test Suite 'SlidePaceUITests.xctest' failed at 2026-12-24 18:21:54.291.
+	 Executed 1 test, with 1 failure (0 unexpected) in 682.647 (682.657) seconds
+Test Suite 'Selected tests' failed at 2026-12-24 18:21:54.293.
+	 Executed 1 test, with 1 failure (0 unexpected) in 682.647 (682.662) seconds
+2026-12-24 18:25:27.795 xcodebuild[24599:68022] [MT] IDETestOperationsObserverDebug: 1014.433 elapsed -- Testing started completed.
+2026-12-24 18:25:27.795 xcodebuild[24599:68022] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-24 18:25:27.795 xcodebuild[24599:68022] [MT] IDETestOperationsObserverDebug: 1014.433 sec, +1014.433 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/slidepace/slidepace/build/dd/Logs/Test/Test-SlidePace-2026.12.24_18-08-23-+0000.xcresult
+
+** TEST EXECUTE FAILED **
+
+Testing started
