@@ -5,18 +5,16 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: hunt
-  cancel-in-progress: true
+  group: hunt-${{ github.sha }}
+  cancel-in-progress: false
 jobs:
   hunt:
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: arm-minute, runner: macos-15, test: testRealMinutes }
-          - { name: arm-fast, runner: macos-15, test: testFastTicks }
-          - { name: intel-minute, runner: macos-15-intel, test: testRealMinutes }
-          - { name: intel-fast, runner: macos-15-intel, test: testFastTicks }
+          - { name: intel-minute, runner: macos-15-intel, tests: "SlidePaceUITests/FreezeHuntTests/testRealMinutes" }
+          - { name: intel-flows, runner: macos-15-intel, tests: "SlidePaceUITests/FlowUITests/testSettingsSoundsTogglesAndSanad SlidePaceUITests/FlowUITests/testSubjectsEditorButtons" }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
     defaults:
@@ -62,13 +60,13 @@ jobs:
           rc=$?; grep -E "error:|\*\* " "$OUT/logs/10-build.log" | sort -u | tail -40; exit $rc
       - name: Hunt
         continue-on-error: true
-        timeout-minutes: 60
+        timeout-minutes: 80
         run: |
           : > "$OUT/logs/20-tests.log"
           nohup python3 ci/watch_hangs.py "$OUT/logs/samples" "$OUT/logs/20-tests.log" > "$OUT/logs/watch.log" 2>&1 &
           set +e
           xcodebuild test-without-building -project SlidePace.xcodeproj -scheme SlidePace -destination "id=$UDID" -derivedDataPath build/dd \
-            -parallel-testing-enabled NO -only-testing:SlidePaceUITests/FreezeHuntTests/${{ matrix.test }} \
+            -parallel-testing-enabled NO $(for o in ${{ matrix.tests }}; do printf -- '-only-testing:%s ' "$o"; done) \
             -test-timeouts-enabled YES -default-test-execution-time-allowance 3000 -maximum-test-execution-time-allowance 3000 >> "$OUT/logs/20-tests.log" 2>&1
           rc=$?
           grep -E "HUNT .*(ok|FROZEN|rounds)|Test Case .*(passed|failed)" "$OUT/logs/20-tests.log" | tail -80
