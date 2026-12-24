@@ -1,0 +1,12 @@
+name: Stop old checks
+on:
+  push:
+    branches: [stop-old]
+concurrency:
+  group: slidepace
+  cancel-in-progress: true
+jobs:
+  stop:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo stopped
