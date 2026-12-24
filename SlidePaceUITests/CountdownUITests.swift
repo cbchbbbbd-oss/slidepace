@@ -152,6 +152,39 @@ final class CountdownUITests: SlidePaceUITestCase {
         XCTAssertFalse(el("share-General study").exists && label("todayTotal") == "")
     }
 
+    /// The minute changes while a sheet, a menu or a question lies over the home screen: it must go on answering, and tell the new time.
+    func testTheMinuteChangesUnderSheetsAndMenus() {
+        launch()
+        addSubject("Pathology")
+        for (i, what) in ["editor", "archive", "menu", "editor", "archive"].enumerated() {
+            let before = label("homeRingsAt")
+            switch what {
+            case "editor":
+                tap("subjectMenu-Pathology"); tapButton(id: "editSubject", title: "Edit")
+                tap("secondsPlus")
+                intoTheNextMinute(by: Double(i) * 0.4)
+                tap("editorSave")
+            case "menu":
+                tap("daySubject")
+                intoTheNextMinute(by: 0.2)
+                tapButton(id: "daySubject-Pathology", title: "Pathology")
+            default:
+                tap("subjectMenu-Pathology")
+                intoTheNextMinute(by: Double(i) * 0.3)
+                tapButton(id: "archiveSubject", title: "Archive")
+                dismissDialog(cancelTitle: "Cancel")
+            }
+            XCTAssertTrue(el("dayStart").waitForExistence(timeout: 25), "frozen after \(what)")
+            XCTAssertNotEqual(label("homeRingsAt"), before, "the time stood still under \(what)")
+        }
+        tap("length-45"); waitLabel("lengthValue", contains: "45")
+    }
+
+    /// Sleeps until `s` seconds after the next full minute.
+    private func intoTheNextMinute(by s: TimeInterval) {
+        Thread.sleep(forTimeInterval: 60 - Date().timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 60) + s)
+    }
+
     /// Leaves the app, pulls Notification Center down and uses the card there.
     func testTheCardInNotificationCenter() {
         XCUIDevice.shared.orientation = .landscapeLeft

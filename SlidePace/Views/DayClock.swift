@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 
 /// Something asked the app to start studying at once (a shortcut, a challenge, a link).
@@ -103,6 +104,63 @@ struct DayDial: View, Animatable {
     }
 }
 
+// MARK: The time of day
+
+/// The time of day, to the minute, for the few words on screen that depend on it.
+///
+/// A plain timer on purpose: SwiftUI's own `TimelineView(.everyMinute)` could freeze the home screen
+/// when the minute changed while a sheet or a menu was open over it.
+@MainActor
+final class MinuteClock: ObservableObject {
+    static let shared = MinuteClock()
+    @Published private(set) var now: Date
+    private var timer: Timer?
+    private var bag = Set<AnyCancellable>()
+    private let clock: () -> Date
+
+    init(clock: @escaping () -> Date = Date.init) {
+        self.clock = clock
+        now = clock()
+        let center = NotificationCenter.default
+        // the iPad slept, the time zone changed, or someone set the clock
+        for n in [UIApplication.didBecomeActiveNotification, UIApplication.significantTimeChangeNotification, .NSSystemClockDidChange] {
+            center.publisher(for: n).receive(on: RunLoop.main).sink { [weak self] _ in MainActor.assumeIsolated { self?.look() } }.store(in: &bag)
+        }
+        wait()
+    }
+
+    /// Takes the time again. Tells the screen only when the minute is another one.
+    func look() {
+        let t = clock()
+        if Int((t.timeIntervalSinceReferenceDate / 60).rounded(.down)) != Int((now.timeIntervalSinceReferenceDate / 60).rounded(.down)) { now = t }
+        wait()
+    }
+
+    /// Seconds from `t` until the next full minute.
+    nonisolated static func untilNext(_ t: Date) -> TimeInterval {
+        60 - t.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 60)
+    }
+
+    private func wait() {
+        timer?.invalidate()
+        let t = Timer(timeInterval: Self.untilNext(clock()) + 0.05, repeats: false) { [weak self] _ in MainActor.assumeIsolated { self?.look() } }
+        t.tolerance = 0.5
+        RunLoop.main.add(t, forMode: .default)   // not in the middle of a drag
+        timer = t
+    }
+}
+
+/// When the bell would ring if you started now.
+private struct RingsAt: View {
+    let minutes: Int
+    @ObservedObject private var clock = MinuteClock.shared
+    var body: some View {
+        Text(Lang.f("Rings at %@", Fmt.time(clock.now.addingTimeInterval(Double(minutes) * 60))))
+            .font(.subheadline).foregroundStyle(.secondary)
+            .accessibilityIdentifier("homeRingsAt")
+    }
+}
+
 // MARK: Choosing a length
 
 /// A ruler you pull sideways, one mark for every 5 minutes up to 3 hours.
@@ -186,10 +244,7 @@ struct LengthPicker: View {
                     BigDuration(seconds: Double(minutes) * 60, size: 46)
                         .contentTransition(.numericText())
                         .accessibilityIdentifier("lengthValue")
-                    TimelineView(.everyMinute) { t in
-                        Text(Lang.f("Rings at %@", Fmt.time(t.date.addingTimeInterval(Double(minutes) * 60))))
-                            .font(.subheadline).foregroundStyle(.secondary)
-                    }
+                    RingsAt(minutes: minutes)
                 }
                 .frame(maxWidth: .infinity)
                 stepButton("plus", 5, id: "lengthPlus", label: "More time").disabled(minutes >= Countdown.range.upperBound)
@@ -432,6 +487,8 @@ struct Burst: View {
     let colors: [Color]
     var count = 150
     @State private var began = Date()
+    /// Nothing is drawn any more, so the screen may rest.
+    @State private var over = false
     @Environment(\.theme) private var theme
 
     private struct Bit { var angle, speed, size, spin, delay: Double; var color: Int }
@@ -442,11 +499,15 @@ struct Burst: View {
     }()
 
     var body: some View {
-        if UIAccessibility.isReduceMotionEnabled { EmptyView() } else if LaunchOptions.isUITest {
+        if UIAccessibility.isReduceMotionEnabled || over { EmptyView() } else if LaunchOptions.isUITest {
             Canvas { g, s in draw(&g, s, 0.75) }.allowsHitTesting(false).accessibilityHidden(true)
         } else {
             TimelineView(.animation) { t in Canvas { g, s in draw(&g, s, t.date.timeIntervalSince(began)) } }
                 .allowsHitTesting(false).accessibilityHidden(true)
+                .task {
+                    try? await Task.sleep(for: .seconds(3))
+                    over = true
+                }
         }
     }
 
