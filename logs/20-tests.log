@@ -1,0 +1,26 @@
+Command line invocation:
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project SlidePace.xcodeproj -scheme SlidePace -destination id=76252D14-9802-403B-9CCD-08212810EAF4 -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:SlidePaceUITests/FlowUITests" -test-timeouts-enabled YES -default-test-execution-time-allowance 2400 -maximum-test-execution-time-allowance 2700 -resultBundlePath /Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+Writing result bundle at path:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+2026-12-24 19:31:42.521879+0000 SlidePaceUITests-Runner[23137:67785] [Default] Running tests...
+2026-12-24 19:31:42.754341+0000 SlidePaceUITests-Runner[23137:67785] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+2026-12-24 19:32:50.657662+0000 SlidePaceUITests-Runner[23137:67785] [Default] Failed to initialize for UI testing: Error Domain=XCTDaemonErrorDomain Code=18 "Timed out waiting for AX loaded notification" UserInfo={NSLocalizedDescription=Timed out waiting for AX loaded notification}
+
+
+*** If you believe this error represents a bug, please attach the result bundle at /Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+2026-12-24 19:35:20.875 xcodebuild[19734:59321] [MT] IDETestOperationsObserverDebug: 284.594 elapsed -- Testing started completed.
+2026-12-24 19:35:20.875 xcodebuild[19734:59321] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-24 19:35:20.875 xcodebuild[19734:59321] [MT] IDETestOperationsObserverDebug: 284.594 sec, +284.594 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+Testing failed:
+	SlidePaceUITests-Runner (23137) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out waiting for AX loaded notification))
+
+** TEST EXECUTE FAILED **
+
+Testing started
