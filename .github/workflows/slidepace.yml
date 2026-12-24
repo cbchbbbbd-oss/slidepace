@@ -1,8 +1,7 @@
 name: SlidePace
 
-# Tests, screenshots and the IPA. The work is split over four Macs (ci/shards.py); add [only:Target/Class/test ...]
-# to a commit message to run just those tests. GitHub sometimes has no free Mac: what was not picked up is asked for
-# again, and in the end goes to the older Intel machines, which are always free but slow.
+# Tests, screenshots and the IPA, split over four Macs (ci/shards.py).
+# In a commit message: [only:Target/Class/test ...] runs just those tests, [shards:flows plans] just those parts.
 on:
   push:
     branches: [main, slidepace]
@@ -12,7 +11,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: slidepace
+  group: slidepace-${{ github.ref_name }}
   cancel-in-progress: true
 
 jobs:
@@ -25,45 +24,14 @@ jobs:
       - id: s
         env:
           COMMIT_MSG: ${{ github.event.head_commit.message }}
-        run: echo "shards=$(python3 ci/shards.py plan "$COMMIT_MSG")" | tee -a "$GITHUB_OUTPUT"
+        run: echo "shards=$(python3 ci/shards.py "$COMMIT_MSG")" | tee -a "$GITHUB_OUTPUT"
 
-  first:
+  check:
     needs: plan
-    uses: ./.github/workflows/check.yml
-    with: { runner: macos-15, shards: "${{ needs.plan.outputs.shards }}" }
-
-  left1:
-    needs: [plan, first]
-    if: always()
-    runs-on: ubuntu-latest
-    outputs:
-      shards: ${{ steps.s.outputs.shards }}
-    steps: &left
-      - uses: actions/checkout@v4
-      - id: s
-        env:
-          PLAN: ${{ needs.plan.outputs.shards }}
-        run: |
-          git ls-remote origin > refs.txt
-          if ! grep -q "^$GITHUB_SHA.refs/heads/$GITHUB_REF_NAME$" refs.txt; then echo "a newer push took over"; echo 'shards=[]' >> "$GITHUB_OUTPUT"; exit 0; fi
-          echo "shards=$(grep "ci-logs/slidepace-$GITHUB_RUN_NUMBER-" refs.txt | python3 ci/shards.py left "$PLAN")" | tee -a "$GITHUB_OUTPUT"
-
-  second:
-    needs: left1
-    if: always() && needs.left1.outputs.shards != '[]'
-    uses: ./.github/workflows/check.yml
-    with: { runner: macos-15, shards: "${{ needs.left1.outputs.shards }}" }
-
-  left2:
-    needs: [plan, second]
-    if: always()
-    runs-on: ubuntu-latest
-    outputs:
-      shards: ${{ steps.s.outputs.shards }}
-    steps: *left
-
-  third:
-    needs: left2
-    if: always() && needs.left2.outputs.shards != '[]'
-    uses: ./.github/workflows/check.yml
-    with: { runner: macos-15-intel, shards: "${{ needs.left2.outputs.shards }}" }
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    name: ${{ matrix.shard.name }}
+    uses: ./.github/workflows/shard.yml
+    with: { shard: "${{ toJSON(matrix.shard) }}" }

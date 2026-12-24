@@ -1,0 +1,31 @@
+name: One shard
+
+# GitHub sometimes has no free Apple-silicon Mac for a quarter of an hour and gives up. Then the shard is asked for
+# again, and in the end goes to an Intel Mac: always free, but about four times slower.
+on:
+  workflow_call:
+    inputs:
+      shard: { type: string, required: true }
+
+permissions:
+  contents: write
+
+jobs:
+  first:
+    uses: ./.github/workflows/check.yml
+    with: { runner: macos-15, shard: "${{ inputs.shard }}" }
+  second:
+    needs: first
+    if: ${{ !cancelled() && needs.first.outputs.done != 'yes' }}
+    uses: ./.github/workflows/check.yml
+    with: { runner: macos-15, shard: "${{ inputs.shard }}" }
+  third:
+    needs: [first, second]
+    if: ${{ !cancelled() && needs.first.outputs.done != 'yes' && needs.second.outputs.done != 'yes' }}
+    uses: ./.github/workflows/check.yml
+    with: { runner: macos-15, shard: "${{ inputs.shard }}" }
+  last:
+    needs: [first, second, third]
+    if: ${{ !cancelled() && needs.first.outputs.done != 'yes' && needs.second.outputs.done != 'yes' && needs.third.outputs.done != 'yes' }}
+    uses: ./.github/workflows/check.yml
+    with: { runner: macos-15-intel, shard: "${{ inputs.shard }}" }

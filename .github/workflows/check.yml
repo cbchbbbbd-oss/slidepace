@@ -1,30 +1,32 @@
 name: Checks on a Mac
 
-# One Mac per shard (see ci/shards.py). Called by slidepace.yml.
+# One shard of the checks (see ci/shards.py) on one Mac. Called by shard.yml.
 on:
   workflow_call:
     inputs:
       runner: { type: string, required: true }
-      shards: { type: string, required: true }
+      shard: { type: string, required: true }   # JSON from ci/shards.py
+    outputs:
+      done:
+        description: "'yes' once the results are published, whatever they are"
+        value: ${{ jobs.mac.outputs.done }}
 
 permissions:
   contents: write
 
 jobs:
   mac:
-    name: ${{ matrix.shard.name }}
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: ${{ fromJSON(inputs.shards) }}
+    name: ${{ fromJSON(inputs.shard).name }} on ${{ inputs.runner }}
     runs-on: ${{ inputs.runner }}
+    outputs:
+      done: ${{ steps.publish.outputs.done }}
     timeout-minutes: 300
     defaults:
       run:
         shell: bash -eo pipefail {0}
     env:
       OUT: ${{ github.workspace }}/out
-      SHARD: ${{ matrix.shard.name }}
+      SHARD: ${{ fromJSON(inputs.shard).name }}
     steps:
       - uses: actions/checkout@v4
 
@@ -89,7 +91,7 @@ jobs:
         timeout-minutes: 150
         run: |
           set +e
-          FILTER=$(for o in ${{ matrix.shard.tests }}; do printf -- "-only-testing:%s " "$o"; done)
+          FILTER=$(for o in ${{ fromJSON(inputs.shard).tests }}; do printf -- "-only-testing:%s " "$o"; done)
           : > "$OUT/logs/20-tests.log"
           nohup python3 ci/watch_hangs.py "$OUT/logs/samples" "$OUT/logs/20-tests.log" > "$OUT/logs/watch.log" 2>&1 &
           xcodebuild test-without-building -project SlidePace.xcodeproj -scheme SlidePace \
@@ -103,7 +105,7 @@ jobs:
 
       - name: Screenshots in Arabic
         id: arabic
-        if: always() && matrix.shard.shots
+        if: ${{ !cancelled() && fromJSON(inputs.shard).shots }}
         continue-on-error: true
         timeout-minutes: 60
         run: |
@@ -118,7 +120,7 @@ jobs:
 
       - name: Screenshots in dark mode
         id: dark
-        if: always() && matrix.shard.shots
+        if: ${{ !cancelled() && fromJSON(inputs.shard).shots }}
         continue-on-error: true
         timeout-minutes: 60
         run: |
@@ -133,12 +135,12 @@ jobs:
 
       - name: Check webhook and Forest traffic
         id: webhook
-        if: always() && matrix.shard.traffic != ''
+        if: ${{ !cancelled() && fromJSON(inputs.shard).traffic != '' }}
         continue-on-error: true
-        run: python3 "ci/check_${{ matrix.shard.traffic }}.py" "$OUT/logs/${{ matrix.shard.traffic }}.jsonl" 2>&1 | tee "$OUT/logs/30-traffic-check.log"
+        run: python3 "ci/check_${{ fromJSON(inputs.shard).traffic }}.py" "$OUT/logs/${{ fromJSON(inputs.shard).traffic }}.jsonl" 2>&1 | tee "$OUT/logs/30-traffic-check.log"
 
       - name: Collect results and screenshots
-        if: always()
+        if: ${{ !cancelled() }}
         run: |
           for r in Tests Arabic Dark; do
             [ -d "$OUT/$r.xcresult" ] || continue
@@ -158,7 +160,7 @@ jobs:
 
       - name: Build IPA (unsigned, for your own signing)
         id: ipa
-        if: always() && matrix.shard.ipa
+        if: ${{ !cancelled() && fromJSON(inputs.shard).ipa }}
         run: |
           set +e
           xcodebuild -project SlidePace.xcodeproj -scheme SlidePace -configuration Release -sdk iphoneos \
@@ -187,7 +189,7 @@ jobs:
           shasum -a 256 "$OUT/SlidePace.ipa" | tee "$OUT/SlidePace.ipa.sha256"
 
       - name: Install check (extract like a signing app, then sign with zsign)
-        if: always() && steps.ipa.outcome == 'success'
+        if: ${{ !cancelled() && steps.ipa.outcome == 'success' }}
         run: |
           rm -rf /tmp/ipa-x && mkdir /tmp/ipa-x && unzip -q "$OUT/SlidePace.ipa" -d /tmp/ipa-x
           bad=$(find /tmp/ipa-x -type d ! -perm -u+rx | head -5)
@@ -206,7 +208,8 @@ jobs:
           grep -q "Signed OK" "$OUT/logs/56-zsign.log"
 
       - name: Publish results to a branch
-        if: always()
+        id: publish
+        if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -232,9 +235,10 @@ jobs:
           git add -A && git commit -q -m "SlidePace run ${GITHUB_RUN_ID}"
           git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$BR"
           echo "published to $BR"
+          echo "done=yes" >> "$GITHUB_OUTPUT"
 
       - name: Fail if any check failed
-        if: always()
+        if: ${{ !cancelled() }}
         run: |
           echo "tests=${{ steps.tests.outcome }} arabic=${{ steps.arabic.outcome }} dark=${{ steps.dark.outcome }} traffic=${{ steps.webhook.outcome }} ipa=${{ steps.ipa.outcome }}"
           for o in "${{ steps.tests.outcome }}" "${{ steps.arabic.outcome }}" "${{ steps.dark.outcome }}" "${{ steps.webhook.outcome }}" "${{ steps.ipa.outcome }}"; do
