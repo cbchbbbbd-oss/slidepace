@@ -1,12 +1,18 @@
 name: Stop old checks
+# commit message: [cancel:RUN_ID RUN_ID ...]
 on:
   push:
     branches: [stop-old]
-concurrency:
-  group: slidepace
-  cancel-in-progress: true
+permissions:
+  actions: write
 jobs:
   stop:
     runs-on: ubuntu-latest
     steps:
-      - run: echo stopped
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          for id in $(echo "$MSG" | sed -n 's/.*\[cancel:\([0-9 ]*\)\].*/\1/p'); do
+            echo "run $id"; gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$id/force-cancel" || gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$id/cancel" || true
+          done
