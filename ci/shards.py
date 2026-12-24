@@ -14,9 +14,12 @@ FULL = [
 
 
 def plan(message):
+    on = re.search(r"\[on:([^\]]*)\]", message)
+    for s in FULL:
+        s["runner"] = on[1].strip() if on else "macos-15"
     only = re.search(r"\[only:([^\]]*)\]", message)
     if only:
-        return [{"name": "app", "tests": only[1].strip(), "shots": False, "ipa": True, "traffic": ""}]
+        return [{"name": "app", "tests": only[1].strip(), "shots": False, "ipa": True, "traffic": "", "runner": FULL[0]["runner"]}]
     some = re.search(r"\[shards:([^\]]*)\]", message)
     return [s for s in FULL if not some or s["name"] in some[1].split()]
 

@@ -145,6 +145,8 @@ schemes:
         SlidePaceUITests: [test]
     test:
       config: Debug
+      # Xcode films every UI test otherwise; without a video chip that takes half of a test machine
+      captureScreenshotsAutomatically: false
       targets:
         - SlidePaceTests
         - SlidePaceUITests

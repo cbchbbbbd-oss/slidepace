@@ -13,7 +13,7 @@ permissions:
 jobs:
   first:
     uses: ./.github/workflows/check.yml
-    with: { runner: macos-15, shard: "${{ inputs.shard }}" }
+    with: { runner: "${{ fromJSON(inputs.shard).runner }}", shard: "${{ inputs.shard }}" }
   second:
     needs: first
     if: ${{ !cancelled() && needs.first.outputs.done != 'yes' }}

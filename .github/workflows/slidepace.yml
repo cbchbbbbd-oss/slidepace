@@ -1,10 +1,11 @@
 name: SlidePace
 
 # Tests, screenshots and the IPA, split over four Macs (ci/shards.py).
-# In a commit message: [only:Target/Class/test ...] runs just those tests, [shards:flows plans] just those parts.
+# In a commit message: [only:Target/Class/test ...] runs just those tests, [shards:flows plans] just those parts,
+# and [on:macos-15-intel] chooses the machine.
 on:
   push:
-    branches: [main, slidepace]
+    branches: [main, slidepace, 'lane-*']
     paths-ignore: ["**.md"]
 
 permissions:
