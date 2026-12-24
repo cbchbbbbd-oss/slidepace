@@ -1,0 +1,86 @@
+name: Freeze hunt
+on:
+  push:
+    branches: [hunt]
+permissions:
+  contents: write
+concurrency:
+  group: hunt
+  cancel-in-progress: true
+jobs:
+  hunt:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: arm-minute, runner: macos-15, test: testRealMinutes }
+          - { name: arm-fast, runner: macos-15, test: testFastTicks }
+          - { name: intel-minute, runner: macos-15-intel, test: testRealMinutes }
+          - { name: intel-fast, runner: macos-15-intel, test: testFastTicks }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash -eo pipefail {0}
+    env:
+      OUT: ${{ github.workspace }}/out
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode and iPad simulator
+        run: |
+          mkdir -p "$OUT/logs"
+          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$XC" ] || XC=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XC"
+          { xcodebuild -version; xcrun simctl list runtimes; sysctl -n machdep.cpu.brand_string hw.ncpu; } | tee "$OUT/logs/00-toolchain.log"
+          RUNTIME=$(xcrun simctl list runtimes -j | python3 -c "
+          import json,sys
+          r=[x for x in json.load(sys.stdin)['runtimes'] if x['platform']=='iOS' and x['isAvailable']]
+          r.sort(key=lambda x:[int(p) for p in x['version'].split('.')])
+          print(r[-1]['identifier'])")
+          DEVTYPE=$(xcrun simctl list devicetypes -j | python3 -c "
+          import json,sys
+          d=[x for x in json.load(sys.stdin)['devicetypes'] if x['name'].startswith('iPad')]
+          def score(x):
+              n=x['name']; return ('13-inch' in n, '(M4)' in n, 'Pro' in n, n)
+          d.sort(key=score); print(d[-1]['identifier'])")
+          echo "runtime=$RUNTIME device=$DEVTYPE" | tee -a "$OUT/logs/00-toolchain.log"
+          UDID=$(xcrun simctl create SlidePaceTest "$DEVTYPE" "$RUNTIME")
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+      - run: python3 ci/build_world.py
+      - name: Generate Xcode project
+        run: |
+          curl -sSL -o /tmp/xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.44.1/xcodegen.zip
+          unzip -q /tmp/xcodegen.zip -d /tmp/xcodegen
+          "$(find /tmp/xcodegen -name xcodegen -type f -perm -u+x | head -1)" generate
+      - name: Build for testing
+        run: |
+          set +e
+          xcodebuild build-for-testing -project SlidePace.xcodeproj -scheme SlidePace -destination "id=$UDID" -derivedDataPath build/dd > "$OUT/logs/10-build.log" 2>&1
+          rc=$?; grep -E "error:|\*\* " "$OUT/logs/10-build.log" | sort -u | tail -40; exit $rc
+      - name: Hunt
+        continue-on-error: true
+        timeout-minutes: 60
+        run: |
+          : > "$OUT/logs/20-tests.log"
+          nohup python3 ci/watch_hangs.py "$OUT/logs/samples" "$OUT/logs/20-tests.log" > "$OUT/logs/watch.log" 2>&1 &
+          set +e
+          xcodebuild test-without-building -project SlidePace.xcodeproj -scheme SlidePace -destination "id=$UDID" -derivedDataPath build/dd \
+            -parallel-testing-enabled NO -only-testing:SlidePaceUITests/FreezeHuntTests/${{ matrix.test }} \
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 3000 -maximum-test-execution-time-allowance 3000 >> "$OUT/logs/20-tests.log" 2>&1
+          rc=$?
+          grep -E "HUNT .*(ok|FROZEN|rounds)|Test Case .*(passed|failed)" "$OUT/logs/20-tests.log" | tail -80
+          exit $rc
+      - name: Publish results to a branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BR="ci-logs/hunt-${GITHUB_RUN_NUMBER}-${{ matrix.name }}"
+          T=$(mktemp -d); cp -R "$OUT/logs" "$T/"; sudo chown -R "$(id -u)" "$T"; cd "$T"
+          git init -q -b "$BR"
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "hunt ${GITHUB_RUN_ID}"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$BR"

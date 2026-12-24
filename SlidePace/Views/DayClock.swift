@@ -186,9 +186,16 @@ struct LengthPicker: View {
                     BigDuration(seconds: Double(minutes) * 60, size: 46)
                         .contentTransition(.numericText())
                         .accessibilityIdentifier("lengthValue")
+                    if let every = LaunchOptions.value(after: "-tick").flatMap(Double.init) {
+                        TimelineView(.periodic(from: Date(timeIntervalSinceReferenceDate: 0), by: every)) { t in
+                            Text(Lang.f("Rings at %@", Fmt.time(t.date.addingTimeInterval(Double(minutes) * 60))))
+                                .font(.subheadline).foregroundStyle(.secondary)
+                        }
+                    } else {
                     TimelineView(.everyMinute) { t in
                         Text(Lang.f("Rings at %@", Fmt.time(t.date.addingTimeInterval(Double(minutes) * 60))))
                             .font(.subheadline).foregroundStyle(.secondary)
+                    }
                     }
                 }
                 .frame(maxWidth: .infinity)
