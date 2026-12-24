@@ -1,4 +1,3 @@
-import Combine
 import XCTest
 import SwiftUI
 @testable import SlidePace
@@ -429,34 +428,28 @@ final class CountdownTests: XCTestCase {
 
     // MARK: The time of day on the home screen
 
-    func testTheMinuteClockTellsOnlyWhenTheMinuteIsAnotherOne() {
+    func testTheMinuteClockMovesOnlyWhenTheMinuteIsAnotherOne() {
         var t = Date(timeIntervalSinceReferenceDate: 13_000_000 * 60 + 10)
         XCTAssertEqual(MinuteClock.untilNext(t), 50, accuracy: 0.001)
         let c = MinuteClock(clock: { t })
-        var told = 0
-        let bag = c.$now.dropFirst().sink { _ in told += 1 }
+        let first = t
         t.addTimeInterval(40); c.look()
-        XCTAssertEqual(told, 0, "still the same minute")
-        t.addTimeInterval(11); c.look(); c.look()
-        XCTAssertEqual(told, 1); XCTAssertEqual(c.now, t)
+        XCTAssertEqual(c.now, first, "still the same minute: the screen is left alone")
+        t.addTimeInterval(11); c.look()
+        XCTAssertEqual(c.now, t)
         t.addTimeInterval(-3600); c.look()
-        XCTAssertEqual(told, 2, "the iPad's clock was set back")
+        XCTAssertEqual(c.now, t, "the iPad's clock was set back")
         t.addTimeInterval(9 * 3600); c.look()
-        XCTAssertEqual(told, 3, "the iPad slept all night")
-        bag.cancel()
+        XCTAssertEqual(c.now, t, "the iPad slept all night")
     }
 
     func testTheMinuteClockMovesByItself() {
-        let real = Date()
-        let ahead = MinuteClock.untilNext(real) - 0.6   // as if the minute ended in 0.6 seconds
+        let ahead = MinuteClock.untilNext(Date()) - 0.6   // as if the minute ended in 0.6 seconds
         let c = MinuteClock(clock: { Date().addingTimeInterval(ahead) })
-        let first = c.now
-        let moved = expectation(description: "the next minute")
-        moved.assertForOverFulfill = true
-        let bag = c.$now.dropFirst().sink { _ in moved.fulfill() }
-        wait(for: [moved], timeout: 4)
+        let first = c.now, end = Date().addingTimeInterval(5)
+        while c.now == first, Date() < end { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
+        XCTAssertNotEqual(c.now, first, "nobody touched it, the minute passed")
         XCTAssertEqual(Fmt.time(c.now), Fmt.time(first.addingTimeInterval(60)))
-        bag.cancel()
     }
 
     func testTheFloatingWindowKnowsTheCountdown() {
