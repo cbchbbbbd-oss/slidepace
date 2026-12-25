@@ -32,7 +32,7 @@ struct CreditsScreen: View {
     ]
     static let rest: [Work] = [
         .init(title: "Painted icons", by: "Fluent Emoji, Microsoft", terms: "MIT"),
-        .init(title: "Lettering", by: "Silkscreen, Bricolage Grotesque, Fraunces, Cinzel, Reem Kufi, Zen Maru Gothic, Alexandria, Instrument Serif, Chakra Petch", terms: "SIL OFL 1.1"),
+        .init(title: "Lettering", by: "Silkscreen, Bricolage Grotesque, Fraunces, Cinzel, Reem Kufi, Zen Maru Gothic, Alexandria, Instrument Serif, Chakra Petch, Libre Caslon, Playfair Display, UnifrakturCook, Amiri", terms: "SIL OFL 1.1"),
     ]
 
     @Environment(\.theme) private var theme

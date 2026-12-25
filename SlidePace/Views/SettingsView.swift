@@ -25,6 +25,7 @@ struct SettingsView: View {
     @Environment(\.openURL) private var openURL
     @State private var backupFile: URL? = nil
     @State private var restoreMessage: String? = nil
+    @State private var addingReason = false
 
     var body: some View {
         Form {
@@ -35,6 +36,8 @@ struct SettingsView: View {
             heatmapSection
             soundSection
             studyingSection
+            stopsSection
+            booksSection
             oneTapSection
             googleDriveSection
             driveSection
@@ -165,6 +168,10 @@ struct SettingsView: View {
                 }
             }
             .accessibilityIdentifier("lessonHoursStepper")
+            Picker("The week begins on", selection: $settings.weekStart) {
+                Text(verbatim: Heat.weekday(2)).tag(2); Text(verbatim: Heat.weekday(1)).tag(1); Text(verbatim: Heat.weekday(7)).tag(7); Text("As on the iPad").tag(0)
+            }
+            .accessibilityIdentifier("settingsWeekStart")
             Toggle("Each day's lectures on the home screen", isOn: $settings.scheduleOn).accessibilityIdentifier("settingsSchedule")
             NavigationLink { PlanScreen() } label: { Label("Committees and lessons", systemImage: "graduationcap") }
                 .accessibilityIdentifier("settingsPlan")
@@ -280,6 +287,54 @@ struct SettingsView: View {
         } footer: {
             Text("Swipe down from the top of the screen while you study: the card shows the time left, the slides done and today's hours, with buttons for the next slide and pause. You can still float the timer once by hand with the button next to the speaker.")
         }
+    }
+
+    /// Every stop is counted. What it was for is asked, if you like.
+    private var stopsSection: some View {
+        Section {
+            Picker(selection: $settings.askAfterMinutes) {
+                ForEach([1, 3, 5, 10], id: \.self) { n in Text(Lang.f("Stops of %@ or more", Fmt.duration(Double(n) * 60))).tag(n) }
+                Text("Never").tag(0)
+            } label: { Label("Ask me what it was", systemImage: "questionmark.bubble") }
+            .accessibilityIdentifier("askAfter")
+            Picker(selection: $settings.callBackMinutes) {
+                ForEach([5, 10, 15, 20, 30, 45], id: \.self) { n in Text(Lang.f("After %@", Fmt.duration(Double(n) * 60))).tag(n) }
+                Text("Never").tag(0)
+            } label: { Label("Call me back", systemImage: "bell.and.waves.left.and.right") }
+            .accessibilityIdentifier("callBack")
+            ForEach(settings.ownReasons) { r in
+                HStack(spacing: 12) {
+                    Image(systemName: r.symbol).foregroundStyle(r.lost ? DayStrips.lost : DayStrips.needed).frame(width: 26)
+                    Text(verbatim: r.name)
+                    Spacer()
+                    Text(r.lost ? "Lost time" : "Needed time").font(.subheadline).foregroundStyle(.secondary)
+                    Button { settings.ownReasons.removeAll { $0.id == r.id } } label: { Image(systemName: "xmark").font(.footnote.weight(.bold)).foregroundStyle(.secondary).frame(width: 30, height: 30).contentShape(Rectangle()) }
+                        .buttonStyle(.borderless).accessibilityLabel(Text(Lang.f("Remove %@", r.name))).accessibilityIdentifier("reasonRemove-\(r.name)")
+                }
+            }
+            Button { addingReason = true } label: { Label("Add your own reason", systemImage: "plus") }.accessibilityIdentifier("reasonNew")
+            NavigationLink { StopsScreen() } label: { Label("Where the time goes", systemImage: "hourglass") }.accessibilityIdentifier("settingsStops")
+        } header: { Text("Stops") } footer: {
+            Text("When you pause, the stop is counted on its own: how long, when, and what for if you say it. It is never part of your study time. If a stop gets long, you are called back.")
+        }
+        .sheet(isPresented: $addingReason) { ReasonEditor(tint: settings.theme.accent) { _ in }.appEnvironment(settings) }
+    }
+
+    /// The books about your weeks, months and years.
+    private var booksSection: some View {
+        Section {
+            Toggle(isOn: $settings.reviewOn) { SwitchLabel(title: "Tell me when a book is ready", symbol: "book.closed", detail: Lang.t("Every Monday for the week, on the first for the month, and on New Year's Day for the year.")) }
+                .accessibilityIdentifier("reviewToggle")
+            if settings.reviewOn {
+                Picker(selection: $settings.reviewHour) { ForEach(6...22, id: \.self) { h in Text(verbatim: "\(h):00").tag(h) } } label: { Label("At", systemImage: "clock") }.accessibilityIdentifier("reviewHour")
+            }
+            HStack(spacing: 12) {
+                Label("Your name", systemImage: "signature")
+                Spacer(minLength: 12)
+                TextField("As it should stand on the cover", text: $settings.ownerName).multilineTextAlignment(.trailing).submitLabel(.done).accessibilityIdentifier("ownerName")
+            }
+            NavigationLink { ShelfScreen() } label: { Label("The shelf", systemImage: "books.vertical") }.accessibilityIdentifier("settingsShelf")
+        } header: { Text("Your books") }
     }
 
     private var driveSection: some View {

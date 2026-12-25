@@ -140,7 +140,8 @@ enum FrameRenderer {
         return i
     }
 
-    private static func still(_ world: String, width: CGFloat) -> (UIImage, CGPoint)? {
+    /// A picture of a world at about this width, and the part of it that must stay in view.
+    static func still(_ world: String, width: CGFloat) -> (UIImage, CGPoint)? {
         guard !world.isEmpty else { return nil }
         let options: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: Int(width * 1.3), kCGImageSourceCreateThumbnailWithTransform: true]
         if let scene = WorldLibrary.shared.scene(world), let src = CGImageSourceCreateWithURL(scene.image as CFURL, nil),

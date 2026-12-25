@@ -25,6 +25,10 @@ final class AppSettings: ObservableObject {
         static let ownReasons = "ownPauseReasons"
         static let ownerName = "ownerName"
         static let reviewOn = "reviewOn"
+        static let reviewHour = "reviewHour"
+        static let readBooks = "readBooks"
+        static let weekStart = "weekStart"
+        static let bookCovers = "bookCovers"
         static let quickMode = "quickMode"
         static let keepAwake = "keepAwake"
         static let webhookURL = "webhookURL"
@@ -50,7 +54,7 @@ final class AppSettings: ObservableObject {
         static let artStyle = "artStyle"
         static let scheduleOn = "scheduleOn"
         static let revisionSpeed = "revisionSpeed"
-        static let all = [sound, repeatSeconds, autoFloat, sessionCard, bellBreaksThrough, countdownMinutes, pomodoroOn, restMinutes, rounds, roundsGoOn, ownWays, sheetKind, paceGoesPast, askAfterMinutes, callBackMinutes, ownReasons, ownerName, reviewOn, quickMode, keepAwake, webhookURL, webhookSecret, autoSend,
+        static let all = [sound, repeatSeconds, autoFloat, sessionCard, bellBreaksThrough, countdownMinutes, pomodoroOn, restMinutes, rounds, roundsGoOn, ownWays, sheetKind, paceGoesPast, askAfterMinutes, callBackMinutes, ownReasons, ownerName, reviewOn, reviewHour, readBooks, weekStart, bookCovers, quickMode, keepAwake, webhookURL, webhookSecret, autoSend,
                           appearance, language, heatColor, dailyGoalHours, forestPush, forestAutoImport,
                           theme, plannedHours, plannedHoursDay, weeklyGoalHours, lessonHours, contentURL,
                           worldOn, worldMotion, worldInSession, worldGrows, worldRests, artStyle, scheduleOn, revisionSpeed]
@@ -86,6 +90,13 @@ final class AppSettings: ObservableObject {
     @Published var ownerName: String { didSet { defaults.set(ownerName, forKey: Key.ownerName) } }
     /// Tell me when a new book is ready.
     @Published var reviewOn: Bool { didSet { defaults.set(reviewOn, forKey: Key.reviewOn) } }
+    @Published var reviewHour: Int { didSet { defaults.set(reviewHour, forKey: Key.reviewHour) } }
+    /// Books you have opened.
+    @Published var readBooks: Set<String> { didSet { defaults.set(readBooks.sorted(), forKey: Key.readBooks) } }
+    /// The world on the cover of a book, once it was printed or chosen.
+    @Published var bookCovers: [String: String] { didSet { defaults.set(bookCovers, forKey: Key.bookCovers) } }
+    /// The day a week begins with: 2 Monday, 1 Sunday, 7 Saturday, 0 as the iPad has it.
+    @Published var weekStart: Int { didSet { defaults.set(weekStart, forKey: Key.weekStart); AppCalendar.weekStart = weekStart } }
     /// The Pomodoro with your settings, for rounds of this many minutes.
     func plan(minutes: Int) -> Pomodoro { Pomodoro(focus: Double(minutes) * 60, rest: Double(restMinutes) * 60, rounds: rounds, goesOn: roundsGoOn) }
     /// Ways of studying you added yourself.
@@ -161,6 +172,11 @@ final class AppSettings: ObservableObject {
         ownReasons = defaults.data(forKey: Key.ownReasons).flatMap { try? JSONDecoder().decode([PauseReason].self, from: $0) } ?? []
         ownerName = defaults.string(forKey: Key.ownerName) ?? ArtFiles.owner
         reviewOn = defaults.object(forKey: Key.reviewOn) as? Bool ?? true
+        reviewHour = defaults.object(forKey: Key.reviewHour) as? Int ?? 9
+        readBooks = Set(defaults.stringArray(forKey: Key.readBooks) ?? [])
+        bookCovers = defaults.dictionary(forKey: Key.bookCovers) as? [String: String] ?? [:]
+        weekStart = defaults.object(forKey: Key.weekStart) as? Int ?? 2
+        AppCalendar.weekStart = defaults.object(forKey: Key.weekStart) as? Int ?? 2
         ownWays = defaults.data(forKey: Key.ownWays).flatMap { try? JSONDecoder().decode([StudyWay].self, from: $0) } ?? []
         quickMode = defaults.string(forKey: Key.quickMode) == StudyMode.stopwatch.rawValue ? .stopwatch : .countdown
         keepAwake = defaults.object(forKey: Key.keepAwake) as? Bool ?? true
@@ -202,7 +218,7 @@ final class AppSettings: ObservableObject {
 
     static let repeatChoices = [0, 30, 60, 120]
 
-    static func dayStamp(_ d: Date = Date()) -> String {
+    nonisolated static func dayStamp(_ d: Date = Date()) -> String {
         let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
         return f.string(from: d)
     }

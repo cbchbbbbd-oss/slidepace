@@ -37,10 +37,29 @@ struct RootView: View {
     @State private var activeSession: SessionController? = nil
     @State private var incoming: IncomingFile? = nil
     @ObservedObject private var quick = QuickStart.shared
+    @ObservedObject private var bell = ReviewBell.shared
+    /// The book that is open.
+    @State private var book: ReviewPeriod? = nil
 
     var body: some View {
         NavigationStack {
             HomeView(onStart: { startingSubject = $0 })
+        }
+        .background {
+            Color.clear.fullScreenCover(item: $book) { p in
+                BookReader(period: p) { book = nil }
+                    .environmentObject(store)
+                    .environmentObject(settings)
+                    .appEnvironment(settings)
+            }
+        }
+        .onReceive(bell.$open) { p in
+            guard let p else { return }
+            // a notification can arrive while you study: the book waits on the shelf then
+            Task { @MainActor in
+                bell.open = nil
+                if activeSession == nil, startingSubject == nil { book = p }
+            }
         }
         .achievementBanners(store)
         .modifier(WorldDriver(store: store, settings: settings))
@@ -65,6 +84,7 @@ struct RootView: View {
                 Task { await syncEverything() }
             }
             if phase == .background {
+                ReviewBell.schedule(store: store, settings: settings)
                 RelaySync.shared.sendInBackground(store: store, settings: settings)
                 WidgetSync.publish(store: store, settings: settings)
                 BackupOutbox.writeToDocuments(store: store, settings: settings)
@@ -193,6 +213,7 @@ struct HomeView: View {
                         NoticeBanner(text: notice) { withAnimation { store.notice = nil } }
                     }
                     if needsBackup { backupWarning }
+                    if let fresh = store.freshBook(settings: settings) { FreshBookBanner(period: fresh) }
                     if wide {
                         HStack(alignment: .top, spacing: 20) {
                             VStack(alignment: .leading, spacing: 20) {
@@ -220,7 +241,8 @@ struct HomeView: View {
                         CoffeeCard()
                         heatmap
                     }
-                    links(wide: wide)
+                    BooksCard()
+                    links(wide: wide, width: geo.size.width - edge * 2)
                 }
                 .padding(.horizontal, edge)
                 .padding(.top, 10)
@@ -333,15 +355,19 @@ struct HomeView: View {
         .accessibilityIdentifier("homeHeatmap")
     }
 
-    @ViewBuilder private func links(wide: Bool) -> some View {
-        let layout = wide ? AnyLayout(HStackLayout(spacing: 18)) : AnyLayout(VStackLayout(spacing: 14))
-        layout {
+    @ViewBuilder private func links(wide: Bool, width: CGFloat) -> some View {
+        // beside each other where they fit, otherwise two and two
+        let across = width >= 1080 ? 4 : width >= 560 ? 2 : 1
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 18, alignment: .top), count: across), spacing: 18) {
+            NavigationLink { StopsScreen() } label: { shortcut(image: "hourglass", title: "Where the time goes", detail: stopsLine) }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("homeStops")
             NavigationLink { InsightsScreen() } label: { shortcut(image: "brain", title: "Forecast", detail: forecastLine) }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("homeInsights")
             if store.currentCommittee != nil {
                 NavigationLink { RevisionScreen(onStart: startLesson) } label: {
-                    shortcut(image: "hourglass", title: "Revise it all", detail: Lang.t("What it cost, and what it will cost again"))
+                    shortcut(image: "notebook", title: "Revise it all", detail: Lang.t("What it cost, and what it will cost again"))
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("homeRevision")
@@ -354,6 +380,11 @@ struct HomeView: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("homeAchievements")
         }
+    }
+
+    private var stopsLine: String {
+        let s = StopInsight(sessions: store.sessions(in: StatsRange.week.interval()))
+        return s.count == 0 ? Lang.t("Your stops, and what they were for") : Lang.f("%@ of stops this week", Fmt.duration(max(60, s.stopped)))
     }
 
     private func startLesson(_ p: PlannedLesson) {
@@ -380,6 +411,7 @@ struct HomeView: View {
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
             }
+            .frame(minHeight: 62)
         }
     }
 }

@@ -45,6 +45,7 @@ extension AppSettings {
          Key.pomodoroOn: pomodoroOn ? "1" : "0", Key.restMinutes: String(restMinutes), Key.rounds: String(rounds), Key.roundsGoOn: roundsGoOn ? "1" : "0",
          Key.sheetKind: sheetKind.rawValue, Key.paceGoesPast: paceGoesPast ? "1" : "0",
          Key.askAfterMinutes: String(askAfterMinutes), Key.callBackMinutes: String(callBackMinutes), Key.ownerName: ownerName, Key.reviewOn: reviewOn ? "1" : "0",
+         Key.reviewHour: String(reviewHour), Key.weekStart: String(weekStart), Key.readBooks: readBooks.sorted().joined(separator: ","), Key.bookCovers: bookCovers.map { "\($0.key)=\($0.value)" }.sorted().joined(separator: ","),
          Key.ownReasons: (try? JSONEncoder().encode(ownReasons)).flatMap { String(data: $0, encoding: .utf8) } ?? "[]",
          Key.ownWays: (try? JSONEncoder().encode(ownWays)).flatMap { String(data: $0, encoding: .utf8) } ?? "[]", Key.scheduleOn: scheduleOn ? "1" : "0", Key.revisionSpeed: String(revisionSpeed)]
     }
@@ -66,6 +67,12 @@ extension AppSettings {
         if let n = v[Key.callBackMinutes].flatMap(Int.init) { callBackMinutes = n }
         if let n = v[Key.ownerName], !n.isEmpty { ownerName = n }
         if let b = v[Key.reviewOn] { reviewOn = b == "1" }
+        if let n = v[Key.reviewHour].flatMap(Int.init), (0...23).contains(n) { reviewHour = n }
+        if let n = v[Key.weekStart].flatMap(Int.init), (0...7).contains(n) { weekStart = n }
+        if let l = v[Key.bookCovers] {
+            for x in l.split(separator: ",") { let p = x.split(separator: "=", maxSplits: 1).map(String.init); if p.count == 2, bookCovers[p[0]] == nil { bookCovers[p[0]] = p[1] } }
+        }
+        if let l = v[Key.readBooks] { readBooks.formUnion(l.split(separator: ",").map(String.init)) }
         if let l = v[Key.ownReasons].flatMap({ try? JSONDecoder().decode([PauseReason].self, from: Data($0.utf8)) }) { ownReasons += l.filter { w in !ownReasons.contains { $0.id == w.id } } }
         if let l = v[Key.ownWays].flatMap({ try? JSONDecoder().decode([StudyWay].self, from: Data($0.utf8)) }) { ownWays += l.filter { w in !ownWays.contains { $0.id == w.id } } }
         if let m = v[Key.quickMode] { quickMode = m == StudyMode.stopwatch.rawValue ? .stopwatch : .countdown }
