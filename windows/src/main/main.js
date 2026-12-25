@@ -1,6 +1,6 @@
 // SlidePace for Windows: the windows, the files on this laptop, the tray, the keys, and the way to Google Drive.
 import { app, BrowserWindow, Menu, Notification, Tray, dialog, globalShortcut, ipcMain, nativeImage, nativeTheme, net, powerMonitor, powerSaveBlocker, protocol, safeStorage, screen, session, shell } from 'electron';
-import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL, fileURLToPath } from 'node:url';
+import fs from 'node:fs'; import path from 'node:path'; import { Readable } from 'node:stream'; import { pathToFileURL, fileURLToPath } from 'node:url';
 
 const here = import.meta.dirname ?? path.dirname(fileURLToPath(import.meta.url)), args = process.argv, testing = args.includes('--sp-test'), flag = n => args.find(a => a.startsWith(`--${n}=`))?.slice(n.length + 3);
 app.setAppUserModelId('io.github.slidepace.windows'); if (flag('data')) app.setPath('userData', path.resolve(flag('data')));
@@ -27,6 +27,14 @@ const safe = n => /^[\w-]{1,80}\.(jpg|png|webp)$/.test(n);
 ipcMain.handle('picture:keep', (_, folder, name, bytes) => { if (!['books', 'covers', 'mine'].includes(folder) || !safe(name)) return false; replace(file(folder, name), Buffer.from(bytes)); fs.rmSync(file(folder, name + '.before'), { force: true }); return true; });
 ipcMain.handle('picture:read', (_, folder, name) => { if (!['books', 'covers', 'mine'].includes(folder) || !safe(name)) return null; try { return fs.readFileSync(file(folder, name)); } catch { return null; } });
 ipcMain.handle('picture:drop', (_, folder, name) => { if (['books', 'covers', 'mine'].includes(folder) && safe(name)) fs.rmSync(file(folder, name), { force: true }); });
+const FILM = /^my-[a-z0-9]{4,12}\.(mp4|webm|mov|m4v|gif)$/;
+/** A film of his own is copied into the app; the pages play it from there, piece by piece. */
+ipcMain.handle('film:keep', async (_, from, id) => { const name = `${id}${path.extname(from).toLowerCase()}`; try { if (!FILM.test(name) || fs.statSync(from).size > 6e8) return null; fs.mkdirSync(file('mine'), { recursive: true }); await fs.promises.copyFile(from, file('mine', name)); return name; } catch { return null; } });
+ipcMain.handle('world:drop', (_, id) => { if (!/^my-[a-z0-9]{4,12}$/.test(id)) return; for (const f of fs.existsSync(file('mine')) ? fs.readdirSync(file('mine')) : []) if (f.startsWith(id)) fs.rmSync(file('mine', f), { force: true }); });
+function film(request, name) {
+  const f = file('mine', name); let size = 0; try { size = fs.statSync(f).size; } catch { return new Response('', { status: 404 }); } const m = /bytes=(\d+)-(\d*)/.exec(request.headers.get('range') ?? ''), a = m ? +m[1] : 0, b = m && m[2] ? Math.min(size - 1, +m[2]) : size - 1; if (a > b) return new Response('', { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
+  return new Response(Readable.toWeb(fs.createReadStream(f, { start: a, end: b })), { status: m ? 206 : 200, headers: { 'Content-Type': { '.webm': 'video/webm', '.gif': 'image/gif' }[path.extname(f)] ?? 'video/mp4', 'Accept-Ranges': 'bytes', 'Content-Length': String(b - a + 1), ...(m ? { 'Content-Range': `bytes ${a}-${b}/${size}` } : {}) } });
+}
 ipcMain.handle('picture:list', (_, folder) => { try { return fs.readdirSync(file(folder)).filter(safe); } catch { return []; } });
 
 // MARK: the secret of the relay. Windows locks it to his account; it is never shown again and never leaves this process.
@@ -91,7 +99,7 @@ ipcMain.on('login', (_, on) => { if (process.platform === 'win32' && app.isPacka
 
 ipcMain.handle('file:open', async (_, f) => { if (!/\.(pdf|pptx?|docx?)$/i.test(f) || !fs.existsSync(f)) return false; return !(await shell.openPath(f)); });
 ipcMain.handle('file:bytes', (_, f) => { if (!/\.(pdf|pptx)$/i.test(f)) return null; try { return fs.statSync(f).size < 4e8 ? fs.readFileSync(f) : null; } catch { return null; } });
-ipcMain.handle('file:choose', async (_, kind) => { const r = await dialog.showOpenDialog(main, { properties: kind === 'study' ? ['openFile', 'multiSelections'] : ['openFile'], filters: kind === 'study' ? [{ name: 'PDF, PowerPoint', extensions: ['pdf', 'pptx'] }] : kind === 'picture' ? [{ name: 'Pictures', extensions: ['jpg', 'jpeg', 'png', 'webp', 'avif', 'bmp'] }] : [{ name: 'SlidePace', extensions: ['json'] }] }); return r.canceled ? [] : r.filePaths; });
+ipcMain.handle('file:choose', async (_, kind) => { const r = await dialog.showOpenDialog(main, { properties: kind === 'study' ? ['openFile', 'multiSelections'] : ['openFile'], filters: kind === 'study' ? [{ name: 'PDF, PowerPoint', extensions: ['pdf', 'pptx'] }] : kind === 'picture' ? [{ name: 'Pictures', extensions: ['jpg', 'jpeg', 'png', 'webp', 'avif', 'bmp'] }] : kind === 'world' ? [{ name: 'Pictures and films', extensions: ['jpg', 'jpeg', 'png', 'webp', 'avif', 'bmp', 'mp4', 'webm', 'mov', 'm4v', 'gif'] }] : [{ name: 'SlidePace', extensions: ['json'] }] }); return r.canceled ? [] : r.filePaths; });
 ipcMain.handle('file:picture', (_, f) => { if (!/\.(jpe?g|png|webp|avif|bmp)$/i.test(f)) return null; try { return fs.readFileSync(f); } catch { return null; } });
 ipcMain.handle('file:json', (_, f) => { if (!/\.json$/i.test(f)) return null; try { return fs.statSync(f).size < 6e7 ? fs.readFileSync(f, 'utf8') : null; } catch { return null; } });
 ipcMain.handle('file:save', async (_, name, bytes) => { const clean = String(name).replace(/[<>:"/\\|?*\u0000-\u001f]/g, ' ').slice(0, 120), to = testing ? file('saved', clean) : (await dialog.showSaveDialog(main, { defaultPath: path.join(app.getPath('downloads'), clean) })).filePath; if (!to) return null; fs.mkdirSync(path.dirname(to), { recursive: true }); fs.writeFileSync(to, Buffer.from(bytes)); if (!testing) shell.showItemInFolder(to); return to; });
@@ -104,6 +112,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: data:; font-src 'self'; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'";
 function serve(request) {
   const u = new URL(request.url), p = decodeURIComponent(u.pathname); if (p.includes('..') || p.includes('\\')) return new Response('', { status: 400 }); const head = f => ({ 'Content-Type': TYPES[path.extname(f).toLowerCase()] ?? 'application/octet-stream', 'Content-Security-Policy': CSP, 'Cache-Control': 'no-cache' });
+  if (p.startsWith('/mine/') && FILM.test(p.slice(6))) return film(request, p.slice(6));
   // the library is the same page as on the iPad. It is told whom to talk to, and gets his own covers and books first.
   if (p === '/library/data.json') return new Response(library, { headers: head('x.json') });
   if (p === '/library/index.html') return new Response(read(path.join(UI, 'library', 'index.html')).replace('<head>', '<head><script>window.SPHost=parent.SPHost</script>'), { headers: head('x.html') });
