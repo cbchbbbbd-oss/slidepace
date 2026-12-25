@@ -4,8 +4,10 @@ import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL, 
 
 const here = import.meta.dirname ?? path.dirname(fileURLToPath(import.meta.url)), args = process.argv, testing = args.includes('--sp-test'), flag = n => args.find(a => a.startsWith(`--${n}=`))?.slice(n.length + 3);
 app.setAppUserModelId('io.github.slidepace.windows'); if (flag('data')) app.setPath('userData', path.resolve(flag('data')));
-if (!testing && !app.requestSingleInstanceLock()) app.quit();
-app.on('second-instance', (_, argv) => { show(); const f = argv.filter(a => /\.(pdf|pptx)$/i.test(a) && fs.existsSync(a)); if (f.length) main?.webContents.send('files', f); });
+const alone = testing || app.requestSingleInstanceLock(), lectures = l => l.filter(a => /\.(pdf|pptx)$/i.test(a) && fs.existsSync(a)); if (!alone || args.includes('--quit')) app.exit();
+// a second start only brings the window back, with the lecture that was opened; the installer asks with --quit, and then the app makes room for its new version
+app.on('second-instance', (_, argv) => { if (argv.includes('--quit')) { quitting = true; return app.quit(); } show(); const f = lectures(argv); if (f.length) main?.webContents.send('files', f); });
+ipcMain.handle('files:first', () => lectures(args.slice(1)));
 
 const home = app.getPath('userData'), file = (...p) => path.join(home, ...p), UI = path.join(here, 'ui'), ORIGIN = 'app://slidepace';
 let main = null, mini = null, tray = null, quitting = false, blocker = null, library = '{}', state = {};
@@ -104,6 +106,7 @@ function serve(request) {
 }
 
 app.whenReady().then(() => {
+  if (!alone || args.includes('--quit')) return;
   if (testing && process.platform === 'linux') safeStorage.setUsePlainTextEncryption(true);
   protocol.handle('app', serve); Menu.setApplicationMenu(null); nativeTheme.themeSource = 'dark'; open(); try { tray = new Tray(dot(process.platform === 'win32' ? 'tray.ico' : 'tray.png')); tray.on('click', show); menu(); } catch { tray = null; }
   // the lid was closed or the laptop slept: the clock of the session is told how long
