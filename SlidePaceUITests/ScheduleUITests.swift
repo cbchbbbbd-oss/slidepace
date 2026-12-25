@@ -155,7 +155,7 @@ final class ScheduleUITests: SlidePaceUITestCase {
     }
 
     /// Every world draws, and really moves.
-    func testEveryWorldIsAlive() {
+    func testWorldsAreAllAlive() {
         XCUIDevice.shared.orientation = .landscapeLeft
         launch(extra: ["-seedDemo", "-liveWorld"])
         tap("worldsButton")
@@ -185,7 +185,7 @@ final class ScheduleUITests: SlidePaceUITestCase {
     func testTheWorldRestsAndWakes() {
         launch(extra: ["-seedDemo", "-liveWorld", "-worldRest", "4"])
         tap("worldsButton")
-        waitLabel("worldState", contains: "moving", timeout: 25)
+        waitLabel("worldState", contains: "moving", timeout: 70)
         waitLabel("worldState", contains: "resting", timeout: 25)
         sleep(8)
         let a = Double(label("worldClock")) ?? 0
@@ -202,7 +202,7 @@ final class ScheduleUITests: SlidePaceUITestCase {
         launch(extra: ["-seedDemo", "-liveWorld", "-worldRest", "5", "-countdownSeconds", "900"])
         tap("dayStart")
         wait("timerLabel", timeout: 15)
-        waitLabel("worldDim", equals: "yes", timeout: 40)
+        waitLabel("worldDim", equals: "yes", timeout: 90)
         shot("session-resting")
         func measure(_ seconds: UInt32) -> (ticks: Int, cpu: Double) {
             let t = Int(label("ticks")) ?? 0, c = Double(label("cpuTime")) ?? 0

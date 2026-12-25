@@ -456,7 +456,7 @@ final class CountdownTests: XCTestCase {
         let (e, t) = engine(minutes: 60)
         t.advance(60)
         let s = FrameState(engine: e)
-        XCTAssertEqual(s.timeText, "59:00"); XCTAssertTrue(s.slideText.contains("1h")); XCTAssertTrue(s.statusText.contains("Rings at"))
+        XCTAssertEqual(s.timeText, "59:00"); XCTAssertEqual(s.slideText, "Countdown"); XCTAssertTrue(s.statusText.contains("Rings at"))
         XCTAssertNotNil(FrameRenderer.pixelBuffer(s))
     }
 }
