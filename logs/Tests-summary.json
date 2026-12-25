@@ -1,0 +1,69 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "2F40CF01-89EE-4809-A168-639A60EA531F",
+        "deviceName" : "SlidePaceTest",
+        "modelName" : "iPad Pro 13-inch (M4) (16GB)",
+        "osBuildNumber" : "23C54",
+        "osVersion" : "26.2",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 3,
+      "passedTests" : 29,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "SlidePace · Built with macOS 15.8.3",
+  "expectedFailures" : 0,
+  "failedTests" : 3,
+  "finishTime" : 1798188276.45,
+  "passedTests" : 29,
+  "result" : "Failed",
+  "skippedTests" : 0,
+  "startTime" : 1798187662.289,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "XCTAssertTrue failed",
+      "targetName" : "SlidePaceTests",
+      "testIdentifier" : 17,
+      "testIdentifierString" : "CountdownTests/testTheFloatingWindowKnowsTheCountdown()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceTests/CountdownTests/testTheFloatingWindowKnowsTheCountdown",
+      "testName" : "testTheFloatingWindowKnowsTheCountdown()"
+    },
+    {
+      "failureText" : "XCTAssertEqual failed: (\"XCTWaiterResult(rawValue: 2)\") is not equal to (\"XCTWaiterResult(rawValue: 1)\") - worldDim is 'no', expected 'yes'",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 31,
+      "testIdentifierString" : "ScheduleUITests/testStudyingIsLightOnTheBattery()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/ScheduleUITests/testStudyingIsLightOnTheBattery",
+      "testName" : "testStudyingIsLightOnTheBattery()"
+    },
+    {
+      "failureText" : "XCTAssertEqual failed: (\"XCTWaiterResult(rawValue: 2)\") is not equal to (\"XCTWaiterResult(rawValue: 1)\") - worldState is 'loading', expected to contain 'moving'",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 32,
+      "testIdentifierString" : "ScheduleUITests/testTheWorldRestsAndWakes()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/ScheduleUITests/testTheWorldRestsAndWakes",
+      "testName" : "testTheWorldRestsAndWakes()"
+    }
+  ],
+  "title" : "Test - SlidePace",
+  "topInsights" : [
+    {
+      "category" : "Longest Test Runs",
+      "impact" : "50% of duration",
+      "text" : "1 longest test run with outlier durations exceeding 8.04s (three standard deviations)"
+    }
+  ],
+  "totalTestCount" : 32
+}
