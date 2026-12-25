@@ -6,7 +6,7 @@ import Combine
 enum StudyLog {
     static let columns = ["id", "kind", "source", "date", "start", "end", "minutes", "active_seconds", "subject", "lesson",
                           "mode", "pages_planned", "pages_done", "slides", "target_seconds", "avg_seconds_per_slide",
-                          "laps", "withered", "forest_id", "note", "ref_id", "subject_id", "committee", "committee_id", "method"]
+                          "laps", "withered", "forest_id", "note", "ref_id", "subject_id", "committee", "committee_id", "method", "files", "expected_seconds"]
 
     static func csv(sessions: [StudySession], notes: [SessionNote], committees: [UUID: String] = [:]) -> String {
         let day = DateFormatter()
@@ -23,6 +23,8 @@ enum StudyLog {
                 s.laps.map { String(format: "%.1f", $0) }.joined(separator: "|"), s.withered ? "1" : "0",
                 s.forestPlantID.map(String.init) ?? "", s.note, "", s.subjectID.uuidString,
                 s.committeeID.flatMap { committees[$0] } ?? "", s.committeeID?.uuidString ?? "", s.method ?? "",
+                s.parts.flatMap { try? JSONEncoder().encode($0) }.flatMap { String(data: $0, encoding: .utf8) } ?? "",
+                s.expectedSeconds.map(String.init) ?? "",
             ]
             rows.append(r.map(quote).joined(separator: ","))
         }
@@ -108,6 +110,8 @@ enum StudyLog {
                 withered: v(r, "withered") == "1")
             session.committeeID = committeeID
             session.method = v(r, "method").isEmpty ? nil : v(r, "method")
+            session.parts = v(r, "files").isEmpty ? nil : try? JSONDecoder().decode([StudyPart].self, from: Data(v(r, "files").utf8))
+            session.expectedSeconds = Int(v(r, "expected_seconds"))
             out.sessions.append(session)
         }
         return out

@@ -7,7 +7,7 @@ struct SessionCardWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: SessionCardAttributes.self) { context in
             SessionCardView(words: context.attributes.words, s: context.state, stale: context.isStale, isArabic: context.attributes.arabic)
-                .activityBackgroundTint(Color.cardInk.opacity(0.86))
+                .activityBackgroundTint(Color.cardInk)
                 .activitySystemActionForegroundColor(.white)
                 .widgetURL(URL(string: "slidepace://session"))
         } dynamicIsland: { context in
@@ -21,7 +21,7 @@ struct SessionCardWidget: Widget {
             } compactTrailing: {
                 small(s).frame(maxWidth: 52)
             } minimal: {
-                Image(systemName: s.mode == "stopwatch" ? "stopwatch" : "hourglass").foregroundStyle(Color(card: s.colorHex))
+                Image(systemName: s.mode == "stopwatch" ? "stopwatch" : s.mode == "rest" ? "cup.and.saucer" : "hourglass").foregroundStyle(Color(card: s.colorHex))
             }
             .widgetURL(URL(string: "slidepace://session"))
         }

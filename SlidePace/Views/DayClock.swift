@@ -7,14 +7,14 @@ final class QuickStart: ObservableObject {
     static let shared = QuickStart()
     @Published var request: StartRequest?
 
-    func countdown(minutes: Int, subject: Subject? = nil, file: String = "", method: StudyMethod? = nil) {
-        request = StartRequest(subject: subject ?? Store.shared.generalSubject(), file: file, mode: .countdown, seconds: 300, pages: nil,
-                               minutes: Countdown.clamp(minutes), method: method, remember: false)
+    func countdown(minutes: Int, subject: Subject? = nil, ways: [StudyWay] = [], pomodoro: Pomodoro? = nil) {
+        request = StartRequest(subject: subject ?? Store.shared.generalSubject(), file: "", mode: .countdown, seconds: 300, pages: nil,
+                               minutes: Countdown.clamp(minutes), ways: ways, pomodoro: pomodoro, remember: false)
     }
 
-    func stopwatch(subject: Subject? = nil, method: StudyMethod? = nil) {
+    func stopwatch(subject: Subject? = nil, ways: [StudyWay] = []) {
         request = StartRequest(subject: subject ?? Store.shared.generalSubject(), file: "", mode: .stopwatch, seconds: 300, pages: nil,
-                               minutes: nil, method: method, remember: false)
+                               minutes: nil, ways: ways, remember: false)
     }
 }
 
@@ -295,7 +295,7 @@ struct DayClock: View {
 
     @State private var shown = 0.0
     @State private var subjectID: UUID?
-    @State private var method: StudyMethod?
+    @State private var ways: [StudyWay] = []
 
     private var beside: Bool { width >= 700 }
     private var dial: CGFloat { beside ? min(384, width * 0.43) : min(width * 0.72, 330) }
@@ -347,17 +347,23 @@ struct DayClock: View {
         }
     }
 
+    private var kind: StartKind { .usual(settings.quickMode, settings: settings) }
+
     private var launcher: some View {
         VStack(spacing: 12) {
-            HStack(spacing: 6) {
-                modeButton(.countdown, "Countdown", id: "dayMode-countdown")
-                modeButton(.stopwatch, "Stopwatch", id: "dayMode-stopwatch")
+            HStack(spacing: 4) {
+                modeButton(.countdown, id: "dayMode-countdown")
+                modeButton(.pomodoro, id: "dayMode-pomodoro")
+                modeButton(.stopwatch, id: "dayMode-stopwatch")
             }
             .padding(4)
             .background(shape(14).fill(Color.primary.opacity(0.06)))
             Group {
-                if settings.quickMode == .countdown {
-                    LengthPicker(minutes: $settings.countdownMinutes, tint: tint)
+                if kind != .stopwatch {
+                    VStack(spacing: 12) {
+                        LengthPicker(minutes: $settings.countdownMinutes, tint: tint)
+                        if kind == .pomodoro { PomodoroSetup(settings: settings, focus: settings.countdownMinutes, tint: tint, compact: true) }
+                    }
                 } else {
                     VStack(spacing: 8) {
                         SteadyClock(text: "0:00", size: 58).font(theme.numberFont(58))
@@ -386,21 +392,26 @@ struct DayClock: View {
 
     private func start() {
         UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
-        if settings.quickMode == .countdown {
-            QuickStart.shared.countdown(minutes: settings.countdownMinutes, subject: subject, method: method)
+        if kind == .stopwatch {
+            QuickStart.shared.stopwatch(subject: subject, ways: ways)
         } else {
-            QuickStart.shared.stopwatch(subject: subject, method: method)
+            QuickStart.shared.countdown(minutes: settings.countdownMinutes, subject: subject, ways: ways, pomodoro: kind == .pomodoro ? settings.plan(minutes: settings.countdownMinutes) : nil)
         }
     }
 
     private func shape(_ r: CGFloat) -> AnyShape { theme.pixel ? AnyShape(Rectangle()) : AnyShape(RoundedRectangle(cornerRadius: min(r, theme.radius), style: .continuous)) }
 
-    private func modeButton(_ m: StudyMode, _ title: LocalizedStringKey, id: String) -> some View {
-        let on = settings.quickMode == m
-        return Button { withAnimation(.snappy(duration: 0.22)) { settings.quickMode = m } } label: {
-            HStack(spacing: 7) {
-                Image(systemName: m.symbol).font(.system(size: 14, weight: .bold))
-                Text(title).font(.system(size: 16, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+    private func modeButton(_ k: StartKind, id: String) -> some View {
+        let on = kind == k
+        return Button {
+            withAnimation(.snappy(duration: 0.22)) {
+                settings.quickMode = k.mode
+                if k != .stopwatch { settings.pomodoroOn = k == .pomodoro }
+            }
+        } label: {
+            HStack(spacing: 6) {
+                if width >= 420 { Image(systemName: k.symbol).font(.system(size: 13, weight: .bold)) }
+                Text(k.title).font(.system(size: 15, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
             }
             .frame(maxWidth: .infinity, minHeight: 38)
             .foregroundStyle(on ? Color.primary : .secondary)
@@ -438,13 +449,15 @@ struct DayClock: View {
 
     private var methodMenu: some View {
         Menu {
-            Button { method = nil } label: { Text("Any method") }.accessibilityIdentifier("dayMethod-none")
-            ForEach(StudyMethod.allCases) { m in
-                Button { method = m } label: { Label(Lang.t(m.title), systemImage: m.symbol) }.accessibilityIdentifier("dayMethod-\(m.rawValue)")
+            Button { ways = [] } label: { Text("Any method") }.accessibilityIdentifier("dayMethod-none")
+            ForEach(StudyWay.all) { w in
+                Toggle(isOn: Binding(get: { ways.contains { $0.id == w.id } }, set: { on in ways.removeAll { $0.id == w.id }; if on { ways.append(w) } })) { Label(w.title, systemImage: w.symbol) }
+                    .accessibilityIdentifier("dayMethod-\(w.name)")
             }
         } label: {
-            menuLabel(method.map { Lang.t($0.title) } ?? Lang.t("Any method"), method?.symbol ?? "sparkle.magnifyingglass")
+            menuLabel(ways.isEmpty ? Lang.t("Any method") : Lang.line(ways.map(\.title)), ways.first?.symbol ?? "sparkle.magnifyingglass")
         }
+        .menuActionDismissBehavior(.disabled)   // several can be ticked in one go
         .accessibilityIdentifier("dayMethod")
     }
 }

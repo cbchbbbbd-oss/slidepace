@@ -116,12 +116,12 @@ extension Store {
 
     func cost(of p: PlannedLesson) -> LessonCost {
         let s = sessions.filter { matches($0, p) }
-        let pages = s.compactMap(\.pagesDone).reduce(0, +)
-        return LessonCost(seconds: s.reduce(0) { $0 + $1.activeSeconds }, pages: p.pages ?? (pages > 0 ? pages : nil), sessions: s.count)
+        let shares = s.compactMap { $0.share(of: p.name) }, pages = s.reduce(0) { $0 + ($1.parts == nil ? $1.pagesDone ?? 0 : $1.share(of: p.name)?.pages ?? 0) }
+        return LessonCost(seconds: shares.reduce(0) { $0 + $1.seconds }, pages: p.pages ?? (pages > 0 ? pages : nil), sessions: s.count)
     }
 
     func matches(_ s: StudySession, _ p: PlannedLesson) -> Bool {
-        s.subjectID == p.subjectID && s.fileName.caseInsensitiveCompare(p.name) == .orderedSame && (s.committeeID == nil || s.committeeID == p.committeeID)
+        s.subjectID == p.subjectID && s.fileNames.contains { $0.caseInsensitiveCompare(p.name) == .orderedSame } && (s.committeeID == nil || s.committeeID == p.committeeID)
     }
 
     /// "I studied this": marks it done, keeps the pages, and records time you studied away from the timer.

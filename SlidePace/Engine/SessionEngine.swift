@@ -16,7 +16,12 @@ final class SessionEngine: ObservableObject {
     var estimate: Double?
     /// Committee this session counts toward.
     var committeeID: UUID?
-    var method: StudyMethod?
+    /// How you study: one way or several.
+    var ways: [StudyWay] = []
+    /// A countdown by your own pace: how long the app expected it to take.
+    var expected: Double?
+    /// At zero the bell rings once and the clock goes on, counting what you need beyond it.
+    var goesPast = false
 
     @Published private(set) var target: Double
     @Published private(set) var isPaused = false
@@ -26,9 +31,13 @@ final class SessionEngine: ObservableObject {
     @Published private(set) var frame = 0
     /// Countdown only: it reached zero. The clock stands still there until you save or make it longer.
     @Published private(set) var isComplete = false
+    /// It has gone past its end.
+    @Published private(set) var isPast = false
     /// When the countdown reached zero (even if the app was asleep at that moment).
     private(set) var completedAt: Date?
-    var sinceCompletion: Double? { completedAt.map { time.now().timeIntervalSince($0) } }
+    /// When it went past its end.
+    private(set) var pastSince: Date?
+    var sinceCompletion: Double? { (completedAt ?? pastSince).map { time.now().timeIntervalSince($0) } }
     /// The longest length already reached, when a finished countdown was made longer.
     private(set) var reachedTarget: Double?
     private(set) var isFinished = false
@@ -51,14 +60,15 @@ final class SessionEngine: ObservableObject {
     private var beepedSlides = Set<Int>()
 
     init(subject: Subject, fileName: String, mode: StudyMode = .slides, pagesPlanned: Int? = nil,
-         estimate: Double? = nil, countdown: Double? = nil, time: TimeSource = SystemTime()) {
+         estimate: Double? = nil, countdown: Double? = nil, time: TimeSource = SystemTime(), from start: Date? = nil) {
         self.subject = subject
         self.fileName = fileName
         self.mode = mode
         self.pagesPlanned = pagesPlanned
         self.estimate = estimate
         self.time = time
-        let now = time.now()
+        // a round can have begun while the iPad was asleep
+        let now = start ?? time.now()
         startedAt = now
         resumedAt = now
         target = mode == .countdown ? countdown ?? 3600 : Double(subject.secondsPerSlide)
@@ -71,17 +81,22 @@ final class SessionEngine: ObservableObject {
         mode = s.mode ?? .countdown
         pagesPlanned = s.pagesPlanned
         committeeID = s.committeeID
-        method = s.method.flatMap(StudyMethod.init(rawValue:))
+        ways = StudyWay.read(s.method)
         self.time = time
         startedAt = s.startedAt
         target = Double(s.targetSeconds)
         reachedTarget = s.reachedTarget.map(Double.init)
         accumulated = s.activeSeconds
         lapMarks = s.lapMarks
-        if mode == .countdown && s.activeSeconds >= Double(s.targetSeconds) {
+        expected = s.expected.map(Double.init)
+        goesPast = s.goesPast ?? false
+        if goesPast && s.activeSeconds >= Double(s.targetSeconds) {
+            isPast = true
+            if s.paused == true { isPaused = true } else { resumedAt = s.savedAt }
+        } else if mode == .countdown && s.activeSeconds >= Double(s.targetSeconds) {
             isPaused = true
             isComplete = true
-            completedAt = s.savedAt
+            completedAt = s.completedAt ?? s.savedAt
         } else if s.paused == true {
             isPaused = true
         } else {
@@ -121,11 +136,11 @@ final class SessionEngine: ObservableObject {
     var remaining: Double { isStopwatch ? .infinity : target - currentLapElapsed }
     /// The slide has had its time. (A countdown never runs over: it completes.)
     var isOver: Bool { hasSlides && currentLapElapsed >= target }
-    var overtime: Double { hasSlides ? max(0, currentLapElapsed - target) : 0 }
+    var overtime: Double { hasSlides || isPast ? max(0, currentLapElapsed - target) : 0 }
     /// Seconds still missing before this countdown earns its awards (0 once a length was reached).
     var missing: Double { isCountdown && !isComplete && reachedTarget == nil ? max(0, target - activeSeconds) : 0 }
     /// Clock time the countdown will ring.
-    var ringsAt: Date? { isCountdown && !isPaused && !isComplete ? time.now().addingTimeInterval(max(0, remaining)) : nil }
+    var ringsAt: Date? { isCountdown && !isPaused && !isComplete && !isPast ? time.now().addingTimeInterval(max(0, remaining)) : nil }
     var progress: Double {
         if isStopwatch {
             if let estimate, estimate > 0 { return min(1, activeSeconds / estimate) }
@@ -144,8 +159,8 @@ final class SessionEngine: ObservableObject {
     /// Big label in the dial: "4:12" while counting down, "+0:32" once over.
     var displayTime: String {
         if isStopwatch { return Fmt.clock(activeSeconds) }
-        if isComplete { return Fmt.clock(target) }
-        return isOver ? "+" + Fmt.clock(overtime) : Fmt.countdown(remaining)
+        if isComplete { return Fmt.clock(activeSeconds) }
+        return isOver || isPast ? "+" + Fmt.clock(overtime) : Fmt.countdown(remaining)
     }
 
     /// How long until the big clock shows another second (nil while it stands still).
@@ -210,7 +225,7 @@ final class SessionEngine: ObservableObject {
     /// Makes the countdown longer. It can't be made shorter, so the length you chose means something.
     /// After the bell this carries on studying; what was already reached stays reached.
     func extendCountdown(by seconds: Int) {
-        let longer = min(Double(Countdown.range.upperBound * 60), target + Double(seconds))
+        let longer = min(max(target, Double(Countdown.range.upperBound * 60)), target + Double(seconds))
         guard isCountdown, !isFinished, longer > target else { return }
         if isComplete {
             reachedTarget = target
@@ -223,11 +238,61 @@ final class SessionEngine: ObservableObject {
         changed()
     }
 
-    var canExtend: Bool { isCountdown && target < Double(Countdown.range.upperBound * 60) }
+    var canExtend: Bool { isCountdown && !isPast && target < Double(Countdown.range.upperBound * 60) }
+
+    /// By your own pace: the end moves with how it is really going.
+    func move(end seconds: Double) {
+        guard goesPast || expected != nil, isCountdown, !isComplete, !isPast, !isFinished else { return }
+        target = max(activeSeconds.rounded(.up) + 1, seconds)
+        changed()
+    }
+
+    /// All of it is done: that is the end, sooner or later than expected.
+    func completeNow() {
+        guard isCountdown, !isComplete, !isFinished else { return }
+        if let r = resumedAt { accumulated += max(0, time.now().timeIntervalSince(r)) }
+        resumedAt = nil
+        if !isPast { target = max(1, accumulated) }
+        isPaused = true
+        isComplete = true
+        completedAt = time.now()
+        changed()
+    }
+
+    /// Not done after all: the clock goes on.
+    func reopen(end seconds: Double) {
+        guard isComplete, !isFinished else { return }
+        isComplete = false
+        completedAt = nil
+        isPaused = false
+        resumedAt = time.now()
+        if !isPast { target = max(accumulated + 1, seconds) }
+        changed()
+    }
+
+    /// Nobody studied beyond the end: the session stops where the bell rang.
+    func leaveOutPast() {
+        guard isPast, !isFinished else { return }
+        let extra = overtime
+        completedAt = pastSince ?? time.now().addingTimeInterval(-extra)
+        accumulated = target
+        resumedAt = nil
+        isPast = false
+        isPaused = true
+        isComplete = true
+    }
 
     /// Zero: the time studied is exactly the length you chose, however late the app notices.
     private func completeIfDue() {
-        guard isCountdown, !isComplete, !isFinished, let r = resumedAt, activeSeconds >= target else { return }
+        guard isCountdown, !isComplete, !isPast, !isFinished, let r = resumedAt, activeSeconds >= target else { return }
+        if goesPast {
+            reachedTarget = target
+            isPast = true
+            pastSince = r.addingTimeInterval(max(0, target - accumulated))
+            fire()
+            changed()
+            return
+        }
         completedAt = r.addingTimeInterval(max(0, target - accumulated))
         accumulated = target
         resumedAt = nil
@@ -265,7 +330,8 @@ final class SessionEngine: ObservableObject {
                              startedAt: startedAt, endedAt: completedAt ?? now ?? time.now(), activeSeconds: activeSeconds,
                              laps: hasSlides ? laps : [], targetSeconds: Int(length), mode: mode, pagesPlanned: pagesPlanned)
         s.committeeID = committeeID
-        s.method = method?.rawValue
+        s.method = StudyWay.text(ways)
+        s.expectedSeconds = expected.map { Int($0) }
         return s
     }
 
@@ -273,7 +339,8 @@ final class SessionEngine: ObservableObject {
         LiveSnapshot(subjectID: subject.id, subjectName: subject.name, fileName: fileName, startedAt: startedAt,
                      targetSeconds: Int(target), activeSeconds: activeSeconds, lapMarks: lapMarks, savedAt: time.now(),
                      mode: mode, pagesPlanned: pagesPlanned, committeeID: committeeID,
-                     reachedTarget: reachedTarget.map { Int($0) }, paused: isPaused, method: method?.rawValue)
+                     reachedTarget: reachedTarget.map { Int($0) }, paused: isPaused, method: StudyWay.text(ways), completedAt: completedAt,
+                     expected: expected.map { Int($0) }, goesPast: goesPast ? true : nil)
     }
 
     // MARK: Private

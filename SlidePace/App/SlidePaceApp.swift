@@ -31,6 +31,8 @@ enum LaunchOptions {
     static var driveTestFolder: Bool { arguments.contains("-driveTestFolder") }
     /// Makes every countdown this short, so a test can wait for the bell.
     static var countdownSeconds: Int? { value(after: "-countdownSeconds").flatMap(Int.init) }
+    /// The same for the breaks of a Pomodoro.
+    static var restSeconds: Int? { value(after: "-restSeconds").flatMap(Int.init) }
     static func value(after flag: String) -> String? {
         guard let i = arguments.firstIndex(of: flag), i + 1 < arguments.count else { return nil }
         return arguments[i + 1]

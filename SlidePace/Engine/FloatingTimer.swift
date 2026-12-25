@@ -2,46 +2,73 @@ import AVKit
 import SwiftUI
 import UIKit
 import CoreMedia
+import ImageIO
 import Combine
 
 /// What the floating (Picture in Picture) window shows. A plain value so it can be rendered and tested anywhere.
 struct FrameState: Equatable {
     var subjectName: String
+    /// "Slide 12", "Round 2 of 4", "Countdown".
     var slideText: String
     var timeText: String
     var statusText: String
     var isOver: Bool
     var isPaused: Bool
+    var isRest = false
+    /// Beyond what was expected: that is fine, and golden.
+    var isPast = false
     var progress: Double
     var colorIndex: Int
+    /// The subject's picture in the ring, and the place behind the clock.
+    var icon = "books"
+    var pixel = false
+    var world = ""
 
-    @MainActor init(engine e: SessionEngine) {
-        subjectName = e.subject.name
+    @MainActor init(engine e: SessionEngine) { self.init(SessionStage(engine: e)) }
+
+    @MainActor init(_ stage: SessionStage, settings: AppSettings = .shared) {
+        let e = stage.engine
+        subjectName = stage.subject
+        slideText = stage.place
         timeText = e.displayTime
-        if e.isCountdown {
-            slideText = Lang.f("of %@", Fmt.duration(e.target))
-            statusText = e.isComplete ? Lang.t("Done")
-                : e.ringsAt.map { Lang.f("Rings at %@", Fmt.time($0)) } ?? Lang.t("Paused")
-        } else if e.isStopwatch {
-            slideText = e.pagesPlanned.map { Lang.f("%@ pages", Fmt.num($0)) } ?? Lang.t("Stopwatch")
-            statusText = e.isPaused ? Lang.t("Paused")
-                : e.expectedFinish.map { Lang.f("Done around %@", Fmt.time($0)) } ?? Lang.t("Studying")
-        } else {
-            slideText = Lang.f("Slide %@", Fmt.num(e.slideNumber))
-            statusText = e.isPaused ? Lang.t("Paused")
-                : e.isOver ? Lang.t("Flip the slide")
-                : Lang.f("Limit %@", Fmt.clock(e.target))
-        }
         isOver = e.isOver
         isPaused = e.isPaused
         progress = (e.progress * 100).rounded() / 100
         colorIndex = e.subject.colorIndex
+        icon = Art.subject(e.subject)
+        pixel = Art.pixel(settings.artStyle, theme: settings.theme)
+        isPast = e.isPast && !e.isComplete
+        world = settings.worldOn ? settings.theme.worldID(UITraitCollection.current.userInterfaceStyle == .dark ? .dark : .light) : ""
+        if let r = stage.rest {
+            isRest = true
+            icon = "coffee"
+            isPaused = r.over
+            subjectName = Lang.t(r.over ? "The break is over" : "Break")
+            timeText = Fmt.countdown(stage.restLeft)
+            statusText = r.over ? Lang.t("Go on") : Lang.f("Back at %@", Fmt.time(r.endsAt))
+            progress = r.length > 0 ? ((1 - stage.restLeft / r.length) * 100).rounded() / 100 : 1
+        } else if e.isCountdown {
+            statusText = e.isComplete ? Lang.t("Done")
+                : e.isPaused ? Lang.t("Paused")
+                : e.isPast ? Lang.f("%@ expected", Fmt.duration(e.target))
+                : e.ringsAt.map { Lang.f(stage.breakFollows ? "Break at %@" : "Rings at %@", Fmt.time($0)) } ?? Lang.t("Paused")
+        } else if e.isStopwatch {
+            statusText = e.isPaused ? Lang.t("Paused")
+                : e.expectedFinish.map { Lang.f("Done around %@", Fmt.time($0)) } ?? Lang.t("Studying")
+        } else {
+            statusText = e.isPaused ? Lang.t("Paused")
+                : e.isOver ? Lang.t("Flip the slide")
+                : Lang.f("Limit %@", Fmt.clock(e.target))
+        }
     }
 }
 
 @MainActor
 enum FrameRenderer {
     nonisolated static let size = CGSize(width: 640, height: 360)
+    private static let ink = UIColor(red: 0.024, green: 0.027, blue: 0.047, alpha: 1)
+    static let gold = UIColor(red: 1, green: 0.82, blue: 0.48, alpha: 1)
+    static let red = UIColor(red: 1, green: 0.62, blue: 0.58, alpha: 1)
 
     static func pixelBuffer(_ state: FrameState, size: CGSize = FrameRenderer.size) -> CVPixelBuffer? {
         let w = Int(size.width), h = Int(size.height)
@@ -68,68 +95,135 @@ enum FrameRenderer {
     }
 
     static func image(_ state: FrameState, size: CGSize = FrameRenderer.size) -> UIImage {
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        format.preferredRange = .standard
-        return UIGraphicsImageRenderer(size: size, format: format).image { _ in draw(state, in: CGRect(origin: .zero, size: size)) }
+        canvas(size).image { _ in draw(state, in: CGRect(origin: .zero, size: size)) }
     }
 
-    static func roundedFont(_ size: CGFloat, _ weight: UIFont.Weight, mono: Bool = false) -> UIFont {
-        let base = mono ? UIFont.monospacedDigitSystemFont(ofSize: size, weight: weight) : UIFont.systemFont(ofSize: size, weight: weight)
-        guard let d = base.fontDescriptor.withDesign(.rounded) else { return base }
+    private static func canvas(_ size: CGSize) -> UIGraphicsImageRenderer {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        format.preferredRange = .standard
+        return UIGraphicsImageRenderer(size: size, format: format)
+    }
+
+    // MARK: The place behind the clock, drawn once
+
+    private static var place: (key: String, image: UIImage)?
+
+    /// The world's picture, darkened where the words are.
+    static func backdrop(_ world: String, colorIndex: Int, size: CGSize) -> UIImage {
+        let key = "\(world)|\(colorIndex)|\(size)"
+        if let p = place, p.key == key { return p.image }
+        let r = CGRect(origin: .zero, size: size)
+        let i = canvas(size).image { c in
+            ink.setFill()
+            c.fill(r)
+            let light = CGColorSpaceCreateDeviceRGB()
+            if let (picture, focus) = still(world, width: size.width) {
+                let k = max(size.width / picture.size.width, size.height / picture.size.height)
+                let w = picture.size.width * k, h = picture.size.height * k
+                if k > 1.5 { c.cgContext.interpolationQuality = .none }   // squares stay squares
+                picture.draw(in: CGRect(x: -(w - size.width) * focus.x, y: -(h - size.height) * focus.y, width: w, height: h))
+            } else if let g = CGGradient(colorsSpace: light, colors: [Palette.uiColor(colorIndex).withAlphaComponent(0.75).cgColor, Palette.uiColor(colorIndex).withAlphaComponent(0.08).cgColor] as CFArray, locations: [0, 1]) {
+                c.cgContext.drawRadialGradient(g, startCenter: CGPoint(x: r.maxX, y: 0), startRadius: 0, endCenter: CGPoint(x: r.maxX, y: 0), endRadius: r.width * 0.9, options: .drawsAfterEndLocation)
+            }
+            if let g = CGGradient(colorsSpace: light, colors: [ink.withAlphaComponent(0.64).cgColor, ink.withAlphaComponent(0.36).cgColor, ink.withAlphaComponent(0.88).cgColor] as CFArray, locations: [0, 0.46, 1]) {
+                c.cgContext.drawLinearGradient(g, start: .zero, end: CGPoint(x: 0, y: r.maxY), options: [])
+            }
+        }
+        place = (key, i)
+        return i
+    }
+
+    private static func still(_ world: String, width: CGFloat) -> (UIImage, CGPoint)? {
+        guard !world.isEmpty else { return nil }
+        let options: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: Int(width * 1.3), kCGImageSourceCreateThumbnailWithTransform: true]
+        if let scene = WorldLibrary.shared.scene(world), let src = CGImageSourceCreateWithURL(scene.image as CFURL, nil),
+           let i = CGImageSourceCreateThumbnailAtIndex(src, 0, options as CFDictionary) {
+            let f = scene.values["focus"] ?? [0.5, 0.5]
+            return (UIImage(cgImage: i), CGPoint(x: CGFloat(f.first ?? 0.5), y: CGFloat(f.last ?? 0.5)))
+        }
+        return WorldLibrary.shared.postcard(world).map { ($0, CGPoint(x: 0.5, y: 0.5)) }
+    }
+
+    // MARK: Lettering
+
+    private static func sans(_ size: CGFloat, _ weight: UIFont.Weight) -> UIFont { .systemFont(ofSize: size, weight: weight) }
+
+    /// The clock's figures: the iPad's own serif, all of one width so nothing jumps.
+    private static func serif(_ size: CGFloat, _ weight: UIFont.Weight) -> UIFont {
+        let base = UIFont.systemFont(ofSize: size, weight: weight)
+        let d = (base.fontDescriptor.withDesign(.serif) ?? base.fontDescriptor)
+            .addingAttributes([.featureSettings: [[UIFontDescriptor.FeatureKey.type: kNumberSpacingType, UIFontDescriptor.FeatureKey.selector: kMonospacedNumbersSelector]]])
         return UIFont(descriptor: d, size: size)
     }
 
     static func draw(_ s: FrameState, in r: CGRect) {
-        let accent = Palette.uiColor(s.colorIndex)
-        let bg = s.isOver ? UIColor(red: 0.20, green: 0.05, blue: 0.06, alpha: 1) : UIColor(red: 0.06, green: 0.07, blue: 0.09, alpha: 1)
-        bg.setFill()
-        UIRectFill(r)
-
-        let pad = r.width * 0.06
-        // accent bar on the leading edge
-        accent.setFill()
-        UIBezierPath(roundedRect: CGRect(x: 0, y: 0, width: r.width * 0.018, height: r.height), cornerRadius: 0).fill()
-
-        // header
-        let head = roundedFont(r.height * 0.085, .semibold)
-        let headAttrs: [NSAttributedString.Key: Any] = [.font: head, .foregroundColor: UIColor.white.withAlphaComponent(0.82)]
-        let name = s.subjectName as NSString
-        let slide = s.slideText as NSString
-        let slideSize = slide.size(withAttributes: headAttrs)
-        slide.draw(at: CGPoint(x: r.maxX - pad - slideSize.width, y: pad * 0.8), withAttributes: headAttrs)
-        let nameRect = CGRect(x: pad, y: pad * 0.8, width: r.width - pad * 3 - slideSize.width, height: head.lineHeight + 2)
-        let para = NSMutableParagraphStyle(); para.lineBreakMode = .byTruncatingTail
-        name.draw(with: nameRect, options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine],
-                  attributes: headAttrs.merging([.paragraphStyle: para]) { $1 }, context: nil)
-
-        // big time
-        let timeColor: UIColor = s.isOver ? Palette.overUI.withAlphaComponent(1) : (s.isPaused ? UIColor.white.withAlphaComponent(0.45) : .white)
-        let time = s.timeText as NSString
-        var fontSize = r.height * 0.40
-        var tAttrs: [NSAttributedString.Key: Any] = [.font: roundedFont(fontSize, .semibold, mono: true), .foregroundColor: timeColor]
-        while time.size(withAttributes: tAttrs).width > r.width - pad * 2 && fontSize > 20 {
-            fontSize *= 0.92
-            tAttrs[.font] = roundedFont(fontSize, .semibold, mono: true)
+        backdrop(s.world, colorIndex: s.colorIndex, size: r.size).draw(in: r)
+        if s.isOver {
+            UIColor(red: 0.42, green: 0.03, blue: 0.05, alpha: 0.42).setFill()
+            UIRectFillUsingBlendMode(r, .normal)
         }
-        let tSize = time.size(withAttributes: tAttrs)
-        time.draw(at: CGPoint(x: r.midX - tSize.width / 2, y: r.midY - tSize.height / 2 - r.height * 0.02), withAttributes: tAttrs)
+        let accent = s.isOver ? red : s.isRest || s.isPast ? gold : lit(Palette.uiColor(s.colorIndex))
+        let pad = r.width * 0.055, arabic = Lang.isArabic
 
-        // status line
-        let sFont = roundedFont(r.height * 0.07, .medium)
-        let sAttrs: [NSAttributedString.Key: Any] = [.font: sFont, .foregroundColor: (s.isOver ? Palette.overUI : UIColor.white).withAlphaComponent(0.75)]
-        let status = s.statusText as NSString
-        let sSize = status.size(withAttributes: sAttrs)
-        status.draw(at: CGPoint(x: r.midX - sSize.width / 2, y: r.maxY - pad * 1.2 - r.height * 0.035 - sSize.height - 6), withAttributes: sAttrs)
+        // what it is, and where you are in it
+        func line(_ text: String, _ font: UIFont, _ color: UIColor, spaced: Bool = false) -> NSAttributedString {
+            let para = NSMutableParagraphStyle()
+            para.lineBreakMode = .byTruncatingTail
+            return NSAttributedString(string: spaced && !arabic ? text.uppercased() : text, attributes: [.font: font, .foregroundColor: color, .kern: spaced && !arabic ? font.pointSize * 0.09 : 0, .paragraphStyle: para])
+        }
+        let head = sans(r.height * 0.062, .bold)
+        let place = line(s.isRest ? Lang.f("Then: %@", s.slideText) : s.slideText, head, UIColor.white.withAlphaComponent(0.80), spaced: true), placeSize = place.size()
+        let name = line(s.subjectName, head, s.isRest ? gold : .white, spaced: true)
+        let nameWidth = min(ceil(name.size().width), r.width - pad * 3 - placeSize.width), top = pad * 0.95
+        name.draw(with: CGRect(x: arabic ? r.maxX - pad - nameWidth : pad, y: top, width: nameWidth, height: head.lineHeight + 2), options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine], context: nil)
+        place.draw(at: CGPoint(x: arabic ? pad : r.maxX - pad - placeSize.width, y: top))
 
-        // progress bar
-        let barH = r.height * 0.035
-        let track = CGRect(x: pad, y: r.maxY - pad * 1.0 - barH, width: r.width - pad * 2, height: barH)
-        UIColor.white.withAlphaComponent(0.14).setFill()
-        UIBezierPath(roundedRect: track, cornerRadius: barH / 2).fill()
-        let fillW = max(barH, track.width * CGFloat(s.isOver ? 1 : s.progress))
-        (s.isOver ? Palette.overUI : accent).setFill()
-        UIBezierPath(roundedRect: CGRect(x: track.minX, y: track.minY, width: fillW, height: barH), cornerRadius: barH / 2).fill()
+        // the clock, and beside it the subject's picture in a ring that fills with time
+        let ring = r.height * 0.40, gap = r.height * 0.065, room = r.width - pad * 1.5 - ring - gap
+        let color: UIColor = s.isOver ? red : s.isPast ? gold : s.isPaused && !s.isRest ? UIColor.white.withAlphaComponent(0.55) : .white
+        var size = r.height * 0.42
+        var clock = line(s.timeText, serif(size, .medium), color)
+        while clock.size().width > room && size > 20 {
+            size *= 0.95
+            clock = line(s.timeText, serif(size, .medium), color)
+        }
+        let box = clock.size(), left = r.midX - (ring + gap + box.width) / 2, middle = r.midY + r.height * 0.015
+        clock.draw(at: CGPoint(x: arabic ? left : left + ring + gap, y: middle - box.height / 2))
+        let disc = CGRect(x: arabic ? left + box.width + gap : left, y: middle - ring / 2, width: ring, height: ring)
+        ink.withAlphaComponent(0.50).setFill()
+        UIBezierPath(ovalIn: disc).fill()
+        let width = r.height * 0.021
+        func arc(_ share: Double, _ color: UIColor) {
+            let p = UIBezierPath(arcCenter: CGPoint(x: disc.midX, y: disc.midY), radius: ring / 2 - width / 2, startAngle: -.pi / 2, endAngle: -.pi / 2 + 2 * .pi * CGFloat(share), clockwise: true)
+            p.lineWidth = width
+            p.lineCapStyle = share < 1 ? .round : .butt
+            color.setStroke()
+            p.stroke()
+        }
+        arc(1, UIColor.white.withAlphaComponent(0.20))
+        let share = s.isOver || s.isPast ? 1 : min(1, max(0, s.progress))
+        if share > 0 { arc(share, accent) }
+        if let i = Art.image(s.icon, pixel: s.pixel) {
+            let side = ring * 0.60, k = min(side / i.size.width, side / i.size.height)
+            let ctx = UIGraphicsGetCurrentContext()
+            ctx?.interpolationQuality = s.pixel && k * i.scale > 1 ? .none : .high
+            i.draw(in: CGRect(x: disc.midX - i.size.width * k / 2, y: disc.midY - i.size.height * k / 2, width: i.size.width * k, height: i.size.height * k))
+        }
+
+        // when it rings
+        let foot = plain(s.statusText, sans(r.height * 0.070, .semibold), s.isOver ? red : UIColor.white.withAlphaComponent(0.92)), footSize = foot.size()
+        foot.draw(at: CGPoint(x: arabic ? r.maxX - pad - footSize.width : pad, y: r.maxY - pad * 0.95 - footSize.height))
+    }
+
+    private static func plain(_ text: String, _ font: UIFont, _ color: UIColor) -> NSAttributedString { NSAttributedString(string: text, attributes: [.font: font, .foregroundColor: color]) }
+
+    /// Nearer to white, so that a dark subject colour still shines on the dark picture.
+    private static func lit(_ c: UIColor) -> UIColor {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        c.getRed(&r, green: &g, blue: &b, alpha: &a)
+        return UIColor(red: r + (1 - r) * 0.28, green: g + (1 - g) * 0.28, blue: b + (1 - b) * 0.28, alpha: 1)
     }
 }
 
@@ -147,7 +241,9 @@ final class FloatingTimer: NSObject, ObservableObject {
     let displayLayer = AVSampleBufferDisplayLayer()
     private var controller: AVPictureInPictureController?
     private var possibleObservation: NSKeyValueObservation?
-    private weak var engine: SessionEngine?
+    /// Tells what to show, and what the window's one button does.
+    var stage: (() -> SessionStage?)?
+    var onPress: (() -> Void)?
     private var lastState: FrameState?
     private var lastEnqueue = Date.distantPast
     private var timebase: CMTimebase?
@@ -157,8 +253,17 @@ final class FloatingTimer: NSObject, ObservableObject {
         didSet { controller?.canStartPictureInPictureAutomaticallyFromInline = autoFloat }
     }
 
+    /// For one engine on its own.
     func attach(_ engine: SessionEngine) {
-        self.engine = engine
+        stage = { [weak engine] in engine.map { SessionStage(engine: $0) } }
+        onPress = { [weak engine] in
+            guard let e = engine else { return }
+            if e.isPaused { e.resume() } else if e.hasSlides { e.nextSlide() } else { e.pause() }
+        }
+        attach()
+    }
+
+    func attach() {
         displayLayer.videoGravity = .resizeAspect
         // A clock for the layer, so every frame is shown the moment it arrives (also inside the floating window).
         var tb: CMTimebase?
@@ -203,12 +308,14 @@ final class FloatingTimer: NSObject, ObservableObject {
         possibleObservation = nil
         controller?.delegate = nil
         controller = nil
+        stage = nil
+        onPress = nil
     }
 
     /// Pushes a new frame when what the window shows has changed (and at least twice a second, so the window never starves).
     func refresh(force: Bool = false) {
-        guard let e = engine else { return }
-        let state = FrameState(engine: e)
+        guard let now = stage?() else { return }
+        let state = FrameState(now)
         let pausedChanged = pausedMirror != state.isPaused
         pausedMirror = state.isPaused
         if !force && state == lastState && Date().timeIntervalSince(lastEnqueue) < 0.5 { return }
@@ -219,9 +326,9 @@ final class FloatingTimer: NSObject, ObservableObject {
     }
 
     func handleWindowPlayPause() {
-        guard let e = engine else { return }
+        guard stage?() != nil else { return }
         windowButtonPresses += 1
-        if e.isPaused { e.resume() } else if e.hasSlides { e.nextSlide() } else { e.pause() }
+        onPress?()
         refresh(force: true)
     }
 

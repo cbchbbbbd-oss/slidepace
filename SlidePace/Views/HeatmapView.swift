@@ -110,7 +110,8 @@ struct DayDetail: View {
                     Label(s.mode == .stopwatch ? Lang.t("Stopwatch") : s.mode == .countdown ? Lang.f("Countdown %@", Fmt.duration(Double(s.targetSeconds))) : Lang.f("%@ slides", Fmt.num(s.slides)),
                           systemImage: s.mode.symbol)
                     if s.finishedCountdown { Image(systemName: "bell.fill").foregroundStyle(Palette.under).accessibilityLabel(Text("Finished")) }
-                    if let m = s.method.flatMap(StudyMethod.init(rawValue:)) { Label(Lang.t(m.title), systemImage: m.symbol) }
+                    let ways = StudyWay.read(s.method)
+                    if let first = ways.first { Label(Lang.line(ways.map(\.title)), systemImage: first.symbol).lineLimit(1) }
                     if let p = s.pagesDone { Label(Lang.f("%@ pages", Fmt.num(p)), systemImage: "doc.text") }
                     if s.source == .forest { Label("Forest", systemImage: "tree") }
                 }

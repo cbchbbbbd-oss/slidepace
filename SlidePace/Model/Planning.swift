@@ -87,7 +87,7 @@ struct PlannedLesson: Identifiable, Codable, Hashable {
 
 /// One of the day's challenges. Its target is counted in its own unit (minutes, lectures, slides, subjects, bells).
 struct Quest: Identifiable, Codable, Hashable {
-    enum Kind: String, Codable {
+    enum Kind: String, Codable, CaseIterable {
         /// The lectures picked for today.
         case lessons
         /// Minutes of study today.
@@ -246,7 +246,7 @@ struct AchievementInfo: Identifiable, Hashable {
         // a subject that is archived now
         let part = key.split(separator: "-", maxSplits: 2).map(String.init)
         guard part.count == 3, part[0] == "subject", let s = store.subjects.first(where: { $0.id.uuidString == part[2] }) else { return nil }
-        return AchievementInfo(key: key, title: Lang.line([s.name, Fmt.duration((Double(part[1]) ?? 0) * 3600)]), detail: "", symbol: "star.fill", image: Art.subject(s.name))
+        return AchievementInfo(key: key, title: Lang.line([s.name, Fmt.duration((Double(part[1]) ?? 0) * 3600)]), detail: "", symbol: "star.fill", image: Art.subject(s))
     }
 }
 

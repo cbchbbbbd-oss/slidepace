@@ -1,0 +1,109 @@
+import Foundation
+
+/// One of the files (lectures, PDFs) of a session: how many slides it has, and how far you got in this session.
+/// Everything but the name can be left out.
+struct StudyPart: Codable, Hashable, Identifiable {
+    var name: String
+    /// Slides in it, if you said so.
+    var pages: Int? = nil
+    /// Slides done in this session (nil: you didn't say).
+    var done: Int? = nil
+    /// You finished it.
+    var finished = false
+    var id: String { name.lowercased() }
+
+    init(name: String, pages: Int? = nil, done: Int? = nil, finished: Bool = false) {
+        self.name = name; self.pages = pages; self.done = done; self.finished = finished
+    }
+    init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: CodingKeys.self)
+        name = try c.decode(String.self, forKey: .name)
+        pages = try c.decodeIfPresent(Int.self, forKey: .pages)
+        done = try c.decodeIfPresent(Int.self, forKey: .done)
+        finished = try c.decodeIfPresent(Bool.self, forKey: .finished) ?? false
+    }
+
+    /// The files' names as one line.
+    static func title(_ parts: [StudyPart]) -> String { parts.map(\.name).joined(separator: " + ") }
+    /// All their slides together (nil when none was given).
+    static func pages(_ parts: [StudyPart]) -> Int? { sum(parts.compactMap(\.pages)) }
+    static func done(_ parts: [StudyPart]) -> Int? { sum(parts.compactMap(\.done)) }
+    private static func sum(_ l: [Int]) -> Int? { l.isEmpty ? nil : l.reduce(0, +) }
+}
+
+/// What one file took of a session.
+struct StudyShare: Equatable {
+    var name: String
+    var seconds: Double
+    /// Slides done, for the pace (nil: not known).
+    var pages: Int?
+}
+
+extension StudySession {
+    /// The files this session was about.
+    var fileNames: [String] { parts.map { $0.map(\.name) } ?? (fileName.isEmpty ? [] : [fileName]) }
+
+    /// A session about several files, file by file. The time goes where the slides went; where you didn't say, it is shared evenly.
+    var shares: [StudyShare] {
+        guard let parts, !parts.isEmpty else { return [StudyShare(name: fileName, seconds: activeSeconds, pages: pagesForPace)] }
+        if parts.count == 1 { return [StudyShare(name: parts[0].name, seconds: activeSeconds, pages: parts[0].done ?? pagesForPace)] }
+        let known = parts.compactMap(\.done).filter { $0 > 0 }.map(Double.init)
+        let usual = known.isEmpty ? 1 : known.reduce(0, +) / Double(known.count)
+        let weights = parts.map { $0.done.map(Double.init) ?? usual }
+        let all = weights.reduce(0, +)
+        return zip(parts, weights).map { p, w in
+            StudyShare(name: p.name, seconds: activeSeconds * (all > 0 ? w / all : 1 / Double(parts.count)), pages: p.done.flatMap { $0 > 0 ? $0 : nil })
+        }
+    }
+
+    /// Writes down what you said about the files.
+    mutating func fill(with files: [StudyPart]) {
+        guard let first = files.first else { return }
+        if files.count > 1 {
+            parts = files
+            fileName = StudyPart.title(files)
+            pagesPlanned = StudyPart.pages(files)
+            pagesDone = StudyPart.done(files)
+        } else {
+            fileName = first.name
+            pagesPlanned = first.pages ?? pagesPlanned
+            pagesDone = first.done ?? pagesDone
+        }
+    }
+
+    func share(of name: String) -> StudyShare? {
+        guard parts != nil else { return fileName.caseInsensitiveCompare(name) == .orderedSame ? StudyShare(name: fileName, seconds: activeSeconds, pages: pagesForPace) : nil }
+        return shares.first { $0.name.caseInsensitiveCompare(name) == .orderedSame }
+    }
+}
+
+// MARK: How you study
+
+/// A way of studying: one of the app's, or one you added.
+struct StudyWay: Codable, Hashable, Identifiable {
+    /// "reading", or your own words.
+    var name: String
+    var symbol: String
+    var id: String { name.lowercased() }
+
+    init(name: String, symbol: String) { self.name = name; self.symbol = symbol }
+    init(_ m: StudyMethod) { name = m.rawValue; symbol = m.symbol }
+
+    private var builtIn: StudyMethod? { StudyMethod(rawValue: name) }
+    var isOwn: Bool { builtIn == nil }
+    var title: String { builtIn.map { Lang.t($0.title) } ?? name }
+
+    static let symbols = ["pencil.and.scribble", "brain.head.profile", "person.2", "headphones", "mic", "graduationcap", "stethoscope", "cross.case", "testtube.2", "doc.text.magnifyingglass",
+                          "square.stack.3d.up", "list.bullet.clipboard", "lightbulb", "text.book.closed", "highlighter", "laptopcomputer", "globe", "star"]
+
+    @MainActor static var all: [StudyWay] { StudyMethod.allCases.map(StudyWay.init) + AppSettings.shared.ownWays }
+
+    /// How several ways are kept in one line of text ("reading,questions,Group work"), which old versions can still read.
+    static func text(_ l: [StudyWay]) -> String? { l.isEmpty ? nil : l.map(\.name).joined(separator: ",") }
+    @MainActor static func read(_ text: String?) -> [StudyWay] {
+        (text ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+            .map { n in all.first { $0.name == n } ?? StudyWay(name: n, symbol: "tag") }
+    }
+    /// A name of your own, fit to be kept: no commas, not too long.
+    static func clean(_ s: String) -> String { String(s.replacingOccurrences(of: ",", with: " ").trimmed.prefix(32)) }
+}

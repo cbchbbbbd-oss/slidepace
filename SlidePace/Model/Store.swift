@@ -402,9 +402,9 @@ final class Store: ObservableObject {
 
     func recentFiles(for subjectID: UUID, limit: Int = 6) -> [String] {
         var seen = Set<String>(), out: [String] = []
-        for s in sessions where s.subjectID == subjectID && !s.fileName.isEmpty && !seen.contains(s.fileName) {
-            seen.insert(s.fileName); out.append(s.fileName)
-            if out.count == limit { break }
+        for s in sessions where s.subjectID == subjectID {
+            for f in s.fileNames where !f.isEmpty && seen.insert(f).inserted { out.append(f) }
+            if out.count >= limit { break }
         }
         return out
     }
@@ -482,12 +482,16 @@ final class Store: ObservableObject {
         struct Acc { var secs = 0.0; var slides = 0; var laps = 0.0; var last = Date.distantPast; var pages = 0; var pagedSecs = 0.0; var count = 0 }
         var map: [String: Acc] = [:]
         for s in sessions where s.subjectID == subjectID {
-            let key = s.fileName.isEmpty ? Lang.t("Untitled") : s.fileName
-            var a = map[key] ?? Acc()
-            a.secs += s.activeSeconds; a.slides += s.slides; a.laps += s.laps.reduce(0, +); a.last = max(a.last, s.startedAt)
-            a.count += 1
-            if let p = s.pagesForPace, p > 0 { a.pages += p; a.pagedSecs += s.activeSeconds }
-            map[key] = a
+            let shares = s.shares
+            for part in shares {
+                let key = part.name.isEmpty ? Lang.t("Untitled") : part.name
+                var a = map[key] ?? Acc()
+                a.secs += part.seconds; a.last = max(a.last, s.startedAt)
+                if shares.count == 1 { a.slides += s.slides; a.laps += s.laps.reduce(0, +) }
+                a.count += 1
+                if let p = part.pages, p > 0 { a.pages += p; a.pagedSecs += part.seconds }
+                map[key] = a
+            }
         }
         return map.map { FileTotal(name: $0.key, seconds: $0.value.secs, slides: $0.value.slides, lastStudied: $0.value.last,
                                    laps: $0.value.laps, pages: $0.value.pages, pagedSeconds: $0.value.pagedSecs, sessions: $0.value.count) }
@@ -496,23 +500,36 @@ final class Store: ObservableObject {
 
     /// Seconds per page from recent sessions that recorded pages (this lesson first, then the subject).
     func secondsPerPage(subjectID: UUID, file: String? = nil) -> Double? {
-        func rate(_ list: [StudySession]) -> Double? {
+        func rate(_ list: [StudyShare]) -> Double? {
             let paged = list.compactMap { s -> (Int, Double)? in
-                guard let p = s.pagesForPace, p > 0, s.activeSeconds > 0 else { return nil }
-                return (p, s.activeSeconds)
+                guard let p = s.pages, p > 0, s.seconds > 0 else { return nil }
+                return (p, s.seconds)
             }.prefix(40)
             let pages = paged.reduce(0) { $0 + $1.0 }
             guard pages >= 3 else { return nil }
             return paged.reduce(0) { $0 + $1.1 } / Double(pages)
         }
-        let subjectSessions = sessions.filter { $0.subjectID == subjectID }
-        if let file, !file.isEmpty, let r = rate(subjectSessions.filter { $0.fileName == file }) { return r }
-        return rate(subjectSessions)
+        let shares = sessions.filter { $0.subjectID == subjectID }.flatMap(\.shares)
+        if let file, !file.isEmpty, let r = rate(shares.filter { $0.name == file }) { return r }
+        return rate(shares)
     }
 
     func estimate(pages: Int, subjectID: UUID, file: String?) -> Double? {
         guard pages > 0, let r = secondsPerPage(subjectID: subjectID, file: file) else { return nil }
         return r * Double(pages)
+    }
+
+    /// How long several files will take, each at its own pace.
+    func estimate(parts: [StudyPart], subjectID: UUID) -> Double? {
+        let l = parts.compactMap { p in p.pages.flatMap { estimate(pages: $0, subjectID: subjectID, file: p.name) } }
+        return l.isEmpty ? nil : l.reduce(0, +)
+    }
+
+    /// Slides of a file already done in earlier sessions.
+    func pagesDone(of name: String, subjectID: UUID) -> Int {
+        sessions.filter { $0.subjectID == subjectID && $0.source != .forest }.reduce(0) { sum, s in
+            s.parts == nil ? sum + (s.fileName.caseInsensitiveCompare(name) == .orderedSame ? s.pagesDone ?? 0 : 0) : sum + (s.share(of: name)?.pages ?? 0)
+        }
     }
 
     func dayBars(in interval: DateInterval, calendar: Calendar = AppCalendar.current) -> [DayBar] {

@@ -17,7 +17,12 @@ struct StartRequest {
     var pages: Int?
     /// Countdown only.
     var minutes: Int? = nil
-    var method: StudyMethod? = nil
+    /// The files, each with its slides.
+    var parts: [StudyPart] = []
+    var ways: [StudyWay] = []
+    var pomodoro: Pomodoro? = nil
+    /// By your own pace.
+    var forecast: PaceModel.Forecast? = nil
     /// Keep the mode and pace as this subject's own.
     var remember = true
 }
@@ -136,8 +141,11 @@ struct RootView: View {
             s.preferredMode = p.mode
             store.updateSubject(s)
         }
-        activeSession = SessionController(subject: s, fileName: p.file, mode: p.mode, pagesPlanned: p.pages,
-                                          countdown: p.minutes.map { LaunchOptions.countdownSeconds ?? $0 * 60 }, method: p.method, store: store, settings: settings)
+        var plan = p.pomodoro
+        if let short = LaunchOptions.countdownSeconds { plan?.focus = Double(short) }
+        if let short = LaunchOptions.restSeconds { plan?.rest = Double(short) }
+        activeSession = SessionController(subject: s, fileName: p.file, mode: p.mode, pagesPlanned: p.pages, countdown: p.minutes.map { LaunchOptions.countdownSeconds ?? $0 * 60 },
+                                          parts: p.parts, ways: p.ways, pomodoro: plan, forecast: p.forecast, goesPast: p.forecast != nil && settings.paceGoesPast, store: store, settings: settings)
     }
 }
 
@@ -241,13 +249,14 @@ struct HomeView: View {
             Group {
                 switch target {
                 case .new:
-                    SubjectEditor(isNew: true, name: "", colorIndex: store.subjects.count % Palette.count, seconds: 300) { name, color, secs in
-                        store.addSubject(name: name, colorIndex: color, secondsPerSlide: secs)
+                    SubjectEditor(isNew: true, name: "", colorIndex: store.subjects.count % Palette.count, seconds: 300) { name, color, secs, icon in
+                        var s = store.addSubject(name: name, colorIndex: color, secondsPerSlide: secs)
+                        if let icon { s.icon = icon; store.updateSubject(s) }
                     }
                 case .edit(let s):
-                    SubjectEditor(isNew: false, name: s.name, colorIndex: s.colorIndex, seconds: s.secondsPerSlide) { name, color, secs in
+                    SubjectEditor(isNew: false, name: s.name, colorIndex: s.colorIndex, seconds: s.secondsPerSlide, icon: s.icon) { name, color, secs, icon in
                         var updated = store.subject(s.id) ?? s
-                        updated.name = name; updated.colorIndex = color; updated.secondsPerSlide = secs
+                        updated.name = name; updated.colorIndex = color; updated.secondsPerSlide = secs; updated.icon = icon
                         store.updateSubject(updated)
                     }
                 }
@@ -538,8 +547,9 @@ struct SubjectRow: View {
     var body: some View {
         HStack(spacing: 0) {
             Button(action: onStart) {
-                HStack(spacing: 14) {
-                    Rectangle().fill(subject.color).frame(width: 4).frame(minHeight: 48)
+                HStack(spacing: 13) {
+                    ArtIcon(name: Art.subject(subject), size: 34).frame(width: 46, height: 46)
+                        .background(RoundedRectangle(cornerRadius: theme.pixel ? 0 : 13, style: .continuous).fill(subject.color.opacity(0.20)))
                     VStack(alignment: .leading, spacing: 3) {
                         Text(subject.name).font(theme.titleFont(18)).foregroundStyle(.primary).lineLimit(1).minimumScaleFactor(0.7)
                         Text(subject.preferredMode == .stopwatch ? Lang.t("Stopwatch") : subject.preferredMode == .countdown ? Lang.t("Countdown") : Lang.f("%@ per slide", Fmt.clock(subject.secondsPerSlide)))

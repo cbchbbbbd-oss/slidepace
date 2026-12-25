@@ -13,6 +13,13 @@ final class AppSettings: ObservableObject {
         static let sessionCard = "sessionCard"
         static let bellBreaksThrough = "bellBreaksThrough"
         static let countdownMinutes = "countdownMinutes"
+        static let pomodoroOn = "pomodoroOn"
+        static let restMinutes = "restMinutes"
+        static let rounds = "pomodoroRounds"
+        static let roundsGoOn = "pomodoroGoesOn"
+        static let ownWays = "ownStudyWays"
+        static let sheetKind = "sheetKind"
+        static let paceGoesPast = "paceGoesPast"
         static let quickMode = "quickMode"
         static let keepAwake = "keepAwake"
         static let webhookURL = "webhookURL"
@@ -38,7 +45,7 @@ final class AppSettings: ObservableObject {
         static let artStyle = "artStyle"
         static let scheduleOn = "scheduleOn"
         static let revisionSpeed = "revisionSpeed"
-        static let all = [sound, repeatSeconds, autoFloat, sessionCard, bellBreaksThrough, countdownMinutes, quickMode, keepAwake, webhookURL, webhookSecret, autoSend,
+        static let all = [sound, repeatSeconds, autoFloat, sessionCard, bellBreaksThrough, countdownMinutes, pomodoroOn, restMinutes, rounds, roundsGoOn, ownWays, sheetKind, paceGoesPast, quickMode, keepAwake, webhookURL, webhookSecret, autoSend,
                           appearance, language, heatColor, dailyGoalHours, forestPush, forestAutoImport,
                           theme, plannedHours, plannedHoursDay, weeklyGoalHours, lessonHours, contentURL,
                           worldOn, worldMotion, worldInSession, worldGrows, worldRests, artStyle, scheduleOn, revisionSpeed]
@@ -56,6 +63,19 @@ final class AppSettings: ObservableObject {
     @Published var bellBreaksThrough: Bool { didSet { defaults.set(bellBreaksThrough, forKey: Key.bellBreaksThrough) } }
     /// The length last used for a countdown.
     @Published var countdownMinutes: Int { didSet { defaults.set(countdownMinutes, forKey: Key.countdownMinutes) } }
+    /// Study and rest by turns: on or off, the minutes of a break, the number of rounds (0: until you stop), and whether the next one starts by itself.
+    @Published var pomodoroOn: Bool { didSet { defaults.set(pomodoroOn, forKey: Key.pomodoroOn) } }
+    @Published var restMinutes: Int { didSet { defaults.set(restMinutes, forKey: Key.restMinutes) } }
+    @Published var rounds: Int { didSet { defaults.set(rounds, forKey: Key.rounds) } }
+    @Published var roundsGoOn: Bool { didSet { defaults.set(roundsGoOn, forKey: Key.roundsGoOn) } }
+    /// How the last session with a length was started: countdown, pomodoro or pace.
+    @Published var sheetKind: StartKind { didSet { defaults.set(sheetKind.rawValue, forKey: Key.sheetKind) } }
+    /// By your own pace: the clock goes on after the bell.
+    @Published var paceGoesPast: Bool { didSet { defaults.set(paceGoesPast, forKey: Key.paceGoesPast) } }
+    /// The Pomodoro with your settings, for rounds of this many minutes.
+    func plan(minutes: Int) -> Pomodoro { Pomodoro(focus: Double(minutes) * 60, rest: Double(restMinutes) * 60, rounds: rounds, goesOn: roundsGoOn) }
+    /// Ways of studying you added yourself.
+    @Published var ownWays: [StudyWay] { didSet { defaults.set(try? JSONEncoder().encode(ownWays), forKey: Key.ownWays) } }
     /// What the big Start button starts: a countdown or the stopwatch.
     @Published var quickMode: StudyMode { didSet { defaults.set(quickMode.rawValue, forKey: Key.quickMode) } }
     @Published var keepAwake: Bool { didSet { defaults.set(keepAwake, forKey: Key.keepAwake) } }
@@ -116,6 +136,13 @@ final class AppSettings: ObservableObject {
         sessionCard = defaults.object(forKey: Key.sessionCard) as? Bool ?? true
         bellBreaksThrough = defaults.object(forKey: Key.bellBreaksThrough) as? Bool ?? true
         countdownMinutes = Countdown.clamp(defaults.object(forKey: Key.countdownMinutes) as? Int ?? 60)
+        pomodoroOn = defaults.bool(forKey: Key.pomodoroOn)
+        restMinutes = Pomodoro.clampRest(defaults.object(forKey: Key.restMinutes) as? Int ?? 20)
+        rounds = Pomodoro.clampRounds(defaults.object(forKey: Key.rounds) as? Int ?? 4)
+        roundsGoOn = defaults.object(forKey: Key.roundsGoOn) as? Bool ?? true
+        sheetKind = defaults.string(forKey: Key.sheetKind).flatMap(StartKind.init(rawValue:)) ?? .countdown
+        paceGoesPast = defaults.object(forKey: Key.paceGoesPast) as? Bool ?? true
+        ownWays = defaults.data(forKey: Key.ownWays).flatMap { try? JSONDecoder().decode([StudyWay].self, from: $0) } ?? []
         quickMode = defaults.string(forKey: Key.quickMode) == StudyMode.stopwatch.rawValue ? .stopwatch : .countdown
         keepAwake = defaults.object(forKey: Key.keepAwake) as? Bool ?? true
         webhookURL = defaults.string(forKey: Key.webhookURL) ?? ""

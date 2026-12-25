@@ -30,10 +30,17 @@ final class SessionCardCenter: ObservableObject {
         !Self.hasExtension ? .notification : ActivityAuthorizationInfo().areActivitiesEnabled ? .card : .switchedOff
     }
 
-    static func state(_ e: SessionEngine, today: Double, now: Date = Date()) -> SessionCardAttributes.ContentState {
+    static func state(_ e: SessionEngine, today: Double, now: Date = Date()) -> SessionCardAttributes.ContentState { state(SessionStage(engine: e), today: today, now: now) }
+
+    static func state(_ stage: SessionStage, today: Double, now: Date = Date(), settings: AppSettings = .shared) -> SessionCardAttributes.ContentState {
+        let e = stage.engine
         var s = SessionCardAttributes.ContentState()
-        s.subject = e.subject.isGeneral ? Lang.t(Subject.generalName) : e.subject.name
-        s.lesson = e.fileName.isEmpty ? e.method.map { Lang.t($0.title) } ?? "" : e.fileName
+        s.subject = stage.subject
+        s.lesson = String(stage.lesson.prefix(90))
+        s.place = stage.place
+        s.icon = Art.subject(e.subject)
+        s.pixel = Art.pixel(settings.artStyle, theme: settings.theme)
+        s.world = settings.worldOn ? settings.theme.worldID(UITraitCollection.current.userInterfaceStyle == .dark ? .dark : .light) : ""
         s.colorHex = e.subject.color.hexString
         s.mode = e.mode.rawValue
         s.paused = e.isPaused
@@ -53,20 +60,39 @@ final class SessionCardCenter: ObservableObject {
             s.partLeft = e.target - gone
             s.partStart = now.addingTimeInterval(-gone)
             s.partEnd = e.completedAt ?? s.partStart.addingTimeInterval(e.target)
+            s.goesPast = e.goesPast
+            s.past = e.isPast
+            if let plan = stage.plan, stage.breakFollows {
+                s.next = plan.rest
+                s.nextPlace = SessionStage.round(stage.round + 1, of: stage.rounds)
+            }
+        }
+        if let r = stage.rest {
+            s.mode = "rest"
+            s.paused = false
+            s.finished = r.over
+            s.partStart = r.startedAt
+            s.partEnd = r.endsAt
+            s.partLength = r.length
+            s.partLeft = stage.restLeft
+            s.next = stage.plan.map { $0.goesOn ? $0.focus : 0 } ?? 0
+            s.nextPlace = ""
         }
         return s
     }
 
     private static func content(_ c: SessionController) -> ActivityContent<SessionCardAttributes.ContentState> {
-        let s = state(c.engine, today: c.todayBefore)
-        // at this moment the system draws the card again: the slide has run over, or the countdown is done
-        let stale: Date? = c.engine.isStopwatch || c.engine.isPaused ? nil : max(s.partEnd, Date().addingTimeInterval(1))
+        let s = state(c.stage, today: c.todaySoFar)
+        // at this moment the system draws the card again: the slide has run over, the countdown is done, the break begins or ends
+        let still = c.rest.map(\.over) ?? (c.engine.isStopwatch || c.engine.isPaused || c.engine.isPast)
+        let stale: Date? = still ? nil : max(s.partEnd, Date().addingTimeInterval(1))
         return ActivityContent(state: s, staleDate: stale, relevanceScore: 100)
     }
 
     static var words: [String: String] {
-        ["done": Lang.t("Done"), "paused": Lang.t("Paused"), "flip": Lang.t("Flip the slide"), "slide": Lang.t("Slide"), "countdown": Lang.t("Countdown"),
-         "stopwatch": Lang.t("Stopwatch"), "studied": Lang.t("Studied"), "today": Lang.t("Today"), "slidesDone": Lang.t("Slides done"), "rings": Lang.t("Rings at"),
+        ["done": Lang.t("Done"), "paused": Lang.t("Paused"), "flip": Lang.t("Flip the slide"), "h": Lang.t("unit.hours"), "m": Lang.t("unit.minutes"),
+         "rest": Lang.t("Break"), "restOver": Lang.t("The break is over"), "restAt": Lang.t("Break at"), "backAt": Lang.t("Back at"), "goOn": Lang.t("Go on"), "start": Lang.t("Start"), "longer": Lang.t("5 more minutes"),
+         "extra": Lang.t("Extra time"), "expected": Lang.t("Expected"), "studied": Lang.t("Studied"), "today": Lang.t("Today"), "slidesDone": Lang.t("Slides done"), "rings": Lang.t("Rings at"),
          "rang": Lang.t("Rang at"), "since": Lang.t("Since"), "doneAround": Lang.t("Done around"), "next": Lang.t("Next slide"), "pause": Lang.t("Pause"), "resume": Lang.t("Resume")]
     }
 
@@ -128,8 +154,12 @@ final class SessionCardCenter: ObservableObject {
     static let quietID = "slidepace.session-now"
     static let category = "slidepace.session"
 
-    static func quietText(_ e: SessionEngine, today: Double, now: Date = Date()) -> String {
+    static func quietText(_ e: SessionEngine, today: Double, now: Date = Date()) -> String { quietText(SessionStage(engine: e), today: today, now: now) }
+
+    static func quietText(_ stage: SessionStage, today: Double, now: Date = Date()) -> String {
+        let e = stage.engine
         var parts = [Lang.f("Studied %@", Fmt.duration(e.activeSeconds))]
+        if let r = stage.rest { parts.append(r.over ? Lang.t("The break is over") : Lang.f("Back at %@", Fmt.time(r.endsAt))) }
         if e.hasSlides { parts.append(Lang.f("%@ slides done", Fmt.num(e.lapMarks.count))) }
         if let r = e.ringsAt { parts.append(Lang.f("Rings at %@", Fmt.time(r))) } else if let f = e.expectedFinish { parts.append(Lang.f("Done around %@", Fmt.time(f))) }
         parts.append(Lang.f("Today %@", Fmt.duration(today + e.activeSeconds)))
@@ -137,14 +167,14 @@ final class SessionCardCenter: ObservableObject {
     }
 
     func postQuietly(_ c: SessionController) {
-        let e = c.engine
+        let e = c.engine, stage = c.stage
         guard !e.isFinished, !LaunchOptions.isUnitTest else { return }
-        let pause = UNNotificationAction(identifier: "pause", title: Lang.t(e.isPaused ? "Resume" : "Pause"), options: [])
+        let pause = UNNotificationAction(identifier: "pause", title: Lang.t(c.rest != nil ? "Go on" : e.isPaused ? "Resume" : "Pause"), options: [])
         let next = UNNotificationAction(identifier: "next", title: Lang.t("Next slide"), options: [])
         UNUserNotificationCenter.current().setNotificationCategories([UNNotificationCategory(identifier: Self.category, actions: e.hasSlides ? [next, pause] : [pause], intentIdentifiers: [])])
         let n = UNMutableNotificationContent()
-        n.title = Lang.line([e.subject.isGeneral ? Lang.t(Subject.generalName) : e.subject.name, e.isPaused ? Lang.t("Paused") : Lang.f("since %@", Fmt.time(e.startedAt))])
-        n.body = Self.quietText(e, today: c.todayBefore)
+        n.title = Lang.line([stage.subject, c.rest != nil ? Lang.t("Break") : stage.plan != nil ? stage.place : e.isPaused ? Lang.t("Paused") : Lang.f("since %@", Fmt.time(e.startedAt))])
+        n.body = Self.quietText(stage, today: c.todaySoFar)
         n.categoryIdentifier = Self.category
         n.interruptionLevel = .passive
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: Self.quietID, content: n, trigger: nil))
@@ -187,7 +217,7 @@ struct OpenSessionIntent: LiveActivityIntent {
 /// until it is stopped. Before that (or if you don't allow it) the bell is the sound of a notification.
 @MainActor
 enum BellAlarm {
-    static let id = UUID(uuidString: "5C1DE9AC-0000-4000-8000-0000000000BE")!
+    static let ids = (0..<Pomodoro.mostBells).map { UUID(uuidString: String(format: "5C1DE9AC-0000-4000-8000-0000000%05X", 0xBE + $0))! }
 
     static var isPossible: Bool { if #available(iOS 26.0, *) { return true } else { return false } }
 
@@ -203,12 +233,21 @@ enum BellAlarm {
         #endif
     }
 
-    /// true when the alarm is set (the notification is then not needed).
-    static func set(at date: Date, title: String, tint: Color) async -> Bool {
+    /// Sets one alarm after the other. Returns how many the system took (the notifications for those are then not needed).
+    static func set(_ list: [(date: Date, title: String)], tint: Color) async -> Int {
+        cancel()
+        var n = 0
+        for (id, bell) in zip(ids, list) {
+            guard !Task.isCancelled, await set(id, at: bell.date, title: bell.title, tint: tint) else { break }
+            n += 1
+        }
+        return n
+    }
+
+    private static func set(_ id: UUID, at date: Date, title: String, tint: Color) async -> Bool {
         #if canImport(AlarmKit)
         guard #available(iOS 26.0, *), !LaunchOptions.isUITest, !LaunchOptions.isUnitTest else { return false }
         guard AlarmManager.shared.authorizationState == .authorized, date > Date() else { return false }
-        cancel()
         let alert = AlarmPresentation.Alert(title: LocalizedStringResource(stringLiteral: title),
                                             stopButton: AlarmButton(text: LocalizedStringResource(stringLiteral: Lang.t("Stop")), textColor: .white, systemImageName: "stop.fill"),
                                             secondaryButton: AlarmButton(text: LocalizedStringResource(stringLiteral: Lang.t("Open")), textColor: .white, systemImageName: "arrow.up.forward.app"),
@@ -224,8 +263,12 @@ enum BellAlarm {
     static func cancel() {
         #if canImport(AlarmKit)
         guard #available(iOS 26.0, *), !LaunchOptions.isUITest, !LaunchOptions.isUnitTest else { return }
-        try? AlarmManager.shared.stop(id: id)
-        try? AlarmManager.shared.cancel(id: id)
+        // only the ones that are there
+        let there = Set(((try? AlarmManager.shared.alarms) ?? []).map(\.id))
+        for id in ids where there.contains(id) {
+            try? AlarmManager.shared.stop(id: id)
+            try? AlarmManager.shared.cancel(id: id)
+        }
         #endif
     }
 }

@@ -6,7 +6,8 @@ struct SubjectEditor: View {
     @State var name: String
     @State var colorIndex: Int
     @State var seconds: Int
-    let onSave: (String, Int, Int) -> Void
+    @State var icon: String? = nil
+    let onSave: (String, Int, Int, String?) -> Void
 
     static let presets = [60, 120, 180, 240, 300, 360, 480, 600]
 
@@ -40,6 +41,10 @@ struct SubjectEditor: View {
                     }
                     .padding(.vertical, 6)
                 } header: { Text("Color") }
+
+                Section {
+                    SubjectPicturePicker(name: name, icon: $icon, tint: Palette.color(colorIndex))
+                } header: { Text("Picture") }
 
                 Section {
                     HStack {
@@ -77,7 +82,7 @@ struct SubjectEditor: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
                         guard !name.trimmed.isEmpty else { return }
-                        onSave(name.trimmed, colorIndex, seconds)
+                        onSave(name.trimmed, colorIndex, seconds, icon)
                         dismiss()
                     }
                     .fontWeight(.semibold)
@@ -89,176 +94,118 @@ struct SubjectEditor: View {
     }
 }
 
+/// The ways to run a session, as the start sheet and the home screen offer them.
+enum StartKind: String, CaseIterable, Identifiable {
+    case slides, stopwatch, countdown, pomodoro, pace
+    var id: String { rawValue }
+    var mode: StudyMode { self == .slides ? .slides : self == .stopwatch ? .stopwatch : .countdown }
+    var title: LocalizedStringKey { self == .pomodoro ? "Pomodoro" : self == .pace ? "My pace" : mode.title }
+    var symbol: String { self == .pomodoro ? "arrow.triangle.2.circlepath" : self == .pace ? "gauge.with.needle" : mode.symbol }
+
+    /// On the home screen, where no file is chosen.
+    @MainActor static func usual(_ m: StudyMode, settings: AppSettings) -> StartKind { m == .stopwatch ? .stopwatch : settings.pomodoroOn ? .pomodoro : .countdown }
+    /// In the sheet of a subject: the way you studied it last.
+    @MainActor static func last(_ s: Subject, settings: AppSettings) -> StartKind { s.preferredMode == .slides ? .slides : s.preferredMode == .stopwatch ? .stopwatch : settings.sheetKind.mode == .countdown ? settings.sheetKind : .countdown }
+}
+
 struct StartSessionSheet: View {
     @EnvironmentObject private var store: Store
+    @ObservedObject private var settings = AppSettings.shared
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.theme) private var theme
     let subject: Subject
     let onStart: (StartRequest) -> Void
 
-    @State private var fileName = ""
+    @State private var parts: [StudyPart]
+    @State private var typed = ""
+    @State private var loose: Int?
     @State private var seconds: Int
-    @State private var mode: StudyMode
+    @State private var kind: StartKind
     @State private var minutes = AppSettings.shared.countdownMinutes
-    @State private var method: StudyMethod?
-    @State private var pagesText = ""
+    @State private var ways: [StudyWay] = []
+    /// By your own pace: minutes you added or took away.
+    @State private var nudge = 0
+    @State private var model: PaceModel
 
     init(subject: Subject, file: String = "", pages: Int? = nil, onStart: @escaping (StartRequest) -> Void) {
         self.subject = subject
         self.onStart = onStart
         _seconds = State(initialValue: subject.secondsPerSlide)
-        _mode = State(initialValue: subject.preferredMode)
-        _fileName = State(initialValue: file)
-        _pagesText = State(initialValue: pages.map(String.init) ?? "")
+        _kind = State(initialValue: .last(subject, settings: .shared))
+        _model = State(initialValue: Store.shared.paceModel)
+        _parts = State(initialValue: file.isEmpty ? [] : [StudyPart(name: file, pages: pages)])
+        _loose = State(initialValue: file.isEmpty ? pages : nil)
     }
 
-    private var pages: Int? { Int(pagesText.trimmed).flatMap { $0 > 0 ? $0 : nil } }
+    /// The files as they stand now, with the one that is still being typed.
+    private var chosen: [StudyPart] {
+        let n = typed.trimmed
+        guard !n.isEmpty, !parts.contains(where: { $0.name.caseInsensitiveCompare(n) == .orderedSame }) else { return parts }
+        let planned = store.plannedLessons(subjectID: subject.id, committeeID: store.currentCommitteeID).first { $0.name.caseInsensitiveCompare(n) == .orderedSame }
+        return parts + [StudyPart(name: n, pages: loose ?? planned?.pages)]
+    }
+    private var pages: Int? { chosen.isEmpty ? loose : StudyPart.pages(chosen) }
+    private var forecast: PaceModel.Forecast? { model.forecast(subject: subject.id, parts: chosen, loose: loose, ways: ways, fallback: Double(subject.secondsPerSlide)) }
+
+    private func start() {
+        let files = chosen, foreseen = kind == .pace ? forecast : nil
+        if kind == .countdown || kind == .pomodoro { settings.countdownMinutes = minutes }
+        if kind.mode == .countdown { settings.sheetKind = kind }
+        onStart(StartRequest(subject: subject, file: StudyPart.title(files), mode: kind.mode, seconds: seconds, pages: pages,
+                             minutes: foreseen.map { PaceCard.minutes($0, nudge: nudge) } ?? minutes, parts: files, ways: ways,
+                             pomodoro: kind == .pomodoro ? settings.plan(minutes: minutes) : nil, forecast: foreseen))
+        dismiss()
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: 26) {
                     HStack(spacing: 14) {
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(subject.color.gradient)
-                            .frame(width: 48, height: 48)
-                            .overlay(Image(systemName: "book.pages").font(.title3.weight(.semibold)).foregroundStyle(.white))
+                        ArtIcon(name: Art.subject(subject), size: 46)
+                            .frame(width: 64, height: 64)
+                            .background(RoundedRectangle(cornerRadius: theme.pixel ? 0 : 18, style: .continuous).fill(subject.color.opacity(0.18)))
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(subject.name).font(.title2.weight(.bold))
+                            Text(subject.name).font(theme.titleFont(27)).lineLimit(1).minimumScaleFactor(0.7)
                             Text("Ready when you are").font(.subheadline).foregroundStyle(.secondary)
                         }
                     }
 
-                    Picker("Mode", selection: $mode) {
-                        ForEach(StudyMode.allCases) { m in Text(m.title).tag(m) }
+                    Picker("Mode", selection: $kind) {
+                        ForEach(StartKind.allCases) { m in Text(m.title).tag(m) }
                     }
                     .pickerStyle(.segmented)
                     .accessibilityIdentifier("modePicker")
 
-                    if mode == .countdown {
-                        VStack(alignment: .leading, spacing: 10) {
-                            LengthPicker(minutes: $minutes, tint: subject.color)
-                            Label("Runs down to zero, then the bell rings. If you stop before it, the time counts but the awards don't.", systemImage: "bell")
-                                .font(.subheadline).foregroundStyle(.secondary)
-                        }
+                    // by your own pace the time comes from the slides, so they come first
+                    if kind == .pace { PartsPicker(subject: subject, parts: $parts, typed: $typed, loose: $loose) }
+                    clockSection
+                    if kind != .pace {
+                        PartsPicker(subject: subject, parts: $parts, typed: $typed, loose: $loose)
+                        estimate
                     }
 
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("Lesson or file").font(.headline)
-                        TextField("Optional — e.g. Lecture 5 – Inflammation.pdf", text: $fileName)
-                            .textFieldStyle(.roundedBorder)
-                            .accessibilityIdentifier("startFileField")
-                        let planned = store.plannedLessons(subjectID: subject.id, committeeID: store.currentCommitteeID).filter { !$0.isDone }
-                        if !planned.isEmpty {
-                            Text("Left in \(store.currentCommittee?.name ?? "")").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: 8) {
-                                    ForEach(planned) { p in
-                                        Button {
-                                            fileName = p.name
-                                            if let pg = p.pages, pagesText.isEmpty { pagesText = String(pg) }
-                                        } label: {
-                                            Label(p.name, systemImage: "doc.badge.clock")
-                                                .font(.footnote.weight(.semibold))
-                                                .lineLimit(1)
-                                                .padding(.horizontal, 12).padding(.vertical, 7)
-                                                .background(Capsule().fill(fileName == p.name ? subject.color.opacity(0.28) : subject.color.opacity(0.1)))
-                                        }
-                                        .buttonStyle(.plain)
-                                        .accessibilityIdentifier("plannedFile-\(p.name)")
-                                    }
-                                }
-                            }
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Study method").font(.headline)
+                            Text("One or several.").font(.subheadline).foregroundStyle(.secondary)
                         }
-                        let recent = store.recentFiles(for: subject.id).filter { f in !planned.contains { $0.name == f } }
-                        if !recent.isEmpty {
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: 8) {
-                                    ForEach(recent, id: \.self) { f in
-                                        Button { fileName = f } label: {
-                                            Label(f, systemImage: "doc.text")
-                                                .font(.footnote.weight(.medium))
-                                                .lineLimit(1)
-                                                .padding(.horizontal, 12).padding(.vertical, 7)
-                                                .background(Capsule().fill(fileName == f ? subject.color.opacity(0.22) : Color.primary.opacity(0.06)))
-                                        }
-                                        .buttonStyle(.plain)
-                                        .accessibilityIdentifier("recentFile-\(f)")
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("Pages to study").font(.headline)
-                        HStack(spacing: 12) {
-                            TextField("Optional — e.g. 30", text: $pagesText)
-                                .keyboardType(.numberPad)
-                                .textFieldStyle(.roundedBorder)
-                                .frame(maxWidth: 220)
-                                .accessibilityIdentifier("pagesField")
-                            if let pages, let est = store.estimate(pages: pages, subjectID: subject.id, file: fileName.trimmed) {
-                                Label("About \(Fmt.duration(est)) at your pace", systemImage: "hourglass")
-                                    .font(.subheadline)
-                                    .foregroundStyle(subject.color)
-                                    .accessibilityIdentifier("estimateLabel")
-                                if mode == .countdown {
-                                    Button { withAnimation(.snappy) { minutes = Countdown.covering(est) } } label: { Text("Use it").font(.subheadline.weight(.semibold)) }
-                                        .buttonStyle(.bordered).tint(subject.color)
-                                        .accessibilityIdentifier("useEstimate")
-                                }
-                            }
-                        }
-                        if let r = store.secondsPerPage(subjectID: subject.id, file: fileName.trimmed) {
-                            Text("Your pace here: \(Fmt.clock(r)) per page").font(.footnote).foregroundStyle(.secondary)
-                                .accessibilityIdentifier("paceLabel")
-                        }
-                    }
-
-                    if mode == .slides {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text("Time per slide").font(.headline)
-                            HStack {
-                                PaceAdjuster(seconds: $seconds, idPrefix: "start", tint: subject.color, large: true)
-                                Spacer()
-                            }
-                        }
-                    } else if mode == .stopwatch {
-                        Label("The clock counts up until you stop. Pause any time.", systemImage: "stopwatch")
-                            .font(.subheadline).foregroundStyle(.secondary)
-                    }
-
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("Study method").font(.headline)
-                        FlowLayout(spacing: 8) {
-                            ForEach(StudyMethod.allCases) { m in
-                                Button { method = method == m ? nil : m } label: {
-                                    Label(Lang.t(m.title), systemImage: m.symbol).font(.footnote.weight(.semibold)).lineLimit(1)
-                                        .padding(.horizontal, 12).padding(.vertical, 8)
-                                        .background(Capsule().fill(method == m ? subject.color.opacity(0.28) : Color.primary.opacity(0.06)))
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityAddTraits(method == m ? .isSelected : [])
-                                .accessibilityIdentifier("method-\(m.rawValue)")
-                            }
-                        }
+                        WayPicker(chosen: $ways, tint: subject.color)
                     }
                 }
                 .padding(24)
             }
+            .scrollDismissesKeyboard(.interactively)
             .safeAreaInset(edge: .bottom) {
-                Button {
-                    if mode == .countdown { AppSettings.shared.countdownMinutes = minutes }
-                    onStart(StartRequest(subject: subject, file: fileName.trimmed, mode: mode, seconds: seconds, pages: pages, minutes: minutes, method: method))
-                    dismiss()
-                } label: {
-                    Label("Start studying", systemImage: mode == .stopwatch ? "stopwatch.fill" : mode == .countdown ? "hourglass" : "play.fill")
+                Button(action: start) {
+                    Label("Start studying", systemImage: kind == .stopwatch ? "stopwatch.fill" : kind == .slides ? "play.fill" : kind.symbol)
                         .font(.headline)
                         .frame(maxWidth: .infinity, minHeight: 34)
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
                 .tint(subject.color)
+                .disabled(kind == .pace && forecast == nil)
                 .accessibilityIdentifier("startButton")
                 .padding(20)
                 .background(SheetFade())
@@ -270,6 +217,80 @@ struct StartSessionSheet: View {
                     Button("Cancel") { dismiss() }.accessibilityIdentifier("startCancel")
                 }
             }
+        }
+    }
+
+    @ViewBuilder private var clockSection: some View {
+        switch kind {
+        case .slides:
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Time per slide").font(.headline)
+                PaceAdjuster(seconds: $seconds, idPrefix: "start", tint: subject.color, large: true)
+            }
+        case .stopwatch:
+            Label("The clock counts up until you stop. Pause any time.", systemImage: "stopwatch").font(.subheadline).foregroundStyle(.secondary)
+        case .countdown:
+            VStack(alignment: .leading, spacing: 10) {
+                LengthPicker(minutes: $minutes, tint: subject.color)
+                Label("Runs down to zero, then the bell rings. If you stop before it, the time counts but the awards don't.", systemImage: "bell")
+                    .font(.subheadline).foregroundStyle(.secondary)
+            }
+        case .pomodoro:
+            VStack(alignment: .leading, spacing: 16) {
+                LengthPicker(minutes: $minutes, tint: subject.color)
+                PomodoroSetup(settings: settings, focus: minutes, tint: subject.color)
+                WholePlan(plan: settings.plan(minutes: minutes))
+            }
+        case .pace:
+            PaceCard(subject: subject, model: model, forecast: forecast, nudge: $nudge, settings: settings) { rounds in
+                withAnimation(.snappy) {
+                    settings.rounds = Pomodoro.clampRounds(rounds)
+                    kind = .pomodoro
+                }
+            }
+        }
+    }
+
+    /// All the slides together, and how long they usually take you.
+    @ViewBuilder private var estimate: some View {
+        let files = chosen
+        let total = files.count > 1 ? store.estimate(parts: files, subjectID: subject.id) : pages.flatMap { store.estimate(pages: $0, subjectID: subject.id, file: files.first?.name) }
+        if let pages, let total {
+            HStack(spacing: 12) {
+                Image(systemName: "hourglass").font(.system(size: 18, weight: .semibold)).foregroundStyle(subject.color)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(Lang.f("About %@ at your pace", Fmt.duration(total))).font(.system(size: 16, weight: .semibold))
+                        .accessibilityIdentifier("estimateLabel")
+                    Text(files.count > 1 ? Lang.f("%@ slides in %@ files", Fmt.num(pages), Fmt.num(files.count)) : Lang.f("%@ slides", Fmt.num(pages))).font(.subheadline).foregroundStyle(.secondary)
+                }
+                Spacer()
+                if kind.mode == .countdown {
+                    Button {
+                        withAnimation(.snappy) {
+                            if kind == .pomodoro { settings.rounds = max(1, Pomodoro.clampRounds(Int((total / Double(minutes * 60)).rounded(.up)))) } else { minutes = Countdown.covering(total) }
+                        }
+                    } label: { Text(kind == .pomodoro ? "Set the rounds" : "Use it").font(.subheadline.weight(.semibold)) }
+                        .buttonStyle(.bordered).tint(subject.color)
+                        .accessibilityIdentifier("useEstimate")
+                }
+            }
+            .padding(14)
+            .background(RoundedRectangle(cornerRadius: theme.pixel ? 0 : 16, style: .continuous).fill(Color.primary.opacity(0.05)))
+        }
+    }
+}
+
+/// "6h of study in all. The last bell rings at 17:33."
+struct WholePlan: View {
+    let plan: Pomodoro
+    @ObservedObject private var clock = MinuteClock.shared
+    var body: some View {
+        if let whole = plan.whole {
+            Text(Lang.f("%@ of study in all. The last bell rings at %@.", Fmt.duration(plan.focus * Double(plan.rounds)), Fmt.time(clock.now.addingTimeInterval(whole))))
+                .font(.subheadline.weight(.medium)).fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("wholePlan")
+        } else {
+            Text("Round after round, until you stop.").font(.subheadline.weight(.medium)).accessibilityIdentifier("wholePlan")
         }
     }
 }

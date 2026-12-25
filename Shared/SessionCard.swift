@@ -9,8 +9,14 @@ struct SessionCardAttributes: ActivityAttributes {
         var subject = ""
         var lesson = ""
         var colorHex = "#2F6FB2"
-        /// "slides", "stopwatch" or "countdown"
+        /// "slides", "stopwatch", "countdown" or "rest"
         var mode = "stopwatch"
+        /// Where you are in it: "Round 2 of 4", "Slide 12".
+        var place = ""
+        /// The little picture of the subject, its style, and the world behind it all.
+        var icon = ""
+        var pixel = false
+        var world = ""
         var paused = false
         /// The countdown reached zero.
         var finished = false
@@ -27,6 +33,13 @@ struct SessionCardAttributes: ActivityAttributes {
         var today: Double = 0
         /// Stopwatch with planned pages: when they should be done.
         var expected: Date?
+        /// Study and rest by turns: how long the break after this round is, or the round after this break (0: nothing follows by itself).
+        var next: Double = 0
+        /// The round after that ("Round 3 of 4").
+        var nextPlace = ""
+        /// At zero the clock goes on, and whether it already has.
+        var goesPast = false
+        var past = false
     }
 
     /// Texts in the language chosen inside the app.
@@ -37,7 +50,10 @@ struct SessionCardAttributes: ActivityAttributes {
 /// What the buttons do. The app fills these in; the widget extension leaves them empty.
 enum SessionActions {
     @MainActor static var next: (@MainActor () async -> Void)?
+    /// Pause or resume. In a break: back to work.
     @MainActor static var pause: (@MainActor () async -> Void)?
+    /// Five more minutes.
+    @MainActor static var longer: (@MainActor () async -> Void)?
 }
 
 // These run inside the app without opening it.
@@ -58,6 +74,16 @@ struct CardPauseIntent: LiveActivityIntent {
     init() {}
     @MainActor func perform() async throws -> some IntentResult {
         await SessionActions.pause?()
+        return .result()
+    }
+}
+
+struct CardLongerIntent: LiveActivityIntent {
+    static var title: LocalizedStringResource = "5 more minutes"
+    static var isDiscoverable: Bool { false }
+    init() {}
+    @MainActor func perform() async throws -> some IntentResult {
+        await SessionActions.longer?()
         return .result()
     }
 }

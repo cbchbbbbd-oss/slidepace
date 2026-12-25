@@ -38,18 +38,38 @@ enum Art {
         return Set(all.map { ($0 as NSString).deletingPathExtension }).sorted()
     }
 
-    /// A picture that suits a subject, by its name.
+    /// A subject's picture: the one you chose, or the one that suits its name.
+    static func subject(_ s: Subject) -> String { s.icon ?? (s.isGeneral ? "books" : subject(s.name)) }
+
+    /// The pictures a subject can have, the medical ones first.
+    static let forSubjects = ["skull", "ribs", "microscope", "slide", "embryo", "flask", "atom", "heart", "lungs", "brain", "pills", "bacteria", "virus", "antibody", "blood", "dna", "stethoscope", "scalpel", "xray", "ribbon",
+                              "teddy", "stork", "kidneys", "stomach", "thyroid", "bone", "skin", "eye", "ear", "mind", "syringe", "ambulance", "globe", "bag", "books", "notebook", "exam", "quill", "target", "telescope", "lamp", "hourglass"]
+
+    private static let there = Set(names)
+    static func has(_ name: String) -> Bool { there.contains(name) }
+
+    /// A picture that suits a subject, by its name. The first of its pictures that the app has.
     static func subject(_ name: String) -> String {
-        let n = name.lowercased()
-        let words: [(String, [String])] = [
-            ("xray", ["bioph", "radio", "imaging", "فيزيا", "أشعة"]), ("flask", ["biochem", "chem", "كيميا"]), ("bacteria", ["microb", "bacter", "virol", "parasit", "infect", "دقيقة", "جراثيم"]),
-            ("microscope", ["histo", "embryo", "cyto", "أنسجة", "أجنة"]), ("ribs", ["anatom", "تشريح"]), ("skull", ["pathol", "forensic", "أمراض"]), ("pills", ["pharm", "أدوية", "صيدل"]),
-            ("dna", ["genet", "molec", "وراث"]), ("blood", ["immun", "hemat", "haemat", "blood", "مناعة", "دم"]), ("lungs", ["resp", "chest", "pulmo", "lung", "تنفس"]),
-            ("brain", ["neuro", "psych", "أعصاب", "نفسي"]), ("scalpel", ["surg", "جراح"]), ("teddy", ["pedia", "paedia", "child", "أطفال"]), ("eye", ["ophth", "eye", "عيون"]),
-            ("heart", ["physio", "cardi", "وظائف", "قلب"]), ("stethoscope", ["clinic", "intern", "skill", "medicine", "سرير", "باطن"]), ("bag", ["public", "community", "health", "ethic", "statis", "inform", "صحة", "إحصاء"]),
-        ]
-        return words.first { _, l in l.contains { n.contains($0) } }?.0 ?? "medal"
+        let n = name.lowercased(), words = Set(n.split { !$0.isLetter }.map(String.init))
+        for (pictures, parts) in suits where parts.contains(where: { $0.count <= 3 ? words.contains($0) : n.contains($0) }) {
+            if let p = pictures.first(where: has) { return p }
+        }
+        return "medal"
     }
+
+    /// The narrow ones first: "Forensic Medicine" is not "Medicine".
+    private static let suits: [([String], [String])] = [
+        (["magnifier"], ["forensic", "شرعي"]), (["embryo", "microscope"], ["embryo", "أجنة"]), (["microscope"], ["histol", "cytol", "أنسجة"]), (["flask"], ["chemis", "biochem", "كيميا"]),
+        (["xray"], ["radio", "imaging", "أشعة"]), (["atom", "xray"], ["biophys", "physics", "فيزيا"]), (["virus", "bacteria"], ["infect", "virol", "معدية", "فيروس"]),
+        (["bacteria"], ["microb", "bacter", "parasit", "دقيقة", "جراثيم", "طفيلي"]), (["antibody", "shield"], ["immun", "مناعة"]), (["ribbon", "target"], ["oncol", "cancer", "tumor", "tumour", "أورام"]),
+        (["slide", "magnifier"], ["pathol", "أمراض"]), (["skull"], ["anatom", "تشريح"]), (["pills"], ["pharm", "أدوية", "صيدل"]), (["dna"], ["genet", "molecul", "وراث"]),
+        (["blood"], ["hemat", "haemat", "blood", "دم"]), (["lungs"], ["respir", "chest", "pulmo", "lung", "thorac", "تنفس", "صدر"]), (["mind", "brain"], ["psych", "نفسي"]), (["brain"], ["neuro", "أعصاب"]),
+        (["stork", "teddy"], ["obstet", "gynec", "gynaec", "women", "نساء", "ولادة"]), (["kidneys", "bag"], ["nephr", "urol", "renal", "kidney", "كلى", "مسالك"]), (["stomach", "bag"], ["gastro", "digest", "هضم"]),
+        (["thyroid", "hourglass"], ["endocr", "غدد"]), (["bone", "ribs"], ["orthop", "عظام"]), (["skin", "gloves"], ["dermat", "جلد"]), (["ear", "headphones"], ["otorh", "ent", "ear", "أذن"]),
+        (["eye"], ["ophth", "eye", "عيون"]), (["syringe", "pills"], ["anesth", "anaesth", "تخدير"]), (["ambulance", "bag"], ["emergen", "طوارئ"]), (["scalpel"], ["surg", "جراح"]), (["teddy"], ["pediat", "paediat", "child", "أطفال"]),
+        (["heart"], ["physiol", "cardi", "وظائف", "قلب"]), (["globe", "bag"], ["public", "community", "epidem", "مجتمع", "عامة"]), (["stethoscope"], ["clinic", "intern", "skill", "medicine", "سرير", "باطن"]),
+        (["bag"], ["health", "ethic", "statis", "inform", "صحة", "إحصاء"]),
+    ]
 }
 
 /// One of the app's little pictures, in the style chosen in Settings.

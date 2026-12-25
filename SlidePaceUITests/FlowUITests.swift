@@ -352,7 +352,7 @@ final class FlowUITests: SlidePaceUITestCase {
         // Recent file chip on the start sheet
         tap("subject-Pathology")
         tap("recentFile-Lecture 3 - Inflammation")
-        XCTAssertEqual(el("startFileField").value as? String, "Lecture 3 - Inflammation")
+        waitLabel("part-0-name", equals: "Lecture 3 - Inflammation")
         tap("startCancel")
         wait("subject-Pathology")
 
@@ -612,7 +612,7 @@ final class FeatureUITests: SlidePaceUITestCase {
         tap("subject-Physiology")
         XCTAssertTrue(app.segmentedControls.buttons["Stopwatch"].isSelected, "mode is remembered")
         tap("recentFile-Renal physiology")
-        wait("paceLabel")
+        waitLabel("part-0-note", contains: "28")
         type(into: "pagesField", "10")
         wait("estimateLabel")
         tap("startButton")

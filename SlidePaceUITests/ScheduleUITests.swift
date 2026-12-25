@@ -84,7 +84,7 @@ final class ScheduleUITests: SlidePaceUITestCase {
 
         // start one from the list
         tap("lectureStart-Laxatives")
-        XCTAssertEqual(wait("startFileField").value as? String, "Laxatives")
+        waitLabel("part-0-name", equals: "Laxatives")
         tap("startCancel")
 
         // the group says something changed

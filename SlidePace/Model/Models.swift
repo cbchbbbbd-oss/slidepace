@@ -79,6 +79,8 @@ struct Subject: Identifiable, Codable, Hashable {
     var createdAt = Date()
     var archived = false
     var preferredMode: StudyMode = .slides
+    /// The picture you chose for it (nil: the one that suits its name).
+    var icon: String? = nil
 
     var color: Color { Palette.color(colorIndex) }
     var uiColor: UIColor { Palette.uiColor(colorIndex) }
@@ -103,6 +105,7 @@ struct Subject: Identifiable, Codable, Hashable {
         createdAt = try c.decodeIfPresent(Date.self, forKey: .createdAt) ?? Date()
         archived = try c.decodeIfPresent(Bool.self, forKey: .archived) ?? false
         preferredMode = try c.decodeIfPresent(StudyMode.self, forKey: .preferredMode) ?? .slides
+        icon = try c.decodeIfPresent(String.self, forKey: .icon)
     }
 }
 
@@ -127,8 +130,12 @@ struct StudySession: Identifiable, Codable, Hashable {
     var withered = false
     /// The committee (exam block) this was studied for.
     var committeeID: UUID? = nil
-    /// How it was studied (a `StudyMethod`, kept as text so new ones never break old files).
+    /// How it was studied: one or more ways (`StudyWay`), kept as text so new ones never break old files.
     var method: String? = nil
+    /// The files, when there was more than one (`fileName` then holds all their names).
+    var parts: [StudyPart]? = nil
+    /// How long the app expected this to take, when it ran by your own pace.
+    var expectedSeconds: Int? = nil
 
     /// The subject's name as shown on screen.
     var shownSubject: String { subjectID == Subject.generalID ? Lang.t(Subject.generalName) : subjectName }
@@ -158,7 +165,7 @@ struct StudySession: Identifiable, Codable, Hashable {
 
     enum CodingKeys: String, CodingKey {
         case id, subjectID, subjectName, fileName, startedAt, endedAt, activeSeconds, laps, targetSeconds
-        case mode, pagesPlanned, pagesDone, note, source, forestPlantID, withered, recovered, committeeID, method
+        case mode, pagesPlanned, pagesDone, note, source, forestPlantID, withered, recovered, committeeID, method, parts, expectedSeconds
     }
 
     init(from d: Decoder) throws {
@@ -182,6 +189,8 @@ struct StudySession: Identifiable, Codable, Hashable {
         withered = try c.decodeIfPresent(Bool.self, forKey: .withered) ?? false
         committeeID = try c.decodeIfPresent(UUID.self, forKey: .committeeID)
         method = try c.decodeIfPresent(String.self, forKey: .method)
+        parts = try c.decodeIfPresent([StudyPart].self, forKey: .parts)
+        expectedSeconds = try c.decodeIfPresent(Int.self, forKey: .expectedSeconds)
     }
 
     func encode(to e: Encoder) throws {
@@ -204,6 +213,8 @@ struct StudySession: Identifiable, Codable, Hashable {
         try c.encode(withered, forKey: .withered)
         try c.encodeIfPresent(committeeID, forKey: .committeeID)
         try c.encodeIfPresent(method, forKey: .method)
+        try c.encodeIfPresent(parts, forKey: .parts)
+        try c.encodeIfPresent(expectedSeconds, forKey: .expectedSeconds)
     }
 }
 
@@ -232,6 +243,18 @@ struct LiveSnapshot: Codable, Equatable {
     var reachedTarget: Int? = nil
     var paused: Bool? = nil
     var method: String? = nil
+    var parts: [StudyPart]? = nil
+    /// When a countdown reached its bell.
+    var completedAt: Date? = nil
+    /// Study and rest by turns: the plan, the round, and the break if there is one.
+    var pomodoro: Pomodoro? = nil
+    var round: Int? = nil
+    var rest: Rest? = nil
+    var byItself: Bool? = nil
+    /// By your own pace: what was expected, whether the clock goes on after it, and the slides done so far.
+    var expected: Int? = nil
+    var goesPast: Bool? = nil
+    var count: Int? = nil
 
     func asSession() -> StudySession {
         let m = mode ?? .slides
@@ -244,11 +267,13 @@ struct LiveSnapshot: Codable, Equatable {
         }
         let length = m == .countdown && activeSeconds < Double(targetSeconds) - 1 ? reachedTarget ?? targetSeconds : targetSeconds
         var s = StudySession(subjectID: subjectID, subjectName: subjectName, fileName: fileName,
-                             startedAt: startedAt, endedAt: savedAt, activeSeconds: activeSeconds,
+                             startedAt: startedAt, endedAt: completedAt ?? savedAt, activeSeconds: activeSeconds,
                              laps: laps, targetSeconds: length, mode: m, pagesPlanned: pagesPlanned,
                              source: .recovered)
         s.committeeID = committeeID
         s.method = method
+        s.fill(with: parts ?? [])
+        s.expectedSeconds = expected
         return s
     }
 }

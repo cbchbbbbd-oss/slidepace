@@ -50,7 +50,7 @@ final class PlanUITests: SlidePaceUITestCase {
 
         // start the planned PDF straight from the challenge
         tap("challengeStart-Renal.pdf")
-        XCTAssertEqual(wait("startFileField").value as? String, "Renal.pdf")
+        waitLabel("part-0-name", equals: "Renal.pdf")
         XCTAssertEqual(wait("pagesField").value as? String, "20")
         tap("startButton")
         wait("timerLabel", timeout: 10)

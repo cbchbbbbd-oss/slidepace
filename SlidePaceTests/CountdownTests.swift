@@ -273,7 +273,7 @@ final class CountdownTests: XCTestCase {
         }
         func countdown(_ gone: Double, pause: Bool = false) -> SessionEngine {
             let e = SessionEngine(subject: store.generalSubject(), fileName: "", mode: .countdown, countdown: 5400, time: t)
-            e.method = .questions
+            e.ways = [StudyWay(.questions)]
             t.advance(gone); if pause { e.pause() } else { e.tick() }
             return e
         }

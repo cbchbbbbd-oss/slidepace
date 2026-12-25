@@ -80,6 +80,9 @@ final class CountdownUITests: SlidePaceUITestCase {
         tapButton(id: "daySubject-Physiology", title: "Physiology")
         tap("dayMethod")
         tapButton(id: "dayMethod-questions", title: "Questions")
+        tapButton(id: "dayMethod-flashcards", title: "Flashcards")   // the menu stays open: several can be ticked
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5)).tap()
+        waitLabel("dayMethod", contains: "Flashcards")
         tap("dayStart")
         wait("timerLabel", timeout: 10)
         waitLabel("sessionSubject", equals: "Physiology")
@@ -212,13 +215,13 @@ final class CountdownUITests: SlidePaceUITestCase {
         let allow = springboard.buttons.matching(NSPredicate(format: "label == 'Allow'")).firstMatch
         if allow.exists { allow.tap(); sleep(2) }
         next.tap()
-        let second = springboard.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Slide 2'")).firstMatch
+        let second = springboard.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'Slide 2'")).firstMatch
         let counted = second.waitForExistence(timeout: 25)
         shot("card-next-slide")
         let pause = springboard.buttons.matching(NSPredicate(format: "label ==[c] 'Pause'")).firstMatch
         XCTAssertTrue(pause.waitForExistence(timeout: 5))
         pause.tap()
-        let still = springboard.staticTexts.matching(NSPredicate(format: "label == 'Paused'")).firstMatch.waitForExistence(timeout: 25)
+        let still = springboard.staticTexts.matching(NSPredicate(format: "label ==[c] 'Paused'")).firstMatch.waitForExistence(timeout: 25)
         shot("card-paused")
         let after = XCTAttachment(string: springboard.debugDescription); after.name = "card-tree-after"; after.lifetime = .keepAlways; add(after)
         app.activate()

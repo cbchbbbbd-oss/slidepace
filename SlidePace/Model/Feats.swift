@@ -143,7 +143,7 @@ extension Store {
         for s in activeSubjects where s.id != Subject.generalID {
             for (n, level) in [(15.0, "15"), (50.0, "50")] {
                 out.append(Feat(info: AchievementInfo(key: "subject-\(level)-\(s.id.uuidString)", title: Lang.line([s.name, Fmt.duration(n * 3600)]),
-                                                      detail: Lang.f(n < 50 ? "Study %@ for 15 hours" : "Study %@ for 50 hours", s.name), symbol: "star.fill", image: Art.subject(s.name)),
+                                                      detail: Lang.f(n < 50 ? "Study %@ for 15 hours" : "Study %@ for 50 hours", s.name), symbol: "star.fill", image: Art.subject(s)),
                                 target: n, value: t.bySubject[s.id] ?? 0, unit: .hours, subject: true))
             }
         }

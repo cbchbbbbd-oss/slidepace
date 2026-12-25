@@ -185,6 +185,19 @@ struct SubjectStatsView: View {
                 .padding(.vertical, 6)
             }
 
+            if let subject {
+                let model = store.paceModel, history = model.history(subject: subjectID)
+                if history.count >= 2 {
+                    Section {
+                        PaceChart(points: history, tint: subject.color).frame(height: 128).padding(.vertical, 6)
+                        LabeledContent("Slides written down", value: Fmt.num(Int(model.seen.filter { $0.subject == subjectID }.reduce(0) { $0 + $1.pages })))
+                        if let miss = store.forecastMiss(subjectID: subjectID) {
+                            LabeledContent("Forecasts off by", value: "\(Int((miss.share * 100).rounded()))%")
+                        }
+                    } header: { Text("Your pace") }
+                }
+            }
+
             Section {
                 if let subject {
                     LabeledContent("Current limit") {
@@ -271,12 +284,22 @@ struct SessionDetailView: View {
             if let s {
                 Section {
                     LabeledContent("Subject", value: s.shownSubject)
-                    if !s.fileName.isEmpty { LabeledContent("Lesson", value: s.fileName) }
+                    if let parts = s.parts {
+                        ForEach(Array(zip(parts, s.shares).enumerated()), id: \.offset) { _, x in
+                            LabeledContent {
+                                Text(Lang.line([x.0.done.map { d in x.0.pages.map { "\(d)/\($0)" } ?? Fmt.num(d) }, Fmt.duration(x.1.seconds)].compactMap { $0 }))
+                            } label: {
+                                Label(x.0.name, systemImage: x.0.finished ? "checkmark.seal.fill" : "doc.text").foregroundStyle(.primary)
+                            }
+                        }
+                    } else if !s.fileName.isEmpty { LabeledContent("Lesson", value: s.fileName) }
                     LabeledContent("Started") { Text(Heat.dateTime(s.startedAt)) }
                     LabeledContent("Ended") { Text(Heat.formatter("jmm").string(from: s.endedAt)) }
                     LabeledContent("Studied", value: Fmt.clock(s.activeSeconds))
                     LabeledContent("Mode") { Text(s.mode.title) }
-                    if let m = s.method.flatMap(StudyMethod.init(rawValue:)) { LabeledContent("Study method", value: Lang.t(m.title)) }
+                    let ways = StudyWay.read(s.method)
+                    if !ways.isEmpty { LabeledContent("Study method", value: Lang.line(ways.map(\.title))) }
+                    if let e = s.expectedSeconds { LabeledContent("Expected", value: Fmt.duration(Double(e))) }
                     if s.mode == .countdown {
                         LabeledContent("Countdown", value: Fmt.duration(Double(s.targetSeconds)))
                         Label(s.finishedCountdown ? Lang.t("Reached the bell") : Lang.t("Stopped before the bell: the time counts, the awards don't"),

@@ -25,6 +25,18 @@ struct SanadSession: Codable, Equatable {
     var planned_minutes: Int? = nil
     var completed: Bool? = nil
     var method: String? = nil
+    /// Several files in one session: each with its slides and its share of the time.
+    var files: [File]? = nil
+    /// How long the app expected it to take, when it ran by your own pace.
+    var expected_minutes: Double? = nil
+
+    struct File: Codable, Equatable {
+        var name: String
+        var slides_planned: Int?
+        var slides_done: Int?
+        var finished: Bool
+        var active_minutes: Double
+    }
 
     init(_ s: StudySession) {
         id = s.id.uuidString
@@ -50,6 +62,10 @@ struct SanadSession: Codable, Equatable {
             completed = s.finishedCountdown
         }
         method = s.method
+        expected_minutes = s.expectedSeconds.map { (Double($0) / 6).rounded() / 10 }
+        if let parts = s.parts {
+            files = zip(parts, s.shares).map { p, share in File(name: p.name, slides_planned: p.pages, slides_done: p.done, finished: p.finished, active_minutes: (share.seconds / 6).rounded() / 10) }
+        }
     }
 
     /// One Arabic line Sanad can repeat as is.

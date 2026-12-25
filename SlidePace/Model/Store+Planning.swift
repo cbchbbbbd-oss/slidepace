@@ -131,18 +131,18 @@ extension Store {
     }
 
     /// Marks the lesson with this name done in the current committee (adds it to the plan if needed).
-    func completeLesson(named name: String, subjectID: UUID, at date: Date = Date()) {
+    func completeLesson(named name: String, subjectID: UUID, pages: Int? = nil, at date: Date = Date()) {
         guard let committeeID = currentCommitteeID, !name.trimmed.isEmpty else { return }
-        guard let p = addLesson(subjectID: subjectID, committeeID: committeeID, name: name) else { return }
+        guard let p = addLesson(subjectID: subjectID, committeeID: committeeID, name: name, pages: pages) else { return }
         setLessonDone(p.id, done: true, at: date)
     }
 
     /// Study seconds already spent on a lesson (sessions with its name, in its committee or untagged).
     func studiedSeconds(for p: PlannedLesson) -> Double {
-        sessions.filter {
-            $0.subjectID == p.subjectID && $0.fileName.caseInsensitiveCompare(p.name) == .orderedSame
-                && ($0.committeeID == nil || $0.committeeID == p.committeeID)
-        }.reduce(0) { $0 + $1.activeSeconds }
+        sessions.reduce(0) { sum, s in
+            guard s.subjectID == p.subjectID, s.committeeID == nil || s.committeeID == p.committeeID else { return sum }
+            return sum + (s.share(of: p.name)?.seconds ?? 0)
+        }
     }
 
     /// Average time a finished lesson took in this subject (needs two finished lessons with study time).
