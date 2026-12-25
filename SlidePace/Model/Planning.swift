@@ -87,7 +87,7 @@ struct PlannedLesson: Identifiable, Codable, Hashable {
 
 /// One of the day's challenges. Its target is counted in its own unit (minutes, lectures, slides, subjects, bells).
 struct Quest: Identifiable, Codable, Hashable {
-    enum Kind: String, Codable {
+    enum Kind: String, Codable, CaseIterable {
         /// The lectures picked for today.
         case lessons
         /// Minutes of study today.
