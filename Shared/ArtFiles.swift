@@ -11,6 +11,9 @@ enum ArtFiles {
         return FileManager.default.fileExists(atPath: app.path) ? app : nil
     }
 
+    /// The name in a personal copy of the app (Art/owner.txt), if there is one.
+    static var owner: String { folder.flatMap { try? String(contentsOf: $0.appendingPathComponent("owner.txt"), encoding: .utf8) }?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "" }
+
     static func file(_ name: String, pixel: Bool) -> UIImage? {
         guard let folder else { return nil }
         for kind in ["webp", "png"] {

@@ -157,7 +157,7 @@ final class RoundsTests: XCTestCase {
         let committee = store.addCommittee(name: "Committee 304")
         let files = [StudyPart(name: "Neoplasia", pages: 40), StudyPart(name: "Inflammation", pages: 30), StudyPart(name: "Repair")]
         let c = SessionController(subject: subject, mode: .stopwatch, parts: files, store: store, settings: settings, sound: SoundPlayer(), time: t, startTimer: false)
-        XCTAssertEqual(c.engine.fileName, "Neoplasia + Inflammation + Repair"); XCTAssertEqual(c.engine.pagesPlanned, 70)
+        XCTAssertEqual(c.engine.fileName, "Neoplasia", "the first one is on"); XCTAssertEqual(c.engine.pagesPlanned, 70)
         t.advance(6000)
         let said = [StudyPart(name: "Neoplasia", pages: 40, done: 40, finished: true), StudyPart(name: "Inflammation", pages: 30, done: 10), StudyPart(name: "Repair")]
         c.end(note: "x", parts: said, ways: [StudyWay(.reading), StudyWay(name: "Group work", symbol: "person.2")], syncAfter: false)
@@ -205,7 +205,7 @@ final class RoundsTests: XCTestCase {
         t.advance(1200); c.tick()
         XCTAssertEqual(store.sessions[0].parts?.map(\.done), [20, 5])
         XCTAssertEqual(c.parts.map(\.name), ["B", "C"]); XCTAssertEqual(c.parts.map(\.done), [nil, nil])
-        XCTAssertEqual(c.engine.fileName, "B + C")
+        XCTAssertEqual(c.engine.fileName, "B")
         c.discard()
     }
 
