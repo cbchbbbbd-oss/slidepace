@@ -28,7 +28,6 @@ final class AppSettings: ObservableObject {
         static let reviewHour = "reviewHour"
         static let readBooks = "readBooks"
         static let weekStart = "weekStart"
-        static let bookCovers = "bookCovers"
         static let quickMode = "quickMode"
         static let keepAwake = "keepAwake"
         static let webhookURL = "webhookURL"
@@ -54,7 +53,7 @@ final class AppSettings: ObservableObject {
         static let artStyle = "artStyle"
         static let scheduleOn = "scheduleOn"
         static let revisionSpeed = "revisionSpeed"
-        static let all = [sound, repeatSeconds, autoFloat, sessionCard, bellBreaksThrough, countdownMinutes, pomodoroOn, restMinutes, rounds, roundsGoOn, ownWays, sheetKind, paceGoesPast, askAfterMinutes, callBackMinutes, ownReasons, ownerName, reviewOn, reviewHour, readBooks, weekStart, bookCovers, quickMode, keepAwake, webhookURL, webhookSecret, autoSend,
+        static let all = [sound, repeatSeconds, autoFloat, sessionCard, bellBreaksThrough, countdownMinutes, pomodoroOn, restMinutes, rounds, roundsGoOn, ownWays, sheetKind, paceGoesPast, askAfterMinutes, callBackMinutes, ownReasons, ownerName, reviewOn, reviewHour, readBooks, weekStart, quickMode, keepAwake, webhookURL, webhookSecret, autoSend,
                           appearance, language, heatColor, dailyGoalHours, forestPush, forestAutoImport,
                           theme, plannedHours, plannedHoursDay, weeklyGoalHours, lessonHours, contentURL,
                           worldOn, worldMotion, worldInSession, worldGrows, worldRests, artStyle, scheduleOn, revisionSpeed]
@@ -93,8 +92,6 @@ final class AppSettings: ObservableObject {
     @Published var reviewHour: Int { didSet { defaults.set(reviewHour, forKey: Key.reviewHour) } }
     /// Books you have opened.
     @Published var readBooks: Set<String> { didSet { defaults.set(readBooks.sorted(), forKey: Key.readBooks) } }
-    /// The world on the cover of a book, once it was printed or chosen.
-    @Published var bookCovers: [String: String] { didSet { defaults.set(bookCovers, forKey: Key.bookCovers) } }
     /// The day a week begins with: 2 Monday, 1 Sunday, 7 Saturday, 0 as the iPad has it.
     @Published var weekStart: Int { didSet { defaults.set(weekStart, forKey: Key.weekStart); AppCalendar.weekStart = weekStart } }
     /// The Pomodoro with your settings, for rounds of this many minutes.
@@ -174,7 +171,6 @@ final class AppSettings: ObservableObject {
         reviewOn = defaults.object(forKey: Key.reviewOn) as? Bool ?? true
         reviewHour = defaults.object(forKey: Key.reviewHour) as? Int ?? 9
         readBooks = Set(defaults.stringArray(forKey: Key.readBooks) ?? [])
-        bookCovers = defaults.dictionary(forKey: Key.bookCovers) as? [String: String] ?? [:]
         weekStart = defaults.object(forKey: Key.weekStart) as? Int ?? 2
         AppCalendar.weekStart = defaults.object(forKey: Key.weekStart) as? Int ?? 2
         ownWays = defaults.data(forKey: Key.ownWays).flatMap { try? JSONDecoder().decode([StudyWay].self, from: $0) } ?? []

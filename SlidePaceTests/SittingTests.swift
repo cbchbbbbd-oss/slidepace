@@ -225,10 +225,10 @@ final class SittingTests: XCTestCase {
         let own = PauseReason(name: "My brother", symbol: "person.2", lost: true)
         settings.ownReasons = [own]
         let fresh = AppSettings(defaults: UserDefaults(suiteName: "si2-\(UUID().uuidString)")!)
-        settings.askAfterMinutes = 5; settings.callBackMinutes = 0; settings.ownerName = "Sara"; settings.reviewOn = false; settings.weekStart = 7; settings.readBooks = ["week-2026-12-14"]; settings.bookCovers = ["week-2026-12-14": "arena"]
+        settings.askAfterMinutes = 5; settings.callBackMinutes = 0; settings.ownerName = "Sara"; settings.reviewOn = false; settings.weekStart = 7; settings.readBooks = ["2026-12/2"]
         fresh.apply(backup: settings.backupValues())
         XCTAssertEqual(fresh.ownReasons, [own]); XCTAssertEqual(fresh.askAfterMinutes, 5); XCTAssertEqual(fresh.callBackMinutes, 0); XCTAssertEqual(fresh.ownerName, "Sara"); XCTAssertFalse(fresh.reviewOn)
-        XCTAssertEqual(fresh.weekStart, 7); XCTAssertEqual(fresh.readBooks, ["week-2026-12-14"]); XCTAssertEqual(fresh.bookCovers, ["week-2026-12-14": "arena"])
+        XCTAssertEqual(fresh.weekStart, 7); XCTAssertEqual(fresh.readBooks, ["2026-12/2"])
         XCTAssertEqual((PauseReason.builtIn.map(\.symbol) + PauseReason.symbols).filter { UIImage(systemName: $0) == nil }, [])
         AppCalendar.weekStart = 2
     }
@@ -272,8 +272,6 @@ final class SittingTests: XCTestCase {
         XCTAssertEqual(n.longestRun, 35 * 60, accuracy: 0.1); XCTAssertEqual(n.usualRun ?? 0, 32 * 60, accuracy: 60); XCTAssertEqual(n.goodRound, 30)
         XCTAssertEqual(n.hours.reduce(0, +), n.stopped, accuracy: 0.1); XCTAssertEqual(n.worstHours?.from, 16)
         XCTAssertEqual(n.subjects.count, 2); XCTAssertEqual(n.longest?.pause.reason, "prayer")
-        let strips = DayStrips.days(DateInterval(start: day, duration: 86400), sessions: store.sessions, store: store)
-        XCTAssertEqual(strips.days.count, 1); XCTAssertEqual(strips.days[0].pieces.filter { $0.kind == .study }.count, 8); XCTAssertEqual(strips.hours.lowerBound, 9)
     }
 
     /// The new lines under the clock, at the size they have on an iPad.

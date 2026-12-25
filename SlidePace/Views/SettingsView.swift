@@ -304,7 +304,7 @@ struct SettingsView: View {
             .accessibilityIdentifier("callBack")
             ForEach(settings.ownReasons) { r in
                 HStack(spacing: 12) {
-                    Image(systemName: r.symbol).foregroundStyle(r.lost ? DayStrips.lost : DayStrips.needed).frame(width: 26)
+                    Image(systemName: r.symbol).foregroundStyle(r.lost ? StopTint.lost : StopTint.needed).frame(width: 26)
                     Text(verbatim: r.name)
                     Spacer()
                     Text(r.lost ? "Lost time" : "Needed time").font(.subheadline).foregroundStyle(.secondary)
@@ -320,10 +320,11 @@ struct SettingsView: View {
         .sheet(isPresented: $addingReason) { ReasonEditor(tint: settings.theme.accent) { _ in }.appEnvironment(settings) }
     }
 
-    /// The books about your weeks, months and years.
+    /// The library: a book for every month.
     private var booksSection: some View {
         Section {
-            Toggle(isOn: $settings.reviewOn) { SwitchLabel(title: "Tell me when a book is ready", symbol: "book.closed", detail: Lang.t("Every Monday for the week, on the first for the month, and on New Year's Day for the year.")) }
+            Button { LibraryBell.shared.open = "" } label: { Label("Open the library", systemImage: "books.vertical") }.accessibilityIdentifier("settingsLibrary")
+            Toggle(isOn: $settings.reviewOn) { SwitchLabel(title: "Tell me when a chapter is written", symbol: "book.closed", detail: Lang.t("Every Monday for the week that ended, and on the first when a book is finished.")) }
                 .accessibilityIdentifier("reviewToggle")
             if settings.reviewOn {
                 Picker(selection: $settings.reviewHour) { ForEach(6...22, id: \.self) { h in Text(verbatim: "\(h):00").tag(h) } } label: { Label("At", systemImage: "clock") }.accessibilityIdentifier("reviewHour")
@@ -331,10 +332,10 @@ struct SettingsView: View {
             HStack(spacing: 12) {
                 Label("Your name", systemImage: "signature")
                 Spacer(minLength: 12)
-                TextField("As it should stand on the cover", text: $settings.ownerName).multilineTextAlignment(.trailing).submitLabel(.done).accessibilityIdentifier("ownerName")
+                TextField("As it should stand in your books", text: $settings.ownerName).multilineTextAlignment(.trailing).submitLabel(.done).accessibilityIdentifier("ownerName")
             }
-            NavigationLink { ShelfScreen() } label: { Label("The shelf", systemImage: "books.vertical") }.accessibilityIdentifier("settingsShelf")
-        } header: { Text("Your books") }
+            NavigationLink { CoversScreen() } label: { Label("Covers", systemImage: "book.closed.fill") }.accessibilityIdentifier("settingsCovers")
+        } header: { Text("Library") } footer: { Text("Every month is a book and every week a chapter in it. The first one is December 2026.") }
     }
 
     private var driveSection: some View {

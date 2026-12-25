@@ -29,7 +29,7 @@ final class RoundsUITests: SlidePaceUITestCase {
         wait("estimateLabel")
         shot("several-files")
         // off again, by its cross and by its chip
-        tap("part-2-remove"); waitGone("part-2-name")
+        press("part-2-remove", removes: "part-2-name")
         tap("plannedFile-Neoplasia I.pdf"); waitGone("part-1-name")
         tap("plannedFile-Neoplasia I.pdf"); waitLabel("part-1-name", equals: "Neoplasia I.pdf")
         // two ways at once, and one of your own
@@ -128,7 +128,7 @@ final class RoundsUITests: SlidePaceUITestCase {
 
     /// From a subject: the break waits, can be longer or skipped, files can be chosen in it, and every switch works.
     func testABreakThatWaits() {
-        launch(extra: ["-seedDemo", "-countdownSeconds", "6", "-restSeconds", "8"])
+        launch(extra: ["-seedDemo", "-countdownSeconds", "16", "-restSeconds", "8"])
         tap("subject-Pathology")
         wait("startButton")
         mode("Pomodoro")
@@ -143,15 +143,17 @@ final class RoundsUITests: SlidePaceUITestCase {
         tap("plannedFile-Cell injury.pdf")
         type(into: "pagesField", "30", clear: true)
         tap("startButton")
-        waitLabel("resting", equals: "yes", timeout: 30)
+        waitLabel("resting", equals: "yes", timeout: 40)
         tap("part-0-some")
         type(into: "part-0-field", "7")
+        shot("break-writing")
+        app.typeText("\n")   // the keyboard goes, the buttons come back
         tap("restLonger")
         waitLabel("resting", equals: "yes")
         shot("break-with-file")
         tap("restSkip")
         waitLabel("roundNow", equals: "2"); waitLabel("resting", equals: "no"); waitLabel("roundsSaved", equals: "1")
-        waitLabel("resting", equals: "yes", timeout: 25)
+        waitLabel("resting", equals: "yes", timeout: 40)
         waitLabel("resting", equals: "over", timeout: 25)
         waitLabel("restStatus", contains: "over")
         shot("break-over")
@@ -181,7 +183,8 @@ final class RoundsUITests: SlidePaceUITestCase {
         tap("subject-Pathology")
         wait("startButton")
         mode("My pace")
-        wait("paceAsks"); wait("paceChart"); wait("paceLearning")
+        wait("paceAsks"); wait("paceChart")
+        XCTAssertFalse(el("paceLearning").exists, "with a year of slides it knows you")
         XCTAssertFalse(el("startButton").isEnabled, "without a number of slides there is no time")
         type(into: "startFileField", "Hemodynamics\n")
         waitLabel("part-0-name", equals: "Hemodynamics")
@@ -227,6 +230,16 @@ final class RoundsUITests: SlidePaceUITestCase {
         shot("end-extra-time")
         tap("saveSession")
         wait("dayStart", timeout: 12)
+
+        // a subject it has never seen: it says that it is still learning
+        addSubject("Genetics", color: 3)
+        tap("subject-Genetics")
+        wait("startButton")
+        mode("My pace")
+        type(into: "startFileField", "Mendel\n"); type(into: "pagesField", "10", clear: true)
+        wait("paceTime"); wait("paceLearning")
+        shot("pace-of-a-new-subject")
+        tap("startCancel")
     }
 
     /// The picture of a subject can be chosen, and goes back to the automatic one.
@@ -252,6 +265,15 @@ final class RoundsUITests: SlidePaceUITestCase {
         wait("startButton")
         if !el(id).waitForExistence(timeout: 2) { bring() }
         wait(id, timeout: timeout)
+    }
+
+    /// Taps something that takes a row away, and says what is on the screen if the row stays.
+    private func press(_ id: String, removes row: String, file: StaticString = #filePath, line: UInt = #line) {
+        tap(id)
+        if el(row).waitForNonExistence(timeout: 6) { return }
+        shot("still-there-\(row)")
+        print("STILL THERE", app.debugDescription)
+        XCTFail("\(row) should be gone", file: file, line: line)
     }
 
     private func waitText(_ text: String) {

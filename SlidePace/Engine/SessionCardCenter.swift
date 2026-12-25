@@ -200,7 +200,7 @@ final class NotificationHandler: NSObject, UNUserNotificationCenterDelegate {
         case "next": await SessionActions.next?()
         case "pause": await SessionActions.pause?()
         case let a where a.hasPrefix(CallBack.answer): await CallBack.answered(String(a.dropFirst(CallBack.answer.count)))
-        default: await ReviewBell.opened(response)
+        default: await LibraryBell.opened(response)
         }
     }
 

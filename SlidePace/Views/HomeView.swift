@@ -37,28 +37,29 @@ struct RootView: View {
     @State private var activeSession: SessionController? = nil
     @State private var incoming: IncomingFile? = nil
     @ObservedObject private var quick = QuickStart.shared
-    @ObservedObject private var bell = ReviewBell.shared
-    /// The book that is open.
-    @State private var book: ReviewPeriod? = nil
+    @ObservedObject private var bell = LibraryBell.shared
+    /// The library is open: which book it takes from the shelf ("": none).
+    @State private var library: Door? = nil
+    private struct Door: Identifiable { let id = UUID(); var book: String }
 
     var body: some View {
         NavigationStack {
             HomeView(onStart: { startingSubject = $0 })
         }
         .background {
-            Color.clear.fullScreenCover(item: $book) { p in
-                BookReader(period: p) { book = nil }
+            Color.clear.fullScreenCover(item: $library) { d in
+                LibraryScreen(open: d.book.isEmpty ? nil : d.book) { library = nil }
                     .environmentObject(store)
                     .environmentObject(settings)
                     .appEnvironment(settings)
             }
         }
-        .onReceive(bell.$open) { p in
-            guard let p else { return }
+        .onReceive(bell.$open) { b in
+            guard let b else { return }
             // a notification can arrive while you study: the book waits on the shelf then
             Task { @MainActor in
                 bell.open = nil
-                if activeSession == nil, startingSubject == nil { book = p }
+                if activeSession == nil, startingSubject == nil, library == nil { library = Door(book: b) }
             }
         }
         .achievementBanners(store)
@@ -84,7 +85,7 @@ struct RootView: View {
                 Task { await syncEverything() }
             }
             if phase == .background {
-                ReviewBell.schedule(store: store, settings: settings)
+                LibraryBell.schedule(store: store, settings: settings)
                 RelaySync.shared.sendInBackground(store: store, settings: settings)
                 WidgetSync.publish(store: store, settings: settings)
                 BackupOutbox.writeToDocuments(store: store, settings: settings)
@@ -213,7 +214,7 @@ struct HomeView: View {
                         NoticeBanner(text: notice) { withAnimation { store.notice = nil } }
                     }
                     if needsBackup { backupWarning }
-                    if let fresh = store.freshBook(settings: settings) { FreshBookBanner(period: fresh) }
+                    if let f = LibraryBell.fresh(store: store, settings: settings) { FreshBookBanner(book: f.book, chapter: f.chapter, line: f.line) }
                     if wide {
                         HStack(alignment: .top, spacing: 20) {
                             VStack(alignment: .leading, spacing: 20) {
@@ -241,7 +242,7 @@ struct HomeView: View {
                         CoffeeCard()
                         heatmap
                     }
-                    BooksCard()
+                    LibraryCard()
                     links(wide: wide, width: geo.size.width - edge * 2)
                 }
                 .padding(.horizontal, edge)
@@ -435,7 +436,8 @@ struct HomeTopBar: View {
             link("trophy", "Achievements", "achievementsButton") { AchievementsScreen() }
             link("square.grid.3x3", "Heatmap", "heatmapButton") { HeatmapScreen() }
             link("chart.bar.xaxis", "Statistics", "statsButton") { StatsView() }
-            link("books.vertical", "The shelf", "shelfButton") { ShelfScreen() }
+            Button { LibraryBell.shared.open = "" } label: { face("books.vertical") }
+                .buttonStyle(.plain).accessibilityLabel(Text("Library")).accessibilityIdentifier("libraryButton")
             link("sparkles", "Worlds", "worldsButton") { WorldsScreen() }
             link("gearshape", "Settings", "settingsButton") { SettingsView() }
         }
@@ -444,15 +446,16 @@ struct HomeTopBar: View {
     }
 
     private func link<D: View>(_ symbol: String, _ title: LocalizedStringKey, _ id: String, @ViewBuilder to: @escaping () -> D) -> some View {
-        NavigationLink { to() } label: {
-            Image(systemName: symbol).font(.system(size: 18, weight: .semibold))
-                .frame(width: wide ? 44 : 38, height: 42)
-                .foregroundStyle(theme.accent)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text(title))
-        .accessibilityIdentifier(id)
+        NavigationLink { to() } label: { face(symbol) }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(title))
+            .accessibilityIdentifier(id)
+    }
+    private func face(_ symbol: String) -> some View {
+        Image(systemName: symbol).font(.system(size: 18, weight: .semibold))
+            .frame(width: wide ? 44 : 38, height: 42)
+            .foregroundStyle(theme.accent)
+            .contentShape(Rectangle())
     }
 }
 

@@ -18,6 +18,8 @@ struct SessionScreen: View {
     @State private var confirmEnd = false
     @State private var pausedBeforeEnd = false
     @State private var tapPulse = false
+    /// Writing in the break: the keyboard needs the room of the buttons.
+    @State private var writing = false
     /// "What's next?" is open: after a finished file, or to change to something else.
     @State private var next: Turn?
     @State private var parking = false
@@ -93,14 +95,18 @@ struct SessionScreen: View {
                     if rows.contains(.files) { FileRail(controller: controller, tint: accent) }
                 }
                 Spacer(minLength: 0)
-                if let plan = controller.pomodoro { roundsRow(plan) }
-                if engine.hasSlides { LapStrip(laps: engine.completedLaps, target: engine.target) }
-                controls(compact: compact)
+                if !writing {
+                    if let plan = controller.pomodoro { roundsRow(plan) }
+                    if engine.hasSlides { LapStrip(laps: engine.completedLaps, target: engine.target) }
+                    controls(compact: compact)
+                }
             }
             .padding(.horizontal, compact ? 14 : 32)
             .padding(.vertical, compact ? 10 : 18)
             .frame(width: geo.size.width, height: geo.size.height)
         }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in writing = controller.rest != nil && !confirmEnd }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in writing = false }
         .background(background.ignoresSafeArea())
         .overlay { if engine.isComplete && controller.pomodoro.map({ $0.isLast(controller.round) }) ?? true { Burst(colors: [accent, ChallengesPanel.gold, theme.accent, .white, .pink]).ignoresSafeArea() } }
         .overlay(alignment: .bottomLeading) { probes }
@@ -426,6 +432,7 @@ struct SessionScreen: View {
                 TestProbe(id: "legsCounted", value: Fmt.num(controller.legs.count))
                 TestProbe(id: "resting", value: controller.rest.map { $0.over ? "over" : "yes" } ?? "no")
                 TestProbe(id: "worldDim", value: world.dim ? "yes" : "no")
+                TestProbe(id: "worldState", value: world.state)
                 TestProbe(id: "ticks", value: Fmt.num(engine.frame))
                 TestProbe(id: "cpuTime", value: String(format: "%.3f", Double(clock()) / Double(CLOCKS_PER_SEC)))
                 TestProbe(id: "cardShown", value: SessionCardCenter.shared.isShowing ? "yes" : "no: \(SessionCardCenter.shared.trace)")
