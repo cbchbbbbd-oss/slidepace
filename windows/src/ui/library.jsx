@@ -13,7 +13,7 @@ export function pdfOf(list) {
 export function LibraryPage() {
   const app = useApp(), at = useRef(null), S = app.store, line = useRef(Promise.resolve()), page = () => at.current?.contentWindow?.SPLibrary;
   useEffect(() => {
-    let printing = null; const save = async (name, ext, b) => { const to = await window.pc.saveFile(`${clean(name)}.${ext}`, b); if (to) { window.libraryShared = to; app.toast({ plain: true, icon: 'check', title: t('Saved'), text: to }); } }, state = s => { window.libraryState = s; };
+    let printing = null; const save = async (name, ext, b) => { const to = await window.pc.saveFile(`${clean(name)}.${ext}`, b); if (to) { window.libraryShared = to; app.toast({ plain: true, icon: 'check', title: t('Saved'), text: to.split(/[\\/]/).pop() }); } }, state = s => { window.libraryState = s; };
     const hear = {
       ready: () => state('ready'), state: m => { state([m.state, m.key].filter(Boolean).join(' ')); if (m.at) window.libraryPlace = m.at; }, page: m => { state(`open ${m.key} ${m.spread ?? 0}`); if (m.chapter && /^\d{4}-\d\d$/.test(m.key)) readTo(app, m.key, m.chapter); }, later: m => state('later ' + m.key), error: m => { console.warn('library:', m.text); window.libraryTrouble = m.text; },
       sound: m => { window.librarySound = m.n; if (app.settings.sound === 'none' || !/^[a-z0-9]+$/i.test(m.n)) return; const a = new Audio(`library/sounds/${m.n}.m4a`); a.volume = Math.min(1, m.v ?? 0.9); a.play().catch(() => {}); }, close: () => app.leave(), copy: m => { navigator.clipboard.writeText(String(m.text).slice(0, 4000)); window.librarySaid = 'copied'; },
