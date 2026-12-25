@@ -102,7 +102,7 @@ struct WayPicker: View {
             HStack(spacing: 10) {
                 Image(systemName: symbol).font(.system(size: 17, weight: .semibold)).foregroundStyle(tint)
                     .frame(width: 44, height: 44).background(Circle().fill(tint.opacity(0.18)))
-                TextField("Name, for example Group work", text: $name).field()
+                TextField("Name, for example Group work", text: $name).field().autocorrectionDisabled()
                     .focused($typing).submitLabel(.done).onSubmit(save)
                     .accessibilityIdentifier("\(prefix)Name")
                 Button(action: save) { Text("Add").font(.headline).padding(.horizontal, 18).frame(height: 44).background(Capsule().fill(tint)).foregroundStyle(.white) }
@@ -168,7 +168,7 @@ struct PartsPicker: View {
             }
             ForEach(Array(parts.enumerated()), id: \.element.id) { i, p in card(i, p) }
             HStack(spacing: 10) {
-                TextField(parts.isEmpty ? "For example: Lecture 5, Inflammation" : "Another lecture or file", text: $typed).field()
+                TextField(parts.isEmpty ? "For example: Lecture 5, Inflammation" : "Another lecture or file", text: $typed).field().autocorrectionDisabled()
                     .submitLabel(.done).onSubmit { add(typed); typed = "" }
                     .accessibilityIdentifier("startFileField")
                 if !typed.trimmed.isEmpty {

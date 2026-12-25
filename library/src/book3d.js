@@ -121,6 +121,9 @@ export class Book3D {
   blank() { for (const m of [this.pile.L.top, this.pile.R.top, ...[...this.pool, ...this.turns].flatMap(l => [l.a, l.b])]) { m.material.uniforms.map.value = null; m.material.uniforms.has.value = 0; } }
   print(s, tex) { const u = this.pile[s].top.material.uniforms; u.map.value = tex; u.has.value = tex ? 1 : 0; }
 
+  /** The book is gone for good. */
+  dispose() { this.group.traverse(o => { if (!o.isMesh) return; o.geometry.dispose(); for (const m of [].concat(o.material)) { for (const k of ['map', 'metalnessMap']) if (m[k] && m[k].isCanvasTexture && m[k] !== this.grain) m[k].dispose(); if (m.isShaderMaterial || m.map) m.dispose(); } }); }
+
   // MARK: sheets on their way
 
   leaf() {

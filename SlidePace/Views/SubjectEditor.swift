@@ -15,7 +15,7 @@ struct SubjectEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("e.g. Pathology", text: $name)
+                    TextField("e.g. Pathology", text: $name).autocorrectionDisabled()
                         .font(.title3)
                         .textInputAutocapitalization(.words)
                         .submitLabel(.done)

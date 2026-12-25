@@ -12,13 +12,15 @@ function noised(x, y, o) {
   o[0] = a + (b - a) * u + (c - a) * v + k * u * v; o[1] = du * (b - a + k * v); o[2] = dv * (c - a + k * u);
 }
 const O = new Float32Array(3), E = new Float32Array(3);
+// the same few functions are asked a hundred million times: they are looked up
+const FALL = Float32Array.from({ length: 1026 }, (_, i) => Math.exp(-i / 1024 * 2.2 * 2.6)), WAVE = Float32Array.from({ length: 5121 }, (_, i) => Math.sin(i / 4096 * 2 * Math.PI));
 /** Gullies that run along `dx, dy`. */
 function gully(x, y, dx, dy, o) {
   const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j; let c = 0, s = 0, w = 0;
   for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
     const k = at(i + a, j + b), px = f - a - 0.25 - rx[k] * 0.5, py = g - b - 0.25 - ry[k] * 0.5, q = px * px + py * py;
     if (q > 2.2) continue;
-    const e = Math.exp(-q * 2.6), m = (px * dx + py * dy) * 6.2832; w += e; c += e * Math.cos(m); s += e * Math.sin(m);
+    const e = FALL[(q * 465.4545) | 0], m = ((px * dx + py * dy) * 4096 | 0) & 4095; w += e; c += e * WAVE[m + 1024]; s += e * WAVE[m];
   }
   if (w === 0) w = 1;
   o[0] = c / w; o[1] = -s / w * dx; o[2] = -s / w * dy;

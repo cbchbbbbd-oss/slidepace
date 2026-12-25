@@ -35,7 +35,7 @@ struct SessionScreen: View {
     private var accent: Color { engine.subject.color }
 
     /// What stands under the clock at this moment.
-    private enum Row { case pace, countdown, stopwatch, limit, paused, question, now, files, rounds, laps, praise }
+    private enum Row { case pace, countdown, stopwatch, limit, paused, question, now, files, rounds, laps, praise, book }
     private var lines: [Row] {
         var l: [Row] = []
         guard controller.rest == nil else { return controller.pomodoro == nil ? [] : [.rounds] }
@@ -43,6 +43,7 @@ struct SessionScreen: View {
         if controller.perSlide != nil { l.append(.pace) }
         if paused { l.append(.paused) } else if controller.question != nil { l.append(.question) } else if controller.perSlide == nil { l.append(engine.isCountdown ? .countdown : engine.isStopwatch ? .stopwatch : .limit) }
         if praise != nil && !paused { l.append(.praise) }
+        if controller.book != nil { l.append(.book); return l }
         if !(engine.isComplete && controller.perSlide != nil) { l.append(.now) }
         if controller.parts.count > 1 && !paused { l.append(.files) }
         if controller.pomodoro != nil { l.append(.rounds) }
@@ -61,6 +62,7 @@ struct SessionScreen: View {
         case .files: return 38
         case .rounds, .laps: return 32
         case .praise: return 24
+        case .book: return 92
         }
     }
     private var targetBinding: Binding<Int> {
@@ -93,6 +95,7 @@ struct SessionScreen: View {
                         NowBar(controller: controller, engine: engine, tint: accent, compact: compact, onFinish: finishFile) { next = controller.current?.finished == true ? .finished : .change }
                     }
                     if rows.contains(.files) { FileRail(controller: controller, tint: accent) }
+                    if rows.contains(.book) { ReadingBar(controller: controller, engine: engine, compact: compact) }
                 }
                 Spacer(minLength: 0)
                 if !writing {
@@ -111,6 +114,24 @@ struct SessionScreen: View {
         .overlay { if engine.isComplete && controller.pomodoro.map({ $0.isLast(controller.round) }) ?? true { Burst(colors: [accent, ChallengesPanel.gold, theme.accent, .white, .pink]).ignoresSafeArea() } }
         .overlay(alignment: .bottomLeading) { probes }
         .sheet(isPresented: $confirmEnd) {
+            if let book = controller.book {
+                EndReadingSheet(controller: controller, book: store.book(book.id) ?? book, onSave: { finished in
+                    // a book that is finished is shown in its place among the others
+                    if finished { LibraryBell.shared.after = book.id.uuidString }
+                    confirmEnd = false
+                    onClose()
+                }, onDiscard: controller.canDiscard ? {
+                    controller.discard()
+                    confirmEnd = false
+                    onClose()
+                } : nil, onGoOn: {
+                    controller.goOn(resume: !pausedBeforeEnd)
+                    confirmEnd = false
+                })
+                .interactiveDismissDisabled()
+                .environmentObject(store)
+                .appEnvironment(AppSettings.shared)
+            } else {
             EndSessionSheet(controller: controller, accent: accent, onSave: { r in
                 controller.end(pagesDone: r.pages, note: r.note, finishedLesson: r.finishedLesson, subject: r.subject, lesson: r.lesson, parts: r.parts, ways: r.ways, leaveOutPast: r.leaveOutPast, reasons: r.reasons)
                 confirmEnd = false
@@ -126,6 +147,7 @@ struct SessionScreen: View {
             .interactiveDismissDisabled()
             .environmentObject(store)
             .appEnvironment(AppSettings.shared)
+            }
         }
         .sheet(item: $next) { t in
             NextSheet(controller: controller, finished: t == .finished) { DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { end() } }
@@ -185,11 +207,14 @@ struct SessionScreen: View {
                         .accessibilityIdentifier("sessionSubject")
                     if let first = engine.ways.first {
                         Label(Lang.line(engine.ways.map(\.title)), systemImage: first.symbol).font(.footnote.weight(.semibold)).foregroundStyle(.secondary).labelStyle(.titleAndIcon).lineLimit(1)
+                            .accessibilityElement(children: .ignore).accessibilityLabel(Lang.line(engine.ways.map(\.title)))
                             .accessibilityIdentifier("sessionMethod")
                     }
                 }
                 Group {
-                    if !engine.hasSlides {
+                    if controller.book != nil {
+                        Text(Lang.f("Read for %@", Fmt.clock(engine.activeSeconds)))
+                    } else if !engine.hasSlides {
                         Text("\(Fmt.clock(engine.activeSeconds)) studied")
                     } else {
                         Text("\(Fmt.clock(engine.activeSeconds)) studied · avg \(engine.averageLap.map { Fmt.clock($0) } ?? "–")")
@@ -198,7 +223,7 @@ struct SessionScreen: View {
                 .font(.footnote.monospacedDigit())
                 .foregroundStyle(.secondary)
                 .accessibilityIdentifier("sessionStats")
-                Text(Lang.f("Today %@", Fmt.duration(controller.today)))
+                Text(Lang.f(controller.book == nil ? "Today %@" : "Read today: %@", Fmt.duration(controller.today)))
                     .font(.footnote.weight(.semibold).monospacedDigit()).foregroundStyle(.secondary)
                     .accessibilityIdentifier("sessionToday")
             }
@@ -342,8 +367,8 @@ struct SessionScreen: View {
         VStack(spacing: 8) {
             if engine.isComplete {
                 HStack(spacing: 12) {
-                    ArtIcon(name: "medal", size: 40)
-                    Text("You went all the way. This one counts for your awards.").font(.headline).fixedSize(horizontal: false, vertical: true)
+                    ArtIcon(name: controller.book == nil ? "medal" : "lantern", size: 40)
+                    Text(controller.book == nil ? "You went all the way. This one counts for your awards." : "Your reading time is over. Which page did you get to?").font(.headline).fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.horizontal, 18).padding(.vertical, 10)
                 .background(CardBackground(radius: min(24, theme.radius)))
@@ -367,8 +392,10 @@ struct SessionScreen: View {
                 }
                 .padding(.leading, 18).padding(.trailing, engine.canExtend ? 8 : 18).padding(.vertical, 8)
                 .background(CardBackground(radius: min(26, theme.radius)))
-                Text(engine.reachedTarget != nil ? "Your awards are already safe. Stop whenever you like." : "Reach the bell and it counts for your awards")
-                    .font(.footnote).foregroundStyle(.secondary)
+                if controller.book == nil {
+                    Text(engine.reachedTarget != nil ? "Your awards are already safe. Stop whenever you like." : "Reach the bell and it counts for your awards")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
             }
         }
     }
@@ -485,7 +512,7 @@ struct TimerDial: View {
         if engine.isComplete { return "Done" }
         if engine.isPaused { return "Paused" }
         if engine.isPast { return "Extra time" }
-        if engine.isStopwatch { return "Studying" }
+        if engine.isStopwatch { return engine.subject.isBook ? "Reading" : "Studying" }
         return engine.isOver ? "Flip the slide" : "Remaining"
     }
 

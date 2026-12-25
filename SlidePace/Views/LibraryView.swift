@@ -10,6 +10,8 @@ struct LibraryScreen: View {
     /// The book to take from the shelf at once.
     var open: String? = nil
     let onClose: () -> Void
+    /// He sits down with a book.
+    var onReadBook: (Book) -> Void = { _ in }
     @EnvironmentObject private var store: Store
     @EnvironmentObject private var settings: AppSettings
     @StateObject private var desk = LibraryDesk()
@@ -34,13 +36,13 @@ struct LibraryScreen: View {
                 .padding(30)
             }
             if LaunchOptions.isUITest {
-                VStack { TestProbe(id: "libraryState", value: desk.state); TestProbe(id: "libraryBook", value: desk.place); TestProbe(id: "librarySound", value: desk.sounds.last); TestProbe(id: "libraryShared", value: desk.lastShared) }.allowsHitTesting(false)
+                VStack { TestProbe(id: "libraryState", value: desk.state); TestProbe(id: "libraryBook", value: desk.place); TestProbe(id: "librarySound", value: desk.sounds.last); TestProbe(id: "libraryShared", value: desk.lastShared); TestProbe(id: "librarySaid", value: desk.lastSaid) }.allowsHitTesting(false)
             }
         }
         .environment(\.colorScheme, .dark)
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
-        .onAppear { desk.onClose = onClose; desk.onRead = { LibraryBell.read($0, chapter: $1, settings: settings) } }
+        .onAppear { desk.store = store; desk.onClose = onClose; desk.onReadBook = onReadBook; desk.onRead = { LibraryBell.read($0, chapter: $1, settings: settings) } }
         .photosPicker(isPresented: Binding(get: { desk.cover != nil && picked == nil && desk.choosing }, set: { if !$0 { desk.choosing = false } }), selection: $picked, matching: .images)
         .onChange(of: picked) { _, item in
             guard let item, let book = desk.cover else { return }
@@ -76,6 +78,10 @@ final class LibraryDesk: NSObject, ObservableObject, WKScriptMessageHandler, WKN
     let sounds = BookSounds()
     var onClose: () -> Void = {}
     var onRead: (String, Int) -> Void = { _, _ in }
+    var onReadBook: (Book) -> Void = { _ in }
+    weak var store: Store?
+    /// The last thing about his books that was said, for the tests.
+    @Published private(set) var lastSaid = ""
     weak var page: WKWebView?
     private var printing: (name: String, pdf: PDFDocument)?
     private var starts = 0
@@ -110,6 +116,20 @@ final class LibraryDesk: NSObject, ObservableObject, WKScriptMessageHandler, WKN
         case "cover": cover = MonthBook(id: key); asking = cover != nil
         case "share": share(name: m["name"] as? String ?? "", files: m["files"] as? [String] ?? [])
         case "pdf": pdf(m)
+        case "read":
+            guard let id = UUID(uuidString: m["id"] as? String ?? ""), let b = store?.book(id) else { return }
+            lastSaid = "read \(b.title)"
+            onReadBook(b)
+        case "book": if let b = keepBook(m) { lastSaid = "book \(b.title)" }
+        case "bookAway":
+            guard let id = UUID(uuidString: m["id"] as? String ?? "") else { return }
+            store?.takeOff(id)
+            lastSaid = "away"
+            sendBooks()
+        case "copy":
+            UIPasteboard.general.string = String((m["text"] as? String ?? "").prefix(4000))
+            lastSaid = "copied"
+        case "paste": paste()
         case "error":
             print("library:", m["text"] as? String ?? "")
             if state == "loading" { trouble = true }
@@ -152,6 +172,60 @@ final class LibraryDesk: NSObject, ObservableObject, WKScriptMessageHandler, WKN
         }
     }
     private func add(_ jpg: String) { if let p = printing, let d = Self.picture(jpg), let i = UIImage(data: d), let page = PDFPage(image: i) { p.pdf.insert(page, at: p.pdf.pageCount) } }
+
+    // MARK: Books he reads
+
+    /// The card of a book, as it was filled in, with new pictures if there are any.
+    @discardableResult
+    func keepBook(_ m: [String: Any]) -> Book? {
+        guard let store, let d = m["book"] as? [String: Any], let id = UUID(uuidString: d["id"] as? String ?? "") else { return nil }
+        let title = String((d["title"] as? String ?? "").trimmed.prefix(200))
+        guard !title.isEmpty else { return nil }
+        let day = { (k: String) -> Date? in (d[k] as? Double).flatMap { $0 > 0 ? Date(timeIntervalSince1970: ($0 / 1000).rounded()) : nil } }
+        var b = store.book(id) ?? Book(id: id, title: title, added: day("added") ?? Date())
+        b.title = title
+        b.author = String((d["author"] as? String ?? "").trimmed.prefix(200))
+        b.pages = (d["pages"] as? Int).flatMap { $0 > 0 ? min(20_000, $0) : nil }
+        b.cloth = (d["cloth"] as? String).flatMap { Color(hex: $0) == nil ? nil : $0 }
+        b.emblem = d["emblem"] as? String
+        b.ratio = (d["ratio"] as? Double).flatMap { $0 > 0.2 && $0 < 3 ? $0 : nil }
+        b.done = day("done")
+        b.rating = min(5, max(0, d["rating"] as? Int ?? 0))
+        b.words = String((d["words"] as? String ?? "").trimmed.prefix(600))
+        if m["bare"] as? Bool == true { b.front = nil; b.spine = nil } else {
+            if let p = (m["front"] as? String).flatMap(Self.picture), UIImage(data: p) != nil, BookPictures.write(p, id, .front) { b.front = (store.book(id)?.front ?? 0) + 1 }
+            if m["spineless"] as? Bool == true { b.spine = nil } else if let p = (m["spine"] as? String).flatMap(Self.picture), UIImage(data: p) != nil, BookPictures.write(p, id, .spine) { b.spine = (store.book(id)?.spine ?? 0) + 1 }
+        }
+        b.gone = nil
+        b.changed = Date()
+        BookPictures.keep(b)
+        store.save(b)
+        sendBooks()
+        return b
+    }
+    private func sendBooks() {
+        guard let store, !LaunchOptions.isUnitTest else { return }
+        Task { await RelaySync.shared.sendBooks(store: store) }
+    }
+
+    /// The picture on the clipboard, for the card of a book.
+    private func paste() {
+        let i = LaunchOptions.isUITest ? Self.sample() : UIPasteboard.general.image
+        let answer = i.flatMap { $0.jpegData(compressionQuality: 0.95) }.map { "'data:image/jpeg;base64,\($0.base64EncodedString())'" } ?? "null"
+        page?.evaluateJavaScript("SPLibrary.pasted(\(answer))") { _, _ in }
+    }
+    /// A front and a spine on white, as they come from ChatGPT; only for the tests.
+    private static func sample() -> UIImage {
+        let f = UIGraphicsImageRendererFormat()
+        f.scale = 1
+        return UIGraphicsImageRenderer(size: CGSize(width: 1536, height: 1024), format: f).image { c in
+            UIColor.white.setFill(); c.fill(CGRect(x: 0, y: 0, width: 1536, height: 1024))
+            for r in [CGRect(x: 180, y: 47, width: 620, height: 930), CGRect(x: 1020, y: 47, width: 112, height: 930)] {
+                UIColor(red: 0.10, green: 0.24, blue: 0.36, alpha: 1).setFill(); c.fill(r)
+                UIColor(red: 0.90, green: 0.70, blue: 0.30, alpha: 1).setStroke(); c.cgContext.setLineWidth(6); c.cgContext.stroke(r.insetBy(dx: 16, dy: 16))
+            }
+        }
+    }
 
     // MARK: Covers
 
@@ -224,6 +298,8 @@ final class LibraryFiles: NSObject, WKURLSchemeHandler {
         case "worlds" where p.count == 2: return there(WorldLibrary.folder?.appendingPathComponent(name))
         case "fonts" where p.count == 2: return there(library.appendingPathComponent("fonts/\(name)")) ?? there(root.appendingPathComponent(name)) ?? there(root.appendingPathComponent("Fonts/\(name)"))
         case "covers" where p.count == 2: return there(LibraryData.coversFolderURL.appendingPathComponent(name)) ?? there(library.appendingPathComponent("covers/\(name)"))
+        case "books" where p.count == 2: return there(BookPictures.folder.appendingPathComponent(name))
+        case "hall" where p.count == 2: return there(library.appendingPathComponent("hall/\(name)"))
         case "sounds" where p.count == 2: return there(library.appendingPathComponent("sounds/\(name)"))
         default: return p.count == 1 ? there(library.appendingPathComponent(name)) : nil
         }
@@ -241,7 +317,9 @@ private struct LibraryPage: UIViewRepresentable {
 
     func makeUIView(context: Context) -> WKWebView {
         let c = WKWebViewConfiguration()
-        c.setURLSchemeHandler(LibraryFiles { [store, settings, open] in LibraryData.json(store: store, settings: settings, open: open) }, forURLScheme: LibraryFiles.scheme)
+        // the doors open once; if the system had to take the pages away, they come back without them
+        var gate: String? = open == nil || open == LibraryBell.addBook ? LibraryGate.next() : LaunchOptions.isUITest ? "none" : "ajar"
+        c.setURLSchemeHandler(LibraryFiles { [store, settings, open] in defer { gate = "none" }; return LibraryData.json(store: store, settings: settings, open: open, gate: gate) }, forURLScheme: LibraryFiles.scheme)
         c.userContentController.add(desk, name: "library")
         c.websiteDataStore = .default()
         c.allowsInlineMediaPlayback = true
@@ -315,8 +393,9 @@ struct MiniBook: View {
     }
 }
 
-/// The way into the library: the book of this month, and what has been written in it.
+/// The way into the library: the book of this month, and what has been written in it. Below it, the book you are reading.
 struct LibraryCard: View {
+    var onRead: (Book) -> Void = { _ in }
     @EnvironmentObject private var store: Store
     @EnvironmentObject private var settings: AppSettings
     @Environment(\.theme) private var theme
@@ -325,8 +404,9 @@ struct LibraryCard: View {
         let now = Date(), book = MonthBook(containing: now)
         if book.volume >= 1 {
             let n = book.chapter(at: now) ?? 1, t = LibraryBell.tale(store: store, book.interval, now: now)
-            Button { LibraryBell.shared.open = "" } label: {
-                Card {
+            Card {
+                VStack(spacing: 18) {
+                Button { LibraryBell.shared.open = "" } label: {
                     HStack(spacing: 20) {
                         MiniBook(book: book, width: 84)
                         VStack(alignment: .leading, spacing: 4) {
@@ -337,10 +417,14 @@ struct LibraryCard: View {
                         Spacer(minLength: 8)
                         Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
                     }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PressScaleStyle())
+                .accessibilityIdentifier("homeLibrary")
+                Rectangle().fill(Color.primary.opacity(0.10)).frame(height: 1)
+                ReadingRow(onRead: onRead)
                 }
             }
-            .buttonStyle(PressScaleStyle())
-            .accessibilityIdentifier("homeLibrary")
         }
     }
 }

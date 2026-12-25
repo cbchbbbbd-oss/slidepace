@@ -81,14 +81,19 @@ struct Subject: Identifiable, Codable, Hashable {
     var preferredMode: StudyMode = .slides
     /// The picture you chose for it (nil: the one that suits its name).
     var icon: String? = nil
+    /// A colour that is not in the palette, as the cloth of a book has it. It is never written down.
+    var tint: String? = nil
+    private enum CodingKeys: String, CodingKey { case id, name, colorIndex, secondsPerSlide, createdAt, archived, preferredMode, icon }
 
-    var color: Color { Palette.color(colorIndex) }
-    var uiColor: UIColor { Palette.uiColor(colorIndex) }
+    var color: Color { Color(uiColor: uiColor) }
+    var uiColor: UIColor { tint.flatMap(Palette.cloth) ?? Palette.uiColor(colorIndex) }
 
     /// Study time with no subject chosen. The id is the same on every iPad, so a restore never makes a second one.
     static let generalID = UUID(uuidString: "5C1DE9AC-0000-4000-8000-000000000001")!
     static let generalName = "General study"
     var isGeneral: Bool { id == Subject.generalID }
+    /// It stands for a book you read, not for something you study.
+    var isBook: Bool { tint != nil }
 
     init(id: UUID = UUID(), name: String, colorIndex: Int, secondsPerSlide: Int, createdAt: Date = Date(),
          archived: Bool = false, preferredMode: StudyMode = .slides) {
@@ -268,6 +273,9 @@ struct LiveSnapshot: Codable, Equatable {
     var pausedAt: Date? = nil
     var pausedFor: String? = nil
     var jots: [Jot]? = nil
+    /// The book that is being read, and the page it was opened at.
+    var book: UUID? = nil
+    var fromPage: Int? = nil
 
     func asSession() -> StudySession {
         let m = mode ?? .slides
@@ -308,6 +316,13 @@ enum Palette {
     static func wrap(_ i: Int) -> Int { ((i % count) + count) % count }
     static func color(_ i: Int) -> Color { let c = rgb[wrap(i)]; return Color(red: c.0, green: c.1, blue: c.2) }
     static func uiColor(_ i: Int) -> UIColor { let c = rgb[wrap(i)]; return UIColor(red: c.0, green: c.1, blue: c.2, alpha: 1) }
+    /// The colour of a book's cloth, light enough to write and draw with on a dark screen.
+    static func cloth(_ hex: String) -> UIColor? {
+        guard let c = Color(hex: hex) else { return nil }
+        var h: CGFloat = 0, s: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        UIColor(c).getHue(&h, saturation: &s, brightness: &b, alpha: &a)
+        return UIColor(hue: h, saturation: min(0.72, s), brightness: max(0.74, b), alpha: 1)
+    }
     static let over = Color(red: 0.94, green: 0.30, blue: 0.27)
     static let overUI = UIColor(red: 0.94, green: 0.30, blue: 0.27, alpha: 1)
     static let under = Color(red: 0.20, green: 0.66, blue: 0.40)

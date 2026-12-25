@@ -24,7 +24,7 @@ struct StudyLeg: Codable, Hashable {
 struct Jot: Codable, Hashable, Identifiable {
     var text: String
     var at: Date
-    var id: Date { at }
+    var id: String { "\(at.timeIntervalSince1970) \(text)" }
     /// As it stands in the session's note.
     var line: String { "\(Fmt.time(at)) \(text)" }
 }
@@ -69,7 +69,15 @@ extension StudySession {
         }
         // a wrong tap that was put right at once is no study
         let real = runs.filter { $0.to - $0.from >= 5 }
-        if !real.isEmpty { runs = real }
+        if !real.isEmpty {
+            // what stood on both sides of it belongs together again
+            runs = real.reduce(into: []) { l, r in
+                guard let last = l.last, last.subject == r.subject else { l.append(r); return }
+                l[l.count - 1].to = r.to
+                l[l.count - 1].end = r.end
+                for f in r.files { if let i = l[l.count - 1].files.firstIndex(where: { $0.name.caseInsensitiveCompare(f.name) == .orderedSame }) { l[l.count - 1].files[i].seconds += f.seconds } else { l[l.count - 1].files.append(f) } }
+            }
+        }
         let whole = runs.count > 1 ? Sitting(id: id, seconds: activeSeconds, target: targetSeconds) : nil
         return runs.enumerated().map { i, r in
             var s = self

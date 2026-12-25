@@ -31,7 +31,8 @@ final class SittingUITests: SlidePaceUITestCase {
         shot("next")
         let a = label("nextClock"); sleep(2)
         XCTAssertNotEqual(label("nextClock"), a, "the clock goes on behind the sheet")
-        tap("nextSubject-Microbiology")
+        // iPadOS keeps the first touch beside its number pad for itself
+        for _ in 0..<3 { tap("nextSubject-Microbiology"); if el("nextSubject-Microbiology").isSelected { break } }
         type(into: "nextField", "Gram stain")
         type(into: "nextPages", "14")
         shot("next-written")
@@ -88,7 +89,8 @@ final class SittingUITests: SlidePaceUITestCase {
         first("pause-").tap()
         XCTAssertNotEqual(label("stopReason"), "-")
         first("pause-").tap(); waitLabel("stopReason", equals: "-")
-        tap("pauseMore"); tapButton(id: "Prayer", title: "Prayer")
+        // at some hours it stands among the likely ones, at others in the menu
+        if el("pause-prayer").exists { tap("pause-prayer") } else { tap("pauseMore"); tapButton(id: "Prayer", title: "Prayer") }
         waitLabel("stopReason", equals: "prayer"); XCTAssertTrue(wait("pause-prayer").isSelected)
         shot("paused-prayer")
         sleep(11)
@@ -99,7 +101,7 @@ final class SittingUITests: SlidePaceUITestCase {
         tap("pauseButton"); sleep(13); tap("pauseButton")
         wait("stopCard"); wait("stopQuestion")
         shot("question")
-        tap("stopMore"); tapButton(id: "Eating", title: "Eating")
+        if el("stop-food").exists { tap("stop-food") } else { tap("stopMore"); tapButton(id: "Eating", title: "Eating") }
         waitGone("stopCard"); waitLabel("stopReason", equals: "food"); waitLabel("stopsCounted", equals: "2")
         // or not
         tap("pauseButton"); sleep(13); tap("pauseButton")

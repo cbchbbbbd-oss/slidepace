@@ -19,6 +19,8 @@ struct FrameState: Equatable {
     var isPast = false
     var progress: Double
     var colorIndex: Int
+    /// The cloth of a book, which is not in the palette.
+    var tint: String?
     /// The subject's picture in the ring, and the place behind the clock.
     var icon = "books"
     var pixel = false
@@ -35,6 +37,7 @@ struct FrameState: Equatable {
         isPaused = e.isPaused
         progress = (e.progress * 100).rounded() / 100
         colorIndex = e.subject.colorIndex
+        tint = e.subject.tint
         icon = Art.subject(e.subject)
         pixel = Art.pixel(settings.artStyle, theme: settings.theme)
         isPast = e.isPast && !e.isComplete
@@ -54,7 +57,7 @@ struct FrameState: Equatable {
                 : e.ringsAt.map { Lang.f(stage.breakFollows ? "Break at %@" : "Rings at %@", Fmt.time($0)) } ?? Lang.t("Paused")
         } else if e.isStopwatch {
             statusText = e.isPaused ? Self.paused(e)
-                : e.expectedFinish.map { Lang.f("Done around %@", Fmt.time($0)) } ?? Lang.t("Studying")
+                : e.expectedFinish.map { Lang.f("Done around %@", Fmt.time($0)) } ?? Lang.t(e.subject.isBook ? "Reading" : "Studying")
         } else {
             statusText = e.isPaused ? Self.paused(e)
                 : e.isOver ? Lang.t("Flip the slide")
@@ -116,8 +119,9 @@ enum FrameRenderer {
     private static var place: (key: String, image: UIImage)?
 
     /// The world's picture, darkened where the words are.
-    static func backdrop(_ world: String, colorIndex: Int, size: CGSize) -> UIImage {
-        let key = "\(world)|\(colorIndex)|\(size)"
+    private static func ink(_ colorIndex: Int, _ tint: String?) -> UIColor { tint.flatMap(Palette.cloth) ?? Palette.uiColor(colorIndex) }
+    static func backdrop(_ world: String, colorIndex: Int, tint: String? = nil, size: CGSize) -> UIImage {
+        let key = "\(world)|\(tint ?? String(colorIndex))|\(size)"
         if let p = place, p.key == key { return p.image }
         let r = CGRect(origin: .zero, size: size)
         let i = canvas(size).image { c in
@@ -129,7 +133,7 @@ enum FrameRenderer {
                 let w = picture.size.width * k, h = picture.size.height * k
                 if k > 1.5 { c.cgContext.interpolationQuality = .none }   // squares stay squares
                 picture.draw(in: CGRect(x: -(w - size.width) * focus.x, y: -(h - size.height) * focus.y, width: w, height: h))
-            } else if let g = CGGradient(colorsSpace: light, colors: [Palette.uiColor(colorIndex).withAlphaComponent(0.75).cgColor, Palette.uiColor(colorIndex).withAlphaComponent(0.08).cgColor] as CFArray, locations: [0, 1]) {
+            } else if let g = CGGradient(colorsSpace: light, colors: [ink(colorIndex, tint).withAlphaComponent(0.75).cgColor, ink(colorIndex, tint).withAlphaComponent(0.08).cgColor] as CFArray, locations: [0, 1]) {
                 c.cgContext.drawRadialGradient(g, startCenter: CGPoint(x: r.maxX, y: 0), startRadius: 0, endCenter: CGPoint(x: r.maxX, y: 0), endRadius: r.width * 0.9, options: .drawsAfterEndLocation)
             }
             if let g = CGGradient(colorsSpace: light, colors: [ink.withAlphaComponent(0.64).cgColor, ink.withAlphaComponent(0.36).cgColor, ink.withAlphaComponent(0.88).cgColor] as CFArray, locations: [0, 0.46, 1]) {
@@ -165,12 +169,12 @@ enum FrameRenderer {
     }
 
     static func draw(_ s: FrameState, in r: CGRect) {
-        backdrop(s.world, colorIndex: s.colorIndex, size: r.size).draw(in: r)
+        backdrop(s.world, colorIndex: s.colorIndex, tint: s.tint, size: r.size).draw(in: r)
         if s.isOver {
             UIColor(red: 0.42, green: 0.03, blue: 0.05, alpha: 0.42).setFill()
             UIRectFillUsingBlendMode(r, .normal)
         }
-        let accent = s.isOver ? red : s.isRest || s.isPast ? gold : lit(Palette.uiColor(s.colorIndex))
+        let accent = s.isOver ? red : s.isRest || s.isPast ? gold : lit(ink(s.colorIndex, s.tint))
         let pad = r.width * 0.055, arabic = Lang.isArabic
 
         // what it is, and where you are in it

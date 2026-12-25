@@ -64,7 +64,7 @@ final class LibraryTests: XCTestCase {
         }
         XCTAssertNotEqual(MonthBook.first.name, MonthBook(year: 2027, month: 12).name, "two Decembers are two books")
         XCTAssertNotNil(MonthBook(year: 2031, month: 5).entry, "and it goes on after the list")
-        XCTAssertNotEqual(LibraryData.world(for: MonthBook.first), LibraryData.world(for: MonthBook(year: 2027, month: 12)))
+        XCTAssertNotEqual(LibraryData.world(for: MonthBook.first), LibraryData.world(for: MonthBook(year: 2027, month: 12)), "nor do they borrow the same picture")
     }
 
     func testOnlyWhatWasStudiedSinceDecemberGoesIn() throws {
@@ -145,7 +145,7 @@ final class LibraryTests: XCTestCase {
         let fonts = html.components(separatedBy: "url(").dropFirst().compactMap { $0.components(separatedBy: ")").first }
         XCTAssertGreaterThan(fonts.count, 10)
         for f in fonts { XCTAssertNotNil(LibraryFiles.file("/" + f), f) }
-        for s in ["pull", "open", "close", "flip1", "flip2", "flip3", "riffle", "place1", "place2"] { XCTAssertNotNil(Bundle.main.url(forResource: s, withExtension: "m4a", subdirectory: "Library/sounds"), s) }
+        for s in ["pull", "open", "close", "flip1", "flip2", "flip3", "riffle", "place1", "place2", "lock", "lamp", "door"] { XCTAssertNotNil(Bundle.main.url(forResource: s, withExtension: "m4a", subdirectory: "Library/sounds"), s) }
     }
 
     func testACoverOfYourOwn() throws {
@@ -205,12 +205,14 @@ final class LibraryTests: XCTestCase {
         other.addSession(x)
         var ticked = lesson
         ticked.doneAt = day(2026, 12, 21, 21)
-        func file(_ changes: [(Date, PlannedLesson)]) throws -> String {
+        ticked.pages = 99                       // not among the fields that were changed there
+        func file(_ changes: [(Double, PlannedLesson)]) throws -> String {
             var d = try JSONSerialization.jsonObject(with: other.backupData(settings: [:])) as! [String: Any]
-            d["changes"] = try changes.map { ["at": ISO8601DateFormatter().string(from: $0.0), "lesson": try JSONSerialization.jsonObject(with: Store.makeEncoder().encode($0.1))] }
+            d["changes"] = try changes.map { ["at": $0.0, "fields": ["doneAt"], "lesson": try JSONSerialization.jsonObject(with: Store.makeEncoder().encode($0.1))] }
             return String(decoding: try JSONSerialization.data(withJSONObject: d), as: UTF8.self)
         }
-        var there = try file([(day(2026, 12, 21, 21), ticked)])
+        let then = 1_798_000_000.125
+        var there = try file([(then, ticked)])
         StubProtocol.requests = []
         StubProtocol.responder = { _, body in
             let b = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any]
@@ -224,14 +226,15 @@ final class LibraryTests: XCTestCase {
         defer { relay.forget() }
         let r = await relay.collectLaptop(store: store, force: true)
         XCTAssertEqual(r?.sessions, 1); XCTAssertEqual(store.sessions.count, 2); XCTAssertEqual(store.sessions.first?.pagesDone, 12)
-        XCTAssertNotNil(store.lesson(lesson.id)?.doneAt, "ticked off there, ticked off here")
+        XCTAssertNotNil(store.lesson(lesson.id)?.doneAt, "ticked off there, ticked off here"); XCTAssertEqual(store.lesson(lesson.id)?.pages, 30)
+        XCTAssertEqual(relay.laptopSeen, then, "and the laptop will hear that it came in")
         // the same file again changes nothing
         store.setLessonDone(lesson.id, done: false)
         let again = await relay.collectLaptop(store: store, force: true)
         XCTAssertNil(again); XCTAssertEqual(store.sessions.count, 2); XCTAssertNil(store.lesson(lesson.id)?.doneAt)
         // a newer file brings only what is newer
         other.addSession(StudySession(subjectID: path.id, subjectName: "Pathology", fileName: "", startedAt: day(2026, 12, 22, 9), endedAt: day(2026, 12, 22, 10), activeSeconds: 3600, laps: [], targetSeconds: 300, mode: .stopwatch))
-        there = try file([(day(2026, 12, 21, 21), ticked)])
+        there = try file([(then, ticked)])
         let third = await relay.collectLaptop(store: store, force: true)
         XCTAssertEqual(third?.sessions, 1); XCTAssertEqual(store.sessions.count, 3); XCTAssertNil(store.lesson(lesson.id)?.doneAt, "an old tick does not come back")
         // something that is no backup is left alone

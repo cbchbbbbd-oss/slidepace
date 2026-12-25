@@ -124,15 +124,43 @@ extension Store {
         updateLesson(p)
     }
 
-    /// A lecture as it stands on another device: ticked off or not, its slides, how often it was gone through again.
-    func adopt(_ l: PlannedLesson) {
-        guard var p = lesson(l.id) else { return }
-        guard p.doneAt != l.doneAt || p.dropped != l.dropped || p.revisedAt != l.revisedAt || (l.pages != nil && p.pages != l.pages) else { return }
-        p.doneAt = l.doneAt
-        p.dropped = l.dropped
-        p.revisedAt = l.revisedAt
-        p.pages = l.pages ?? p.pages
-        updateLesson(p)
+    // MARK: Changed on the laptop (only the fields that were changed there; everything else stays as it is here)
+
+    func adopt(_ l: PlannedLesson, fields: Set<String>) {
+        guard let old = lesson(l.id) else { return }
+        var p = old
+        if fields.contains("doneAt") { p.doneAt = l.doneAt }
+        if fields.contains("revisedAt") { p.revisedAt = l.revisedAt }
+        if fields.contains("pages") { p.pages = l.pages }
+        if fields.contains("name") { p.name = l.name }
+        if fields.contains("dropped") { p.dropped = l.dropped }
+        if fields.contains("cancelled") { p.cancelled = l.cancelled }
+        if fields.contains("online") { p.online = l.online }
+        if fields.contains("day") { p.day = l.day }
+        if fields.contains("start") { p.start = l.start }
+        if fields.contains("end") { p.end = l.end }
+        if p != old { updateLesson(p) }
+    }
+
+    func adopt(_ k: Committee, fields: Set<String>) {
+        guard let old = committee(k.id) else { return }
+        var c = old
+        if fields.contains("name") { c.name = k.name }
+        if fields.contains("examDate") { c.examDate = k.examDate }
+        if fields.contains("revisionStartedAt") { c.revisionStartedAt = k.revisionStartedAt }
+        if c != old { updateCommittee(c) }
+    }
+
+    func adopt(_ n: Subject, fields: Set<String>) {
+        guard let old = subject(n.id) else { return }
+        var s = old
+        if fields.contains("name") { s.name = n.name }
+        if fields.contains("colorIndex") { s.colorIndex = n.colorIndex }
+        if fields.contains("secondsPerSlide") { s.secondsPerSlide = n.secondsPerSlide }
+        if fields.contains("preferredMode") { s.preferredMode = n.preferredMode }
+        if fields.contains("icon") { s.icon = n.icon }
+        if fields.contains("archived") { s.archived = n.archived }
+        if s != old { updateSubject(s) }
     }
 
     func dropLesson(_ id: UUID) {

@@ -29,6 +29,9 @@ final class SessionController: ObservableObject, Identifiable {
     private(set) var perSlide: Double?
     /// What each file added later is expected to take for a slide.
     private var paces: [String: Double] = [:]
+    /// The book that is being read (nil: you are studying), and the page it was opened at.
+    let book: Book?
+    let fromPage: Int?
     /// The last stop, while you haven't said yet what it was for.
     @Published private(set) var question: StudyPause?
     /// Thoughts you parked. They end up in the session's note.
@@ -85,13 +88,21 @@ final class SessionController: ObservableObject, Identifiable {
         if let perSlide { for p in files { paces[p.id] = perSlide } }
     }
 
+    /// Sits down with a book. The clock is the same; what it counts goes to the book and to nothing else.
+    convenience init(reading b: Book, from page: Int? = nil, countdown: Int? = nil, store: Store, settings: AppSettings,
+                     sound: SoundPlayer = .shared, time: TimeSource = SystemTime(), startTimer: Bool = true) {
+        let e = SessionEngine(subject: b.subject, fileName: "", mode: countdown == nil ? .stopwatch : .countdown, pagesPlanned: nil, estimate: nil, countdown: countdown.map(Double.init), time: time)
+        self.init(engine: e, parts: [], pomodoro: nil, book: b, fromPage: page, store: store, settings: settings, sound: sound, time: time, startTimer: startTimer)
+    }
+
     /// Goes on with a session that was running when the app was closed.
     convenience init(resuming snap: LiveSnapshot, store: Store, settings: AppSettings,
                      sound: SoundPlayer = .shared, time: TimeSource = SystemTime(), startTimer: Bool = true) {
-        let subject = store.subject(snap.subjectID) ?? Subject(id: snap.subjectID, name: snap.subjectName, colorIndex: 0, secondsPerSlide: 300)
+        let book = snap.book.map { id in store.book(id) ?? Book(id: id, title: snap.subjectName) }
+        let subject = book?.subject ?? store.subject(snap.subjectID) ?? Subject(id: snap.subjectID, name: snap.subjectName, colorIndex: 0, secondsPerSlide: 300)
         let files = snap.parts ?? (snap.fileName.isEmpty ? [] : [StudyPart(name: snap.fileName, pages: snap.pagesPlanned, subject: subject.id, subjectName: subject.name)])
         self.init(engine: SessionEngine(resuming: snap, subject: subject, time: time), parts: files, legs: snap.legs, pomodoro: snap.pomodoro, round: snap.round ?? 1, rest: snap.rest,
-                  seen: snap.savedAt, store: store, settings: settings, sound: sound, time: time, startTimer: startTimer)
+                  seen: snap.savedAt, book: book, fromPage: snap.fromPage, store: store, settings: settings, sound: sound, time: time, startTimer: startTimer)
         byItself = snap.byItself ?? false
         jots = snap.jots ?? []
         advance()
@@ -99,7 +110,7 @@ final class SessionController: ObservableObject, Identifiable {
     }
 
     private init(engine: SessionEngine, parts: [StudyPart], legs: [StudyLeg]? = nil, pomodoro: Pomodoro?, round: Int = 1, rest: Rest? = nil, seen: Date? = nil,
-                 store: Store, settings: AppSettings, sound: SoundPlayer, time: TimeSource, startTimer: Bool) {
+                 book: Book? = nil, fromPage: Int? = nil, store: Store, settings: AppSettings, sound: SoundPlayer, time: TimeSource, startTimer: Bool) {
         self.store = store
         self.settings = settings
         self.sound = sound
@@ -108,10 +119,12 @@ final class SessionController: ObservableObject, Identifiable {
         self.parts = parts
         self.legs = legs ?? [StudyLeg(subject: engine.subject.id, subjectName: engine.subject.name, file: parts.first?.name ?? "", from: 0, startedAt: engine.startedAt)]
         self.pomodoro = pomodoro
+        self.book = book
+        self.fromPage = fromPage
         self.seen = seen ?? time.now()
         savedRounds = round - 1
         perSlide = engine.expected.flatMap { e in (StudyPart.pages(parts) ?? engine.pagesPlanned).flatMap { $0 > 0 ? e / Double($0) : nil } }
-        todayBefore = store.todaySeconds()
+        todayBefore = book == nil ? store.todaySeconds() : store.readingToday()
         self.round = round
         self.rest = rest
         SessionController.current = self
@@ -562,10 +575,39 @@ final class SessionController: ObservableObject, Identifiable {
         return first
     }
 
+    /// Closes the book: writes down how long you read, from which page to which, and what you want to keep of it.
+    /// Read to the end, its card says so, and it goes to the finished ones.
+    @discardableResult
+    func endReading(page: Int? = nil, note: String = "", finished: Bool = false, rating: Int = 0, words: String = "", reasons: [Date: String] = [:], syncAfter: Bool = true) -> Reading? {
+        guard let book else { return nil }
+        for (stop, reason) in reasons { engine.say(reason, for: stop) }
+        let s = engine.finish(), text = ([note.trimmed] + jots.map(\.line)).filter { !$0.isEmpty }.joined(separator: "\n")
+        jots = []
+        let to = finished ? store.book(book.id)?.pages ?? page : page
+        let r = Reading(book: book.id, title: book.title, startedAt: s.startedAt, endedAt: s.endedAt, seconds: s.activeSeconds, from: fromPage, to: to, note: text,
+                        mode: s.mode, target: s.mode == .countdown ? s.targetSeconds : nil, pauses: s.pauses)
+        store.addReading(r)
+        if finished, var b = store.book(book.id) {
+            if b.done == nil { b.done = s.endedAt }
+            if rating > 0 { b.rating = rating }
+            if !words.trimmed.isEmpty { b.words = words.trimmed }
+            b.changed = time.now()
+            store.save(b)
+        }
+        shutDown()
+        if syncAfter { sendOff() }
+        return r
+    }
+
     /// Copies what was just saved to where you want it: Sanad, Google Drive, Forest.
     private func sendOff() {
         guard !LaunchOptions.isUnitTest else { return }
         let store = store, settings = settings
+        // what you read is nobody's business but yours: it only goes into your own copy
+        if book != nil {
+            Task { await RelaySync.shared.send(store: store, settings: settings, force: true); await DriveSync.shared.sync(store: store) }
+            return
+        }
         Task {
             if settings.autoSend && settings.hasWebhook { await SanadSync.shared.sendPending(store: store, settings: settings) }
             await RelaySync.shared.send(store: store, settings: settings, force: true)
@@ -653,7 +695,7 @@ final class SessionController: ObservableObject, Identifiable {
         guard !ahead.isEmpty else { return }
         let loud = !muted && settings.sound != .none
         for (id, b) in zip(Self.reminderIDs, ahead) {
-            let content = UNMutableNotificationContent(), text = Self.words(for: b.bell, plan: pomodoro, length: engine.target)
+            let content = UNMutableNotificationContent(), text = Self.words(for: b.bell, plan: pomodoro, length: engine.target, reading: book != nil)
             content.title = text.title
             content.body = text.body
             if loud { content.sound = UNNotificationSound(named: UNNotificationSoundName(SoundPlayer.bellFile)) }
@@ -678,7 +720,8 @@ final class SessionController: ObservableObject, Identifiable {
     }
 
     /// What a bell says.
-    static func words(for b: Pomodoro.Bell, plan: Pomodoro?, length: Double) -> (title: String, body: String) {
+    static func words(for b: Pomodoro.Bell, plan: Pomodoro?, length: Double, reading: Bool = false) -> (title: String, body: String) {
+        if reading { return (Lang.f("%@. Done.", Fmt.duration(length)), Lang.t("Your reading time is over. Which page did you get to?")) }
         switch b.kind {
         case .end:
             return (Lang.f("%@. Done.", Fmt.duration(plan.map { $0.rounds > 1 ? $0.focus * Double($0.rounds) : length } ?? length)), Lang.t("You studied to the bell. Come back and save it."))
@@ -774,6 +817,8 @@ final class SessionController: ObservableObject, Identifiable {
         if let pomodoro { s.pomodoro = pomodoro; s.round = round; s.rest = rest; s.byItself = byItself }
         s.legs = legs
         s.jots = jots.isEmpty ? nil : jots
+        s.book = book?.id
+        s.fromPage = fromPage
         store.saveLive(s)
     }
 }

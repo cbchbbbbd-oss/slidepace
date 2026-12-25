@@ -79,7 +79,7 @@ struct MonthBook: Identifiable, Hashable {
 @MainActor
 enum LibraryData {
     /// Everything since the first book, as JSON. `before` is never in it.
-    static func json(store: Store, settings: AppSettings, open: String? = nil, now: Date = Date()) -> Data {
+    static func json(store: Store, settings: AppSettings, open: String? = nil, gate: String? = nil, now: Date = Date()) -> Data {
         let from = MonthBook.first.start, ms = { (d: Date) in Int((d.timeIntervalSince1970 * 1000).rounded()) }
         let sessions = store.sessions.filter { $0.endedAt > from && $0.startedAt < now && $0.activeSeconds >= 1 }
         let used = Set(sessions.map(\.subjectID)).union(store.lessons.filter { ($0.doneAt ?? .distantPast) >= from }.map(\.subjectID))
@@ -116,7 +116,27 @@ enum LibraryData {
                                    "subjects": subjects + gone, "sessions": list, "lessons": lessons, "awards": awards, "coffee": cups.map(ms)]
         if let c = store.currentCommittee, let at = c.examDate, at > now { data["exam"] = ["name": c.name, "at": ms(at)] }
         var all: [String: Any] = ["data": data, "pictures": pictures(now: now), "scenes": scenes(), "calm": UIAccessibility.isReduceMotionEnabled]
-        if let open { all["open"] = open }
+        // books he reads, with every time he sat down with them
+        data["books"] = store.books.filter(\.onShelf).map { b -> [String: Any] in
+            var d: [String: Any] = ["id": b.id.uuidString, "title": b.title, "author": b.author, "added": ms(b.added), "rating": b.rating, "words": b.words]
+            if let n = b.pages { d["pages"] = n }
+            if let c = b.cloth { d["cloth"] = c }
+            if let e = b.emblem { d["emblem"] = e }
+            if let r = b.ratio { d["ratio"] = r }
+            if let t = b.done { d["done"] = ms(t) }
+            if let p = BookPictures.path(b, .front) { d["front"] = p }
+            if let p = BookPictures.path(b, .spine) { d["spine"] = p }
+            d["r"] = store.readings(of: b.id).filter { $0.startedAt < now }.map { r -> [Any] in [ms(r.startedAt), ms(max(r.endedAt, r.startedAt.addingTimeInterval(1))), Int(r.seconds.rounded()), r.from.map { $0 as Any } ?? NSNull(), r.to.map { $0 as Any } ?? NSNull(), r.note] }
+            return d
+        }
+        // what he has won stands beside the months, also what he won before there were books
+        data["things"] = store.achievements.compactMap { a -> [String: Any]? in
+            guard a.date <= now, let i = AchievementInfo.info(a.key), let image = i.image, Art.has(image) else { return nil }
+            return ["title": Lang.t(i.title), "icon": image, "at": ms(a.date)]
+        }
+        all["data"] = data
+        if let gate { all["gate"] = gate }
+        if open == LibraryBell.addBook { all["add"] = true; all["side"] = 1 } else if let open { all["open"] = open; if UUID(uuidString: open) != nil { all["side"] = 1 } }
         return (try? JSONSerialization.data(withJSONObject: all)) ?? Data("{}".utf8)
     }
 
@@ -144,8 +164,9 @@ enum LibraryData {
         return Bundle.main.url(forResource: b.id, withExtension: "jpg", subdirectory: "Library/covers")
     }
     static func world(for b: MonthBook) -> String? {
-        let l = borrowed[b.month] ?? [], k = b.month == 12 && b.year % 2 == 1 ? 1 : 0        // two Decembers never look alike
-        return (Array(l.dropFirst(k)) + l).first { worldFile($0) != nil }
+        // two years running never look alike
+        let l = (borrowed[b.month] ?? []).filter { worldFile($0) != nil }
+        return l.isEmpty ? nil : l[max(0, b.year - 2026) % l.count]
     }
     static func worldFile(_ id: String) -> URL? {
         guard !id.isEmpty, !id.contains("/"), let f = WorldLibrary.folder else { return nil }
@@ -187,8 +208,11 @@ final class LibraryBell: ObservableObject {
     static let shared = LibraryBell()
     nonisolated static let prefix = "slidepace.library."
 
-    /// The library is asked for: the book to take from the shelf, or "" for the shelf itself.
+    /// The library is asked for: the book to take from the shelf (a month, or a book he reads), "" for the shelf itself, or the card of a new book.
     @Published var open: String?
+    /// The same, as soon as the study screen is gone.
+    var after: String?
+    nonisolated static let addBook = "add"
 
     struct Ring: Equatable { var id: String; var date: Date; var title: String; var body: String; var book: String }
 
@@ -270,6 +294,17 @@ final class LibraryBell: ObservableObject {
         guard let b = MonthBook(id: key), chapter >= 1 else { return }
         let l = b.chapters
         for (i, c) in l.enumerated() where i < chapter && c.end <= now { settings.readBooks.insert(i == l.count - 1 ? b.id : "\(b.id)/\(i + 1)") }
+    }
+}
+
+/// How the library is entered: through its doors, lamp by lamp, the first time in a day; after that they already stand ajar.
+enum LibraryGate {
+    private static let key = "libraryGateDay"
+    @MainActor static func next(now: Date = Date(), defaults: UserDefaults = .standard) -> String {
+        if LaunchOptions.isUITest && !LaunchOptions.arguments.contains("-libraryGate") { return "none" }
+        let day = AppSettings.dayStamp(now), first = defaults.string(forKey: key) != day
+        defaults.set(day, forKey: key)
+        return first ? "gate" : "ajar"
     }
 }
 

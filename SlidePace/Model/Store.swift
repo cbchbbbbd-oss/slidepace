@@ -78,6 +78,9 @@ final class Store: ObservableObject {
     @Published var coffee: [CoffeeEntry] = []
     @Published var achievements: [UnlockedAchievement] = []
     @Published var dailyChallenges: [DailyChallenge] = []
+    /// The books you read beside your lectures, and every time you sat down with one. Kept apart from study time.
+    @Published var books: [Book] = []
+    @Published var readings: [Reading] = []
     /// Achievements waiting to be shown as a banner.
     @Published var celebrations: [UnlockedAchievement] = []
     @Published var notice: String?
@@ -114,6 +117,8 @@ final class Store: ObservableObject {
         var coffee: [CoffeeEntry]?
         var achievements: [UnlockedAchievement]?
         var dailyChallenges: [DailyChallenge]?
+        var books: [Book]?
+        var readings: [Reading]?
     }
 
     struct LedgerLine: Codable {
@@ -123,6 +128,8 @@ final class Store: ObservableObject {
         var achievement: UnlockedAchievement?
         var committee: Committee?
         var lesson: PlannedLesson?
+        var book: Book?
+        var reading: Reading?
     }
 
     nonisolated static var defaultDirectory: URL {
@@ -182,6 +189,8 @@ final class Store: ObservableObject {
             coffee = snap.coffee ?? []
             achievements = snap.achievements ?? []
             dailyChallenges = snap.dailyChallenges ?? []
+            books = snap.books ?? []
+            readings = snap.readings ?? []
             if snap.sync == nil, let v1 = try? Store.makeDecoder().decode(V1Snapshot.self, from: data) {
                 sync.webhookSent = Set(v1.sessions.filter { $0.syncedAt != nil }.map(\.id))
             }
@@ -191,6 +200,7 @@ final class Store: ObservableObject {
         var journalNotes: [SessionNote] = []
         var journalCoffee: [CoffeeEntry] = [], journalAch: [UnlockedAchievement] = []
         var journalCommittees: [UUID: Committee] = [:], journalLessons: [UUID: PlannedLesson] = [:]
+        var journalBooks: [UUID: Book] = [:], journalReadings: [Reading] = []
         if let text = try? String(contentsOf: ledgerURL, encoding: .utf8) {
             let dec = Store.makeDecoder()
             for line in text.split(separator: "\n") {
@@ -201,6 +211,8 @@ final class Store: ObservableObject {
                 if let a = l.achievement { journalAch.append(a) }
                 if let c = l.committee { journalCommittees[c.id] = c }
                 if let p = l.lesson { journalLessons[p.id] = p }
+                if let b = l.book { journalBooks[b.id] = b }
+                if let r = l.reading { journalReadings.append(r) }
             }
         }
         var seenCoffee = Set(coffee.map(\.id))
@@ -218,6 +230,12 @@ final class Store: ObservableObject {
             if let i = lessons.firstIndex(where: { $0.id == id }) { lessons[i] = p } else { lessons.append(p) }
         }
         lessons.sort { $0.createdAt < $1.createdAt }
+        for (id, b) in journalBooks {
+            if let i = books.firstIndex(where: { $0.id == id }) { books[i] = b } else { books.append(b) }
+        }
+        books.sort { $0.added < $1.added }
+        var seenReadings = Set<UUID>()
+        readings = (readings + journalReadings).filter { seenReadings.insert($0.id).inserted }.sorted { $0.startedAt < $1.startedAt }
         if currentCommitteeID == nil || !committees.contains(where: { $0.id == currentCommitteeID }) {
             currentCommitteeID = committees.last?.id
         }
@@ -237,7 +255,7 @@ final class Store: ObservableObject {
     func save() {
         let snap = Snapshot(subjects: subjects, sessions: sessions, notes: notes, sync: sync, committees: committees,
                             currentCommitteeID: currentCommitteeID, lessons: lessons, coffee: coffee,
-                            achievements: achievements, dailyChallenges: dailyChallenges)
+                            achievements: achievements, dailyChallenges: dailyChallenges, books: books, readings: readings)
         if let data = try? Store.makeEncoder().encode(snap) {
             try? data.write(to: dataURL, options: .atomic)
         }

@@ -10,7 +10,8 @@ export class Stage {
   constructor(el, { quality = 1 } = {}) {
     this.el = el; this.quality = quality; this.loop = this.loop.bind(this); this.awake = false; this.until = 0;
     const r = this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', alpha: false }); r.setClearColor('#0b0705'); el.append(r.domElement); r.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none';
-    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.shadowMap.autoUpdate = false; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0; r.autoClear = false;
+    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.shadowMap.autoUpdate = false; r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.0;        // paintings keep the colours they were painted in
+    r.autoClear = false;
     this.back = new THREE.Scene(); this.front = new THREE.Scene(); this.env = lampRoom(r); this.back.environment = this.front.environment = this.env; this.back.background = new THREE.Color('#0b0705');
     this.camera = new THREE.PerspectiveCamera(23, 1, 0.1, 90); this.camera.position.set(0, 0, 14.4);
     // light on the book in the hand
@@ -41,7 +42,7 @@ export class Stage {
   loop(now) {
     if (this.lost) { this.awake = false; return; }
     if (this.last) this.pulse(now - this.last);
-    const dt = this.last ? Math.min(0.05, (now - this.last) / 1000) : 1 / 60; this.last = now;
+    const dt = (this.last ? Math.min(0.05, (now - this.last) / 1000) : 1 / 60) * (this.rate || 1); this.last = now;
     for (const m of [...this.moving]) { m.t += dt; if (m.t < 0) continue; const k = Math.min(1, m.t / m.d); m.fn(m.e(k), k); if (k >= 1) { this.moving.delete(m); m.done(); } }
     for (const f of this.each) if (f(dt, now / 1000)) this.until = Math.max(this.until, now + 200);
     this.draw();
@@ -57,13 +58,16 @@ export class Stage {
     const r = this.renderer, q = this.quad; this.frames++;
     if (this.stale || this.live) {
       if (this.shade) { r.shadowMap.needsUpdate = true; this.shade = false; }
-      const tm = r.toneMapping; r.setRenderTarget(this.A); r.clear(); r.render(this.back, this.camera);
+      const tm = r.toneMapping; r.setRenderTarget(this.A); r.clear(); r.render(this.back, this.camera); if (this.gate) { r.clearDepth(); r.render(this.gate, this.camera); }
       if (this.focus > 0.002) { q.material = this.blurM; let src = this.A.texture; for (let i = 0; i < 3; i++) { const s = 1 + i * 0.9; for (const [t, x, y] of [[this.B, s, 0], [this.C, 0, s]]) { this.blurM.uniforms.t.value = src; this.blurM.uniforms.d.value.set(x / this.B.width, y / this.B.height); r.setRenderTarget(t); r.render(this.flat, this.ortho); src = t.texture; } } }
       r.setRenderTarget(null); r.toneMapping = tm; this.stale = false;
     }
     r.clear(); const u = this.mixM.uniforms; u.a.value = this.A.texture; u.b.value = this.C.texture; u.k.value = this.focus; u.dim.value = this.dim; u.asp.value = this.w / this.h; q.material = this.mixM; r.render(this.flat, this.ortho); r.clearDepth();
     if (this.front.userData.shown) r.render(this.front, this.camera);
   }
+
+  /** Makes everything ready before anyone looks: the first step must not stumble. */
+  ready() { const r = this.renderer; for (const s of [this.back, this.gate, this.front]) if (s) r.compile(s, this.camera); this.stale = true; this.draw(); }
 
   /** How far away the camera has to be to see so much. */
   far(w, h) { const v = 2 * Math.tan(this.camera.fov * Math.PI / 360), a = this.w / this.h; return Math.max(h / v, w / v / a); }

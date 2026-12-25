@@ -79,6 +79,8 @@ const row = (t, y, name, value, { note = '', tall = 30, icon = null, dot = null,
 const shadow = (g, blur, y, a = 0.35) => { g.shadowColor = `rgba(50,30,14,${a})`; g.shadowBlur = blur; g.shadowOffsetY = y; };
 const clear = g => { g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0; };
 
+export { TOP, IN, OUT, WIDE, ground, running, kicker, flower, row };
+
 // MARK: the first pages
 
 /** Inside the cover: a patterned paper, on the first side with the plate of its owner. */
@@ -146,6 +148,7 @@ export const contents = (P, B) => ({
       if (open) B.rows.push({ y: y - 9, h: Math.max(72, h + 50), to: c.first });
       y += Math.max(72, h + 50); t.hair(0, y - 9, WIDE);
     }
+    if (B.read && B.read.any) { const p = B.folio('reading'); t.line(w.t('The books I read', 'الكتب التي قرأتها'), 58, y + 24, { f: 'bold', s: 17 }); t.line(String(p), WIDE, y + 24, { f: 'num', s: 17, a: 'end' }); B.rows.push({ y: y - 9, h: 46, to: p }); y += 46; t.hair(0, y - 9, WIDE); }
     if (B.over) { t.line(w.t('The last pages', 'الصفحات الأخيرة'), 58, y + 24, { f: 'bold', s: 17 }); t.line(String(B.lastPage), WIDE, y + 24, { f: 'num', s: 17, a: 'end' }); }
     else t.block(w.t('This book is being written. Every day adds a line, every week a chapter.', 'هذا الكتاب ما زال يُكتب. كل يوم يضيف سطرًا، وكل أسبوع فصلًا.'), 58, y + 12, WIDE - 116, { f: 'italic', s: 15, c: soft(0.6) });
     running(t, '', B.folio('contents'));
@@ -248,7 +251,7 @@ export const story = (P, B, c) => ({
 
 /** Seven days, seven mountains. */
 export const range = (P, B, c) => ({
-  id: `c${c.n}-range`, double: true, async draw(g) {
+  id: `c${c.n}-range`, double: true, slow: true, async draw(g) {
     const w = P.w, r = c.r, scale = P.fine ? 1.6 : 1.3, m = await mountains(g, r, { seed: B.key + 'w' + c.n, rtl: P.rtl, scale }), light = css(mix(m.light, [255, 250, 238], 0.7));
     const t = new Type(g, { rtl: P.rtl, ink: light }); t.left = 0; t.width = 1200; g.shadowColor = 'rgba(8,10,24,.55)'; g.shadowBlur = 9;
     t.block(r.days.length > 1 ? w.t(`${w.cap(w.say(r.days.length))} days, ${w.say(r.days.length)} mountains`, `${w.days(r.days.length)}، ${r.days.length === 7 ? 'سبعة جبال' : r.days.length > 2 ? w.num(r.days.length) + ' جبال' : 'جبلان'}`) : w.t('One day, one mountain', 'يوم واحد، جبل واحد'), 50, 40, 400, { f: 'title', s: 38, lead: 1.12, most: 2 });

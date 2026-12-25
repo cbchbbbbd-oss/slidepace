@@ -186,7 +186,7 @@ struct CommitteeEditor: View {
     var body: some View {
         NavigationStack {
             Form {
-                TextField("Name, e.g. Committee 304", text: $name)
+                TextField("Name, e.g. Committee 304", text: $name).autocorrectionDisabled()
                     .accessibilityIdentifier("committeeName")
                 Toggle("Exam date", isOn: $hasExam).accessibilityIdentifier("committeeHasExam")
                 if hasExam {
@@ -224,7 +224,7 @@ struct LessonEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Lesson or PDF name", text: $text).accessibilityIdentifier("lessonName")
+                    TextField("Lesson or PDF name", text: $text).autocorrectionDisabled().accessibilityIdentifier("lessonName")
                     TextField("Pages (optional)", text: $pagesText).keyboardType(.numberPad).accessibilityIdentifier("lessonPages")
                 } footer: {
                     Text("With pages, the estimate uses your real pace per page in this subject.")

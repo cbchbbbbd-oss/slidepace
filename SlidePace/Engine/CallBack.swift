@@ -22,10 +22,10 @@ enum CallBack {
     struct Call: Equatable { var date: Date; var title: String; var body: String }
 
     /// When it calls: once after your limit, once more after three times as long. A stop you named gets the time you usually need for it.
-    static func calls(paused: Date, reason: PauseReason?, limit: Int, usual: Double?, subject: String, studied: Double, toBell: Double?, now: Date) -> [Call] {
+    static func calls(paused: Date, reason: PauseReason?, limit: Int, usual: Double?, subject: String, studied: Double, toBell: Double?, reading: Bool = false, now: Date) -> [Call] {
         guard limit > 0 else { return [] }
         let first = max(Double(limit) * 60, (usual ?? 0) * 1.2)
-        let waits = toBell.map { Lang.f("%@ to the bell. %@ is waiting.", Fmt.duration(max(60, $0)), subject) } ?? Lang.f("%@ is waiting. %@ studied so far.", subject, Fmt.duration(studied))
+        let waits = toBell.map { Lang.f("%@ to the bell. %@ is waiting.", Fmt.duration(max(60, $0)), subject) } ?? Lang.f(reading ? "%@ is waiting. %@ read so far." : "%@ is waiting. %@ studied so far.", subject, Fmt.duration(studied))
         return [first, first * 3].map { s in
             Call(date: paused.addingTimeInterval(s), title: reason.map { Lang.f("%@: %@ now", $0.title, Fmt.duration(s)) } ?? Lang.f("You stopped %@ ago", Fmt.duration(s)), body: waits)
         }.filter { $0.date.timeIntervalSince(now) > 1 }
@@ -36,7 +36,7 @@ enum CallBack {
         let e = c.engine
         guard !LaunchOptions.isUnitTest, let since = e.pausedAt, e.isPaused, !e.isComplete, c.rest == nil else { return }
         let reason = PauseReason.read(e.pausedFor)
-        let list = calls(paused: since, reason: reason, limit: limit, usual: reason?.usual(in: sessions), subject: c.stage.subject, studied: e.activeSeconds, toBell: e.isCountdown && !e.isPast ? e.remaining : nil, now: now)
+        let list = calls(paused: since, reason: reason, limit: limit, usual: reason?.usual(in: sessions), subject: c.stage.subject, studied: e.activeSeconds, toBell: e.isCountdown && !e.isPast ? e.remaining : nil, reading: c.book != nil, now: now)
         guard !list.isEmpty else { return }
         let on = UNNotificationAction(identifier: "pause", title: Lang.t("Go on"), options: [])
         let likely = reason == nil ? PauseReason.likely(for: Double(limit) * 60, at: now, sessions: sessions, limit: 3) : []

@@ -144,10 +144,11 @@ final class RelaySync: ObservableObject {
         isBusy = true
         defer { isBusy = false }
         do {
-            let backup = try store.backupData(settings: settings.backupValues())
+            let backup = try store.backupData(settings: settings.backupValues().merging(["laptopSeen": String(laptopSeen)]) { $1 })
             try await relay.save(folder: RelaySync.folder, name: RelaySync.backupName, text: String(decoding: backup, as: UTF8.self))
             let log = StudyLog.csv(sessions: store.sessions, notes: store.notes, committees: store.committeeNames)
             try await relay.save(folder: RelaySync.folder, name: RelaySync.logName, text: log, keepDaily: false)
+            await sendBooks(store: store)
             lastSaved = Date()
             defaults.set(lastSaved, forKey: RelaySync.lastKey)
             defaults.set(false, forKey: RelaySync.pendingKey)
@@ -174,6 +175,7 @@ final class RelaySync: ObservableObject {
             let fresh = store.sessions.isEmpty && store.coffee.isEmpty
             let r = store.merge(b)
             if fresh { settings.apply(backup: b.settings) }
+            await fetchBooks(store: store)
             error = nil
             status = Lang.f("Brought back: %@ sessions, %@ lessons, %@ coffees, %@ achievements",
                             Fmt.num(r.sessions), Fmt.num(r.lessons), Fmt.num(r.coffee), Fmt.num(r.achievements))
@@ -182,6 +184,40 @@ final class RelaySync: ObservableObject {
             self.error = error.localizedDescription
             return nil
         }
+    }
+
+    // MARK: Books
+
+    private static let booksKey = "relayBooksSent"
+
+    /// The pictures of the books you read: one file for each, and none of them twice.
+    func sendBooks(store: Store) async {
+        guard let relay else { return }
+        var sent = defaults.dictionary(forKey: RelaySync.booksKey) as? [String: String] ?? [:]
+        for b in store.books where b.front != nil || b.spine != nil {
+            let p = BookParcel(b)
+            guard sent[b.id.uuidString] != p.mark, p.front != nil || p.spine != nil, let d = try? Store.makeEncoder().encode(p) else { continue }
+            // no connection: the next backup tries again
+            guard (try? await relay.save(folder: RelaySync.folder, name: BookParcel.name(b.id), text: String(decoding: d, as: UTF8.self), keepDaily: false)) != nil else { return }
+            sent[b.id.uuidString] = p.mark
+            defaults.set(sent, forKey: RelaySync.booksKey)
+        }
+    }
+
+    /// Pictures that a card speaks of and this iPad doesn't have: after installing anew, or when they were chosen on the laptop.
+    @discardableResult
+    func fetchBooks(store: Store) async -> Int {
+        guard let relay else { return 0 }
+        var n = 0
+        for b in store.books where b.onShelf && BookPictures.lacks(b) {
+            guard let text = try? await relay.get(folder: RelaySync.folder, name: BookParcel.name(b.id)), let p = try? Store.makeDecoder().decode(BookParcel.self, from: Data(text.utf8)), p.book.id == b.id else { continue }
+            if let d = p.front, UIImage(data: d) != nil { BookPictures.write(d, b.id, .front) }
+            if let d = p.spine, UIImage(data: d) != nil { BookPictures.write(d, b.id, .spine) }
+            // an older parcel than the card: it is looked for again next time
+            if p.mark == BookPictures.mark(b) { BookPictures.keep(b); n += 1 }
+        }
+        if n > 0 { store.objectWillChange.send() }
+        return n
     }
 
     /// New achievements, challenges and quotes put in Google Drive › SlidePace › SlidePace-content.json.
@@ -195,10 +231,20 @@ final class RelaySync: ObservableObject {
     }
 
     private struct LaptopFile: Decodable {
-        /// A lecture that was ticked off (or taken back) there.
-        struct Change: Decodable { var at: Date; var lesson: PlannedLesson }
+        /// Something both devices know was changed there, and in which of its fields.
+        struct Change: Decodable {
+            var at: Double
+            var fields: [String]?
+            var lesson: PlannedLesson?
+            var committee: Committee?
+            var subject: Subject?
+            var current: UUID?
+        }
         var changes: [Change]?
     }
+
+    /// The last change made on the laptop that has come in here. It goes along with every backup, so the laptop knows what it still has to say.
+    var laptopSeen: Double { defaults.double(forKey: RelaySync.laptopSeenKey + "At") }
 
     /// Adds what the laptop has written since the last look. Like every restore it only adds; a lecture ticked off there is ticked off here.
     @discardableResult
@@ -209,9 +255,15 @@ final class RelaySync: ObservableObject {
         let data = Data(text.utf8), mark = "\(data.count)-\(data.reduce(UInt64(5381)) { ($0 &* 33) ^ UInt64($1) })"
         // nothing new: nothing is written
         guard defaults.string(forKey: RelaySync.laptopSeenKey) != mark, let b = try? Store.decodeBackup(data) else { return nil }
-        let r = store.merge(b), seen = defaults.object(forKey: RelaySync.laptopSeenKey + "At") as? Date ?? .distantPast
+        let r = store.merge(b), seen = laptopSeen
         let changes = ((try? Store.makeDecoder().decode(LaptopFile.self, from: data))?.changes ?? []).filter { $0.at > seen }.sorted { $0.at < $1.at }
-        for c in changes { store.adopt(c.lesson) }
+        for c in changes {
+            let fields = Set(c.fields ?? [])
+            if let l = c.lesson { store.adopt(l, fields: fields) }
+            if let k = c.committee { store.adopt(k, fields: fields) }
+            if let s = c.subject { store.adopt(s, fields: fields) }
+            if let id = c.current { store.setCurrentCommittee(id) }
+        }
         defaults.set(mark, forKey: RelaySync.laptopSeenKey)
         if let last = changes.last?.at { defaults.set(last, forKey: RelaySync.laptopSeenKey + "At") }
         if r.total > 0 { store.evaluateAchievements(announce: true) }

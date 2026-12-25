@@ -204,8 +204,11 @@ final class CountdownUITests: SlidePaceUITestCase {
         shot("left-the-app")
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let top = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.001))
-        top.press(forDuration: 0.1, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8)))
-        sleep(3)
+        let shown = springboard.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Next slide'")).firstMatch
+        for _ in 0..<4 where !shown.exists {
+            top.press(forDuration: 0.15, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8)))
+            if shown.waitForExistence(timeout: 8) { break }
+        }
         shot("card-slides")
         let tree = XCTAttachment(string: springboard.debugDescription); tree.name = "card-tree"; tree.lifetime = .keepAlways; add(tree)
         XCTAssertEqual(card, "yes")

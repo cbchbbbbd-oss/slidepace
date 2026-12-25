@@ -20,13 +20,16 @@ struct Backup: Codable {
     var settings: [String: String]
     /// Extra achievements, challenges and pictures you added.
     var content: ContentPack? = nil
+    /// The books you read, and every time you sat down with one. Their pictures lie beside this file, one file for each book.
+    var books: [Book]? = nil
+    var readings: [Reading]? = nil
 
     static let fileName = "SlidePace-backup.json"
 
     /// What a restore brought back.
     struct Result: Equatable {
-        var sessions = 0, notes = 0, subjects = 0, committees = 0, lessons = 0, coffee = 0, achievements = 0
-        var total: Int { sessions + notes + subjects + committees + lessons + coffee + achievements }
+        var sessions = 0, notes = 0, subjects = 0, committees = 0, lessons = 0, coffee = 0, achievements = 0, books = 0, readings = 0
+        var total: Int { sessions + notes + subjects + committees + lessons + coffee + achievements + books + readings }
     }
 }
 
@@ -100,7 +103,7 @@ extension Store {
     func makeBackup(settings: [String: String]) -> Backup {
         Backup(subjects: subjects, sessions: sessions, notes: notes, committees: committees, currentCommitteeID: currentCommitteeID,
                lessons: lessons, coffee: coffee, achievements: achievements, dailyChallenges: dailyChallenges, settings: settings,
-               content: ContentStore.shared.packWithImages())
+               content: ContentStore.shared.packWithImages(), books: books.isEmpty ? nil : books, readings: readings.isEmpty ? nil : readings)
     }
 
     func backupData(settings: [String: String]) throws -> Data {
@@ -166,6 +169,10 @@ extension Store {
         let before = sessions.count, notesBefore = notes.count
         addSessions(b.sessions)
         addNotes(b.notes)
+        r.books = adopt(books: b.books ?? [])
+        let readBefore = readings.count
+        addReadings(b.readings ?? [])
+        r.readings = readings.count - readBefore
         r.sessions = sessions.count - before
         r.notes = notes.count - notesBefore
         save()

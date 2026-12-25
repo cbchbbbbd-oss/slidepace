@@ -117,6 +117,8 @@ final class WorldEngine: NSObject, ObservableObject, MTKViewDelegate {
             v.autoresizingMask = [.flexibleWidth, .flexibleHeight]
             stage.addSubview(v)
             metal = v
+            // the screen has asked for its world long before the renderer was ready: it is loaded now
+            if film == nil { shown = "" }
             push()
         } catch {
             // no graphics chip to draw with (some test machines): the postcard of the world stays

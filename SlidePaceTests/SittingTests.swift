@@ -28,6 +28,7 @@ final class SittingTests: XCTestCase {
     /// 3 hours chosen, pathology done after 2:41, pharmacology for the rest: the clock never stops, each subject gets its own time, Forest sees 3 hours.
     func testAnotherSubjectOnTheSameClock() throws {
         let t = FakeTime(), began = t.now()
+        store.addCommittee(name: "304")             // lectures are ticked off in the plan of a committee
         let c = start([StudyPart(name: "Neoplasia", pages: 60)], time: t)
         t.advance(2 * 3600 + 41 * 60)
         XCTAssertEqual(c.current?.name, "Neoplasia"); XCTAssertEqual(c.secondsHere, 9660, accuracy: 0.01)

@@ -91,4 +91,95 @@ final class LibraryUITests: SlidePaceUITestCase {
         press("Leave the library")
         wait("settingsLibrary", timeout: 12)
     }
+
+    /// A book beside the lectures: its card, its picture, reading in it, and closing it again.
+    func testABookHeReads() {
+        launch(extra: ["-seedDemo"])
+        let row = el("homeAddBook")
+        for _ in 0..<12 where !row.isHittable { app.swipeUp() }
+        shot("home-reading-empty")
+        row.tap()
+        waitState("craft", timeout: 240)
+        sleep(2)
+        shot("book-card")
+        let title = app.webViews.textFields["Title"].firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 20))
+        // without a title nothing is put on the shelf
+        press("Put it on the shelf"); sleep(2)
+        waitState("craft")
+        title.tap(); title.typeText("The Old Man\n")
+        app.typeText("Hemingway\n"); app.typeText("127\n")
+        sleep(1)
+        press("Copy the text for ChatGPT"); waitLabel("librarySaid", equals: "copied", timeout: 10)
+        press("Paste")
+        sleep(6)
+        shot("book-card-picture")
+        press("Put it on the shelf")
+        waitLabel("librarySaid", equals: "book The Old Man", timeout: 60)
+        waitState("shelf", timeout: 60)
+        sleep(2)
+        shot("books-shelf")
+        let p = label("libraryBook").split(separator: " ").compactMap { Double($0) }
+        guard p.count == 2 else { XCTFail(label("libraryBook")); return }
+        at(p[0], p[1]).tap()
+        waitState("closed", timeout: 60)
+        sleep(2)
+        shot("book-in-hand")
+        press("Read now")
+
+        // sitting down with it
+        wait("readingTitle", timeout: 20); waitLabel("readingTitle", equals: "The Old Man")
+        shot("reading-start")
+        app.segmentedControls["readingClock"].firstMatch.buttons["Count down"].tap(); wait("lengthValue")
+        tap("length-25")
+        shot("reading-start-down")
+        app.segmentedControls["readingClock"].firstMatch.buttons["Count up"].tap(); waitGone("lengthValue")
+        type(into: "readingFrom", "5", clear: true)
+        for _ in 0..<3 { tap("readingStart"); if el("timerLabel").waitForExistence(timeout: 6) { break } }
+        waitLabel("sessionSubject", equals: "The Old Man"); waitLabel("dialStatus", contains: "eading"); waitLabel("readingWhere", contains: "5")
+        XCTAssertFalse(el("nowBar").exists, "there are no files to finish"); XCTAssertFalse(el("sessionMethod").exists)
+        shot("reading")
+        tap("pauseButton"); wait("pausePanel"); tap("pauseButton"); waitGone("pausePanel")
+        sleep(2)
+        tap("endButton")
+        wait("readingTime", timeout: 10); wait("pageSlider")
+        tap("pagePlus"); tap("pagePlus")
+        XCTAssertEqual(el("pageField").value as? String, "7")
+        tap("pageMinus"); XCTAssertEqual(el("pageField").value as? String, "6")
+        shot("reading-end")
+        _ = toggleSwitch("readingFinished"); wait("star-4"); tap("star-4"); shot("reading-finished"); _ = toggleSwitch("readingFinished"); waitGone("star-4")
+        type(into: "readingNote", "He was an old man who fished alone.")
+        tap("keepReading"); waitGone("readingTime"); wait("timerLabel")
+        tap("endButton"); wait("readingTime", timeout: 10); tap("pagePlus")
+        tap("saveReading")
+        wait("dayStart", timeout: 15)
+
+        // on the home screen, and back in the library
+        let go = el("homeReadNow")
+        for _ in 0..<12 where !go.isHittable { app.swipeUp() }
+        waitLabel("homeReadNow", contains: "Go on reading")
+        shot("home-reading")
+        tap("homeBook")
+        waitState("closed", timeout: 240)
+        sleep(2)
+        shot("book-again")
+        // its card once more: off the shelf, asked twice
+        press("Change this book"); waitState("craft", timeout: 60); sleep(2)
+        press("Take it off the shelf"); sleep(1); press("Press once more to take it off")
+        waitLabel("librarySaid", equals: "away", timeout: 30); waitState("shelf", timeout: 60)
+        press("Leave the library")
+        wait("dayStart", timeout: 12)
+    }
+
+    /// The way in, once with doors and lamps.
+    func testTheDoors() {
+        launch(extra: ["-seedDemo", "-libraryGate"])
+        tap("libraryButton")
+        for i in 0..<5 { sleep(2); shot("doors-\(i)") }
+        waitState("shelf", timeout: 240)
+        waitLabel("librarySound", equals: "door", timeout: 5)
+        press("Books I read"); sleep(4); waitState("shelf"); shot("books-shelf-empty")
+        press("The months"); sleep(4); waitState("shelf")
+        press("Leave the library"); wait("dayStart", timeout: 12)
+    }
 }

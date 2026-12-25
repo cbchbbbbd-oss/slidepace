@@ -40,15 +40,19 @@ struct RootView: View {
     @ObservedObject private var bell = LibraryBell.shared
     /// The library is open: which book it takes from the shelf ("": none).
     @State private var library: Door? = nil
+    /// A book you sit down with: its sheet, and what it was closed with.
+    @State private var opening: Book? = nil
+    @State private var wanted: Book? = nil
+    @State private var pendingReading: ReadingRequest? = nil
     private struct Door: Identifiable { let id = UUID(); var book: String }
 
     var body: some View {
         NavigationStack {
-            HomeView(onStart: { startingSubject = $0 })
+            HomeView(onStart: { startingSubject = $0 }, onRead: { opening = $0 })
         }
         .background {
-            Color.clear.fullScreenCover(item: $library) { d in
-                LibraryScreen(open: d.book.isEmpty ? nil : d.book) { library = nil }
+            Color.clear.fullScreenCover(item: $library, onDismiss: { if let b = wanted { wanted = nil; opening = b } }) { d in
+                LibraryScreen(open: d.book.isEmpty ? nil : d.book, onClose: { library = nil }, onReadBook: { wanted = $0; library = nil })
                     .environmentObject(store)
                     .environmentObject(settings)
                     .appEnvironment(settings)
@@ -69,10 +73,15 @@ struct RootView: View {
                 .environmentObject(store)
                 .appEnvironment(settings)
         }
+        .sheet(item: $opening, onDismiss: beginReading) { b in
+            StartReadingSheet(book: b) { pendingReading = $0 }
+                .environmentObject(store)
+                .appEnvironment(settings)
+        }
         .sheet(item: $incoming) { f in
             ImportScheduleSheet(file: f).environmentObject(store).environmentObject(settings).appEnvironment(settings)
         }
-        .fullScreenCover(item: $activeSession) { controller in
+        .fullScreenCover(item: $activeSession, onDismiss: { if let a = bell.after { bell.after = nil; bell.open = a } }) { controller in
             SessionView(controller: controller) { activeSession = nil }
                 .environmentObject(store)
                 .environmentObject(settings)
@@ -134,8 +143,9 @@ struct RootView: View {
     private func syncEverything() async {
         if RelaySync.shared.pending { await RelaySync.shared.send(store: store, settings: settings, force: true) }
         // what was studied on the laptop comes in first, so that the next copy to Drive holds both
-        if let r = await RelaySync.shared.collectLaptop(store: store), r.sessions > 0 { await RelaySync.shared.send(store: store, settings: settings, force: true) }
+        if await RelaySync.shared.collectLaptop(store: store) != nil { await RelaySync.shared.send(store: store, settings: settings, force: true) }
         await RelaySync.shared.fetchContent(store: store)
+        await RelaySync.shared.fetchBooks(store: store)
         if let url = URL(string: settings.contentURL.trimmed), !settings.contentURL.trimmed.isEmpty {
             await ContentStore.shared.update(from: url)
             store.evaluateAchievements(announce: true)
@@ -153,6 +163,13 @@ struct RootView: View {
             pendingStart = r
             if startingSubject != nil { startingSubject = nil } else { beginPendingSession() }
         }
+    }
+
+    private func beginReading() {
+        guard let p = pendingReading else { return }
+        pendingReading = nil
+        guard activeSession == nil else { return }
+        activeSession = SessionController(reading: store.book(p.book.id) ?? p.book, from: p.page, countdown: p.minutes.map { LaunchOptions.countdownSeconds ?? $0 * 60 }, store: store, settings: settings)
     }
 
     private func beginPendingSession() {
@@ -193,6 +210,7 @@ struct HomeView: View {
     @EnvironmentObject private var store: Store
     @EnvironmentObject private var settings: AppSettings
     let onStart: (StartTarget) -> Void
+    var onRead: (Book) -> Void = { _ in }
     @Environment(\.theme) private var theme
     @Environment(\.colorScheme) private var scheme
     @ObservedObject private var drive = DriveSync.shared
@@ -244,7 +262,7 @@ struct HomeView: View {
                         CoffeeCard()
                         heatmap
                     }
-                    LibraryCard()
+                    LibraryCard(onRead: onRead)
                     links(wide: wide, width: geo.size.width - edge * 2)
                 }
                 .padding(.horizontal, edge)

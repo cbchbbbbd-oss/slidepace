@@ -92,10 +92,11 @@ final class SessionCardCenter: ObservableObject {
         return ActivityContent(state: s, staleDate: stale, relevanceScore: 100)
     }
 
-    static var words: [String: String] {
+    static var words: [String: String] { words(reading: false) }
+    static func words(reading: Bool) -> [String: String] {
         ["done": Lang.t("Done"), "paused": Lang.t("Paused"), "flip": Lang.t("Flip the slide"), "h": Lang.t("unit.hours"), "m": Lang.t("unit.minutes"),
          "rest": Lang.t("Break"), "restOver": Lang.t("The break is over"), "restAt": Lang.t("Break at"), "backAt": Lang.t("Back at"), "goOn": Lang.t("Go on"), "start": Lang.t("Start"), "longer": Lang.t("5 more minutes"),
-         "extra": Lang.t("Extra time"), "expected": Lang.t("Expected"), "studied": Lang.t("Studied"), "today": Lang.t("Today"), "slidesDone": Lang.t("Slides done"), "rings": Lang.t("Rings at"),
+         "extra": Lang.t("Extra time"), "expected": Lang.t("Expected"), "studied": Lang.t(reading ? "Read so far" : "Studied"), "today": Lang.t("Today"), "slidesDone": Lang.t("Slides done"), "rings": Lang.t("Rings at"),
          "rang": Lang.t("Rang at"), "since": Lang.t("Since"), "doneAround": Lang.t("Done around"), "next": Lang.t("Next slide"), "pause": Lang.t("Pause"), "resume": Lang.t("Resume")]
     }
 
@@ -114,7 +115,7 @@ final class SessionCardCenter: ObservableObject {
         } else {
             end()
             do {
-                activity = try Activity.request(attributes: SessionCardAttributes(words: Self.words, arabic: Lang.isArabic), content: Self.content(c), pushType: nil)
+                activity = try Activity.request(attributes: SessionCardAttributes(words: Self.words(reading: c.book != nil), arabic: Lang.isArabic), content: Self.content(c), pushType: nil)
                 problem = nil
             } catch {
                 problem = String(describing: error)
@@ -161,7 +162,7 @@ final class SessionCardCenter: ObservableObject {
 
     static func quietText(_ stage: SessionStage, today: Double, now: Date = Date()) -> String {
         let e = stage.engine
-        var parts = [Lang.f("Studied %@", Fmt.duration(e.activeSeconds))]
+        var parts = [Lang.f(e.subject.isBook ? "Read for %@" : "Studied %@", Fmt.duration(e.activeSeconds))]
         if let r = stage.rest { parts.append(r.over ? Lang.t("The break is over") : Lang.f("Back at %@", Fmt.time(r.endsAt))) }
         if stage.rest == nil, let p = e.pausedAt { parts.append(Lang.f("Paused since %@", Fmt.time(p))) }
         if e.hasSlides { parts.append(Lang.f("%@ slides done", Fmt.num(e.lapMarks.count))) }
