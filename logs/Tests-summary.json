@@ -1,0 +1,82 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "445A4C40-D260-4BD4-94E5-9CD1EF603944",
+        "deviceName" : "SlidePaceTest",
+        "modelName" : "iPad Pro 13-inch (M4) (16GB)",
+        "osBuildNumber" : "23C54",
+        "osVersion" : "26.2",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 4,
+      "passedTests" : 145,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "SlidePace · Built with macOS 15.8.3",
+  "expectedFailures" : 0,
+  "failedTests" : 4,
+  "finishTime" : 1798186356.484,
+  "passedTests" : 145,
+  "result" : "Failed",
+  "skippedTests" : 0,
+  "startTime" : 1798183619.227,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "XCTAssertNotNil failed - hourglass",
+      "targetName" : "SlidePaceTests",
+      "testIdentifier" : 7,
+      "testIdentifierString" : "CountdownTests/testEveryChallengeCanBeWonAndHasWordsAndAPicture()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceTests/CountdownTests/testEveryChallengeCanBeWonAndHasWordsAndAPicture",
+      "testName" : "testEveryChallengeCanBeWonAndHasWordsAndAPicture()"
+    },
+    {
+      "failureText" : "XCTAssertEqual failed: (\"XCTWaiterResult(rawValue: 2)\") is not equal to (\"XCTWaiterResult(rawValue: 1)\") - worldState is 'catppuccin moving', expected 'gruvbox moving'",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 144,
+      "testIdentifierString" : "ScheduleUITests/testEveryWorldIsAlive()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/ScheduleUITests/testEveryWorldIsAlive",
+      "testName" : "testEveryWorldIsAlive()"
+    },
+    {
+      "failureText" : "XCTAssertEqual failed: (\"XCTWaiterResult(rawValue: 2)\") is not equal to (\"XCTWaiterResult(rawValue: 1)\") - worldDim is 'no', expected 'yes'",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 148,
+      "testIdentifierString" : "ScheduleUITests/testStudyingIsLightOnTheBattery()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/ScheduleUITests/testStudyingIsLightOnTheBattery",
+      "testName" : "testStudyingIsLightOnTheBattery()"
+    },
+    {
+      "failureText" : "XCTAssertEqual failed: (\"XCTWaiterResult(rawValue: 2)\") is not equal to (\"XCTWaiterResult(rawValue: 1)\") - worldState is 'loading', expected to contain 'moving'",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 149,
+      "testIdentifierString" : "ScheduleUITests/testTheWorldRestsAndWakes()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/ScheduleUITests/testTheWorldRestsAndWakes",
+      "testName" : "testTheWorldRestsAndWakes()"
+    }
+  ],
+  "title" : "Test - SlidePace",
+  "topInsights" : [
+    {
+      "category" : "Common Failures",
+      "impact" : "25% of failures",
+      "text" : "2 runs of 1 test failed with XCTAssertNotNil failed - alarm"
+    },
+    {
+      "category" : "Longest Test Runs",
+      "impact" : "49% of duration",
+      "text" : "2 longest test runs with outlier durations exceeding 4.48s (three standard deviations)"
+    }
+  ],
+  "totalTestCount" : 149
+}
