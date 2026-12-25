@@ -15,8 +15,8 @@ struct LessonEstimate: Equatable {
     /// Studied about as long as the estimate, but not marked done yet.
     var almostDone: Bool { remaining < 5 * 60 }
 
-    /// "about 2h 10m left", or "almost done — tick it when finished".
-    var leftText: String { almostDone ? Lang.t("almost done — tick it when finished") : Lang.f("about %@ left", Fmt.duration(remaining)) }
+    /// "about 2h 10m left", or "almost done, tick it when finished".
+    var leftText: String { almostDone ? Lang.t("almost done, tick it when finished") : Lang.f("about %@ left", Fmt.duration(remaining)) }
 }
 
 /// The code-only forecast for one subject in one committee.

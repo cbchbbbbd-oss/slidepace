@@ -406,7 +406,7 @@ struct SettingsView: View {
             TextField("Relay link (ends with /exec)", text: $relayURL)
                 .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
                 .accessibilityIdentifier("relayURLField")
-            SecureField(relay.hasToken ? Lang.t("Token saved — type to replace") : Lang.t("Token"), text: $relayToken)
+            SecureField(relay.hasToken ? Lang.t("Token saved, type to replace it") : Lang.t("Token"), text: $relayToken)
                 .textInputAutocapitalization(.never).autocorrectionDisabled()
                 .accessibilityIdentifier("relayTokenField")
             Button {
@@ -613,7 +613,7 @@ struct SettingsView: View {
         } header: {
             Text("Sanad")
         } footer: {
-            Text("Each finished session is sent as JSON (subject, lesson, minutes, pages, time per page and per slide) to this link — for example an n8n webhook your agent reads. The secret is sent as a Bearer token.")
+            Text("Each finished session is sent as JSON (subject, lesson, minutes, pages, time per page and per slide) to this link, for example an n8n webhook your agent reads. The secret is sent as a Bearer token.")
         }
     }
 

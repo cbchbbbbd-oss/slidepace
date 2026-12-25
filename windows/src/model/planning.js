@@ -54,7 +54,7 @@ const more = {
   averageLesson(subjectID) { const l = this.lessons.filter(p => p.subjectID === subjectID && isDone(p) && !p.dropped).map(p => this.studiedSeconds(p)).filter(x => x > 600); return l.length >= 2 ? sum(l) / l.length : null; },
   estimate(p) {
     return this.once('estimate' + p.id, () => { const studied = this.studiedSeconds(p), rate = p.pages ? this.secondsPerPage(p.subjectID, p.name) : null, avg = rate ? null : this.averageLesson(p.subjectID), total = rate ? rate * p.pages : avg ?? Math.max(0.25, this.settings.defaultLessonHours ?? 2) * 3600, remaining = Math.max(0, total - studied);
-      return { studied, total, remaining, basis: rate ? 'pages' : avg ? 'lessons' : 'standard', almost: remaining < 300, left: remaining < 300 ? t('almost done — tick it when finished') : f('about %@ left', Fmt.duration(remaining)) }; });
+      return { studied, total, remaining, basis: rate ? 'pages' : avg ? 'lessons' : 'standard', almost: remaining < 300, left: remaining < 300 ? t('almost done, tick it when finished') : f('about %@ left', Fmt.duration(remaining)) }; });
   },
   /** "I studied this", with time studied away from the clock. */
   finishLesson(id, pages = null, extra = 0, now = clock.now()) {

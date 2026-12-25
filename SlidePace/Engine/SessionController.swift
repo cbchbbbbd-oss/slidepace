@@ -675,7 +675,7 @@ final class SessionController: ObservableObject, Identifiable {
         guard !floating.isActive, engine.hasSlides, !engine.isPaused, !engine.isFinished, engine.remaining > 1 else { return }
         let content = UNMutableNotificationContent()
         content.title = engine.subject.name
-        content.body = Lang.t("Time's up for this slide — flip it.")
+        content.body = Lang.t("Time's up for this slide. Flip it.")
         if !muted, let file = settings.sound.fileName {
             content.sound = UNNotificationSound(named: UNNotificationSoundName(file))
         }
