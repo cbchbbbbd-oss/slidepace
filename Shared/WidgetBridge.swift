@@ -38,6 +38,8 @@ enum WidgetBridge {
         var committee: String?
         var examInDays: Int?
         var achievementsToday: [String] = []
+        /// Pixel pictures instead of painted ones.
+        var pixel: Bool? = nil
     }
 
     /// Something done on a widget, waiting for the app to record it.

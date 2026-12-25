@@ -65,7 +65,7 @@ struct DayLecturesPanel: View {
 
     private var invitation: some View {
         HStack(alignment: .center, spacing: 16) {
-            PixelArt(name: "PixelNotebook", size: 48)
+            ArtIcon(name: "notebook", size: 48)
             VStack(alignment: .leading, spacing: 4) {
                 Text("Put your committee's timetable in").font(theme.titleFont(20))
                 Text("Choose the Word, PDF, Excel or a photo of it. Every day's lectures then appear here by themselves.")
@@ -658,7 +658,7 @@ struct ImportScheduleSheet: View {
     private func done(_ r: ScheduleImportResult) -> some View {
         VStack(spacing: 16) {
             Spacer()
-            PixelArt(name: "PixelNotebook", size: 90)
+            ArtIcon(name: "notebook", size: 90)
             Text(Lang.f("%@ is in", r.committee)).font(theme.titleFont(30))
             Text(Lang.f("%@ lectures added · %@ changed · %@ already there", Fmt.num(r.added), Fmt.num(r.moved), Fmt.num(r.unchanged)))
                 .font(.headline).foregroundStyle(.secondary).accessibilityIdentifier("importResult")

@@ -4,7 +4,8 @@ have = set(re.findall(r'^"((?:[^"\\]|\\.)*)"\s*=', open('SlidePace/Resources/ar.
 lit = r'"((?:[^"\\]|\\.)*)"'
 pats = [r'\b(?:Text|Label|Toggle|Button|Section|LabeledContent|Picker|Stepper|TextField|SecureField|DisclosureGroup|DatePicker|Metric|PanelTitle|ControlButton|ShareLink|PhotosPicker|NavigationLink)\(\s*(?:title:\s*)?' + lit,
         r'Lang\.[tf]\(\s*' + lit, r'\btitle:\s*' + lit, r'\bdetail:\s*' + lit, r'\bname:\s*' + lit + r',\s*world:', r'\bworld:\s*' + lit, r'return ' + lit, r'\?\s*' + lit + r'\s*:\s*' + lit, r'key:\s*' + lit,
-        r'\b(?:tool|link)\("[^"]*",\s*' + lit, r'\bfact\([^"]*(?:"[^"]*"[^"]*)?,\s*' + lit]
+        r'\b(?:tool|link)\("[^"]*",\s*' + lit, r'\bfact\([^"]*(?:"[^"]*"[^"]*)?,\s*' + lit,
+        r'\bf\("[a-z0-9-]+",\s*' + lit + r',\s*' + lit, r'"home-\d+",\s*' + lit]
 found = {}
 for f in glob.glob('SlidePace/**/*.swift', recursive=True):
     s = open(f).read()

@@ -120,6 +120,12 @@ struct SettingsView: View {
             .padding(.vertical, 6)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("themePicker")
+            VStack(alignment: .leading, spacing: 12) {
+                Label("Icon style", systemImage: "paintbrush").font(.subheadline.weight(.semibold))
+                ArtStylePicker(style: $settings.artStyle)
+                Text("One choice for every icon in the app, the achievements and the widgets too. Automatic: pixel in the pixel worlds, painted in all the others.").font(.caption).foregroundStyle(.secondary)
+            }
+            .padding(.vertical, 6)
             Picker(selection: $settings.language) {
                 Text(verbatim: "English").tag("en")
                 Text(verbatim: "العربية").tag("ar")

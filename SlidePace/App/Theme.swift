@@ -194,13 +194,3 @@ private struct ThemedRows: ViewModifier {
     @Environment(\.theme) private var theme
     func body(content: Content) -> some View { content.listRowBackground(theme.cardColor.opacity(theme.isDark ? 0.86 : 0.9)) }
 }
-
-/// A pixel image from the app's artwork, drawn crisp.
-struct PixelArt: View {
-    let name: String
-    var size: CGFloat = 40
-    var body: some View {
-        let image = ContentStore.image(named: name).map { Image(uiImage: $0) } ?? Image(name)
-        return image.resizable().interpolation(.none).scaledToFit().frame(width: size, height: size)
-    }
-}

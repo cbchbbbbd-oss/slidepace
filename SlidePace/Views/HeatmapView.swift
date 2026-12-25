@@ -74,7 +74,7 @@ struct DayDetail: View {
                     Spacer()
                     if cups > 0 {
                         HStack(spacing: 4) {
-                            PixelArt(name: "PixelCoffee", size: 20)
+                            ArtIcon(name: "coffee", size: 20)
                             Text(Lang.f("%@ cups", Fmt.num(cups))).font(.subheadline.weight(.semibold))
                         }
                     }
@@ -255,7 +255,7 @@ struct HeatmapScreen: View {
                     VStack(alignment: .leading, spacing: 14) {
                         if isCoffee {
                             HStack(spacing: 10) {
-                                PixelArt(name: "PixelCoffee", size: 34)
+                                ArtIcon(name: "coffee", size: 34)
                                 Text("Coffee").font(.headline)
                                 Spacer()
                                 Text(Lang.f("%@ cups in total", Fmt.num(store.coffeeTotal))).font(.subheadline).foregroundStyle(.secondary)
@@ -408,7 +408,7 @@ struct HeatmapScreen: View {
                             Text(Fmt.num(i - offset + 1)).font(.subheadline.weight(.semibold))
                             if isCoffee && secs > 0 {
                                 HStack(spacing: 2) {
-                                    PixelArt(name: "PixelCoffee", size: 16)
+                                    ArtIcon(name: "coffee", size: 16)
                                     Text(Fmt.num(Int(secs))).font(.caption2.weight(.bold))
                                 }
                             } else {

@@ -60,6 +60,7 @@ enum WidgetSync {
         s.coffeeDay = WidgetBridge.dayStamp(now)
         s.heatHex = settings.heatColorHex
         s.accentHex = settings.theme.accent.hexString
+        s.pixel = Art.pixel(settings.artStyle, theme: settings.theme)
         // the last 18 weeks, oldest first
         let days = store.daySeconds(calendar: cal)
         let weekStart = cal.dateInterval(of: .weekOfYear, for: now)!.start

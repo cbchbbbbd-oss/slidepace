@@ -443,6 +443,7 @@ extension Store {
         if goal > 0, weekAwardSeconds(now: now) >= goal, let week = cal.dateInterval(of: .weekOfYear, for: now) {
             unlock("weekly-challenge", detail: AppSettings.dayStamp(week.start), announce: announce, into: &new)
         }
+        for f in feats(now: now) where f.value >= f.target { unlock(f.info.key, announce: announce, into: &new) }
         for key in reachedContentGoals(ContentStore.shared) { unlock(key, announce: announce, into: &new) }
         guard !new.isEmpty else { return }
         appendLines(new.map { LedgerLine(achievement: $0) })

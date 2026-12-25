@@ -1,222 +1,5 @@
 import SwiftUI
 
-// MARK: Achievement banner
-
-/// The "Achievement Made!" banner: a dark pixel box that slides in at the top.
-struct AchievementToast: View {
-    let achievement: UnlockedAchievement
-    var body: some View {
-        let info = AchievementInfo.info(achievement.key)
-        HStack(spacing: 16) {
-            PixelArt(name: "PixelCap", size: 46)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(achievement.key.hasPrefix(Quest.prefix) ? "Challenge complete!" : "Achievement Made!")
-                    .font(.custom("Silkscreen-Regular", size: 21))
-                    .foregroundStyle(Color(red: 1, green: 1, blue: 0.33))
-                Text(Lang.t(info?.title ?? achievement.key))
-                    .font(.custom("Silkscreen-Regular", size: 18))
-                    .foregroundStyle(.white)
-                    .accessibilityIdentifier("achievementTitle")
-                if let d = info?.detail {
-                    Text(Lang.t(d)).font(.caption).foregroundStyle(.white.opacity(0.7))
-                }
-            }
-            .lineLimit(2)
-            .minimumScaleFactor(0.7)
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, 20).padding(.vertical, 14)
-        .frame(maxWidth: 520)
-        .background(PixelFrame())
-        .environment(\.layoutDirection, Lang.direction)
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("achievementBanner")
-    }
-}
-
-/// Black outer line, grey inner line, near-black fill — like the reference image.
-struct PixelFrame: View {
-    var fill = Color(red: 0.17, green: 0.17, blue: 0.16)
-    var body: some View {
-        ZStack {
-            Rectangle().fill(Color.black)
-            Rectangle().fill(Color(white: 0.36)).padding(3)
-            Rectangle().fill(fill).padding(6)
-        }
-        .clipShape(PixelCorners(step: 3))
-    }
-}
-
-/// A rectangle with one-pixel-step notched corners.
-struct PixelCorners: Shape {
-    var step: CGFloat
-    func path(in r: CGRect) -> Path {
-        var p = Path()
-        let s = step
-        p.move(to: CGPoint(x: r.minX + s, y: r.minY))
-        p.addLine(to: CGPoint(x: r.maxX - s, y: r.minY))
-        p.addLine(to: CGPoint(x: r.maxX - s, y: r.minY + s))
-        p.addLine(to: CGPoint(x: r.maxX, y: r.minY + s))
-        p.addLine(to: CGPoint(x: r.maxX, y: r.maxY - s))
-        p.addLine(to: CGPoint(x: r.maxX - s, y: r.maxY - s))
-        p.addLine(to: CGPoint(x: r.maxX - s, y: r.maxY))
-        p.addLine(to: CGPoint(x: r.minX + s, y: r.maxY))
-        p.addLine(to: CGPoint(x: r.minX + s, y: r.maxY - s))
-        p.addLine(to: CGPoint(x: r.minX, y: r.maxY - s))
-        p.addLine(to: CGPoint(x: r.minX, y: r.minY + s))
-        p.addLine(to: CGPoint(x: r.minX + s, y: r.minY + s))
-        p.closeSubpath()
-        return p
-    }
-}
-
-/// Shows queued achievements one at a time over any screen.
-struct AchievementOverlay: ViewModifier {
-    @ObservedObject var store: Store
-    @State private var showing: UnlockedAchievement?
-    @State private var hideTask: Task<Void, Never>?
-
-    func body(content: Content) -> some View {
-        content
-            .overlay(alignment: .top) {
-                if let a = showing, ["quest-day", "quest-7"].contains(a.key) {
-                    Burst(colors: [ChallengesPanel.gold, .orange, .pink, .cyan, .white]).ignoresSafeArea()
-                }
-            }
-            .overlay(alignment: .top) {
-                if let a = showing {
-                    AchievementToast(achievement: a)
-                        .padding(.top, 12)
-                        .padding(.horizontal, 20)
-                        .transition(.move(edge: .top).combined(with: .opacity))
-                        .allowsHitTesting(false)
-                        .zIndex(10)
-                }
-            }
-            .onChange(of: store.celebrations) { _, _ in showNextIfIdle() }
-            .onAppear { showNextIfIdle() }
-    }
-
-    private func showNextIfIdle() {
-        guard showing == nil, let next = store.celebrations.first else { return }
-        store.celebrations.removeFirst()
-        withAnimation(.spring(response: 0.45, dampingFraction: 0.8)) { showing = next }
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
-        if AppSettings.shared.sound != .none && !LaunchOptions.isUITest { SoundPlayer.shared.play(.chime) }
-        hideTask?.cancel()
-        hideTask = Task {
-            try? await Task.sleep(for: .seconds(4))
-            if !Task.isCancelled { dismiss() }
-        }
-    }
-
-    private func dismiss() {
-        withAnimation(.easeIn(duration: 0.25)) { showing = nil }
-        Task {
-            try? await Task.sleep(for: .milliseconds(450))
-            showNextIfIdle()
-        }
-    }
-}
-
-extension View {
-    func achievementBanners(_ store: Store) -> some View { modifier(AchievementOverlay(store: store)) }
-}
-
-// MARK: Achievements screen
-
-struct AchievementsScreen: View {
-    @EnvironmentObject private var store: Store
-    @Environment(\.theme) private var theme
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                let got = AchievementInfo.all.filter { store.hasAchievement($0.key) }.count
-                HStack(spacing: 14) {
-                    PixelArt(name: "PixelMedal", size: 60)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(Lang.f("%@ of %@ unlocked", Fmt.num(got), Fmt.num(AchievementInfo.all.count)))
-                            .font(theme.numberFont(26)).accessibilityIdentifier("achievementCount")
-                        Text("Every one of these is earned by real study hours.").font(.subheadline).foregroundStyle(.secondary)
-                    }
-                }
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 250), spacing: 14)], spacing: 14) {
-                    ForEach(AchievementInfo.all) { info in tile(info) }
-                }
-            }
-            .padding(20)
-        }
-        .background(WorldBackdrop(style: .quiet))
-        .navigationTitle(Text("Achievements"))
-    }
-
-    private func tile(_ info: AchievementInfo) -> some View {
-        let unlocked = store.achievements.filter { $0.key == info.key }
-        let on = !unlocked.isEmpty
-        return Card {
-            HStack(spacing: 14) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous).fill(on ? theme.accent.opacity(0.16) : Color.primary.opacity(0.06))
-                    if let image = info.image {
-                        PixelArt(name: image, size: 40)
-                            .saturation(on ? 1 : 0)
-                            .opacity(on ? 1 : 0.35)
-                    } else {
-                        Image(systemName: info.symbol).font(.system(size: 22, weight: .semibold)).foregroundStyle(on ? theme.accent : .secondary)
-                    }
-                    if !on {
-                        Image(systemName: "lock.fill").font(.system(size: 11, weight: .bold)).foregroundStyle(.secondary)
-                            .padding(4).background(Circle().fill(theme.cardColor)).offset(x: 20, y: 20)
-                    }
-                }
-                .frame(width: 56, height: 56)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(Lang.t(info.title)).font(.headline).lineLimit(1).minimumScaleFactor(0.75)
-                    Text(Lang.t(info.detail)).font(.caption).foregroundStyle(.secondary).lineLimit(2)
-                    if let last = unlocked.last {
-                        Text(unlocked.count > 1 ? Lang.f("%@ times · last %@", Fmt.num(unlocked.count), Heat.formatter("dMMMyyyy").string(from: last.date))
-                             : Heat.formatter("dMMMyyyy").string(from: last.date))
-                            .font(.caption2.weight(.semibold)).foregroundStyle(theme.accent).lineLimit(1).minimumScaleFactor(0.8)
-                    }
-                }
-                Spacer(minLength: 0)
-            }
-            .frame(minHeight: 74)   // as tall as its neighbours, whatever it says
-            .opacity(on ? 1 : 0.7)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("achievement-\(info.key)")
-    }
-}
-
-// MARK: Streak flame
-
-/// The streak flame: grey with no streak, a flickering flame, and the fire cat from a 7-day streak.
-struct StreakFlame: View {
-    let days: Int
-    var size: CGFloat = 34
-    @State private var flicker = false
-
-    var body: some View {
-        let hot = days > 0
-        Image(days >= 7 ? "FireCat" : "PixelFlame")
-            .resizable()
-            .interpolation(days >= 7 ? .medium : .none)
-            .scaledToFit()
-            .frame(width: size * (days >= 7 ? 1.3 : 1), height: size * (days >= 7 ? 1.3 : 1))
-            .saturation(hot ? 1 : 0)
-            .opacity(hot ? 1 : 0.4)
-            .scaleEffect(hot && flicker ? 1.07 : 1, anchor: .bottom)
-            .shadow(color: hot ? Color.orange.opacity(0.5) : .clear, radius: flicker ? 10 : 4)
-            .onAppear {
-                guard hot, !LaunchOptions.isUITest else { return }
-                withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { flicker = true }
-            }
-            .accessibilityHidden(true)
-    }
-}
-
 // MARK: Coffee
 
 struct CoffeeCard: View {
@@ -228,7 +11,7 @@ struct CoffeeCard: View {
         let today = store.coffeeCount()
         Card(tint: HeatmapScreen.coffeeColor) {
             HStack(spacing: 12) {
-                PixelArt(name: "PixelCoffee", size: 52)
+                ArtIcon(name: "coffee", size: 52)
                     .scaleEffect(bump ? 1.15 : 1)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Coffee today").font(.subheadline).foregroundStyle(.secondary)
@@ -302,7 +85,7 @@ struct CommitteeBar: View {
     var body: some View {
         NavigationLink { PlanScreen() } label: {
             HStack(spacing: 12) {
-                PixelArt(name: "PixelExam", size: 34)
+                ArtIcon(name: "exam", size: 34)
                 VStack(alignment: .leading, spacing: 1) {
                     if let c = store.currentCommittee {
                         Text(c.name).font(theme.titleFont(20)).foregroundStyle(.primary).lineLimit(1).minimumScaleFactor(0.7).accessibilityIdentifier("currentCommittee")
@@ -406,7 +189,7 @@ struct ChallengesPanel: View {
     private func row(_ q: Quest, _ c: DailyChallenge, now: Double, done: Bool) -> some View {
         let main = q.kind == .lessons || (q.kind == .hours && c.lessonIDs.isEmpty)
         return HStack(spacing: 14) {
-            PixelArt(name: q.image, size: 40).saturation(done ? 1 : 0.9)
+            ArtIcon(name: q.image, size: 40).saturation(done ? 1 : 0.9)
             VStack(alignment: .leading, spacing: 5) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(q.title).font(theme.titleFont(17)).lineLimit(2).fixedSize(horizontal: false, vertical: true).strikethrough(done, color: .secondary)
@@ -595,7 +378,7 @@ struct WeeklyChallengeCard: View {
                     Circle().trim(from: 0, to: p)
                         .stroke(theme.accent, style: StrokeStyle(lineWidth: 10, lineCap: theme.pixel ? .butt : .round))
                         .rotationEffect(.degrees(-90))
-                    PixelArt(name: p >= 1 ? "PixelTree" : "PixelSprout", size: p >= 1 ? 50 : 22 + 22 * p)
+                    ArtIcon(name: p >= 1 ? "tree" : "sprout", size: p >= 1 ? 50 : 22 + 22 * p)
                 }
                 .frame(width: 84, height: 84)
                 VStack(alignment: .leading, spacing: 6) {
@@ -641,7 +424,7 @@ struct SpecialChallengesCard: View {
         Card(tint: .purple) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 8) {
-                    PixelArt(name: "PixelMedal", size: 28)
+                    ArtIcon(name: "medal", size: 28)
                     Text("Special challenges").font(theme.titleFont(20))
                 }
                 ForEach(content.activeChallenges()) { g in row(g) }
@@ -655,7 +438,7 @@ struct SpecialChallengesCard: View {
         let value = store.progress(g)
         let done = value >= g.target
         return HStack(spacing: 12) {
-            PixelArt(name: g.image ?? "PixelMedal", size: 40)
+            ArtIcon(name: g.image ?? "medal", size: 40)
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
                     Text(g.localizedTitle).font(.subheadline.weight(.semibold))
@@ -688,7 +471,7 @@ struct CoffeeInsightCard: View {
         Card(tint: HeatmapScreen.coffeeColor) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {
-                    PixelArt(name: "PixelCoffee", size: 34)
+                    ArtIcon(name: "coffee", size: 34)
                     Text("Coffee and your studying").font(theme.titleFont(20))
                 }
                 if let i = insight {
@@ -701,7 +484,7 @@ struct CoffeeInsightCard: View {
                     ForEach(i.slots) { s in slotRow(s) }
                     if let late = i.lateKeepsGoing, i.lateCups >= 2 {
                         HStack(spacing: 8) {
-                            PixelArt(name: "PixelMoon", size: 22)
+                            ArtIcon(name: "moon", size: 22)
                             Text(Lang.f("After a coffee from 9 pm, you kept studying for about %@.", Fmt.duration(late)))
                                 .font(.subheadline)
                         }
@@ -753,7 +536,7 @@ struct CoffeeInsightCard: View {
 
     private func slotRow(_ s: CoffeeInsight.Slot) -> some View {
         HStack(spacing: 10) {
-            PixelArt(name: s.id == "night" || s.id == "evening" ? "PixelMoon" : "PixelSun", size: 20)
+            ArtIcon(name: s.id == "night" || s.id == "evening" ? "moon" : "sun", size: 20)
             Text(slotTitle(s.id).localizedCapitalized).font(.subheadline.weight(.medium)).frame(width: 90, alignment: .leading)
             Text(Lang.f("%@ cups", Fmt.num(s.cups))).font(.caption).foregroundStyle(.secondary).frame(width: 64, alignment: .leading)
             Text(Fmt.duration(s.after)).font(.subheadline.monospacedDigit())

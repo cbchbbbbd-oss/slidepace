@@ -34,7 +34,7 @@ class Stage:
 
 DEFAULT = dict(focus=[0.5, 0.5], zoom=1.05, pivot=0.35, move=0.010, growth=1.0, beat=99.0, beatGain=1.0, flowSpeed=0.0, flowPeriod=6.0, ripple=0.0, rippleSize=1.0, horizon=0.5,
                glitter=0.0, sway=0.0, cloth=0.0, twinkle=0.0, twinkleGrid=26.0, twinkleSpeed=1.0, glowWave=1.0, glowGain=0.0, flame=0.0, aurora=0.0, stars=0.0, starScale=34.0, starSky=0.055, curtain=0.0, curtainY=0.45, fog=0.0, fogScale=2.0, fogSpeed=0.02, fogNear=0.2, fogFar=0.9, fogLow=0.0, fogHigh=1.0,
-               fogColor=[0.7, 0.75, 0.8], rays=0.0, raysReach=0.7, raysSpeed=0.05, raysFrom=[0.5, 0.0], raysColor=[1.0, 0.95, 0.8], flash=0.0, glass=0.0, breathe=0.0,
+               fogColor=[0.7, 0.75, 0.8], rays=0.0, raysReach=0.7, raysSpeed=0.05, raysFrom=[0.5, 0.0], raysColor=[1.0, 0.95, 0.8], flash=0.0, bolt=0.0, glass=0.0, breathe=0.0,
                breatheAt=[0.5, 0.5], breatheSize=0.1, bob=0.0, pixels=0.0, exposure=1.0, contrast=1.0, saturation=1.0, warmth=0.0, vignette=0.35, shade=1.0, soft=0.0,
                kind=0.0, count=0, partSize=1.0, partSpeed=1.0, wind=1.0, partGlow=0.0, partColor=[1.0, 1.0, 1.0], partColor2=[1.0, 1.0, 1.0], partFrom=[0.0, 0.0], partSpread=0.02)
 # "also": more things in the air, each a few of the last fields again

@@ -28,7 +28,7 @@ struct U {
     float rays, raysReach, raysSpeed;
     vec2 raysFrom;
     vec3 raysColor;
-    float flash;
+    float flash, bolt;      // far lightning; what the glow map marks strikes with it (above 0: drawn in raysColor, below 0: lit up)
     float glass;    // rain running down a window
     float breathe;  // something alive in the middle of the picture
     vec2 breatheAt;
@@ -329,10 +329,13 @@ vec3 worldColor(vec2 p T_ARGS) {
 
     // lightning far away, soft and rare
     if (u.flash > 0.0) {
-        float k = floor(t / 17.0), at = 4.0 + 9.0 * hash1(k), s = t - k * 17.0 - at;
+        float every = abs(u.bolt) > 0.0 ? 11.0 : 17.0;
+        float k = floor(t / every), at = every * (0.24 + 0.52 * hash1(k)), s = t - k * every - at;
         float f = s > 0.0 ? exp(-s * 5.0) * (0.75 + 0.25 * sin(s * 31.0)) + (s > 0.55 ? 0.5 * exp(-(s - 0.55) * 4.0) : 0.0) : 0.0;
-        vec2 d = uv - vec2(0.2 + 0.6 * hash1(k + 5.0), 0.12);
+        vec2 d = uv - (abs(u.bolt) > 0.0 ? u.breatheAt : vec2(0.2 + 0.6 * hash1(k + 5.0), 0.12));
         col += vec3(0.62, 0.7, 0.86) * f * u.flash * exp(-dot(d, d) * 5.0) * sstep(0.25, 0.0, depth);
+        if (u.bolt > 0.0) col = mix(col, u.raysColor * u.bolt, a.z * clamp(f * 2.2, 0.0, 1.0));
+        else col *= 1.0 - u.bolt * a.z * clamp(f * 1.7, 0.0, 1.0);
     }
 
     // a wave of light when a slide or a session is done

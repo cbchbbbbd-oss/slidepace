@@ -232,7 +232,7 @@ struct SessionView: View {
         VStack(spacing: 8) {
             if engine.isComplete {
                 HStack(spacing: 12) {
-                    PixelArt(name: "PixelMedal", size: 40)
+                    ArtIcon(name: "medal", size: 40)
                     Text("You went all the way. This one counts for your awards.").font(.headline).fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.horizontal, 18).padding(.vertical, 10)

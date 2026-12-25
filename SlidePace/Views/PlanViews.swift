@@ -17,7 +17,7 @@ struct PlanScreen: View {
             Group {
             Section {
                 HStack(spacing: 14) {
-                    PixelArt(name: "PixelExam", size: 54)
+                    ArtIcon(name: "exam", size: 54)
                     Text("A committee is one exam block. Every subject shares it, so you set it once and each session counts toward it.")
                         .font(.subheadline).foregroundStyle(.secondary)
                 }
@@ -98,7 +98,7 @@ struct PlanScreen: View {
         return Section {
             ForEach(plan) { p in LessonRow(lesson: p) }
             Button { addingTo = s } label: {
-                Label { Text("Add lesson / PDF") } icon: { PixelArt(name: "PixelNotebook", size: 24) }
+                Label { Text("Add lesson / PDF") } icon: { ArtIcon(name: "notebook", size: 24) }
             }
                 .accessibilityIdentifier("addLesson-\(s.name)")
         } header: {
@@ -261,7 +261,7 @@ struct InsightsScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 HStack(spacing: 16) {
-                    PixelArt(name: "PixelBrain", size: 64)
+                    ArtIcon(name: "brain", size: 64)
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Forecast").font(theme.titleFont(34))
                         Text("Worked out from your own study history: your pace, your hours, what's left.")
@@ -288,7 +288,7 @@ struct InsightsScreen: View {
                 Metric(title: "Daily average", value: Fmt.duration(store.dailyPace(subjectID: nil)), id: "avgDaily", big: true)
                 Metric(title: "This week", value: Fmt.duration(store.weekSeconds()))
                 HStack(spacing: 8) {
-                    if let top = best.first { PixelArt(name: (5..<18).contains(top.hour) ? "PixelSun" : "PixelMoon", size: 34) }
+                    if let top = best.first { ArtIcon(name: (5..<18).contains(top.hour) ? "sun" : "moon", size: 34) }
                     Metric(title: "Best hours", value: best.isEmpty ? "–" : best.map { String(format: "%02d", $0.hour) }.joined(separator: " · "))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -343,7 +343,7 @@ struct InsightsScreen: View {
 
     @ViewBuilder private func verdict(_ f: Forecast) -> some View {
         HStack(spacing: 10) {
-            PixelArt(name: "PixelHourglass", size: 26)
+            ArtIcon(name: "hourglass", size: 26)
             Group {
                 if f.lessonsLeft == 0 && f.lessonsDone == 0 {
                     Text("Add the lessons left in Plan to get a finish date.")

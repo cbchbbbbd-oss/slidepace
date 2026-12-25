@@ -33,7 +33,7 @@ struct ContentPack: Codable, Equatable {
         var detail: String? = nil
         var title_ar: String? = nil
         var detail_ar: String? = nil
-        /// A picture in the content folder (e.g. "rocket.png"), or one of the app's own (e.g. "PixelFlame").
+        /// A picture in the content folder (e.g. "rocket.png"), or one of the app's own (e.g. "flame").
         var image: String? = nil
         var metric: String
         var target: Double

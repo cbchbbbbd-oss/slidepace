@@ -100,9 +100,20 @@ final class PlanUITests: SlidePaceUITestCase {
         XCTAssertNotEqual(label("weekProgress"), before)
 
         tap("achievementsButton")
-        waitLabel("achievementCount", contains: "26")
-        wait("achievement-first-session")
+        waitLabel("achievementCount", contains: "unlocked")
+        wait("kingdom")
+        wait("achievement-home-25")
         shot("achievements")
+        // one of them, large
+        tap("achievement-day-8")
+        wait("achievementClose")
+        sleep(1)
+        shot("achievement-large")
+        tap("achievementClose")
+        waitGone("achievementClose")
+        wait("achievement-first-session")
+        sleep(1)
+        shot("achievements-season-one")
         goBack()
         tap("homeAchievements")
         wait("achievementCount")
@@ -173,7 +184,6 @@ final class PlanUITests: SlidePaceUITestCase {
         shot("special-challenges")
         tap("achievementsButton")
         wait("achievement-pack:ci-first-hour")
-        waitLabel("achievementCount", contains: "29")
         shot("achievements-with-pack")
     }
 

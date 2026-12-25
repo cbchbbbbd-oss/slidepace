@@ -327,18 +327,18 @@ struct HomeView: View {
     @ViewBuilder private func links(wide: Bool) -> some View {
         let layout = wide ? AnyLayout(HStackLayout(spacing: 18)) : AnyLayout(VStackLayout(spacing: 14))
         layout {
-            NavigationLink { InsightsScreen() } label: { shortcut(image: "PixelBrain", title: "Forecast", detail: forecastLine) }
+            NavigationLink { InsightsScreen() } label: { shortcut(image: "brain", title: "Forecast", detail: forecastLine) }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("homeInsights")
             if store.currentCommittee != nil {
                 NavigationLink { RevisionScreen(onStart: startLesson) } label: {
-                    shortcut(image: "PixelHourglass", title: "Revise it all", detail: Lang.t("What it cost, and what it will cost again"))
+                    shortcut(image: "hourglass", title: "Revise it all", detail: Lang.t("What it cost, and what it will cost again"))
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("homeRevision")
             }
             NavigationLink { AchievementsScreen() } label: {
-                shortcut(image: "PixelCap", title: "Achievements",
+                shortcut(image: "cap", title: "Achievements",
                          detail: Lang.f("%@ of %@ unlocked", Fmt.num(AchievementInfo.all.filter { store.hasAchievement($0.key) }.count),
                                         Fmt.num(AchievementInfo.all.count)))
             }
@@ -363,7 +363,7 @@ struct HomeView: View {
     private func shortcut(image: String, title: LocalizedStringKey, detail: String) -> some View {
         Card {
             HStack(spacing: 14) {
-                PixelArt(name: image, size: 44)
+                ArtIcon(name: image, size: 44)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title).font(theme.titleFont(18)).foregroundStyle(.primary)
                     Text(detail).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)

@@ -22,9 +22,12 @@ targets:
     platform: iOS
     sources:
       - path: SlidePace
-        excludes: [Resources/Worlds]
+        excludes: [Resources/Worlds, Resources/Art]
       - path: Shared
       - path: SlidePace/Resources/Worlds   # kept as a folder: worlds.json names the files in it
+        type: folder
+        buildPhase: resources
+      - path: SlidePace/Resources/Art      # kept as a folder: painted/ and pixel/ hold the same names
         type: folder
         buildPhase: resources
     dependencies:

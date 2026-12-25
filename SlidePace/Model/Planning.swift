@@ -141,13 +141,13 @@ struct Quest: Identifiable, Codable, Hashable {
     var image: String { Quest.look(kind).image }
     static func look(_ k: Kind) -> (title: String, image: String) {
         switch k {
-        case .lessons: return ("Lectures done", "PixelNotebook")
-        case .hours: return ("Hours done", "PixelHourglass")
-        case .countdown: return ("Straight to the bell", "PixelAlarm")
-        case .bells: return ("Bell after bell", "PixelAlarm")
-        case .subjects: return ("Well mixed", "PixelBrain")
-        case .early: return ("Early start", "PixelSun")
-        case .slides: return ("Slides flipped", "PixelExam")
+        case .lessons: return ("Lectures done", "notebook")
+        case .hours: return ("Hours done", "hourglass")
+        case .countdown: return ("Straight to the bell", "alarm")
+        case .bells: return ("Bell after bell", "alarm")
+        case .subjects: return ("Well mixed", "brain")
+        case .early: return ("Early start", "sun")
+        case .slides: return ("Slides flipped", "exam")
         }
     }
 
@@ -199,7 +199,7 @@ struct AchievementInfo: Identifiable, Hashable {
     let title: String
     let detail: String
     let symbol: String
-    /// Pixel artwork for the tile.
+    /// Its picture (Art).
     var image: String? = nil
     var id: String { key }
 
@@ -207,32 +207,32 @@ struct AchievementInfo: Identifiable, Hashable {
     @MainActor static var all: [AchievementInfo] { builtIn + ContentStore.shared.extraAchievements }
 
     static let builtIn: [AchievementInfo] = [
-        .init(key: "first-session", title: "First Blood", detail: "Saved your first study session", symbol: "flag.fill", image: "PixelSprout"),
-        .init(key: "hour-day", title: "Deep Work", detail: "Studied one hour in a single day", symbol: "clock.fill", image: "PixelAlarm"),
-        .init(key: "goal-day", title: "Goal Crusher", detail: "Hit your daily goal", symbol: "target", image: "PixelMedal"),
-        .init(key: "streak-3", title: "On Fire", detail: "3-day study streak", symbol: "flame.fill", image: "PixelFlame"),
-        .init(key: "streak-7", title: "Unbreakable Week", detail: "7-day study streak", symbol: "flame.fill", image: "PixelFlame"),
-        .init(key: "streak-30", title: "Iron Will", detail: "30-day study streak", symbol: "flame.fill", image: "FireCat"),
-        .init(key: "streak-100", title: "Legend", detail: "100-day study streak", symbol: "crown.fill", image: "FireCat"),
-        .init(key: "total-10", title: "Ten Hours In", detail: "10 hours studied in total", symbol: "star.fill", image: "PixelSprout"),
-        .init(key: "total-100", title: "Centurion", detail: "100 hours studied in total", symbol: "star.circle.fill", image: "PixelTree"),
-        .init(key: "total-500", title: "Five Hundred", detail: "500 hours studied in total", symbol: "medal.fill", image: "PixelTree"),
-        .init(key: "total-1000", title: "The Thousand", detail: "1000 hours studied in total", symbol: "trophy.fill", image: "PixelMedal"),
-        .init(key: "lesson-done", title: "Chapter Closed", detail: "Finished a planned lesson", symbol: "checkmark.seal.fill", image: "PixelNotebook"),
-        .init(key: "daily-challenge", title: "Challenge Accepted", detail: "Completed today's challenge", symbol: "bolt.fill", image: "PixelAlarm"),
-        .init(key: "weekly-challenge", title: "Week Conquered", detail: "Completed the weekly challenge", symbol: "calendar.badge.checkmark", image: "PixelMedal"),
-        .init(key: "on-pace", title: "Sniper", detail: "10 slides in a row inside the limit", symbol: "scope", image: "PixelHourglass"),
-        .init(key: "early-bird", title: "Early Bird", detail: "Studied before 7 in the morning", symbol: "sunrise.fill", image: "PixelSun"),
-        .init(key: "night-owl", title: "Night Owl", detail: "Studied after midnight", symbol: "moon.stars.fill", image: "PixelMoon"),
-        .init(key: "marathon", title: "Marathon", detail: "A single session of 3 hours", symbol: "figure.run", image: "PixelBrain"),
-        .init(key: "coffee-first", title: "Fuel Up", detail: "Logged your first coffee", symbol: "cup.and.saucer.fill", image: "PixelCoffee"),
-        .init(key: "coffee-4", title: "Caffeine Engine", detail: "4 coffees in one day", symbol: "cup.and.saucer.fill", image: "PixelCoffee"),
-        .init(key: "bell-1", title: "To the Bell", detail: "Finished a countdown without stopping early", symbol: "bell.fill", image: "PixelAlarm"),
-        .init(key: "bell-90", title: "Ninety Straight", detail: "Finished a countdown of 90 minutes or more", symbol: "hourglass", image: "PixelHourglass"),
-        .init(key: "bell-25", title: "Bell Ringer", detail: "Reached the bell 25 times", symbol: "bell.and.waves.left.and.right.fill", image: "PixelMedal"),
-        .init(key: "quest-day", title: "Day Conquered", detail: "Finished every challenge of a day", symbol: "crown.fill", image: "PixelCap"),
-        .init(key: "quest-7", title: "Seven Crowns", detail: "Conquered 7 days", symbol: "crown.fill", image: "PixelTree"),
-        .init(key: "committee-done", title: "Committee Cleared", detail: "Every planned lesson of a committee done", symbol: "graduationcap.fill", image: "PixelExam"),
+        .init(key: "first-session", title: "First Blood", detail: "Saved your first study session", symbol: "flag.fill", image: "sprout"),
+        .init(key: "hour-day", title: "Deep Work", detail: "Studied one hour in a single day", symbol: "clock.fill", image: "alarm"),
+        .init(key: "goal-day", title: "Goal Crusher", detail: "Hit your daily goal", symbol: "target", image: "trophy"),
+        .init(key: "streak-3", title: "On Fire", detail: "3-day study streak", symbol: "flame.fill", image: "flame"),
+        .init(key: "streak-7", title: "Unbreakable Week", detail: "7-day study streak", symbol: "flame.fill", image: "campfire"),
+        .init(key: "streak-30", title: "Iron Will", detail: "30-day study streak", symbol: "flame.fill", image: "shield"),
+        .init(key: "streak-100", title: "Legend", detail: "100-day study streak", symbol: "crown.fill", image: "phoenix"),
+        .init(key: "total-10", title: "Ten Hours In", detail: "10 hours studied in total", symbol: "star.fill", image: "tree"),
+        .init(key: "total-100", title: "Centurion", detail: "100 hours studied in total", symbol: "star.circle.fill", image: "swords"),
+        .init(key: "total-500", title: "Five Hundred", detail: "500 hours studied in total", symbol: "medal.fill", image: "castle"),
+        .init(key: "total-1000", title: "The Thousand", detail: "1000 hours studied in total", symbol: "trophy.fill", image: "crown"),
+        .init(key: "lesson-done", title: "Chapter Closed", detail: "Finished a planned lesson", symbol: "checkmark.seal.fill", image: "notebook"),
+        .init(key: "daily-challenge", title: "Challenge Accepted", detail: "Completed today's challenge", symbol: "bolt.fill", image: "gloves"),
+        .init(key: "weekly-challenge", title: "Week Conquered", detail: "Completed the weekly challenge", symbol: "calendar.badge.checkmark", image: "medal"),
+        .init(key: "on-pace", title: "Sniper", detail: "10 slides in a row inside the limit", symbol: "scope", image: "target"),
+        .init(key: "early-bird", title: "Early Bird", detail: "Studied before 7 in the morning", symbol: "sunrise.fill", image: "sun"),
+        .init(key: "night-owl", title: "Night Owl", detail: "Studied after midnight", symbol: "moon.stars.fill", image: "owl"),
+        .init(key: "marathon", title: "Marathon", detail: "A single session of 3 hours", symbol: "figure.run", image: "shoe"),
+        .init(key: "coffee-first", title: "Fuel Up", detail: "Logged your first coffee", symbol: "cup.and.saucer.fill", image: "coffee"),
+        .init(key: "coffee-4", title: "Caffeine Engine", detail: "4 coffees in one day", symbol: "cup.and.saucer.fill", image: "moka"),
+        .init(key: "bell-1", title: "To the Bell", detail: "Finished a countdown without stopping early", symbol: "bell.fill", image: "bell"),
+        .init(key: "bell-90", title: "Ninety Straight", detail: "Finished a countdown of 90 minutes or more", symbol: "hourglass", image: "hourglass"),
+        .init(key: "bell-25", title: "Bell Ringer", detail: "Reached the bell 25 times", symbol: "bell.and.waves.left.and.right.fill", image: "watch"),
+        .init(key: "quest-day", title: "Day Conquered", detail: "Finished every challenge of a day", symbol: "crown.fill", image: "peak"),
+        .init(key: "quest-7", title: "Seven Crowns", detail: "Conquered 7 days", symbol: "crown.fill", image: "diamond"),
+        .init(key: "committee-done", title: "Committee Cleared", detail: "Every planned lesson of a committee done", symbol: "graduationcap.fill", image: "cap"),
     ]
 
     @MainActor static func info(_ key: String) -> AchievementInfo? {
@@ -240,7 +240,13 @@ struct AchievementInfo: Identifiable, Hashable {
             guard let k = Quest.Kind(rawValue: String(key.dropFirst(Quest.prefix.count))) else { return nil }
             return AchievementInfo(key: key, title: Quest.look(k).title, detail: "One of today's challenges", symbol: "bolt.fill", image: Quest.look(k).image)
         }
-        return all.first { $0.key == key }
+        if let i = all.first(where: { $0.key == key }) { return i }
+        let store = Store.shared
+        if let f = store.feats().first(where: { $0.info.key == key }) { return f.info }
+        // a subject that is archived now
+        let part = key.split(separator: "-", maxSplits: 2).map(String.init)
+        guard part.count == 3, part[0] == "subject", let s = store.subjects.first(where: { $0.id.uuidString == part[2] }) else { return nil }
+        return AchievementInfo(key: key, title: Lang.line([s.name, Fmt.duration((Double(part[1]) ?? 0) * 3600)]), detail: "", symbol: "star.fill", image: Art.subject(s.name))
     }
 }
 

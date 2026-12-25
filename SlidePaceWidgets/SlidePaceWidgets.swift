@@ -100,9 +100,22 @@ private func duration(_ seconds: Double) -> String {
     let m = Int(seconds / 60); return m >= 60 ? "\(m / 60)h \(m % 60)m" : "\(m)m"
 }
 
-struct PixelImage: View {
+/// One of the app's little pictures, in the style chosen in the app.
+struct ArtImage: View {
     let name: String
-    var body: some View { Image(name).resizable().interpolation(.none).scaledToFit() }
+    let entry: StudyEntry
+    var size: CGFloat
+    var body: some View {
+        let pixel = entry.data?.pixel ?? false
+        Group {
+            if let i = ArtFiles.image(name, pixel: pixel) {
+                Image(uiImage: i).resizable().interpolation(pixel && i.size.width * i.scale < size * 2 ? .none : .high).scaledToFit()
+            } else {
+                Image(systemName: "star.fill").resizable().scaledToFit()
+            }
+        }
+        .frame(width: size, height: size)
+    }
 }
 
 struct CoffeeButton: View {
@@ -110,7 +123,7 @@ struct CoffeeButton: View {
     var big = false
     var body: some View {
         let label = HStack(spacing: 6) {
-            PixelImage(name: "PixelCoffee").frame(width: big ? 44 : 30, height: big ? 44 : 30)
+            ArtImage(name: "coffee", entry: entry, size: big ? 48 : 32)
             VStack(alignment: .leading, spacing: 0) {
                 Text("\(entry.data?.coffeeToday ?? 0)").font(.system(size: big ? 30 : 22, weight: .bold, design: .rounded))
                 Text("+ coffee").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
@@ -170,6 +183,7 @@ struct MiniHeat: View {
 }
 
 struct TodayNumbers: View {
+    let entry: StudyEntry
     let data: WidgetBridge.Snapshot
     var body: some View {
         HStack(alignment: .center, spacing: 10) {
@@ -179,7 +193,7 @@ struct TodayNumbers: View {
                 ProgressView(value: min(1, data.todaySeconds / max(1, data.goalSeconds))).tint(Color(hexString: data.heatHex))
             }
             HStack(spacing: 3) {
-                PixelImage(name: data.streak >= 7 ? "FireCat" : "PixelFlame").frame(width: 24, height: 24)
+                ArtImage(name: data.streak >= 7 ? "cat" : "flame", entry: entry, size: 26)
                     .saturation(data.streak > 0 ? 1 : 0)
                 Text("\(data.streak)").font(.system(size: 20, weight: .bold, design: .rounded))
             }
@@ -188,9 +202,10 @@ struct TodayNumbers: View {
 }
 
 private struct OpenApp: View {
+    let entry: StudyEntry
     var body: some View {
         VStack(spacing: 6) {
-            PixelImage(name: "PixelAlarm").frame(width: 36, height: 36)
+            ArtImage(name: "alarm", entry: entry, size: 40)
             Text("Open SlidePace once").font(.caption.weight(.semibold)).multilineTextAlignment(.center)
         }
     }
@@ -226,7 +241,7 @@ struct TodayWidgetView: View {
             if let d = entry.data {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(alignment: .top) {
-                        TodayNumbers(data: d)
+                        TodayNumbers(entry: entry, data: d)
                         Spacer()
                         CoffeeButton(entry: entry)
                     }
@@ -243,7 +258,7 @@ struct TodayWidgetView: View {
                         MiniHeat(levels: d.heat, color: Color(hexString: d.heatHex)).frame(height: 70)
                         if !d.achievementsToday.isEmpty {
                             HStack(spacing: 6) {
-                                PixelImage(name: "PixelMedal").frame(width: 18, height: 18)
+                                ArtImage(name: "medal", entry: entry, size: 20)
                                 Text(d.achievementsToday.joined(separator: " · ")).font(.caption2.weight(.semibold)).lineLimit(2)
                             }
                         }
@@ -259,7 +274,7 @@ struct TodayWidgetView: View {
                     Spacer(minLength: 0)
                 }
             } else {
-                OpenApp()
+                OpenApp(entry: entry)
             }
         }
         .containerBackground(for: .widget) { Color(uiColor: .systemBackground) }
@@ -285,13 +300,13 @@ struct HeatWidgetView: View {
                     HStack {
                         Text("Heatmap").font(.caption.weight(.bold))
                         Spacer()
-                        PixelImage(name: "PixelFlame").frame(width: 14, height: 14)
+                        ArtImage(name: "flame", entry: entry, size: 16)
                         Text("\(d.streak)").font(.caption.weight(.bold))
                     }
                     MiniHeat(levels: d.heat, color: Color(hexString: d.heatHex), weeks: family == .systemSmall ? 8 : 18)
                 }
             } else {
-                OpenApp()
+                OpenApp(entry: entry)
             }
         }
         .containerBackground(for: .widget) { Color(uiColor: .systemBackground) }

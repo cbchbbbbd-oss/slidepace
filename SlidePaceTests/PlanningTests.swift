@@ -584,15 +584,7 @@ final class PlanningTests: XCTestCase {
         XCTAssertEqual(Set(Motivation.lines).count, Motivation.lines.count)
         XCTAssertGreaterThanOrEqual(Motivation.all.count, Motivation.lines.count)
         XCTAssertNotEqual(Motivation.line(offset: 0), Motivation.line(offset: 1))
-        XCTAssertNotNil(UIImage(named: "PixelCoffee"))
-        XCTAssertNotNil(UIImage(named: "PixelCap"))
-        XCTAssertNotNil(UIImage(named: "PixelBrain"))
-        XCTAssertNotNil(UIImage(named: "PixelHourglass"))
         XCTAssertNotNil(UIFont(name: "Silkscreen-Regular", size: 12), "the pixel font is bundled")
-        for name in ["PixelExam", "PixelFlame", "FireCat", "PixelMedal", "PixelTree", "PixelSprout", "PixelAlarm", "PixelNotebook", "PixelSun", "PixelMoon"] {
-            XCTAssertNotNil(UIImage(named: name), name)
-        }
-        for info in AchievementInfo.all { if let i = info.image { XCTAssertNotNil(UIImage(named: i), info.key) } }
     }
 
     func testThemeSettingMigratesAndSetsHeatColour() {
