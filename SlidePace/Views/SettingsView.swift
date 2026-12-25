@@ -22,6 +22,7 @@ struct SettingsView: View {
     @ObservedObject private var relay = RelaySync.shared
     @State private var relayURL = RelaySync.shared.urlText
     @State private var relayToken = ""
+    @State private var linkingLaptop = false
     @Environment(\.openURL) private var openURL
     @State private var backupFile: URL? = nil
     @State private var restoreMessage: String? = nil
@@ -57,6 +58,7 @@ struct SettingsView: View {
         .background(WorldBackdrop(style: .live))
         .navigationTitle(Text("Settings"))
         // on the whole form: hung on a section it opened and closed again
+        .sheet(isPresented: $linkingLaptop) { LaptopLinkSheet().appEnvironment(settings) }
         .sheet(isPresented: $addingReason) { ReasonEditor(tint: settings.theme.accent) { _ in }.appEnvironment(settings) }
         .sheet(item: $forestPage) { page in
             ForestSignInSheet(signIn: page) { answer in
@@ -436,6 +438,8 @@ struct SettingsView: View {
                 Text(e).font(.footnote).foregroundStyle(Palette.over).accessibilityIdentifier("relayError")
             }
             if relay.isConfigured {
+                Button { linkingLaptop = true } label: { Label("Connect a laptop", systemImage: "laptopcomputer") }
+                    .accessibilityIdentifier("relayLaptop")
                 Button(role: .destructive) { relay.forget(); relayURL = "" } label: { Label("Remove link and token", systemImage: "xmark.circle") }
                     .accessibilityIdentifier("relayForget")
             }

@@ -72,6 +72,23 @@ final class LaptopTests: XCTestCase {
         XCTAssertGreaterThan(seen.count, 200)
     }
 
+    /// The square on the iPad holds the link and the token, and a camera can read it.
+    func testTheSquareForTheLaptop() throws {
+        let id = String(repeating: "aB3_-xY9", count: 9), token = String(repeating: "made-up.", count: 5)
+        XCTAssertEqual(LaptopLink.line(url: "https://script.google.com/macros/s/" + id + "/exec", token: token), "SP1|\(id)|\(token)")
+        XCTAssertEqual(LaptopLink.line(url: "http://127.0.0.1:8765/relay", token: "t"), "SP1|http://127.0.0.1:8765/relay|t", "any other link goes over whole")
+        let line = LaptopLink.line(url: "https://script.google.com/macros/s/" + id + "/exec", token: token), square = try XCTUnwrap(LaptopLink.square(line))
+        let f = UIGraphicsImageRendererFormat()
+        f.scale = 1
+        let seen = UIGraphicsImageRenderer(size: CGSize(width: 900, height: 700), format: f).image { c in
+            UIColor.gray.setFill(); c.fill(CGRect(x: 0, y: 0, width: 900, height: 700))
+            UIColor.white.setFill(); c.fill(CGRect(x: 200, y: 100, width: 500, height: 500))
+            square.draw(in: CGRect(x: 236, y: 136, width: 428, height: 428))
+        }
+        let eye = try XCTUnwrap(CIDetector(ofType: CIDetectorTypeQRCode, context: nil, options: [CIDetectorAccuracy: CIDetectorAccuracyHigh]))
+        XCTAssertEqual(eye.features(in: try XCTUnwrap(CIImage(image: seen))).compactMap { ($0 as? CIQRCodeFeature)?.messageString }, [line])
+    }
+
     private static func equal(_ a: Any?, _ b: Any) -> Bool {
         guard let a else { return b is NSNull }
         if let x = a as? [Any], let y = b as? [Any] { return x.count == y.count && zip(x, y).allSatisfy { equal($0, $1) } }

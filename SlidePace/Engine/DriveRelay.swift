@@ -91,8 +91,11 @@ final class RelaySync: ObservableObject {
     var isConfigured: Bool { relay != nil }
     var pending: Bool { defaults.bool(forKey: RelaySync.pendingKey) }
 
+    /// The token, read from the Keychain only when it is needed.
+    var secretToken: String? { Keychain.get(keychainPrefix + RelaySync.tokenKey) }
+
     private var relay: DriveRelay? {
-        guard let token = Keychain.get(keychainPrefix + RelaySync.tokenKey), !token.isEmpty,
+        guard let token = secretToken, !token.isEmpty,
               let url = URL(string: urlText.trimmed), url.scheme == "https" || ((LaunchOptions.isUITest || LaunchOptions.isUnitTest) && url.scheme == "http")
         else { return nil }
         return DriveRelay(url: url, token: token, session: session)

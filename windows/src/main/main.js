@@ -1,5 +1,5 @@
 // SlidePace for Windows: the windows, the files on this laptop, the tray, the keys, and the way to Google Drive.
-import { app, BrowserWindow, Menu, Notification, Tray, dialog, globalShortcut, ipcMain, nativeImage, nativeTheme, net, powerMonitor, powerSaveBlocker, protocol, safeStorage, screen, shell } from 'electron';
+import { app, BrowserWindow, Menu, Notification, Tray, dialog, globalShortcut, ipcMain, nativeImage, nativeTheme, net, powerMonitor, powerSaveBlocker, protocol, safeStorage, screen, session, shell } from 'electron';
 import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL, fileURLToPath } from 'node:url';
 
 const here = import.meta.dirname ?? path.dirname(fileURLToPath(import.meta.url)), args = process.argv, testing = args.includes('--sp-test'), flag = n => args.find(a => a.startsWith(`--${n}=`))?.slice(n.length + 3);
@@ -33,15 +33,20 @@ ipcMain.handle('picture:list', (_, folder) => { try { return fs.readdirSync(file
 
 const secrets = () => { try { const o = JSON.parse(safeStorage.decryptString(fs.readFileSync(file('relay.bin')))); return o && o.url ? o : null; } catch { return null; } };
 ipcMain.handle('relay:has', () => { const s = secrets(); return { url: s?.url ?? '', token: !!s?.token }; });
-ipcMain.handle('relay:set', (_, url, token) => { const old = secrets(), s = { url: String(url || '').trim(), token: String(token || '').trim() || old?.token || '' }; if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(s.url) && !(testing && /^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(s.url))) return { ok: false, error: 'link' }; if (!s.token) return { ok: false, error: 'token' }; try { replace(file('relay.bin'), safeStorage.encryptString(JSON.stringify(s))); fs.rmSync(file('relay.bin.before'), { force: true }); return { ok: true }; } catch { return { ok: false, error: 'locked' }; } });
 ipcMain.handle('relay:forget', () => { fs.rmSync(file('relay.bin'), { force: true }); fs.rmSync(file('relay.bin.before'), { force: true }); });
 const FOLDER = 'SlidePace', MAY_WRITE = /^SlidePace-(laptop|book-[0-9A-Fa-f-]{36})\.json$/, MAY_READ = /^SlidePace-(laptop|backup|content|book-[0-9A-Fa-f-]{36})\.json$/;
 /** One question to his own relay. This laptop writes its own file and the pictures of books, and nothing else in his Drive. */
-ipcMain.handle('relay:call', async (_, action, name, content) => {
-  const s = secrets(); if (!s?.token) return { ok: false, error: 'not set' }; if (action === 'save' ? !MAY_WRITE.test(name) : action === 'get' ? !MAY_READ.test(name) : action !== 'ping') return { ok: false, error: 'not allowed' };
+async function ask(s, action, name, content) {
+  if (!s?.token) return { ok: false, error: 'not set' }; if (action === 'save' ? !MAY_WRITE.test(name) : action === 'get' ? !MAY_READ.test(name) : action !== 'ping') return { ok: false, error: 'not allowed' };
   try { const c = new AbortController(), t = setTimeout(() => c.abort(), 90e3), r = await net.fetch(s.url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, folder: FOLDER, name, content, keepDaily: action === 'save' && name === 'SlidePace-laptop.json', token: s.token }), redirect: 'follow', signal: c.signal }), text = await r.text(); clearTimeout(t); let j = null; try { j = JSON.parse(text); } catch { return { ok: false, error: 'no answer' }; } return { ok: j.ok === true, error: j.error ?? null, content: action === 'get' ? j.content ?? '' : undefined }; }
   catch (e) { return { ok: false, error: e.name === 'AbortError' ? 'slow' : 'offline' }; }
+}
+/** A new link and token are tried first. Only when the relay answers are they locked away; until then the old ones stay. */
+ipcMain.handle('relay:set', async (_, url, token) => {
+  const old = secrets(), s = { url: String(url || '').trim(), token: String(token || '').trim() || old?.token || '' }; if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(s.url) && !(testing && /^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(s.url))) return { ok: false, error: 'link' }; if (!s.token) return { ok: false, error: 'token' };
+  const p = await ask(s, 'ping'); if (!p.ok) return { ok: false, error: p.error ?? 'no answer' }; try { replace(file('relay.bin'), safeStorage.encryptString(JSON.stringify(s))); fs.rmSync(file('relay.bin.before'), { force: true }); return { ok: true }; } catch { return { ok: false, error: 'locked' }; }
 });
+ipcMain.handle('relay:call', (_, action, name, content) => ask(secrets(), action, name, content));
 
 // MARK: windows
 
@@ -51,7 +56,8 @@ const bounds = k => { try { const b = JSON.parse(read(file('windows.json')))[k],
 const remember = (k, w) => { if (!w || w.isDestroyed() || w.isMinimized()) return; let o = {}; try { o = JSON.parse(read(file('windows.json'))) ?? {}; } catch { /* first time */ } o[k] = { ...w.getNormalBounds(), full: w.isMaximized() }; try { replace(file('windows.json'), JSON.stringify(o)); } catch { /* only a comfort */ } };
 function open() {
   const b = bounds('main'), size = flag('size')?.split('x').map(Number); main = new BrowserWindow({ width: size?.[0] ?? b?.width ?? 1380, height: size?.[1] ?? b?.height ?? 880, ...(b && !size ? { x: b.x, y: b.y } : {}), minWidth: 940, minHeight: 620, show: false, frame: false, titleBarStyle: 'hidden', backgroundColor: '#0c0d14', icon: path.join(UI, 'icon.png'), webPreferences: web });
-  if (b?.full && !size) main.maximize(); guard(main); main.loadURL(ORIGIN + '/index.html'); main.once('ready-to-show', () => { if (!args.includes('--hidden')) main.show(); });
+  if (b?.full && !size) main.maximize(); guard(main); main.loadURL(ORIGIN + '/index.html'); // it is shown when its first picture stands, not before: no white flash, no empty window
+  let shown = args.includes('--hidden'); const first = () => { if (!shown && main) { shown = true; main.show(); } }; ipcMain.once('page:ready', first); setTimeout(first, 6000);
   main.on('close', e => { remember('main', main); if (!quitting && (state.session || state.stay) && !testing) { e.preventDefault(); main.hide(); if (state.session && !mini) floating(true); } }); main.on('closed', () => { main = null; if (!quitting && !testing) app.quit(); });
   const say = () => main && !main.isDestroyed() && main.webContents.send('window', { max: main.isMaximized(), full: main.isFullScreen(), focus: main.isFocused(), seen: main.isVisible() && !main.isMinimized() }); for (const k of ['maximize', 'unmaximize', 'enter-full-screen', 'leave-full-screen', 'focus', 'blur', 'show', 'hide', 'minimize', 'restore']) main.on(k, say);
 }
@@ -108,6 +114,8 @@ function serve(request) {
 app.whenReady().then(() => {
   if (!alone || args.includes('--quit')) return;
   if (testing && process.platform === 'linux') safeStorage.setUsePlainTextEncryption(true);
+  // the pages may use the camera (to read the square on the iPad) and the clipboard (pictures of books), and nothing else
+  const may = (what, url, kinds) => String(url).startsWith(ORIGIN) && (['clipboard-read', 'clipboard-sanitized-write', 'fullscreen'].includes(what) || (what === 'media' && !(kinds ?? []).includes('audio'))); session.defaultSession.setPermissionRequestHandler((_, what, say, d) => say(may(what, d.requestingUrl, d.mediaTypes))); session.defaultSession.setPermissionCheckHandler((_, what, from, d) => may(what, from, d?.mediaType ? [d.mediaType] : []));
   protocol.handle('app', serve); Menu.setApplicationMenu(null); nativeTheme.themeSource = 'dark'; open(); try { tray = new Tray(dot(process.platform === 'win32' ? 'tray.ico' : 'tray.png')); tray.on('click', show); menu(); } catch { tray = null; }
   // the lid was closed or the laptop slept: the clock of the session is told how long
   for (const [k, n] of [['suspend', 'sleep'], ['resume', 'wake'], ['lock-screen', 'lock'], ['unlock-screen', 'unlock']]) powerMonitor.on(k, () => main?.webContents.send('power', n)); powerMonitor.on('shutdown', () => { quitting = true; });

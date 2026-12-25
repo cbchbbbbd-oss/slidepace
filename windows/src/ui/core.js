@@ -4,7 +4,7 @@ import { lang, t, f, line, Fmt, isArabic } from '../model/lang.js'; import { GEN
 import { sound } from './sound.js'; import { libraryData, freshBook, ringsToday } from './books.js';
 
 lang.ar = arAll; Object.assign(lang.en, en); lang.forms = forms;
-const pc = window.pc, DEFAULTS = { sound: 'bell', repeatSeconds: 0, countdownMinutes: 60, pomodoroOn: false, restMinutes: 10, pomodoroRounds: 0, pomodoroGoesOn: true, ownWays: [], sheetKind: 'countdown', paceGoesPast: true, askAfterMinutes: 3, callBackMinutes: 10, ownReasons: [], ownerName: '', reviewOn: true, reviewHour: 9, readBooks: [], weekStart: 2, quickMode: 'countdown', keepAwake: true, language: 'en', heatColor: '', dailyGoalHours: 6, theme: 'system', weeklyGoalHours: 30, defaultLessonHours: 2, worldOn: true, worldInSession: true, worldRests: true, worldMotion: 'normal', artStyle: 'automatic', revisionSpeed: 0,
+const pc = window.pc, DEFAULTS = { sound: 'bell', repeatSeconds: 0, countdownMinutes: 60, pomodoroOn: false, restMinutes: 10, pomodoroRounds: 0, pomodoroGoesOn: true, ownWays: [], sheetKind: 'countdown', paceGoesPast: true, askAfterMinutes: 3, callBackMinutes: 10, ownReasons: [], ownerName: '', reviewOn: true, reviewHour: 9, readBooks: [], weekStart: 2, quickMode: 'countdown', keepAwake: true, language: 'en', linkLater: false, heatColor: '', dailyGoalHours: 6, theme: 'system', weeklyGoalHours: 30, defaultLessonHours: 2, worldOn: true, worldInSession: true, worldRests: true, worldMotion: 'normal', artStyle: 'automatic', revisionSpeed: 0,
   // of this laptop alone
   miniOnLeave: true, stay: true, login: false, toasts: true, keys: { toggle: 'CommandOrControl+Alt+Space', next: 'CommandOrControl+Alt+Right', mini: 'CommandOrControl+Alt+M' }, plannedHours: 0, plannedDay: '', pausesOnSleep: true, changed: {}, first: true };
 /** What the iPad calls them, and which ones both should have in common. */
@@ -105,6 +105,13 @@ export class App {
   get fresh() { return freshBook(this, this.now); }
 
   // MARK: the iPad. The laptop writes one file of its own and reads the iPad's; neither ever writes over the other.
+
+  why(e) { return { link: t('The link should look like https://script.google.com/macros/s/…/exec'), token: t('The token is missing.'), locked: t('Windows could not lock the token away.'), unauthorized: t('The token is not the right one.'), offline: t('No internet, or the link does not answer.'), slow: t('Google took too long. It is tried again by itself.'), 'no answer': t('The relay did not answer. Check the link (it ends with /exec).'), 'not found': t('The iPad has not saved a backup in Google Drive yet.'), 'not a backup': t('This is not a SlidePace backup file.') }[e] ?? e; }
+  /** Link and token go to the main process, are locked away there, and are tried out. Then everything from the iPad comes over. */
+  async connect(url, token) {
+    const r = await pc.relay.set(url, token); if (!r.ok) return { ok: false, text: this.why(r.error) }; Object.assign(this.sync, await pc.relay.has(), { error: null });
+    this.owned = false; this.set('linkLater', true); const before = this.store.sessions.length, sec = this.store.seconds(); while (this.sync.busy) await new Promise(q => setTimeout(q, 100)); await this.look(true); const e = this.sync.error; this.tell(); return e && e !== 'not found' ? { ok: false, text: this.why(e) } : { ok: true, sessions: this.store.sessions.length - before, hours: this.store.seconds() - sec };
+  }
 
   sendSoon() { if (!this.sync.token || this.muteSend) return; clearTimeout(this.sending); this.sending = setTimeout(() => this.send(), 4000); }
   /** Once in every run what is already in the laptop's file comes in first, so that a new installation can never empty it. */
