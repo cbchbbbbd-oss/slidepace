@@ -18,6 +18,8 @@ struct SessionScreen: View {
     @State private var confirmEnd = false
     @State private var pausedBeforeEnd = false
     @State private var tapPulse = false
+    /// Writing in the break: the keyboard needs the room of the buttons.
+    @State private var writing = false
     @Environment(\.theme) private var theme
     @Environment(\.colorScheme) private var scheme
     @ObservedObject private var settings = AppSettings.shared
@@ -45,14 +47,18 @@ struct SessionScreen: View {
                     if controller.parts.count > 1 && controller.perSlide == nil { filesRow }
                 }
                 Spacer(minLength: 0)
-                if let plan = controller.pomodoro { roundsRow(plan) }
-                if engine.hasSlides { LapStrip(laps: engine.completedLaps, target: engine.target) }
-                controls(compact: compact)
+                if !writing {
+                    if let plan = controller.pomodoro { roundsRow(plan) }
+                    if engine.hasSlides { LapStrip(laps: engine.completedLaps, target: engine.target) }
+                    controls(compact: compact)
+                }
             }
             .padding(.horizontal, compact ? 14 : 32)
             .padding(.vertical, compact ? 10 : 20)
             .frame(width: geo.size.width, height: geo.size.height)
         }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in writing = controller.rest != nil && !confirmEnd }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in writing = false }
         .background(background.ignoresSafeArea())
         .overlay { if engine.isComplete && controller.pomodoro.map({ $0.isLast(controller.round) }) ?? true { Burst(colors: [accent, ChallengesPanel.gold, theme.accent, .white, .pink]).ignoresSafeArea() } }
         .overlay(alignment: .bottomLeading) { probes }

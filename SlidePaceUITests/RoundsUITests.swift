@@ -141,6 +141,8 @@ final class RoundsUITests: SlidePaceUITestCase {
         waitLabel("resting", equals: "yes", timeout: 40)
         tap("part-0-some")
         type(into: "part-0-field", "7")
+        shot("break-writing")
+        app.typeText("\n")   // the keyboard goes, the buttons come back
         tap("restLonger")
         waitLabel("resting", equals: "yes")
         shot("break-with-file")
