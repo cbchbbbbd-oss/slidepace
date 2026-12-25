@@ -10,9 +10,20 @@ enum Covers {
         if let i = cache.firstIndex(where: { $0.key == key }) { let x = cache.remove(at: i); cache.append(x); return x.value }
         guard let p = FrameRenderer.still(id, width: width) else { return nil }
         cache.append((key, p))
-        // big pictures are not kept for long
-        if cache.count > 14 { cache.removeFirst() }
+        // about 60 MB at most: big pictures are not kept for long
+        while cache.count > 1, cache.reduce(0, { $0 + $1.value.0.size.width * $1.value.0.size.height }) > 15_000_000 { cache.removeFirst() }
         return p
+    }
+
+    /// The colours of a world without its shapes, to lie behind a book. (A handful of dots, drawn large: no blur to work out for every frame.)
+    static func haze(_ t: Theme) -> UIImage? {
+        guard let i = WorldLibrary.shared.postcard(t.worldID(.dark)) else { return nil }
+        let f = UIGraphicsImageRendererFormat()
+        f.scale = 1; f.opaque = true
+        return UIGraphicsImageRenderer(size: CGSize(width: 20, height: 15), format: f).image { c in
+            c.cgContext.interpolationQuality = .high
+            i.draw(in: CGRect(x: 0, y: 0, width: 20, height: 15))
+        }
     }
 
     /// Worlds that can be on a cover. Your own come first.

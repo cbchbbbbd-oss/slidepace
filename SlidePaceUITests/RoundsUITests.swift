@@ -49,8 +49,13 @@ final class RoundsUITests: SlidePaceUITestCase {
         wait("timerLabel", timeout: 10)
         waitLabel("sessionMethod", contains: "Group work"); waitLabel("sessionMethod", contains: "Questions")
         wait("liveFile-0"); wait("liveFile-1")
-        tap("liveFile-0")
+        waitLabel("nowFile", equals: "Cell injury.pdf")
         XCTAssertTrue(el("liveFile-0").isSelected)
+        sleep(3)
+        // done with the first: the second begins, and the clock never stops
+        tap("nowFinished")
+        waitLabel("nowFile", equals: "Neoplasia I.pdf"); waitLabel("finishLine", contains: "Cell injury.pdf")
+        XCTAssertTrue(el("liveFile-1").isSelected)
         shot("studying-two-files")
         sleep(3)
 

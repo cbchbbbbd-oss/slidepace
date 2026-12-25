@@ -192,7 +192,8 @@ private struct Turning: View, Animatable {
     var body: some View {
         let arabic = Lang.isArabic, angle = open * 180, side: CGFloat = arabic ? -1 : 1
         ZStack {
-            sheet(arabic ? left : right)
+            // under the closed cover it would show at the rounded corners
+            sheet(arabic ? left : right).opacity(open > 0 ? 1 : 0)
             Group {
                 if angle < 90 { Image(uiImage: cover).resizable().frame(width: page.width, height: page.height) } else { sheet(arabic ? right : left).scaleEffect(x: -1) }
             }
@@ -237,6 +238,9 @@ struct BookReader: View {
     @State private var index = 0
     @State private var open = 0.0
     @State private var settled = false
+    /// The first two pages are printed.
+    @State private var ready = false
+    @State private var haze: UIImage?
     @State private var files: Shared?
     @State private var printing: Double?
     @State private var choosing = false
@@ -282,12 +286,19 @@ struct BookReader: View {
         p.pixels = (width * pixel).rounded()
         // the page on top stays on top when the iPad is turned
         if double { index -= index % 2 }
-        printer = p
         guard first else { return }
+        // the screen has slid in; the closed book lies on the table; the first pages are printed while you look at it
+        try? await Task.sleep(for: .milliseconds(250))
+        haze = Covers.haze(p.content.world)
+        _ = p.cover
+        withAnimation(.easeOut(duration: 0.3)) { printer = p }
         Covers.keep(period, settings: settings)
         if !p.content.review.soFar { settings.readBooks.insert(period.id) }
-        try? await Task.sleep(for: .milliseconds(LaunchOptions.isUITest ? 200 : 750))
-        turn(open: true)
+        try? await Task.sleep(for: .milliseconds(350))
+        _ = p.page(index); _ = p.page(index + 1)
+        ready = true
+        try? await Task.sleep(for: .milliseconds(300))
+        if open == 0 { turn(open: true) }
     }
 
     private func turn(open on: Bool, then: (() -> Void)? = nil) {
@@ -306,8 +317,12 @@ struct BookReader: View {
         guard let old = printer else { return }
         let p = BookPrinter(BookContent(period: period, store: store, settings: settings))
         p.pixels = old.pixels
-        printer = nil
-        DispatchQueue.main.async { printer = p }
+        haze = Covers.haze(p.content.world)
+        // closed for a moment, so you see the new cover
+        turn(open: false) {
+            printer = p
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { turn(open: true) }
+        }
     }
 
     // MARK: What lies on the table
@@ -315,8 +330,8 @@ struct BookReader: View {
     private var table: some View {
         ZStack {
             Color(red: 0.07, green: 0.055, blue: 0.045)
-            if let t = printer?.content.world, let i = WorldLibrary.shared.postcard(t.worldID(.dark)) {
-                GeometryReader { g in Image(uiImage: i).resizable().scaledToFill().frame(width: g.size.width, height: g.size.height).blur(radius: 34, opaque: true).clipped() }
+            if let haze {
+                GeometryReader { g in Image(uiImage: haze).resizable().interpolation(.high).scaledToFill().frame(width: g.size.width, height: g.size.height).clipped() }
                 Color.black.opacity(0.46)
             }
             RadialGradient(colors: [.clear, .black.opacity(0.6)], center: .center, startRadius: 260, endRadius: 900)
@@ -326,7 +341,7 @@ struct BookReader: View {
     }
 
     @ViewBuilder private func book(_ p: BookPrinter, page: CGSize, double: Bool) -> some View {
-        let left = double ? p.page(Lang.isArabic ? index + 1 : index) : p.page(index), right = double ? p.page(Lang.isArabic ? index : index + 1) : p.page(index)
+        let blank = UIImage(), left = !ready ? blank : double ? p.page(Lang.isArabic ? index + 1 : index) : p.page(index), right = !ready ? blank : double ? p.page(Lang.isArabic ? index : index + 1) : p.page(index)
         ZStack {
             if double {
                 // the boards of the cover under the pages
@@ -342,7 +357,7 @@ struct BookReader: View {
             } else if double {
                 Turning(open: open, cover: p.cover, left: left, right: right, page: page)
                     .shadow(color: .black.opacity(0.55), radius: 26, y: 18)
-                    .onTapGesture { if open == 0 { turn(open: true) } }
+                    .onTapGesture { if open == 0, ready { turn(open: true) } }
                     .accessibilityElement(children: .ignore).accessibilityLabel(Text(verbatim: period.title)).accessibilityAddTraits(.isButton).accessibilityIdentifier("bookClosed")
             } else {
                 // one page at a time: the cover swings away

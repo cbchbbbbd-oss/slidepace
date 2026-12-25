@@ -667,6 +667,12 @@ final class Store: ObservableObject {
                                          mode: stopwatch ? .stopwatch : .slides, pagesPlanned: pages, pagesDone: pages,
                                          source: dayOffset > 200 ? .forest : .app))
                 made[made.count - 1].committeeID = dayOffset < 45 ? c304.id : dayOffset < 120 ? c303.id : nil
+                if LaunchOptions.demoStops, dayOffset < 90 {
+                    let n = made.count * 7919 % 97, length = 60 + Double(n * n) / 7
+                    made[made.count - 1].pauses = [StudyPause(start: start.addingTimeInterval(active * 0.45), seconds: length, after: active * 0.45, reason: ["messages", "prayer", "scrolling", "coffee", "food", nil, "messages", "talk"][n % 8])]
+                    made[made.count - 1].endedAt = start.addingTimeInterval(active + length)
+                    made[made.count - 1].method = ["reading", "questions", "reading,flashcards", "revision"][n % 4]
+                }
             }
             for (i, f) in d.3.enumerated() {
                 lessons.append(PlannedLesson(subjectID: s.id, committeeID: c304.id, name: f, pages: k == 3 ? 40 : nil,

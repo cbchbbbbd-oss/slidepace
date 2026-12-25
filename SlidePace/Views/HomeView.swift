@@ -435,6 +435,7 @@ struct HomeTopBar: View {
             link("trophy", "Achievements", "achievementsButton") { AchievementsScreen() }
             link("square.grid.3x3", "Heatmap", "heatmapButton") { HeatmapScreen() }
             link("chart.bar.xaxis", "Statistics", "statsButton") { StatsView() }
+            link("books.vertical", "The shelf", "shelfButton") { ShelfScreen() }
             link("sparkles", "Worlds", "worldsButton") { WorldsScreen() }
             link("gearshape", "Settings", "settingsButton") { SettingsView() }
         }

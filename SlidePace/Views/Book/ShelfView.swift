@@ -7,7 +7,7 @@ enum Thumbs {
     static func cover(_ p: ReviewPeriod, settings: AppSettings) -> UIImage {
         let w = Covers.theme(for: p, settings: settings), key = "\(p.id)|\(w.id)|\(settings.ownerName)|\(Lang.code)"
         if let i = cache[key] { return i }
-        let i = BookPrinter.cover(p, name: settings.ownerName.trimmed, world: w, scale: 0.85, small: true)
+        let i = BookPrinter.cover(p, name: settings.ownerName.trimmed, world: w, scale: 0.6, small: true)
         if cache.count > 60 { cache.removeAll() }
         cache[key] = i
         return i

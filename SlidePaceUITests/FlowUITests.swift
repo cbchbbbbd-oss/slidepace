@@ -248,7 +248,7 @@ final class FlowUITests: SlidePaceUITestCase {
 
         // Session screen
         wait("timerLabel", timeout: 10)
-        waitLabel("sessionFile", equals: "Lecture 3 - Inflammation")
+        waitLabel("nowFile", equals: "Lecture 3 - Inflammation")
         waitLabel("slideNumber", equals: "Slide 1")
         XCTAssertFalse(el("undoButton").isEnabled)
         // Limit −/+ inside the session

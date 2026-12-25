@@ -358,7 +358,7 @@ final class SessionController: ObservableObject, Identifiable {
 
     /// Back at work. A longer stop is asked about, unless you said before you left what it was for.
     private func resumed(after stops: Int) {
-        guard settings.askAfterMinutes > 0, engine.pauses.count > stops, let p = engine.pauses.last, p.reason == nil, p.seconds >= Double(settings.askAfterMinutes) * 60 - 1 else { question = nil; return }
+        guard settings.askAfterMinutes > 0, engine.pauses.count > stops, let p = engine.pauses.last, p.reason == nil, p.seconds >= LaunchOptions.askAfterSeconds ?? Double(settings.askAfterMinutes) * 60 - 1 else { question = nil; return }
         question = p
     }
 
