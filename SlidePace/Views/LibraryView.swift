@@ -20,7 +20,7 @@ struct LibraryScreen: View {
     var body: some View {
         ZStack {
             Color(red: 0.043, green: 0.027, blue: 0.02).ignoresSafeArea()
-            LibraryPage(desk: desk, store: store, settings: settings, open: open).ignoresSafeArea()
+            LibraryPage(desk: desk, store: store, settings: settings, open: open).id(desk.round).ignoresSafeArea()
             if desk.trouble {
                 VStack(spacing: 16) {
                     ArtIcon(name: "lantern", size: 84)
@@ -85,25 +85,36 @@ final class LibraryDesk: NSObject, ObservableObject, WKScriptMessageHandler, WKN
     weak var page: WKWebView?
     private var printing: (name: String, pdf: PDFDocument)?
     private var starts = 0
+    /// A new number is a new page, drawn by a new process.
+    @Published private(set) var round = 0
+    private var againByItself = false
+    /// How it is entered this time. It stays so when the page has to be made a second time.
+    var gate: String?
 
     struct Parcel: Identifiable { let id = UUID(); var files: [URL] }
 
     var hasOwnCover: Bool { cover.map { FileManager.default.fileExists(atPath: LibraryData.coversFolder.appendingPathComponent("\($0.id).jpg").path) } ?? false }
 
-    func reload() { trouble = false; state = "loading"; starts = 0; page?.reload(); watch() }
+    func reload() { trouble = false; state = "loading"; round += 1 }
 
-    /// If the shelf has not appeared after a while, says so instead of staying dark.
+    /// If the shelf has not appeared after a while the page is made anew, once. If that doesn't help either, it says so instead of staying dark.
     func watch() {
         starts += 1
-        let mine = starts
-        DispatchQueue.main.asyncAfter(deadline: .now() + (LaunchOptions.isUITest ? 240 : 30)) { [weak self] in if let self, self.starts == mine, self.state == "loading" { self.trouble = true } }
+        let mine = starts, slow = LaunchOptions.isUITest
+        DispatchQueue.main.asyncAfter(deadline: .now() + (slow ? 100 : 12)) { [weak self] in
+            guard let self, self.starts == mine, self.state == "loading", !self.trouble, !self.againByItself else { return }
+            self.againByItself = true
+            print("library: nothing came, the page is made anew")
+            self.round += 1
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + (slow ? 240 : 30)) { [weak self] in if let self, self.starts == mine, self.state == "loading" { self.trouble = true } }
     }
 
     func userContentController(_ c: WKUserContentController, didReceive message: WKScriptMessage) {
         guard message.frameInfo.isMainFrame, let m = message.body as? [String: Any], let t = m["t"] as? String else { return }
         let key = m["key"] as? String ?? ""
         switch t {
-        case "ready": trouble = false; state = "ready"
+        case "ready": trouble = false; state = "ready"; againByItself = false; gate = "none"
         case "state":
             state = [m["state"] as? String ?? "", key].filter { !$0.isEmpty }.joined(separator: " ")
             if let p = m["at"] as? [Double], p.count == 2 { place = String(format: "%.4f %.4f", p[0], p[1]) }
@@ -319,7 +330,8 @@ private struct LibraryPage: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let c = WKWebViewConfiguration()
         // the doors open once; if the system had to take the pages away, they come back without them
-        var gate: String? = open == nil || open == LibraryBell.addBook ? LibraryGate.next() : LaunchOptions.isUITest ? "none" : "ajar"
+        if desk.gate == nil { desk.gate = open == nil || open == LibraryBell.addBook ? LibraryGate.next() : LaunchOptions.isUITest ? "none" : "ajar" }
+        var gate = desk.gate
         c.setURLSchemeHandler(LibraryFiles { [store, settings, open] in defer { gate = "none" }; return LibraryData.json(store: store, settings: settings, open: open, gate: gate) }, forURLScheme: LibraryFiles.scheme)
         c.userContentController.add(desk, name: "library")
         c.websiteDataStore = .default()

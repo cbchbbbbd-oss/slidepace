@@ -24,7 +24,7 @@ ipcMain.on('disk:save', (e, text) => { try { replace(file('data.json'), text); e
 ipcMain.on('disk:live', (e, text) => { try { if (text) replace(file('live.json'), text); else fs.rmSync(file('live.json'), { force: true }); e.returnValue = true; } catch (x) { e.returnValue = x.message; } });
 for (const [k, n] of [['settings', 'settings.json'], ['places', 'places.json']]) ipcMain.on('disk:' + k, (_, text) => { try { replace(file(n), text); } catch { /* tried again with the next change */ } });
 const safe = n => /^[\w-]{1,80}\.(jpg|png|webp)$/.test(n);
-ipcMain.handle('picture:keep', (_, folder, name, bytes) => { if (!['books', 'covers', 'mine'].includes(folder) || !safe(name)) return false; replace(file(folder, name), Buffer.from(bytes)); fs.rmSync(file(folder, name + '.before'), { force: true }); return true; });
+ipcMain.handle('picture:keep', (_, folder, name, bytes) => { if (!['books', 'covers', 'mine'].includes(folder) || !(safe(name) || (folder === 'mine' && FILM.test(name)))) return false; replace(file(folder, name), Buffer.from(bytes)); fs.rmSync(file(folder, name + '.before'), { force: true }); return true; });
 ipcMain.handle('picture:read', (_, folder, name) => { if (!['books', 'covers', 'mine'].includes(folder) || !safe(name)) return null; try { return fs.readFileSync(file(folder, name)); } catch { return null; } });
 ipcMain.handle('picture:drop', (_, folder, name) => { if (['books', 'covers', 'mine'].includes(folder) && safe(name)) fs.rmSync(file(folder, name), { force: true }); });
 const FILM = /^my-[a-z0-9]{4,12}\.(mp4|webm|mov|m4v|gif)$/;
@@ -42,7 +42,7 @@ ipcMain.handle('picture:list', (_, folder) => { try { return fs.readdirSync(file
 const secrets = () => { try { const o = JSON.parse(safeStorage.decryptString(fs.readFileSync(file('relay.bin')))); return o && o.url ? o : null; } catch { return null; } };
 ipcMain.handle('relay:has', () => { const s = secrets(); return { url: s?.url ?? '', token: !!s?.token }; });
 ipcMain.handle('relay:forget', () => { fs.rmSync(file('relay.bin'), { force: true }); fs.rmSync(file('relay.bin.before'), { force: true }); });
-const FOLDER = 'SlidePace', MAY_WRITE = /^SlidePace-(laptop|book-[0-9A-Fa-f-]{36})\.json$/, MAY_READ = /^SlidePace-(laptop|backup|content|book-[0-9A-Fa-f-]{36})\.json$/;
+const FOLDER = 'SlidePace', MAY_WRITE = /^SlidePace-(laptop|book-[0-9A-Fa-f-]{36})\.json$/, MAY_READ = /^SlidePace-(laptop|backup|content|book-[0-9A-Fa-f-]{36}|picture-cover-\d{4}-\d\d|picture-my-[a-z0-9]{4,12})\.json$/;
 /** One question to his own relay. This laptop writes its own file and the pictures of books, and nothing else in his Drive. */
 async function ask(s, action, name, content) {
   if (!s?.token) return { ok: false, error: 'not set' }; if (action === 'save' ? !MAY_WRITE.test(name) : action === 'get' ? !MAY_READ.test(name) : action !== 'ping') return { ok: false, error: 'not allowed' };

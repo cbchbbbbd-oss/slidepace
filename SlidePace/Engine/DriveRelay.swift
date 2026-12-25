@@ -76,6 +76,7 @@ final class RelaySync: ObservableObject {
     private let defaults: UserDefaults
     private let keychainPrefix: String
     var session: URLSession = .shared
+    var pictures = OwnPictures()
     private var lastAttempt = Date.distantPast
     private var lastLook = Date.distantPast
     private static let laptopSeenKey = "relayLaptopSeen"
@@ -147,11 +148,12 @@ final class RelaySync: ObservableObject {
         isBusy = true
         defer { isBusy = false }
         do {
-            let backup = try store.backupData(settings: settings.backupValues().merging(["laptopSeen": String(laptopSeen)]) { $1 })
+            let backup = try store.backupData(settings: settings.backupValues().merging(["laptopSeen": String(laptopSeen), OwnPictures.key: OwnPictures.text(pictures.marks)]) { $1 })
             try await relay.save(folder: RelaySync.folder, name: RelaySync.backupName, text: String(decoding: backup, as: UTF8.self))
             let log = StudyLog.csv(sessions: store.sessions, notes: store.notes, committees: store.committeeNames)
             try await relay.save(folder: RelaySync.folder, name: RelaySync.logName, text: log, keepDaily: false)
             await sendBooks(store: store)
+            await sendPictures()
             lastSaved = Date()
             defaults.set(lastSaved, forKey: RelaySync.lastKey)
             defaults.set(false, forKey: RelaySync.pendingKey)
@@ -179,6 +181,7 @@ final class RelaySync: ObservableObject {
             let r = store.merge(b)
             if fresh { settings.apply(backup: b.settings) }
             await fetchBooks(store: store)
+            await fetchPictures(OwnPictures.listed(b.settings[OwnPictures.key]))
             error = nil
             status = Lang.f("Brought back: %@ sessions, %@ lessons, %@ coffees, %@ achievements",
                             Fmt.num(r.sessions), Fmt.num(r.lessons), Fmt.num(r.coffee), Fmt.num(r.achievements))
@@ -220,6 +223,38 @@ final class RelaySync: ObservableObject {
             if p.mark == BookPictures.mark(b) { BookPictures.keep(b); n += 1 }
         }
         if n > 0 { store.objectWillChange.send() }
+        return n
+    }
+
+    // MARK: Your own pictures
+
+    private static let picturesKey = "relayPicturesSent"
+    private var sentPictures: [String: String] {
+        get { defaults.dictionary(forKey: RelaySync.picturesKey) as? [String: String] ?? [:] }
+        set { defaults.set(newValue, forKey: RelaySync.picturesKey) }
+    }
+
+    /// The covers you chose and the backgrounds you made: one file for each, sent once, and again when it was changed.
+    func sendPictures() async {
+        guard let relay else { return }
+        for (name, mark) in pictures.marks.sorted(by: { $0.key < $1.key }) where sentPictures[name] != mark {
+            guard let p = pictures.parcel(name), let d = try? Store.makeEncoder().encode(p) else { continue }
+            // no connection: the next backup tries again
+            guard (try? await relay.save(folder: RelaySync.folder, name: PictureParcel.file(name), text: String(decoding: d, as: UTF8.self), keepDaily: false)) != nil else { return }
+            sentPictures[name] = mark
+        }
+    }
+
+    /// Those the backup speaks of and this iPad doesn't have, after installing anew.
+    @discardableResult
+    func fetchPictures(_ listed: [String: String]) async -> Int {
+        guard let relay else { return 0 }
+        var n = 0
+        for name in listed.keys.sorted() where !pictures.has(name) {
+            guard let text = try? await relay.get(folder: RelaySync.folder, name: PictureParcel.file(name)), let p = try? Store.makeDecoder().decode(PictureParcel.self, from: Data(text.utf8)), p.name == name, pictures.put(p) else { continue }
+            sentPictures[name] = pictures.marks[name]
+            n += 1
+        }
         return n
     }
 
