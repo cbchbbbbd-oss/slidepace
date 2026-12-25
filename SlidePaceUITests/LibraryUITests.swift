@@ -133,10 +133,12 @@ final class LibraryUITests: SlidePaceUITestCase {
         // sitting down with it
         wait("readingTitle", timeout: 20); waitLabel("readingTitle", equals: "The Old Man")
         shot("reading-start")
-        app.segmentedControls["readingClock"].firstMatch.buttons["Count down"].tap(); wait("lengthValue")
+        let up = app.staticTexts["The clock counts up until you close the book."].firstMatch
+        XCTAssertTrue(up.waitForExistence(timeout: 6))
+        app.segmentedControls["readingClock"].firstMatch.buttons["Count down"].tap(); XCTAssertTrue(up.waitForNonExistence(timeout: 8))
         tap("length-25")
         shot("reading-start-down")
-        app.segmentedControls["readingClock"].firstMatch.buttons["Count up"].tap(); waitGone("lengthValue")
+        app.segmentedControls["readingClock"].firstMatch.buttons["Count up"].tap(); XCTAssertTrue(up.waitForExistence(timeout: 8))
         type(into: "readingFrom", "5", clear: true)
         for _ in 0..<3 { tap("readingStart"); if el("timerLabel").waitForExistence(timeout: 6) { break } }
         waitLabel("sessionSubject", equals: "The Old Man"); waitLabel("dialStatus", contains: "eading"); waitLabel("readingWhere", contains: "5")

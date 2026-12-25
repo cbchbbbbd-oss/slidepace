@@ -42,7 +42,8 @@ class SlidePaceUITestCase: XCTestCase {
 
     func tap(_ id: String, file: StaticString = #filePath, line: UInt = #line) {
         let e = wait(id, file: file, line: line)
-        e.tap()
+        // the page behind a sheet can hold something of the same name: the one in front is meant
+        if !e.isHittable, let front = app.descendants(matching: .any).matching(identifier: id).allElementsBoundByIndex.last(where: \.isHittable) { front.tap() } else { e.tap() }
     }
 
     func label(_ id: String) -> String { el(id).label }
