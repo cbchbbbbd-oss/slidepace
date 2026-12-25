@@ -534,6 +534,60 @@ final class ForestTests: XCTestCase {
         XCTAssertTrue(StubProtocol.requests.filter { $0.0.httpMethod == "POST" }.isEmpty, "each session is planted once")
     }
 
+    /// Answers like Forest: a list of sessions with their trees, and the profile's own totals.
+    private func serve(_ plants: [(id: Int, start: Date, minutes: Double, trees: Int)], profile: String, limit: Int = .max) {
+        let old = StubProtocol.responder!
+        func line(_ p: (id: Int, start: Date, minutes: Double, trees: Int)) -> String {
+            let from = ForestSync.formatDate(p.start), to = ForestSync.formatDate(p.start.addingTimeInterval(p.minutes * 60))
+            let trees = Array(repeating: #"{"id":1,"tree_type":3,"is_dead":false}"#, count: p.trees).joined(separator: ",")
+            return #"{"id":\#(p.id),"user_id":7,"start_time":"\#(from)","end_time":"\#(to)","tag":3,"is_success":true,"trees":[\#(trees)]}"#
+        }
+        StubProtocol.responder = { req, body in
+            let path = req.url!.path
+            if path.hasSuffix("/users/7") { return (200, Data(profile.utf8)) }
+            guard path.hasSuffix("/plants"), req.httpMethod == "GET" else { return old(req, body) }
+            let from = URLComponents(url: req.url!, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "from_date" }?.value.flatMap(ForestSync.parseDate) ?? .distantPast
+            let l = plants.filter { $0.start >= from }.sorted { $0.start < $1.start }.prefix(limit)
+            return (200, Data(("[" + l.map(line).joined(separator: ",") + "]").utf8))
+        }
+    }
+
+    func testLongSessionsGrowSeveralTreesAndNothingIsMissing() async {
+        let day = ForestSync.parseDate("2025-01-10T08:00:00Z")!
+        serve([(1, day, 120, 4), (2, day.addingTimeInterval(86400), 60, 2), (3, day.addingTimeInterval(2 * 86400), 25, 1)],
+              profile: #"{"id":7,"health_tree_count":7,"dead_tree_count":0,"total_minutes":205}"#)
+        await forest.signIn(email: "me@x.com", password: "pw", store: store, settings: settings)
+        let c = forest.check!
+        XCTAssertEqual([c.inForest, c.here, c.trees, c.profileTrees], [3, 3, 7, 7])
+        XCTAssertEqual(c.hours, 205.0 / 60, accuracy: 0.001)
+        XCTAssertTrue(c.complete)
+        XCTAssertFalse(c.gap, "7 trees grew in 3 sessions: nothing is missing")
+        XCTAssertTrue(ForestCheckLines.forest(c).contains("3 sessions · 7 trees"))
+        XCTAssertTrue(ForestCheckLines.verdict(c)!.hasPrefix("All of it is here"))
+        XCTAssertEqual(StubProtocol.requests.filter { $0.0.url!.path.hasSuffix("/plants") }.count, 2, "no need to ask again")
+    }
+
+    func testAnAnswerCutShortIsCompletedPieceByPiece() async {
+        // the server never hands over more than 40 sessions at once
+        let day = ForestSync.parseDate("2024-10-27T08:00:00Z")!
+        let all = (0..<150).map { (id: $0 + 1, start: day.addingTimeInterval(Double($0) * 3 * 86400), minutes: 60.0, trees: 2) }
+        serve(all, profile: #"{"health_tree_count":300,"dead_tree_count":0,"total_minutes":9000}"#, limit: 40)
+        await forest.signIn(email: "me@x.com", password: "pw", store: store, settings: settings)
+        XCTAssertEqual(forest.check?.inForest, 150)
+        XCTAssertEqual(store.sessions.count, 150, "every session arrived, once")
+        XCTAssertEqual(forest.check?.gap, false)
+    }
+
+    func testARealGapIsSaidPlainly() async {
+        let day = ForestSync.parseDate("2025-01-10T08:00:00Z")!
+        serve([(1, day, 120, 4)], profile: #"{"health_tree_count":40,"dead_tree_count":2,"total_minutes":1200}"#)
+        await forest.signIn(email: "me@x.com", password: "pw", store: store, settings: settings)
+        XCTAssertEqual(forest.check?.gap, true)
+        XCTAssertTrue(ForestCheckLines.verdict(forest.check!)!.contains("Nothing is lost"))
+        // a profile without totals says nothing either way
+        XCTAssertNil(ForestCheckLines.verdict(ForestCheck(inForest: 3, here: 3, hours: 2)))
+    }
+
     func testTokenParsing() {
         XCTAssertEqual(ForestSync.findToken(in: Data(#"{"user":{"remember_token":"abc"}}"#.utf8)), "abc")
         XCTAssertNil(ForestSync.findToken(in: Data("[]".utf8)))

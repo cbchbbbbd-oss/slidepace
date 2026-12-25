@@ -22,7 +22,8 @@ for d in range(0, 3 * 365):
             PLANTS.append({"id": pid, "start_time": start.isoformat(timespec="milliseconds").replace("+00:00", "Z"),
                            "end_time": (start + timedelta(minutes=mins)).isoformat(timespec="milliseconds").replace("+00:00", "Z"),
                            "tag": rng.choice([1, 1, 2, 3, 0]), "note": rng.choice(["", "Lecture", "Revision"]),
-                           "is_success": rng.random() > 0.05, "user_id": 7})
+                           "is_success": rng.random() > 0.05, "user_id": 7,
+                           "trees": [{"id": pid * 10 + k, "tree_type": 114, "is_dead": False, "phase": 4} for k in range(max(1, mins // 30))]})   # long sessions grow several trees
             pid += 1
 PLANTED = []
 CHALLENGES = {}   # one-time codes and the challenge each was made for
@@ -74,8 +75,11 @@ class H(BaseHTTPRequestHandler):
         if u.path == "/api/v1/tags":
             return self.send(200, {"tags": TAGS})
         if u.path == "/api/v1/users/7":
-            alive = [p for p in PLANTS + PLANTED if p["is_success"]]
-            return self.send(200, {"id": 7, "health_tree_count": len(alive), "dead_tree_count": len(PLANTS) + len(PLANTED) - len(alive), "total_minutes": 0})
+            everything = PLANTS + PLANTED
+            trees = {ok: sum(len(p.get("trees") or [1]) for p in everything if bool(p["is_success"]) == ok) for ok in (True, False)}
+            at = lambda s: datetime.fromisoformat(s.replace("Z", "+00:00"))
+            minutes = int(sum((at(p["end_time"]) - at(p["start_time"])).total_seconds() for p in everything) // 60)
+            return self.send(200, {"id": 7, "health_tree_count": trees[True], "dead_tree_count": trees[False], "total_minutes": minutes})
         if u.path == "/api/v1/plants":
             q = parse_qs(u.query)
             since = q.get("from_date", ["1970-01-01T00:00:00.000Z"])[0]

@@ -752,6 +752,7 @@ final class FeatureUITests: SlidePaceUITestCase {
         XCTAssertGreaterThan(count, 300, "three years of Forest history")
         waitLabel("sessionCount", equals: String(count))
         waitLabel("forestCheck", contains: String(count))   // every Forest session is here
+        waitLabel("forestVerdict", contains: "All of it is here")   // and Forest's own total agrees, though it counts trees
         shot("forest-checked")
         goBack()
         wait("subject-Pathology", timeout: 10)   // Forest tags became subjects

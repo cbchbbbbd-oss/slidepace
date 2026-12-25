@@ -29,8 +29,8 @@ enum Keychain {
     }
 }
 
-/// A plant (focus session) as Forest's server describes it.
-struct ForestPlant: Decodable, Equatable {
+/// A plant (focus session) as Forest's server describes it. One long session grows several trees.
+struct ForestPlant: Equatable {
     var id: Int
     var user_id: Int? = nil
     var start_time: String
@@ -39,6 +39,26 @@ struct ForestPlant: Decodable, Equatable {
     var note: String?
     var is_success: Bool?
     var deleted: Bool?
+    /// Trees that grew in this session, when the server says.
+    var trees: Int? = nil
+}
+
+extension ForestPlant: Decodable {
+    private enum Key: String, CodingKey { case id, user_id, start_time, end_time, tag, note, is_success, deleted, trees }
+    private struct Anything: Decodable { init(from d: Decoder) throws {} }
+
+    init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: Key.self)
+        id = try c.decode(Int.self, forKey: .id)
+        user_id = try c.decodeIfPresent(Int.self, forKey: .user_id)
+        start_time = try c.decode(String.self, forKey: .start_time)
+        end_time = try c.decode(String.self, forKey: .end_time)
+        tag = try c.decodeIfPresent(Int.self, forKey: .tag)
+        note = try c.decodeIfPresent(String.self, forKey: .note)
+        is_success = try c.decodeIfPresent(Bool.self, forKey: .is_success)
+        deleted = try c.decodeIfPresent(Bool.self, forKey: .deleted)
+        trees = (try? c.decodeIfPresent([Anything].self, forKey: .trees))??.count
+    }
 }
 
 struct ForestTag: Decodable, Equatable {
@@ -62,13 +82,47 @@ struct ForestProfile: Decodable, Equatable {
 
 /// The result of comparing Forest with SlidePace.
 struct ForestCheck: Equatable {
+    /// Sessions the server handed over, and how many of them are here.
     var inForest: Int
     var here: Int
     var hours: Double
     var oldest: Date?
-    /// Trees Forest counts on your profile, when it says.
-    var profileTrees: Int?
+    /// Trees that grew in those sessions: a long session grows several.
+    var trees: Int? = nil
+    /// What Forest counts on your profile, when it says.
+    var profileTrees: Int? = nil
+    var profileHours: Double? = nil
+
+    /// Everything the server handed over is here.
     var complete: Bool { here >= inForest }
+
+    /// How much of what your profile counts was handed over (1 = all of it). Hours tell more than trees; nil when Forest gives neither.
+    var share: Double? {
+        if let h = profileHours, h > 0 { return min(1, hours / h) }
+        if let all = profileTrees, all > 0, let trees { return min(1, Double(trees) / Double(all)) }
+        return nil
+    }
+    /// Forest rounds every session to whole minutes, so a little less is still everything.
+    var gap: Bool { (share ?? 1) < 0.98 }
+}
+
+/// The comparison in words.
+enum ForestCheckLines {
+    @MainActor static func forest(_ c: ForestCheck) -> String {
+        let hours = Fmt.duration(c.hours * 3600)
+        guard let t = c.trees else { return Lang.f("%@ sessions · %@", Fmt.num(c.inForest), hours) }
+        return Lang.f("%@ sessions · %@ trees · %@", Fmt.num(c.inForest), Fmt.num(t), hours)
+    }
+
+    @MainActor static func verdict(_ c: ForestCheck) -> String? {
+        guard c.share != nil else { return nil }
+        if c.gap {
+            if let h = c.profileHours { return Lang.f("Forest's profile counts %@, but its server handed over %@. Nothing is lost: bring in everything again later.", Fmt.duration(h * 3600), Fmt.duration(c.hours * 3600)) }
+            return Lang.f("Forest's profile counts %@ trees, but its server handed over %@. Nothing is lost: bring in everything again later.", Fmt.num(c.profileTrees ?? 0), Fmt.num(c.trees ?? 0))
+        }
+        if let n = c.profileTrees { return Lang.f("All of it is here. Your Forest profile counts %@ trees, because a long session grows more than one.", Fmt.num(n)) }
+        return Lang.t("All of it is here. Forest's own total says the same.")
+    }
 }
 
 /// Two-way link with Forest, through the same (unofficial) server the Forest browser extension uses.
@@ -266,8 +320,8 @@ final class ForestSync: ObservableObject {
             var plants = try await plants(since: everything ? Date(timeIntervalSince1970: 1_262_304_000) : store.sync.forestLastPull!.addingTimeInterval(-3 * 86400))
             if everything {
                 // asked both ways, in case the server limits one of them
-                var ids = Set(plants.map(\.id))
-                if let more = try? await self.plants(since: nil) { plants += more.filter { ids.insert($0.id).inserted } }
+                plants = ForestSync.merged(plants, (try? await self.plants(since: nil)) ?? [])
+                plants = await fillGaps(plants)
             }
             // Forest and SlidePace running at the same time are one hour of study, not two
             let trees = ForestSync.grown(plants)
@@ -282,22 +336,62 @@ final class ForestSync: ObservableObject {
             status = Lang.f("Imported %@ sessions from Forest", String(made.count))
             if everything {
                 defaults.set(Date(), forKey: ForestSync.fullKey)
-                check = await compare(plants, store: store)
+                check = compare(plants, store: store)
             }
         } catch {
             status = error.localizedDescription
         }
     }
 
-    /// Counts every Forest session against what SlidePace holds.
-    private func compare(_ plants: [ForestPlant], store: Store) async -> ForestCheck {
-        let real = plants.filter { $0.deleted != true && (ForestSync.parseDate($0.end_time) ?? .distantPast) > (ForestSync.parseDate($0.start_time) ?? .distantFuture) }
-        let have = Set(store.sessions.compactMap(\.forestPlantID))
-        var c = ForestCheck(inForest: real.count, here: real.filter { have.contains($0.id) || store.knowsForestPlant($0.id) }.count, hours: 0)
-        for p in real { if let a = ForestSync.parseDate(p.start_time), let b = ForestSync.parseDate(p.end_time) { c.hours += b.timeIntervalSince(a) / 3600; c.oldest = min(c.oldest ?? a, a) } }
-        if let user = plants.compactMap(\.user_id).first, let d = try? await request("users/\(user)", method: "GET"), let p = try? JSONDecoder().decode(ForestProfile.self, from: d) {
-            c.profileTrees = p.health_tree_count.map { $0 + (p.dead_tree_count ?? 0) }
+    /// Forest's own totals for the account.
+    private var profile: ForestProfile?
+
+    nonisolated static func merged(_ a: [ForestPlant], _ b: [ForestPlant]) -> [ForestPlant] {
+        var ids = Set(a.map(\.id))
+        return a + b.filter { ids.insert($0.id).inserted }
+    }
+
+    /// The profile counts clearly more than the server handed over: ask again from many starting days, in case long answers are cut short.
+    private func fillGaps(_ plants: [ForestPlant]) async -> [ForestPlant] {
+        profile = nil
+        if let user = plants.compactMap(\.user_id).first, let d = try? await request("users/\(user)", method: "GET") { profile = try? JSONDecoder().decode(ForestProfile.self, from: d) }
+        var all = plants
+        guard ForestSync.count(all, profile: profile).gap else { return all }
+        var day = AppCalendar.current.date(from: DateComponents(year: 2014, month: 5, day: 1)) ?? .distantPast
+        while day < Date(), ForestSync.count(all, profile: profile).gap {
+            guard let more = try? await self.plants(since: day) else { break }
+            all = ForestSync.merged(all, more)
+            day = day.addingTimeInterval(91 * 86400)
         }
+        return all
+    }
+
+    /// Adds up sessions, hours and trees, next to what the profile says.
+    nonisolated static func count(_ plants: [ForestPlant], profile: ForestProfile?) -> ForestCheck {
+        var c = ForestCheck(inForest: 0, here: 0, hours: 0)
+        var trees = 0, told = false
+        for p in plants where p.deleted != true {
+            guard let a = parseDate(p.start_time), let b = parseDate(p.end_time), b > a else { continue }
+            c.inForest += 1
+            c.hours += b.timeIntervalSince(a) / 3600
+            c.oldest = min(c.oldest ?? a, a)
+            if p.trees != nil { told = true }
+            trees += p.trees ?? 1
+        }
+        c.trees = told ? trees : nil
+        c.profileTrees = profile?.health_tree_count.map { $0 + (profile?.dead_tree_count ?? 0) }
+        c.profileHours = profile?.total_minutes.flatMap { $0 > 0 ? Double($0) / 60 : nil }
+        return c
+    }
+
+    /// Counts every Forest session against what SlidePace holds.
+    private func compare(_ plants: [ForestPlant], store: Store) -> ForestCheck {
+        let have = Set(store.sessions.compactMap(\.forestPlantID))
+        var c = ForestSync.count(plants, profile: profile)
+        c.here = plants.filter { p in
+            guard p.deleted != true, let a = ForestSync.parseDate(p.start_time), let b = ForestSync.parseDate(p.end_time), b > a else { return false }
+            return have.contains(p.id) || store.knowsForestPlant(p.id)
+        }.count
         return c
     }
 

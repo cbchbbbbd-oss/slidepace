@@ -59,6 +59,12 @@ enum Lang {
         "%@ days before the exam": "%@ {day|days} before the exam",
         "%@ sessions · %@ slides": "%@ {session|sessions} · %@ {slide|slides}",
         "%@ sessions · %@": "%@ {session|sessions} · %@",
+        "%@ sessions · %@ trees · %@": "%@ {session|sessions} · %@ {tree|trees} · %@",
+        "%@ sessions": "%@ {session|sessions}",
+        "Forest's profile counts %@ trees, but its server handed over %@. Nothing is lost: bring in everything again later.":
+            "Forest's profile counts %@ {tree|trees}, but its server handed over %@. Nothing is lost: bring in everything again later.",
+        "All of it is here. Your Forest profile counts %@ trees, because a long session grows more than one.":
+            "All of it is here. Your Forest profile counts %@ {tree|trees}, because a long session grows more than one.",
         "%@ slides": "%@ {slide|slides}",
         "%@ slides · avg %@": "%@ {slide|slides} · avg %@",
         "%@ slides done": "%@ {slide|slides} done",

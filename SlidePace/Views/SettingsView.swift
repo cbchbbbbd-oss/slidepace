@@ -454,14 +454,20 @@ struct SettingsView: View {
                 }
                 .accessibilityElement(children: .combine).accessibilityIdentifier("forestToday")
                 if let c = forest.check {
-                    LabeledContent("In Forest") { Text(Lang.f("%@ sessions · %@", Fmt.num(c.inForest), Fmt.duration(c.hours * 3600))).monospacedDigit() }
+                    LabeledContent("In Forest") { Text(verbatim: ForestCheckLines.forest(c)).monospacedDigit() }
                     LabeledContent("Here") {
-                        Label(Fmt.num(c.here), systemImage: c.complete ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                            .foregroundStyle(c.complete ? Palette.under : Palette.over).monospacedDigit()
+                        HStack(spacing: 6) {
+                            Image(systemName: c.complete ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                            Text(Lang.f("%@ sessions", Fmt.num(c.here))).monospacedDigit()
+                        }
+                        .foregroundStyle(c.complete ? Palette.under : Palette.over)
                     }
                     .accessibilityElement(children: .combine).accessibilityIdentifier("forestCheck")
                     if let d = c.oldest { LabeledContent("Oldest session") { Text(verbatim: Heat.formatter("dMMMyyyy").string(from: d)) } }
-                    if let n = c.profileTrees, n > c.inForest { Text(Lang.f("Your Forest profile counts %@ trees; the server handed over %@.", Fmt.num(n), Fmt.num(c.inForest))).font(.footnote).foregroundStyle(.orange) }
+                    if let line = ForestCheckLines.verdict(c) {
+                        Text(verbatim: line).font(.footnote).foregroundStyle(c.gap ? Color.orange : Color.secondary)
+                            .accessibilityIdentifier("forestVerdict")
+                    }
                 }
                 Button(role: .destructive) { forest.disconnect() } label: { Label("Disconnect Forest", systemImage: "xmark.circle") }
                     .accessibilityIdentifier("forestDisconnect")
