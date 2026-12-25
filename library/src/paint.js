@@ -2,9 +2,16 @@
 import { moon as phase } from './tally.js';
 import { peak } from './range.js';
 
-let mark = 0;
-/** Lets everything else have its turn, if this has been going on for a while. */
-export async function breathe(most = 7) { if (performance.now() - mark < most) return; await new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); }); mark = performance.now(); }
+let mark = 0; const waiting = [], NEXT = 'library: next';
+if (globalThis.window) addEventListener('message', e => { if (e.source !== window || e.data !== NEXT) return; e.stopImmediatePropagation(); const r = waiting.shift(); if (r) r(); });
+/**
+ * Lets everything else have its turn, if this has been going on for a while. The page writes a line to itself: that stays inside the page.
+ * (A message channel goes by way of other processes on an iPad, which can take long, and a line could get lost with it. Should one ever get lost, the clock goes on.)
+ */
+export async function breathe(most = 7) {
+  if (performance.now() - mark < most) return;
+  await new Promise(r => { waiting.push(r); window.postMessage(NEXT, '*'); setTimeout(() => { const i = waiting.indexOf(r); if (i >= 0) { waiting.splice(i, 1); r(); } }, 120); }); mark = performance.now();
+}
 
 /** Dice that always fall the same way for the same book. */
 export function dice(seed) {

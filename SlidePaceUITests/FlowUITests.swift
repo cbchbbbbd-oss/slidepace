@@ -25,7 +25,9 @@ class SlidePaceUITestCase: XCTestCase {
     func wait(_ id: String, timeout: TimeInterval = 8, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
         let e = el(id)
         if !e.waitForExistence(timeout: min(timeout, 6)) { reveal(e) }
-        XCTAssertTrue(e.waitForExistence(timeout: max(1, timeout - 3)), "missing element \(id)", file: file, line: line)
+        let there = e.waitForExistence(timeout: max(1, timeout - 3))
+        if !there { shot("missing-\(id)"); print("nothing called \(id) in:\n\(app.debugDescription)") }
+        XCTAssertTrue(there, "missing element \(id)", file: file, line: line)
         return e
     }
 

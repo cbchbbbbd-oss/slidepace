@@ -56,6 +56,7 @@ final class LibraryUITests: SlidePaceUITestCase {
         press("Share"); sleep(1); shot("library-share")
         press("These two pages")
         waitLabel("libraryShared", contains: ".jpg", timeout: 150)
+        XCTAssertFalse(label("librarySaid").hasPrefix("error"), label("librarySaid"))
         sleep(3)
         shot("library-share-sheet")
         at(0.5, 0.03).tap(); sleep(2)
@@ -126,6 +127,8 @@ final class LibraryUITests: SlidePaceUITestCase {
         sleep(2)
         shot("book-in-hand")
         press("Read now")
+        sleep(3)
+        shot("reading-start-first")
 
         // sitting down with it
         wait("readingTitle", timeout: 20); waitLabel("readingTitle", equals: "The Old Man")

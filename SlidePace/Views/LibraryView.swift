@@ -132,6 +132,7 @@ final class LibraryDesk: NSObject, ObservableObject, WKScriptMessageHandler, WKN
         case "paste": paste()
         case "error":
             print("library:", m["text"] as? String ?? "")
+            if LaunchOptions.isUITest { lastSaid = "error \(m["text"] as? String ?? "")" }
             if state == "loading" { trouble = true }
         default: break
         }
