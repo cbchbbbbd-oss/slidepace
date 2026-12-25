@@ -1,0 +1,41 @@
+themes 32, awards 26, feats 21, lines 40, english forms 48, arabic 1227 + 275
+app 27.7 MB, 78 pictures, 0 covers, 7 worlds
+  • electron-builder  version=26.18.0 os=10.0.26100
+  • loaded configuration  file=D:\a\slidepace\slidepace\windows\electron-builder.json
+  • skipped dependencies rebuild  reason=npmRebuild is set to false
+  • packaging       platform=win32 arch=x64 electron=45.8.2 appOutDir=dist\win-unpacked
+  • downloaded      label=electron progress=100%
+  • downloaded electron zip extracted successfully  output=D:\a\slidepace\slidepace\windows\dist\win-unpacked
+  • searching for node modules  pm=npm searchDir=D:\a\slidepace\slidepace\windows\app
+  • no node modules found in collection, trying next search directory  pm=npm searchDir=D:\a\slidepace\slidepace\windows\app
+  • searching for node modules  pm=npm searchDir=D:\a\slidepace\slidepace\windows
+  • updating asar integrity executable resource  executablePath=dist\win-unpacked\SlidePace.exe
+  • executing @electron/fuses  electronPath=dist\win-unpacked\SlidePace.exe
+  • file signing skipped via signExecutable configuration  file=dist\win-unpacked\SlidePace.exe
+File: "D:\a\slidepace\slidepace\windows\dist\win-unpacked/*" -> no files found.
+Usage: File [/nonfatal] [/a] ([/r] [/x filespec [...]] filespec [...] |
+   /oname=outfile one_file_only)
+Error in script "installer/slidepace.nsi" on line 168 -- aborting creation process
+node:internal/errors:983
+  const err = new Error(message);
+              ^
+
+Error: Command failed: D:\a\_temp\nsis\nsis\Bin\makensis.exe -V2 -INPUTCHARSET UTF8 -DVERSION=1.0.0 -DOUT=D:\a\slidepace\slidepace\windows\dist\SlidePace-Setup-1.0.0.exe -DFILES=D:\a\slidepace\slidepace\windows\dist\win-unpacked -DICONS=D:\a\slidepace\slidepace\windows\icons -DSIDE=D:\a\slidepace\slidepace\windows\dist\pictures\side.bmp -DHEAD=D:\a\slidepace\slidepace\windows\dist\pictures\head.bmp -DPLUGINS=D:\a\_temp\nsis\resources\plugins\x86-unicode installer/slidepace.nsi
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at run (file:///D:/a/slidepace/slidepace/windows/tools/pack.mjs:3:238)
+    at file:///D:/a/slidepace/slidepace/windows/tools/pack.mjs:9:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  status: 1,
+  signal: null,
+  output: [ null, null, null ],
+  pid: 6464,
+  stdout: null,
+  stderr: null
+}
+
+Node.js v22.24.0

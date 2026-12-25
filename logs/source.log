@@ -1,0 +1,26 @@
+node:events:497
+      throw er; // Unhandled 'error' event
+      ^
+
+Error: spawn D:\a\slidepace\slidepace\windows\node_modules\electron\dist\electron.exe ENOENT
+    at ChildProcess._handle.onexit (node:internal/child_process:285:19)
+    at onErrorNT (node:internal/child_process:483:16)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+Emitted 'error' event on ChildProcess instance at:
+    at ChildProcess._handle.onexit (node:internal/child_process:291:12)
+    at onErrorNT (node:internal/child_process:483:16)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'spawn D:\\a\\slidepace\\slidepace\\windows\\node_modules\\electron\\dist\\electron.exe',
+  path: 'D:\\a\\slidepace\\slidepace\\windows\\node_modules\\electron\\dist\\electron.exe',
+  spawnargs: [
+    'D:\\a\\slidepace\\slidepace\\windows\\app',
+    '--sp-test',
+    '--data=C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\sp-tkq1kH',
+    '--size=1440x900',
+    '--remote-debugging-port=9598'
+  ]
+}
+
+Node.js v22.24.0
