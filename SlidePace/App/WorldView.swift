@@ -217,7 +217,14 @@ final class WorldEngine: NSObject, ObservableObject, MTKViewDelegate {
         }
         guard let r = renderer, let scene = WorldLibrary.shared.scene(id) else { return }
         loading = Task { [weak self] in
-            guard let l = try? await r.load(scene), let self, !Task.isCancelled, self.shown == id else { return }
+            var l = try? await r.load(scene)
+            if l == nil, !Task.isCancelled {
+                // the chip was busy with something else: once more, and otherwise the postcard stays
+                try? await Task.sleep(for: .seconds(1))
+                l = try? await r.load(scene)
+            }
+            guard let self, !Task.isCancelled, self.shown == id else { return }
+            guard let l else { self.say("\(id) picture"); return }
             self.loaded = l
             self.growth = self.wanted.growth
             self.fade = WorldEngine.frozen ? 1 : 0

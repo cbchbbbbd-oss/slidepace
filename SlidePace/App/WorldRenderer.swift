@@ -163,29 +163,61 @@ final class WorldRenderer: @unchecked Sendable {
         return Loaded(scene: s, image: image, map1: m1, map2: m2, sprite: sprite)
     }
 
+    /// Work for the graphics chip is prepared here, one piece after the other, away from the screen.
+    private static let desk = DispatchQueue(label: "slidepace.world", qos: .userInitiated)
+    private final class Once {
+        private let lock = NSLock()
+        private var done = false
+        func first() -> Bool { lock.lock(); defer { lock.unlock() }; if done { return false }; done = true; return true }
+    }
+
+    /// Does something on the graphics chip and waits until it is done, but never for ever. Everything it needed is let go straight away.
+    private func run(_ work: @escaping (MTLCommandBuffer) throws -> Void) async throws {
+        try await withCheckedThrowingContinuation { (done: CheckedContinuation<Void, Error>) in
+            WorldRenderer.desk.async { [queue] in
+                autoreleasepool {
+                    let once = Once()
+                    do {
+                        guard let b = queue.makeCommandBuffer() else { throw Failure.noTexture }
+                        try work(b)
+                        b.addCompletedHandler { b in
+                            guard once.first() else { return }
+                            if b.status == .completed { done.resume() } else { done.resume(throwing: Failure.noTexture) }
+                        }
+                        b.commit()
+                        DispatchQueue.global().asyncAfter(deadline: .now() + 12) { if once.first() { done.resume(throwing: Failure.noTexture) } }
+                    } catch {
+                        if once.first() { done.resume(throwing: error) }
+                    }
+                }
+            }
+        }
+    }
+
     /// Any kind of picture file, as plain numbers on the graphics chip (kept there in its own packed form, which is cheapest to read).
     private func picture(_ u: URL, mips: Bool) async throws -> MTLTexture {
-        guard let source = CGImageSourceCreateWithURL(u as CFURL, nil), let i = CGImageSourceCreateImageAtIndex(source, 0, [kCGImageSourceShouldCache: false] as CFDictionary),
-              let space = CGColorSpace(name: CGColorSpace.sRGB) else { throw Failure.noTexture }
-        let w = i.width, h = i.height, row = (w * 4 + 255) / 256 * 256
-        guard let numbers = device.makeBuffer(length: row * h, options: .storageModeShared),
-              let c = CGContext(data: numbers.contents(), width: w, height: h, bitsPerComponent: 8, bytesPerRow: row, space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { throw Failure.noTexture }
-        c.interpolationQuality = .none
-        c.setBlendMode(.copy)
-        c.draw(i, in: CGRect(x: 0, y: 0, width: w, height: h))
-        let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: w, height: h, mipmapped: mips)
-        d.usage = .shaderRead
-        d.storageMode = .private
-        guard let t = device.makeTexture(descriptor: d), let buffer = queue.makeCommandBuffer(), let e = buffer.makeBlitCommandEncoder() else { throw Failure.noTexture }
-        e.copy(from: numbers, sourceOffset: 0, sourceBytesPerRow: row, sourceBytesPerImage: row * h, sourceSize: MTLSize(width: w, height: h, depth: 1), to: t, destinationSlice: 0, destinationLevel: 0, destinationOrigin: MTLOrigin())
-        if mips { e.generateMipmaps(for: t) }
-        e.endEncoding()
-        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
-            buffer.addCompletedHandler { _ in done.resume() }
-            buffer.commit()
+        let device = device
+        var made: MTLTexture?
+        try await run { buffer in
+            guard let source = CGImageSourceCreateWithURL(u as CFURL, nil), let i = CGImageSourceCreateImageAtIndex(source, 0, [kCGImageSourceShouldCache: false] as CFDictionary),
+                  let space = CGColorSpace(name: CGColorSpace.sRGB) else { throw Failure.noTexture }
+            let w = i.width, h = i.height, row = (w * 4 + 255) / 256 * 256
+            guard let numbers = device.makeBuffer(length: row * h, options: .storageModeShared),
+                  let c = CGContext(data: numbers.contents(), width: w, height: h, bitsPerComponent: 8, bytesPerRow: row, space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { throw Failure.noTexture }
+            c.interpolationQuality = .none
+            c.setBlendMode(.copy)
+            c.draw(i, in: CGRect(x: 0, y: 0, width: w, height: h))
+            let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: w, height: h, mipmapped: mips)
+            d.usage = .shaderRead
+            d.storageMode = .private
+            guard let t = device.makeTexture(descriptor: d), let e = buffer.makeBlitCommandEncoder() else { throw Failure.noTexture }
+            e.copy(from: numbers, sourceOffset: 0, sourceBytesPerRow: row, sourceBytesPerImage: row * h, sourceSize: MTLSize(width: w, height: h, depth: 1), to: t, destinationSlice: 0, destinationLevel: 0, destinationOrigin: MTLOrigin())
+            if mips { e.generateMipmaps(for: t) }
+            e.endEncoding()
+            made = t
         }
-        guard buffer.status == .completed else { throw Failure.noTexture }
-        return t
+        guard let made else { throw Failure.noTexture }
+        return made
     }
 
     func uniforms(_ l: Loaded, _ m: Moment, size: CGSize) -> WorldUniforms {
@@ -235,17 +267,16 @@ final class WorldRenderer: @unchecked Sendable {
         let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: WorldRenderer.format, width: width, height: height, mipmapped: false)
         d.usage = [.renderTarget, .shaderRead]
         d.storageMode = .shared
-        guard let t = device.makeTexture(descriptor: d), let buffer = queue.makeCommandBuffer() else { return nil }
-        let pass = MTLRenderPassDescriptor()
-        pass.colorAttachments[0].texture = t
-        pass.colorAttachments[0].loadAction = .clear
-        pass.colorAttachments[0].storeAction = .store
-        draw(l, m, size: CGSize(width: width, height: height), pass: pass, into: buffer)
-        await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
-            buffer.addCompletedHandler { _ in c.resume() }
-            buffer.commit()
-        }
-        guard buffer.status == .completed else { return nil }
+        guard let t = device.makeTexture(descriptor: d) else { return nil }
+        do {
+            try await run { [self] buffer in
+                let pass = MTLRenderPassDescriptor()
+                pass.colorAttachments[0].texture = t
+                pass.colorAttachments[0].loadAction = .clear
+                pass.colorAttachments[0].storeAction = .store
+                draw(l, m, size: CGSize(width: width, height: height), pass: pass, into: buffer)
+            }
+        } catch { return nil }
         var bytes = [UInt8](repeating: 0, count: width * height * 4)
         t.getBytes(&bytes, bytesPerRow: width * 4, from: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0)
         let info = CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.noneSkipFirst.rawValue

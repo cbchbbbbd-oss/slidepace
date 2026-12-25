@@ -400,7 +400,7 @@ final class CountdownTests: XCTestCase {
         for q in [Quest(.hours, 60), Quest(.countdown, 25), Quest(.bells, 2), Quest(.subjects, 2), Quest(.early, 30), Quest(.slides, 20), Quest(.lessons, 1)] {
             XCTAssertGreaterThanOrEqual(store.progress(q, in: c, now: morning.addingTimeInterval(7200)), Double(q.target), q.id)
             XCTAssertFalse(q.title.isEmpty); XCTAssertFalse(q.detail.isEmpty)
-            XCTAssertNotNil(UIImage(named: q.image), q.image)
+            XCTAssertNotNil(Art.image(q.image, pixel: false), q.image)
         }
         XCTAssertLessThan(store.progress(Quest(.subjects, 3), in: c), 3)
     }
