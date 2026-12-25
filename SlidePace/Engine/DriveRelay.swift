@@ -1,7 +1,7 @@
 import Foundation
 import UIKit
 
-/// Talks to Mohammed's own Google Apps Script "Drive Relay" (deployed as a web app in his Google account).
+/// Talks to a Google Apps Script "Drive Relay" that belongs to you (deployed as a web app in your own Google account).
 /// One HTTPS POST with a secret token writes or reads a file in a folder of his Google Drive.
 struct DriveRelay {
     let url: URL
@@ -58,6 +58,8 @@ final class RelaySync: ObservableObject {
     static let backupName = Backup.fileName          // SlidePace-backup.json
     static let logName = "SlidePace-log.csv"
     static let contentName = "SlidePace-content.json"
+    /// What was studied on the laptop. It writes a file of its own, so neither of the two ever writes over the other.
+    static let laptopName = "SlidePace-laptop.json"
 
     private static let urlKey = "relayURL"
     private static let tokenKey = "relayToken"
@@ -75,6 +77,8 @@ final class RelaySync: ObservableObject {
     private let keychainPrefix: String
     var session: URLSession = .shared
     private var lastAttempt = Date.distantPast
+    private var lastLook = Date.distantPast
+    private static let laptopSeenKey = "relayLaptopSeen"
 
     init(defaults: UserDefaults = .standard, keychainPrefix: String = "") {
         self.defaults = defaults
@@ -188,6 +192,30 @@ final class RelaySync: ObservableObject {
         let before = ContentStore.shared.pack
         ContentStore.shared.install(json: data, images: [:])
         if ContentStore.shared.pack != before { store.evaluateAchievements(announce: true) }
+    }
+
+    private struct LaptopFile: Decodable {
+        /// A lecture that was ticked off (or taken back) there.
+        struct Change: Decodable { var at: Date; var lesson: PlannedLesson }
+        var changes: [Change]?
+    }
+
+    /// Adds what the laptop has written since the last look. Like every restore it only adds; a lecture ticked off there is ticked off here.
+    @discardableResult
+    func collectLaptop(store: Store, force: Bool = false, now: Date = Date()) async -> Backup.Result? {
+        guard let relay, force || now.timeIntervalSince(lastLook) >= 60 else { return nil }
+        lastLook = now
+        guard let text = try? await relay.get(folder: RelaySync.folder, name: RelaySync.laptopName), !text.isEmpty else { return nil }
+        let data = Data(text.utf8), mark = "\(data.count)-\(data.reduce(UInt64(5381)) { ($0 &* 33) ^ UInt64($1) })"
+        // nothing new: nothing is written
+        guard defaults.string(forKey: RelaySync.laptopSeenKey) != mark, let b = try? Store.decodeBackup(data) else { return nil }
+        let r = store.merge(b), seen = defaults.object(forKey: RelaySync.laptopSeenKey + "At") as? Date ?? .distantPast
+        let changes = ((try? Store.makeDecoder().decode(LaptopFile.self, from: data))?.changes ?? []).filter { $0.at > seen }.sorted { $0.at < $1.at }
+        for c in changes { store.adopt(c.lesson) }
+        defaults.set(mark, forKey: RelaySync.laptopSeenKey)
+        if let last = changes.last?.at { defaults.set(last, forKey: RelaySync.laptopSeenKey + "At") }
+        if r.total > 0 { store.evaluateAchievements(announce: true) }
+        return r
     }
 
     /// Called when the app goes to the background: finishes the send even after the app is left.

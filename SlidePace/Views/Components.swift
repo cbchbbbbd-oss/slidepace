@@ -146,6 +146,26 @@ struct SheetFade: View {
     }
 }
 
+/// As tall as what is in it, and scrolling only when there is less room than that.
+struct SnugScroll<Content: View>: View {
+    @ViewBuilder var content: Content
+    @State private var tall: CGFloat = 0
+
+    var body: some View {
+        ScrollView {
+            content.background(GeometryReader { g in Color.clear.preference(key: SnugHeight.self, value: g.size.height) })
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .onPreferenceChange(SnugHeight.self) { h in Task { @MainActor in if abs(tall - h) > 0.5 { tall = h } } }
+        .frame(maxHeight: tall > 0 ? tall : nil)
+    }
+}
+
+private struct SnugHeight: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}
+
 /// A clock whose figures never jump sideways, in any lettering.
 struct SteadyClock: View {
     let text: String

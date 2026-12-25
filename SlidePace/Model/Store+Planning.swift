@@ -124,6 +124,17 @@ extension Store {
         updateLesson(p)
     }
 
+    /// A lecture as it stands on another device: ticked off or not, its slides, how often it was gone through again.
+    func adopt(_ l: PlannedLesson) {
+        guard var p = lesson(l.id) else { return }
+        guard p.doneAt != l.doneAt || p.dropped != l.dropped || p.revisedAt != l.revisedAt || (l.pages != nil && p.pages != l.pages) else { return }
+        p.doneAt = l.doneAt
+        p.dropped = l.dropped
+        p.revisedAt = l.revisedAt
+        p.pages = l.pages ?? p.pages
+        updateLesson(p)
+    }
+
     func dropLesson(_ id: UUID) {
         guard var p = lesson(id) else { return }
         p.dropped = true

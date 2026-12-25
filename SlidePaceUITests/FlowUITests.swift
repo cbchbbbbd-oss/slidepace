@@ -79,6 +79,12 @@ class SlidePaceUITestCase: XCTestCase {
         XCTFail("no segment shows \(id)", file: file, line: line)
     }
 
+    /// Waits until this is written somewhere on the screen.
+    func waitText(_ text: String) {
+        let t = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+        XCTAssertTrue(t.waitForExistence(timeout: 6), "\(text) is on the page")
+    }
+
     func waitGone(_ id: String, timeout: TimeInterval = 6, file: StaticString = #filePath, line: UInt = #line) {
         let p = NSPredicate(format: "exists == false")
         let r = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: p, object: el(id))], timeout: timeout)

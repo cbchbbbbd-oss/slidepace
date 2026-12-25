@@ -117,6 +117,8 @@ export class Book3D {
   }
 
   /** What is printed on the two pages that lie open. */
+  /** Lets go of every page, before their pictures are given back. */
+  blank() { for (const m of [this.pile.L.top, this.pile.R.top, ...[...this.pool, ...this.turns].flatMap(l => [l.a, l.b])]) { m.material.uniforms.map.value = null; m.material.uniforms.has.value = 0; } }
   print(s, tex) { const u = this.pile[s].top.material.uniforms; u.map.value = tex; u.has.value = tex ? 1 : 0; }
 
   // MARK: sheets on their way

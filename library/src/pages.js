@@ -143,8 +143,8 @@ export const contents = (P, B) => ({
       t.line(w.range(c.start, c.end), 58, y + h + 22, { f: 'italic', s: 14, c: soft(0.62 * k + 0.1) });
       if (open) { t.line(String(c.page), WIDE, y + 27, { f: 'num', s: 17, a: 'end' }); }
       if (open && !c.r.empty) t.line(w.dur(c.r.sec), WIDE, y + h + 22, { f: 'figure', s: 14, a: 'end', c: soft(0.7) });
-      if (open) B.rows.push({ y: y - 9, h: Math.max(72, h + 40), to: c.first });
-      y += Math.max(72, h + 40); t.hair(0, y - 9, WIDE);
+      if (open) B.rows.push({ y: y - 9, h: Math.max(72, h + 50), to: c.first });
+      y += Math.max(72, h + 50); t.hair(0, y - 9, WIDE);
     }
     if (B.over) { t.line(w.t('The last pages', 'الصفحات الأخيرة'), 58, y + 24, { f: 'bold', s: 17 }); t.line(String(B.lastPage), WIDE, y + 24, { f: 'num', s: 17, a: 'end' }); }
     else t.block(w.t('This book is being written. Every day adds a line, every week a chapter.', 'هذا الكتاب ما زال يُكتب. كل يوم يضيف سطرًا، وكل أسبوع فصلًا.'), 58, y + 12, WIDE - 116, { f: 'italic', s: 15, c: soft(0.6) });
@@ -162,10 +162,10 @@ export const almanac = (P, B) => ({
     const rows = Math.ceil((first + r.days.length) / 7), rh = Math.min(94, 470 / rows);
     r.days.forEach((d, i) => {
       const k = first + i, x = t.X(cw * (k % 7 + 0.5)), y = 200 + rh * Math.floor(k / 7), past = +d.date <= B.now, q = d.sec / top;
-      if (past && d.sec >= 60) { wash(g, x, y + 34, 14 + 13 * Math.sqrt(q), deep, 0.16 + 0.66 * Math.pow(q, 0.8), B.key + i); }
+      if (past && d.sec >= 60) { wash(g, x, y + 34, 13 + 10.5 * Math.sqrt(q), deep, 0.16 + 0.66 * Math.pow(q, 0.8), B.key + i); }
       drawMoon(g, x, y + 34, 10.5, +d.date + DAY * 0.8, { light: [250, 243, 224], dark: [58, 48, 44], seed: i });
       g.strokeStyle = soft(0.5); g.lineWidth = 0.8; g.beginPath(); g.arc(x, y + 34, 10.9, 0, 7); g.stroke();
-      t.line(String(i + 1), cw * (k % 7 + 0.5) - cw * 0.42, y + 16, { f: 'num', s: 12.5, c: soft(past ? 0.85 : 0.38) });
+      t.line(String(i + 1), cw * (k % 7 + 0.5) - cw * 0.47, y + 15, { f: 'num', s: 12.5, c: soft(past ? 0.85 : 0.38) });
       if (past && d.sec >= 60) t.line(w.dur(d.sec), cw * (k % 7 + 0.5), y + rh - 17, { f: 'figure', s: 12.5, a: 'center', max: cw - 6 });
     });
     const y = 706; t.hair(0, y - 22, WIDE);

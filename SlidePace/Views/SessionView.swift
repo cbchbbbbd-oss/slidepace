@@ -388,10 +388,8 @@ struct SessionScreen: View {
         let layout = wide ? AnyLayout(HStackLayout(alignment: .center, spacing: 34)) : AnyLayout(VStackLayout(spacing: 18))
         return layout {
             RestDial(rest: rest, left: controller.restLeft, diameter: wide ? dial : dial * 0.72)
-            ViewThatFits(in: .vertical) {
-                RestCard(controller: controller, tint: accent)
-                ScrollView { RestCard(controller: controller, tint: accent) }
-            }
+            // one card that scrolls when it has to: two to choose from would forget what is being typed when they change places
+            SnugScroll { RestCard(controller: controller, tint: accent) }
         }
     }
 

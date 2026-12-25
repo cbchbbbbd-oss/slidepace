@@ -275,9 +275,4 @@ final class RoundsUITests: SlidePaceUITestCase {
         print("STILL THERE", app.debugDescription)
         XCTFail("\(row) should be gone", file: file, line: line)
     }
-
-    private func waitText(_ text: String) {
-        let t = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
-        XCTAssertTrue(t.waitForExistence(timeout: 6), "\(text) is on the page")
-    }
 }

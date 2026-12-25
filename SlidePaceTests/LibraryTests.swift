@@ -193,4 +193,50 @@ final class LibraryTests: XCTestCase {
         let shot = XCTAttachment(image: try await v.takeSnapshot(configuration: nil)); shot.name = "library-open"; shot.lifetime = .keepAlways; add(shot)
         c.userContentController.removeScriptMessageHandler(forName: "library")
     }
+
+    /// The laptop writes a file of its own in Google Drive. This iPad adds what is in it, once, and never writes that file.
+    func testWhatWasStudiedOnTheLaptopComesIn() async throws {
+        let committee = store.addCommittee(name: "304"), lesson = try XCTUnwrap(store.addLesson(subjectID: path.id, committeeID: committee.id, name: "Shock", pages: 30))
+        study(day(2026, 12, 20, 9), minutes: 30)
+        let other = Store(directory: dir.appendingPathComponent("laptop"))
+        other.merge(store.makeBackup(settings: [:]))
+        var x = StudySession(subjectID: path.id, subjectName: "Pathology", fileName: "Shock", startedAt: day(2026, 12, 21, 20), endedAt: day(2026, 12, 21, 21), activeSeconds: 3600, laps: [], targetSeconds: 3600, mode: .countdown)
+        x.pagesDone = 12
+        other.addSession(x)
+        var ticked = lesson
+        ticked.doneAt = day(2026, 12, 21, 21)
+        func file(_ changes: [(Date, PlannedLesson)]) throws -> String {
+            var d = try JSONSerialization.jsonObject(with: other.backupData(settings: [:])) as! [String: Any]
+            d["changes"] = try changes.map { ["at": ISO8601DateFormatter().string(from: $0.0), "lesson": try JSONSerialization.jsonObject(with: Store.makeEncoder().encode($0.1))] }
+            return String(decoding: try JSONSerialization.data(withJSONObject: d), as: UTF8.self)
+        }
+        var there = try file([(day(2026, 12, 21, 21), ticked)])
+        StubProtocol.requests = []
+        StubProtocol.responder = { _, body in
+            let b = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any]
+            XCTAssertEqual(b?["action"] as? String, "get"); XCTAssertEqual(b?["name"] as? String, "SlidePace-laptop.json"); XCTAssertEqual(b?["folder"] as? String, "SlidePace")
+            return (200, try! JSONSerialization.data(withJSONObject: ["ok": true, "content": there]))
+        }
+        defer { StubProtocol.responder = nil }
+        let prefix = "test-\(UUID().uuidString)-", relay = RelaySync(defaults: UserDefaults(suiteName: "relay-\(UUID().uuidString)")!, keychainPrefix: prefix)
+        relay.session = StubProtocol.session()
+        relay.configure(url: "https://script.example/exec", token: "t")
+        defer { relay.forget() }
+        let r = await relay.collectLaptop(store: store, force: true)
+        XCTAssertEqual(r?.sessions, 1); XCTAssertEqual(store.sessions.count, 2); XCTAssertEqual(store.sessions.first?.pagesDone, 12)
+        XCTAssertNotNil(store.lesson(lesson.id)?.doneAt, "ticked off there, ticked off here")
+        // the same file again changes nothing
+        store.setLessonDone(lesson.id, done: false)
+        let again = await relay.collectLaptop(store: store, force: true)
+        XCTAssertNil(again); XCTAssertEqual(store.sessions.count, 2); XCTAssertNil(store.lesson(lesson.id)?.doneAt)
+        // a newer file brings only what is newer
+        other.addSession(StudySession(subjectID: path.id, subjectName: "Pathology", fileName: "", startedAt: day(2026, 12, 22, 9), endedAt: day(2026, 12, 22, 10), activeSeconds: 3600, laps: [], targetSeconds: 300, mode: .stopwatch))
+        there = try file([(day(2026, 12, 21, 21), ticked)])
+        let third = await relay.collectLaptop(store: store, force: true)
+        XCTAssertEqual(third?.sessions, 1); XCTAssertEqual(store.sessions.count, 3); XCTAssertNil(store.lesson(lesson.id)?.doneAt, "an old tick does not come back")
+        // something that is no backup is left alone
+        there = "<html>not found</html>"
+        let nonsense = await relay.collectLaptop(store: store, force: true)
+        XCTAssertNil(nonsense); XCTAssertEqual(store.sessions.count, 3)
+    }
 }

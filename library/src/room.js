@@ -17,17 +17,19 @@ export function room(scene, { rtl = false } = {}) {
   const brass = new THREE.MeshStandardMaterial({ color: '#c99a4e', roughness: 0.28, metalness: 1, envMapIntensity: 1.25 });
   const g = new THREE.Group(), { w, h, board, deep: dz } = SHELF; scene.add(g);
   const add = (geo, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
-  const step = h + board, rows = [-1, 0, 1];
+  const step = h + board, rows = [-2, -1, 0, 1, 2], all5 = step * 5 + 0.4;
   // the back, in panels
-  add(grainUV(new THREE.PlaneGeometry(w + 1, step * 3 + 0.4), 1, 0.15), deep, 0, 0, -dz / 2);
+  add(grainUV(new THREE.PlaneGeometry(w + 1, all5), 1, 0.15), deep, 0, 0, -dz / 2);
+  // and the wall it stands against
+  { const wall = deep.clone(); wall.color.set('#5b4d44'); add(grainUV(new THREE.PlaneGeometry(44, 26), 1, 0.11), wall, 0, 0, -dz / 2 - 0.03); }
   // the floors, with a moulding at the front
   const lip = [[0, 0], [dz, 0], [dz + 0.05, -0.02], [dz + 0.085, -0.055], [dz + 0.085, -0.115], [dz + 0.05, -0.135], [dz + 0.05, -0.16], [dz + 0.02, -board], [0, -board]];
-  for (let i = -1; i <= 2; i++) { const e = extrude(lip, w + 0.1); e.rotateY(-Math.PI / 2); e.scale(-1, 1, 1); const idx = e.index; if (!idx) { const p = e.attributes.position; for (let q = 0; q < p.count; q += 3) { for (const a of [p, e.attributes.normal]) { const x = a.getX(q + 1), y = a.getY(q + 1), z = a.getZ(q + 1); a.setXYZ(q + 1, a.getX(q + 2), a.getY(q + 2), a.getZ(q + 2)); a.setXYZ(q + 2, x, y, z); } } } e.computeVertexNormals(); grainUV(e, 0, 0.16); add(e, oak, -(w + 0.1) / 2, -h / 2 + i * step, -dz / 2); }
+  for (let i = -2; i <= 3; i++) { const e = extrude(lip, w + 0.1); e.rotateY(-Math.PI / 2); e.scale(-1, 1, 1); const idx = e.index; if (!idx) { const p = e.attributes.position; for (let q = 0; q < p.count; q += 3) { for (const a of [p, e.attributes.normal]) { const x = a.getX(q + 1), y = a.getY(q + 1), z = a.getZ(q + 1); a.setXYZ(q + 1, a.getX(q + 2), a.getY(q + 2), a.getZ(q + 2)); a.setXYZ(q + 2, x, y, z); } } } e.computeVertexNormals(); grainUV(e, 0, 0.16); add(e, oak, -(w + 0.1) / 2, -h / 2 + i * step, -dz / 2); }
   // fluted pillars
   const pw = 0.86, fl = [[-pw / 2, 0]]; for (let i = 0; i <= 64; i++) { const x = -pw / 2 + pw * i / 64, k = (x + pw / 2 - 0.11) / (pw - 0.22), inside = k > 0 && k < 1, a = inside ? Math.abs(Math.sin(k * Math.PI * 5)) : 0; fl.push([x, 0.20 - (inside ? 0.052 * Math.pow(a, 0.8) : 0)]); } fl.push([pw / 2, 0]);
   for (const s of [-1, 1]) {
-    const e = extrude(fl, step * 3 + 0.4); e.rotateX(-Math.PI / 2); e.scale(1, 1, 1); e.computeVertexNormals(); grainUV(e, 1, 0.14); const o = add(e, oak, s * (w / 2 + pw / 2), -(step * 3 + 0.4) / 2, dz / 2 + 0.02); o.scale.z = -1; o.material = oak.clone(); o.material.side = THREE.DoubleSide;
-    add(grainUV(new THREE.BoxGeometry(0.12, step * 3 + 0.4, dz), 1, 0.15), oak, s * (w / 2 + 0.06), 0, 0);
+    const e = extrude(fl, all5); e.rotateX(-Math.PI / 2); e.scale(1, 1, 1); e.computeVertexNormals(); grainUV(e, 1, 0.14); const o = add(e, oak, s * (w / 2 + pw / 2), -all5 / 2, dz / 2 + 0.02); o.scale.z = -1; o.material = oak.clone(); o.material.side = THREE.DoubleSide;
+    add(grainUV(new THREE.BoxGeometry(0.12, all5, dz), 1, 0.15), oak, s * (w / 2 + 0.06), 0, 0);
     for (const i of rows) { // a small block where shelf and pillar meet
       add(grainUV(new RoundedBoxGeometry(pw + 0.10, 0.36, 0.42, 3, 0.03), 0, 0.2), oak, s * (w / 2 + pw / 2), -h / 2 + i * step - board / 2, dz / 2 + 0.10);
       const stud = add(new THREE.SphereGeometry(0.075, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), brass, s * (w / 2 + pw / 2), -h / 2 + i * step - board / 2, dz / 2 + 0.31); stud.rotation.x = Math.PI / 2;
@@ -35,14 +37,14 @@ export function room(scene, { rtl = false } = {}) {
   }
   // cornice and base, seen when one steps back
   const cor = [[0, 0], [0, -0.55], [0.16, -0.55], [0.20, -0.44], [0.30, -0.40], [0.42, -0.26], [0.46, -0.16], [0.60, -0.10], [0.62, 0]];
-  { const e = extrude(cor, w + pw * 2 + 0.5); e.rotateY(-Math.PI / 2); e.scale(-1, 1, 1); { const p = e.attributes.position; for (let q = 0; q < p.count; q += 3) { const a = p, x = a.getX(q + 1), y = a.getY(q + 1), z = a.getZ(q + 1); a.setXYZ(q + 1, a.getX(q + 2), a.getY(q + 2), a.getZ(q + 2)); a.setXYZ(q + 2, x, y, z); } } e.computeVertexNormals(); grainUV(e, 0, 0.16); add(e, oak, -(w + pw * 2 + 0.5) / 2, step * 1.5 + 0.62, dz / 2 - 0.05); }
+  { const e = extrude(cor, w + pw * 2 + 0.5); e.rotateY(-Math.PI / 2); e.scale(-1, 1, 1); { const p = e.attributes.position; for (let q = 0; q < p.count; q += 3) { const a = p, x = a.getX(q + 1), y = a.getY(q + 1), z = a.getZ(q + 1); a.setXYZ(q + 1, a.getX(q + 2), a.getY(q + 2), a.getZ(q + 2)); a.setXYZ(q + 2, x, y, z); } } e.computeVertexNormals(); grainUV(e, 0, 0.16); add(e, oak, -(w + pw * 2 + 0.5) / 2, step * 2.5 + 0.62, dz / 2 - 0.05); }
   // a thin line of brass along the shelf of the months
   add(new THREE.BoxGeometry(w, 0.018, 0.012), brass, 0, -h / 2 - 0.085, dz / 2 + 0.087);
 
   // the old books
   const strip = oldSpines(24), tex = picture(strip.canvas), leather = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.62, metalness: 0.05, envMapIntensity: 0.55 }), dark = new THREE.MeshStandardMaterial({ color: '#2a1a10', roughness: 0.9, envMapIntensity: 0.2 }), d = dice('the old library'), geos = [];
   const box = (x, y, bw, bh, bd, lean, n, lying = false) => geos.push({ x, y, bw, bh, bd, lean, n, lying });
-  for (const r of [-1, 1]) {
+  for (const r of [-1, 1, -2, 2]) {
     const y = -h / 2 + r * step; let x = -w / 2 + 0.05;
     while (x < w / 2 - 0.30) {
       const roll = d();
@@ -64,7 +66,7 @@ export function room(scene, { rtl = false } = {}) {
 
   // light: a lamp above each shelf, the one of the months brighter; and a wide one from the front that throws the shadows
   const key = new THREE.SpotLight('#ffdcae', 420, 40, 0.52, 0.75, 1.9); key.position.set(-3.4, 6.2, 11.5); key.target.position.set(0.3, -0.35, 0); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; key.shadow.radius = 5; key.shadow.camera.near = 4; key.shadow.camera.far = 22; scene.add(key, key.target);
-  const lamps = rows.map(i => { const l = new THREE.PointLight('#ffba6a', i ? 8 : 15, 7.5, 1.7); l.position.set(0, i * step + h / 2 - 0.20, dz / 2 + 0.75); scene.add(l); return l; });
+  const lamps = [-1, 0, 1].map(i => { const l = new THREE.PointLight('#ffba6a', i ? 8 : 15, 7.5, 1.7); l.position.set(0, i * step + h / 2 - 0.20, dz / 2 + 0.75); scene.add(l); return l; });
   // and one hidden behind the edge of the shelf, that washes over the back
   for (const x of [-3, 0, 3]) { const l = new THREE.PointLight('#ffae58', 3.2, 4.2, 1.6); l.position.set(x, h / 2 - 0.16, -0.25); scene.add(l); }
   const sides = [-1, 1].map(s => { const l = new THREE.PointLight('#ffb05e', 5, 5, 1.9); l.position.set(s * 3.3, h / 2 - 0.22, dz / 2 + 0.55); scene.add(l); return l; });

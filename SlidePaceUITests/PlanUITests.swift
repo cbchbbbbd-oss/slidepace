@@ -192,6 +192,7 @@ final class PlanUITests: SlidePaceUITestCase {
         wait("backupWarning")
         tap("settingsButton")
         wait("relayURLField")
+        wait("relaySendNow")          // further down
         XCTAssertFalse(el("relaySendNow").isEnabled, "nothing to send to before the link is set")
         // a wrong token is refused by the relay
         type(into: "relayURLField", "http://127.0.0.1:8765/relay")

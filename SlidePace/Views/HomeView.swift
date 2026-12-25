@@ -133,6 +133,8 @@ struct RootView: View {
 
     private func syncEverything() async {
         if RelaySync.shared.pending { await RelaySync.shared.send(store: store, settings: settings, force: true) }
+        // what was studied on the laptop comes in first, so that the next copy to Drive holds both
+        if let r = await RelaySync.shared.collectLaptop(store: store), r.sessions > 0 { await RelaySync.shared.send(store: store, settings: settings, force: true) }
         await RelaySync.shared.fetchContent(store: store)
         if let url = URL(string: settings.contentURL.trimmed), !settings.contentURL.trimmed.isEmpty {
             await ContentStore.shared.update(from: url)
