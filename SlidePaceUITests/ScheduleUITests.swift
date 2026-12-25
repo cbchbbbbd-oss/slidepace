@@ -157,15 +157,16 @@ final class ScheduleUITests: SlidePaceUITestCase {
     /// Every world draws, and really moves.
     func testWorldsAreAllAlive() {
         XCUIDevice.shared.orientation = .landscapeLeft
-        launch(extra: ["-seedDemo", "-liveWorld"])
-        tap("worldsButton")
+        launchWithAWorld([]) { tap("worldsButton") }
         wait("worldToggle")
         let cinema = ["edge", "orbit", "earthrise", "saturn", "voyage", "falls", "gate", "arena", "dune", "expedition", "valley", "fisher", "rays", "harbour"]
         for id in cinema + ["light", "dark", "sakura", "pixel", "midnight-blue", "midnight-green", "midnight-violet", "ember", "gold", "tokyo-night", "dracula", "nord", "rose-pine", "catppuccin", "gruvbox", "solarized", "paper"] {
             if id == "edge" { app.segmentedControls.buttons["Cinema"].tap() }
             if id == "light" { app.segmentedControls.buttons["Moods"].tap() }
             let card = app.buttons["world-\(id)"].firstMatch
-            for _ in 0..<10 where !card.isHittable { app.scrollViews.firstMatch.swipeLeft() }
+            // it is asked where it stands, not whether it can be touched: a card half off the screen has no answer to that
+            let screen = app.windows.firstMatch.frame
+            for _ in 0..<12 where !(card.exists && card.frame.minX > screen.minX + 8 && card.frame.maxX < screen.maxX - 8) { app.scrollViews.firstMatch.swipeLeft() }
             card.tap()
             waitLabel("worldState", equals: "\(id) moving", timeout: 25)
             let a = Double(label("worldClock")) ?? 0
@@ -181,11 +182,23 @@ final class ScheduleUITests: SlidePaceUITestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
+    /// Starts the app until the picture is drawn. The simulator's shader compiler is a process of its own, and on the test machines it sometimes
+    /// does not answer an app that has just started; the next start then finds it awake.
+    private func launchWithAWorld(_ extra: [String], then go: () -> Void) {
+        for round in 1...5 {
+            launch(extra: ["-seedDemo", "-liveWorld"] + extra)
+            go()
+            let moving = NSPredicate(format: "label CONTAINS 'moving' OR label CONTAINS 'resting'")
+            if XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: moving, object: el("worldState"))], timeout: 40) == .completed { return }
+            print("the shader compiler did not answer, start \(round)")
+            app.terminate()
+        }
+        XCTFail("no world came to life in five starts")
+    }
+
     /// Without a touch the movement glides to a halt (and costs nothing); a finger wakes it.
     func testTheWorldRestsAndWakes() {
-        launch(extra: ["-seedDemo", "-liveWorld", "-worldRest", "4"])
-        tap("worldsButton")
-        waitLabel("worldState", contains: "moving", timeout: 70)
+        launchWithAWorld(["-worldRest", "12"]) { tap("worldsButton") }
         waitLabel("worldState", contains: "resting", timeout: 25)
         sleep(8)
         let a = Double(label("worldClock")) ?? 0
@@ -199,10 +212,8 @@ final class ScheduleUITests: SlidePaceUITestCase {
 
     /// While you study the iPad sleeps between seconds: one short wake-up each, a darker background after a while, and nothing at all in a pause.
     func testStudyingIsLightOnTheBattery() {
-        launch(extra: ["-seedDemo", "-liveWorld", "-worldRest", "5", "-countdownSeconds", "900"])
-        tap("dayStart")
-        wait("timerLabel", timeout: 15)
-        waitLabel("worldDim", equals: "yes", timeout: 90)
+        launchWithAWorld(["-worldRest", "12", "-countdownSeconds", "900"]) { tap("dayStart"); wait("timerLabel", timeout: 15) }
+        waitLabel("worldDim", equals: "yes", timeout: 60)
         shot("session-resting")
         func measure(_ seconds: UInt32) -> (ticks: Int, cpu: Double) {
             let t = Int(label("ticks")) ?? 0, c = Double(label("cpuTime")) ?? 0

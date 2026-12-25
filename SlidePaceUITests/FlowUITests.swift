@@ -173,6 +173,7 @@ final class FlowUITests: SlidePaceUITestCase {
         type(into: "subjectNameField", "Pathology")
         for i in 0..<8 { tap("color-\(i)") }
         tap("color-2")
+        wait("secondsValue")          // below the pictures
         waitLabel("secondsValue", equals: "5:00")
         for p in [60, 120, 180, 240, 300, 360, 480, 600] {
             tap("preset-\(p)")

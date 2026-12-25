@@ -357,6 +357,7 @@ struct SessionScreen: View {
                 TestProbe(id: "roundsSaved", value: Fmt.num(controller.savedRounds))
                 TestProbe(id: "resting", value: controller.rest.map { $0.over ? "over" : "yes" } ?? "no")
                 TestProbe(id: "worldDim", value: world.dim ? "yes" : "no")
+                TestProbe(id: "worldState", value: world.state)
                 TestProbe(id: "ticks", value: Fmt.num(engine.frame))
                 TestProbe(id: "cpuTime", value: String(format: "%.3f", Double(clock()) / Double(CLOCKS_PER_SEC)))
                 TestProbe(id: "cardShown", value: SessionCardCenter.shared.isShowing ? "yes" : "no: \(SessionCardCenter.shared.trace)")
