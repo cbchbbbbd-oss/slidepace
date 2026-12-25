@@ -165,7 +165,7 @@ Section "SlidePace"
   ${EndIf}
   SetOverwrite on
   SetOutPath "$INSTDIR"
-  File /r "${FILES}/*"
+  File /r "${FILES}"
   WriteUninstaller "$INSTDIR\Uninstall SlidePace.exe"
 
   CreateDirectory "$SMPROGRAMS"

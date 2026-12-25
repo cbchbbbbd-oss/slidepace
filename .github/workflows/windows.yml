@@ -32,6 +32,7 @@ jobs:
         run: |
           mkdir -p "$OUT/logs" "$SP_SHOTS"
           npm ci --no-audit --no-fund 2>&1 | tail -5
+          node node_modules/electron/install.js
           python -m pip install -q pillow
           node tools/build.mjs | tee "$OUT/logs/build.log"
 
