@@ -96,7 +96,7 @@ export class Library {
     const w = this.words, col = new THREE.Color(v.cloth), std = o => new THREE.MeshStandardMaterial({ roughness: 0.86, envMapIntensity: 0.8, ...o });
     const clothM = std({ color: col }), inside = std({ color: col, envMapIntensity: 0.4 }), seal = v.sealed ? null : await goldSeal(P, v.seal);
     const sp = drawSpine(v, w, v.T + BOARD * 2, this.weave, { sealed: v.sealed, seal }), orm = c => picture(c, { srgb: false }), spineM = std({ map: picture(sp.map), ...(sp.gold ? this.metal(orm(sp.gold)) : {}) });
-    const coverM = std({ color: col }), backM = std({ color: col }), body = new Book3D({ thick: v.T, rtl: this.rtl, materials: { cloth: clothM, inside }, cover: coverM, spine: spineM, back: backM, grain: this.grain, edge: this.edgeM }), b = { v, body, spread: 0, coverM, img: null, f: 1, k: 1, turn: { x: 0, y: 0, rest: 0 } };
+    const coverM = std({ color: col }), backM = std({ color: col }), body = new Book3D({ thick: v.T, rtl: this.rtl, materials: { cloth: clothM, inside }, cover: coverM, spine: spineM, back: backM, grain: this.grain, edge: this.edgeM }), b = { v, body, spineM, spread: 0, coverM, img: null, f: 1, k: 1, turn: { x: 0, y: 0, rest: 0 } };
     // front and back are only painted when he reaches for the book: a year of covers would fill the memory
     b.dress = v.sealed ? async () => {} : () => b.dressing = b.dressing || (async () => {
       const pic = this.pictures[v.key]; b.img = pic ? await this.load(pic).catch(() => null) : null; v.picture = b.img ? pic : null; const f = drawFront(v, w, b.img), bk = drawBack(v, this.weave, seal);
@@ -141,7 +141,7 @@ export class Library {
   }
 
   /** A book in its place on the shelf. */
-  stand(b) { const g = b.body.group, q = b.slot, h = CH * b.k / 2, m = b.body.m; g.scale.setScalar(b.k); if (q.kind === 'face') { const a = q.lean; g.rotation.set(a, 0, 0); g.position.set(q.x - CW * b.f * b.k / 2 * m, q.y + 0.045 + Math.cos(a) * h, q.z + Math.sin(a) * h + 0.20); } else { g.rotation.set(0, Math.PI / 2 * m, 0); g.position.set(q.x, q.y + h, q.z); } }
+  stand(b) { const g = b.body.group, q = b.slot, h = CH * b.k / 2, m = b.body.m; g.scale.setScalar(b.k); if (q.kind === 'face') { const a = q.lean; g.rotation.set(a, 0, 0); g.position.set(q.x - CW * b.f * b.k / 2 * m, q.y + 0.045 + Math.cos(a) * h, q.z + Math.sin(a) * h + 0.20); } else { g.rotation.set(0, Math.PI / 2 * m, 0); g.position.set(q.x, q.y + h, q.z); if (b.spineM) b.spineM.color.setRGB(0.70, 0.68, 0.66); } }
 
   // MARK: things that stand beside the books
 
@@ -247,7 +247,7 @@ export class Library {
     if (!b.pages) { b.kept = b.kept || new Map(); b.bound = b.read ? bindRead(b, this) : bind(this.data, b.v, { load: this.load, picture: b.v.picture, scenes: this.scenes, weave: this.weave }); b.pages = new Pages(b.bound, this.pageScale || 2, Math.min(16, s.renderer.capabilities.getMaxAnisotropy()), b.kept); }
     b.pages.gone = false; b.lined = b.lined && !b.read; this.ready(b, 0);
     // it goes over to the front of the stage, exactly where it stood
-    s.back.remove(g); s.front.add(g); s.front.userData.shown = true; s.shade = true; s.stale = true; s.hand.intensity = 0.55; s.fill.intensity = 0.40; if (!face) { this.puff.position.set(q0.x, q0.y + CH * b.k, q0.z); this.puffM.uniforms.t.value = 0; this.puff.visible = true; }
+    if (b.spineM) b.spineM.color.setRGB(1, 1, 1); s.back.remove(g); s.front.add(g); s.front.userData.shown = true; s.shade = true; s.stale = true; s.hand.intensity = 0.55; s.fill.intensity = 0.40; if (!face) { this.puff.position.set(q0.x, q0.y + CH * b.k, q0.z); this.puffM.uniforms.t.value = 0; this.puff.visible = true; }
     if (!face) { const l = (b.read ? this.reads : this.books).filter(n => n !== b && n.slot.kind === 'spine' && n.slot.y === q0.y && Math.abs(Math.abs(n.slot.x - q0.x) - (n.slot.wide + q0.wide) / 2) < 0.03); for (const n of l) { const d = Math.sign(q0.x - n.slot.x); s.tween(0.9, q => { const a = 0.055 * Math.sin(Math.PI * q) * d; n.body.group.rotation.z = -a; n.body.group.position.x = n.slot.x + a * CH / 2; s.stale = s.shade = true; }, ease.soft, 0.35); } }
     const hh = CH * b.k / 2, from = g.position.clone(), out = q0.z + 2.35, zEnd = e.z - this.closedZ, time = this.calm ? 0.9 : face ? 1.75 : 2.15, half = CW * b.f / 2, lx = this.look.x * 0.85, ly = this.look.y * 0.45;
     s.tween(time * 0.8, q => { s.focus = q; s.dim = 1 - 0.46 * q; }, ease.soft, time * 0.2);
