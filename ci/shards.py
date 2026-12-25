@@ -9,7 +9,8 @@ FULL = [
     {"name": "app", "tests": "SlidePaceTests " + UI + "ScreenshotTests", "shots": True, "ipa": True, "traffic": ""},
     {"name": "flows", "tests": UI + "FlowUITests", "shots": False, "ipa": False, "traffic": "webhook"},
     {"name": "plans", "tests": UI + "ScheduleUITests " + UI + "PlanUITests", "shots": False, "ipa": False, "traffic": ""},
-    {"name": "extras", "tests": UI + "FeatureUITests " + UI + "CountdownUITests " + UI + "RoundsUITests " + UI + "SittingUITests " + UI + "LibraryUITests", "shots": False, "ipa": False, "traffic": "forest"},
+    {"name": "extras", "tests": UI + "FeatureUITests " + UI + "CountdownUITests " + UI + "RoundsUITests", "shots": False, "ipa": False, "traffic": "forest"},
+    {"name": "library", "tests": UI + "SittingUITests " + UI + "LibraryUITests", "shots": False, "ipa": False, "traffic": ""},
 ]
 
 
