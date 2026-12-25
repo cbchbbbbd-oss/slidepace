@@ -216,6 +216,7 @@ struct MyWorldEditor: View {
         }
         .onAppear { load() }
         .onChange(of: world.id) { _, _ in load() }
+        .onChange(of: world.dark) { _, _ in load() }   // the colours to choose from follow the words
         .confirmationDialog(Text("Delete this background?"), isPresented: $asking, titleVisibility: .visible) {
             Button("Delete", role: .destructive, action: onDelete).accessibilityIdentifier("myWorldDeleteConfirm")
             Button("Cancel", role: .cancel) {}
@@ -250,7 +251,6 @@ struct MyWorldEditor: View {
         Binding(get: { world.dark }, set: { v in
             guard v != world.dark else { return }
             change { $0.wear(dark: v, card: WorldLibrary.shared.postcard($0.id)?.cgImage) }
-            load()
         })
     }
 
