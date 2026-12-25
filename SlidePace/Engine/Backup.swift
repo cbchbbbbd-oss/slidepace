@@ -41,7 +41,7 @@ extension AppSettings {
          Key.theme: themeID, Key.weeklyGoalHours: String(weeklyGoalHours), Key.lessonHours: String(defaultLessonHours),
          Key.forestPush: forestPush ? "1" : "0", Key.forestAutoImport: forestAutoImport ? "1" : "0", Key.contentURL: contentURL,
          Key.worldOn: worldOn ? "1" : "0", Key.worldMotion: worldMotion.rawValue, Key.worldInSession: worldInSession ? "1" : "0",
-         Key.worldGrows: worldGrows ? "1" : "0", Key.scheduleOn: scheduleOn ? "1" : "0", Key.revisionSpeed: String(revisionSpeed)]
+         Key.worldGrows: worldGrows ? "1" : "0", Key.worldRests: worldRests ? "1" : "0", Key.scheduleOn: scheduleOn ? "1" : "0", Key.revisionSpeed: String(revisionSpeed)]
     }
 
     func apply(backup v: [String: String]) {
@@ -67,6 +67,7 @@ extension AppSettings {
         if let m = v[Key.worldMotion].flatMap(WorldMotion.init(rawValue:)) { worldMotion = m }
         if let b = v[Key.worldInSession] { worldInSession = b == "1" }
         if let b = v[Key.worldGrows] { worldGrows = b == "1" }
+        if let b = v[Key.worldRests] { worldRests = b == "1" }
         if let b = v[Key.scheduleOn] { scheduleOn = b == "1" }
         if let n = v[Key.revisionSpeed].flatMap(Double.init) { revisionSpeed = n }
         if let l = v[Key.language], ["en", "ar"].contains(l), l != language { language = l }

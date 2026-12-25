@@ -1,0 +1,67 @@
+<!doctype html><meta charset="utf-8"><title>World preview</title><canvas id="c"></canvas>
+<script>
+// Draws a world with the very shader the app uses (Resources/Worlds/world.shader), to look at it on any computer.
+const HEAD = `#version 300 es
+precision highp float; precision highp int; precision highp sampler2D;
+uniform sampler2D img, m1, m2, noi;
+#define TEXL(t,uv,l) textureLod(t,uv,l)
+#define T_ARGS
+#define T_PASS
+#define constant_
+#define U_ U
+#define Part_ Part
+#define atan2(y,x) atan(y,x)
+`;
+let gl, progW, progP, tex = {}, P = {};
+function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+function link(v, f) { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; }
+window.setup = (common) => {
+  const c = document.getElementById('c');
+  gl = c.getContext('webgl2', { alpha: false, preserveDrawingBuffer: true, antialias: false });
+  const body = HEAD + common.replace('const float PI', 'uniform U u;\nconst float PI');
+  progW = link(`#version 300 es
+  void main(){ vec2 q=vec2((gl_VertexID==1)?3.:-1.,(gl_VertexID==2)?3.:-1.); gl_Position=vec4(q,0,1); }`,
+  body + `out vec4 o_; void main(){ vec2 p=vec2(gl_FragCoord.x, u.size.y-gl_FragCoord.y)/u.size; o_=vec4(worldColor(p),1.); }`);
+  progP = link(body + `out vec2 q_; flat out vec4 a_; out vec2 at_;
+  void main(){ int c=gl_VertexID; vec2 q=vec2((c==1||c==2||c==4)?1.:-1.,(c==2||c==4||c==5)?1.:-1.);
+    Part o=partAt(gl_InstanceID,u); vec2 at=o.at+q.x*o.axisX+q.y*o.axisY; q_=q; at_=at; a_=vec4(o.depth,o.alpha,o.seed,o.turn); gl_Position=vec4(at.x*2.-1.,1.-at.y*2.,0,1); }`,
+  body + `in vec2 q_; flat in vec4 a_; in vec2 at_; out vec4 o_;
+  void main(){ Part o; o.depth=a_.x;o.alpha=a_.y;o.seed=a_.z;o.turn=a_.w; o_=partColor(q_,o,TEXL(m1,cover(at_,u),0.).xyz,u); }`);
+  // the same random numbers as the app: a small, repeatable generator
+  const n = new Uint8Array(256 * 256 * 4); let s = 1234567;
+  for (let i = 0; i < n.length; i++) { s = (Math.imul(s, 1103515245) + 12345) & 0x7fffffff; n[i] = (s >> 16) & 255; }
+  tex.noi = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex.noi);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, n);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+};
+async function load(name, url, mip) {
+  const im = new Image(); im.src = url; await im.decode();
+  if (tex[name]) gl.deleteTexture(tex[name]);
+  const t = tex[name] = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, im);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  if (mip) gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+  return [im.width, im.height];
+}
+window.world = async (w, urls) => { P = w; const s = await load('img', urls.img, true); await load('m1', urls.m1, false); await load('m2', urls.m2, false); P.image = s; return s; };
+function use(p) {
+  gl.useProgram(p); let i = 0;
+  for (const k of ['img', 'm1', 'm2', 'noi']) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[k]); const l = gl.getUniformLocation(p, k); if (l) gl.uniform1i(l, i); i++; }
+  for (const [k, v] of Object.entries(P)) { if (k === 'also') continue; const l = gl.getUniformLocation(p, 'u.' + k); if (!l) continue; if (Array.isArray(v)) v.length === 2 ? gl.uniform2fv(l, v) : gl.uniform3fv(l, v); else gl.uniform1f(l, v); }
+}
+window.draw = (W, H, t, type, quality) => {
+  const c = gl.canvas; if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  gl.viewport(0, 0, W, H); P.size = [W, H]; P.time = t;
+  const m = P.move ?? 0.010; P.drift = [Math.sin(t * 0.17) * m, Math.sin(t * 0.13 + 1.0) * m * 0.55];
+  gl.disable(gl.BLEND); use(progW); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  const base = P;
+  for (const layer of [{}, ...(base.also || [])]) {
+    P = Object.assign({}, base, layer);
+    if (P.kind > 0 && P.count > 0) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); use(progP); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, P.count); }
+  }
+  P = base;
+  gl.finish(); return c.toDataURL(type || 'image/jpeg', quality || 0.9);
+};
+</script>

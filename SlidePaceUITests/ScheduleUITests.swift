@@ -160,7 +160,10 @@ final class ScheduleUITests: SlidePaceUITestCase {
         launch(extra: ["-seedDemo", "-liveWorld"])
         tap("worldsButton")
         wait("worldToggle")
-        for id in ["light", "dark", "sakura", "pixel", "midnight-blue", "midnight-green", "midnight-violet", "ember", "gold", "tokyo-night", "dracula", "nord", "rose-pine", "catppuccin", "gruvbox", "solarized", "paper"] {
+        let cinema = ["edge", "orbit", "earthrise", "saturn", "voyage", "falls", "gate", "arena", "dune", "expedition", "valley", "fisher", "rays", "harbour"]
+        for id in cinema + ["light", "dark", "sakura", "pixel", "midnight-blue", "midnight-green", "midnight-violet", "ember", "gold", "tokyo-night", "dracula", "nord", "rose-pine", "catppuccin", "gruvbox", "solarized", "paper"] {
+            if id == "edge" { app.segmentedControls.buttons["Cinema"].tap() }
+            if id == "light" { app.segmentedControls.buttons["Moods"].tap() }
             let card = app.buttons["world-\(id)"].firstMatch
             for _ in 0..<10 where !card.isHittable { app.scrollViews.firstMatch.swipeLeft() }
             card.tap()
@@ -176,5 +179,57 @@ final class ScheduleUITests: SlidePaceUITestCase {
         _ = toggleSwitch("worldToggle")
         waitLabel("worldState", contains: "moving", timeout: 10)
         XCUIDevice.shared.orientation = .portrait
+    }
+
+    /// Without a touch the movement glides to a halt (and costs nothing); a finger wakes it.
+    func testTheWorldRestsAndWakes() {
+        launch(extra: ["-seedDemo", "-liveWorld", "-worldRest", "4"])
+        tap("worldsButton")
+        waitLabel("worldState", contains: "moving", timeout: 25)
+        waitLabel("worldState", contains: "resting", timeout: 25)
+        sleep(8)
+        let a = Double(label("worldClock")) ?? 0
+        sleep(3)
+        XCTAssertEqual(Double(label("worldClock")) ?? 0, a, accuracy: 0.001, "it stands still while it rests")
+        app.staticTexts["worldName"].tap()
+        waitLabel("worldState", contains: "moving", timeout: 5)
+        sleep(2)
+        XCTAssertGreaterThan(Double(label("worldClock")) ?? 0, a)
+    }
+
+    /// A picture from the photo library becomes the background, is adjusted, survives a restart and can be deleted.
+    func testMyOwnBackground() {
+        launch(extra: ["-seedDemo"])
+        tap("worldsButton")
+        app.segmentedControls.buttons["My backgrounds"].tap()
+        tap("addWorld")
+        app.buttons["addFromPhotos"].firstMatch.tap()
+        let photo = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo'")).firstMatch
+        XCTAssertTrue(photo.waitForExistence(timeout: 30), "the photo library opens")
+        shot("my-world-picker")
+        photo.tap()
+        XCTAssertTrue(app.textFields["myWorldName"].waitForExistence(timeout: 60), "the background is there, ready to adjust")
+        XCTAssertEqual(label("worldName"), "Background 1")
+        tap("myWorldAir")
+        app.buttons["Snow"].firstMatch.tap()
+        app.segmentedControls.buttons["Deep"].tap()
+        tap("myWorldLight")
+        app.buttons["Mist"].firstMatch.tap()
+        app.segmentedControls.buttons["Dark words"].tap()
+        shot("my-world-editor")
+        tap("worldEdit")
+        shot("my-world")
+        goBack()
+        shot("my-world-home")
+        app.terminate()
+        launch(reset: false, extra: [])
+        tap("worldsButton")
+        XCTAssertEqual(label("worldName"), "Background 1", "still there after a restart")
+        tap("worldEdit")
+        tap("myWorldDelete")
+        app.buttons["myWorldDeleteConfirm"].firstMatch.tap()
+        app.segmentedControls.buttons["My backgrounds"].tap()
+        wait("addWorld")
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'world-my-'")).firstMatch.exists)
     }
 }

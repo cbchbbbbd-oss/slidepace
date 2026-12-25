@@ -41,6 +41,7 @@ enum LaunchOptions {
     @MainActor static func applyAtLaunch() {
         guard resetData else { return }
         Store.wipeFiles(in: Store.defaultDirectory)
+        try? FileManager.default.removeItem(at: WorldLibrary.defaultDirectory)
         for key in AppSettings.Key.all + ["AppleLanguages", "driveBookmark", "driveFolderName", ForestSync.emailKey, ForestSync.sinceKey, ForestSync.fullKey, ForestSync.originKey, BackupOutbox.lastKey, "lectureFolds", "lecturesOldestFirst", "challengeLessons"] {
             UserDefaults.standard.removeObject(forKey: key)
         }

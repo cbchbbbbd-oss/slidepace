@@ -14,6 +14,7 @@ struct SettingsView: View {
     @State private var forestEmail = ""
     @State private var forestPassword = ""
     @State private var forestPage: ForestSignIn? = nil
+    @State private var shelf: Theme.Shelf?
     @State private var showOldSignIn = false
     @State private var older = 0
     @State private var pickingBackup = false
@@ -110,8 +111,10 @@ struct SettingsView: View {
         Section {
             VStack(alignment: .leading, spacing: 10) {
                 Label("Theme", systemImage: "paintpalette").font(.subheadline.weight(.semibold))
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 14)], spacing: 16) {
-                    ForEach(Theme.all) { t in ThemeSwatch(theme: t, selected: settings.themeID == t.id) { settings.themeID = t.id } }
+                ShelfPicker(shelf: Binding(get: { shelf ?? settings.theme.group }, set: { shelf = $0 }))
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 14, alignment: .top)], spacing: 16) {
+                    if (shelf ?? settings.theme.group) == .mine { AddWorldTile { settings.themeID = $0 } }
+                    ForEach(Theme.all.filter { $0.group == shelf ?? settings.theme.group }) { t in ThemeSwatch(theme: t, selected: settings.themeID == t.id) { settings.themeID = t.id } }
                 }
             }
             .padding(.vertical, 6)
@@ -132,11 +135,12 @@ struct SettingsView: View {
                 Picker("Movement", selection: $settings.worldMotion) { ForEach(WorldMotion.allCases) { Text($0.title).tag($0) } }
                     .accessibilityIdentifier("settingsWorldMotion")
                 Toggle("While studying too", isOn: $settings.worldInSession).accessibilityIdentifier("settingsWorldSession")
+                Toggle("Rests when you don't touch the screen", isOn: $settings.worldRests).accessibilityIdentifier("settingsWorldRests")
                 Toggle("Grows with today's hours", isOn: $settings.worldGrows).accessibilityIdentifier("settingsWorldGrows")
             }
             NavigationLink { WorldsScreen() } label: { Label("See the worlds full screen", systemImage: "sparkles") }.accessibilityIdentifier("settingsWorlds")
         } header: { Text("World") } footer: {
-            Text("Every theme has its own world. The closer you get to today's goal, the fuller it becomes: more blossom, more stars, more lights. It rests in Low Power Mode and when Reduce Motion is on.")
+            Text("Every theme has its own world. The closer you get to today's goal, the more awake it becomes: brighter, and with more in the air. To save the battery it glides to a halt after 25 seconds without a touch while you study (90 on the other screens) and moves again when you touch it. It stays still in Low Power Mode, when the iPad is hot, and when Reduce Motion is on.")
         }
     }
 
@@ -623,7 +627,7 @@ struct ThemeSwatch: View {
             VStack(alignment: .leading, spacing: 7) {
                 ZStack {
                     theme.background ?? Color(uiColor: .systemGroupedBackground)
-                    if let i = UIImage(named: "world-\(id).jpg") { Image(uiImage: i).resizable().scaledToFill() }
+                    if let i = WorldLibrary.shared.postcard(id) { Image(uiImage: i).resizable().scaledToFill() }
                 }
                 .frame(height: 96)
                 .frame(maxWidth: .infinity)
@@ -632,7 +636,7 @@ struct ThemeSwatch: View {
                     .strokeBorder(selected ? Color.primary : Color.primary.opacity(0.15), lineWidth: selected ? 3 : 1))
                 HStack(spacing: 5) {
                     if selected { Image(systemName: "checkmark.circle.fill").font(.footnote) }
-                    Text(Lang.t(theme.name)).font(theme.titleFont(15)).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(verbatim: theme.title).font(theme.titleFont(15)).lineLimit(1).minimumScaleFactor(0.7)
                 }
                 .foregroundStyle(.primary)
             }

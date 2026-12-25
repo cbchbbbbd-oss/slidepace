@@ -34,12 +34,13 @@ final class AppSettings: ObservableObject {
         static let worldMotion = "worldMotion"
         static let worldInSession = "worldInSession"
         static let worldGrows = "worldGrows"
+        static let worldRests = "worldRests"
         static let scheduleOn = "scheduleOn"
         static let revisionSpeed = "revisionSpeed"
         static let all = [sound, repeatSeconds, autoFloat, sessionCard, bellBreaksThrough, countdownMinutes, quickMode, keepAwake, webhookURL, webhookSecret, autoSend,
                           appearance, language, heatColor, dailyGoalHours, forestPush, forestAutoImport,
                           theme, plannedHours, plannedHoursDay, weeklyGoalHours, lessonHours, contentURL,
-                          worldOn, worldMotion, worldInSession, worldGrows, scheduleOn, revisionSpeed]
+                          worldOn, worldMotion, worldInSession, worldGrows, worldRests, scheduleOn, revisionSpeed]
     }
 
     private let defaults: UserDefaults
@@ -84,6 +85,8 @@ final class AppSettings: ObservableObject {
     @Published var worldInSession: Bool { didSet { defaults.set(worldInSession, forKey: Key.worldInSession) } }
     /// The world fills up as you get closer to the day's goal.
     @Published var worldGrows: Bool { didSet { defaults.set(worldGrows, forKey: Key.worldGrows) } }
+    /// The movement stops after a moment without a touch, to save the battery.
+    @Published var worldRests: Bool { didSet { defaults.set(worldRests, forKey: Key.worldRests) } }
     /// Each day's lectures from the committee's timetable on the home screen.
     @Published var scheduleOn: Bool { didSet { defaults.set(scheduleOn, forKey: Key.scheduleOn) } }
     /// 0 = your own measured speed.
@@ -132,6 +135,7 @@ final class AppSettings: ObservableObject {
         worldMotion = WorldMotion(rawValue: defaults.string(forKey: Key.worldMotion) ?? "") ?? .normal
         worldInSession = defaults.object(forKey: Key.worldInSession) as? Bool ?? true
         worldGrows = defaults.object(forKey: Key.worldGrows) as? Bool ?? true
+        worldRests = defaults.object(forKey: Key.worldRests) as? Bool ?? true
         scheduleOn = defaults.object(forKey: Key.scheduleOn) as? Bool ?? true
         revisionSpeed = defaults.object(forKey: Key.revisionSpeed) as? Double ?? 0
         weeklyGoalHours = defaults.object(forKey: Key.weeklyGoalHours) as? Int ?? 30

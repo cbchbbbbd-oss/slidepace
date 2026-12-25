@@ -122,7 +122,12 @@ enum Appearance: String, CaseIterable, Identifiable {
 /// Language, layout direction and light/dark, applied to the window and to every sheet.
 struct AppEnvironment: ViewModifier {
     @ObservedObject var settings: AppSettings
+    /// Your own backgrounds bring their own colours, which can change while you adjust them.
+    @ObservedObject private var library = WorldLibrary.shared
     var isRoot = false
+
+    init(settings: AppSettings, isRoot: Bool = false) { self.settings = settings; self.isRoot = isRoot }
+
     func body(content: Content) -> some View {
         let v = content
             .environment(\.locale, Lang.locale)

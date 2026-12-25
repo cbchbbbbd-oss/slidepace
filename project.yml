@@ -8,8 +8,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "4.4"
-    CURRENT_PROJECT_VERSION: "13"
+    MARKETING_VERSION: "5.0"
+    CURRENT_PROJECT_VERSION: "14"
     TARGETED_DEVICE_FAMILY: "2"
     DEVELOPMENT_TEAM: ""
     CODE_SIGN_STYLE: Manual
@@ -22,7 +22,11 @@ targets:
     platform: iOS
     sources:
       - path: SlidePace
+        excludes: [Resources/Worlds]
       - path: Shared
+      - path: SlidePace/Resources/Worlds   # kept as a folder: worlds.json names the files in it
+        type: folder
+        buildPhase: resources
     dependencies:
       - target: SlidePaceWidgets
         embed: true

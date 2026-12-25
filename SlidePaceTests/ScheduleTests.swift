@@ -262,12 +262,11 @@ final class ScheduleTests: XCTestCase {
     // MARK: Worlds
 
     func testEveryThemeHasItsWorldPostcardAndFont() throws {
-        let html = try String(contentsOf: XCTUnwrap(Bundle.main.url(forResource: "world", withExtension: "html")), encoding: .utf8)
-        XCTAssertFalse(html.contains("http://") || html.contains("https://"), "the world page never touches the internet")
         for t in Theme.all {
             let id = t.worldID(.dark)
-            XCTAssertTrue(html.contains("worlds['\(id)']"), "\(t.id) has no world")
-            XCTAssertNotNil(UIImage(named: "world-\(id).jpg"), "\(t.id) has no postcard")
+            let scene = try XCTUnwrap(WorldLibrary.shared.scene(id), "\(t.id) has no world")
+            for u in [scene.image, try XCTUnwrap(scene.map1), try XCTUnwrap(scene.map2)] { XCTAssertTrue(FileManager.default.fileExists(atPath: u.path), "\(u.lastPathComponent) is missing") }
+            XCTAssertNotNil(WorldLibrary.shared.postcard(id), "\(t.id) has no postcard")
             if case .custom(let name, _) = t.face { XCTAssertNotNil(UIFont(name: name, size: 20), "font \(name)") }
         }
         XCTAssertNotNil(UIFont(name: "SPAlexandria-SemiBold", size: 20))
