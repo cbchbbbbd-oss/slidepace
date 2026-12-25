@@ -18,8 +18,8 @@ final class RoundsTests: XCTestCase {
     }
     override func tearDown() { try? FileManager.default.removeItem(at: dir) }
 
-    func rounds(_ plan: Pomodoro, parts: [StudyPart] = [], sound: SoundPlayer = SoundPlayer(), time: FakeTime) -> SessionController {
-        SessionController(subject: subject, mode: .countdown, parts: parts, pomodoro: plan, store: store, settings: settings, sound: sound, time: time, startTimer: false)
+    func rounds(_ plan: Pomodoro, parts: [StudyPart] = [], sound: SoundPlayer? = nil, time: FakeTime) -> SessionController {
+        SessionController(subject: subject, mode: .countdown, parts: parts, pomodoro: plan, store: store, settings: settings, sound: sound ?? SoundPlayer(), time: time, startTimer: false)
     }
     let ninety = Pomodoro(focus: 5400, rest: 1200, rounds: 3)
 
@@ -293,10 +293,10 @@ final class RoundsTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(n.history(subject: subject.id).count, 8)
     }
 
-    func pace(_ pages: Int, seconds: Double, goesPast: Bool = true, sound: SoundPlayer = SoundPlayer(), time: FakeTime) -> SessionController {
+    func pace(_ pages: Int, seconds: Double, goesPast: Bool = true, sound: SoundPlayer? = nil, time: FakeTime) -> SessionController {
         let f = PaceModel.Forecast(seconds: seconds, low: seconds * 0.8, high: seconds * 1.3, slides: pages, learned: 0, seen: 0)
         return SessionController(subject: subject, mode: .countdown, countdown: Int(seconds), parts: [StudyPart(name: "Neoplasia", pages: pages)], forecast: f, goesPast: goesPast,
-                                 store: store, settings: settings, sound: sound, time: time, startTimer: false)
+                                 store: store, settings: settings, sound: sound ?? SoundPlayer(), time: time, startTimer: false)
     }
 
     func testTheClockGoesOnAfterTheBell() throws {
