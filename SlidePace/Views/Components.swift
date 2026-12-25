@@ -153,17 +153,17 @@ struct SnugScroll<Content: View>: View {
 
     var body: some View {
         ScrollView {
-            content.background(GeometryReader { g in Color.clear.preference(key: Tall.self, value: g.size.height) })
+            content.background(GeometryReader { g in Color.clear.preference(key: SnugHeight.self, value: g.size.height) })
         }
         .scrollBounceBehavior(.basedOnSize)
-        .onPreferenceChange(Tall.self) { h in Task { @MainActor in if abs(tall - h) > 0.5 { tall = h } } }
+        .onPreferenceChange(SnugHeight.self) { h in Task { @MainActor in if abs(tall - h) > 0.5 { tall = h } } }
         .frame(maxHeight: tall > 0 ? tall : nil)
     }
+}
 
-    private struct Tall: PreferenceKey {
-        static let defaultValue: CGFloat = 0
-        static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
-    }
+private struct SnugHeight: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
 
 /// A clock whose figures never jump sideways, in any lettering.
