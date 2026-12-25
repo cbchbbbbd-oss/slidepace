@@ -17,8 +17,7 @@ final class LaptopTests: XCTestCase {
 
     func testTheLaptopCountsTheSame() throws {
         try XCTSkipIf(TimeZone.current.secondsFromGMT() != 0, "the numbers were written down in London's time")
-        let b = Bundle(for: Self.self), url = try XCTUnwrap(b.url(forResource: "laptop", withExtension: "json") ?? b.url(forResource: "laptop", withExtension: "json", subdirectory: "Fixtures"))
-        let all = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any]), want = try XCTUnwrap(all["expect"] as? [String: Any])
+        let all = try fixture(), want = try XCTUnwrap(all["expect"] as? [String: Any])
         let now = try XCTUnwrap(ISO8601DateFormatter().date(from: try XCTUnwrap(all["now"] as? String))), today = AppSettings.dayStamp(now)
         let store = Store(directory: dir)
         store.merge(try Store.decodeBackup(JSONSerialization.data(withJSONObject: try XCTUnwrap(all["backup"]))))
@@ -72,6 +71,59 @@ final class LaptopTests: XCTestCase {
         XCTAssertGreaterThan(seen.count, 200)
     }
 
+    /// The very file the laptop writes in Google Drive, after an evening on which everything was done there that can be done.
+    /// This app understands every word of it, and takes all of it over.
+    func testTheFileOfTheLaptopIsUnderstood() async throws {
+        let all = try fixture(), file = try XCTUnwrap(all["laptop"] as? [String: Any]), data = try JSONSerialization.data(withJSONObject: file), b = try Store.decodeBackup(data)
+        // written down again it still says everything it said before
+        let again = try XCTUnwrap(JSONSerialization.jsonObject(with: Store.makeEncoder().encode(b)) as? [String: Any])
+        XCTAssertEqual(Self.lost(file.filter { $0.key != "changes" }, again), [])
+
+        let store = Store(directory: dir)
+        store.merge(try Store.decodeBackup(JSONSerialization.data(withJSONObject: try XCTUnwrap(all["backup"]))))
+        let studied = store.seconds(in: nil), known = Set(store.lessons.map(\.id)), subjects = Set(store.subjects.map(\.id))
+        StubProtocol.requests = []
+        StubProtocol.responder = { _, _ in (200, try! JSONSerialization.data(withJSONObject: ["ok": true, "content": String(decoding: data, as: UTF8.self)])) }
+        defer { StubProtocol.responder = nil }
+        let relay = RelaySync(defaults: UserDefaults(suiteName: "relay-\(UUID().uuidString)")!, keychainPrefix: "test-\(UUID().uuidString)-")
+        relay.session = StubProtocol.session()
+        relay.configure(url: "https://script.example/exec", token: "t")
+        defer { relay.forget() }
+        let came = await relay.collectLaptop(store: store, force: true), r = try XCTUnwrap(came)
+        XCTAssertGreaterThan(b.sessions.count, 6)
+        XCTAssertEqual(r.sessions, b.sessions.count); XCTAssertEqual(r.notes, b.notes.count); XCTAssertEqual(r.coffee, b.coffee.count); XCTAssertEqual(r.committees, 1); XCTAssertEqual(r.books, 1); XCTAssertEqual(r.readings, 2)
+        XCTAssertEqual(r.lessons, b.lessons.filter { !known.contains($0.id) }.count); XCTAssertEqual(r.subjects, b.subjects.filter { !subjects.contains($0.id) }.count)
+        XCTAssertEqual(store.seconds(in: nil), studied + b.sessions.reduce(0) { $0 + $1.activeSeconds }, accuracy: 0.5)
+        // what was changed there is changed here, field by field
+        let changes = try XCTUnwrap(file["changes"] as? [[String: Any]])
+        XCTAssertGreaterThan(changes.count, 4)
+        func here(_ kind: String, _ id: UUID) throws -> [String: Any] {
+            let e = Store.makeEncoder(), d: Data
+            switch kind {
+            case "lesson": d = try e.encode(try XCTUnwrap(store.lesson(id)))
+            case "subject": d = try e.encode(try XCTUnwrap(store.subject(id)))
+            default: d = try e.encode(try XCTUnwrap(store.committee(id)))
+            }
+            return try XCTUnwrap(JSONSerialization.jsonObject(with: d) as? [String: Any])
+        }
+        for c in changes {
+            let fields = c["fields"] as? [String] ?? []
+            for kind in ["lesson", "subject", "committee"] {
+                guard let there = c[kind] as? [String: Any], let id = (there["id"] as? String).flatMap({ UUID(uuidString: $0) }) else { continue }
+                XCTAssertEqual(Self.lost(there.filter { fields.contains($0.key) }, try here(kind, id)), [], "\(kind) \(there["name"] ?? "?")")
+            }
+            if let id = c["current"] as? String { XCTAssertEqual(store.currentCommitteeID?.uuidString, id) }
+        }
+        // the other way round: a backup of this app, for a test of the laptop (windows/test/files/ipad.json)
+        let mine = XCTAttachment(data: try store.backupData(settings: AppSettings.shared.backupValues()), uniformTypeIdentifier: "public.json")
+        mine.name = "ipad-backup"; mine.lifetime = .keepAlways; add(mine)
+    }
+
+    private func fixture() throws -> [String: Any] {
+        let b = Bundle(for: Self.self), url = try XCTUnwrap(b.url(forResource: "laptop", withExtension: "json") ?? b.url(forResource: "laptop", withExtension: "json", subdirectory: "Fixtures"))
+        return try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+    }
+
     /// The square on the iPad holds the link and the token, and a camera can read it.
     func testTheSquareForTheLaptop() throws {
         let id = String(repeating: "aB3_-xY9", count: 9), token = String(repeating: "made-up.", count: 5)
@@ -87,6 +139,20 @@ final class LaptopTests: XCTestCase {
         }
         let eye = try XCTUnwrap(CIDetector(ofType: CIDetectorTypeQRCode, context: nil, options: [CIDetectorAccuracy: CIDetectorAccuracyHigh]))
         XCTAssertEqual(eye.features(in: try XCTUnwrap(CIImage(image: seen))).compactMap { ($0 as? CIQRCodeFeature)?.messageString }, [line])
+    }
+
+    /// What `b` leaves out of `a`, or says differently. No, nothing, none and "" may be left out.
+    private static func lost(_ a: Any, _ b: Any?, at path: String = "") -> [String] {
+        if let x = a as? [String: Any] {
+            guard let y = b as? [String: Any] else { return x.isEmpty ? [] : ["\(path): all of it"] }
+            return x.flatMap { lost($0.value, y[$0.key], at: path + "." + $0.key) }
+        }
+        if let x = a as? [Any] {
+            guard let y = b as? [Any], x.count == y.count else { return x.isEmpty && b == nil ? [] : ["\(path): \(x.count) became \((b as? [Any])?.count ?? 0)"] }
+            return zip(x, y).enumerated().flatMap { lost($0.element.0, $0.element.1, at: "\(path)[\($0.offset)]") }
+        }
+        if b == nil, a is NSNull || a as? String == "" || (a as? NSNumber)?.doubleValue == 0 { return [] }
+        return equal(b, a) ? [] : ["\(path): \(a) became \(b ?? "nothing")"]
     }
 
     private static func equal(_ a: Any?, _ b: Any) -> Bool {
