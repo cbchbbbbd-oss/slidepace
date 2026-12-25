@@ -288,8 +288,8 @@ extension Store {
             return list.allSatisfy(\.isDone) ? Double(q.target) : Double(list.filter(\.isDone).count)
         case .hours: return todayAwardSeconds(now: now) / 60
         case .countdown:
-            return sessions.contains { $0.finishedCountdown && day.contains($0.endedAt) && $0.targetSeconds >= q.target * 60 } ? Double(q.target) : 0
-        case .bells: return Double(sessions.filter { $0.finishedCountdown && day.contains($0.endedAt) }.count)
+            return sessions.contains { day.contains($0.endedAt) && ($0.finishedLength ?? 0) >= q.target * 60 } ? Double(q.target) : 0
+        case .bells: return Double(Set(sessions.filter { $0.finishedCountdown && day.contains($0.endedAt) }.map { $0.sitting?.id ?? $0.id }).count)
         case .subjects:
             var by: [UUID: Double] = [:]
             for s in sessions where s.countsForAwards && s.subjectID != Subject.generalID && day.contains(s.startedAt) { by[s.subjectID, default: 0] += s.activeSeconds }
@@ -414,7 +414,7 @@ extension Store {
         }
         let bells = earned.filter(\.finishedCountdown)
         if !bells.isEmpty { unlock("bell-1", announce: announce, into: &new) }
-        if bells.contains(where: { $0.targetSeconds >= 90 * 60 }) { unlock("bell-90", announce: announce, into: &new) }
+        if bells.contains(where: { ($0.finishedLength ?? 0) >= 90 * 60 }) { unlock("bell-90", announce: announce, into: &new) }
         if bells.count >= 25 { unlock("bell-25", announce: announce, into: &new) }
         if earned.contains(where: { $0.activeSeconds >= 3 * 3600 }) { unlock("marathon", announce: announce, into: &new) }
         if coffeeTotal > 0 { unlock("coffee-first", announce: announce, into: &new) }

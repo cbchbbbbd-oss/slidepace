@@ -283,7 +283,13 @@ final class SessionEngine: ObservableObject {
 
     /// By your own pace: the end moves with how it is really going.
     func move(end seconds: Double) {
-        guard goesPast || expected != nil, isCountdown, !isComplete, !isPast, !isFinished else { return }
+        guard goesPast || expected != nil, isCountdown, !isComplete, !isFinished else { return }
+        if isPast {
+            // already past it: only a real stretch of work ahead brings the countdown back
+            guard seconds > activeSeconds + 30 else { return }
+            isPast = false
+            pastSince = nil
+        }
         target = max(activeSeconds.rounded(.up) + 1, seconds)
         changed()
     }

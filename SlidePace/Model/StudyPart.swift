@@ -72,6 +72,8 @@ extension StudySession {
 
     /// Writes down what you said about the files.
     mutating func fill(with files: [StudyPart]) {
+        // only what belongs to this subject, and without saying so each time
+        let files = files.filter { ($0.subject ?? subjectID) == subjectID }.map { p in var p = p; p.subject = nil; p.subjectName = nil; return p }
         guard let first = files.first else { return }
         if files.count > 1 {
             parts = files

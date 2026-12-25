@@ -6,7 +6,7 @@ import Combine
 enum StudyLog {
     static let columns = ["id", "kind", "source", "date", "start", "end", "minutes", "active_seconds", "subject", "lesson",
                           "mode", "pages_planned", "pages_done", "slides", "target_seconds", "avg_seconds_per_slide",
-                          "laps", "withered", "forest_id", "note", "ref_id", "subject_id", "committee", "committee_id", "method", "files", "expected_seconds"]
+                          "laps", "withered", "forest_id", "note", "ref_id", "subject_id", "committee", "committee_id", "method", "files", "expected_seconds", "pauses", "sitting"]
 
     static func csv(sessions: [StudySession], notes: [SessionNote], committees: [UUID: String] = [:]) -> String {
         let day = DateFormatter()
@@ -24,7 +24,7 @@ enum StudyLog {
                 s.forestPlantID.map(String.init) ?? "", s.note, "", s.subjectID.uuidString,
                 s.committeeID.flatMap { committees[$0] } ?? "", s.committeeID?.uuidString ?? "", s.method ?? "",
                 s.parts.flatMap { try? JSONEncoder().encode($0) }.flatMap { String(data: $0, encoding: .utf8) } ?? "",
-                s.expectedSeconds.map(String.init) ?? "",
+                s.expectedSeconds.map(String.init) ?? "", json(s.pauses), json(s.sitting),
             ]
             rows.append(r.map(quote).joined(separator: ","))
         }
@@ -35,6 +35,16 @@ enum StudyLog {
             rows.append(r.map(quote).joined(separator: ","))
         }
         return rows.joined(separator: "\n") + "\n"
+    }
+
+    /// Small lists inside one field.
+    private static func json<T: Encodable>(_ v: T?) -> String {
+        let e = JSONEncoder(); e.dateEncodingStrategy = .iso8601
+        return v.flatMap { try? e.encode($0) }.flatMap { String(data: $0, encoding: .utf8) } ?? ""
+    }
+    private static func value<T: Decodable>(_ s: String) -> T? {
+        let d = JSONDecoder(); d.dateDecodingStrategy = .iso8601
+        return s.isEmpty ? nil : try? d.decode(T.self, from: Data(s.utf8))
     }
 
     static func quote(_ s: String) -> String {
@@ -112,6 +122,8 @@ enum StudyLog {
             session.method = v(r, "method").isEmpty ? nil : v(r, "method")
             session.parts = v(r, "files").isEmpty ? nil : try? JSONDecoder().decode([StudyPart].self, from: Data(v(r, "files").utf8))
             session.expectedSeconds = Int(v(r, "expected_seconds"))
+            session.pauses = value(v(r, "pauses"))
+            session.sitting = value(v(r, "sitting"))
             out.sessions.append(session)
         }
         return out
