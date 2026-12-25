@@ -53,6 +53,7 @@ class SlidePaceUITestCase: XCTestCase {
         let p = NSPredicate(format: "label == %@", value)
         let r = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: p, object: e)], timeout: timeout)
         if r != .completed, e.exists, e.label == value { return }   // a slow machine: right, only later than the clock allowed
+        if r != .completed { shot("wrong-\(id)") }
         XCTAssertEqual(r, .completed, "\(id) is '\(e.exists ? e.label : "<missing>")', expected '\(value)'", file: file, line: line)
     }
 
@@ -61,6 +62,7 @@ class SlidePaceUITestCase: XCTestCase {
         let p = NSPredicate(format: "label CONTAINS[c] %@", value)
         let r = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: p, object: e)], timeout: timeout)
         if r != .completed, e.exists, e.label.localizedCaseInsensitiveContains(value) { return }
+        if r != .completed { shot("wrong-\(id)") }
         XCTAssertEqual(r, .completed, "\(id) is '\(e.exists ? e.label : "<missing>")', expected to contain '\(value)'", file: file, line: line)
     }
 

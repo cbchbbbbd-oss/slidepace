@@ -113,7 +113,10 @@ final class LibraryUITests: SlidePaceUITestCase {
         sleep(1)
         press("Copy the text for ChatGPT"); waitLabel("librarySaid", equals: "copied", timeout: 10)
         press("Paste")
-        sleep(6)
+        // the picture is cut out by itself: two frames stand on it
+        let cut = app.webViews.staticTexts["Gold is the front, red the spine. Pull a corner if a frame does not fit."].firstMatch
+        if !cut.waitForExistence(timeout: 60) { shot("book-card-without-picture"); XCTFail("the picture did not arrive: \(label("libraryState")), \(label("librarySaid"))") }
+        sleep(2)
         shot("book-card-picture")
         press("Put it on the shelf")
         waitLabel("librarySaid", equals: "book The Old Man", timeout: 60)
