@@ -308,7 +308,7 @@ export class Library {
     this.wish = q; if (this.binding) return this.binding;
     return this.binding = (async () => {
       while (this.wish) {
-        const n = this.wish; this.wish = null; const o = this.b; if (!o || this.markOf(n) === o.mark) continue; const b = await wrapRead(n, this); await b.dress(); if (this.b !== o) { b.body.dispose(); break; }
+        const n = this.wish; this.wish = null; const o = this.b; if (!o || this.markOf(n) === o.mark) continue; let b; try { b = await wrapRead(n, this); await b.dress(); } catch (e) { console.warn('bind', e && e.message); continue; } if (this.b !== o) { b.body.dispose(); break; }
         b.mark = this.markOf(n); b.turn = o.turn; if (Math.sign(b.turn.rest) !== b.body.m && Math.abs(b.turn.rest) < 0.6) b.turn.rest = 0.52 * b.body.m; b.pop = o.pop; b.bob = o.bob; b.sway = o.sway; b.loose = o.loose; b.slot = o.slot; const s = this.stage, i = this.reads.indexOf(o); if (i >= 0) this.reads[i] = b; if (o.pages) { o.body.blank(); o.pages.close(); } this.b = b; this.pose(b); s.front.add(b.body.group); s.front.remove(o.body.group); o.body.dispose(); s.wake(0.5);
       }
       this.binding = null;

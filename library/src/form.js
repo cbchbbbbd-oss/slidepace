@@ -85,8 +85,9 @@ export class Card {
   // MARK: done
 
   async save() {
-    if (!this.q.title.trim()) return this.missing(); clearTimeout(this.soon); const q = this.now(), was = this.was; if (!q.done) { q.rating = 0; q.words = ''; } this.hide(); await this.app.L.keep(q);
-    this.app.tell({ t: 'book', book: { id: q.id, title: q.title, author: q.author, pages: q.pages || null, cloth: q.cloth, emblem: q.emblem || null, ratio: q.ratio || null, added: q.added, done: q.done || null, rating: q.rating || 0, words: q.words || '' }, front: q.front && q.front.startsWith('data:') ? q.front : null, spine: q.spine && q.spine.startsWith('data:') ? q.spine : null, bare: !q.front, spineless: !q.spine, isNew: !was }); this.app.title();
+    if (!this.q.title.trim()) return this.missing(); clearTimeout(this.soon); const q = this.now(), was = this.was; if (!q.done) { q.rating = 0; q.words = ''; } this.hide();
+    // first it is written down, then it flies to its place
+    this.app.tell({ t: 'book', book: { id: q.id, title: q.title, author: q.author, pages: q.pages || null, cloth: q.cloth, emblem: q.emblem || null, ratio: q.ratio || null, added: q.added, done: q.done || null, rating: q.rating || 0, words: q.words || '' }, front: q.front && q.front.startsWith('data:') ? q.front : null, spine: q.spine && q.spine.startsWith('data:') ? q.spine : null, bare: !q.front, spineless: !q.spine, isNew: !was }); try { await this.app.L.keep(q); } catch (e) { console.warn('keep', e && e.message); } this.app.title();
   }
   async cancel() { clearTimeout(this.soon); this.hide(); await this.app.L.drop(this.was); }
   away() { const b = this.awayB, t = this.w.t; if (!this.sure) { this.sure = true; b.textContent = t('Press once more to take it off', 'اضغط مرة أخرى لإزالته'); clearTimeout(this.sureT); this.sureT = setTimeout(() => { this.sure = false; b.textContent = t('Take it off the shelf', 'أزله من الرف'); }, 4000); return; } clearTimeout(this.sureT); const id = this.q.id; this.hide(); this.app.L.away().then(() => { this.app.tell({ t: 'bookAway', id }); this.app.title(); }); }
