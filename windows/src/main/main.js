@@ -31,7 +31,7 @@ ipcMain.handle('picture:list', (_, folder) => { try { return fs.readdirSync(file
 
 const secrets = () => { try { const o = JSON.parse(safeStorage.decryptString(fs.readFileSync(file('relay.bin')))); return o && o.url ? o : null; } catch { return null; } };
 ipcMain.handle('relay:has', () => { const s = secrets(); return { url: s?.url ?? '', token: !!s?.token }; });
-ipcMain.handle('relay:set', (_, url, token) => { const old = secrets(), s = { url: String(url || '').trim(), token: String(token || '').trim() || old?.token || '' }; if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(s.url) && !(testing && /^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(s.url))) return { ok: false, error: 'link' }; if (!s.token) return { ok: false, error: 'token' }; if (!safeStorage.isEncryptionAvailable() && !testing) return { ok: false, error: 'locked' }; replace(file('relay.bin'), safeStorage.encryptString(JSON.stringify(s))); fs.rmSync(file('relay.bin.before'), { force: true }); return { ok: true }; });
+ipcMain.handle('relay:set', (_, url, token) => { const old = secrets(), s = { url: String(url || '').trim(), token: String(token || '').trim() || old?.token || '' }; if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(s.url) && !(testing && /^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(s.url))) return { ok: false, error: 'link' }; if (!s.token) return { ok: false, error: 'token' }; try { replace(file('relay.bin'), safeStorage.encryptString(JSON.stringify(s))); fs.rmSync(file('relay.bin.before'), { force: true }); return { ok: true }; } catch { return { ok: false, error: 'locked' }; } });
 ipcMain.handle('relay:forget', () => { fs.rmSync(file('relay.bin'), { force: true }); fs.rmSync(file('relay.bin.before'), { force: true }); });
 const FOLDER = 'SlidePace', MAY_WRITE = /^SlidePace-(laptop|book-[0-9A-Fa-f-]{36})\.json$/, MAY_READ = /^SlidePace-(laptop|backup|content|book-[0-9A-Fa-f-]{36})\.json$/;
 /** One question to his own relay. This laptop writes its own file and the pictures of books, and nothing else in his Drive. */
@@ -43,7 +43,7 @@ ipcMain.handle('relay:call', async (_, action, name, content) => {
 
 // MARK: windows
 
-const web = { preload: path.join(here, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required' };
+const web = { preload: path.join(here, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required', additionalArguments: testing ? ['--sp-test'] : [] };
 function guard(w) { w.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; }); w.webContents.on('will-navigate', (e, url) => { if (!url.startsWith(ORIGIN)) { e.preventDefault(); if (/^https:\/\//.test(url)) shell.openExternal(url); } }); }
 const bounds = k => { try { const b = JSON.parse(read(file('windows.json')))[k], d = screen.getDisplayMatching(b).workArea; return b.x + b.width > d.x + 40 && b.y > d.y - 10 && b.x < d.x + d.width - 40 && b.y < d.y + d.height - 40 ? b : null; } catch { return null; } };
 const remember = (k, w) => { if (!w || w.isDestroyed() || w.isMinimized()) return; let o = {}; try { o = JSON.parse(read(file('windows.json'))) ?? {}; } catch { /* first time */ } o[k] = { ...w.getNormalBounds(), full: w.isMaximized() }; try { replace(file('windows.json'), JSON.stringify(o)); } catch { /* only a comfort */ } };
@@ -104,6 +104,7 @@ function serve(request) {
 }
 
 app.whenReady().then(() => {
+  if (testing && process.platform === 'linux') safeStorage.setUsePlainTextEncryption(true);
   protocol.handle('app', serve); Menu.setApplicationMenu(null); nativeTheme.themeSource = 'dark'; open(); try { tray = new Tray(dot(process.platform === 'win32' ? 'tray.ico' : 'tray.png')); tray.on('click', show); menu(); } catch { tray = null; }
   // the lid was closed or the laptop slept: the clock of the session is told how long
   for (const [k, n] of [['suspend', 'sleep'], ['resume', 'wake'], ['lock-screen', 'lock'], ['unlock-screen', 'unlock']]) powerMonitor.on(k, () => main?.webContents.send('power', n)); powerMonitor.on('shutdown', () => { quitting = true; });

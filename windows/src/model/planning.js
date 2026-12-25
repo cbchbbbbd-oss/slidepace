@@ -29,7 +29,7 @@ const more = {
 
   get currentCommittee() { return this.committee(this.currentCommitteeID); },
   committee(id) { return id ? this.committees.find(c => c.id === id) ?? null : null; },
-  addCommittee(name, examDate = null, current = true) { const c = clean({ id: uuid(), name: name.trim() || f('Committee %d', this.committees.length + 1), createdAt: iso(clock.now()), examDate }); this.committees.push(c); if (current || !this.currentCommitteeID) this.currentCommitteeID = c.id; this.write([{ committee: c }]); this.save(); return c; },
+  addCommittee(name, examDate = null, current = true) { const c = clean({ id: uuid(), name: name.trim() || f('Committee %d', this.committees.length + 1), createdAt: iso(clock.now()), examDate }); this.committees.push(c); this.write([{ committee: c }]); this.save(); if (current || !this.currentCommitteeID) this.setCurrentCommittee(c.id); return c; },
   updateCommittee(id, patch) { const p = { ...patch }; if ('name' in p && !p.name?.trim()) delete p.name; return this.edit('committee', id, p); },
   setCurrentCommittee(id) { if (!this.committees.some(c => c.id === id) || id === this.currentCommitteeID) return; this.currentCommitteeID = id; const e = { at: Math.round(clock.now()) / 1000, current: id }; this.edits.set('current', e); this.write([{ edit: e }]); this.save(); },
   daysToExam(c = this.currentCommittee, now = clock.now()) { return c?.examDate ? daysBetween(now, ms(c.examDate)) : null; },

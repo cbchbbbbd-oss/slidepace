@@ -2,7 +2,7 @@
 import { Engine } from './engine.js';
 import { PaceModel } from './pace.js';
 import { bells as ahead, isLast } from './pomodoro.js';
-import { clock, ms, iso, hhmm } from './time.js';
+import { clock, ms, iso, hhmm, day } from './time.js';
 import { part, partID, partsPages, same, split, clean, wake, has, low, GENERAL } from './records.js';
 
 const TOO_LONG_ALONE = 8 * 3600e3;
@@ -11,19 +11,22 @@ export class Session {
   /** o: { subject, mode, parts, pages, countdown, ways, pomodoro, forecast, goesPast } */
   constructor({ store, settings, outside = {} }, o) {
     this.store = store; this.settings = settings; this.out = outside; this.muted = false; this.coming = []; this.round = 1; this.rest = null; this.question = null; this.jots = []; this.earlier = 0; this.saved = 0; this.byItself = false; this.paces = new Map(); this.passed = new Set(); this.justFinished = null; this.ending = false; this.lastSave = 0; this.id = Math.random().toString(36).slice(2);
-    if (o.live) return this.wakeUp(o.live);
+    if (o.live) return this.wakeUp(o.live); if (o.reading) return this.sit(o.reading, o);
     const { subject, mode = 'slides', ways = [], pomodoro = null, forecast = null, goesPast = false } = o; let files = (o.parts ?? []).map(p => ({ ...p })); if (!files.length && forecast && o.pages) files = [part('', { pages: o.pages })];
     for (const p of files) { p.subject = p.subject ?? subject.id; p.subjectName = p.subjectName ?? subject.name; } const pages = partsPages(files) ?? o.pages ?? null;
     const e = new Engine({ subject, file: files[0]?.name ?? '', mode, pages, estimate: files.length > 1 ? store.estimateParts(files, subject.id) : pages ? store.estimatePages(pages, subject.id, files[0]?.name) : null, countdown: pomodoro?.focus ?? o.countdown ?? null });
     e.committeeID = store.currentCommitteeID; e.ways = ways; if (forecast && mode === 'countdown') { e.expected = forecast.seconds; e.goesPast = goesPast; }
     this.begin(e, files, null, mode === 'countdown' ? pomodoro : null); if (this.perSlide) for (const p of files) this.paces.set(partID(p), this.perSlide);
   }
+  /** Sitting down with a book: the same clock, up or down, but it never counts as study. */
+  sit(b, { from = null, countdown = null }) { this.reading = b; this.fromPage = from; const e = new Engine({ subject: asSubject(b), mode: countdown ? 'countdown' : 'stopwatch', countdown }); this.begin(e, [], null, null); }
   wakeUp(s) {
+    if (s.book) { this.reading = this.store.book(s.book) ?? { id: s.book, title: s.subjectName }; this.fromPage = s.fromPage ?? null; this.begin(Engine.resume(s, asSubject(this.reading), []), [], null, null); this.seen = clock.now(); return; }
     const subject = this.store.subject(s.subjectID) ?? { id: s.subjectID, name: s.subjectName, colorIndex: 0, secondsPerSlide: 300 }, files = s.parts ?? (s.fileName ? [part(s.fileName, { pages: s.pagesPlanned, subject: subject.id, subjectName: subject.name })] : []);
     this.round = s.round ?? 1; this.rest = s.rest ? { startedAt: ms(s.rest.startedAt), length: s.rest.length, over: !!s.rest.over } : null; this.begin(Engine.resume(s, subject, this.settings.ownWays), files, s.legs, s.pomodoro ?? null); this.seen = ms(s.savedAt); this.byItself = !!s.byItself; this.jots = s.jots ?? []; this.saved = this.round - 1; this.advance(); this.seen = clock.now();
   }
   begin(e, parts, legs, pomodoro) {
-    this.engine = e; this.parts = parts; this.legs = legs ?? [{ subject: e.subject.id, subjectName: e.subject.name, file: parts[0]?.name ?? '', from: 0, startedAt: iso(e.startedAt) }]; this.pomodoro = pomodoro; this.seen = clock.now(); const n = partsPages(parts) ?? e.pages; this.perSlide = e.expected && n > 0 ? e.expected / n : null; this.todayBefore = this.store.todaySeconds(); this.hook(e); this.save();
+    this.engine = e; this.parts = parts; this.legs = legs ?? [{ subject: e.subject.id, subjectName: e.subject.name, file: parts[0]?.name ?? '', from: 0, startedAt: iso(e.startedAt) }]; this.pomodoro = pomodoro; this.seen = clock.now(); const n = partsPages(parts) ?? e.pages; this.perSlide = e.expected && n > 0 ? e.expected / n : null; this.todayBefore = this.reading ? this.store.readingSeconds(day(clock.now())) : this.store.todaySeconds(); this.hook(e); this.save();
   }
   hook(e) { e.repeat = this.settings.repeatSeconds || 0; e.onAlert = () => this.alert(); e.onChange = () => this.changed(); }
   get today() { return this.todayBefore + this.earlier + this.engine.active; }
@@ -131,6 +134,11 @@ export class Session {
     if (lesson && lesson.trim()) { s.fileName = lesson.trim(); if (!said.length) said = [part(lesson.trim(), { pages: s.pagesPlanned, subject: s.subjectID, subjectName: s.subjectName })]; }
     const l = this.keep(s, said); this.shut(); this.out.sent?.(); return l;
   }
+  /** The book is closed again: how far he got, and what he thinks of it. */
+  endReading({ page = null, note = '', finished = false, rating = 0, words = '', reasons = {} } = {}) {
+    const b = this.reading, e = this.engine; if (!b) return null; for (const [stop, reason] of Object.entries(reasons)) e.say(reason, stop); const s = e.finish(), text = [note.trim(), ...this.jots.map(j => `${hhmm(ms(j.at))} ${j.text}`)].filter(Boolean).join('\n'); this.jots = []; const now = this.store.book(b.id), to = finished ? now?.pages ?? page : page;
+    const r = clean({ id: s.id, book: b.id, title: b.title, startedAt: s.startedAt, endedAt: s.endedAt, seconds: s.activeSeconds, from: this.fromPage, to, note: text, mode: s.mode, target: s.mode === 'countdown' ? s.targetSeconds : null, pauses: s.pauses.length ? s.pauses : null }); this.store.addReading(r); if (finished && now) this.store.saveBook({ ...now, done: now.done ?? s.endedAt, rating: rating > 0 ? rating : now.rating ?? 0, words: words.trim() || (now.words ?? ''), changed: iso(clock.now()) }); this.shut(); this.out.sent?.(); return r;
+  }
   keep(s, said) {
     const l = split(s, this.legs, said); for (const j of this.jots) { let i = l.findLastIndex(r => ms(r.startedAt) <= ms(j.at)); if (i < 0) i = 0; const x = `${hhmm(ms(j.at))} ${j.text}`; l[i].note = l[i].note ? l[i].note + '\n' + x : x; } this.jots = [];
     const out = l.map(r => wake(clean(r))); this.store.addSessions(out); for (const p of said) if (p.finished && p.name) this.store.completeLesson(p.name, p.subject ?? s.subjectID, p.pages); return out;
@@ -143,7 +151,8 @@ export class Session {
   alert() { if (this.engine.countdown) { if (!((this.engine.sinceCompletion ?? 0) > 5) && !this.muted) this.out.ring?.(this.engine.past ? 'past' : 'end'); } else if (!this.muted) this.out.beep?.(); }
   changed() { if (this.over) return; this.save(); this.out.changed?.(); }
   save() {
-    if (this.engine.finished) return; this.lastSave = clock.now(); const s = this.engine.snapshot(); if (this.parts.length) s.parts = this.parts; if (this.pomodoro) { s.pomodoro = this.pomodoro; s.round = this.round; s.rest = this.rest ? { ...this.rest, startedAt: new Date(this.rest.startedAt).toISOString() } : null; s.byItself = this.byItself; } s.legs = this.legs; if (this.jots.length) s.jots = this.jots; this.store.saveLive(clean(s));
+    if (this.engine.finished) return; this.lastSave = clock.now(); const s = this.engine.snapshot(); if (this.parts.length) s.parts = this.parts; if (this.pomodoro) { s.pomodoro = this.pomodoro; s.round = this.round; s.rest = this.rest ? { ...this.rest, startedAt: new Date(this.rest.startedAt).toISOString() } : null; s.byItself = this.byItself; } s.legs = this.legs; if (this.reading) { s.book = this.reading.id; s.fromPage = this.fromPage; delete s.legs; } if (this.jots.length) s.jots = this.jots; this.store.saveLive(clean(s));
   }
 }
+const asSubject = b => ({ id: b.id, name: b.title, colorIndex: 7, secondsPerSlide: 300, tint: b.cloth ?? '#7a3b1e', icon: 'books', isBook: true });
 export { low };
