@@ -1,0 +1,61 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "2AC9DDF0-0B0E-4E6D-8302-006DBC297AC8",
+        "deviceName" : "SlidePaceTest",
+        "modelName" : "iPad Pro 13-inch (M4) (16GB)",
+        "osBuildNumber" : "23F77",
+        "osVersion" : "26.5",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 2,
+      "passedTests" : 127,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "SlidePace · Built with macOS 26.7.3",
+  "expectedFailures" : 0,
+  "failedTests" : 2,
+  "finishTime" : 1798181773.87,
+  "passedTests" : 127,
+  "result" : "Failed",
+  "skippedTests" : 0,
+  "startTime" : 1798181636.658,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "failed: caught error: \"Error Domain=MTKTextureLoaderErrorDomain Code=0 \"Image decoding failed\" UserInfo={NSLocalizedDescription=Image decoding failed, MTKTextureLoaderErrorKey=Image decoding failed}\"",
+      "targetName" : "SlidePaceTests",
+      "testIdentifier" : 127,
+      "testIdentifierString" : "WorldTests/testEveryWorldDrawsAPictureThatMoves()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceTests/WorldTests/testEveryWorldDrawsAPictureThatMoves",
+      "testName" : "testEveryWorldDrawsAPictureThatMoves()"
+    },
+    {
+      "failureText" : "XCTAssertEqual failed: (\"[C03CE970-99EA-48FB-9591-2AB5D924AA99, 4733F2FF-2DFA-4AEE-B58C-FD362F9F7DB6, DF1CE2C1-5476-48B7-A938-25452B8AA539, 0CCF9E7D-4BE7-4164-8A80-E72FC7F6CDD4, FD175FD0-3C98-4C96-844C-0ABA9DEB8A32, 4918A71D-1290-48DB-9332-828B0FC03DFC]\") is not equal to (\"[FD175FD0-3C98-4C96-844C-0ABA9DEB8A32, DF1CE2C1-5476-48B7-A938-25452B8AA539, C03CE970-99EA-48FB-9591-2AB5D924AA99, 4918A71D-1290-48DB-9332-828B0FC03DFC, 5815C4EA-095F-4530-81A2-BB6590DCA055, 4733F2FF-2DFA-4AEE-B58C-FD362F9F7DB6]\")",
+      "targetName" : "SlidePaceTests",
+      "testIdentifier" : 70,
+      "testIdentifierString" : "PlanningTests/testFullBackupBringsEverythingBackAfterReinstall()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceTests/PlanningTests/testFullBackupBringsEverythingBackAfterReinstall",
+      "testName" : "testFullBackupBringsEverythingBackAfterReinstall()"
+    }
+  ],
+  "title" : "Test - SlidePace",
+  "topInsights" : [
+    {
+      "category" : "Longest Test Runs",
+      "impact" : "45% of duration",
+      "text" : "2 longest test runs with outlier durations exceeding 3.50s (three standard deviations)"
+    }
+  ],
+  "totalTestCount" : 129
+}
