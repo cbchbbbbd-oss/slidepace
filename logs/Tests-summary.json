@@ -1,0 +1,61 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "B7E07CD2-5A86-4E95-A669-A1FC9752C4D9",
+        "deviceName" : "SlidePaceTest",
+        "modelName" : "iPad Pro 13-inch (M4) (16GB)",
+        "osBuildNumber" : "23C54",
+        "osVersion" : "26.2",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 2,
+      "passedTests" : 14,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "SlidePace · Built with macOS 15.8.3",
+  "expectedFailures" : 0,
+  "failedTests" : 2,
+  "finishTime" : 1798225551.142,
+  "passedTests" : 14,
+  "result" : "Failed",
+  "skippedTests" : 0,
+  "startTime" : 1798221969.495,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "XCTAssertNotEqual failed: (\"17m\") is equal to (\"17m\")",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 13,
+      "testIdentifierString" : "RoundsUITests/testMyPace()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/RoundsUITests/testMyPace",
+      "testName" : "testMyPace()"
+    },
+    {
+      "failureText" : "XCTAssertTrue failed - the card says it is paused",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 5,
+      "testIdentifierString" : "CountdownUITests/testTheCardInNotificationCenter()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/CountdownUITests/testTheCardInNotificationCenter",
+      "testName" : "testTheCardInNotificationCenter()"
+    }
+  ],
+  "title" : "Test - SlidePace",
+  "topInsights" : [
+    {
+      "category" : "Longest Test Runs",
+      "impact" : "18% of duration",
+      "text" : "1 longest test run with outlier durations exceeding 638.93s (three standard deviations)"
+    }
+  ],
+  "totalTestCount" : 16
+}
