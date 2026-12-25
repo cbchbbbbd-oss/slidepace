@@ -116,6 +116,8 @@ class SlidePaceUITestCase: XCTestCase {
     func type(into id: String, _ text: String, clear: Bool = false) {
         let f = wait(id)
         f.tap()
+        // a slow machine: the field was touched, but the keyboard is not its own yet
+        for _ in 0..<4 where !((f.value(forKey: "hasKeyboardFocus") as? Bool) ?? true) { sleep(1); if !((f.value(forKey: "hasKeyboardFocus") as? Bool) ?? true) { f.tap() } }
         if clear, let current = f.value as? String, !current.isEmpty {
             f.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count + 2))
         }

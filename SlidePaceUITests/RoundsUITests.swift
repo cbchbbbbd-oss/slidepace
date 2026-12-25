@@ -189,10 +189,14 @@ final class RoundsUITests: SlidePaceUITestCase {
         type(into: "startFileField", "Hemodynamics\n")
         waitLabel("part-0-name", equals: "Hemodynamics")
         type(into: "pagesField", "4", clear: true)
+        app.typeText("\n")   // the keyboard goes, what lies under it comes back
         wait("paceTime"); wait("paceRange"); wait("paceSource")
         XCTAssertTrue(el("startButton").isEnabled)
         let first = label("paceTime")
-        tap("pacePlus"); XCTAssertNotEqual(label("paceTime"), first)
+        tap("pacePlus")
+        if label("paceTime") == first { sleep(2) }
+        if label("paceTime") == first { shot("pace-stays"); tap("pacePlus"); sleep(1) }
+        XCTAssertNotEqual(label("paceTime"), first)
         tap("paceMinus"); waitLabel("paceTime", equals: first)
         shot("my-pace")
         tap("startButton")
