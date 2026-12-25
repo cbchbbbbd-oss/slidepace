@@ -1,0 +1,1676 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project SlidePace.xcodeproj -scheme SlidePace -destination id=7516A18F-5332-4402-B20C-99A6C22E3694 -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:SlidePaceUITests/RoundsUITests/testSeveralFilesAndSeveralWays" "-only-testing:SlidePaceUITests/RoundsUITests/testMyPace" "-only-testing:SlidePaceUITests/RoundsUITests/testABreakThatWaits" -test-timeouts-enabled YES -default-test-execution-time-allowance 2400 -maximum-test-execution-time-allowance 2700 -resultBundlePath /Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+Writing result bundle at path:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:7516A18F-5332-4402-B20C-99A6C22E3694, OS:26.5, name:SlidePaceTest }
+{ platform:iOS Simulator, arch:x86_64, id:7516A18F-5332-4402-B20C-99A6C22E3694, OS:26.5, name:SlidePaceTest }
+2026-12-25 09:50:08.869341+0000 SlidePaceUITests-Runner[10958:37421] [Default] Running tests...
+2026-12-25 09:50:08.962102+0000 SlidePaceUITests-Runner[10958:37421] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+objc[10958]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x107174310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x105cd0398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-25 09:50:17.071.
+Test Suite 'SlidePaceUITests.xctest' started at 2026-12-25 09:50:17.072.
+Test Suite 'RoundsUITests' started at 2026-12-25 09:50:17.073.
+Test Case '-[SlidePaceUITests.RoundsUITests testABreakThatWaits]' started.
+    t =     0.00s Start Test at 2026-12-25 09:50:17.075
+    t =     0.01s Set Up
+    t =     0.01s     Setting device orientation to Portrait
+    t =     0.03s         Device orientation changed to Portrait
+    t =     0.09s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     0.15s         Wait for com.apple.springboard to idle
+    t =     0.24s     Setting device orientation to Landscape Left
+    t =     0.25s         Device orientation changed to Landscape Left
+2026-12-25 09:50:23.205 xcodebuild[8061:29495] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-25 09:50:23.205 xcodebuild[8061:29495] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     0.78s         Interface orientation changed to Landscape Right
+    t =     1.67s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     1.75s         Wait for com.apple.springboard to idle
+    t =     2.00s Open io.github.mohammedalsaifm4.slidepace
+    t =     2.00s     Launch io.github.mohammedalsaifm4.slidepace
+    t =    36.35s         Setting up automation session
+    t =    38.57s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    48.06s Waiting 6.0s for "subject-Pathology" Any to exist
+    t =    49.14s     Checking `Expect predicate `existsNoRetry == 1` for object "subject-Pathology" Any`
+    t =    49.14s         Checking existence of `"subject-Pathology" Any`
+    t =    50.37s Waiting 5.0s for "subject-Pathology" Any to exist
+    t =    51.38s     Checking `Expect predicate `existsNoRetry == 1` for object "subject-Pathology" Any`
+    t =    51.38s         Checking existence of `"subject-Pathology" Any`
+    t =    51.57s Tap "subject-Pathology" Any
+    t =    51.57s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    51.57s     Find the "subject-Pathology" Any
+    t =    51.67s     Check for interrupting elements affecting "subject-Pathology" Button
+    t =    52.06s         Wait for com.apple.springboard to idle
+    t =    52.23s     Synthesize event
+    t =    52.67s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    53.13s Waiting 6.0s for "startButton" Any to exist
+    t =    54.20s     Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =    54.21s         Checking existence of `"startButton" Any`
+    t =    54.81s Waiting 5.0s for "startButton" Any to exist
+    t =    55.86s     Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =    55.86s         Checking existence of `"startButton" Any`
+    t =    56.37s Tap "Pomodoro" Button
+    t =    56.37s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    56.38s     Find the "Pomodoro" Button
+    t =    56.70s     Check for interrupting elements affecting "Pomodoro" Button
+    t =    56.82s         Wait for com.apple.springboard to idle
+    t =    56.85s     Synthesize event
+    t =    57.15s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    58.44s Waiting 6.0s for "wholePlan" Any to exist
+    t =    59.45s     Checking `Expect predicate `existsNoRetry == 1` for object "wholePlan" Any`
+    t =    59.45s         Checking existence of `"wholePlan" Any`
+    t =    60.19s Waiting 5.0s for "wholePlan" Any to exist
+    t =    61.25s     Checking `Expect predicate `existsNoRetry == 1` for object "wholePlan" Any`
+    t =    61.26s         Checking existence of `"wholePlan" Any`
+    t =    62.05s Waiting 6.0s for "roundsPlus" Any to exist
+    t =    63.06s     Checking `Expect predicate `existsNoRetry == 1` for object "roundsPlus" Any`
+    t =    63.06s         Checking existence of `"roundsPlus" Any`
+    t =    64.08s Waiting 5.0s for "roundsPlus" Any to exist
+    t =    65.11s     Checking `Expect predicate `existsNoRetry == 1` for object "roundsPlus" Any`
+    t =    65.11s         Checking existence of `"roundsPlus" Any`
+    t =    65.70s Tap "roundsPlus" Any
+    t =    65.70s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    65.71s     Find the "roundsPlus" Any
+    t =    66.39s     Check for interrupting elements affecting "roundsPlus" Button
+    t =    66.51s         Wait for com.apple.springboard to idle
+    t =    66.65s     Synthesize event
+    t =    66.96s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    69.08s Checking `Expect predicate `label == "5"` for object "roundsValue" Any`
+    t =    69.08s     Find the "roundsValue" Any
+    t =    71.04s Waiting 6.0s for "roundsPlus" Any to exist
+    t =    72.06s     Checking `Expect predicate `existsNoRetry == 1` for object "roundsPlus" Any`
+    t =    72.07s         Checking existence of `"roundsPlus" Any`
+    t =    73.91s Waiting 5.0s for "roundsPlus" Any to exist
+    t =    74.93s     Checking `Expect predicate `existsNoRetry == 1` for object "roundsPlus" Any`
+    t =    74.94s         Checking existence of `"roundsPlus" Any`
+    t =    76.05s Tap "roundsPlus" Any
+    t =    76.05s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    76.05s     Find the "roundsPlus" Any
+    t =    76.91s     Check for interrupting elements affecting "roundsPlus" Button
+    t =    77.11s         Wait for com.apple.springboard to idle
+    t =    77.20s     Synthesize event
+    t =    77.52s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    77.68s Waiting 6.0s for "roundsPlus" Any to exist
+    t =    78.71s     Checking `Expect predicate `existsNoRetry == 1` for object "roundsPlus" Any`
+    t =    78.71s         Checking existence of `"roundsPlus" Any`
+    t =    80.06s Waiting 5.0s for "roundsPlus" Any to exist
+    t =    81.08s     Checking `Expect predicate `existsNoRetry == 1` for object "roundsPlus" Any`
+    t =    81.09s         Checking existence of `"roundsPlus" Any`
+    t =    82.13s Tap "roundsPlus" Any
+    t =    82.13s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    82.14s     Find the "roundsPlus" Any
+    t =    83.16s     Check for interrupting elements affecting "roundsPlus" Button
+    t =    83.36s         Wait for com.apple.springboard to idle
+    t =    83.46s     Synthesize event
+    t =    83.77s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    83.93s Waiting 6.0s for "roundsPlus" Any to exist
+    t =    84.96s     Checking `Expect predicate `existsNoRetry == 1` for object "roundsPlus" Any`
+    t =    84.96s         Checking existence of `"roundsPlus" Any`
+    t =    86.19s Waiting 5.0s for "roundsPlus" Any to exist
+    t =    87.20s     Checking `Expect predicate `existsNoRetry == 1` for object "roundsPlus" Any`
+    t =    87.20s         Checking existence of `"roundsPlus" Any`
+    t =    88.65s Tap "roundsPlus" Any
+    t =    88.65s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    88.65s     Find the "roundsPlus" Any
+    t =    91.48s     Check for interrupting elements affecting "roundsPlus" Button
+    t =    91.67s         Wait for com.apple.springboard to idle
+    t =    91.79s     Synthesize event
+    t =    92.13s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    92.23s Waiting 6.0s for "roundsPlus" Any to exist
+    t =    93.24s     Checking `Expect predicate `existsNoRetry == 1` for object "roundsPlus" Any`
+    t =    93.25s         Checking existence of `"roundsPlus" Any`
+    t =    94.94s Waiting 5.0s for "roundsPlus" Any to exist
+    t =    95.98s     Checking `Expect predicate `existsNoRetry == 1` for object "roundsPlus" Any`
+    t =    95.98s         Checking existence of `"roundsPlus" Any`
+    t =    97.39s Tap "roundsPlus" Any
+    t =    97.39s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    97.40s     Find the "roundsPlus" Any
+    t =    98.53s     Check for interrupting elements affecting "roundsPlus" Button
+    t =    98.70s         Wait for com.apple.springboard to idle
+    t =    98.81s     Synthesize event
+    t =    99.12s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    99.15s Waiting 6.0s for "roundsPlus" Any to exist
+    t =   100.20s     Checking `Expect predicate `existsNoRetry == 1` for object "roundsPlus" Any`
+    t =   100.20s         Checking existence of `"roundsPlus" Any`
+    t =   101.16s Waiting 5.0s for "roundsPlus" Any to exist
+    t =   102.21s     Checking `Expect predicate `existsNoRetry == 1` for object "roundsPlus" Any`
+    t =   102.22s         Checking existence of `"roundsPlus" Any`
+    t =   105.55s Tap "roundsPlus" Any
+    t =   105.55s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   105.56s     Find the "roundsPlus" Any
+    t =   108.06s     Check for interrupting elements affecting "roundsPlus" Button
+    t =   108.22s         Wait for com.apple.springboard to idle
+    t =   108.34s     Synthesize event
+    t =   108.66s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   108.74s Waiting 6.0s for "roundsPlus" Any to exist
+    t =   109.78s     Checking `Expect predicate `existsNoRetry == 1` for object "roundsPlus" Any`
+    t =   109.78s         Checking existence of `"roundsPlus" Any`
+    t =   113.74s Waiting 5.0s for "roundsPlus" Any to exist
+    t =   114.78s     Checking `Expect predicate `existsNoRetry == 1` for object "roundsPlus" Any`
+    t =   114.78s         Checking existence of `"roundsPlus" Any`
+    t =   117.64s Tap "roundsPlus" Any
+    t =   117.64s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   117.66s     Find the "roundsPlus" Any
+    t =   118.99s     Check for interrupting elements affecting "roundsPlus" Button
+    t =   119.19s         Wait for com.apple.springboard to idle
+    t =   119.30s     Synthesize event
+    t =   119.62s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   119.71s Waiting 6.0s for "roundsPlus" Any to exist
+    t =   120.76s     Checking `Expect predicate `existsNoRetry == 1` for object "roundsPlus" Any`
+    t =   120.76s         Checking existence of `"roundsPlus" Any`
+    t =   122.64s Waiting 5.0s for "roundsPlus" Any to exist
+    t =   123.69s     Checking `Expect predicate `existsNoRetry == 1` for object "roundsPlus" Any`
+    t =   123.70s         Checking existence of `"roundsPlus" Any`
+    t =   124.68s Tap "roundsPlus" Any
+    t =   124.68s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   124.69s     Find the "roundsPlus" Any
+    t =   125.71s     Check for interrupting elements affecting "roundsPlus" Button
+    t =   125.90s         Wait for com.apple.springboard to idle
+    t =   125.96s     Synthesize event
+    t =   126.27s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   126.38s Waiting 6.0s for "roundsPlus" Any to exist
+    t =   127.43s     Checking `Expect predicate `existsNoRetry == 1` for object "roundsPlus" Any`
+    t =   127.43s         Checking existence of `"roundsPlus" Any`
+    t =   128.49s Waiting 5.0s for "roundsPlus" Any to exist
+    t =   129.53s     Checking `Expect predicate `existsNoRetry == 1` for object "roundsPlus" Any`
+    t =   129.53s         Checking existence of `"roundsPlus" Any`
+    t =   130.66s Tap "roundsPlus" Any
+    t =   130.66s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   130.67s     Find the "roundsPlus" Any
+    t =   131.85s     Check for interrupting elements affecting "roundsPlus" Button
+    t =   132.02s         Wait for com.apple.springboard to idle
+    t =   132.09s     Synthesize event
+    t =   132.41s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   133.63s Checking `Expect predicate `label == "No end"` for object "roundsValue" Any`
+    t =   133.63s     Find the "roundsValue" Any
+    t =   135.73s Checking `Expect predicate `label CONTAINS[c] "until you stop"` for object "wholePlan" Any`
+    t =   135.73s     Find the "wholePlan" Any
+    t =   137.25s Waiting 6.0s for "roundsMinus" Any to exist
+    t =   138.28s     Checking `Expect predicate `existsNoRetry == 1` for object "roundsMinus" Any`
+    t =   138.28s         Checking existence of `"roundsMinus" Any`
+    t =   140.17s Waiting 5.0s for "roundsMinus" Any to exist
+    t =   141.20s     Checking `Expect predicate `existsNoRetry == 1` for object "roundsMinus" Any`
+    t =   141.20s         Checking existence of `"roundsMinus" Any`
+    t =   142.80s Tap "roundsMinus" Any
+    t =   142.80s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   142.80s     Find the "roundsMinus" Any
+    t =   143.84s     Check for interrupting elements affecting "roundsMinus" Button
+    t =   144.07s         Wait for com.apple.springboard to idle
+    t =   144.15s     Synthesize event
+    t =   144.48s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   145.67s Checking `Expect predicate `label == "12"` for object "roundsValue" Any`
+    t =   145.67s     Find the "roundsValue" Any
+    t =   146.83s Waiting 6.0s for "roundsGoOn" Any to exist
+    t =   147.87s     Checking `Expect predicate `existsNoRetry == 1` for object "roundsGoOn" Any`
+    t =   147.87s         Checking existence of `"roundsGoOn" Any`
+    t =   151.45s Waiting 5.0s for "roundsGoOn" Any to exist
+    t =   152.47s     Checking `Expect predicate `existsNoRetry == 1` for object "roundsGoOn" Any`
+    t =   152.47s         Checking existence of `"roundsGoOn" Any`
+    t =   154.12s Checking existence of `"roundsGoOn" Switch`
+    t =   154.98s Find the "roundsGoOn" Switch
+    t =   155.56s Tap "roundsGoOn" Switch[0.95, 0.50]
+    t =   155.57s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   155.57s     Find the "roundsGoOn" Switch
+    t =   156.12s     Check for interrupting elements affecting "roundsGoOn" Switch
+    t =   156.30s         Wait for com.apple.springboard to idle
+    t =   156.34s     Synthesize event
+    t =   156.34s         Find the "roundsGoOn" Switch
+    t =   156.88s         Find the "roundsGoOn" Switch
+    t =   157.31s         Find the "roundsGoOn" Switch
+    t =   158.55s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   161.14s Checking `Expect predicate `value != "1"` for object "roundsGoOn" Switch`
+    t =   161.14s     Find the "roundsGoOn" Switch
+    t =   161.55s Find the "roundsGoOn" Switch
+    t =   162.56s Added attachment named 'sheet-pomodoro'
+    t =   162.56s Waiting 6.0s for "plannedFile-Cell injury.pdf" Any to exist
+    t =   163.60s     Checking `Expect predicate `existsNoRetry == 1` for object "plannedFile-Cell injury.pdf" Any`
+    t =   163.60s         Checking existence of `"plannedFile-Cell injury.pdf" Any`
+    t =   164.27s Waiting 5.0s for "plannedFile-Cell injury.pdf" Any to exist
+    t =   165.32s     Checking `Expect predicate `existsNoRetry == 1` for object "plannedFile-Cell injury.pdf" Any`
+    t =   165.32s         Checking existence of `"plannedFile-Cell injury.pdf" Any`
+    t =   166.00s Tap "plannedFile-Cell injury.pdf" Any
+    t =   166.00s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   166.01s     Find the "plannedFile-Cell injury.pdf" Any
+    t =   166.61s     Check for interrupting elements affecting "plannedFile-Cell injury.pdf" Button
+    t =   166.74s         Wait for com.apple.springboard to idle
+    t =   166.80s     Synthesize event
+    t =   166.81s         Scroll element to visible
+    t =   166.83s         Find the "plannedFile-Cell injury.pdf" Button
+    t =   167.63s         Computed hit point {447, 495.25} after scrolling to visible
+    t =   167.95s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   168.75s Waiting 6.0s for "pagesField" Any to exist
+    t =   169.80s     Checking `Expect predicate `existsNoRetry == 1` for object "pagesField" Any`
+    t =   169.80s         Checking existence of `"pagesField" Any`
+    t =   170.87s Waiting 5.0s for "pagesField" Any to exist
+    t =   171.91s     Checking `Expect predicate `existsNoRetry == 1` for object "pagesField" Any`
+    t =   171.91s         Checking existence of `"pagesField" Any`
+    t =   173.12s Tap "pagesField" Any
+    t =   173.12s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   173.13s     Find the "pagesField" Any
+    t =   174.65s     Check for interrupting elements affecting "pagesField" TextField
+    t =   174.79s         Wait for com.apple.springboard to idle
+    t =   174.89s     Synthesize event
+    t =   175.20s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   178.50s Find the "pagesField" TextField
+    t =   182.57s Type '30' into "pagesField" TextField
+    t =   182.58s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   182.58s     Find the "pagesField" TextField
+    t =   187.33s     Check for interrupting elements affecting "pagesField" TextField
+    t =   187.66s         Wait for com.apple.springboard to idle
+    t =   187.80s     Synthesize event
+    t =   188.05s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   188.13s Waiting 6.0s for "startButton" Any to exist
+    t =   189.17s     Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =   189.17s         Checking existence of `"startButton" Any`
+    t =   190.50s Waiting 5.0s for "startButton" Any to exist
+    t =   191.51s     Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =   191.51s         Checking existence of `"startButton" Any`
+    t =   193.55s Tap "startButton" Any
+    t =   193.55s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   193.56s     Find the "startButton" Any
+    t =   196.02s     Check for interrupting elements affecting "startButton" Button
+    t =   196.28s         Wait for com.apple.springboard to idle
+    t =   196.40s     Synthesize event
+    t =   196.75s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   198.98s Checking `Expect predicate `label == "yes"` for object "resting" Any`
+    t =   198.98s     Find the "resting" Any
+    t =   205.88s     Capturing element debug description
+    t =   205.98s Checking `Expect predicate `label == "yes"` for object "resting" Any`
+    t =   205.98s     Find the "resting" Any
+    t =   206.56s     Capturing element debug description
+    t =   206.90s         Requesting snapshot of accessibility hierarchy for app with pid 13367
+    t =   207.30s         Requesting snapshot of accessibility hierarchy for app with pid 13367
+    t =   207.55s         Find: Descendants matching type Any
+    t =   207.56s         Find: Elements matching predicate '"resting" IN identifiers'
+    t =   207.58s         Requesting snapshot of accessibility hierarchy for app with pid 13367
+    t =   207.90s         Find: Descendants matching type Any
+    t =   207.93s         Requesting snapshot of accessibility hierarchy for app with pid 13367
+    t =   221.97s Checking `Expect predicate `label == "yes"` for object "resting" Any`
+    t =   221.97s     Find the "resting" StaticText
+    t =   222.20s Waiting 6.0s for "part-0-some" Any to exist
+    t =   223.27s     Checking `Expect predicate `existsNoRetry == 1` for object "part-0-some" Any`
+    t =   223.27s         Checking existence of `"part-0-some" Any`
+    t =   223.71s Waiting 5.0s for "part-0-some" Any to exist
+    t =   224.78s     Checking `Expect predicate `existsNoRetry == 1` for object "part-0-some" Any`
+    t =   224.78s         Checking existence of `"part-0-some" Any`
+    t =   225.20s Tap "part-0-some" Any
+    t =   225.20s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   225.20s     Find the "part-0-some" Any
+    t =   225.69s     Check for interrupting elements affecting "part-0-some" Button
+    t =   226.04s         Wait for com.apple.springboard to idle
+    t =   226.12s     Synthesize event
+    t =   226.43s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   226.44s Waiting 6.0s for "part-0-field" Any to exist
+    t =   227.45s     Checking `Expect predicate `existsNoRetry == 1` for object "part-0-field" Any`
+    t =   227.45s         Checking existence of `"part-0-field" Any`
+    t =   227.88s Waiting 5.0s for "part-0-field" Any to exist
+    t =   228.93s     Checking `Expect predicate `existsNoRetry == 1` for object "part-0-field" Any`
+    t =   228.93s         Checking existence of `"part-0-field" Any`
+    t =   229.25s Tap "part-0-field" Any
+    t =   229.25s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   229.25s     Find the "part-0-field" Any
+    t =   229.51s     Check for interrupting elements affecting "part-0-field" TextField
+    t =   229.62s         Wait for com.apple.springboard to idle
+    t =   229.69s     Synthesize event
+    t =   229.99s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   230.72s Type '7' into "part-0-field" TextField
+    t =   230.72s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   230.72s     Find the "part-0-field" TextField
+    t =   233.11s         Find the "part-0-field" TextField (retry 1)
+    t =   235.27s         Find the "part-0-field" TextField (retry 2)
+    t =   236.69s         Collecting debug information to assist test failure triage
+    t =   236.69s             Requesting snapshot of accessibility hierarchy for app with pid 13367
+    t =   237.01s         Requesting snapshot of accessibility hierarchy for app with pid 13367
+    t =   237.37s         Requesting snapshot of accessibility hierarchy for app with pid 13367
+/Users/runner/work/slidepace/slidepace/SlidePaceUITests/FlowUITests.swift:111: error: -[SlidePaceUITests.RoundsUITests testABreakThatWaits] : Failed to get matching snapshot: No matches found for first query match sequence: `Descendants matching type Any` -> `Elements matching predicate '"part-0-field" IN identifiers'`, given input App element pid: 13367
+    t =   238.98s Tear Down
+Test Case '-[SlidePaceUITests.RoundsUITests testABreakThatWaits]' failed (239.187 seconds).
+Test Case '-[SlidePaceUITests.RoundsUITests testMyPace]' started.
+    t =     0.00s Start Test at 2026-12-25 09:54:16.263
+    t =     0.00s Set Up
+    t =     0.00s             Setting device orientation to Portrait
+    t =     0.02s                 Device orientation changed to Portrait
+    t =     0.63s                 Interface orientation changed to Portrait
+    t =     0.63s                 Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     1.58s                 Wait for com.apple.springboard to idle
+    t =     2.03s             Setting device orientation to Landscape Left
+    t =     2.10s                 Device orientation changed to Landscape Left
+    t =     2.39s                 Interface orientation changed to Landscape Right
+    t =     2.43s                 Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     2.59s                 Wait for com.apple.springboard to idle
+    t =     3.01s         Open io.github.mohammedalsaifm4.slidepace
+    t =     3.01s             Launch io.github.mohammedalsaifm4.slidepace
+    t =     3.01s                 Terminate io.github.mohammedalsaifm4.slidepace:13367
+2026-12-25 09:54:21.506 xcodebuild[8061:29495] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-25 09:54:21.506 xcodebuild[8061:29495] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     6.49s                 Setting up automation session
+    t =     9.17s                 Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    14.76s         Waiting 6.0s for "subject-Pathology" Any to exist
+    t =    15.79s             Checking `Expect predicate `existsNoRetry == 1` for object "subject-Pathology" Any`
+    t =    15.79s                 Checking existence of `"subject-Pathology" Any`
+    t =    16.05s         Waiting 5.0s for "subject-Pathology" Any to exist
+    t =    17.10s             Checking `Expect predicate `existsNoRetry == 1` for object "subject-Pathology" Any`
+    t =    17.10s                 Checking existence of `"subject-Pathology" Any`
+    t =    17.29s         Tap "subject-Pathology" Any
+    t =    17.29s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    17.29s             Find the "subject-Pathology" Any
+    t =    17.45s             Check for interrupting elements affecting "subject-Pathology" Button
+    t =    17.62s                 Wait for com.apple.springboard to idle
+    t =    17.89s             Synthesize event
+    t =    18.36s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    18.89s         Waiting 6.0s for "startButton" Any to exist
+    t =    19.94s             Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =    19.94s                 Checking existence of `"startButton" Any`
+    t =    20.70s         Waiting 5.0s for "startButton" Any to exist
+    t =    21.72s             Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =    21.72s                 Checking existence of `"startButton" Any`
+    t =    22.63s         Tap "My pace" Button
+    t =    22.63s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    22.63s             Find the "My pace" Button
+    t =    23.33s             Check for interrupting elements affecting "My pace" Button
+    t =    23.55s                 Wait for com.apple.springboard to idle
+    t =    23.60s             Synthesize event
+    t =    23.91s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    25.50s         Waiting 6.0s for "paceAsks" Any to exist
+    t =    26.54s             Checking `Expect predicate `existsNoRetry == 1` for object "paceAsks" Any`
+    t =    26.55s                 Checking existence of `"paceAsks" Any`
+    t =    28.05s         Waiting 5.0s for "paceAsks" Any to exist
+    t =    29.10s             Checking `Expect predicate `existsNoRetry == 1` for object "paceAsks" Any`
+    t =    29.10s                 Checking existence of `"paceAsks" Any`
+    t =    30.28s         Waiting 6.0s for "paceChart" Any to exist
+    t =    31.33s             Checking `Expect predicate `existsNoRetry == 1` for object "paceChart" Any`
+    t =    31.33s                 Checking existence of `"paceChart" Any`
+    t =    32.02s         Waiting 5.0s for "paceChart" Any to exist
+    t =    33.07s             Checking `Expect predicate `existsNoRetry == 1` for object "paceChart" Any`
+    t =    33.07s                 Checking existence of `"paceChart" Any`
+    t =    33.87s         Checking existence of `"paceLearning" Any`
+    t =    34.90s         Find the "startButton" Any
+    t =    35.53s         Waiting 6.0s for "startFileField" Any to exist
+    t =    36.54s             Checking `Expect predicate `existsNoRetry == 1` for object "startFileField" Any`
+    t =    36.54s                 Checking existence of `"startFileField" Any`
+    t =    37.27s         Waiting 5.0s for "startFileField" Any to exist
+    t =    38.30s             Checking `Expect predicate `existsNoRetry == 1` for object "startFileField" Any`
+    t =    38.30s                 Checking existence of `"startFileField" Any`
+    t =    39.12s         Tap "startFileField" Any
+    t =    39.12s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    39.13s             Find the "startFileField" Any
+    t =    39.82s             Check for interrupting elements affecting "startFileField" TextField
+    t =    39.96s                 Wait for com.apple.springboard to idle
+    t =    40.03s             Synthesize event
+    t =    40.33s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    42.35s         Type 'Hemodynamics
+' into "startFileField" TextField
+    t =    42.35s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    42.84s             Find the "startFileField" TextField
+    t =    44.69s             Check for interrupting elements affecting "startFileField" TextField
+    t =    44.92s                 Wait for com.apple.springboard to idle
+    t =    45.00s             Synthesize event
+    t =    45.43s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    46.52s         Checking `Expect predicate `label == "Hemodynamics"` for object "part-0-name" Any`
+    t =    46.52s             Find the "part-0-name" Any
+    t =    47.58s         Waiting 6.0s for "pagesField" Any to exist
+    t =    48.61s             Checking `Expect predicate `existsNoRetry == 1` for object "pagesField" Any`
+    t =    48.61s                 Checking existence of `"pagesField" Any`
+    t =    49.89s         Waiting 5.0s for "pagesField" Any to exist
+    t =    50.92s             Checking `Expect predicate `existsNoRetry == 1` for object "pagesField" Any`
+    t =    50.92s                 Checking existence of `"pagesField" Any`
+    t =    51.88s         Tap "pagesField" Any
+    t =    51.88s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    51.88s             Find the "pagesField" Any
+    t =    52.72s             Check for interrupting elements affecting "pagesField" TextField
+    t =    52.87s                 Wait for com.apple.springboard to idle
+    t =    52.95s             Synthesize event
+    t =    53.25s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    54.12s         Find the "pagesField" TextField
+    t =    55.57s         Type '4' into "pagesField" TextField
+    t =    55.57s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    55.60s             Find the "pagesField" TextField
+    t =    56.72s             Check for interrupting elements affecting "pagesField" TextField
+    t =    56.94s                 Wait for com.apple.springboard to idle
+    t =    57.16s             Synthesize event
+    t =    57.39s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    57.40s         Waiting 6.0s for "paceTime" Any to exist
+    t =    58.46s             Checking `Expect predicate `existsNoRetry == 1` for object "paceTime" Any`
+    t =    58.46s                 Checking existence of `"paceTime" Any`
+    t =    59.60s         Waiting 5.0s for "paceTime" Any to exist
+    t =    60.66s             Checking `Expect predicate `existsNoRetry == 1` for object "paceTime" Any`
+    t =    60.66s                 Checking existence of `"paceTime" Any`
+    t =    61.85s         Waiting 6.0s for "paceRange" Any to exist
+    t =    62.88s             Checking `Expect predicate `existsNoRetry == 1` for object "paceRange" Any`
+    t =    62.89s                 Checking existence of `"paceRange" Any`
+    t =    63.89s         Waiting 5.0s for "paceRange" Any to exist
+    t =    64.94s             Checking `Expect predicate `existsNoRetry == 1` for object "paceRange" Any`
+    t =    64.94s                 Checking existence of `"paceRange" Any`
+    t =    65.79s         Waiting 6.0s for "paceSource" Any to exist
+    t =    66.82s             Checking `Expect predicate `existsNoRetry == 1` for object "paceSource" Any`
+    t =    66.82s                 Checking existence of `"paceSource" Any`
+    t =    67.97s         Waiting 5.0s for "paceSource" Any to exist
+    t =    68.99s             Checking `Expect predicate `existsNoRetry == 1` for object "paceSource" Any`
+    t =    68.99s                 Checking existence of `"paceSource" Any`
+    t =    69.89s         Find the "startButton" Any
+    t =    70.55s         Find the "paceTime" Any
+    t =    71.55s         Waiting 6.0s for "pacePlus" Any to exist
+    t =    72.59s             Checking `Expect predicate `existsNoRetry == 1` for object "pacePlus" Any`
+    t =    72.59s                 Checking existence of `"pacePlus" Any`
+    t =    73.63s         Waiting 5.0s for "pacePlus" Any to exist
+    t =    74.69s             Checking `Expect predicate `existsNoRetry == 1` for object "pacePlus" Any`
+    t =    74.69s                 Checking existence of `"pacePlus" Any`
+    t =    75.60s         Tap "pacePlus" Any
+    t =    75.60s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    75.61s             Find the "pacePlus" Any
+    t =    76.70s             Check for interrupting elements affecting "pacePlus" Button
+    t =    76.84s                 Wait for com.apple.springboard to idle
+    t =    76.96s             Synthesize event
+    t =    76.98s                 Scroll element to visible
+    t =    76.99s                 Find the "pacePlus" Button
+    t =    78.39s                 Computed hit point {751, 933} after scrolling to visible
+    t =    78.68s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    78.68s         Find the "paceTime" Any
+    t =    79.81s         Waiting 6.0s for "paceMinus" Any to exist
+    t =    80.86s             Checking `Expect predicate `existsNoRetry == 1` for object "paceMinus" Any`
+    t =    80.86s                 Checking existence of `"paceMinus" Any`
+    t =    82.06s         Waiting 5.0s for "paceMinus" Any to exist
+    t =    83.09s             Checking `Expect predicate `existsNoRetry == 1` for object "paceMinus" Any`
+    t =    83.10s                 Checking existence of `"paceMinus" Any`
+    t =    83.99s         Tap "paceMinus" Any
+    t =    83.99s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    84.00s             Find the "paceMinus" Any
+    t =    84.95s             Check for interrupting elements affecting "paceMinus" Button
+    t =    85.12s                 Wait for com.apple.springboard to idle
+    t =    85.21s             Synthesize event
+    t =    85.52s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    86.56s         Checking `Expect predicate `label == "17m"` for object "paceTime" Any`
+    t =    86.56s             Find the "paceTime" Any
+    t =    87.88s Added attachment named 'my-pace'
+    t =    87.88s         Waiting 6.0s for "startButton" Any to exist
+    t =    88.94s             Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =    88.94s                 Checking existence of `"startButton" Any`
+    t =    89.65s         Waiting 5.0s for "startButton" Any to exist
+    t =    90.70s             Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =    90.70s                 Checking existence of `"startButton" Any`
+    t =    91.74s         Tap "startButton" Any
+    t =    91.74s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    91.74s             Find the "startButton" Any
+    t =    92.51s             Check for interrupting elements affecting "startButton" Button
+    t =    92.66s                 Wait for com.apple.springboard to idle
+    t =    92.76s             Synthesize event
+    t =    93.07s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    93.53s         Waiting 6.0s for "countLabel" Any to exist
+    t =    94.55s             Checking `Expect predicate `existsNoRetry == 1` for object "countLabel" Any`
+    t =    94.55s                 Checking existence of `"countLabel" Any`
+    t =    96.16s                 Capturing element debug description
+    t =    96.58s             Checking `Expect predicate `existsNoRetry == 1` for object "countLabel" Any`
+    t =    96.58s                 Checking existence of `"countLabel" Any`
+    t =    97.29s         Waiting 7.0s for "countLabel" Any to exist
+    t =    98.36s             Checking `Expect predicate `existsNoRetry == 1` for object "countLabel" Any`
+    t =    98.36s                 Checking existence of `"countLabel" Any`
+    t =    99.57s         Checking `Expect predicate `label CONTAINS[c] "Done around"` for object "paceLine" Any`
+    t =    99.58s             Find the "paceLine" Any
+    t =    99.71s         Waiting 6.0s for "countPlus" Any to exist
+    t =   100.74s             Checking `Expect predicate `existsNoRetry == 1` for object "countPlus" Any`
+    t =   100.74s                 Checking existence of `"countPlus" Any`
+    t =   100.87s         Waiting 5.0s for "countPlus" Any to exist
+    t =   101.93s             Checking `Expect predicate `existsNoRetry == 1` for object "countPlus" Any`
+    t =   101.93s                 Checking existence of `"countPlus" Any`
+    t =   102.02s         Tap "countPlus" Any
+    t =   102.02s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   102.02s             Find the "countPlus" Any
+    t =   102.30s             Check for interrupting elements affecting "countPlus" Button
+    t =   102.55s                 Wait for com.apple.springboard to idle
+    t =   102.62s             Synthesize event
+    t =   102.92s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   104.01s         Checking `Expect predicate `label CONTAINS[c] "1 / 4"` for object "countLabel" Any`
+    t =   104.01s             Find the "countLabel" Any
+    t =   105.16s         Checking `Expect predicate `label CONTAINS[c] "today's pace"` for object "paceLine" Any`
+    t =   105.17s             Find the "paceLine" Any
+    t =   105.27s         Waiting 6.0s for "countPlus" Any to exist
+    t =   106.31s             Checking `Expect predicate `existsNoRetry == 1` for object "countPlus" Any`
+    t =   106.31s                 Checking existence of `"countPlus" Any`
+    t =   106.40s         Waiting 5.0s for "countPlus" Any to exist
+    t =   107.43s             Checking `Expect predicate `existsNoRetry == 1` for object "countPlus" Any`
+    t =   107.43s                 Checking existence of `"countPlus" Any`
+    t =   107.50s         Tap "countPlus" Any
+    t =   107.50s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   107.51s             Find the "countPlus" Any
+    t =   107.61s             Check for interrupting elements affecting "countPlus" Button
+    t =   107.85s                 Wait for com.apple.springboard to idle
+    t =   107.95s             Synthesize event
+    t =   108.27s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   108.27s         Waiting 6.0s for "countMinus" Any to exist
+    t =   109.31s             Checking `Expect predicate `existsNoRetry == 1` for object "countMinus" Any`
+    t =   109.31s                 Checking existence of `"countMinus" Any`
+    t =   109.36s         Waiting 5.0s for "countMinus" Any to exist
+    t =   110.43s             Checking `Expect predicate `existsNoRetry == 1` for object "countMinus" Any`
+    t =   110.43s                 Checking existence of `"countMinus" Any`
+    t =   110.49s         Tap "countMinus" Any
+    t =   110.49s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   110.49s             Find the "countMinus" Any
+    t =   110.53s             Check for interrupting elements affecting "countMinus" Button
+    t =   110.63s                 Wait for com.apple.springboard to idle
+    t =   110.67s             Synthesize event
+    t =   110.97s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   112.01s         Checking `Expect predicate `label CONTAINS[c] "1 / 4"` for object "countLabel" Any`
+    t =   112.01s             Find the "countLabel" Any
+    t =   112.52s Added attachment named 'counting-slides'
+    t =   112.53s         Waiting 6.0s for "countPlus" Any to exist
+    t =   113.56s             Checking `Expect predicate `existsNoRetry == 1` for object "countPlus" Any`
+    t =   113.56s                 Checking existence of `"countPlus" Any`
+    t =   113.64s         Waiting 5.0s for "countPlus" Any to exist
+    t =   114.67s             Checking `Expect predicate `existsNoRetry == 1` for object "countPlus" Any`
+    t =   114.67s                 Checking existence of `"countPlus" Any`
+    t =   114.73s         Tap "countPlus" Any
+    t =   114.73s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   114.74s             Find the "countPlus" Any
+    t =   114.81s             Check for interrupting elements affecting "countPlus" Button
+    t =   114.93s                 Wait for com.apple.springboard to idle
+    t =   114.99s             Synthesize event
+    t =   115.31s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   115.32s         Waiting 6.0s for "countPlus" Any to exist
+    t =   116.36s             Checking `Expect predicate `existsNoRetry == 1` for object "countPlus" Any`
+    t =   116.36s                 Checking existence of `"countPlus" Any`
+    t =   116.45s         Waiting 5.0s for "countPlus" Any to exist
+    t =   117.49s             Checking `Expect predicate `existsNoRetry == 1` for object "countPlus" Any`
+    t =   117.49s                 Checking existence of `"countPlus" Any`
+    t =   117.58s         Tap "countPlus" Any
+    t =   117.58s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   117.59s             Find the "countPlus" Any
+    t =   117.70s             Check for interrupting elements affecting "countPlus" Button
+    t =   117.85s                 Wait for com.apple.springboard to idle
+    t =   117.93s             Synthesize event
+    t =   118.25s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   118.25s         Waiting 6.0s for "countPlus" Any to exist
+    t =   119.31s             Checking `Expect predicate `existsNoRetry == 1` for object "countPlus" Any`
+    t =   119.31s                 Checking existence of `"countPlus" Any`
+    t =   119.41s         Waiting 5.0s for "countPlus" Any to exist
+    t =   120.49s             Checking `Expect predicate `existsNoRetry == 1` for object "countPlus" Any`
+    t =   120.49s                 Checking existence of `"countPlus" Any`
+    t =   120.61s         Tap "countPlus" Any
+    t =   120.61s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   120.62s             Find the "countPlus" Any
+    t =   120.79s             Check for interrupting elements affecting "countPlus" Button
+    t =   120.98s                 Wait for com.apple.springboard to idle
+    t =   121.05s             Synthesize event
+    t =   121.37s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   122.57s         Checking `Expect predicate `label == "yes"` for object "isComplete" Any`
+    t =   122.79s             Find the "isComplete" Any
+    t =   124.07s         Checking `Expect predicate `label == "bell"` for object "lastSound" Any`
+    t =   124.07s             Find the "lastSound" Any
+    t =   125.24s         Checking `Expect predicate `label CONTAINS[c] "faster"` for object "paceLine" Any`
+    t =   125.24s             Find the "paceLine" Any
+    t =   125.90s Added attachment named 'done-early'
+    t =   125.91s         Waiting 6.0s for "endButton" Any to exist
+    t =   126.95s             Checking `Expect predicate `existsNoRetry == 1` for object "endButton" Any`
+    t =   126.95s                 Checking existence of `"endButton" Any`
+    t =   127.13s         Waiting 5.0s for "endButton" Any to exist
+    t =   128.19s             Checking `Expect predicate `existsNoRetry == 1` for object "endButton" Any`
+    t =   128.19s                 Checking existence of `"endButton" Any`
+    t =   128.33s         Tap "endButton" Any
+    t =   128.33s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   128.33s             Find the "endButton" Any
+    t =   128.48s             Check for interrupting elements affecting "endButton" Button
+    t =   128.70s                 Wait for com.apple.springboard to idle
+    t =   128.78s             Synthesize event
+    t =   129.09s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   130.20s         Waiting 6.0s for "endExpected" Any to exist
+    t =   131.22s             Checking `Expect predicate `existsNoRetry == 1` for object "endExpected" Any`
+    t =   131.22s                 Checking existence of `"endExpected" Any`
+    t =   134.23s         Waiting 5.0s for "endExpected" Any to exist
+    t =   135.28s             Checking `Expect predicate `existsNoRetry == 1` for object "endExpected" Any`
+    t =   135.28s                 Checking existence of `"endExpected" Any`
+    t =   137.64s         Find the "pagesDoneField" Any
+    t =   139.76s         Find the "finishedLessonToggle" Switch
+    t =   140.64s         Waiting 6.0s for "saveSession" Any to exist
+    t =   141.67s             Checking `Expect predicate `existsNoRetry == 1` for object "saveSession" Any`
+    t =   141.67s                 Checking existence of `"saveSession" Any`
+    t =   142.90s         Waiting 5.0s for "saveSession" Any to exist
+    t =   143.94s             Checking `Expect predicate `existsNoRetry == 1` for object "saveSession" Any`
+    t =   143.94s                 Checking existence of `"saveSession" Any`
+    t =   145.11s         Tap "saveSession" Any
+    t =   145.11s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   145.12s             Find the "saveSession" Any
+    t =   146.30s             Check for interrupting elements affecting "saveSession" Button
+    t =   146.71s                 Wait for com.apple.springboard to idle
+    t =   146.85s             Synthesize event
+    t =   147.19s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   149.14s         Waiting 6.0s for "dayStart" Any to exist
+    t =   150.19s             Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =   150.20s                 Checking existence of `"dayStart" Any`
+    t =   150.65s         Waiting 9.0s for "dayStart" Any to exist
+    t =   151.69s             Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =   151.69s                 Checking existence of `"dayStart" Any`
+    t =   152.07s         Terminate io.github.mohammedalsaifm4.slidepace:21425
+    t =   153.20s         Open io.github.mohammedalsaifm4.slidepace
+    t =   153.20s             Launch io.github.mohammedalsaifm4.slidepace
+2026-12-25 09:56:49.891 xcodebuild[8061:29495] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-25 09:56:49.891 xcodebuild[8061:29495] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =   155.40s                 Setting up automation session
+    t =   159.82s                 Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   165.85s         Waiting 6.0s for "subject-Pathology" Any to exist
+    t =   166.89s             Checking `Expect predicate `existsNoRetry == 1` for object "subject-Pathology" Any`
+    t =   166.89s                 Checking existence of `"subject-Pathology" Any`
+    t =   167.38s         Waiting 5.0s for "subject-Pathology" Any to exist
+    t =   168.41s             Checking `Expect predicate `existsNoRetry == 1` for object "subject-Pathology" Any`
+    t =   168.42s                 Checking existence of `"subject-Pathology" Any`
+    t =   168.58s         Tap "subject-Pathology" Any
+    t =   168.58s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   168.58s             Find the "subject-Pathology" Any
+    t =   168.70s             Check for interrupting elements affecting "subject-Pathology" Button
+    t =   168.92s                 Wait for com.apple.springboard to idle
+    t =   169.03s             Synthesize event
+    t =   169.38s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   170.23s         Waiting 6.0s for "startButton" Any to exist
+    t =   171.28s             Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =   171.29s                 Checking existence of `"startButton" Any`
+    t =   173.36s         Waiting 5.0s for "startButton" Any to exist
+    t =   174.39s             Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =   174.39s                 Checking existence of `"startButton" Any`
+    t =   175.83s         Waiting 2.0s for "paceTime" Any to exist
+    t =   176.86s             Checking `Expect predicate `existsNoRetry == 1` for object "paceTime" Any`
+    t =   176.86s                 Checking existence of `"paceTime" Any`
+    t =   178.13s                 Capturing element debug description
+    t =   178.13s             Checking existence of `"paceTime" Any`
+    t =   180.43s         Collecting debug information to assist test failure triage
+    t =   180.43s             Requesting snapshot of accessibility hierarchy for app with pid 28013
+    t =   180.75s         Waiting 6.0s for "startFileField" Any to exist
+    t =   181.79s             Checking `Expect predicate `existsNoRetry == 1` for object "startFileField" Any`
+    t =   181.79s                 Checking existence of `"startFileField" Any`
+    t =   183.02s         Waiting 5.0s for "startFileField" Any to exist
+    t =   184.06s             Checking `Expect predicate `existsNoRetry == 1` for object "startFileField" Any`
+    t =   184.06s                 Checking existence of `"startFileField" Any`
+    t =   184.95s         Tap "startFileField" Any
+    t =   184.95s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   184.95s             Find the "startFileField" Any
+    t =   185.95s             Check for interrupting elements affecting "startFileField" TextField
+    t =   186.13s                 Wait for com.apple.springboard to idle
+    t =   186.23s             Synthesize event
+    t =   186.58s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   188.12s         Type 'Shock
+' into "startFileField" TextField
+    t =   188.12s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   188.46s             Find the "startFileField" TextField
+    t =   189.94s             Check for interrupting elements affecting "startFileField" TextField
+    t =   190.15s                 Wait for com.apple.springboard to idle
+    t =   190.22s             Synthesize event
+    t =   190.53s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   191.21s         Waiting 6.0s for "pagesField" Any to exist
+    t =   192.26s             Checking `Expect predicate `existsNoRetry == 1` for object "pagesField" Any`
+    t =   192.26s                 Checking existence of `"pagesField" Any`
+    t =   193.70s         Waiting 5.0s for "pagesField" Any to exist
+    t =   194.74s             Checking `Expect predicate `existsNoRetry == 1` for object "pagesField" Any`
+    t =   194.75s                 Checking existence of `"pagesField" Any`
+    t =   196.34s         Tap "pagesField" Any
+    t =   196.34s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   196.34s             Find the "pagesField" Any
+    t =   197.41s             Check for interrupting elements affecting "pagesField" TextField
+    t =   197.56s                 Wait for com.apple.springboard to idle
+    t =   197.66s             Synthesize event
+    t =   197.99s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   198.37s         Find the "pagesField" TextField
+    t =   200.07s         Type '30' into "pagesField" TextField
+    t =   200.07s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   200.08s             Find the "pagesField" TextField
+    t =   201.44s             Check for interrupting elements affecting "pagesField" TextField
+    t =   201.66s                 Wait for com.apple.springboard to idle
+    t =   201.77s             Synthesize event
+    t =   202.03s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   202.11s         Waiting 6.0s for "paceTime" Any to exist
+    t =   203.14s             Checking `Expect predicate `existsNoRetry == 1` for object "paceTime" Any`
+    t =   203.14s                 Checking existence of `"paceTime" Any`
+    t =   204.51s         Waiting 8.0s for "paceTime" Any to exist
+    t =   205.58s             Checking `Expect predicate `existsNoRetry == 1` for object "paceTime" Any`
+    t =   205.58s                 Checking existence of `"paceTime" Any`
+    t =   207.13s         Waiting 6.0s for "startButton" Any to exist
+    t =   208.21s             Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =   208.22s                 Checking existence of `"startButton" Any`
+    t =   210.38s         Waiting 5.0s for "startButton" Any to exist
+    t =   211.41s             Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =   211.41s                 Checking existence of `"startButton" Any`
+    t =   212.98s         Tap "startButton" Any
+    t =   212.98s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   212.99s             Find the "startButton" Any
+    t =   214.84s             Check for interrupting elements affecting "startButton" Button
+    t =   215.10s                 Wait for com.apple.springboard to idle
+    t =   215.25s             Synthesize event
+    t =   215.60s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   217.74s         Checking `Expect predicate `label CONTAINS[c] "extra"` for object "dialStatus" Any`
+    t =   217.74s             Find the "dialStatus" Any
+    t =   219.30s             Capturing element debug description
+    t =   219.49s                 Requesting snapshot of accessibility hierarchy for app with pid 28013
+    t =   219.76s                 Requesting snapshot of accessibility hierarchy for app with pid 28013
+    t =   219.95s                 Find: Descendants matching type Any
+    t =   219.96s                 Find: Elements matching predicate '"dialStatus" IN identifiers'
+    t =   219.97s                 Requesting snapshot of accessibility hierarchy for app with pid 28013
+    t =   220.22s                 Find: Descendants matching type Any
+    t =   220.23s                 Requesting snapshot of accessibility hierarchy for app with pid 28013
+    t =   225.73s         Checking `Expect predicate `label CONTAINS[c] "extra"` for object "dialStatus" Any`
+    t =   225.73s             Find the "dialStatus" StaticText
+    t =   227.03s         Checking `Expect predicate `label == "1"` for object "playCount" Any`
+    t =   227.04s             Find the "playCount" Any
+    t =   228.61s         Checking `Expect predicate `label == "no"` for object "isComplete" Any`
+    t =   228.61s             Find the "isComplete" Any
+    t =   231.79s         Find the "timerLabel" Any
+    t =   233.12s         Checking `Expect predicate `label CONTAINS[c] "expected"` for object "paceLine" Any`
+    t =   233.12s             Find the "paceLine" Any
+    t =   234.05s Added attachment named 'extra-time'
+    t =   234.06s         Waiting 6.0s for "endButton" Any to exist
+    t =   235.13s             Checking `Expect predicate `existsNoRetry == 1` for object "endButton" Any`
+    t =   235.14s                 Checking existence of `"endButton" Any`
+    t =   235.27s         Waiting 5.0s for "endButton" Any to exist
+    t =   236.32s             Checking `Expect predicate `existsNoRetry == 1` for object "endButton" Any`
+    t =   236.33s                 Checking existence of `"endButton" Any`
+    t =   236.53s         Tap "endButton" Any
+    t =   236.53s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   236.53s             Find the "endButton" Any
+    t =   236.66s             Check for interrupting elements affecting "endButton" Button
+    t =   236.98s                 Wait for com.apple.springboard to idle
+    t =   237.11s             Synthesize event
+    t =   237.47s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   238.50s         Waiting 6.0s for "endExpected" Any to exist
+    t =   239.56s             Checking `Expect predicate `existsNoRetry == 1` for object "endExpected" Any`
+    t =   239.56s                 Checking existence of `"endExpected" Any`
+    t =   241.99s         Waiting 5.0s for "endExpected" Any to exist
+    t =   243.33s             Checking `Expect predicate `existsNoRetry == 1` for object "endExpected" Any`
+    t =   243.33s                 Checking existence of `"endExpected" Any`
+    t =   247.29s                 Capturing element debug description
+    t =   247.30s             Checking existence of `"endExpected" Any`
+    t =   251.51s         Waiting 6.0s for "countPast" Any to exist
+    t =   252.51s             Checking `Expect predicate `existsNoRetry == 1` for object "countPast" Any`
+    t =   252.51s                 Checking existence of `"countPast" Any`
+    t =   255.71s         Waiting 5.0s for "countPast" Any to exist
+    t =   256.75s             Checking `Expect predicate `existsNoRetry == 1` for object "countPast" Any`
+    t =   256.75s                 Checking existence of `"countPast" Any`
+    t =   258.54s         Checking existence of `"countPast" Switch`
+    t =   259.67s         Find the "countPast" Switch
+    t =   260.69s         Tap "countPast" Switch[0.95, 0.50]
+    t =   260.69s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   260.69s             Find the "countPast" Switch
+    t =   261.50s             Check for interrupting elements affecting "countPast" Switch
+    t =   261.75s                 Wait for com.apple.springboard to idle
+    t =   261.81s             Synthesize event
+    t =   261.81s                 Find the "countPast" Switch
+    t =   262.61s                 Find the "countPast" Switch
+    t =   263.30s                 Find the "countPast" Switch
+    t =   264.55s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   266.65s         Checking `Expect predicate `value != "1"` for object "countPast" Switch`
+    t =   266.65s             Find the "countPast" Switch
+    t =   267.36s         Find the "countPast" Switch
+    t =   268.05s         Waiting 6.0s for "countPast" Any to exist
+    t =   269.10s             Checking `Expect predicate `existsNoRetry == 1` for object "countPast" Any`
+    t =   269.10s                 Checking existence of `"countPast" Any`
+    t =   270.94s         Waiting 5.0s for "countPast" Any to exist
+    t =   271.99s             Checking `Expect predicate `existsNoRetry == 1` for object "countPast" Any`
+    t =   271.99s                 Checking existence of `"countPast" Any`
+    t =   274.23s         Checking existence of `"countPast" Switch`
+    t =   275.14s         Find the "countPast" Switch
+    t =   276.10s         Tap "countPast" Switch[0.95, 0.50]
+    t =   276.10s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   276.11s             Find the "countPast" Switch
+    t =   276.86s             Check for interrupting elements affecting "countPast" Switch
+    t =   277.09s                 Wait for com.apple.springboard to idle
+    t =   277.13s             Synthesize event
+    t =   277.14s                 Find the "countPast" Switch
+    t =   277.72s                 Find the "countPast" Switch
+    t =   278.64s                 Find the "countPast" Switch
+    t =   279.85s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   282.22s         Checking `Expect predicate `value != "0"` for object "countPast" Switch`
+    t =   282.22s             Find the "countPast" Switch
+    t =   282.96s         Find the "countPast" Switch
+    t =   284.73s Added attachment named 'end-extra-time'
+    t =   284.74s         Waiting 6.0s for "saveSession" Any to exist
+    t =   285.81s             Checking `Expect predicate `existsNoRetry == 1` for object "saveSession" Any`
+    t =   285.81s                 Checking existence of `"saveSession" Any`
+    t =   287.28s         Waiting 5.0s for "saveSession" Any to exist
+    t =   288.28s             Checking `Expect predicate `existsNoRetry == 1` for object "saveSession" Any`
+    t =   288.28s                 Checking existence of `"saveSession" Any`
+    t =   289.77s         Tap "saveSession" Any
+    t =   289.77s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   289.77s             Find the "saveSession" Any
+    t =   291.10s             Check for interrupting elements affecting "saveSession" Button
+    t =   291.33s                 Wait for com.apple.springboard to idle
+    t =   291.43s             Synthesize event
+    t =   291.76s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   292.89s         Waiting 6.0s for "dayStart" Any to exist
+    t =   294.06s             Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =   294.06s                 Checking existence of `"dayStart" Any`
+    t =   294.46s         Waiting 9.0s for "dayStart" Any to exist
+    t =   295.47s             Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =   295.48s                 Checking existence of `"dayStart" Any`
+    t =   295.92s         Checking existence of `"emptyAddSubject" Any`
+    t =   297.16s         Waiting 6.0s for "addSubjectButton" Any to exist
+    t =   298.21s             Checking `Expect predicate `existsNoRetry == 1` for object "addSubjectButton" Any`
+    t =   298.21s                 Checking existence of `"addSubjectButton" Any`
+    t =   298.34s         Waiting 5.0s for "addSubjectButton" Any to exist
+    t =   299.36s             Checking `Expect predicate `existsNoRetry == 1` for object "addSubjectButton" Any`
+    t =   299.36s                 Checking existence of `"addSubjectButton" Any`
+    t =   299.51s         Tap "addSubjectButton" Any
+    t =   299.51s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   299.51s             Find the "addSubjectButton" Any
+    t =   299.70s             Check for interrupting elements affecting "addSubjectButton" Button
+    t =   299.85s                 Wait for com.apple.springboard to idle
+    t =   299.95s             Synthesize event
+    t =   300.35s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   301.29s         Waiting 6.0s for "subjectNameField" Any to exist
+    t =   302.35s             Checking `Expect predicate `existsNoRetry == 1` for object "subjectNameField" Any`
+    t =   302.35s                 Checking existence of `"subjectNameField" Any`
+    t =   303.29s         Waiting 5.0s for "subjectNameField" Any to exist
+    t =   304.34s             Checking `Expect predicate `existsNoRetry == 1` for object "subjectNameField" Any`
+    t =   304.35s                 Checking existence of `"subjectNameField" Any`
+    t =   305.24s         Tap "subjectNameField" Any
+    t =   305.24s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   305.24s             Find the "subjectNameField" Any
+    t =   306.25s             Check for interrupting elements affecting "subjectNameField" TextField
+    t =   306.44s                 Wait for com.apple.springboard to idle
+    t =   306.56s             Synthesize event
+    t =   306.89s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   307.64s         Type 'Genetics' into "subjectNameField" TextField
+    t =   307.64s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   307.91s             Find the "subjectNameField" TextField
+    t =   310.07s             Check for interrupting elements affecting "subjectNameField" TextField
+    t =   310.45s                 Wait for com.apple.springboard to idle
+    t =   310.57s             Synthesize event
+    t =   310.91s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   311.22s         Waiting 6.0s for "color-3" Any to exist
+    t =   312.26s             Checking `Expect predicate `existsNoRetry == 1` for object "color-3" Any`
+    t =   312.27s                 Checking existence of `"color-3" Any`
+    t =   314.14s         Waiting 5.0s for "color-3" Any to exist
+    t =   315.19s             Checking `Expect predicate `existsNoRetry == 1` for object "color-3" Any`
+    t =   315.19s                 Checking existence of `"color-3" Any`
+    t =   316.73s         Tap "color-3" Any
+    t =   316.74s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   316.74s             Find the "color-3" Any
+    t =   318.26s             Check for interrupting elements affecting "color-3" Button
+    t =   318.49s                 Wait for com.apple.springboard to idle
+    t =   318.63s             Synthesize event
+    t =   318.94s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   318.95s         Waiting 6.0s for "editorSave" Any to exist
+    t =   319.99s             Checking `Expect predicate `existsNoRetry == 1` for object "editorSave" Any`
+    t =   319.99s                 Checking existence of `"editorSave" Any`
+    t =   320.39s         Waiting 5.0s for "editorSave" Any to exist
+    t =   321.46s             Checking `Expect predicate `existsNoRetry == 1` for object "editorSave" Any`
+    t =   321.46s                 Checking existence of `"editorSave" Any`
+    t =   321.79s         Tap "editorSave" Any
+    t =   321.79s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   321.80s             Find the "editorSave" Any
+    t =   322.25s             Check for interrupting elements affecting "editorSave" Other
+    t =   322.39s                 Wait for com.apple.springboard to idle
+    t =   322.47s             Synthesize event
+    t =   322.83s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   324.23s         Waiting 6.0s for "subject-Genetics" Any to exist
+    t =   325.27s             Checking `Expect predicate `existsNoRetry == 1` for object "subject-Genetics" Any`
+    t =   325.27s                 Checking existence of `"subject-Genetics" Any`
+    t =   325.39s         Waiting 5.0s for "subject-Genetics" Any to exist
+    t =   326.41s             Checking `Expect predicate `existsNoRetry == 1` for object "subject-Genetics" Any`
+    t =   326.41s                 Checking existence of `"subject-Genetics" Any`
+    t =   326.49s         Waiting 6.0s for "subject-Genetics" Any to exist
+    t =   327.54s             Checking `Expect predicate `existsNoRetry == 1` for object "subject-Genetics" Any`
+    t =   327.54s                 Checking existence of `"subject-Genetics" Any`
+    t =   327.64s         Waiting 5.0s for "subject-Genetics" Any to exist
+    t =   328.69s             Checking `Expect predicate `existsNoRetry == 1` for object "subject-Genetics" Any`
+    t =   328.69s                 Checking existence of `"subject-Genetics" Any`
+    t =   328.79s         Tap "subject-Genetics" Any
+    t =   328.79s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   328.79s             Find the "subject-Genetics" Any
+    t =   328.88s             Check for interrupting elements affecting "subject-Genetics" Button
+    t =   328.96s                 Wait for com.apple.springboard to idle
+    t =   329.01s             Synthesize event
+    t =   329.02s                 Scroll element to visible
+    t =   329.04s                 Find the "subject-Genetics" Button
+    t =   329.22s                 Computed hit point {181.25, 1123} after scrolling to visible
+    t =   329.51s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   329.60s         Waiting 6.0s for "startButton" Any to exist
+    t =   330.62s             Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =   330.62s                 Checking existence of `"startButton" Any`
+    t =   331.33s         Waiting 5.0s for "startButton" Any to exist
+    t =   332.36s             Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =   332.36s                 Checking existence of `"startButton" Any`
+    t =   332.88s         Tap "My pace" Button
+    t =   332.88s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   332.88s             Find the "My pace" Button
+    t =   333.18s             Check for interrupting elements affecting "My pace" Button
+    t =   333.30s                 Wait for com.apple.springboard to idle
+    t =   333.32s             Synthesize event
+    t =   333.62s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   334.78s         Waiting 6.0s for "startFileField" Any to exist
+    t =   335.82s             Checking `Expect predicate `existsNoRetry == 1` for object "startFileField" Any`
+    t =   335.82s                 Checking existence of `"startFileField" Any`
+    t =   336.69s         Waiting 5.0s for "startFileField" Any to exist
+    t =   337.70s             Checking `Expect predicate `existsNoRetry == 1` for object "startFileField" Any`
+    t =   337.70s                 Checking existence of `"startFileField" Any`
+    t =   338.56s         Tap "startFileField" Any
+    t =   338.56s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   338.56s             Find the "startFileField" Any
+    t =   339.50s             Check for interrupting elements affecting "startFileField" TextField
+    t =   339.66s                 Wait for com.apple.springboard to idle
+    t =   339.77s             Synthesize event
+    t =   340.15s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   340.27s         Type 'Mendel
+' into "startFileField" TextField
+    t =   340.27s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   340.65s             Find the "startFileField" TextField
+    t =   342.02s             Check for interrupting elements affecting "startFileField" TextField
+    t =   342.25s                 Wait for com.apple.springboard to idle
+    t =   342.35s             Synthesize event
+    t =   342.70s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   342.76s         Waiting 6.0s for "pagesField" Any to exist
+    t =   343.82s             Checking `Expect predicate `existsNoRetry == 1` for object "pagesField" Any`
+    t =   343.82s                 Checking existence of `"pagesField" Any`
+    t =   345.54s         Waiting 5.0s for "pagesField" Any to exist
+    t =   346.59s             Checking `Expect predicate `existsNoRetry == 1` for object "pagesField" Any`
+    t =   346.60s                 Checking existence of `"pagesField" Any`
+    t =   348.43s         Tap "pagesField" Any
+    t =   348.43s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   348.43s             Find the "pagesField" Any
+    t =   349.96s             Check for interrupting elements affecting "pagesField" TextField
+    t =   350.15s                 Wait for com.apple.springboard to idle
+    t =   350.26s             Synthesize event
+    t =   350.71s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   351.07s         Find the "pagesField" TextField
+    t =   353.45s         Type '10' into "pagesField" TextField
+    t =   353.45s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   353.46s             Find the "pagesField" TextField
+    t =   355.65s             Check for interrupting elements affecting "pagesField" TextField
+    t =   355.92s                 Wait for com.apple.springboard to idle
+    t =   356.11s             Synthesize event
+    t =   356.35s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   356.36s         Waiting 6.0s for "paceTime" Any to exist
+    t =   357.40s             Checking `Expect predicate `existsNoRetry == 1` for object "paceTime" Any`
+    t =   357.41s                 Checking existence of `"paceTime" Any`
+    t =   358.99s         Waiting 5.0s for "paceTime" Any to exist
+    t =   360.01s             Checking `Expect predicate `existsNoRetry == 1` for object "paceTime" Any`
+    t =   360.02s                 Checking existence of `"paceTime" Any`
+    t =   361.72s         Waiting 6.0s for "paceLearning" Any to exist
+    t =   362.76s             Checking `Expect predicate `existsNoRetry == 1` for object "paceLearning" Any`
+    t =   362.76s                 Checking existence of `"paceLearning" Any`
+    t =   364.31s         Waiting 5.0s for "paceLearning" Any to exist
+    t =   365.36s             Checking `Expect predicate `existsNoRetry == 1` for object "paceLearning" Any`
+    t =   365.36s                 Checking existence of `"paceLearning" Any`
+    t =   368.30s Added attachment named 'pace-of-a-new-subject'
+    t =   368.30s         Waiting 6.0s for "startCancel" Any to exist
+    t =   369.34s             Checking `Expect predicate `existsNoRetry == 1` for object "startCancel" Any`
+    t =   369.35s                 Checking existence of `"startCancel" Any`
+    t =   370.21s         Waiting 5.0s for "startCancel" Any to exist
+    t =   371.27s             Checking `Expect predicate `existsNoRetry == 1` for object "startCancel" Any`
+    t =   371.27s                 Checking existence of `"startCancel" Any`
+    t =   371.91s         Tap "startCancel" Any
+    t =   371.91s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   371.91s             Find the "startCancel" Any
+    t =   372.57s             Check for interrupting elements affecting "startCancel" Other
+    t =   372.93s                 Wait for com.apple.springboard to idle
+    t =   373.15s             Synthesize event
+    t =   373.54s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   374.57s Tear Down
+Test Case '-[SlidePaceUITests.RoundsUITests testMyPace]' passed (374.793 seconds).
+Test Case '-[SlidePaceUITests.RoundsUITests testSeveralFilesAndSeveralWays]' started.
+    t =     0.00s Start Test at 2026-12-25 10:00:31.060
+    t =     0.01s Set Up
+    t =     0.01s             Setting device orientation to Portrait
+    t =     0.02s                 Device orientation changed to Portrait
+    t =     0.98s                 Interface orientation changed to Portrait
+    t =     1.15s                 Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     2.03s                 Wait for com.apple.springboard to idle
+    t =     2.13s             Setting device orientation to Landscape Left
+    t =     2.18s                 Device orientation changed to Landscape Left
+    t =     2.54s                 Interface orientation changed to Landscape Right
+    t =     2.54s                 Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     3.82s                 Wait for com.apple.springboard to idle
+    t =     3.89s         Open io.github.mohammedalsaifm4.slidepace
+    t =     3.89s             Launch io.github.mohammedalsaifm4.slidepace
+    t =     3.89s                 Terminate io.github.mohammedalsaifm4.slidepace:28013
+2026-12-25 10:00:37.539 xcodebuild[8061:29495] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-25 10:00:37.540 xcodebuild[8061:29495] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     8.64s                 Setting up automation session
+    t =    14.50s                 Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    20.30s         Waiting 6.0s for "subject-Pathology" Any to exist
+    t =    21.33s             Checking `Expect predicate `existsNoRetry == 1` for object "subject-Pathology" Any`
+    t =    21.33s                 Checking existence of `"subject-Pathology" Any`
+    t =    23.09s         Waiting 5.0s for "subject-Pathology" Any to exist
+    t =    24.13s             Checking `Expect predicate `existsNoRetry == 1` for object "subject-Pathology" Any`
+    t =    24.13s                 Checking existence of `"subject-Pathology" Any`
+    t =    24.43s         Tap "subject-Pathology" Any
+    t =    24.43s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    24.43s             Find the "subject-Pathology" Any
+    t =    24.80s             Check for interrupting elements affecting "subject-Pathology" Button
+    t =    25.09s                 Wait for com.apple.springboard to idle
+    t =    25.24s             Synthesize event
+    t =    25.58s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    26.01s         Waiting 6.0s for "startButton" Any to exist
+    t =    27.08s             Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =    27.08s                 Checking existence of `"startButton" Any`
+    t =    29.23s         Waiting 5.0s for "startButton" Any to exist
+    t =    30.25s             Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =    30.25s                 Checking existence of `"startButton" Any`
+    t =    31.82s         Tap "Countdown" Button
+    t =    31.82s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    31.83s             Find the "Countdown" Button
+    t =    32.62s             Check for interrupting elements affecting "Countdown" Button
+    t =    32.79s                 Wait for com.apple.springboard to idle
+    t =    32.82s             Synthesize event
+    t =    33.14s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    34.15s         Waiting 6.0s for "plannedFile-Cell injury.pdf" Any to exist
+    t =    35.20s             Checking `Expect predicate `existsNoRetry == 1` for object "plannedFile-Cell injury.pdf" Any`
+    t =    35.20s                 Checking existence of `"plannedFile-Cell injury.pdf" Any`
+    t =    36.25s         Waiting 5.0s for "plannedFile-Cell injury.pdf" Any to exist
+    t =    37.28s             Checking `Expect predicate `existsNoRetry == 1` for object "plannedFile-Cell injury.pdf" Any`
+    t =    37.28s                 Checking existence of `"plannedFile-Cell injury.pdf" Any`
+    t =    38.35s         Tap "plannedFile-Cell injury.pdf" Any
+    t =    38.35s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    38.36s             Find the "plannedFile-Cell injury.pdf" Any
+    t =    39.30s             Check for interrupting elements affecting "plannedFile-Cell injury.pdf" Button
+    t =    39.45s                 Wait for com.apple.springboard to idle
+    t =    39.55s             Synthesize event
+    t =    39.56s                 Scroll element to visible
+    t =    39.57s                 Find the "plannedFile-Cell injury.pdf" Button
+    t =    40.70s                 Computed hit point {447, 495.25} after scrolling to visible
+    t =    40.99s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    42.05s         Checking `Expect predicate `label == "Cell injury.pdf"` for object "part-0-name" Any`
+    t =    42.05s             Find the "part-0-name" Any
+    t =    42.98s         Waiting 6.0s for "plannedFile-Neoplasia I.pdf" Any to exist
+    t =    44.02s             Checking `Expect predicate `existsNoRetry == 1` for object "plannedFile-Neoplasia I.pdf" Any`
+    t =    44.02s                 Checking existence of `"plannedFile-Neoplasia I.pdf" Any`
+    t =    45.44s         Waiting 5.0s for "plannedFile-Neoplasia I.pdf" Any to exist
+    t =    46.49s             Checking `Expect predicate `existsNoRetry == 1` for object "plannedFile-Neoplasia I.pdf" Any`
+    t =    46.49s                 Checking existence of `"plannedFile-Neoplasia I.pdf" Any`
+    t =    47.77s         Tap "plannedFile-Neoplasia I.pdf" Any
+    t =    47.77s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    47.77s             Find the "plannedFile-Neoplasia I.pdf" Any
+    t =    49.14s             Check for interrupting elements affecting "plannedFile-Neoplasia I.pdf" Button
+    t =    49.34s                 Wait for com.apple.springboard to idle
+    t =    49.50s             Synthesize event
+    t =    49.82s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    51.06s         Checking `Expect predicate `label == "Neoplasia I.pdf"` for object "part-1-name" Any`
+    t =    51.06s             Find the "part-1-name" Any
+    t =    53.25s         Waiting 6.0s for "startFileField" Any to exist
+    t =    54.28s             Checking `Expect predicate `existsNoRetry == 1` for object "startFileField" Any`
+    t =    54.29s                 Checking existence of `"startFileField" Any`
+    t =    55.85s         Waiting 5.0s for "startFileField" Any to exist
+    t =    56.89s             Checking `Expect predicate `existsNoRetry == 1` for object "startFileField" Any`
+    t =    56.89s                 Checking existence of `"startFileField" Any`
+    t =    57.96s         Tap "startFileField" Any
+    t =    57.96s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    57.97s             Find the "startFileField" Any
+    t =    59.20s             Check for interrupting elements affecting "startFileField" TextField
+    t =    59.41s                 Wait for com.apple.springboard to idle
+    t =    59.51s             Synthesize event
+    t =    59.82s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    61.58s         Type 'Extra slides' into "startFileField" TextField
+    t =    61.58s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    61.89s             Find the "startFileField" TextField
+    t =    64.73s             Check for interrupting elements affecting "startFileField" TextField
+    t =    65.07s                 Wait for com.apple.springboard to idle
+    t =    65.18s             Synthesize event
+    t =    65.60s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    65.65s         Waiting 6.0s for "partAdd" Any to exist
+    t =    66.71s             Checking `Expect predicate `existsNoRetry == 1` for object "partAdd" Any`
+    t =    66.71s                 Checking existence of `"partAdd" Any`
+    t =    68.78s         Waiting 5.0s for "partAdd" Any to exist
+    t =    69.81s             Checking `Expect predicate `existsNoRetry == 1` for object "partAdd" Any`
+    t =    69.82s                 Checking existence of `"partAdd" Any`
+    t =    73.19s         Tap "partAdd" Any
+    t =    73.19s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    73.20s             Find the "partAdd" Any
+    t =    75.48s             Check for interrupting elements affecting "partAdd" Button
+    t =    75.73s                 Wait for com.apple.springboard to idle
+    t =    75.87s             Synthesize event
+    t =    76.25s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    77.32s         Checking `Expect predicate `label == "Extra slides"` for object "part-2-name" Any`
+    t =    77.32s             Find the "part-2-name" Any
+    t =    79.75s         Waiting 6.0s for "part-0-pages" Any to exist
+    t =    80.76s             Checking `Expect predicate `existsNoRetry == 1` for object "part-0-pages" Any`
+    t =    80.77s                 Checking existence of `"part-0-pages" Any`
+    t =    82.59s         Waiting 5.0s for "part-0-pages" Any to exist
+    t =    83.59s             Checking `Expect predicate `existsNoRetry == 1` for object "part-0-pages" Any`
+    t =    83.59s                 Checking existence of `"part-0-pages" Any`
+    t =    85.73s         Tap "part-0-pages" Any
+    t =    85.73s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    85.74s             Find the "part-0-pages" Any
+    t =    88.96s             Check for interrupting elements affecting "part-0-pages" TextField
+    t =    89.41s                 Wait for com.apple.springboard to idle
+    t =    89.72s             Synthesize event
+    t =    90.15s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    90.87s         Find the "part-0-pages" TextField
+    t =    93.80s         Type '40' into "part-0-pages" TextField
+    t =    93.80s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    93.81s             Find the "part-0-pages" TextField
+    t =    96.85s             Check for interrupting elements affecting "part-0-pages" TextField
+    t =    97.16s                 Wait for com.apple.springboard to idle
+    t =    97.42s             Synthesize event
+    t =    97.69s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    97.70s         Waiting 6.0s for "part-1-pages" Any to exist
+    t =    98.73s             Checking `Expect predicate `existsNoRetry == 1` for object "part-1-pages" Any`
+    t =    98.74s                 Checking existence of `"part-1-pages" Any`
+    t =   102.95s         Waiting 5.0s for "part-1-pages" Any to exist
+    t =   103.99s             Checking `Expect predicate `existsNoRetry == 1` for object "part-1-pages" Any`
+    t =   104.00s                 Checking existence of `"part-1-pages" Any`
+    t =   107.02s         Tap "part-1-pages" Any
+    t =   107.02s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   107.03s             Find the "part-1-pages" Any
+    t =   108.83s             Check for interrupting elements affecting "part-1-pages" TextField
+    t =   109.04s                 Wait for com.apple.springboard to idle
+    t =   109.17s             Synthesize event
+    t =   109.48s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   109.87s         Find the "part-1-pages" TextField
+    t =   112.35s         Type '25' into "part-1-pages" TextField
+    t =   112.35s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   112.36s             Find the "part-1-pages" TextField
+    t =   115.12s             Check for interrupting elements affecting "part-1-pages" TextField
+    t =   115.33s                 Wait for com.apple.springboard to idle
+    t =   115.43s             Synthesize event
+    t =   115.67s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   115.68s         Waiting 6.0s for "estimateLabel" Any to exist
+    t =   116.71s             Checking `Expect predicate `existsNoRetry == 1` for object "estimateLabel" Any`
+    t =   116.71s                 Checking existence of `"estimateLabel" Any`
+    t =   118.83s         Waiting 5.0s for "estimateLabel" Any to exist
+    t =   119.86s             Checking `Expect predicate `existsNoRetry == 1` for object "estimateLabel" Any`
+    t =   119.86s                 Checking existence of `"estimateLabel" Any`
+    t =   122.43s Added attachment named 'several-files'
+    t =   122.43s         Waiting 6.0s for "part-2-remove" Any to exist
+    t =   123.50s             Checking `Expect predicate `existsNoRetry == 1` for object "part-2-remove" Any`
+    t =   123.53s                 Checking existence of `"part-2-remove" Any`
+    t =   125.36s         Waiting 5.0s for "part-2-remove" Any to exist
+    t =   126.39s             Checking `Expect predicate `existsNoRetry == 1` for object "part-2-remove" Any`
+    t =   126.40s                 Checking existence of `"part-2-remove" Any`
+    t =   127.89s         Tap "part-2-remove" Any
+    t =   127.89s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   127.90s             Find the "part-2-remove" Any
+    t =   129.12s             Check for interrupting elements affecting "part-2-remove" Button
+    t =   129.35s                 Wait for com.apple.springboard to idle
+    t =   129.45s             Synthesize event
+    t =   129.77s             Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   130.17s         Waiting 6.0s for "part-2-name" Any to not exist
+    t =   131.22s             Checking `Expect predicate `existsNoRetry == 0` for object "part-2-name" Any`
+    t =   131.22s                 Checking existence of `"part-2-name" Any`
+    t =   132.72s                 Capturing element debug description
+    t =   133.19s             Checking `Expect predicate `existsNoRetry == 0` for object "part-2-name" Any`
+    t =   133.20s                 Checking existence of `"part-2-name" Any`
+    t =   135.22s                 Capturing element debug description
+    t =   136.18s             Checking `Expect predicate `existsNoRetry == 0` for object "part-2-name" Any`
+    t =   136.18s                 Checking existence of `"part-2-name" Any`
+    t =   136.48s             Checking existence of `"part-2-name" Any`
+    t =   141.37s         Collecting debug information to assist test failure triage
+    t =   141.37s             Requesting snapshot of accessibility hierarchy for app with pid 37567
+    t =   142.34s Added attachment named 'still-there-part-2-name'
+    t =   142.55s         Requesting snapshot of accessibility hierarchy for app with pid 37567
+    t =   143.93s         Requesting snapshot of accessibility hierarchy for app with pid 37567
+STILL THERE Optional(Attributes: Application, 0x11636ea80, pid: 37567, label: 'SlidePace'
+Element subtree:
+ →Application, 0x11636ea80, pid: 37567, label: 'SlidePace'
+    Window (Main), 0x11636ebc0, {{0.0, 0.0}, {1376.0, 1032.0}}
+      Other, 0x11636ed00, {{0.0, 0.0}, {1376.0, 1032.0}}
+        Other, 0x11636ee40, {{0.0, 0.0}, {1376.0, 1032.0}}
+          Other, 0x11636ef80, {{0.0, 0.0}, {1376.0, 1032.0}}
+            Other, 0x11636f0c0, {{-1376.0, -1032.0}, {4128.0, 3096.0}}, identifier: 'PopoverDismissRegion', label: 'dismiss popup'
+            Other, 0x11636f200, {{0.0, 0.0}, {1376.0, 1032.0}}
+              Other, 0x11636f340, {{0.0, 0.0}, {1376.0, 1032.0}}
+                Other, 0x11636f480, {{0.0, 0.0}, {1376.0, 1032.0}}
+                  Other, 0x11636f5c0, {{0.0, 0.0}, {1376.0, 1032.0}}
+                    Other, 0x11636f700, {{0.0, 0.0}, {1376.0, 1032.0}}
+                      Other, 0x11636f840, {{0.0, 0.0}, {1376.0, 1032.0}}
+                        Other, 0x11636f980, {{0.0, 0.0}, {1376.0, 1032.0}}
+                          Image, 0x11636fac0, {{0.0, 0.0}, {1376.0, 1032.0}}
+                          Other, 0x11636fc00, {{0.0, 0.0}, {1376.0, 1032.0}}
+                            Other, 0x11636fd40, {{0.0, 0.0}, {1376.0, 1032.0}}
+                              Other, 0x11636fe80, {{0.0, 0.0}, {1376.0, 1032.0}}
+                          ScrollView, 0x116399680, {{0.0, 0.0}, {1376.0, 1032.0}}
+                            Other, 0x11639a080, {{0.0, 32.0}, {1376.0, 1759.5}}
+                              Button, 0x11639a800, {{28.0, 44.5}, {192.5, 43.0}}, identifier: 'committeeBar', label: 'Committee 304, Exam in 12 days'
+                                Image, 0x116399cc0, {{30.0, 49.0}, {30.0, 34.0}}
+                                StaticText, 0x11639a440, {{74.0, 44.5}, {146.5, 24.0}}, identifier: 'currentCommittee', label: 'Committee 304'
+                                StaticText, 0x11639a6c0, {{74.0, 69.5}, {113.5, 18.0}}, identifier: 'examCountdown', label: 'Exam in 12 days'
+                              Button, 0x1163988c0, {{1048.0, 45.0}, {44.0, 42.0}}, identifier: 'planButton', label: 'Plan'
+                              Button, 0x11639a940, {{1098.0, 45.0}, {44.0, 42.0}}, identifier: 'achievementsButton', label: 'Achievements'
+                              Button, 0x116398140, {{1148.0, 45.0}, {44.0, 42.0}}, identifier: 'heatmapButton', label: 'Heatmap'
+                              Button, 0x116399f40, {{1198.0, 45.0}, {44.0, 42.0}}, identifier: 'statsButton', label: 'Statistics'
+                              Button, 0x116398c80, {{1248.0, 45.0}, {44.0, 42.0}}, identifier: 'worldsButton', label: 'Worlds'
+                              Button, 0x116398500, {{1298.0, 45.0}, {44.0, 42.0}}, identifier: 'settingsButton', label: 'Settings'
+                              Button, 0x11639a580, {{28.0, 110.0}, {1320.0, 60.5}}, identifier: 'backupWarning', label: 'Your study data is only on this iPad, Set up the Google Drive backup in Settings so deleting the app never loses it.'
+                                Image, 0x1163992c0, {{48.0, 131.0}, {27.5, 19.0}}, identifier: 'exclamationmark.icloud.fill', label: 'Icloud Upload Error'
+                                StaticText, 0x116399400, {{91.5, 123.0}, {249.0, 18.0}}, label: 'Your study data is only on this iPad'
+                                StaticText, 0x11639aa80, {{91.5, 143.0}, {437.5, 14.5}}, label: 'Set up the Google Drive backup in Settings so deleting the app never loses it.'
+                                Image, 0x116398b40, {{1322.0, 134.5}, {7.0, 11.5}}, identifier: 'chevron.forward', label: 'Forward'
+                              StaticText, 0x1163983c0, {{28.0, 190.5}, {165.0, 20.5}}, label: 'Friday, December 25'
+                              Other, 0x116399040, {{28.0, 217.0}, {354.5, 31.5}}, identifier: 'motivationCard'
+                                StaticText, 0x116370000, {{28.0, 217.0}, {306.5, 26.5}}, identifier: 'motivationText', label: 'Tired is a feeling. Done is a fact.'
+                                Button, 0x116370140, {{346.5, 218.5}, {36.0, 30.0}}, identifier: 'motivationNext', label: 'Another one'
+                              StaticText, 0x116370280, {{561.8, 205.8}, {83.0, 25.5}}, identifier: 'weekTotal', label: '19h 30m'
+                              StaticText, 0x1163703c0, {{668.8, 205.8}, {25.5, 25.5}}, identifier: 'slidesToday', label: '43'
+                              StaticText, 0x116370500, {{561.8, 232.2}, {61.0, 16.0}}, label: 'This week'
+                              StaticText, 0x116370640, {{668.8, 232.2}, {74.5, 16.0}}, label: 'Slides today'
+                              StaticText, 0x116370780, {{819.5, 205.8}, {78.5, 25.5}}, identifier: 'streak', label: '34 days'
+                              StaticText, 0x1163708c0, {{819.5, 232.2}, {39.0, 16.0}}, label: 'Streak'
+                              Other, 0x116370a00, {{27.0, 268.5}, {871.0, 447.5}}, identifier: 'dayClock'
+                                Button, 0x116370b40, {{432.0, 294.5}, {144.0, 38.0}}, identifier: 'dayMode-countdown', label: 'Countdown', Selected
+                                  Image, 0x116370c80, {{456.0, 307.0}, {8.0, 12.5}}, identifier: 'hourglass', label: 'Duration'
+                                  StaticText, 0x116370dc0, {{471.3, 304.2}, {82.5, 18.0}}, label: 'Countdown'
+                                Button, 0x116370f00, {{580.0, 294.5}, {144.0, 38.0}}, identifier: 'dayMode-pomodoro', label: 'Pomodoro'
+                                  Image, 0x116371040, {{604.0, 306.5}, {16.0, 13.5}}, identifier: 'arrow.triangle.2.circlepath', label: 'Syncing'
+                                  StaticText, 0x116371180, {{626.0, 304.2}, {74.0, 18.0}}, label: 'Pomodoro'
+                                Button, 0x1163712c0, {{728.0, 294.5}, {144.0, 38.0}}, identifier: 'dayMode-stopwatch', label: 'Stopwatch'
+                                  Image, 0x116371400, {{752.0, 306.0}, {13.5, 15.0}}, identifier: 'stopwatch', label: 'Stopwatch'
+                                  StaticText, 0x116371540, {{772.5, 304.2}, {76.5, 18.0}}, label: 'Stopwatch'
+                                Button, 0x116371680, {{428.0, 364.0}, {42.0, 42.0}}, identifier: 'lengthMinus', label: 'Less time'
+                                StaticText, 0x1163717c0, {{638.8, 348.2}, {26.5, 55.5}}, identifier: 'lengthValue', label: '1h'
+                                StaticText, 0x116371900, {{604.3, 403.8}, {95.5, 18.0}}, identifier: 'homeRingsAt', label: 'Rings at 11:02'
+                                Button, 0x116371a40, {{834.0, 364.0}, {42.0, 42.0}}, identifier: 'lengthPlus', label: 'More time'
+                                Other, 0x116371b80, {{428.0, 428.0}, {448.0, 54.0}}, identifier: 'lengthRuler', label: 'Length', value: 1h
+                                Button, 0x116371cc0, {{428.0, 488.0}, {69.0, 34.0}}, identifier: 'length-25', label: '25m'
+                                Button, 0x116371e00, {{504.0, 488.0}, {68.5, 34.0}}, identifier: 'length-45', label: '45m'
+                                Button, 0x116371f40, {{579.5, 488.0}, {69.0, 34.0}}, identifier: 'length-60', label: '1h', Selected
+                                Button, 0x116372080, {{655.5, 488.0}, {69.0, 34.0}}, identifier: 'length-90', label: '1h 30m'
+                                Button, 0x1163721c0, {{731.5, 488.0}, {68.5, 34.0}}, identifier: 'length-120', label: '2h'
+                                Button, 0x116372300, {{807.0, 488.0}, {69.0, 34.0}}, identifier: 'length-180', label: '3h'
+                                Button, 0x116372440, {{428.0, 534.0}, {219.0, 42.0}}, identifier: 'daySubject', label: 'No subject'
+                                  Button, 0x116372580, {{428.0, 534.0}, {219.0, 42.0}}
+                                    Image, 0x1163726c0, {{441.5, 547.5}, {17.0, 14.5}}, identifier: 'books.vertical', label: 'books.vertical'
+                                    StaticText, 0x116372800, {{468.1, 545.8}, {76.0, 18.0}}, label: 'No subject'
+                                    Image, 0x116372940, {{625.0, 549.0}, {8.5, 12.0}}, identifier: 'chevron.up.chevron.down', label: 'Up And Down Chevrons'
+                                Button, 0x116372a80, {{657.0, 534.0}, {219.0, 42.0}}, identifier: 'dayMethod', label: 'Any method'
+                                  Button, 0x116372bc0, {{657.0, 534.0}, {219.0, 42.0}}
+                                    Image, 0x116372d00, {{670.5, 548.5}, {13.0, 13.0}}, identifier: 'sparkle.magnifyingglass', label: 'sparkle.magnifyingglass'
+                                    StaticText, 0x116372e40, {{693.0, 545.8}, {85.0, 18.0}}, label: 'Any method'
+                                    Image, 0x116372f80, {{854.0, 549.0}, {8.5, 12.0}}, identifier: 'chevron.up.chevron.down', label: 'Up And Down Chevrons'
+                                Button, 0x1163730c0, {{428.0, 588.0}, {448.0, 60.0}}, identifier: 'dayStart', label: 'Start studying'
+                                  Image, 0x116373200, {{568.5, 609.0}, {16.5, 18.0}}, identifier: 'play.fill', label: 'Play'
+                                  StaticText, 0x116373340, {{595.5, 605.2}, {142.5, 25.5}}, label: 'Start studying'
+                                Other, 0x116373480, {{27.0, 281.0}, {376.0, 376.0}}
+                                  StaticText, 0x1163735c0, {{192.5, 406.0}, {45.0, 19.0}}, label: 'Today'
+                                  StaticText, 0x116373700, {{150.3, 426.5}, {129.5, 83.5}}, identifier: 'todayTotal', label: '3h 3m'
+                                  StaticText, 0x116373840, {{194.5, 511.5}, {41.0, 20.5}}, identifier: 'goalProgress', label: 'of 6h'
+                                StaticText, 0x116373980, {{28.0, 684.0}, {188.0, 32.0}}, identifier: 'share-Pharmacology', label: 'Pharmacology, 1h 5m'
+                                  StaticText, 0x116373ac0, {{56.0, 690.8}, {101.0, 18.0}}, label: 'Pharmacology'
+                                  StaticText, 0x116373c00, {{164.0, 690.8}, {40.0, 18.0}}, label: '1h 5m'
+                                StaticText, 0x116373d40, {{224.0, 684.0}, {174.0, 32.0}}, identifier: 'share-Microbiology', label: 'Microbiology, 1h 1m'
+                                  StaticText, 0x116373e80, {{252.0, 690.8}, {91.0, 18.0}}, label: 'Microbiology'
+                                  StaticText, 0x116374000, {{350.0, 690.8}, {36.0, 18.0}}, label: '1h 1m'
+                                StaticText, 0x116374140, {{406.0, 684.0}, {156.0, 32.0}}, identifier: 'share-Physiology', label: 'Physiology, 34m'
+                                  StaticText, 0x116374280, {{434.0, 690.8}, {76.5, 18.0}}, label: 'Physiology'
+                                  StaticText, 0x1163743c0, {{517.5, 690.8}, {32.5, 18.0}}, label: '34m'
+                                StaticText, 0x116374500, {{570.0, 684.0}, {149.0, 32.0}}, identifier: 'share-Pathology', label: 'Pathology, 22m'
+                                  StaticText, 0x116374640, {{598.0, 690.8}, {70.5, 18.0}}, label: 'Pathology'
+                                  StaticText, 0x116374780, {{675.5, 690.8}, {31.5, 18.0}}, label: '22m'
+                              Other, 0x1163748c0, {{28.0, 736.0}, {870.0, 131.5}}, identifier: 'dayLectures'
+                                Image, 0x116374a00, {{53.0, 777.5}, {38.0, 48.0}}
+                                StaticText, 0x116374b40, {{112.0, 755.8}, {317.0, 24.0}}, label: 'Put your committee's timetable in'
+                                StaticText, 0x116374c80, {{112.0, 783.8}, {676.5, 18.0}}, label: 'Choose the Word, PDF, Excel or a photo of it. Every day's lectures then appear here by themselves.'
+                                Button, 0x116374dc0, {{112.0, 812.0}, {187.0, 35.5}}, identifier: 'importSchedule', label: 'Insert timetable'
+                                  Image, 0x116374f00, {{132.0, 820.0}, {20.0, 19.5}}, identifier: 'tray.and.arrow.down', label: 'Inbox'
+                                  StaticText, 0x116375040, {{112.0, 812.0}, {187.0, 35.5}}, label: 'Insert timetable'
+                              Other, 0x116375180, {{918.0, 190.5}, {430.0, 714.0}}, identifier: 'dailyChallenge'
+                                StaticText, 0x1163752c0, {{938.0, 208.5}, {168.0, 26.5}}, label: 'Daily challenges'
+                                StaticText, 0x116375400, {{938.0, 237.0}, {207.5, 18.0}}, label: 'Win them all for today's crown'
+                                StaticText, 0x116375540, {{1297.0, 210.0}, {31.0, 43.5}}, identifier: 'questCount', label: '1/4'
+                                Other, 0x116375680, {{938.0, 267.0}, {390.0, 7.0}}
+                                Other, 0x1163757c0, {{918.0, 288.5}, {430.0, 77.5}}, identifier: 'quest-lessons'
+                                  Image, 0x116375900, {{942.5, 307.5}, {31.0, 40.0}}
+                                  StaticText, 0x116375a40, {{992.0, 300.5}, {132.0, 20.5}}, label: 'Finish 4 lectures'
+                                  StaticText, 0x116375b80, {{1256.0, 302.0}, {24.0, 18.0}}, label: '0/4'
+                                  StaticText, 0x116375cc0, {{992.0, 326.0}, {215.5, 18.0}}, label: 'Picked to fit the hours you have'
+                                  Other, 0x116375e00, {{992.0, 349.0}, {288.0, 5.0}}
+                                  Button, 0x116375f40, {{1294.0, 308.5}, {38.0, 38.0}}, identifier: 'questLessons', label: 'Hide the lectures'
+                                Button, 0x116376080, {{944.0, 368.0}, {32.0, 34.0}}, identifier: 'challengeCheck-Cell injury.pdf', label: 'Mark done'
+                                StaticText, 0x1163761c0, {{988.0, 368.2}, {99.5, 18.0}}, label: 'Cell injury.pdf'
+                                StaticText, 0x116376300, {{988.0, 387.2}, {267.0, 14.5}}, label: 'Pathology · almost done — tick it when finished'
+                                Button, 0x116376440, {{1298.0, 368.0}, {34.0, 34.0}}, identifier: 'challengeStart-Cell injury.pdf', label: 'Start'
+                                Button, 0x116376580, {{944.0, 412.0}, {32.0, 34.0}}, identifier: 'challengeCheck-Neoplasia I.pdf', label: 'Mark done'
+                                StaticText, 0x1163766c0, {{988.0, 412.2}, {108.0, 18.0}}, label: 'Neoplasia I.pdf'
+                                StaticText, 0x116376800, {{988.0, 431.2}, {267.0, 14.5}}, label: 'Pathology · almost done — tick it when finished'
+                                Button, 0x116376940, {{1298.0, 412.0}, {34.0, 34.0}}, identifier: 'challengeStart-Neoplasia I.pdf', label: 'Start'
+                                Button, 0x116376a80, {{944.0, 456.0}, {32.0, 34.0}}, identifier: 'challengeCheck-Antibiotics I.pdf', label: 'Mark done'
+                                StaticText, 0x116376bc0, {{988.0, 456.2}, {114.0, 18.0}}, label: 'Antibiotics I.pdf'
+                                StaticText, 0x116376d00, {{988.0, 475.2}, {279.5, 14.5}}, label: 'Pharmacology · almost done — tick it when finished'
+                                Button, 0x116376e40, {{1298.0, 456.0}, {34.0, 34.0}}, identifier: 'challengeStart-Antibiotics I.pdf', label: 'Start'
+                                Button, 0x116376f80, {{944.0, 500.0}, {32.0, 34.0}}, identifier: 'challengeCheck-Virology master table.pdf', label: 'Mark done'
+                                StaticText, 0x1163770c0, {{988.0, 500.2}, {182.0, 18.0}}, label: 'Virology master table.pdf'
+                                StaticText, 0x116377200, {{988.0, 519.2}, {279.0, 14.5}}, label: 'Microbiology · almost done — tick it when finished'
+                                Button, 0x116377340, {{1298.0, 500.0}, {34.0, 34.0}}, identifier: 'challengeStart-Virology master table.pdf', label: 'Start'
+                                Other, 0x116377480, {{918.0, 548.5}, {430.0, 77.5}}, identifier: 'quest-hours'
+                                  Image, 0x1163775c0, {{944.0, 567.5}, {28.0, 40.0}}
+                                  StaticText, 0x116377700, {{992.0, 560.5}, {72.5, 20.5}}, label: 'Study 6h'
+                                  StaticText, 0x116377840, {{1241.5, 562.0}, {76.5, 18.0}}, label: '3h 3m / 6h'
+                                  StaticText, 0x116377980, {{992.0, 586.0}, {141.5, 18.0}}, label: 'All subjects together'
+                                  Other, 0x116377ac0, {{992.0, 609.0}, {326.0, 5.0}}
+                                Other, 0x116377c00, {{918.0, 626.5}, {430.0, 77.5}}, identifier: 'quest-countdown'
+                                  Image, 0x116377d40, {{940.5, 645.5}, {35.0, 40.0}}
+                                  StaticText, 0x116377e80, {{992.0, 638.5}, {167.0, 20.5}}, label: 'One countdown of 1h'
+                                  StaticText, 0x116378000, {{992.0, 664.0}, {186.5, 18.0}}, label: 'No stopping before the bell'
+                                  Other, 0x116378140, {{992.0, 687.0}, {288.0, 5.0}}
+                                  Button, 0x116378280, {{1294.0, 646.5}, {38.0, 38.0}}, identifier: 'questStart-countdown', label: 'Start'
+                                Other, 0x1163783c0, {{918.0, 704.5}, {430.0, 67.5}}, identifier: 'quest-subjects'
+                                  Image, 0x116378500, {{938.0, 720.5}, {40.0, 35.5}}
+                                  StaticText, 0x116378640, {{992.0, 716.5}, {134.0, 20.5}}, label: 'Study 3 subjects'
+                                  StaticText, 0x116378780, {{992.0, 742.0}, {37.5, 18.0}}, label: 'Done'
+                                  Image, 0x1163788c0, {{1298.0, 723.0}, {30.5, 30.5}}, identifier: 'questDone-subjects', label: 'Done', Selected
+                                StaticText, 0x116378a00, {{938.0, 790.5}, {127.5, 18.0}}, label: 'Hours I have today'
+                                Button, 0x116378b40, {{1184.0, 782.5}, {34.0, 34.0}}, identifier: 'hoursMinus', label: 'Fewer hours'
+                                StaticText, 0x116378c80, {{1236.0, 788.0}, {40.0, 23.0}}, identifier: 'hoursToday', label: '6.0h'
+                                Button, 0x116378dc0, {{1294.0, 782.5}, {34.0, 34.0}}, identifier: 'hoursPlus', label: 'More hours'
+                                Other, 0x116378f00, {{943.8, 839.2}, {378.5, 51.2}}, identifier: 'questWeek', label: '0 crowns in the last 7 days'
+                                  StaticText, 0x116379040, {{951.2, 876.0}, {19.0, 14.5}}, label: 'Sat'
+                                  StaticText, 0x116379180, {{1007.1, 876.0}, {22.0, 14.5}}, label: 'Sun'
+                                  StaticText, 0x1163792c0, {{1063.1, 876.0}, {25.0, 14.5}}, label: 'Mon'
+                                  StaticText, 0x116379400, {{1122.5, 876.0}, {21.0, 14.5}}, label: 'Tue'
+                                  StaticText, 0x116379540, {{1177.7, 876.0}, {25.5, 14.5}}, label: 'Wed'
+                                  StaticText, 0x116379680, {{1236.9, 876.0}, {22.0, 14.5}}, label: 'Thu'
+                                  StaticText, 0x1163797c0, {{1297.3, 876.0}, {16.0, 14.5}}, label: 'Fri'
+                              Button, 0x116379900, {{28.0, 887.5}, {870.0, 183.5}}, identifier: 'homeHeatmap', label: 'Heatmap, Heatmap'
+                                StaticText, 0x116379a40, {{48.0, 907.7}, {90.5, 25.5}}, label: 'Heatmap'
+                                Image, 0x116379b80, {{870.0, 914.5}, {7.0, 11.5}}, identifier: 'chevron.forward', label: 'Forward'
+                                Other, 0x116379cc0, {{48.0, 947.0}, {830.0, 104.0}}, label: 'Heatmap'
+                              StaticText, 0x116379e00, {{938.0, 942.5}, {87.0, 25.5}}, label: 'Subjects'
+                              Button, 0x116379f40, {{1218.0, 946.5}, {110.0, 18.0}}, identifier: 'addSubjectButton', label: 'Add subject'
+                                Image, 0x11637a080, {{1220.0, 949.0}, {12.5, 12.5}}, identifier: 'plus', label: 'Add'
+                                StaticText, 0x11637a1c0, {{1218.0, 946.5}, {110.0, 18.0}}, label: 'Add subject'
+                              Button, 0x11637a300, {{938.0, 978.5}, {370.0, 95.0}}, identifier: 'subject-Pathology', label: 'Pathology, 5:00 per slide, Committee 304, 38h 44m · 1/4, 22m, 212h 20m in total'
+                                Image, 0x11637a440, {{944.0, 1009.0}, {34.0, 34.0}}
+                                StaticText, 0x11637a580, {{997.0, 989.5}, {86.0, 22.0}}, label: 'Pathology'
+                                StaticText, 0x11637a6c0, {{997.0, 1014.5}, {94.5, 18.0}}, label: '5:00 per slide'
+                                StaticText, 0x11637a800, {{997.0, 1035.5}, {88.5, 14.5}}, label: 'Committee 304'
+                                StaticText, 0x11637a940, {{997.0, 1051.0}, {64.5, 11.5}}, label: '38h 44m · 1/4'
+                                StaticText, 0x11637aa80, {{1221.5, 1007.5}, {35.5, 20.5}}, label: '22m'
+                                StaticText, 0x11637abc0, {{1159.0, 1030.0}, {98.0, 14.5}}, label: '212h 20m in total'
+                                Image, 0x11637ad00, {{1270.0, 1007.0}, {38.0, 38.0}}, identifier: 'play.fill', label: 'Play'
+                              Button, 0x11637ae40, {{1308.0, 1002.0}, {34.0, 48.0}}, identifier: 'subjectMenu-Pathology', label: 'More'
+                                Button, 0x11637af80, {{1308.0, 1002.0}, {34.0, 48.0}}
+                                  Image, 0x11637b0c0, {{1308.0, 1002.0}, {34.0, 48.0}}, identifier: 'ellipsis', label: 'More'
+                              Button, 0x11637b200, {{938.0, 1077.0}, {370.0, 95.0}}, identifier: 'subject-Pharmacology', label: 'Pharmacology, 4:00 per slide, Committee 304, 30h 5m · 1/3, 1h 5m, 185h 39m in total'
+                                Image, 0x11637b340, {{944.0, 1107.5}, {34.0, 34.0}}
+                                StaticText, 0x11637b480, {{997.0, 1088.0}, {123.5, 22.0}}, label: 'Pharmacology'
+                                StaticText, 0x11637b5c0, {{997.0, 1113.0}, {95.0, 18.0}}, label: '4:00 per slide'
+                                StaticText, 0x11637b700, {{997.0, 1134.0}, {88.5, 14.5}}, label: 'Committee 304'
+                                StaticText, 0x11637b840, {{997.0, 1149.5}, {57.5, 11.5}}, label: '30h 5m · 1/3'
+                                StaticText, 0x11637b980, {{1211.5, 1106.0}, {45.5, 20.5}}, label: '1h 5m'
+                                StaticText, 0x11637bac0, {{1158.0, 1128.5}, {99.0, 14.5}}, label: '185h 39m in total'
+                                Image, 0x11637bc00, {{1270.0, 1105.5}, {38.0, 38.0}}, identifier: 'play.fill', label: 'Play'
+                              Button, 0x11637bd40, {{1308.0, 1100.5}, {34.0, 48.0}}, identifier: 'subjectMenu-Pharmacology', label: 'More'
+                                Button, 0x11637be80, {{1308.0, 1100.5}, {34.0, 48.0}}
+                                  Image, 0x11637c000, {{1308.0, 1100.5}, {34.0, 48.0}}, identifier: 'ellipsis', label: 'More'
+                              Button, 0x11637c140, {{938.0, 1175.5}, {370.0, 95.0}}, identifier: 'subject-Microbiology', label: 'Microbiology, 3:30 per slide, Committee 304, 29h 52m · 0/3, 1h 1m, 178h 43m in total'
+                                Image, 0x11637c280, {{944.0, 1206.5}, {34.0, 33.0}}
+                                StaticText, 0x11637c3c0, {{997.0, 1186.5}, {111.5, 22.0}}, label: 'Microbiology'
+                                StaticText, 0x11637c500, {{997.0, 1211.5}, {94.5, 18.0}}, label: '3:30 per slide'
+                                StaticText, 0x11637c640, {{997.0, 1232.5}, {88.5, 14.5}}, label: 'Committee 304'
+                                StaticText, 0x11637c780, {{997.0, 1248.0}, {65.0, 11.5}}, label: '29h 52m · 0/3'
+                                StaticText, 0x11637c8c0, {{1216.0, 1204.5}, {41.0, 20.5}}, label: '1h 1m'
+                                StaticText, 0x11637ca00, {{1158.5, 1227.0}, {98.5, 14.5}}, label: '178h 43m in total'
+                                Image, 0x11637cb40, {{1270.0, 1204.0}, {38.0, 38.0}}, identifier: 'play.fill', label: 'Play'
+                              Button, 0x11637cc80, {{1308.0, 1199.0}, {34.0, 48.0}}, identifier: 'subjectMenu-Microbiology', label: 'More'
+                                Button, 0x11637cdc0, {{1308.0, 1199.0}, {34.0, 48.0}}
+                                  Image, 0x11637cf00, {{1308.0, 1199.0}, {34.0, 48.0}}, identifier: 'ellipsis', label: 'More'
+                              Button, 0x11637d040, {{938.0, 1274.0}, {370.0, 95.0}}, identifier: 'subject-Physiology', label: 'Physiology, Stopwatch, Committee 304, 33h 15m · 0/2, 34m, 257h 17m in total'
+                                Image, 0x11637d180, {{945.5, 1304.5}, {31.0, 34.0}}
+                                StaticText, 0x11637d2c0, {{997.0, 1285.0}, {93.5, 22.0}}, label: 'Physiology'
+                                StaticText, 0x11637d400, {{997.0, 1310.0}, {73.0, 18.0}}, label: 'Stopwatch'
+                                StaticText, 0x11637d540, {{997.0, 1331.0}, {88.5, 14.5}}, label: 'Committee 304'
+                                StaticText, 0x11637d680, {{997.0, 1346.5}, {63.5, 11.5}}, label: '33h 15m · 0/2'
+                                StaticText, 0x11637d7c0, {{1220.5, 1303.0}, {36.5, 20.5}}, label: '34m'
+                                StaticText, 0x11637d900, {{1160.0, 1325.5}, {97.0, 14.5}}, label: '257h 17m in total'
+                                Image, 0x11637da40, {{1270.0, 1302.5}, {38.0, 38.0}}, identifier: 'play.fill', label: 'Play'
+                              Button, 0x11637db80, {{1308.0, 1297.5}, {34.0, 48.0}}, identifier: 'subjectMenu-Physiology', label: 'More'
+                                Button, 0x11637dcc0, {{1308.0, 1297.5}, {34.0, 48.0}}
+                                  Image, 0x11637de00, {{1308.0, 1297.5}, {34.0, 48.0}}, identifier: 'ellipsis', label: 'More'
+                              Other, 0x11637df40, {{918.0, 1398.0}, {430.0, 145.5}}, identifier: 'weeklyChallenge'
+                                Image, 0x11637e080, {{962.0, 1452.5}, {36.0, 36.5}}
+                                StaticText, 0x11637e1c0, {{1040.0, 1418.0}, {156.5, 23.0}}, label: 'Weekly challenge'
+                                StaticText, 0x11637e300, {{1288.5, 1418.5}, {39.5, 22.0}}, identifier: 'weekPercent', label: '65%'
+                                StaticText, 0x11637e440, {{1040.0, 1447.0}, {177.5, 18.0}}, identifier: 'weekProgress', label: '19h 30m of 30h this week'
+                                StaticText, 0x11637e580, {{1040.0, 1471.0}, {134.5, 14.5}}, label: '5h 14m a day to make it'
+                                StaticText, 0x11637e6c0, {{1040.0, 1500.2}, {57.0, 14.5}}, label: 'Goal: 30h'
+                                Stepper, 0x11637e800, {{1040.0, 1491.5}, {288.0, 32.0}}, identifier: 'weeklyGoalStepper', label: 'Goal: 30h', value: 30
+                                  Button, 0x11637e940, {{1234.0, 1491.5}, {47.0, 32.0}}, identifier: 'weeklyGoalStepper-Decrement', label: 'Goal: 30h, Decrement', value: 30
+                                  Button, 0x11637ea80, {{1281.0, 1491.5}, {47.0, 32.0}}, identifier: 'weeklyGoalStepper-Increment', label: 'Goal: 30h, Increment', value: 30
+                              StaticText, 0x11637ebc0, {{1002.0, 1583.5}, {88.5, 18.0}}, label: 'Coffee today'
+                              StaticText, 0x11637ed00, {{1002.0, 1603.5}, {19.5, 36.0}}, identifier: 'coffeeToday', label: '0'
+                              Button, 0x11637ee40, {{1236.0, 1593.5}, {36.0, 36.0}}, identifier: 'coffeeMinus', label: 'Remove a cup', Disabled
+                              Button, 0x11637ef80, {{1284.0, 1589.5}, {44.0, 44.0}}, identifier: 'coffeePlus', label: 'Add a cup'
+                              Button, 0x11637f0c0, {{28.0, 1679.5}, {428.0, 84.0}}, identifier: 'homeInsights', label: 'Forecast, About 6h left this committee'
+                                Image, 0x11637f200, {{48.0, 1702.0}, {44.0, 39.0}}
+                                StaticText, 0x11637f340, {{106.0, 1700.0}, {75.0, 22.0}}, label: 'Forecast'
+                                StaticText, 0x11637f480, {{106.0, 1725.0}, {195.5, 18.0}}, label: 'About 6h left this committee'
+                                Image, 0x11637f5c0, {{428.0, 1716.0}, {7.0, 11.5}}, identifier: 'chevron.forward', label: 'Forward'
+                              Button, 0x11637f700, {{474.0, 1679.5}, {428.0, 84.0}}, identifier: 'homeRevision', label: 'Revise it all, What it cost, and what it will cost again'
+                                Image, 0x11637f840, {{500.5, 1699.5}, {31.0, 44.0}}
+                                StaticText, 0x11637f980, {{552.0, 1700.0}, {95.0, 22.0}}, label: 'Revise it all'
+                                StaticText, 0x11637fac0, {{552.0, 1725.0}, {266.5, 18.0}}, label: 'What it cost, and what it will cost again'
+                                Image, 0x11637fc00, {{874.0, 1716.0}, {7.0, 11.5}}, identifier: 'chevron.forward', label: 'Forward'
+                              Button, 0x11637fd40, {{920.0, 1679.5}, {428.0, 84.0}}, identifier: 'homeAchievements', label: 'Achievements, 13 of 26 unlocked'
+                                Image, 0x11637fe80, {{940.0, 1702.0}, {44.0, 39.0}}
+                                StaticText, 0x116380000, {{998.0, 1700.0}, {121.5, 22.0}}, label: 'Achievements'
+                                StaticText, 0x116380140, {{998.0, 1725.0}, {122.5, 18.0}}, label: '13 of 26 unlocked'
+                                Image, 0x116380280, {{1320.0, 1716.0}, {7.0, 11.5}}, identifier: 'chevron.forward', label: 'Forward'
+                            Other, 0x1163803c0, {{1343.0, 30.0}, {30.0, 972.0}}, label: 'Vertical scroll bar, 2 pages', value: 0%
+                              Other, 0x116380500, {{1370.0, 33.0}, {3.0, 550.5}}
+                            Other, 0x116380640, {{1343.0, 30.0}, {30.0, 972.0}}, label: 'Vertical scroll bar, 2 pages', value: 0%
+                              Other, 0x116380780, {{1370.0, 33.0}, {3.0, 550.5}}
+                          Other, 0x1163808c0, {{0.0, 0.0}, {1376.0, 46.0}}
+                  Other, 0x116380a00, {{0.0, 0.0}, {1376.0, 1032.0}}
+                    Other, 0x116380b40, {{0.0, 0.0}, {1376.0, 1032.0}}
+      Other, 0x116380c80, {{0.0, 0.0}, {1376.0, 1032.0}}
+        Other, 0x116380dc0, {{-1376.0, -1032.0}, {4128.0, 3096.0}}, identifier: 'PopoverDismissRegion', label: 'dismiss popup'
+        Other, 0x116380f00, {{398.0, 186.0}, {580.0, 650.0}}
+          Image, 0x116381040, {{248.0, 36.0}, {880.0, 950.0}}
+          Other, 0x116381180, {{398.0, 186.0}, {580.0, 650.0}}
+            Other, 0x1163812c0, {{398.0, 186.0}, {580.0, 650.0}}
+              Other, 0x116381400, {{398.0, 186.0}, {580.0, 650.0}}
+                Other, 0x116381540, {{398.0, 186.0}, {580.0, 650.0}}
+                  Other, 0x116381680, {{398.0, 186.0}, {580.0, 650.0}}
+                    Other, 0x1163817c0, {{398.0, 186.0}, {580.0, 650.0}}
+                      Other, 0x116381900, {{398.0, 186.0}, {580.0, 650.0}}
+                        NavigationBar, 0x116381a40, {{398.0, 196.0}, {580.0, 54.0}}, identifier: 'New session'
+                          Other, 0x116381b80, {{412.0, 200.0}, {76.5, 36.0}}, identifier: 'startCancel', label: 'Cancel'
+                            Other, 0x116381cc0, {{412.0, 200.0}, {76.5, 36.0}}
+                              Button, 0x116381e00, {{412.0, 200.0}, {76.5, 36.0}}, identifier: 'startCancel', label: 'Cancel'
+                          StaticText, 0x116381f40, {{638.0, 207.5}, {100.0, 21.0}}, label: 'New session'
+                        Other, 0x116382080, {{398.0, 186.0}, {580.0, 650.0}}
+                          Other, 0x1163821c0, {{398.0, 186.0}, {580.0, 650.0}}
+                            Other, 0x116382300, {{398.0, 186.0}, {580.0, 650.0}}
+                              Other, 0x116382440, {{398.0, 186.0}, {580.0, 650.0}}
+                                ScrollView, 0x116382580, {{398.0, 186.0}, {580.0, 650.0}}
+                                  Other, 0x1163826c0, {{398.0, -83.0}, {580.0, 1216.0}}
+                                    StaticText, 0x116382800, {{500.0, -53.2}, {129.0, 32.5}}, label: 'Pathology'
+                                    StaticText, 0x116382940, {{500.0, -18.8}, {138.0, 18.0}}, label: 'Ready when you are'
+                                    SegmentedControl, 0x116382a80, {{422.0, 31.0}, {532.0, 31.0}}, identifier: 'modePicker'
+                                      Button, 0x116382bc0, {{422.0, 31.0}, {106.0, 32.0}}, label: 'Slide timer'
+                                      Button, 0x116382d00, {{528.0, 31.0}, {106.0, 32.0}}, label: 'Stopwatch'
+                                      Button, 0x116382e40, {{634.0, 31.0}, {106.0, 32.0}}, label: 'Countdown', Selected
+                                      Button, 0x116382f80, {{740.0, 31.0}, {106.0, 32.0}}, label: 'Pomodoro'
+                                      Button, 0x1163830c0, {{846.0, 31.0}, {107.0, 32.0}}, label: 'My pace'
+                                    Button, 0x116383200, {{422.0, 104.0}, {42.0, 42.0}}, identifier: 'lengthMinus', label: 'Less time'
+                                    StaticText, 0x116383340, {{674.8, 88.0}, {26.5, 55.5}}, identifier: 'lengthValue', label: '1h'
+                                    Button, 0x116383480, {{912.0, 104.0}, {42.0, 42.0}}, identifier: 'lengthPlus', label: 'More time'
+                                    StaticText, 0x1163835c0, {{640.2, 143.5}, {95.5, 18.0}}, identifier: 'homeRingsAt', label: 'Rings at 11:02'
+                                    Other, 0x116383700, {{422.0, 167.5}, {532.0, 54.0}}, identifier: 'lengthRuler', label: 'Length', value: 1h
+                                    Button, 0x116383840, {{422.0, 227.5}, {83.0, 34.0}}, identifier: 'length-25', label: '25m'
+                                    Button, 0x116383980, {{512.0, 227.5}, {82.5, 34.0}}, identifier: 'length-45', label: '45m'
+                                    Button, 0x116383ac0, {{601.5, 227.5}, {83.0, 34.0}}, identifier: 'length-60', label: '1h', Selected
+                                    Button, 0x116383c00, {{691.5, 227.5}, {83.0, 34.0}}, identifier: 'length-90', label: '1h 30m'
+                                    Button, 0x116383d40, {{781.5, 227.5}, {82.5, 34.0}}, identifier: 'length-120', label: '2h'
+                                    Button, 0x116383e80, {{871.0, 227.5}, {83.0, 34.0}}, identifier: 'length-180', label: '3h'
+                                    StaticText, 0x116384000, {{423.5, 271.5}, {491.5, 38.0}}, label: 'Runs down to zero, then the bell rings. If you stop before it, the time counts but the awards don't.'
+                                    StaticText, 0x116384140, {{422.0, 335.5}, {141.0, 20.5}}, label: 'Lectures and files'
+                                    StaticText, 0x116384280, {{422.0, 359.0}, {383.5, 18.0}}, label: 'Choose one or several. The number of slides is optional.'
+                                    Other, 0x1163843c0, {{422.0, 389.0}, {532.0, 60.0}}, identifier: 'part-0'
+                                      StaticText, 0x116384500, {{444.0, 410.0}, {10.0, 18.0}}, label: '1'
+                                      StaticText, 0x116384640, {{476.0, 400.2}, {105.0, 19.5}}, identifier: 'part-0-name', label: 'Cell injury.pdf'
+                                      StaticText, 0x116384780, {{476.0, 421.8}, {232.5, 16.0}}, identifier: 'part-0-note', label: '234 slides done before · 3:41 per slide'
+                                      TextField, 0x1163848c0, {{774.0, 399.0}, {74.0, 40.0}}, identifier: 'part-0-pages', placeholderValue: '–', value: 40
+                                      StaticText, 0x116384a00, {{860.0, 410.0}, {40.0, 18.0}}, label: 'slides'
+                                      Button, 0x116384b40, {{912.0, 403.0}, {32.0, 32.0}}, identifier: 'part-0-remove', label: 'Remove Cell injury.pdf'
+                                    Other, 0x116384c80, {{422.0, 461.0}, {532.0, 60.0}}, identifier: 'part-1'
+                                      StaticText, 0x116384dc0, {{444.0, 482.0}, {10.0, 18.0}}, label: '2'
+                                      StaticText, 0x116384f00, {{476.0, 472.2}, {114.0, 19.5}}, identifier: 'part-1-name', label: 'Neoplasia I.pdf'
+                                      StaticText, 0x116385040, {{476.0, 493.8}, {232.5, 16.0}}, identifier: 'part-1-note', label: '148 slides done before · 3:52 per slide'
+                                      TextField, 0x116385180, {{774.0, 471.0}, {74.0, 40.0}}, identifier: 'part-1-pages', placeholderValue: '–', value: 25, Keyboard Focused, Focused
+                                      StaticText, 0x1163852c0, {{860.0, 482.0}, {40.0, 18.0}}, label: 'slides'
+                                      Button, 0x116385400, {{912.0, 475.0}, {32.0, 32.0}}, identifier: 'part-1-remove', label: 'Remove Neoplasia I.pdf'
+                                    Other, 0x116385540, {{422.0, 533.0}, {532.0, 60.0}}, identifier: 'part-2'
+                                      StaticText, 0x116385680, {{444.0, 554.0}, {10.0, 18.0}}, label: '3'
+                                      StaticText, 0x1163857c0, {{476.0, 553.2}, {87.5, 19.5}}, identifier: 'part-2-name', label: 'Extra slides'
+                                      TextField, 0x116385900, {{774.0, 543.0}, {74.0, 40.0}}, identifier: 'part-2-pages', placeholderValue: '–'
+                                      StaticText, 0x116385a40, {{860.0, 554.0}, {40.0, 18.0}}, label: 'slides'
+                                      Button, 0x116385b80, {{912.0, 547.0}, {32.0, 32.0}}, identifier: 'part-2-remove', label: 'Remove Extra slides'
+                                    TextField, 0x116385cc0, {{422.0, 605.0}, {532.0, 44.0}}, identifier: 'startFileField', placeholderValue: 'Another lecture or file'
+                                    StaticText, 0x116385e00, {{422.0, 661.0}, {160.5, 18.0}}, label: 'Left in Committee 304'
+                                    Button, 0x116385f40, {{422.0, 691.0}, {149.0, 38.0}}, identifier: 'plannedFile-Cell injury.pdf', label: 'Cell injury.pdf', Selected
+                                      Image, 0x116386080, {{437.5, 704.5}, {11.5, 11.5}}, identifier: 'checkmark', label: 'Selected', Selected
+                                      StaticText, 0x1163861c0, {{457.5, 701.0}, {99.5, 18.0}}, label: 'Cell injury.pdf'
+                                    Button, 0x116386300, {{579.0, 691.0}, {157.5, 38.0}}, identifier: 'plannedFile-Neoplasia I.pdf', label: 'Neoplasia I.pdf', Selected
+                                      Image, 0x116386440, {{594.5, 704.5}, {11.5, 11.5}}, identifier: 'checkmark', label: 'Selected', Selected
+                                      StaticText, 0x116386580, {{614.5, 701.0}, {108.0, 18.0}}, label: 'Neoplasia I.pdf'
+                                    Button, 0x1163866c0, {{422.0, 737.0}, {219.5, 38.0}}, identifier: 'plannedFile-Pathology – revision.pdf', label: 'Pathology – revision.pdf'
+                                      Image, 0x116386800, {{434.0, 748.0}, {15.0, 16.0}}, identifier: 'doc.badge.clock', label: 'doc.badge.clock'
+                                      StaticText, 0x116386940, {{457.5, 747.0}, {170.0, 18.0}}, label: 'Pathology – revision.pdf'
+                                    StaticText, 0x116386a80, {{422.0, 787.0}, {98.5, 18.0}}, label: 'Studied lately'
+                                    Button, 0x116386bc0, {{422.0, 817.0}, {252.0, 38.0}}, identifier: 'recentFile-Inflammation – Lecture 3.pdf', label: 'Inflammation – Lecture 3.pdf'
+                                      Image, 0x116386d00, {{437.5, 829.0}, {11.5, 14.0}}, identifier: 'doc.text', label: 'Plain Text Document'
+                                      StaticText, 0x116386e40, {{457.5, 827.0}, {202.5, 18.0}}, label: 'Inflammation – Lecture 3.pdf'
+                                    Image, 0x116386f80, {{438.0, 906.0}, {11.0, 17.0}}, identifier: 'hourglass', label: 'Duration'
+                                    StaticText, 0x1163870c0, {{463.0, 895.0}, {196.0, 19.5}}, identifier: 'estimateLabel', label: 'About 4h 4m at your pace'
+                                    StaticText, 0x116387200, {{463.0, 915.5}, {123.5, 18.0}}, label: '65 slides in 3 files'
+                                    Button, 0x116387340, {{875.0, 898.5}, {65.0, 32.0}}, identifier: 'useEstimate', label: 'Use it'
+                                    StaticText, 0x116387480, {{422.0, 973.5}, {112.5, 20.5}}, label: 'Study method'
+                                    StaticText, 0x1163875c0, {{422.0, 997.0}, {103.5, 18.0}}, label: 'One or several.'
+                                    Button, 0x116387700, {{422.0, 1025.0}, {110.0, 38.0}}, identifier: 'method-reading', label: 'Reading'
+                                      Image, 0x116387840, {{437.5, 1038.0}, {14.5, 12.5}}, identifier: 'book', label: 'Bookmark'
+                                      StaticText, 0x116387980, {{460.5, 1035.0}, {57.5, 18.0}}, label: 'Reading'
+                                    Button, 0x116387ac0, {{540.0, 1025.0}, {124.5, 38.0}}, identifier: 'method-questions', label: 'Questions'
+                                      Image, 0x116387c00, {{555.5, 1037.5}, {15.0, 13.5}}, identifier: 'checklist', label: 'checklist'
+                                      StaticText, 0x116387d40, {{579.0, 1035.0}, {71.5, 18.0}}, label: 'Questions'
+                                    Button, 0x116387e80, {{672.5, 1025.0}, {131.5, 38.0}}, identifier: 'method-flashcards', label: 'Flashcards'
+                                      Image, 0x116388000, {{688.0, 1037.0}, {17.0, 14.5}}, identifier: 'rectangle.on.rectangle.angled', label: 'Study Cards'
+                                      StaticText, 0x116388140, {{713.5, 1035.0}, {76.5, 18.0}}, label: 'Flashcards'
+                                    Button, 0x116388280, {{812.0, 1025.0}, {110.0, 38.0}}, identifier: 'method-revision', label: 'Revision'
+                                      Image, 0x1163883c0, {{826.0, 1037.5}, {16.0, 13.5}}, identifier: 'arrow.triangle.2.circlepath', label: 'Syncing'
+                                      StaticText, 0x116388500, {{849.0, 1035.0}, {59.0, 18.0}}, label: 'Revision'
+                                    Button, 0x116388640, {{422.0, 1071.0}, {147.0, 38.0}}, identifier: 'method-video', label: 'Video lecture'
+                                      Image, 0x116388780, {{437.5, 1084.0}, {15.5, 12.0}}, identifier: 'play.rectangle', label: 'Slideshow'
+                                      StaticText, 0x1163888c0, {{461.5, 1081.0}, {93.5, 18.0}}, label: 'Video lecture'
+                                    Button, 0x116388a00, {{577.0, 1071.0}, {145.0, 38.0}}, identifier: 'method-writing', label: 'Writing notes'
+                                      Image, 0x116388b40, {{591.0, 1083.5}, {14.5, 13.5}}, identifier: 'pencil.line', label: 'pencil.line'
+                                      StaticText, 0x116388c80, {{614.0, 1081.0}, {94.0, 18.0}}, label: 'Writing notes'
+                                    Button, 0x116388dc0, {{730.0, 1071.0}, {177.0, 38.0}}, identifier: 'methodAdd', label: 'Add your own way'
+                                      Image, 0x116388f00, {{745.5, 1084.5}, {11.0, 11.0}}, identifier: 'plus', label: 'Add'
+                                      StaticText, 0x116389040, {{765.0, 1081.0}, {128.0, 18.0}}, label: 'Add your own way'
+                                  Other, 0x116389180, {{398.0, 186.0}, {580.0, 650.0}}
+                                    Other, 0x1163892c0, {{398.0, 186.0}, {580.0, 118.8}}
+                                  Other, 0x116389400, {{398.0, 186.0}, {580.0, 650.0}}
+                                    Other, 0x116389540, {{398.0, 186.0}, {580.0, 118.8}}
+                                      Image, 0x116389680, {{278.0, 72.0}, {820.0, 228.0}}, identifier: 'AdditionalDimmingOverlay'
+                                      Other, 0x1163897c0, {{398.0, 186.0}, {580.0, 54.0}}
+                                      Other, 0x116389900, {{398.0, 186.0}, {580.0, 118.8}}
+                                        Other, 0x116389a40, {{398.0, 186.0}, {580.0, 118.8}}
+                                      Other, 0x116389b80, {{398.0, 186.0}, {580.0, 118.8}}
+                                        Other, 0x116389cc0, {{398.0, 186.0}, {580.0, 118.8}}
+                                      Other, 0x116389e00, {{398.0, 186.0}, {580.0, 118.8}}
+                                        Other, 0x116389f40, {{398.0, 186.0}, {580.0, 118.8}}
+                                        Other, 0x11638a080, {{398.0, 186.0}, {580.0, 118.8}}
+                                  Other, 0x11638a1c0, {{945.0, 250.0}, {30.0, 474.0}}, label: 'Vertical scroll bar, 3 pages', value: 45%
+                                    Other, 0x11638a300, {{972.0, 365.0}, {3.0, 218.5}}
+                                  Other, 0x11638a440, {{945.0, 250.0}, {30.0, 474.0}}, label: 'Vertical scroll bar, 3 pages', value: 45%
+                                    Other, 0x11638a580, {{972.0, 365.0}, {3.0, 218.5}}
+                                Other, 0x11638a6c0, {{398.0, 732.0}, {580.0, 104.0}}
+                                Button, 0x11638a800, {{418.0, 752.0}, {540.0, 64.0}}, identifier: 'startButton', label: 'Start studying'
+                                  Image, 0x11638a940, {{622.0, 776.0}, {10.5, 16.0}}, identifier: 'hourglass', label: 'Duration'
+                                  StaticText, 0x11638aa80, {{418.0, 752.0}, {540.0, 64.0}}, label: 'Start studying'
+                        Other, 0x11638abc0, {{398.0, 186.0}, {580.0, 650.0}}
+                          Other, 0x11638ad00, {{398.0, 186.0}, {580.0, 650.0}}
+    Window, 0x11638ae40, {{0.0, 0.0}, {1376.0, 1032.0}}
+      Other, 0x11638af80, {{0.0, 0.0}, {1376.0, 1032.0}}
+        Other, 0x11638b0c0, {{0.0, 0.0}, {1376.0, 1032.0}}
+        Other, 0x11638b200, {{0.0, 1032.0}, {1376.0, 440.0}}
+          Other, 0x11638b340, {{0.0, 1032.0}, {1376.0, 440.0}}, identifier: 'keyboardBackground'
+            Other, 0x11638b480, {{0.0, 1032.0}, {1376.0, 440.0}}
+          Other, 0x11638b5c0, {{0.0, 1032.0}, {1376.0, 440.0}}, identifier: 'inputView'
+            Keyboard, 0x11638b700, {{0.0, 1032.0}, {1376.0, 0.0}}
+              Other, 0x11638b840, {{0.0, 1032.0}, {1376.0, 440.0}}
+                Other, 0x11638b980, {{0.0, 1032.0}, {1376.0, 440.0}}, identifier: 'UIKeyboardLayoutStar Preview'
+                  Key, 0x11638bac0, {{0.0, 1032.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x11638bc00, {{0.0, 1032.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x11638bd40, {{2.0, 1039.0}, {94.5, 68.0}}, label: '`'
+                  Key, 0x11638be80, {{96.5, 1039.0}, {95.0, 68.0}}, label: '1'
+                  Key, 0x116390000, {{191.5, 1039.0}, {94.5, 68.0}}, label: '2'
+                  Key, 0x116390140, {{286.0, 1039.0}, {94.5, 68.0}}, label: '3'
+                  Key, 0x116390280, {{380.5, 1039.0}, {94.5, 68.0}}, label: '4'
+                  Key, 0x1163903c0, {{475.0, 1039.0}, {95.0, 68.0}}, label: '5'
+                  Key, 0x116390500, {{570.0, 1039.0}, {94.5, 68.0}}, label: '6'
+                  Key, 0x116390640, {{664.5, 1039.0}, {94.5, 68.0}}, label: '7'
+                  Key, 0x116390780, {{759.0, 1039.0}, {94.5, 68.0}}, label: '8'
+                  Key, 0x1163908c0, {{853.5, 1039.0}, {95.0, 68.0}}, label: '9'
+                  Key, 0x116390a00, {{948.5, 1039.0}, {94.5, 68.0}}, label: '0'
+                  Key, 0x116390b40, {{1043.0, 1039.0}, {94.5, 68.0}}, label: '<'
+                  Key, 0x116390c80, {{1137.5, 1039.0}, {95.0, 68.0}}, label: '>'
+                  Key, 0x116390dc0, {{1232.5, 1039.0}, {145.5, 68.0}}, identifier: 'delete', label: 'delete'
+                  Button, 0x116390f00, {{2.0, 1107.0}, {145.5, 88.0}}, identifier: 'tab', label: 'Tab'
+                  Key, 0x116391040, {{147.5, 1107.0}, {95.0, 88.0}}, label: '['
+                  Key, 0x116391180, {{242.5, 1107.0}, {94.5, 88.0}}, label: ']'
+                  Key, 0x1163912c0, {{337.0, 1107.0}, {94.5, 88.0}}, label: '{'
+                  Key, 0x116391400, {{431.5, 1107.0}, {95.0, 88.0}}, label: '}'
+                  Key, 0x116391540, {{526.5, 1107.0}, {94.5, 88.0}}, label: '#'
+                  Key, 0x116391680, {{621.0, 1107.0}, {94.5, 88.0}}, label: '%'
+                  Key, 0x1163917c0, {{715.5, 1107.0}, {94.5, 88.0}}, label: '^'
+                  Key, 0x116391900, {{810.0, 1107.0}, {95.0, 88.0}}, label: '*'
+                  Key, 0x116391a40, {{905.0, 1107.0}, {94.5, 88.0}}, label: '+'
+                  Key, 0x116391b80, {{999.5, 1107.0}, {94.5, 88.0}}, label: '='
+                  Key, 0x116391cc0, {{1094.0, 1107.0}, {94.5, 88.0}}, label: '\'
+                  Key, 0x116391e00, {{1188.5, 1107.0}, {95.0, 88.0}}, label: '|'
+                  Key, 0x116391f40, {{1283.5, 1107.0}, {94.5, 88.0}}, label: '~'
+                  Button, 0x116392080, {{2.0, 1195.0}, {167.5, 88.0}}, label: 'Undo', Disabled
+                  Key, 0x1163921c0, {{169.5, 1195.0}, {94.5, 88.0}}, label: '-'
+                  Key, 0x116392300, {{264.0, 1195.0}, {95.0, 88.0}}, label: '/'
+                  Key, 0x116392440, {{359.0, 1195.0}, {94.5, 88.0}}, label: ':'
+                  Key, 0x116392580, {{453.5, 1195.0}, {94.5, 88.0}}, label: ';'
+                  Key, 0x1163926c0, {{548.0, 1195.0}, {94.5, 88.0}}, label: '('
+                  Key, 0x116392800, {{642.5, 1195.0}, {95.0, 88.0}}, label: ')'
+                  Key, 0x116392940, {{737.5, 1195.0}, {94.5, 88.0}}, label: '$'
+                  Key, 0x116392a80, {{832.0, 1195.0}, {94.5, 88.0}}, label: 'ampersand'
+                  Key, 0x116392bc0, {{926.5, 1195.0}, {94.5, 88.0}}, label: '@'
+                  Key, 0x116392d00, {{1021.0, 1195.0}, {95.0, 88.0}}, label: '£'
+                  Key, 0x116392e40, {{1116.0, 1195.0}, {94.5, 88.0}}, label: '¥'
+                  Button, 0x116392f80, {{1210.5, 1195.0}, {167.5, 88.0}}, identifier: 'Done', label: 'done'
+                  Button, 0x1163930c0, {{2.0, 1283.0}, {215.0, 88.0}}, label: 'Redo', Disabled
+                  Key, 0x116393200, {{311.5, 1283.0}, {94.5, 88.0}}, label: '…'
+                  Key, 0x116393340, {{406.0, 1283.0}, {94.5, 88.0}}, label: '.'
+                  Key, 0x116393480, {{500.5, 1283.0}, {95.0, 88.0}}, label: ','
+                  Key, 0x1163935c0, {{595.5, 1283.0}, {94.5, 88.0}}, label: '?'
+                  Key, 0x116393700, {{690.0, 1283.0}, {94.5, 88.0}}, label: '!'
+                  Key, 0x116393840, {{784.5, 1283.0}, {95.0, 88.0}}, label: '''
+                  Key, 0x116393980, {{879.5, 1283.0}, {94.5, 88.0}}, label: '"'
+                  Key, 0x116393ac0, {{974.0, 1283.0}, {94.5, 88.0}}, label: '_'
+                  Key, 0x116393c00, {{1068.5, 1283.0}, {94.5, 88.0}}, label: '€'
+                  Key, 0x116393d40, {{2.0, 1371.0}, {267.5, 88.0}}, identifier: 'more', label: 'letters'
+                  Key, 0x116393e80, {{269.5, 1371.0}, {705.5, 88.0}}, label: ' '
+                  Key, 0x116394000, {{975.0, 1371.0}, {201.5, 88.0}}, identifier: 'more', label: 'letters'
+                  Button, 0x116394140, {{1176.5, 1371.0}, {201.5, 88.0}}, label: 'Hide keyboard'
+    Window, 0x116394280, {{0.0, -344.0}, {1032.0, 1376.0}}
+      Other, 0x1163943c0, {{0.0, 0.0}, {1376.0, 1032.0}}
+Path to element:
+ →Application, 0x11636ea80, pid: 37567, label: 'SlidePace'
+Query chain:
+ →Find: Target Application 'io.github.mohammedalsaifm4.slidepace'
+  Output: {
+    Application, 0x116394500, pid: 37567, label: 'SlidePace'
+  }
+)
+/Users/runner/work/slidepace/slidepace/SlidePaceUITests/RoundsUITests.swift:32: error: -[SlidePaceUITests.RoundsUITests testSeveralFilesAndSeveralWays] : failed - part-2-name should be gone
+    t =   144.29s Tear Down
+Test Case '-[SlidePaceUITests.RoundsUITests testSeveralFilesAndSeveralWays]' failed (144.498 seconds).
+Test Suite 'RoundsUITests' failed at 2026-12-25 10:02:55.558.
+	 Executed 3 tests, with 2 failures (0 unexpected) in 758.477 (758.486) seconds
+Test Suite 'SlidePaceUITests.xctest' failed at 2026-12-25 10:02:55.560.
+	 Executed 3 tests, with 2 failures (0 unexpected) in 758.477 (758.488) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 10:02:55.561.
+	 Executed 3 tests, with 2 failures (0 unexpected) in 758.477 (758.490) seconds
+2026-12-25 10:03:31.271 xcodebuild[8061:29495] [MT] IDETestOperationsObserverDebug: 865.873 elapsed -- Testing started completed.
+2026-12-25 10:03:31.271 xcodebuild[8061:29495] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-25 10:03:31.271 xcodebuild[8061:29495] [MT] IDETestOperationsObserverDebug: 865.873 sec, +865.873 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+Failing tests:
+	RoundsUITests.testABreakThatWaits()
+	RoundsUITests.testSeveralFilesAndSeveralWays()
+
+** TEST EXECUTE FAILED **
+
+Testing started

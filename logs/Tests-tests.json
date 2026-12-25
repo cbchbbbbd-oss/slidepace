@@ -1,0 +1,97 @@
+{
+  "devices" : [
+    {
+      "architecture" : "arm64",
+      "deviceId" : "7516A18F-5332-4402-B20C-99A6C22E3694",
+      "deviceName" : "SlidePaceTest",
+      "modelName" : "iPad Pro 13-inch (M4) (16GB)",
+      "osBuildNumber" : "23F77",
+      "osVersion" : "26.5",
+      "platform" : "iOS Simulator"
+    }
+  ],
+  "testNodes" : [
+    {
+      "children" : [
+        {
+          "children" : [
+            {
+              "children" : [
+                {
+                  "children" : [
+                    {
+                      "name" : "FlowUITests.swift:111: Failed to get matching snapshot: No matches found for first query match sequence: `Descendants matching type Any` -> `Elements matching predicate '\"part-0-field\" IN identifiers'`, given input App element pid: 13367",
+                      "nodeType" : "Failure Message"
+                    },
+                    {
+                      "name" : "Invalid frame dimension (negative or non-finite).",
+                      "nodeType" : "Runtime Warning"
+                    }
+                  ],
+                  "duration" : "3m 59s",
+                  "durationInSeconds" : 239.18692302703857,
+                  "name" : "testABreakThatWaits()",
+                  "nodeIdentifier" : "RoundsUITests/testABreakThatWaits()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/RoundsUITests/testABreakThatWaits",
+                  "nodeType" : "Test Case",
+                  "result" : "Failed"
+                },
+                {
+                  "children" : [
+                    {
+                      "name" : "Invalid frame dimension (negative or non-finite).",
+                      "nodeType" : "Runtime Warning"
+                    }
+                  ],
+                  "duration" : "6m 14s",
+                  "durationInSeconds" : 374.79279005527496,
+                  "name" : "testMyPace()",
+                  "nodeIdentifier" : "RoundsUITests/testMyPace()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/RoundsUITests/testMyPace",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "children" : [
+                    {
+                      "name" : "RoundsUITests.swift:32: failed - part-2-name should be gone",
+                      "nodeType" : "Failure Message"
+                    },
+                    {
+                      "name" : "Invalid frame dimension (negative or non-finite).",
+                      "nodeType" : "Runtime Warning"
+                    }
+                  ],
+                  "duration" : "2m 24s",
+                  "durationInSeconds" : 144.49765598773956,
+                  "name" : "testSeveralFilesAndSeveralWays()",
+                  "nodeIdentifier" : "RoundsUITests/testSeveralFilesAndSeveralWays()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/RoundsUITests/testSeveralFilesAndSeveralWays",
+                  "nodeType" : "Test Case",
+                  "result" : "Failed"
+                }
+              ],
+              "name" : "RoundsUITests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/RoundsUITests",
+              "nodeType" : "Test Suite",
+              "result" : "Failed"
+            }
+          ],
+          "name" : "SlidePaceUITests",
+          "nodeIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests",
+          "nodeType" : "UI test bundle",
+          "result" : "Failed"
+        }
+      ],
+      "name" : "SlidePace",
+      "nodeType" : "Test Plan",
+      "result" : "Failed"
+    }
+  ],
+  "testPlanConfigurations" : [
+    {
+      "configurationId" : "1",
+      "configurationName" : "Test Scheme Action"
+    }
+  ]
+}
