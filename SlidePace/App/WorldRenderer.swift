@@ -105,7 +105,8 @@ final class WorldRenderer: @unchecked Sendable {
     /// The shader is compiled on the iPad the first time (the system keeps the result), away from the main thread.
     static func make(source: String) async throws -> WorldRenderer {
         guard let device = MTLCreateSystemDefaultDevice(), let queue = device.makeCommandQueue() else { throw Failure.noMetal }
-        let library = try await device.makeLibrary(source: head + source.replacingOccurrences(of: "const float PI", with: "constant float PI") + tail, options: nil)
+        let text = head + source.replacingOccurrences(of: "const float PI", with: "constant float PI") + tail
+        let library: MTLLibrary = try await within(20) { done in device.makeLibrary(source: text, options: nil) { l, e in done(l, e) } }
         let a = MTLRenderPipelineDescriptor()
         a.vertexFunction = library.makeFunction(name: "worldVertex")
         a.fragmentFunction = library.makeFunction(name: "worldFragment")
@@ -120,10 +121,24 @@ final class WorldRenderer: @unchecked Sendable {
         c.destinationRGBBlendFactor = .oneMinusSourceAlpha
         c.sourceAlphaBlendFactor = .one
         c.destinationAlphaBlendFactor = .oneMinusSourceAlpha
-        return try WorldRenderer(device: device, queue: queue, source: source, world: try await device.makeRenderPipelineState(descriptor: a), air: try await device.makeRenderPipelineState(descriptor: b))
+        let one: MTLRenderPipelineState = try await within(20) { done in device.makeRenderPipelineState(descriptor: a) { s, e in done(s, e) } }
+        let two: MTLRenderPipelineState = try await within(20) { done in device.makeRenderPipelineState(descriptor: b) { s, e in done(s, e) } }
+        return try WorldRenderer(device: device, queue: queue, source: source, world: one, air: two)
     }
 
-    enum Failure: Error { case noMetal, noTexture }
+    /// The system's compiler works in a process of its own, which can hang. Nothing here waits for it for ever.
+    private static func within<T>(_ seconds: Double, _ start: (@escaping (T?, Error?) -> Void) -> Void) async throws -> T {
+        let once = Once()
+        return try await withCheckedThrowingContinuation { (c: CheckedContinuation<T, Error>) in
+            start { value, error in
+                guard once.first() else { return }
+                if let value { c.resume(returning: value) } else { c.resume(throwing: error ?? Failure.noMetal) }
+            }
+            DispatchQueue.global().asyncAfter(deadline: .now() + seconds) { if once.first() { c.resume(throwing: Failure.slow) } }
+        }
+    }
+
+    enum Failure: Error { case noMetal, noTexture, slow }
 
     private init(device: MTLDevice, queue: MTLCommandQueue, source: String, world: MTLRenderPipelineState, air: MTLRenderPipelineState) throws {
         self.device = device

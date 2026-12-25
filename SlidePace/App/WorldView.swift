@@ -97,7 +97,12 @@ final class WorldEngine: NSObject, ObservableObject, MTKViewDelegate {
     private func prepare() async {
         guard let u = WorldLibrary.folder?.appendingPathComponent("world.shader"), let source = try? String(contentsOf: u, encoding: .utf8) else { state = "missing"; return }
         do {
-            let r = try await WorldRenderer.make(source: source)
+            var made: WorldRenderer?
+            for wait in [0.0, 1, 5] where made == nil {
+                try await Task.sleep(for: .seconds(wait))
+                do { made = try await WorldRenderer.make(source: source) } catch WorldRenderer.Failure.slow { continue }
+            }
+            guard let r = made else { throw WorldRenderer.Failure.slow }
             renderer = r
             let v = MTKView(frame: stage.bounds, device: r.device)
             v.colorPixelFormat = WorldRenderer.format

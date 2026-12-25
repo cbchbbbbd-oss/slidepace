@@ -109,7 +109,7 @@ final class FeatTests: XCTestCase {
         XCTAssertFalse(Art.pixel(.automatic, theme: sakura)); XCTAssertTrue(Art.pixel(.automatic, theme: pixel))
         XCTAssertTrue(Art.pixel(.pixel, theme: sakura)); XCTAssertFalse(Art.pixel(.painted, theme: pixel))
         XCTAssertNotEqual(Art.image("trophy", pixel: true), Art.image("trophy", pixel: false))
-        XCTAssertEqual(Art.subject("Medical Microbiology"), "bacteria"); XCTAssertEqual(Art.subject("Anatomy 304"), "ribs"); XCTAssertEqual(Art.subject("Biochemistry"), "flask")
+        XCTAssertEqual(Art.subject("Medical Microbiology"), "bacteria"); XCTAssertEqual(Art.subject("Anatomy 304"), "skull"); XCTAssertEqual(Art.subject("Biochemistry"), "flask")
         let d = UserDefaults(suiteName: "art-\(UUID().uuidString)")!, a = AppSettings(defaults: d)
         XCTAssertEqual(a.artStyle, .automatic)
         a.artStyle = .pixel
