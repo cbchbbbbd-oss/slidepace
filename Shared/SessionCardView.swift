@@ -67,7 +67,7 @@ struct SessionCardView: View {
             HStack(spacing: 14) {
                 medallion
                 VStack(alignment: .leading, spacing: 0) {
-                    small(status).foregroundStyle(phase == .slide || phase == .count || phase == .watch ? Color.white.opacity(0.78) : ink).frame(height: 15)
+                    small(status).foregroundStyle(s.paused ? Color.cardGold : phase == .slide || phase == .count || phase == .watch ? Color.white.opacity(0.78) : ink).frame(height: 15)
                     HStack(spacing: 8) {
                         mainClock
                             .font(.system(size: 45, weight: .medium, design: .serif))
@@ -140,20 +140,24 @@ struct SessionCardView: View {
         .accessibilityHidden(true)
     }
 
-    private var status: String {
-        if s.paused { return w("paused") }
+    private var status: Text {
+        if s.paused {
+            // the stop is counted too
+            let what = Text(verbatim: s.pausedFor.isEmpty ? w("paused") : s.pausedFor)
+            return s.pausedAt.map { what + Text(verbatim: "  ") + Text(timerInterval: cardSpan($0, $0.addingTimeInterval(24 * 3600)), countsDown: false) } ?? what
+        }
         switch phase {
-        case .over: return w("flip")
-        case .done: return w("done")
-        case .extra: return w("extra")
-        case .rest: return w("rest")
-        case .ready: return w("restOver")
-        default: return s.place
+        case .over: return Text(verbatim: w("flip"))
+        case .done: return Text(verbatim: w("done"))
+        case .extra: return Text(verbatim: w("extra"))
+        case .rest: return Text(verbatim: w("rest"))
+        case .ready: return Text(verbatim: w("restOver"))
+        default: return Text(verbatim: s.place)
         }
     }
 
-    private func small(_ t: String) -> some View {
-        Text(t).font(.system(size: isArabic ? 13 : 11, weight: .bold)).tracking(isArabic ? 0 : 1.2).textCase(isArabic ? nil : .uppercase).lineLimit(1).minimumScaleFactor(0.7)
+    private func small(_ t: Text) -> some View {
+        t.monospacedDigit().multilineTextAlignment(isArabic ? .trailing : .leading).font(.system(size: isArabic ? 13 : 11, weight: .bold)).tracking(isArabic ? 0 : 1.2).textCase(isArabic ? nil : .uppercase).lineLimit(1).minimumScaleFactor(0.7)
     }
 
     private var title: some View {

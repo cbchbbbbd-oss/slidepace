@@ -20,13 +20,16 @@ struct Backup: Codable {
     var settings: [String: String]
     /// Extra achievements, challenges and pictures you added.
     var content: ContentPack? = nil
+    /// The books you read, and every time you sat down with one. Their pictures lie beside this file, one file for each book.
+    var books: [Book]? = nil
+    var readings: [Reading]? = nil
 
     static let fileName = "SlidePace-backup.json"
 
     /// What a restore brought back.
     struct Result: Equatable {
-        var sessions = 0, notes = 0, subjects = 0, committees = 0, lessons = 0, coffee = 0, achievements = 0
-        var total: Int { sessions + notes + subjects + committees + lessons + coffee + achievements }
+        var sessions = 0, notes = 0, subjects = 0, committees = 0, lessons = 0, coffee = 0, achievements = 0, books = 0, readings = 0
+        var total: Int { sessions + notes + subjects + committees + lessons + coffee + achievements + books + readings }
     }
 }
 
@@ -44,6 +47,9 @@ extension AppSettings {
          Key.worldGrows: worldGrows ? "1" : "0", Key.worldRests: worldRests ? "1" : "0", Key.artStyle: artStyle.rawValue,
          Key.pomodoroOn: pomodoroOn ? "1" : "0", Key.restMinutes: String(restMinutes), Key.rounds: String(rounds), Key.roundsGoOn: roundsGoOn ? "1" : "0",
          Key.sheetKind: sheetKind.rawValue, Key.paceGoesPast: paceGoesPast ? "1" : "0",
+         Key.askAfterMinutes: String(askAfterMinutes), Key.callBackMinutes: String(callBackMinutes), Key.ownerName: ownerName, Key.reviewOn: reviewOn ? "1" : "0",
+         Key.reviewHour: String(reviewHour), Key.weekStart: String(weekStart), Key.readBooks: readBooks.sorted().joined(separator: ","),
+         Key.ownReasons: (try? JSONEncoder().encode(ownReasons)).flatMap { String(data: $0, encoding: .utf8) } ?? "[]",
          Key.ownWays: (try? JSONEncoder().encode(ownWays)).flatMap { String(data: $0, encoding: .utf8) } ?? "[]", Key.scheduleOn: scheduleOn ? "1" : "0", Key.revisionSpeed: String(revisionSpeed)]
     }
 
@@ -60,6 +66,14 @@ extension AppSettings {
         if let b = v[Key.roundsGoOn] { roundsGoOn = b == "1" }
         if let k = v[Key.sheetKind].flatMap(StartKind.init(rawValue:)) { sheetKind = k }
         if let b = v[Key.paceGoesPast] { paceGoesPast = b == "1" }
+        if let n = v[Key.askAfterMinutes].flatMap(Int.init) { askAfterMinutes = n }
+        if let n = v[Key.callBackMinutes].flatMap(Int.init) { callBackMinutes = n }
+        if let n = v[Key.ownerName], !n.isEmpty { ownerName = n }
+        if let b = v[Key.reviewOn] { reviewOn = b == "1" }
+        if let n = v[Key.reviewHour].flatMap(Int.init), (0...23).contains(n) { reviewHour = n }
+        if let n = v[Key.weekStart].flatMap(Int.init), (0...7).contains(n) { weekStart = n }
+        if let l = v[Key.readBooks] { readBooks.formUnion(l.split(separator: ",").map(String.init)) }
+        if let l = v[Key.ownReasons].flatMap({ try? JSONDecoder().decode([PauseReason].self, from: Data($0.utf8)) }) { ownReasons += l.filter { w in !ownReasons.contains { $0.id == w.id } } }
         if let l = v[Key.ownWays].flatMap({ try? JSONDecoder().decode([StudyWay].self, from: Data($0.utf8)) }) { ownWays += l.filter { w in !ownWays.contains { $0.id == w.id } } }
         if let m = v[Key.quickMode] { quickMode = m == StudyMode.stopwatch.rawValue ? .stopwatch : .countdown }
         if let b = v[Key.keepAwake] { keepAwake = b == "1" }
@@ -89,7 +103,7 @@ extension Store {
     func makeBackup(settings: [String: String]) -> Backup {
         Backup(subjects: subjects, sessions: sessions, notes: notes, committees: committees, currentCommitteeID: currentCommitteeID,
                lessons: lessons, coffee: coffee, achievements: achievements, dailyChallenges: dailyChallenges, settings: settings,
-               content: ContentStore.shared.packWithImages())
+               content: ContentStore.shared.packWithImages(), books: books.isEmpty ? nil : books, readings: readings.isEmpty ? nil : readings)
     }
 
     func backupData(settings: [String: String]) throws -> Data {
@@ -155,6 +169,10 @@ extension Store {
         let before = sessions.count, notesBefore = notes.count
         addSessions(b.sessions)
         addNotes(b.notes)
+        r.books = adopt(books: b.books ?? [])
+        let readBefore = readings.count
+        addReadings(b.readings ?? [])
+        r.readings = readings.count - readBefore
         r.sessions = sessions.count - before
         r.notes = notes.count - notesBefore
         save()
