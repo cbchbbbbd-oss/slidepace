@@ -29,6 +29,9 @@ Start-Sleep 1; look 'installer-3' $h; must ((caption $h 1) -match 'Finish') 'it 
 must (Test-Path $exe) 'the program is there'; must (Test-Path "$([Environment]::GetFolderPath('Desktop'))\SlidePace.lnk") 'it is on the desktop'; must (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\SlidePace.lnk") 'it is in the Start menu'; must ((Get-ItemProperty $gone).DisplayVersion) 'Windows lists it among the apps'
 press $h; Start-Sleep 12; must (@(Get-Process SlidePace -ErrorAction SilentlyContinue).Count -gt 0) 'it opens by itself at the end'; look 'installed-first' $null
 must (Test-Path "$data") 'it has a place for the records'
+# left alone, it must cost the laptop nothing
+function cpu { (Get-Process SlidePace -ErrorAction SilentlyContinue | Measure-Object -Property CPU -Sum).Sum }
+Start-Sleep 25; $c = cpu; Start-Sleep 20; $busy = ((cpu) - $c) / 20 * 100; $mem = (Get-Process SlidePace | Measure-Object -Property WorkingSet64 -Sum).Sum / 1MB; say ("at rest: {0:N1} % of one core, {1:N0} MB" -f $busy, $mem); must ($busy -lt 12) 'at rest it leaves the laptop alone'
 
 # 2: over the running program, without pages; what he studied stays
 $mark = "$data\ledger.jsonl"; if (-not (Test-Path $mark)) { Set-Content $mark '' }; $before = (Get-FileHash $mark).Hash
