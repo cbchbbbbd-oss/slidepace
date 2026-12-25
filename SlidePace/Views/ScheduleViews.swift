@@ -401,9 +401,9 @@ struct LectureEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Lesson or PDF name", text: $name).accessibilityIdentifier("lectureName")
+                    TextField("Lesson or PDF name", text: $name).autocorrectionDisabled().accessibilityIdentifier("lectureName")
                     TextField("Pages (optional)", text: $pages).keyboardType(.numberPad).accessibilityIdentifier("lecturePages")
-                    TextField("Lecturer (optional)", text: $lecturer).accessibilityIdentifier("lectureLecturer")
+                    TextField("Lecturer (optional)", text: $lecturer).autocorrectionDisabled().accessibilityIdentifier("lectureLecturer")
                 }
                 Section {
                     Toggle("Has a day", isOn: $hasDay).accessibilityIdentifier("lectureHasDay")
@@ -570,7 +570,7 @@ struct ImportScheduleSheet: View {
                     .pickerStyle(.segmented)
                     .accessibilityIdentifier("importTarget")
                 }
-                if !intoCurrent { TextField("Committee name", text: binding.name).accessibilityIdentifier("importName") }
+                if !intoCurrent { TextField("Committee name", text: binding.name).autocorrectionDisabled().accessibilityIdentifier("importName") }
                 LabeledContent("Lectures") { Text(Fmt.num(d.lectures.count)).monospacedDigit().accessibilityIdentifier("importCount") }
                 if let a = d.days.first, let b = d.days.last { LabeledContent("Days") { Text(verbatim: DayText.short(a) + " – " + DayText.short(b)) } }
                 if let e = d.examDay { LabeledContent("Exam") { Text(verbatim: DayText.full(e) + (d.examStart.map { " · \u{200E}" + $0 } ?? "")).accessibilityIdentifier("importExam") } }
@@ -634,7 +634,7 @@ struct ImportScheduleSheet: View {
     private func lectureRow(_ l: Binding<ScheduleDraft.Lecture>) -> some View {
         Toggle(isOn: l.include) {
             VStack(alignment: .leading, spacing: 2) {
-                TextField("Title", text: l.title, axis: .vertical).font(.body.weight(.medium))
+                TextField("Title", text: l.title, axis: .vertical).autocorrectionDisabled().font(.body.weight(.medium))
                 HStack(spacing: 6) {
                     if let h = DayText.hours(l.wrappedValue.start, l.wrappedValue.end) { Text(verbatim: h).monospacedDigit() }
                     Text(l.wrappedValue.subject)

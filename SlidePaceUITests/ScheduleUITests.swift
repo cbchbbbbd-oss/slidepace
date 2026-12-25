@@ -182,18 +182,12 @@ final class ScheduleUITests: SlidePaceUITestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
-    /// Starts the app until the picture is drawn. The simulator's shader compiler is a process of its own, and on the test machines it sometimes
-    /// does not answer an app that has just started; the next start then finds it awake.
+    /// Starts the app and waits until the world moves: by itself, without another one being chosen first.
     private func launchWithAWorld(_ extra: [String], then go: () -> Void) {
-        for round in 1...5 {
-            launch(extra: ["-seedDemo", "-liveWorld"] + extra)
-            go()
-            let moving = NSPredicate(format: "label CONTAINS 'moving' OR label CONTAINS 'resting'")
-            if XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: moving, object: el("worldState"))], timeout: 40) == .completed { return }
-            print("the shader compiler did not answer, start \(round)")
-            app.terminate()
-        }
-        XCTFail("no world came to life in five starts")
+        launch(extra: ["-seedDemo", "-liveWorld"] + extra)
+        go()
+        let moving = NSPredicate(format: "label CONTAINS 'moving' OR label CONTAINS 'resting'")
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: moving, object: el("worldState"))], timeout: 100), .completed, "the world stays '\(label("worldState"))'")
     }
 
     /// Without a touch the movement glides to a halt (and costs nothing); a finger wakes it.

@@ -125,6 +125,7 @@ struct SessionScreen: View {
                         .accessibilityIdentifier("sessionSubject")
                     if let first = engine.ways.first {
                         Label(Lang.line(engine.ways.map(\.title)), systemImage: first.symbol).font(.footnote.weight(.semibold)).foregroundStyle(.secondary).labelStyle(.titleAndIcon).lineLimit(1)
+                            .accessibilityElement(children: .ignore).accessibilityLabel(Lang.line(engine.ways.map(\.title)))
                             .accessibilityIdentifier("sessionMethod")
                     }
                 }

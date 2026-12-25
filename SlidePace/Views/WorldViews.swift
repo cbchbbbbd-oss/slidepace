@@ -179,7 +179,7 @@ struct MyWorldEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 14) {
-                TextField("Name", text: $name).textFieldStyle(.roundedBorder).frame(maxWidth: 300).submitLabel(.done)
+                TextField("Name", text: $name).autocorrectionDisabled().textFieldStyle(.roundedBorder).frame(maxWidth: 300).submitLabel(.done)
                     .onSubmit { change { $0.name = name.trimmed } }.accessibilityIdentifier("myWorldName")
                 Spacer(minLength: 0)
                 Text("Colour").font(.subheadline).foregroundStyle(.secondary)
