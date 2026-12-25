@@ -73,16 +73,26 @@ struct StartReadingSheet: View {
         let r = store.record(of: book.id)
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 26) {
+                VStack(alignment: .leading, spacing: 24) {
                     HStack(alignment: .center, spacing: 24) {
                         BookCover(book: book, width: 118)
                         VStack(alignment: .leading, spacing: 5) {
-                            Text(verbatim: book.title).font(theme.titleFont(27)).lineLimit(3).minimumScaleFactor(0.7).accessibilityIdentifier("readingTitle")
-                            if !book.author.isEmpty { Text(verbatim: book.author).font(.title3).foregroundStyle(.secondary) }
+                            Text(verbatim: book.title).font(theme.titleFont(27)).lineLimit(2).minimumScaleFactor(0.7).accessibilityIdentifier("readingTitle")
+                            if !book.author.isEmpty { Text(verbatim: book.author).font(.title3).foregroundStyle(.secondary).lineLimit(1) }
                             if r.sittings > 0 {
                                 Text(verbatim: Lang.line([Lang.f("%@ read so far", Fmt.duration(r.seconds))] + (r.left(of: book.pages).map { [Lang.f("about %@ to the end", Fmt.duration($0))] } ?? [])))
-                                    .font(.subheadline.monospacedDigit()).foregroundStyle(.secondary).padding(.top, 4)
+                                    .font(.subheadline.monospacedDigit()).foregroundStyle(.secondary).padding(.top, 2)
                             }
+                            // so the library knows how far you are
+                            HStack(spacing: 14) {
+                                Text("Open at page").font(.headline)
+                                TextField("–", text: $page)
+                                    .keyboardType(.numberPad).multilineTextAlignment(.center).focused($typing)
+                                    .font(theme.numberFont(22)).frame(width: 88, height: 42)
+                                    .background(RoundedRectangle(cornerRadius: theme.pixel ? 0 : 12, style: .continuous).fill(Color.primary.opacity(0.07)))
+                                    .accessibilityIdentifier("readingFrom")
+                            }
+                            .padding(.top, 10)
                         }
                     }
                     Picker("The clock", selection: $down) {
@@ -101,19 +111,6 @@ struct StartReadingSheet: View {
                         }
                     } else {
                         Label("The clock counts up until you close the book.", systemImage: "stopwatch").font(.subheadline).foregroundStyle(.secondary)
-                    }
-
-                    HStack(spacing: 14) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Open at page").font(.headline)
-                            Text("So the library knows how far you are.").font(.subheadline).foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        TextField("–", text: $page)
-                            .keyboardType(.numberPad).multilineTextAlignment(.center).focused($typing)
-                            .font(theme.numberFont(24)).frame(width: 92, height: 46)
-                            .background(RoundedRectangle(cornerRadius: theme.pixel ? 0 : 12, style: .continuous).fill(Color.primary.opacity(0.07)))
-                            .accessibilityIdentifier("readingFrom")
                     }
                 }
                 .padding(24)

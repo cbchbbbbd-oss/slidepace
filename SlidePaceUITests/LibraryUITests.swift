@@ -173,7 +173,7 @@ final class LibraryUITests: SlidePaceUITestCase {
         shot("book-again")
         // its card once more: off the shelf, asked twice
         press("Change this book"); waitState("craft", timeout: 60); sleep(2)
-        press("Take it off the shelf"); sleep(1); press("Press once more to take it off")
+        press("Take it off the shelf"); press("Press once more to take it off")
         waitLabel("librarySaid", equals: "away", timeout: 30); waitState("shelf", timeout: 60)
         press("Leave the library")
         wait("dayStart", timeout: 12)

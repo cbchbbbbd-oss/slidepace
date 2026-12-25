@@ -218,7 +218,6 @@ struct HomeView: View {
     @ObservedObject private var content = ContentStore.shared
 
     @State private var editor: EditorTarget? = nil
-    @State private var archiving: Subject? = nil
     @State private var scrolled = false
 
     var body: some View {
@@ -246,7 +245,7 @@ struct HomeView: View {
                             .frame(width: main)
                             VStack(spacing: 20) {
                                 challenges
-                                SubjectsPanel(onStart: onStart, editor: $editor, archiving: $archiving)
+                                SubjectsPanel(onStart: onStart, editor: $editor)
                                 WeeklyChallengeCard()
                                 CoffeeCard()
                             }
@@ -256,7 +255,7 @@ struct HomeView: View {
                         HomeHeader(wide: false)
                         DayClock(width: main)
                         challenges
-                        SubjectsPanel(onStart: onStart, editor: $editor, archiving: $archiving)
+                        SubjectsPanel(onStart: onStart, editor: $editor)
                         lectures
                         WeeklyChallengeCard()
                         CoffeeCard()
@@ -305,14 +304,6 @@ struct HomeView: View {
                 }
             }
             .appEnvironment(settings)
-        }
-        .confirmationDialog(Text("Archive subject?"), isPresented: Binding(get: { archiving != nil }, set: { if !$0 { archiving = nil } }),
-                            titleVisibility: .visible, presenting: archiving) { s in
-            Button("Archive") { store.setArchived(true, for: s.id); archiving = nil }
-                .accessibilityIdentifier("confirmArchiveSubject")
-            Button("Cancel", role: .cancel) { archiving = nil }
-        } message: { s in
-            Text("\(s.name) leaves the home screen. All its study history stays, and you can bring it back in Settings.")
         }
     }
 
@@ -533,7 +524,6 @@ struct SubjectsPanel: View {
     @Environment(\.theme) private var theme
     let onStart: (StartTarget) -> Void
     @Binding var editor: EditorTarget?
-    @Binding var archiving: Subject?
 
     var body: some View {
         Card(padding: 0) {
@@ -557,7 +547,7 @@ struct SubjectsPanel: View {
                                    committee: committeeTime(s),
                                    onStart: { onStart(StartTarget(subject: s)) },
                                    onEdit: { editor = .edit(s) },
-                                   onArchive: { archiving = s })
+                                   onArchive: { store.setArchived(true, for: s.id) })
                     }
                     Color.clear.frame(height: 6)
                 }
@@ -599,6 +589,7 @@ struct SubjectRow: View {
     let onEdit: () -> Void
     let onArchive: () -> Void
     @Environment(\.theme) private var theme
+    @State private var asking = false
 
     var body: some View {
         HStack(spacing: 0) {
@@ -636,12 +627,12 @@ struct SubjectRow: View {
             .accessibilityIdentifier("subject-\(subject.name)")
             .contextMenu {
                 Button(action: onEdit) { Label("Edit", systemImage: "pencil") }
-                Button(action: onArchive) { Label("Archive", systemImage: "archivebox") }
+                Button { asking = true } label: { Label("Archive", systemImage: "archivebox") }
             }
             Menu {
                 Button(action: onEdit) { Label("Edit", systemImage: "pencil") }
                     .accessibilityIdentifier("editSubject")
-                Button(action: onArchive) { Label("Archive", systemImage: "archivebox") }
+                Button { asking = true } label: { Label("Archive", systemImage: "archivebox") }
                     .accessibilityIdentifier("archiveSubject")
             } label: {
                 Image(systemName: "ellipsis").font(.system(size: 15, weight: .bold)).rotationEffect(.degrees(90))
@@ -649,6 +640,13 @@ struct SubjectRow: View {
             }
             .accessibilityLabel(Text("More"))
             .accessibilityIdentifier("subjectMenu-\(subject.name)")
+            // asked beside the subject it is about, not in the middle of the screen
+            .confirmationDialog(Text("Archive subject?"), isPresented: $asking, titleVisibility: .visible) {
+                Button("Archive", action: onArchive).accessibilityIdentifier("confirmArchiveSubject")
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("\(subject.name) leaves the home screen. All its study history stays, and you can bring it back in Settings.")
+            }
         }
         .padding(.leading, 20).padding(.trailing, 6)
         .fixedSize(horizontal: false, vertical: true)   // the colour bar must not stretch a short list
