@@ -33,6 +33,10 @@ enum LaunchOptions {
     static var countdownSeconds: Int? { value(after: "-countdownSeconds").flatMap(Int.init) }
     /// The same for the breaks of a Pomodoro.
     static var restSeconds: Int? { value(after: "-restSeconds").flatMap(Int.init) }
+    /// Stops this long are asked about, so a test needn't wait for a minute.
+    static var askAfterSeconds: Double? { value(after: "-askAfterSeconds").flatMap(Double.init) }
+    /// The demo history has stops in it.
+    static var demoStops: Bool { arguments.contains("-demoStops") }
     static func value(after flag: String) -> String? {
         guard let i = arguments.firstIndex(of: flag), i + 1 < arguments.count else { return nil }
         return arguments[i + 1]

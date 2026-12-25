@@ -18,6 +18,9 @@ struct SessionCardAttributes: ActivityAttributes {
         var pixel = false
         var world = ""
         var paused = false
+        /// Since when it stands still, and what for (if you said).
+        var pausedAt: Date?
+        var pausedFor = ""
         /// The countdown reached zero.
         var finished = false
         /// Now minus the time studied, so a clock counting up from here shows the study time.
