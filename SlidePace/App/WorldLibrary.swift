@@ -39,7 +39,7 @@ final class WorldLibrary: ObservableObject {
         for w in list {
             guard let id = w["id"] as? String, let image = w["image"] as? String else { continue }
             func url(_ key: String) -> URL? { (w[key] as? String).map(folder.appendingPathComponent) }
-            scenes[id] = WorldScene(id: id, image: folder.appendingPathComponent(image), map1: url("map1"), map2: url("map2"),
+            scenes[id] = WorldScene(id: id, image: folder.appendingPathComponent(image), map1: url("map1"), map2: url("map2"), sprite: url("sprite"),
                                     values: WorldScene.numbers(w["values"] as? [String: Any] ?? [:]), layers: (w["also"] as? [[String: Any]] ?? []).map(WorldScene.numbers))
             if let t = w["theme"], let td = try? JSONSerialization.data(withJSONObject: t), let card = try? JSONDecoder().decode(ThemeCard.self, from: td) { themes.append(Theme(card: card)) }
         }

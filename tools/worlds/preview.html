@@ -3,7 +3,7 @@
 // Draws a world with the very shader the app uses (Resources/Worlds/world.shader), to look at it on any computer.
 const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
-uniform sampler2D img, m1, m2, noi;
+uniform sampler2D img, m1, m2, noi, spr;
 #define TEXL(t,uv,l) textureLod(t,uv,l)
 #define T_ARGS
 #define T_PASS
@@ -36,7 +36,7 @@ window.setup = (common) => {
 };
 async function load(name, url, mip) {
   const im = new Image(); im.src = url; await im.decode();
-  if (tex[name]) gl.deleteTexture(tex[name]);
+  if (tex[name] && tex[name] !== tex.noi) gl.deleteTexture(tex[name]);
   const t = tex[name] = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, im);
@@ -45,10 +45,10 @@ async function load(name, url, mip) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
   return [im.width, im.height];
 }
-window.world = async (w, urls) => { P = w; const s = await load('img', urls.img, true); await load('m1', urls.m1, false); await load('m2', urls.m2, false); P.image = s; return s; };
+window.world = async (w, urls) => { P = w; const s = await load('img', urls.img, true); await load('m1', urls.m1, false); await load('m2', urls.m2, false); if (urls.spr) await load('spr', urls.spr, true); else { tex.spr = tex.noi; } P.image = s; return s; };
 function use(p) {
   gl.useProgram(p); let i = 0;
-  for (const k of ['img', 'm1', 'm2', 'noi']) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[k]); const l = gl.getUniformLocation(p, k); if (l) gl.uniform1i(l, i); i++; }
+  for (const k of ['img', 'm1', 'm2', 'noi', 'spr']) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[k]); const l = gl.getUniformLocation(p, k); if (l) gl.uniform1i(l, i); i++; }
   for (const [k, v] of Object.entries(P)) { if (k === 'also') continue; const l = gl.getUniformLocation(p, 'u.' + k); if (!l) continue; if (Array.isArray(v)) v.length === 2 ? gl.uniform2fv(l, v) : gl.uniform3fv(l, v); else gl.uniform1f(l, v); }
 }
 window.draw = (W, H, t, type, quality) => {

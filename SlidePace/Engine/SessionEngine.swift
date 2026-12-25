@@ -148,6 +148,12 @@ final class SessionEngine: ObservableObject {
         return isOver ? "+" + Fmt.clock(overtime) : Fmt.countdown(remaining)
     }
 
+    /// How long until the big clock shows another second (nil while it stands still).
+    var untilNextSecond: Double? {
+        guard resumedAt != nil, !isFinished else { return nil }
+        return 1 - (hasSlides ? currentLapElapsed : activeSeconds).truncatingRemainder(dividingBy: 1)
+    }
+
     private var currentStep: Int { repeatInterval > 0 ? Int(overtime / repeatInterval) : 0 }
 
     // MARK: Actions
@@ -231,7 +237,7 @@ final class SessionEngine: ObservableObject {
         changed()
     }
 
-    /// Called several times a second. Fires the alert when a slide runs over its time, or the countdown reaches zero.
+    /// Called whenever the second on screen changes. Fires the alert when a slide runs over its time, or the countdown reaches zero.
     func tick() {
         frame &+= 1
         completeIfDue()

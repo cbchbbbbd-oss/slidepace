@@ -14,6 +14,7 @@ struct SessionView: View {
     @Environment(\.theme) private var theme
     @Environment(\.colorScheme) private var scheme
     @ObservedObject private var settings = AppSettings.shared
+    @ObservedObject private var world = WorldEngine.shared
     @EnvironmentObject private var store: Store
 
     init(controller: SessionController, onClose: @escaping () -> Void) {
@@ -92,6 +93,8 @@ struct SessionView: View {
             if settings.worldOn && settings.worldInSession {
                 RadialGradient(colors: [theme.bg.opacity(0.72), theme.bg.opacity(0.18)], center: .center, startRadius: 120, endRadius: 760)
                 LinearGradient(colors: [theme.bg.opacity(0.55), .clear], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.2))
+                // a dark screen lights fewer pixels
+                if theme.isDark { Color.black.opacity(world.dim ? 0.55 : 0).animation(.easeInOut(duration: world.dim ? 2.5 : 0.35), value: world.dim) }
             }
             if engine.isOver && !engine.isPaused {
                 Palette.over.opacity(0.09).transition(.opacity)
@@ -293,6 +296,9 @@ struct SessionView: View {
                 TestProbe(id: "lapsCount", value: Fmt.num(engine.lapMarks.count))
                 TestProbe(id: "isOver", value: engine.isOver ? "yes" : "no")
                 TestProbe(id: "isComplete", value: engine.isComplete ? "yes" : "no")
+                TestProbe(id: "worldDim", value: world.dim ? "yes" : "no")
+                TestProbe(id: "ticks", value: Fmt.num(engine.frame))
+                TestProbe(id: "cpuTime", value: String(format: "%.3f", Double(clock()) / Double(CLOCKS_PER_SEC)))
                 TestProbe(id: "cardShown", value: SessionCardCenter.shared.isShowing ? "yes" : "no: \(SessionCardCenter.shared.trace)")
             }
         }
@@ -370,7 +376,8 @@ struct TimerDial: View {
                 .trim(from: 0, to: over ? 1 : share)
                 .stroke(over ? Palette.over : color, style: StrokeStyle(lineWidth: line, lineCap: theme.pixel ? .butt : .round))
                 .rotationEffect(.degrees(-90))
-                .animation(.linear(duration: 0.22), value: share)
+                // it moves once a second, like the hand of a watch; gliding all the time would keep the whole iPad busy
+                .animation(WorldEngine.shared.lively ? .easeOut(duration: 0.24) : nil, value: share)
                 .animation(.easeInOut(duration: 0.3), value: over)
             VStack(spacing: diameter * 0.012) {
                 Text(status)
@@ -381,7 +388,7 @@ struct TimerDial: View {
                 SteadyClock(text: engine.displayTime, size: diameter * (engine.displayTime.count > 5 ? 0.17 : 0.235))
                     .font(theme.numberFont(diameter * (engine.displayTime.count > 5 ? 0.17 : 0.235)))
                     .foregroundStyle(over ? Palette.over : (engine.isPaused && !done ? Color.secondary : Color.primary))
-                    .animation(.snappy(duration: 0.25), value: engine.displayTime)
+                    .animation(WorldEngine.shared.lively ? .snappy(duration: 0.25) : nil, value: engine.displayTime)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Text(verbatim: engine.displayTime))
                     .accessibilityIdentifier("timerLabel")

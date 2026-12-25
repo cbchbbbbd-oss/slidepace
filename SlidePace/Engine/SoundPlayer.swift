@@ -41,6 +41,7 @@ final class SoundPlayer: ObservableObject {
         bell.currentTime = 0
         bell.play()
         playCount += 1
+        letGo(bell)
     }
 
     func stopRinging() { if bell?.isPlaying == true { bell?.setVolume(0, fadeDuration: 0.4); DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { [weak self] in self?.bell?.stop(); self?.bell?.volume = 1 } } }
@@ -60,5 +61,11 @@ final class SoundPlayer: ObservableObject {
         p.currentTime = 0
         p.play()
         playCount += 1
+        letGo(p)
+    }
+
+    /// A player that has finished still holds on to the speakers until it is stopped.
+    private func letGo(_ p: AVAudioPlayer) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + p.duration + 0.5) { if !p.isPlaying { p.stop() } }
     }
 }

@@ -1,5 +1,6 @@
 import UIKit
 import MetalKit
+import ImageIO
 
 /// One world: a picture, two small maps of what moves in it, and the numbers for the shader.
 /// (Resources/Worlds: worlds.json and world.shader; the maps are made by tools/worlds.)
@@ -10,6 +11,8 @@ struct WorldScene: Equatable {
     var map1: URL?
     /// Which way things flow, and what sways in the wind.
     var map2: URL?
+    /// The sails of a mill.
+    var sprite: URL? = nil
     var values: [String: [Float]] = [:]
     /// More things in the air: each layer changes a few of the values.
     var layers: [[String: [Float]]] = []
@@ -84,7 +87,8 @@ final class WorldRenderer: @unchecked Sendable {
         var image: MTLTexture
         var map1: MTLTexture
         var map2: MTLTexture
-        var bytes: Int { image.allocatedSize + map1.allocatedSize + map2.allocatedSize }
+        var sprite: MTLTexture
+        var bytes: Int { image.allocatedSize + map1.allocatedSize + map2.allocatedSize + sprite.allocatedSize }
     }
 
     /// What changes from frame to frame.
@@ -150,15 +154,38 @@ final class WorldRenderer: @unchecked Sendable {
     }
 
     func load(_ s: WorldScene) async throws -> Loaded {
-        let loader = MTKTextureLoader(device: device)
-        func one(_ u: URL, mips: Bool) async throws -> MTLTexture {
-            try await loader.newTexture(URL: u, options: [.SRGB: false, .generateMipmaps: mips, .textureUsage: MTLTextureUsage.shaderRead.rawValue, .textureStorageMode: MTLStorageMode.private.rawValue])
-        }
+        func one(_ u: URL, mips: Bool) async throws -> MTLTexture { try await picture(u, mips: mips) }
         let image = try await one(s.image, mips: true)
-        var m1 = nothing, m2 = nothing
+        var m1 = nothing, m2 = nothing, sprite = nothing
         if let u = s.map1 { m1 = try await one(u, mips: false) }
         if let u = s.map2 { m2 = try await one(u, mips: false) }
-        return Loaded(scene: s, image: image, map1: m1, map2: m2)
+        if let u = s.sprite { sprite = try await one(u, mips: true) }
+        return Loaded(scene: s, image: image, map1: m1, map2: m2, sprite: sprite)
+    }
+
+    /// Any kind of picture file, as plain numbers on the graphics chip (kept there in its own packed form, which is cheapest to read).
+    private func picture(_ u: URL, mips: Bool) async throws -> MTLTexture {
+        guard let source = CGImageSourceCreateWithURL(u as CFURL, nil), let i = CGImageSourceCreateImageAtIndex(source, 0, [kCGImageSourceShouldCache: false] as CFDictionary),
+              let space = CGColorSpace(name: CGColorSpace.sRGB) else { throw Failure.noTexture }
+        let w = i.width, h = i.height, row = (w * 4 + 255) / 256 * 256
+        guard let numbers = device.makeBuffer(length: row * h, options: .storageModeShared),
+              let c = CGContext(data: numbers.contents(), width: w, height: h, bitsPerComponent: 8, bytesPerRow: row, space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { throw Failure.noTexture }
+        c.interpolationQuality = .none
+        c.setBlendMode(.copy)
+        c.draw(i, in: CGRect(x: 0, y: 0, width: w, height: h))
+        let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: w, height: h, mipmapped: mips)
+        d.usage = .shaderRead
+        d.storageMode = .private
+        guard let t = device.makeTexture(descriptor: d), let buffer = queue.makeCommandBuffer(), let e = buffer.makeBlitCommandEncoder() else { throw Failure.noTexture }
+        e.copy(from: numbers, sourceOffset: 0, sourceBytesPerRow: row, sourceBytesPerImage: row * h, sourceSize: MTLSize(width: w, height: h, depth: 1), to: t, destinationSlice: 0, destinationLevel: 0, destinationOrigin: MTLOrigin())
+        if mips { e.generateMipmaps(for: t) }
+        e.endEncoding()
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            buffer.addCompletedHandler { _ in done.resume() }
+            buffer.commit()
+        }
+        guard buffer.status == .completed else { throw Failure.noTexture }
+        return t
     }
 
     func uniforms(_ l: Loaded, _ m: Moment, size: CGSize) -> WorldUniforms {
@@ -180,7 +207,7 @@ final class WorldRenderer: @unchecked Sendable {
     func draw(_ l: Loaded, _ m: Moment, size: CGSize, pass: MTLRenderPassDescriptor, into buffer: MTLCommandBuffer) {
         guard size.width > 1, size.height > 1, let e = buffer.makeRenderCommandEncoder(descriptor: pass) else { return }
         let base = uniforms(l, m, size: size)
-        for (i, t) in [l.image, l.map1, l.map2, noise].enumerated() {
+        for (i, t) in [l.image, l.map1, l.map2, noise, l.sprite].enumerated() {
             e.setFragmentTexture(t, index: i)
             e.setVertexTexture(t, index: i)
         }
@@ -252,9 +279,10 @@ final class WorldRenderer: @unchecked Sendable {
     constexpr sampler s_m1(filter::linear, address::clamp_to_edge);
     constexpr sampler s_m2(filter::linear, address::clamp_to_edge);
     constexpr sampler s_noi(filter::linear, address::repeat);
+    constexpr sampler s_spr(filter::linear, mip_filter::linear, address::clamp_to_edge);
     #define TEXL(t, uv, l) t.sample(s_##t, uv, level(l))
-    #define T_ARGS , texture2d<float> img, texture2d<float> m1, texture2d<float> m2, texture2d<float> noi, constant U& u
-    #define T_PASS , img, m1, m2, noi, u
+    #define T_ARGS , texture2d<float> img, texture2d<float> m1, texture2d<float> m2, texture2d<float> noi, texture2d<float> spr, constant U& u
+    #define T_PASS , img, m1, m2, noi, spr, u
 
     """
 
@@ -269,8 +297,8 @@ final class WorldRenderer: @unchecked Sendable {
         return o;
     }
     fragment float4 worldFragment(WorldV v [[stage_in]], constant U& u [[buffer(0)]], texture2d<float> img [[texture(0)]], texture2d<float> m1 [[texture(1)]],
-                                  texture2d<float> m2 [[texture(2)]], texture2d<float> noi [[texture(3)]]) {
-        return float4(worldColor(v.p, img, m1, m2, noi, u), 1.0);
+                                  texture2d<float> m2 [[texture(2)]], texture2d<float> noi [[texture(3)]], texture2d<float> spr [[texture(4)]]) {
+        return float4(worldColor(v.p, img, m1, m2, noi, spr, u), 1.0);
     }
 
     struct AirV { float4 pos [[position]]; float2 q; float2 at; float4 a [[flat]]; };

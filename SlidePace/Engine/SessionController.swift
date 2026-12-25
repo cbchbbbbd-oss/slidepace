@@ -15,6 +15,7 @@ final class SessionController: ObservableObject, Identifiable {
     private let settings: AppSettings
     private let sound: SoundPlayer
     private var timer: Timer?
+    private var ticking = false
     private var lastLiveSave = Date.distantPast
     private var cancellables = Set<AnyCancellable>()
     static let reminderID = "slidepace.slide-reminder"
@@ -54,17 +55,17 @@ final class SessionController: ObservableObject, Identifiable {
         engine.onAlert = { [weak self] in self?.playAlert() }
         engine.onChange = { [weak self] in self?.engineChanged() }
         floating.autoFloat = settings.autoFloat
-        settings.$autoFloat.sink { [weak self] v in self?.floating.autoFloat = v }.store(in: &cancellables)
+        settings.$autoFloat.sink { [weak self] v in self?.floating.autoFloat = v; self?.floating.refresh(force: true) }.store(in: &cancellables)
         settings.$sessionCard.dropFirst().sink { [weak self] on in guard let self else { return }; self.card.begin(self, enabled: on) }.store(in: &cancellables)
         // the floating window came or went while the app is in the background
-        floating.$isActive.dropFirst().sink { [weak self] _ in DispatchQueue.main.async { self?.tellOutside() } }.store(in: &cancellables)
+        floating.$isActive.dropFirst().sink { [weak self] _ in DispatchQueue.main.async { self?.tellOutside(); self?.tickLater() } }.store(in: &cancellables)
         settings.$repeatSeconds.sink { [weak self] v in self?.engine.repeatInterval = Double(v) }.store(in: &cancellables)
 
         AudioSessionManager.activate()
         floating.attach(engine)
         UIApplication.shared.isIdleTimerDisabled = settings.keepAwake
         saveLive()
-        if startTimer { startTicking() }
+        if startTimer { ticking = true; tickLater() }
         card.begin(self, enabled: settings.sessionCard)
         if !LaunchOptions.isUITest && !LaunchOptions.isUnitTest {
             let asksForAlarm = engine.isCountdown && settings.bellBreaksThrough
@@ -75,10 +76,16 @@ final class SessionController: ObservableObject, Identifiable {
         }
     }
 
-    private func startTicking() {
-        let t = Timer(timeInterval: 0.2, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.tick() }
+    /// Wakes up when the second on screen changes, and not once more: nothing runs in between, and nothing at all while paused.
+    /// Only the floating window wants a frame twice as often, paused or not.
+    private func tickLater() {
+        timer?.invalidate()
+        timer = nil
+        guard ticking, !engine.isFinished, let wait = floating.isActive ? min(0.5, engine.untilNextSecond ?? 0.5) : engine.untilNextSecond else { return }
+        let t = Timer(timeInterval: wait + 0.004, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated { self?.tick(); self?.tickLater() }
         }
+        t.tolerance = 0.015
         RunLoop.main.add(t, forMode: .common)
         timer = t
     }
@@ -87,7 +94,7 @@ final class SessionController: ObservableObject, Identifiable {
         engine.tick()
         // no frames are drawn for a window nobody sees
         if floating.autoFloat || floating.isActive { floating.refresh() }
-        if !engine.isPaused, Date().timeIntervalSince(lastLiveSave) > 10 { saveLive() }
+        if !engine.isPaused, Date().timeIntervalSince(lastLiveSave) > 30 { saveLive() }
     }
 
     /// The session on screen (for the Shortcuts / AssistiveTouch actions).
@@ -149,6 +156,7 @@ final class SessionController: ObservableObject, Identifiable {
     }
 
     private func shutDown() {
+        ticking = false
         timer?.invalidate()
         timer = nil
         if SessionController.current === self { SessionController.current = nil }
@@ -175,6 +183,7 @@ final class SessionController: ObservableObject, Identifiable {
             cancelReminder()
             card.removeQuiet()
             engine.tick()
+            tickLater()
             if card.isShowing { card.update(self) }
             floating.refresh(force: true)
         default:
@@ -299,6 +308,7 @@ final class SessionController: ObservableObject, Identifiable {
         floating.refresh(force: true)
         card.update(self)
         tellOutside()   // changed from the card, the notification or the floating window
+        tickLater()
     }
 
     private func saveLive() {

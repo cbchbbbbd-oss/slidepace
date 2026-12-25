@@ -308,7 +308,7 @@ final class PlanningTests: XCTestCase {
         XCTAssertEqual(fresh.lesson(p.id)?.isDone, true)
         XCTAssertEqual(fresh.lesson(p.id)?.pages, 20)
         XCTAssertEqual(fresh.coffeeCount(), 2)
-        XCTAssertEqual(Set(fresh.achievements.map(\.id)), Set(store.achievements.map(\.id)))
+        XCTAssertEqual(Set(fresh.achievements.map { $0.key + $0.detail }), Set(store.achievements.map { $0.key + $0.detail }))   // (in the morning one more is won right after)
         XCTAssertTrue(fresh.celebrations.isEmpty, "restored achievements don't pop again")
         XCTAssertNotNil(fresh.todaysChallenge())
         XCTAssertEqual(newSettings.themeID, "midnight-green")

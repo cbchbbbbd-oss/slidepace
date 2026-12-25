@@ -4,6 +4,7 @@
 // img  the picture                       noi  smooth random numbers (256 x 256, repeats)
 // m1   r depth (1 = near)  g what flows  b what glows (with flames: 0.5 nothing, darker small lights, brighter fire and what it lights)
 // m2   rg direction of flow (0.5 = still)  b what sways in the wind
+// spr  a wheel (the sails of a mill): its colours on the left half, how solid it is on the right half
 
 struct U {
     vec2 size;      // pixels on screen
@@ -34,6 +35,8 @@ struct U {
     vec2 breatheAt;
     float breatheSize;
     float bob;      // a ship rising and falling on the sea
+    float wheel;    // how fast the sails of the mills turn
+    vec3 wheelA, wheelB, wheelC;   // where each stands and how far it reaches (in heights of the picture)
     float pixels;   // drawn as this many squares across
     float exposure, contrast, saturation, warmth, vignette, shade;
     float soft;     // out of focus
@@ -163,6 +166,16 @@ vec3 grade(vec3 c, vec2 p, constant_ U_ u) {
     return clamp(c, 0.0, 1.0) * u.shade;
 }
 
+vec4 sails(vec2 uv, vec3 w, float turn T_ARGS) {
+    if (w.z <= 0.0) return vec4(0.0);
+    vec2 d = (uv - w.xy) * vec2(u.image.x / u.image.y, 1.0) / w.z;
+    if (dot(d, d) >= 1.0) return vec4(0.0);
+    float c = cos(turn), s = sin(turn), far = max(0.0, log2(u.wheelA.z / w.z));
+    vec2 q = vec2(c * d.x + s * d.y, c * d.y - s * d.x) * 0.5 + 0.5;
+    vec2 e = vec2(clamp(q.x, 0.01, 0.99) * 0.5, q.y);
+    return vec4(mix(TEXL(spr, e, far).xyz, vec3(0.62, 0.74, 0.84), min(0.30, far * 0.10)), TEXL(spr, e + vec2(0.5, 0.0), far).x);
+}
+
 vec3 worldColor(vec2 p T_ARGS) {
     float t = u.time;
     float asp = u.image.x / u.image.y;
@@ -250,6 +263,10 @@ vec3 worldColor(vec2 p T_ARGS) {
         col = mix(c0, c1, abs(1.0 - 2.0 * f0));
     } else {
         col = TEXL(img, uv, blur).xyz;
+    }
+    if (u.wheel > 0.0) {
+        vec4 a1 = sails(uv, u.wheelA, t * u.wheel T_PASS), a2 = sails(uv, u.wheelB, t * u.wheel * 1.25 + 0.5 T_PASS), a3 = sails(uv, u.wheelC, t * u.wheel * 1.1 + 1.1 T_PASS);
+        col = mix(mix(mix(col, a3.xyz, a3.w), a2.xyz, a2.w), a1.xyz, a1.w);
     }
     vec3 still = col;
 
@@ -349,7 +366,7 @@ vec3 worldColor(vec2 p T_ARGS) {
 
 // ---------------------------------------------------------------- what floats in the air
 // kind: 1 snow 2 rain 3 petals 4 leaves 5 embers 6 fireflies 7 dust in the light 8 bubbles 9 blown sand 10 shooting stars
-//       11 paper lanterns (every second one is the reflection of the one before) 12 birds or bats
+//       11 paper lanterns (every second one is the reflection of the one before) 12 birds or bats 13 smoke from partFrom, partGlow high
 
 struct Part { vec2 at; vec2 axisX; vec2 axisY; float depth; float alpha; float seed; float turn; };
 
@@ -370,7 +387,17 @@ Part_ partAt(int i, constant_ U_ u) {
         at.x = fract(h1 + u.wind * t * (0.4 + z) * 0.12 + sin(t * (0.3 + h4 * 0.5) + h1 * 30.0) * 0.012 * (1.0 + z * 2.0)) * 1.2 - 0.1;
         s = mix(0.0016, 0.0085, z * z) * u.partSize;
         a = mix(0.35, 0.95, h4) * mix(1.0, 0.55, z * z);
+    } else if (k == 13) {                         // smoke and steam
+        float up = fract(h2 + t * mix(0.030, 0.060, h4));
+        vec2 lo = cover(vec2(0.0), u), hi = cover(vec2(1.0), u);
+        vec2 q = u.partFrom + vec2((h1 - 0.5) * u.partSpread * (0.35 + up) + 0.07 * up * up * u.wind + 0.010 * up * sin(up * 7.0 + h3 * 20.0 + t * 0.4), -up * u.partGlow);
+        at = (q - lo) / (hi - lo);
+        s = mix(0.010, 0.050, up) * u.partSize * (0.7 + 0.6 * h3);
+        rot = h1 * 6.28 + up * 2.0;
+        z = 0.55;
+        a = sstep(0.0, 0.18, up) * sstep(1.0, 0.30, up) * 0.20;
     } else if (k == 2) {                          // rain
+        if (u.partGlow > 0.0) z *= u.partGlow;    // only far away: behind a window
         float v = mix(1.1, 2.3, z);
         at.y = fract(h2 + t * v * 0.62) * 1.4 - 0.2;
         at.x = fract(h1 + u.wind * (at.y * 0.12)) * 1.2 - 0.1;
@@ -553,6 +580,7 @@ vec4 partColor(vec2 q, Part_ o, vec3 scene, constant_ U_ u) {
     if (k == 12) { a *= bird(q, o.turn); return vec4(u.partColor * a * u.shade, a); }
     if (k == 1) { a *= sstep(1.0, mix(0.35, 0.0, o.depth), r); return vec4(u.partColor * u.shade * a, a * 0.9); }
     if (k == 2 || k == 9) { a *= sstep(1.0, 0.1, abs(q.y)) * sstep(1.0, 0.2, abs(q.x)); return vec4(u.partColor * u.shade * a, a * 0.5); }
+    if (k == 13) { a *= exp(-r * r * 3.0) * sstep(1.0, 0.55, r); return vec4(u.partColor * u.shade * a, a); }
     if (k == 5) { float g = exp(-r * r * 5.0) + 0.9 * sstep(0.42, 0.18, r); return vec4(mix(u.partColor2, u.partColor, o.seed) * g * a * u.shade, 0.0); }
     if (k == 6) { float g = exp(-r * r * 7.0) * 0.55 + sstep(0.26, 0.05, r); return vec4(u.partColor * g * a * u.shade, 0.0); }
     if (k == 7) { float disc = sstep(1.0, 0.82, r) * (0.55 + 0.45 * sstep(0.55, 0.95, r)); float g = mix(exp(-r * r * 4.0), disc, sstep(0.25, 0.6, o.depth)); return vec4(u.partColor * g * a * 0.55 * u.shade, 0.0); }

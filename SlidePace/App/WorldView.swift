@@ -59,6 +59,10 @@ final class WorldEngine: NSObject, ObservableObject, MTKViewDelegate {
     private var touched = ProcessInfo.processInfo.systemUptime
     private var restCheck: Timer?
     private(set) var resting = false
+    /// Nobody has touched the study screen for a while: its background turns down the light. The screen itself is the hungriest part of an iPad.
+    @Published private(set) var dim = false
+    /// Someone is looking, or was a moment ago: small movements are worth it.
+    var lively: Bool { ProcessInfo.processInfo.systemUptime - touched < WorldEngine.studyRest }
 
     struct Options: Equatable {
         var id = "dark"
@@ -160,7 +164,7 @@ final class WorldEngine: NSObject, ObservableObject, MTKViewDelegate {
         awake()
         if was { push() }
     }
-    private func awake() { touched = ProcessInfo.processInfo.systemUptime; resting = false }
+    private func awake() { touched = ProcessInfo.processInfo.systemUptime; resting = false; if dim { dim = false } }
     private func say(_ s: String) { if state != s { state = s } }
 
     var allowed: Bool {
@@ -229,7 +233,7 @@ final class WorldEngine: NSObject, ObservableObject, MTKViewDelegate {
     // MARK: Resting
 
     private func watch(_ on: Bool) {
-        guard on, wanted.rests, hosts.last?.view != nil else { restCheck?.invalidate(); restCheck = nil; return }
+        guard on || (resting && !dim && hosts.last?.view?.calm == true), wanted.rests, hosts.last?.view != nil else { restCheck?.invalidate(); restCheck = nil; return }
         guard restCheck == nil else { return }
         let t = Timer(timeInterval: 5, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.restIfIdle() } }
         t.tolerance = 2
@@ -239,7 +243,13 @@ final class WorldEngine: NSObject, ObservableObject, MTKViewDelegate {
 
     private func restIfIdle() {
         let calm = hosts.last?.view?.calm ?? false
-        guard playing, wanted.rests, !resting, ProcessInfo.processInfo.systemUptime - touched > (calm ? WorldEngine.studyRest : WorldEngine.homeRest) else { return }
+        let idle = ProcessInfo.processInfo.systemUptime - touched
+        guard playing, wanted.rests else { return }
+        if resting {
+            if calm, idle > WorldEngine.studyRest * 2.4 { dim = true; watch(false) }
+            return
+        }
+        guard idle > (calm ? WorldEngine.studyRest : WorldEngine.homeRest) else { return }
         resting = true          // draw() glides to a halt and then pauses the view
         film?.play(false)
         watch(false)

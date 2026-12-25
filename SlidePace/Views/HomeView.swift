@@ -445,7 +445,10 @@ struct HomeHeader: View {
         // a soft veil under the words, so blossoms and leaves behind them never eat the small text
         .background {
             if settings.worldOn {
-                RoundedRectangle(cornerRadius: 60).fill(theme.bg).opacity(0.62).padding(.horizontal, -40).padding(.vertical, -10).blur(radius: 38)
+                // (painted, not blurred: a blur over a moving picture is worked out again for every frame)
+                EllipticalGradient(stops: [.init(color: theme.bg.opacity(0.64), location: 0), .init(color: theme.bg.opacity(0.56), location: 0.5), .init(color: theme.bg.opacity(0.24), location: 0.8), .init(color: theme.bg.opacity(0), location: 1)],
+                                   center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
+                    .padding(.horizontal, -110).padding(.vertical, -70)
                     .allowsHitTesting(false).accessibilityHidden(true)
             }
         }

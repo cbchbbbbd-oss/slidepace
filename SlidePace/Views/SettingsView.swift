@@ -44,6 +44,7 @@ struct SettingsView: View {
             dataSection
             if !store.archivedSubjects.isEmpty { archivedSection }
             Section {
+                NavigationLink { CreditsScreen() } label: { Label("Pictures and thanks", systemImage: "photo.artframe") }.accessibilityIdentifier("credits")
                 LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "2.0")
             }
             }

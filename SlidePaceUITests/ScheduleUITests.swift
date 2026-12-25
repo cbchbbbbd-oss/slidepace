@@ -197,6 +197,35 @@ final class ScheduleUITests: SlidePaceUITestCase {
         XCTAssertGreaterThan(Double(label("worldClock")) ?? 0, a)
     }
 
+    /// While you study the iPad sleeps between seconds: one short wake-up each, a darker background after a while, and nothing at all in a pause.
+    func testStudyingIsLightOnTheBattery() {
+        launch(extra: ["-seedDemo", "-liveWorld", "-worldRest", "5", "-countdownSeconds", "900"])
+        tap("dayStart")
+        wait("timerLabel", timeout: 15)
+        waitLabel("worldDim", equals: "yes", timeout: 40)
+        shot("session-resting")
+        func measure(_ seconds: UInt32) -> (ticks: Int, cpu: Double) {
+            let t = Int(label("ticks")) ?? 0, c = Double(label("cpuTime")) ?? 0
+            sleep(seconds)
+            return ((Int(label("ticks")) ?? 0) - t, (Double(label("cpuTime")) ?? 0) - c)
+        }
+        let study = measure(30)
+        XCTAssertGreaterThanOrEqual(study.ticks, 25)
+        XCTAssertLessThanOrEqual(study.ticks, 60, "it wakes up once a second")
+        let note = XCTAttachment(string: "30 s of study at rest: \(study.ticks) wake-ups, \(String(format: "%.2f", study.cpu)) s of processor time (\(Int(study.cpu / 30 * 100))%)")
+        note.name = "battery"; note.lifetime = .keepAlways; add(note)
+        // a finger brings the light back
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.08, dy: 0.6)).tap()
+        waitLabel("worldDim", equals: "no", timeout: 5)
+        shot("session-awake")
+        tap("pauseButton")
+        waitLabel("dialStatus", contains: "paused")
+        XCTAssertEqual(measure(6).ticks, 0, "a pause is really a pause")
+        tap("pauseButton")
+        waitLabel("dialStatus", contains: "remaining")
+        XCTAssertGreaterThan(measure(4).ticks, 2)
+    }
+
     /// A picture from the photo library becomes the background, is adjusted, survives a restart and can be deleted.
     func testMyOwnBackground() {
         launch(extra: ["-seedDemo"])
