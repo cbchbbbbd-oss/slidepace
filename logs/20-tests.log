@@ -1,0 +1,473 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project SlidePace.xcodeproj -scheme SlidePace -destination id=D75CA989-7FAF-4E1E-9D91-B81FA72BA7BE -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:SlidePaceUITests/RoundsUITests/testDiagnoseTheCross" -test-timeouts-enabled YES -default-test-execution-time-allowance 2400 -maximum-test-execution-time-allowance 2700 -resultBundlePath /Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+Writing result bundle at path:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:D75CA989-7FAF-4E1E-9D91-B81FA72BA7BE, OS:26.5, name:SlidePaceTest }
+{ platform:iOS Simulator, arch:x86_64, id:D75CA989-7FAF-4E1E-9D91-B81FA72BA7BE, OS:26.5, name:SlidePaceTest }
+2026-12-25 10:47:42.069734+0000 SlidePaceUITests-Runner[11722:37899] [Default] Running tests...
+2026-12-25 10:47:42.155332+0000 SlidePaceUITests-Runner[11722:37899] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+2026-12-25 10:47:42.160341+0000 SlidePaceUITests-Runner[11722:38424] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-25 10:47:42.205314+0000 SlidePaceUITests-Runner[11722:38427] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+objc[11722]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x10bad0310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10addc398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-25 10:47:52.743.
+Test Suite 'SlidePaceUITests.xctest' started at 2026-12-25 10:47:52.744.
+Test Suite 'RoundsUITests' started at 2026-12-25 10:47:52.744.
+Test Case '-[SlidePaceUITests.RoundsUITests testDiagnoseTheCross]' started.
+    t =     0.00s Start Test at 2026-12-25 10:47:52.746
+    t =     0.00s Set Up
+    t =     0.01s     Setting device orientation to Portrait
+    t =     0.01s         Device orientation changed to Portrait
+    t =     0.07s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     0.12s         Wait for com.apple.springboard to idle
+2026-12-25 10:48:00.757 xcodebuild[9573:31992] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-25 10:48:00.757 xcodebuild[9573:31992] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     0.30s     Setting device orientation to Landscape Left
+    t =     0.30s         Device orientation changed to Landscape Left
+    t =     0.80s         Interface orientation changed to Landscape Right
+    t =     1.32s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     1.67s         Wait for com.apple.springboard to idle
+    t =     1.76s Terminate io.github.mohammedalsaifm4.slidepace:0
+    t =     1.76s Open io.github.mohammedalsaifm4.slidepace
+    t =     1.76s     Launch io.github.mohammedalsaifm4.slidepace
+    t =    15.50s         Setting up automation session
+    t =    17.49s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    23.33s Waiting 6.0s for "subject-Pathology" Any to exist
+    t =    24.39s     Checking `Expect predicate `existsNoRetry == 1` for object "subject-Pathology" Any`
+    t =    24.39s         Checking existence of `"subject-Pathology" Any`
+    t =    24.90s Waiting 5.0s for "subject-Pathology" Any to exist
+    t =    25.97s     Checking `Expect predicate `existsNoRetry == 1` for object "subject-Pathology" Any`
+    t =    25.97s         Checking existence of `"subject-Pathology" Any`
+    t =    26.18s Tap "subject-Pathology" Any
+    t =    26.18s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    26.19s     Find the "subject-Pathology" Any
+    t =    26.32s     Check for interrupting elements affecting "subject-Pathology" Button
+    t =    27.41s         Wait for com.apple.springboard to idle
+    t =    27.52s     Synthesize event
+    t =    28.02s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    58.68s Waiting 6.0s for "startButton" Any to exist
+    t =    59.71s     Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =    59.72s         Checking existence of `"startButton" Any`
+    t =    60.99s Waiting 5.0s for "startButton" Any to exist
+    t =    62.00s     Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =    62.00s         Checking existence of `"startButton" Any`
+    t =    66.30s         Capturing element debug description
+    t =    66.30s     Checking existence of `"startButton" Any`
+    t =    76.85s Tap "Countdown" Button
+    t =    76.85s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    76.86s     Find the "Countdown" Button
+    t =    83.23s     Check for interrupting elements affecting "Countdown" Button
+    t =    83.77s         Wait for com.apple.springboard to idle
+    t =    83.89s     Synthesize event
+    t =    84.30s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    85.54s Waiting 6.0s for "plannedFile-Cell injury.pdf" Any to exist
+    t =    86.57s     Checking `Expect predicate `existsNoRetry == 1` for object "plannedFile-Cell injury.pdf" Any`
+    t =    86.57s         Checking existence of `"plannedFile-Cell injury.pdf" Any`
+    t =    91.36s Waiting 5.0s for "plannedFile-Cell injury.pdf" Any to exist
+    t =    92.36s     Checking `Expect predicate `existsNoRetry == 1` for object "plannedFile-Cell injury.pdf" Any`
+    t =    92.36s         Checking existence of `"plannedFile-Cell injury.pdf" Any`
+    t =    96.24s Tap "plannedFile-Cell injury.pdf" Any
+    t =    96.24s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    96.27s     Find the "plannedFile-Cell injury.pdf" Any
+    t =    99.79s     Check for interrupting elements affecting "plannedFile-Cell injury.pdf" Button
+    t =   100.04s         Wait for com.apple.springboard to idle
+    t =   100.16s     Synthesize event
+    t =   100.17s         Scroll element to visible
+    t =   100.20s         Find the "plannedFile-Cell injury.pdf" Button
+    t =   103.80s         Computed hit point {447, 495.25} after scrolling to visible
+    t =   104.16s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   104.68s Waiting 6.0s for "plannedFile-Neoplasia I.pdf" Any to exist
+    t =   105.73s     Checking `Expect predicate `existsNoRetry == 1` for object "plannedFile-Neoplasia I.pdf" Any`
+    t =   105.73s         Checking existence of `"plannedFile-Neoplasia I.pdf" Any`
+    t =   108.82s Waiting 5.0s for "plannedFile-Neoplasia I.pdf" Any to exist
+    t =   109.83s     Checking `Expect predicate `existsNoRetry == 1` for object "plannedFile-Neoplasia I.pdf" Any`
+    t =   109.83s         Checking existence of `"plannedFile-Neoplasia I.pdf" Any`
+    t =   112.39s Tap "plannedFile-Neoplasia I.pdf" Any
+    t =   112.39s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   112.40s     Find the "plannedFile-Neoplasia I.pdf" Any
+    t =   115.11s     Check for interrupting elements affecting "plannedFile-Neoplasia I.pdf" Button
+    t =   115.41s         Wait for com.apple.springboard to idle
+    t =   115.62s     Synthesize event
+    t =   115.96s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   115.99s Waiting 6.0s for "startFileField" Any to exist
+    t =   117.01s     Checking `Expect predicate `existsNoRetry == 1` for object "startFileField" Any`
+    t =   117.01s         Checking existence of `"startFileField" Any`
+    t =   118.04s Waiting 5.0s for "startFileField" Any to exist
+    t =   119.09s     Checking `Expect predicate `existsNoRetry == 1` for object "startFileField" Any`
+    t =   119.10s         Checking existence of `"startFileField" Any`
+    t =   120.47s Tap "startFileField" Any
+    t =   120.47s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   120.47s     Find the "startFileField" Any
+    t =   121.86s     Check for interrupting elements affecting "startFileField" TextField
+    t =   122.07s         Wait for com.apple.springboard to idle
+    t =   122.19s     Synthesize event
+    t =   122.51s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   130.41s Type 'Extra slides' into "startFileField" TextField
+    t =   130.41s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   130.80s     Find the "startFileField" TextField
+    t =   137.11s     Check for interrupting elements affecting "startFileField" TextField
+    t =   137.51s         Wait for com.apple.springboard to idle
+    t =   137.76s     Synthesize event
+    t =   138.22s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   138.24s Waiting 6.0s for "partAdd" Any to exist
+    t =   139.31s     Checking `Expect predicate `existsNoRetry == 1` for object "partAdd" Any`
+    t =   139.32s         Checking existence of `"partAdd" Any`
+    t =   142.49s Waiting 5.0s for "partAdd" Any to exist
+    t =   143.53s     Checking `Expect predicate `existsNoRetry == 1` for object "partAdd" Any`
+    t =   143.53s         Checking existence of `"partAdd" Any`
+    t =   147.76s         Capturing element debug description
+    t =   147.76s     Checking existence of `"partAdd" Any`
+    t =   152.33s Tap "partAdd" Any
+    t =   152.33s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   152.33s     Find the "partAdd" Any
+    t =   154.88s     Check for interrupting elements affecting "partAdd" Button
+    t =   155.11s         Wait for com.apple.springboard to idle
+    t =   155.30s     Synthesize event
+    t =   155.68s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   157.03s Checking `Expect predicate `label == "Extra slides"` for object "part-2-name" Any`
+    t =   157.03s     Find the "part-2-name" Any
+    t =   159.88s Waiting 6.0s for "part-0-pages" Any to exist
+    t =   160.92s     Checking `Expect predicate `existsNoRetry == 1` for object "part-0-pages" Any`
+    t =   160.92s         Checking existence of `"part-0-pages" Any`
+    t =   166.15s     Checking existence of `"part-0-pages" Any`
+    t =   171.23s Waiting 5.0s for "part-0-pages" Any to exist
+    t =   172.25s     Checking `Expect predicate `existsNoRetry == 1` for object "part-0-pages" Any`
+    t =   172.25s         Checking existence of `"part-0-pages" Any`
+    t =   174.31s Tap "part-0-pages" Any
+    t =   174.31s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   174.31s     Find the "part-0-pages" Any
+    t =   176.18s     Check for interrupting elements affecting "part-0-pages" TextField
+    t =   176.42s         Wait for com.apple.springboard to idle
+    t =   176.55s     Synthesize event
+    t =   176.87s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   177.42s Find the "part-0-pages" TextField
+    t =   180.38s Type '40' into "part-0-pages" TextField
+    t =   180.38s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   180.40s     Find the "part-0-pages" TextField
+    t =   183.22s     Check for interrupting elements affecting "part-0-pages" TextField
+    t =   183.42s         Wait for com.apple.springboard to idle
+    t =   183.56s     Synthesize event
+    t =   183.81s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   183.82s Waiting 6.0s for "part-1-pages" Any to exist
+    t =   184.85s     Checking `Expect predicate `existsNoRetry == 1` for object "part-1-pages" Any`
+    t =   184.85s         Checking existence of `"part-1-pages" Any`
+    t =   186.95s Waiting 5.0s for "part-1-pages" Any to exist
+    t =   187.98s     Checking `Expect predicate `existsNoRetry == 1` for object "part-1-pages" Any`
+    t =   187.99s         Checking existence of `"part-1-pages" Any`
+    t =   190.19s Tap "part-1-pages" Any
+    t =   190.19s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   190.20s     Find the "part-1-pages" Any
+    t =   192.06s     Check for interrupting elements affecting "part-1-pages" TextField
+    t =   192.32s         Wait for com.apple.springboard to idle
+    t =   192.51s     Synthesize event
+    t =   192.86s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   193.21s Find the "part-1-pages" TextField
+    t =   195.24s Type '25' into "part-1-pages" TextField
+    t =   195.24s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   195.25s     Find the "part-1-pages" TextField
+    t =   197.10s     Check for interrupting elements affecting "part-1-pages" TextField
+    t =   197.37s         Wait for com.apple.springboard to idle
+    t =   197.50s     Synthesize event
+    t =   198.76s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   199.27s Get number of matches for: Descendants matching type Keyboard
+    t =   199.52s Checking existence of `Keyboard (First Match)`
+    t =   199.62s Find the Keyboard (First Match)
+    t =   199.70s Find the "part-2-remove" Any
+DIAG round a keyboards 1 (0.0, 589.0, 1376.0, 440.0) (912.0, 403.0, 32.0, 32.0)
+    t =   202.35s Tap "part-2-remove" Any
+    t =   202.35s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   202.36s     Find the "part-2-remove" Any
+    t =   204.22s     Check for interrupting elements affecting "part-2-remove" Button
+    t =   204.42s         Wait for com.apple.springboard to idle
+    t =   204.57s     Synthesize event
+    t =   204.88s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   206.07s Added attachment named 'diag-a-0'
+    t =   206.70s Added attachment named 'diag-a-1'
+    t =   207.26s Added attachment named 'diag-a-2'
+    t =   207.85s Added attachment named 'diag-a-3'
+    t =   208.01s Checking existence of `"part-2-name" Any`
+    t =   209.40s Get number of matches for: Descendants matching type Keyboard
+    t =   209.62s Checking existence of `"part-2-remove" Any`
+    t =   211.09s Find the "part-2-remove" Any
+DIAG after first tap true 1 (912.0, 547.0, 32.0, 32.0)
+    t =   214.08s Checking existence of `"part-2-remove" Any`
+    t =   216.43s Tap "part-2-remove" Any
+    t =   216.43s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   216.43s     Find the "part-2-remove" Any
+    t =   219.23s     Check for interrupting elements affecting "part-2-remove" Button
+    t =   219.43s         Wait for com.apple.springboard to idle
+    t =   219.57s     Synthesize event
+    t =   219.90s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   221.92s Checking existence of `"part-2-name" Any`
+DIAG after second tap false
+    t =   225.30s Added attachment named 'diag-a-second'
+    t =   225.30s Waiting 6.0s for "part-1-pages" Any to exist
+    t =   226.31s     Checking `Expect predicate `existsNoRetry == 1` for object "part-1-pages" Any`
+    t =   226.32s         Checking existence of `"part-1-pages" Any`
+    t =   228.60s Waiting 5.0s for "part-1-pages" Any to exist
+    t =   229.63s     Checking `Expect predicate `existsNoRetry == 1` for object "part-1-pages" Any`
+    t =   229.63s         Checking existence of `"part-1-pages" Any`
+    t =   232.59s Tap "part-1-pages" Any
+    t =   232.59s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   232.60s     Find the "part-1-pages" Any
+    t =   234.95s     Check for interrupting elements affecting "part-1-pages" TextField
+    t =   235.13s         Wait for com.apple.springboard to idle
+    t =   235.49s     Synthesize event
+    t =   235.81s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   235.82s Find the "part-1-pages" TextField
+    t =   239.47s Type '' into "part-1-pages" TextField
+    t =   239.47s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   239.77s     Find the "part-1-pages" TextField
+    t =   242.75s     Check for interrupting elements affecting "part-1-pages" TextField
+    t =   242.93s         Wait for com.apple.springboard to idle
+    t =   243.03s     Synthesize event
+    t =   243.30s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   243.30s Type '26' into "part-1-pages" TextField
+    t =   243.30s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   243.30s     Find the "part-1-pages" TextField
+    t =   246.70s     Check for interrupting elements affecting "part-1-pages" TextField
+    t =   246.88s         Wait for com.apple.springboard to idle
+    t =   247.01s     Synthesize event
+    t =   247.25s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   247.55s Press "part-0-remove" Any for 0.1 seconds
+    t =   247.55s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   247.56s     Find the "part-0-remove" Any
+    t =   249.69s     Check for interrupting elements affecting "part-0-remove" Button
+    t =   249.85s         Wait for com.apple.springboard to idle
+    t =   249.94s     Synthesize event
+    t =   250.34s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   252.36s Checking existence of `"part-1-name" Any`
+    t =   253.80s Get number of matches for: Descendants matching type Keyboard
+DIAG after a press false 1
+    t =   254.40s Added attachment named 'diag-a-press'
+    t =   254.41s Terminate io.github.mohammedalsaifm4.slidepace:12330
+    t =   255.48s Open io.github.mohammedalsaifm4.slidepace
+    t =   255.48s     Launch io.github.mohammedalsaifm4.slidepace
+2026-12-25 10:52:08.300 xcodebuild[9573:31992] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-25 10:52:08.301 xcodebuild[9573:31992] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =   264.08s         Setting up automation session
+    t =   267.17s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   274.61s Waiting 6.0s for "subject-Pathology" Any to exist
+    t =   275.65s     Checking `Expect predicate `existsNoRetry == 1` for object "subject-Pathology" Any`
+    t =   275.65s         Checking existence of `"subject-Pathology" Any`
+    t =   276.06s Waiting 5.0s for "subject-Pathology" Any to exist
+    t =   277.11s     Checking `Expect predicate `existsNoRetry == 1` for object "subject-Pathology" Any`
+    t =   277.11s         Checking existence of `"subject-Pathology" Any`
+    t =   277.30s Tap "subject-Pathology" Any
+    t =   277.30s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   277.31s     Find the "subject-Pathology" Any
+    t =   277.55s     Check for interrupting elements affecting "subject-Pathology" Button
+    t =   277.69s         Wait for com.apple.springboard to idle
+    t =   277.77s     Synthesize event
+    t =   278.11s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   278.87s Waiting 6.0s for "startButton" Any to exist
+    t =   279.90s     Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =   279.90s         Checking existence of `"startButton" Any`
+    t =   281.19s Waiting 5.0s for "startButton" Any to exist
+    t =   282.23s     Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =   282.23s         Checking existence of `"startButton" Any`
+    t =   283.03s Tap "Countdown" Button
+    t =   283.03s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   283.03s     Find the "Countdown" Button
+    t =   283.44s     Check for interrupting elements affecting "Countdown" Button
+    t =   283.58s         Wait for com.apple.springboard to idle
+    t =   283.62s     Synthesize event
+    t =   283.93s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   285.01s Waiting 6.0s for "plannedFile-Cell injury.pdf" Any to exist
+    t =   286.03s     Checking `Expect predicate `existsNoRetry == 1` for object "plannedFile-Cell injury.pdf" Any`
+    t =   286.03s         Checking existence of `"plannedFile-Cell injury.pdf" Any`
+    t =   286.90s Waiting 5.0s for "plannedFile-Cell injury.pdf" Any to exist
+    t =   287.94s     Checking `Expect predicate `existsNoRetry == 1` for object "plannedFile-Cell injury.pdf" Any`
+    t =   287.94s         Checking existence of `"plannedFile-Cell injury.pdf" Any`
+    t =   288.77s Tap "plannedFile-Cell injury.pdf" Any
+    t =   288.77s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   288.79s     Find the "plannedFile-Cell injury.pdf" Any
+    t =   289.63s     Check for interrupting elements affecting "plannedFile-Cell injury.pdf" Button
+    t =   289.75s         Wait for com.apple.springboard to idle
+    t =   289.82s     Synthesize event
+    t =   289.83s         Scroll element to visible
+    t =   289.85s         Find the "plannedFile-Cell injury.pdf" Button
+    t =   290.78s         Computed hit point {447, 495.25} after scrolling to visible
+    t =   291.06s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   291.08s Waiting 6.0s for "plannedFile-Neoplasia I.pdf" Any to exist
+    t =   292.11s     Checking `Expect predicate `existsNoRetry == 1` for object "plannedFile-Neoplasia I.pdf" Any`
+    t =   292.11s         Checking existence of `"plannedFile-Neoplasia I.pdf" Any`
+    t =   292.93s Waiting 5.0s for "plannedFile-Neoplasia I.pdf" Any to exist
+    t =   293.97s     Checking `Expect predicate `existsNoRetry == 1` for object "plannedFile-Neoplasia I.pdf" Any`
+    t =   293.97s         Checking existence of `"plannedFile-Neoplasia I.pdf" Any`
+    t =   294.75s Tap "plannedFile-Neoplasia I.pdf" Any
+    t =   294.76s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   294.76s     Find the "plannedFile-Neoplasia I.pdf" Any
+    t =   295.73s     Check for interrupting elements affecting "plannedFile-Neoplasia I.pdf" Button
+    t =   295.88s         Wait for com.apple.springboard to idle
+    t =   295.98s     Synthesize event
+    t =   296.30s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   296.33s Waiting 6.0s for "startFileField" Any to exist
+    t =   297.34s     Checking `Expect predicate `existsNoRetry == 1` for object "startFileField" Any`
+    t =   297.34s         Checking existence of `"startFileField" Any`
+    t =   298.57s Waiting 5.0s for "startFileField" Any to exist
+    t =   299.63s     Checking `Expect predicate `existsNoRetry == 1` for object "startFileField" Any`
+    t =   299.63s         Checking existence of `"startFileField" Any`
+    t =   300.36s Tap "startFileField" Any
+    t =   300.37s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   300.37s     Find the "startFileField" Any
+    t =   301.12s     Check for interrupting elements affecting "startFileField" TextField
+    t =   301.24s         Wait for com.apple.springboard to idle
+    t =   301.30s     Synthesize event
+    t =   301.60s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   302.86s Type 'Extra slides' into "startFileField" TextField
+    t =   302.90s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   303.29s     Find the "startFileField" TextField
+    t =   305.36s     Check for interrupting elements affecting "startFileField" TextField
+    t =   305.59s         Wait for com.apple.springboard to idle
+    t =   305.67s     Synthesize event
+    t =   306.09s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   306.12s Waiting 6.0s for "partAdd" Any to exist
+    t =   307.18s     Checking `Expect predicate `existsNoRetry == 1` for object "partAdd" Any`
+    t =   307.18s         Checking existence of `"partAdd" Any`
+    t =   308.90s Waiting 5.0s for "partAdd" Any to exist
+    t =   309.95s     Checking `Expect predicate `existsNoRetry == 1` for object "partAdd" Any`
+    t =   309.95s         Checking existence of `"partAdd" Any`
+    t =   311.48s Tap "partAdd" Any
+    t =   311.48s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   311.49s     Find the "partAdd" Any
+    t =   313.93s     Check for interrupting elements affecting "partAdd" Button
+    t =   314.09s         Wait for com.apple.springboard to idle
+    t =   314.21s     Synthesize event
+    t =   314.59s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   315.65s Checking `Expect predicate `label == "Extra slides"` for object "part-2-name" Any`
+    t =   315.65s     Find the "part-2-name" Any
+    t =   318.77s Waiting 6.0s for "part-0-pages" Any to exist
+    t =   319.81s     Checking `Expect predicate `existsNoRetry == 1` for object "part-0-pages" Any`
+    t =   319.81s         Checking existence of `"part-0-pages" Any`
+    t =   323.98s Waiting 5.0s for "part-0-pages" Any to exist
+    t =   325.01s     Checking `Expect predicate `existsNoRetry == 1` for object "part-0-pages" Any`
+    t =   325.01s         Checking existence of `"part-0-pages" Any`
+    t =   327.46s Tap "part-0-pages" Any
+    t =   327.46s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   327.47s     Find the "part-0-pages" Any
+    t =   330.34s     Check for interrupting elements affecting "part-0-pages" TextField
+    t =   330.56s         Wait for com.apple.springboard to idle
+    t =   330.67s     Synthesize event
+    t =   331.13s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   331.54s Find the "part-0-pages" TextField
+    t =   334.05s Type '40' into "part-0-pages" TextField
+    t =   334.06s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   334.06s     Find the "part-0-pages" TextField
+    t =   337.23s     Check for interrupting elements affecting "part-0-pages" TextField
+    t =   337.44s         Wait for com.apple.springboard to idle
+    t =   337.53s     Synthesize event
+    t =   337.76s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   337.77s Waiting 6.0s for "part-1-pages" Any to exist
+    t =   338.81s     Checking `Expect predicate `existsNoRetry == 1` for object "part-1-pages" Any`
+    t =   338.81s         Checking existence of `"part-1-pages" Any`
+    t =   340.65s Waiting 5.0s for "part-1-pages" Any to exist
+    t =   341.70s     Checking `Expect predicate `existsNoRetry == 1` for object "part-1-pages" Any`
+    t =   341.70s         Checking existence of `"part-1-pages" Any`
+    t =   343.33s Tap "part-1-pages" Any
+    t =   343.33s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   343.33s     Find the "part-1-pages" Any
+    t =   344.57s     Check for interrupting elements affecting "part-1-pages" TextField
+    t =   344.74s         Wait for com.apple.springboard to idle
+    t =   344.83s     Synthesize event
+    t =   345.30s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   345.34s Find the "part-1-pages" TextField
+    t =   346.56s Type '25' into "part-1-pages" TextField
+    t =   346.56s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   346.56s     Find the "part-1-pages" TextField
+    t =   347.61s     Check for interrupting elements affecting "part-1-pages" TextField
+    t =   347.80s         Wait for com.apple.springboard to idle
+    t =   347.88s     Synthesize event
+    t =   348.12s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   348.12s Get number of matches for: Descendants matching type Keyboard
+    t =   348.29s Checking existence of `Keyboard (First Match)`
+    t =   348.31s Find the Keyboard (First Match)
+    t =   348.35s Find the "part-2-remove" Any
+DIAG round b keyboards 1 (0.0, 589.0, 1376.0, 440.0) (912.0, 403.0, 32.0, 32.0)
+    t =   349.55s Tap "part-2-remove" Any
+    t =   349.55s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   349.55s     Find the "part-2-remove" Any
+    t =   350.97s     Check for interrupting elements affecting "part-2-remove" Button
+    t =   351.17s         Wait for com.apple.springboard to idle
+    t =   351.28s     Synthesize event
+    t =   351.60s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   352.34s Added attachment named 'diag-b-0'
+    t =   352.89s Added attachment named 'diag-b-1'
+    t =   353.42s Added attachment named 'diag-b-2'
+    t =   354.00s Added attachment named 'diag-b-3'
+    t =   354.16s Checking existence of `"part-2-name" Any`
+    t =   355.35s Get number of matches for: Descendants matching type Keyboard
+    t =   355.50s Checking existence of `"part-2-remove" Any`
+    t =   356.55s Find the "part-2-remove" Any
+DIAG after first tap true 1 (912.0, 547.0, 32.0, 32.0)
+    t =   357.69s Checking existence of `"part-2-remove" Any`
+    t =   358.91s Tap "part-2-remove" Any
+    t =   358.91s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   358.92s     Find the "part-2-remove" Any
+    t =   360.02s     Check for interrupting elements affecting "part-2-remove" Button
+    t =   360.18s         Wait for com.apple.springboard to idle
+    t =   360.27s     Synthesize event
+    t =   360.56s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   362.57s Checking existence of `"part-2-name" Any`
+DIAG after second tap false
+    t =   364.59s Added attachment named 'diag-b-second'
+    t =   364.59s Waiting 6.0s for "part-1-pages" Any to exist
+    t =   365.61s     Checking `Expect predicate `existsNoRetry == 1` for object "part-1-pages" Any`
+    t =   365.61s         Checking existence of `"part-1-pages" Any`
+    t =   367.10s Waiting 5.0s for "part-1-pages" Any to exist
+    t =   368.15s     Checking `Expect predicate `existsNoRetry == 1` for object "part-1-pages" Any`
+    t =   368.15s         Checking existence of `"part-1-pages" Any`
+    t =   370.36s Tap "part-1-pages" Any
+    t =   370.36s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   370.36s     Find the "part-1-pages" Any
+    t =   372.12s     Check for interrupting elements affecting "part-1-pages" TextField
+    t =   372.33s         Wait for com.apple.springboard to idle
+    t =   372.46s     Synthesize event
+    t =   372.78s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   372.78s Find the "part-1-pages" TextField
+    t =   374.61s Type '' into "part-1-pages" TextField
+    t =   374.61s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   374.80s     Find the "part-1-pages" TextField
+    t =   377.50s     Check for interrupting elements affecting "part-1-pages" TextField
+    t =   377.67s         Wait for com.apple.springboard to idle
+    t =   377.75s     Synthesize event
+    t =   378.02s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   378.02s Type '26' into "part-1-pages" TextField
+    t =   378.02s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   378.03s     Find the "part-1-pages" TextField
+    t =   379.73s     Check for interrupting elements affecting "part-1-pages" TextField
+    t =   379.89s         Wait for com.apple.springboard to idle
+    t =   379.96s     Synthesize event
+    t =   380.19s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   380.47s Press "part-0-remove" Any for 0.1 seconds
+    t =   380.47s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   380.47s     Find the "part-0-remove" Any
+    t =   382.40s     Check for interrupting elements affecting "part-0-remove" Button
+    t =   382.62s         Wait for com.apple.springboard to idle
+    t =   382.73s     Synthesize event
+    t =   383.18s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   385.20s Checking existence of `"part-1-name" Any`
+    t =   386.90s Get number of matches for: Descendants matching type Keyboard
+DIAG after a press false 1
+    t =   387.41s Added attachment named 'diag-b-press'
+    t =   387.42s Tear Down
+Test Case '-[SlidePaceUITests.RoundsUITests testDiagnoseTheCross]' passed (387.628 seconds).
+Test Suite 'RoundsUITests' passed at 2026-12-25 10:54:20.375.
+	 Executed 1 test, with 0 failures (0 unexpected) in 387.628 (387.631) seconds
+Test Suite 'SlidePaceUITests.xctest' passed at 2026-12-25 10:54:20.376.
+	 Executed 1 test, with 0 failures (0 unexpected) in 387.628 (387.632) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 10:54:20.376.
+	 Executed 1 test, with 0 failures (0 unexpected) in 387.628 (387.633) seconds
+2026-12-25 10:55:15.796 xcodebuild[9573:31992] [MT] IDETestOperationsObserverDebug: 491.867 elapsed -- Testing started completed.
+2026-12-25 10:55:15.798 xcodebuild[9573:31992] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-25 10:55:15.798 xcodebuild[9573:31992] [MT] IDETestOperationsObserverDebug: 491.868 sec, +491.868 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
