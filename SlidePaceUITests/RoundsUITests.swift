@@ -91,7 +91,7 @@ final class RoundsUITests: SlidePaceUITestCase {
 
     /// The whole Pomodoro from the home screen: bell, break, bell, the next round, the end.
     func testPomodoroFromTheHomeScreen() {
-        launch(extra: ["-seedDemo", "-countdownSeconds", "9", "-restSeconds", "14"])
+        launch(extra: ["-seedDemo", "-countdownSeconds", "14", "-restSeconds", "40"])
         let before = label("todayTotal")
         tap("dayMode-pomodoro")
         waitLabel("restValue", equals: "20m"); waitLabel("roundsValue", equals: "4")
@@ -106,9 +106,9 @@ final class RoundsUITests: SlidePaceUITestCase {
         waitLabel("lastSound", equals: "bell"); waitLabel("playCount", equals: "1")
         wait("restLabel"); wait("restBackAt"); wait("restCard")
         shot("break")
-        waitLabel("roundNow", equals: "2", timeout: 25)
+        waitLabel("roundNow", equals: "2", timeout: 60)
         waitLabel("playCount", equals: "2"); waitLabel("roundsSaved", equals: "1"); waitLabel("resting", equals: "no")
-        waitLabel("isComplete", equals: "yes", timeout: 25)
+        waitLabel("isComplete", equals: "yes", timeout: 40)
         waitLabel("resting", equals: "no")
         shot("rounds-done")
         tap("endButton")
@@ -263,12 +263,14 @@ final class RoundsUITests: SlidePaceUITestCase {
     }
 
     /// Taps something that takes a row away, and says what is on the screen if the row stays.
+    /// The iPad's number pad takes the first touch beside it for itself, to go away. So the cross may need a second one, there as in every app.
     private func press(_ id: String, removes row: String, file: StaticString = #filePath, line: UInt = #line) {
-        tap(id)
-        if el(row).waitForNonExistence(timeout: 6) { return }
+        for _ in 0..<3 where el(row).exists {
+            tap(id)
+            if el(row).waitForNonExistence(timeout: 4) { return }
+        }
         shot("still-there-\(row)")
-        print("STILL THERE", app.debugDescription)
-        XCTFail("\(row) should be gone", file: file, line: line)
+        XCTAssertFalse(el(row).exists, "\(row) should be gone", file: file, line: line)
     }
 
     private func waitText(_ text: String) {
