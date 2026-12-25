@@ -10,10 +10,16 @@ struct StudyPart: Codable, Hashable, Identifiable {
     var done: Int? = nil
     /// You finished it.
     var finished = false
-    var id: String { name.lowercased() }
+    /// Its subject, when it is not the one the session began with.
+    var subject: UUID? = nil
+    var subjectName: String? = nil
+    /// The study time that went into it, measured by the clock (nil: it was not measured, only estimated from the slides).
+    var seconds: Double? = nil
+    var id: String { (subject?.uuidString ?? "") + name.lowercased() }
 
-    init(name: String, pages: Int? = nil, done: Int? = nil, finished: Bool = false) {
+    init(name: String, pages: Int? = nil, done: Int? = nil, finished: Bool = false, subject: UUID? = nil, subjectName: String? = nil, seconds: Double? = nil) {
         self.name = name; self.pages = pages; self.done = done; self.finished = finished
+        self.subject = subject; self.subjectName = subjectName; self.seconds = seconds
     }
     init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
@@ -21,10 +27,13 @@ struct StudyPart: Codable, Hashable, Identifiable {
         pages = try c.decodeIfPresent(Int.self, forKey: .pages)
         done = try c.decodeIfPresent(Int.self, forKey: .done)
         finished = try c.decodeIfPresent(Bool.self, forKey: .finished) ?? false
+        subject = try c.decodeIfPresent(UUID.self, forKey: .subject)
+        subjectName = try c.decodeIfPresent(String.self, forKey: .subjectName)
+        seconds = try c.decodeIfPresent(Double.self, forKey: .seconds)
     }
 
     /// The files' names as one line.
-    static func title(_ parts: [StudyPart]) -> String { parts.map(\.name).joined(separator: " + ") }
+    static func title(_ parts: [StudyPart]) -> String { parts.map(\.name).filter { !$0.isEmpty }.joined(separator: " + ") }
     /// All their slides together (nil when none was given).
     static func pages(_ parts: [StudyPart]) -> Int? { sum(parts.compactMap(\.pages)) }
     static func done(_ parts: [StudyPart]) -> Int? { sum(parts.compactMap(\.done)) }
@@ -41,10 +50,15 @@ struct StudyShare: Equatable {
 
 extension StudySession {
     /// The files this session was about.
-    var fileNames: [String] { parts.map { $0.map(\.name) } ?? (fileName.isEmpty ? [] : [fileName]) }
+    var fileNames: [String] { parts.map { $0.map(\.name).filter { !$0.isEmpty } } ?? (fileName.isEmpty ? [] : [fileName]) }
 
-    /// A session about several files, file by file. The time goes where the slides went; where you didn't say, it is shared evenly.
+    /// A session about several files, file by file. Where the clock measured it, that is what counts. Otherwise the time goes where the slides went;
+    /// where you didn't say, it is shared evenly.
     var shares: [StudyShare] {
+        if let parts, !parts.isEmpty, parts.allSatisfy({ $0.seconds != nil }) {
+            let all = parts.reduce(0) { $0 + ($1.seconds ?? 0) }, k = all > 0 ? activeSeconds / all : 0
+            return parts.map { StudyShare(name: $0.name, seconds: ($0.seconds ?? 0) * k, pages: $0.done.flatMap { $0 > 0 ? $0 : nil }) }
+        }
         guard let parts, !parts.isEmpty else { return [StudyShare(name: fileName, seconds: activeSeconds, pages: pagesForPace)] }
         if parts.count == 1 { return [StudyShare(name: parts[0].name, seconds: activeSeconds, pages: parts[0].done ?? pagesForPace)] }
         let known = parts.compactMap(\.done).filter { $0 > 0 }.map(Double.init)

@@ -7,11 +7,12 @@ struct SystemTime: TimeSource { func now() -> Date { Date() } }
 /// The pure timing logic of one study session. Time comes from `TimeSource`, so tests can drive it.
 @MainActor
 final class SessionEngine: ObservableObject {
-    let subject: Subject
-    let fileName: String
+    /// What is being studied now. Both can change while the clock goes on.
+    @Published private(set) var subject: Subject
+    @Published private(set) var fileName: String
     let startedAt: Date
     let mode: StudyMode
-    let pagesPlanned: Int?
+    private(set) var pagesPlanned: Int?
     /// Expected length of a stopwatch session (from planned pages and your pace), if known.
     var estimate: Double?
     /// Committee this session counts toward.
@@ -43,6 +44,15 @@ final class SessionEngine: ObservableObject {
     private(set) var isFinished = false
     /// After the app was closed with the clock running: the time in between. You decide whether you were studying.
     @Published private(set) var gap: Double?
+
+    /// The stops so far, and the one that is on.
+    @Published private(set) var pauses: [StudyPause] = []
+    @Published private(set) var pausedAt: Date?
+    /// What the stop that is on is for, if you said so before you left.
+    @Published var pausedFor: String?
+    var pausedSeconds: Double { pauses.reduce(0) { $0 + $1.seconds } }
+    /// How long it has been standing still.
+    var standing: Double { pausedAt.map { max(0, time.now().timeIntervalSince($0)) } ?? 0 }
 
     var repeatInterval: Double = 0
     var onAlert: (() -> Void)?
@@ -88,6 +98,8 @@ final class SessionEngine: ObservableObject {
         reachedTarget = s.reachedTarget.map(Double.init)
         accumulated = s.activeSeconds
         lapMarks = s.lapMarks
+        pauses = s.pauses ?? []
+        if s.paused == true { pausedAt = s.pausedAt; pausedFor = s.pausedFor }
         expected = s.expected.map(Double.init)
         goesPast = s.goesPast ?? false
         if goesPast && s.activeSeconds >= Double(s.targetSeconds) {
@@ -198,17 +210,46 @@ final class SessionEngine: ObservableObject {
         changed()
     }
 
-    func pause() {
+    /// `counted`: it is a stop of yours, not the clock waiting for the last step.
+    func pause(counted: Bool = true) {
         completeIfDue()
         guard !isFinished, !isPaused, let r = resumedAt else { return }
         accumulated += max(0, time.now().timeIntervalSince(r))
         resumedAt = nil
         isPaused = true
+        pausedAt = counted ? time.now() : nil
+        pausedFor = nil
+        changed()
+    }
+
+    /// Writes the stop down, when it was one.
+    private func closePause() {
+        if let p = pausedAt {
+            let s = time.now().timeIntervalSince(p)
+            if s >= StudyPause.shortest { pauses.append(StudyPause(start: p, seconds: s, after: accumulated, reason: pausedFor)) }
+        }
+        pausedAt = nil
+        pausedFor = nil
+    }
+
+    /// What a stop was for, said when you are back.
+    func say(_ reason: String?, for pause: Date) {
+        guard let i = pauses.firstIndex(where: { $0.start == pause }) else { return }
+        pauses[i].reason = reason
+        changed()
+    }
+
+    /// Something else is studied from here on.
+    func change(subject s: Subject, file: String, pages: Int?) {
+        subject = s
+        fileName = file
+        pagesPlanned = pages
         changed()
     }
 
     func resume() {
         guard !isFinished, isPaused, !isComplete else { return }
+        closePause()
         resumedAt = time.now()
         isPaused = false
         changed()
@@ -252,6 +293,7 @@ final class SessionEngine: ObservableObject {
         guard isCountdown, !isComplete, !isFinished else { return }
         if let r = resumedAt { accumulated += max(0, time.now().timeIntervalSince(r)) }
         resumedAt = nil
+        pausedAt = nil
         if !isPast { target = max(1, accumulated) }
         isPaused = true
         isComplete = true
@@ -319,7 +361,9 @@ final class SessionEngine: ObservableObject {
     }
 
     func finish(now: Date? = nil) -> StudySession {
-        if !isPaused { pause() }
+        if !isPaused { pause(counted: false) }
+        // stopped, and never came back: the session ended there
+        let left = pausedAt
         var laps = completedLaps
         let tail = currentLapElapsed
         if hasSlides && tail >= 5 { laps.append(tail) }
@@ -327,11 +371,12 @@ final class SessionEngine: ObservableObject {
         // made longer after the bell but stopped before the new end: the length already reached is what counts
         let length = isCountdown && !isComplete ? reachedTarget ?? target : target
         var s = StudySession(subjectID: subject.id, subjectName: subject.name, fileName: fileName,
-                             startedAt: startedAt, endedAt: completedAt ?? now ?? time.now(), activeSeconds: activeSeconds,
+                             startedAt: startedAt, endedAt: completedAt ?? now ?? left ?? time.now(), activeSeconds: activeSeconds,
                              laps: hasSlides ? laps : [], targetSeconds: Int(length), mode: mode, pagesPlanned: pagesPlanned)
         s.committeeID = committeeID
         s.method = StudyWay.text(ways)
         s.expectedSeconds = expected.map { Int($0) }
+        s.pauses = pauses.isEmpty ? nil : pauses
         return s
     }
 
@@ -340,7 +385,7 @@ final class SessionEngine: ObservableObject {
                      targetSeconds: Int(target), activeSeconds: activeSeconds, lapMarks: lapMarks, savedAt: time.now(),
                      mode: mode, pagesPlanned: pagesPlanned, committeeID: committeeID,
                      reachedTarget: reachedTarget.map { Int($0) }, paused: isPaused, method: StudyWay.text(ways), completedAt: completedAt,
-                     expected: expected.map { Int($0) }, goesPast: goesPast ? true : nil)
+                     expected: expected.map { Int($0) }, goesPast: goesPast ? true : nil, pauses: pauses.isEmpty ? nil : pauses, pausedAt: pausedAt, pausedFor: pausedFor)
     }
 
     // MARK: Private
