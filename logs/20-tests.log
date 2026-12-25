@@ -1,0 +1,90 @@
+Command line invocation:
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project SlidePace.xcodeproj -scheme SlidePace -destination id=FC6012CB-BE06-4335-8DCD-F07106CE722A -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:SlidePaceTests/ForestTests" "-only-testing:SlidePaceUITests/FlowUITests/testForestImportAndPlant" -test-timeouts-enabled YES -default-test-execution-time-allowance 2400 -maximum-test-execution-time-allowance 2700 -resultBundlePath /Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+Writing result bundle at path:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:FC6012CB-BE06-4335-8DCD-F07106CE722A, OS:26.2, name:SlidePaceTest }
+{ platform:iOS Simulator, arch:x86_64, id:FC6012CB-BE06-4335-8DCD-F07106CE722A, OS:26.2, name:SlidePaceTest }
+2026-12-25 06:49:58.644100+0000 SlidePace[12378:38848] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-25 06:49:58.645904+0000 SlidePace[12378:38848] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-25 06:49:59.138609+0000 SlidePace[12378:38848] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-25 06:49:59.139088+0000 SlidePace[12378:38848] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-25 06:49:59.234536+0000 SlidePace[12378:38848] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-25 06:49:59.235319+0000 SlidePace[12378:38848] [SwiftUI] Invalid frame dimension (negative or non-finite).
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+2026-12-25 06:49:59.597333+0000 SlidePace[12378:38848] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-25 06:49:59.597465+0000 SlidePace[12378:38848] Errors found! Invalidating cache...
+2026-12-25 06:50:00.075237+0000 SlidePace[12378:38848] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-25 06:50:00.075445+0000 SlidePace[12378:38848] Errors found! Invalidating cache...
+2026-12-25 06:50:00.122076+0000 SlidePace[12378:38848] [error] building pipeline primitive_color-faba5ca8feba4 took 0.524799 seconds
+2026-12-25 06:50:01.045334+0000 SlidePace[12378:38848] [ResourceLoadStatistics] Failed to request storage access quirks from WebPrivacy.
+2026-12-25 06:50:01.045559+0000 SlidePace[12378:38848] [ResourceLoadStatistics] Failed to request storage access user agent string quirks from WebPrivacy.
+2026-12-25 06:50:01.046131+0000 SlidePace[12378:38848] [ResourceLoadStatistics] Failed to request known fingerprinting scripts from WebPrivacy: Error Domain=WebPrivacyErrorDomain Code=1001 "List data not found" UserInfo={NSLocalizedDescription=List data not found}
+2026-12-25 06:50:01.047193+0000 SlidePace[12378:38848] [Process] GPU process (0x1140e41e0) took 2.779357 seconds to launch
+2026-12-25 06:50:01.051349+0000 SlidePace[12378:38848] [Process] WebContent process (0x11409c0c0) took 2.850392 seconds to launch
+2026-12-25 06:50:01.059499+0000 SlidePace[12378:40511] [default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: 4A867411-ACD0-4FF3-951D-6A2C2F72FE85])
+2026-12-25 06:50:04.843506+0000 SlidePace[12378:38848] [Process] 0x11409c0c0 - [PID=13053] WebProcessProxy::didBecomeUnresponsive:
+2026-12-25 06:50:04.843693+0000 SlidePace[12378:38848] [Process] 0x106051818 - [pageProxyID=5, webPageID=6, PID=13053] WebPageProxy::processDidBecomeUnresponsive:
+2026-12-25 06:50:04.845118+0000 SlidePace[12378:38848] [Process] Networking process (0x114138100) took 3.791826 seconds to launch
+Test Suite 'Selected tests' started at 2026-12-25 06:50:04.894.
+Test Suite 'SlidePaceTests.xctest' started at 2026-12-25 06:50:04.896.
+Test Suite 'ForestTests' started at 2026-12-25 06:50:04.896.
+Test Case '-[SlidePaceTests.ForestTests testAnAnswerCutShortIsCompletedPieceByPiece]' started.
+2026-12-25 06:50:05.465236+0000 SlidePace[12378:38848] [ResourceLoadStatistics] Failed to request query parameters from WebPrivacy.
+2026-12-25 06:50:05.606111+0000 SlidePace[12378:41357] [ResourceLoadStatistics] WebContent[13053] Unable to filter tracking query parameters (missing data)
+2026-12-25 06:50:05.613594+0000 SlidePace[12378:41357] [ResourceLoadStatistics] WebContent[13053] Unable to hide query parameters from script (missing data)
+2026-12-25 06:50:05.622913+0000 SlidePace[12378:38848] [ResourceLoadStatistics] Failed to request allowed query parameters from WebPrivacy.
+2026-12-25 06:50:05.736798+0000 SlidePace[12378:38848] [ResourceLoadStatistics] Failed to request restricted opener domains from WebPrivacy
+Test Case '-[SlidePaceTests.ForestTests testAnAnswerCutShortIsCompletedPieceByPiece]' passed (2.056 seconds).
+Test Case '-[SlidePaceTests.ForestTests testARealGapIsSaidPlainly]' started.
+Test Case '-[SlidePaceTests.ForestTests testARealGapIsSaidPlainly]' passed (0.255 seconds).
+Test Case '-[SlidePaceTests.ForestTests testATreeSentBeforeTheConnectionDroppedIsNotSentAgain]' started.
+Test Case '-[SlidePaceTests.ForestTests testATreeSentBeforeTheConnectionDroppedIsNotSentAgain]' passed (0.093 seconds).
+Test Case '-[SlidePaceTests.ForestTests testForestPageAnswers]' started.
+Test Case '-[SlidePaceTests.ForestTests testForestPageAnswers]' passed (0.032 seconds).
+Test Case '-[SlidePaceTests.ForestTests testLongSessionsGrowSeveralTreesAndNothingIsMissing]' started.
+Test Case '-[SlidePaceTests.ForestTests testLongSessionsGrowSeveralTreesAndNothingIsMissing]' passed (0.048 seconds).
+Test Case '-[SlidePaceTests.ForestTests testNewSessionsArePlantedWithTagAndSplitIntoTwoHourTrees]' started.
+Test Case '-[SlidePaceTests.ForestTests testNewSessionsArePlantedWithTagAndSplitIntoTwoHourTrees]' passed (0.053 seconds).
+Test Case '-[SlidePaceTests.ForestTests testSameHourInBothAppsCountsOnce]' started.
+Test Case '-[SlidePaceTests.ForestTests testSameHourInBothAppsCountsOnce]' passed (0.040 seconds).
+Test Case '-[SlidePaceTests.ForestTests testShortSessionsOfADayBecomeOneTree]' started.
+Test Case '-[SlidePaceTests.ForestTests testShortSessionsOfADayBecomeOneTree]' passed (0.044 seconds).
+Test Case '-[SlidePaceTests.ForestTests testSignInImportsHistoryOnceAndMapsTags]' started.
+Test Case '-[SlidePaceTests.ForestTests testSignInImportsHistoryOnceAndMapsTags]' passed (0.059 seconds).
+Test Case '-[SlidePaceTests.ForestTests testSignInOnForestsPageRenewsItsPass]' started.
+Test Case '-[SlidePaceTests.ForestTests testSignInOnForestsPageRenewsItsPass]' passed (0.070 seconds).
+Test Case '-[SlidePaceTests.ForestTests testTokenParsing]' started.
+Test Case '-[SlidePaceTests.ForestTests testTokenParsing]' passed (0.018 seconds).
+Test Case '-[SlidePaceTests.ForestTests testWrongPasswordIsRefused]' started.
+Test Case '-[SlidePaceTests.ForestTests testWrongPasswordIsRefused]' passed (0.012 seconds).
+Test Suite 'ForestTests' passed at 2026-12-25 06:50:07.757.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 2.781 (2.861) seconds
+Test Suite 'SlidePaceTests.xctest' passed at 2026-12-25 06:50:07.757.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 2.781 (2.862) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 06:50:07.758.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 2.781 (2.864) seconds
+2026-12-25 06:50:12.401077+0000 SlidePaceUITests-Runner[13406:41782] [Default] Running tests...
+2026-12-25 06:50:12.465438+0000 SlidePaceUITests-Runner[13406:41782] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-25 06:50:21.187.
+Test Suite 'SlidePaceUITests.xctest' started at 2026-12-25 06:50:21.187.
+Test Suite 'FlowUITests' started at 2026-12-25 06:50:21.187.
+Test Suite 'FlowUITests' passed at 2026-12-25 06:50:21.188.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'SlidePaceUITests.xctest' passed at 2026-12-25 06:50:21.188.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 06:50:21.188.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+2026-12-25 06:50:22.071 xcodebuild[11588:35739] [MT] IDETestOperationsObserverDebug: 61.109 elapsed -- Testing started completed.
+2026-12-25 06:50:22.071 xcodebuild[11588:35739] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-25 06:50:22.071 xcodebuild[11588:35739] [MT] IDETestOperationsObserverDebug: 61.109 sec, +61.109 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
