@@ -9,8 +9,8 @@ struct PictureParcel: Codable {
     var files: [String: Data]
 
     static func file(_ name: String) -> String { "SlidePace-picture-\(name).json" }
-    /// Drive's script takes about this much at once. A longer film stays on this iPad.
-    static let most = 20_000_000
+    /// The script in Google takes nine million letters at once, and a picture written as letters is a third longer. A longer film stays on this iPad.
+    static let most = 6_600_000
 }
 
 /// The covers you chose and the backgrounds you made, for the backup. Each lies in a file of its own beside it and is sent once;

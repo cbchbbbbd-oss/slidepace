@@ -239,8 +239,9 @@ final class RelaySync: ObservableObject {
         guard let relay else { return }
         for (name, mark) in pictures.marks.sorted(by: { $0.key < $1.key }) where sentPictures[name] != mark {
             guard let p = pictures.parcel(name), let d = try? Store.makeEncoder().encode(p) else { continue }
-            // no connection: the next backup tries again
-            guard (try? await relay.save(folder: RelaySync.folder, name: PictureParcel.file(name), text: String(decoding: d, as: UTF8.self), keepDaily: false)) != nil else { return }
+            do { try await relay.save(folder: RelaySync.folder, name: PictureParcel.file(name), text: String(decoding: d, as: UTF8.self), keepDaily: false) }
+            catch let f as DriveRelay.Failure where f.message == "too big" { }   // it will not get smaller by trying again
+            catch { return }                                                      // no connection: the next backup tries again
             sentPictures[name] = mark
         }
     }

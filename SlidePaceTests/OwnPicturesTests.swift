@@ -113,6 +113,10 @@ final class OwnPicturesTests: XCTestCase {
         try Data(count: PictureParcel.most + 1).write(to: f); try good.write(to: card)
         try own.worlds.save(w, files: ["film.mp4": f, "card.jpg": card])
         XCTAssertNil(own.parcel(w.id)); XCTAssertNotNil(own.parcel("my-abcd1234"))
+        // the largest that goes is not more than the script in Google takes
+        try Data(count: PictureParcel.most - good.count).write(to: f); try good.write(to: card)
+        try own.worlds.save(w, files: ["film.mp4": f, "card.jpg": card])
+        XCTAssertLessThan(try Store.makeEncoder().encode(try XCTUnwrap(own.parcel(w.id))).count, 9 * 1024 * 1024)
     }
 
     // MARK: Words that can be read
