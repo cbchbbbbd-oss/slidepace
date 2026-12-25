@@ -1,0 +1,77 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "920C0B5F-0896-4CC2-9F2A-05E5F6BFEB13",
+        "deviceName" : "SlidePaceTest",
+        "modelName" : "iPad Pro 13-inch (M4) (16GB)",
+        "osBuildNumber" : "23C54",
+        "osVersion" : "26.2",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 4,
+      "passedTests" : 191,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "SlidePace · Built with macOS 15.8.3",
+  "expectedFailures" : 0,
+  "failedTests" : 4,
+  "finishTime" : 1798208377.861,
+  "passedTests" : 191,
+  "result" : "Failed",
+  "skippedTests" : 0,
+  "startTime" : 1798206705.037,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "XCTAssertEqual failed: (\"XCTWaiterResult(rawValue: 2)\") is not equal to (\"XCTWaiterResult(rawValue: 1)\") - libraryShared is '', expected to contain '.jpg'",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 190,
+      "testIdentifierString" : "LibraryUITests/testABookFromTheShelfAndBack()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/LibraryUITests/testABookFromTheShelfAndBack",
+      "testName" : "testABookFromTheShelfAndBack()"
+    },
+    {
+      "failureText" : "XCTAssertTrue failed",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 191,
+      "testIdentifierString" : "LibraryUITests/testABookHeReads()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/LibraryUITests/testABookHeReads",
+      "testName" : "testABookHeReads()"
+    },
+    {
+      "failureText" : "XCTAssertTrue failed - missing element reasonName",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 194,
+      "testIdentifierString" : "SittingUITests/testEveryStopCounts()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/SittingUITests/testEveryStopCounts",
+      "testName" : "testEveryStopCounts()"
+    },
+    {
+      "failureText" : "XCTAssertEqual failed: (\"XCTWaiterResult(rawValue: 2)\") is not equal to (\"XCTWaiterResult(rawValue: 1)\") - finishLine is 'Verified', expected to contain 'Cell injury.pdf'",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 195,
+      "testIdentifierString" : "SittingUITests/testFinishAndChangeWhileTheClockRuns()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/SittingUITests/testFinishAndChangeWhileTheClockRuns",
+      "testName" : "testFinishAndChangeWhileTheClockRuns()"
+    }
+  ],
+  "title" : "Test - SlidePace",
+  "topInsights" : [
+    {
+      "category" : "Longest Test Runs",
+      "impact" : "75% of duration",
+      "text" : "1 longest test run with outlier durations exceeding 33.09s (three standard deviations)"
+    }
+  ],
+  "totalTestCount" : 195
+}
