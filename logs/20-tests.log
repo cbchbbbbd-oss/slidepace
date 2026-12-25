@@ -1,0 +1,1670 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project SlidePace.xcodeproj -scheme SlidePace -destination id=F8C2B129-FD19-49A4-AFEA-CC63E25275F9 -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:SlidePaceTests" "-only-testing:SlidePaceUITests/LibraryUITests" "-only-testing:SlidePaceUITests/SittingUITests" -test-timeouts-enabled YES -default-test-execution-time-allowance 2400 -maximum-test-execution-time-allowance 2700 -resultBundlePath /Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+Writing result bundle at path:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:F8C2B129-FD19-49A4-AFEA-CC63E25275F9, OS:26.5, name:SlidePaceTest }
+{ platform:iOS Simulator, arch:x86_64, id:F8C2B129-FD19-49A4-AFEA-CC63E25275F9, OS:26.5, name:SlidePaceTest }
+2026-12-25 10:46:46.482484+0000 SlidePace[14317:44517] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-25 10:46:46.483356+0000 SlidePace[14317:44517] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-25 10:46:46.911110+0000 SlidePace[14317:44517] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-25 10:46:46.911780+0000 SlidePace[14317:44517] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-25 10:46:47.027490+0000 SlidePace[14317:44517] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-25 10:46:47.027960+0000 SlidePace[14317:44517] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-25 10:46:47.134630+0000 SlidePace[14317:44517] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-25 10:46:47.135080+0000 SlidePace[14317:44517] [SwiftUI] Invalid frame dimension (negative or non-finite).
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+2026-12-25 10:46:47.441815+0000 SlidePace[14317:44517] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-25 10:46:48.058361+0000 SlidePace[14317:44517] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-25 10:46:48.113984+0000 SlidePace[14317:44517] [error] building pipeline primitive_color-faba5ca8feba4 took 0.672424 seconds
+Test Suite 'All tests' started at 2026-12-25 10:46:51.558.
+Test Suite 'SlidePaceTests.xctest' started at 2026-12-25 10:46:51.558.
+Test Suite 'CountdownTests' started at 2026-12-25 10:46:51.558.
+Test Case '-[SlidePaceTests.CountdownTests testAFullThreeHourCountdownIsAMarathonAndAShortOneIsNot]' started.
+Test Case '-[SlidePaceTests.CountdownTests testAFullThreeHourCountdownIsAMarathonAndAShortOneIsNot]' passed (0.020 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testASessionGoesOnAfterTheAppWasClosed]' started.
+2026-12-25 10:46:51.984902+0000 SlidePace[14317:44517] [plugin] AddInstanceForFactory: No factory registered for id <CFUUID 0x119156820> F8BB1C28-BAE8-11D6-9C31-00039315CD46
+2026-12-25 10:46:52.116262+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.CountdownTests testASessionGoesOnAfterTheAppWasClosed]' passed (0.806 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testAStopwatchAsksAboutTheTimeItWasClosed]' started.
+Test Case '-[SlidePaceTests.CountdownTests testAStopwatchAsksAboutTheTimeItWasClosed]' passed (0.023 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testButtonsOutsideTheAppReachTheSession]' started.
+2026-12-25 10:46:52.589471+0000 SlidePace[14317:45029] [Common] -[PGPictureInPictureProxy (0x119158c00) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x117d99040> connection to service with pid 1351 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process.}
+2026-12-25 10:46:52.615463+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.CountdownTests testButtonsOutsideTheAppReachTheSession]' passed (0.249 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testCountdownRunsToZeroRingsOnceAndStandsStill]' started.
+Test Case '-[SlidePaceTests.CountdownTests testCountdownRunsToZeroRingsOnceAndStandsStill]' passed (0.009 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testCountdownsSurviveTheLogTheBackupAndSanad]' started.
+Test Case '-[SlidePaceTests.CountdownTests testCountdownsSurviveTheLogTheBackupAndSanad]' passed (0.032 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testEveryChallengeCanBeWonAndHasWordsAndAPicture]' started.
+Test Case '-[SlidePaceTests.CountdownTests testEveryChallengeCanBeWonAndHasWordsAndAPicture]' passed (0.044 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testLengthsStayBetweenFiveMinutesAndThreeHours]' started.
+Test Case '-[SlidePaceTests.CountdownTests testLengthsStayBetweenFiveMinutesAndThreeHours]' passed (0.014 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testMakingItLongerKeepsWhatWasReached]' started.
+Test Case '-[SlidePaceTests.CountdownTests testMakingItLongerKeepsWhatWasReached]' passed (0.013 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testPausingMovesTheBellAndStoppingEarlyIsRemembered]' started.
+Test Case '-[SlidePaceTests.CountdownTests testPausingMovesTheBellAndStoppingEarlyIsRemembered]' passed (0.008 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testStoppingEarlyCountsAsTimeButEarnsNothing]' started.
+Test Case '-[SlidePaceTests.CountdownTests testStoppingEarlyCountsAsTimeButEarnsNothing]' passed (0.029 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testStudyWithoutASubjectAndChoosingOneAtTheEnd]' started.
+2026-12-25 10:46:53.284909+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-25 10:46:53.639876+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1755  ReadPListFile: unable to open stream for LoudnessManager plist
+2026-12-25 10:46:53.640033+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1261  GetHardwarePlatformKey: cannot get acoustic ID
+2026-12-25 10:46:53.640326+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:46:53.641009+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:46:53.727471+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-25 10:46:53.790496+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.CountdownTests testStudyWithoutASubjectAndChoosingOneAtTheEnd]' passed (0.982 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testTheBellRingsUnlessMutedOrLate]' started.
+2026-12-25 10:46:54.192842+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-25 10:46:54.207487+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:46:54.207764+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:46:54.249645+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-25 10:46:54.280204+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-25 10:46:54.316155+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.CountdownTests testTheBellRingsUnlessMutedOrLate]' passed (0.210 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testTheCardFitsInEveryState]' started.
+2026-12-25 10:46:54.689965+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<CircularUIKitProgressView>.
+2026-12-25 10:46:55.449776+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<CircularUIKitProgressView>.
+2026-12-25 10:46:55.556306+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<CircularUIKitProgressView>.
+2026-12-25 10:46:56.083468+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<CircularUIKitProgressView>.
+2026-12-25 10:46:56.139616+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<CircularUIKitProgressView>.
+2026-12-25 10:46:56.194700+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<CircularUIKitProgressView>.
+2026-12-25 10:46:56.569526+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<CircularUIKitProgressView>.
+2026-12-25 10:46:56.641763+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<CircularUIKitProgressView>.
+2026-12-25 10:46:56.711592+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<CircularUIKitProgressView>.
+Test Case '-[SlidePaceTests.CountdownTests testTheCardFitsInEveryState]' passed (2.425 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testTheCardSaysWhereYouStand]' started.
+Test Case '-[SlidePaceTests.CountdownTests testTheCardSaysWhereYouStand]' passed (0.007 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testTheDayIsSharedBetweenSubjectsAndSplitAtMidnight]' started.
+Test Case '-[SlidePaceTests.CountdownTests testTheDayIsSharedBetweenSubjectsAndSplitAtMidnight]' passed (0.013 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testTheFloatingWindowKnowsTheCountdown]' started.
+Test Case '-[SlidePaceTests.CountdownTests testTheFloatingWindowKnowsTheCountdown]' passed (0.016 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testTheFloatingWindowStaysOffUntilAskedFor]' started.
+Test Case '-[SlidePaceTests.CountdownTests testTheFloatingWindowStaysOffUntilAskedFor]' passed (0.032 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testTheMinuteClockMovesByItself]' started.
+2026-12-25 10:46:56.848612+0000 SlidePace[14317:45038] [Common] -[PGPictureInPictureProxy (0x119158f00) _remoteObject] - Acquiring remote object proxy for connection <N2026-12-25 10:46:56.854480+0000 SlidePace[14317:45032] [Common] -[PGPictureInPictureProxy (0x119159c80) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x117d9a080> connection to service with pid 1351 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process.}
+2026-12-25 10:46:56.855820+0000 SlidePace[14317:45031] [Common] -[PGPictureInPictureProxy (0x119159e00) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x117d9a8a0> connection to service with pid 1351 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service wi2026-12-25 10:46:56.856926+0000 SlidePace[14317:45029] [Common] -[PGPictureInPictureProxy (0x11915a100) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x117d99400> connection to service with pid 1351 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process.}
+th pid 1351 named com.apple.pegasus was invalidated from this process.}
+SXPCConnection: 0x117d98fa0> connection to service with pid 1351 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process.}
+Test Case '-[SlidePaceTests.CountdownTests testTheMinuteClockMovesByItself]' passed (0.661 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testTheMinuteClockMovesOnlyWhenTheMinuteIsAnotherOne]' started.
+Test Case '-[SlidePaceTests.CountdownTests testTheMinuteClockMovesOnlyWhenTheMinuteIsAnotherOne]' passed (0.005 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testTheNewPanelsInNarrowWindows]' started.
+2026-12-25 10:46:57.582539+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of UIButton.
+2026-12-25 10:46:57.584119+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of UIButton.
+2026-12-25 10:46:58.169856+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of UIButton.
+2026-12-25 10:46:58.170375+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of UIButton.
+2026-12-25 10:46:58.406396+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of UIButton.
+2026-12-25 10:46:58.406888+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of UIButton.
+2026-12-25 10:46:58.536783+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of UIButton.
+2026-12-25 10:46:58.537339+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of UIButton.
+Test Case '-[SlidePaceTests.CountdownTests testTheNewPanelsInNarrowWindows]' passed (1.134 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testTheSameDayAlwaysGivesTheSameChallenges]' started.
+Test Case '-[SlidePaceTests.CountdownTests testTheSameDayAlwaysGivesTheSameChallenges]' passed (0.007 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testWinningEveryChallengeGivesTheCrown]' started.
+Test Case '-[SlidePaceTests.CountdownTests testWinningEveryChallengeGivesTheCrown]' passed (0.051 seconds).
+Test Suite 'CountdownTests' passed at 2026-12-25 10:46:58.701.
+	 Executed 23 tests, with 0 failures (0 unexpected) in 6.792 (7.142) seconds
+Test Suite 'EngineTests' started at 2026-12-25 10:46:58.702.
+Test Case '-[SlidePaceTests.EngineTests testAccidentalDoubleTapIsIgnored]' started.
+Test Case '-[SlidePaceTests.EngineTests testAccidentalDoubleTapIsIgnored]' passed (0.001 seconds).
+Test Case '-[SlidePaceTests.EngineTests testAlertFiresExactlyOnceWhenSlideTimeIsUp]' started.
+Test Case '-[SlidePaceTests.EngineTests testAlertFiresExactlyOnceWhenSlideTimeIsUp]' passed (0.001 seconds).
+Test Case '-[SlidePaceTests.EngineTests testCountdownStartsAtTargetAndCountsDown]' started.
+Test Case '-[SlidePaceTests.EngineTests testCountdownStartsAtTargetAndCountsDown]' passed (0.000 seconds).
+Test Case '-[SlidePaceTests.EngineTests testFinishKeepsLastSlideOnlyIfItWasReallyStudied]' started.
+Test Case '-[SlidePaceTests.EngineTests testFinishKeepsLastSlideOnlyIfItWasReallyStudied]' passed (0.001 seconds).
+Test Case '-[SlidePaceTests.EngineTests testFormatting]' started.
+Test Case '-[SlidePaceTests.EngineTests testFormatting]' passed (0.001 seconds).
+Test Case '-[SlidePaceTests.EngineTests testLoweringTargetBelowElapsedDoesNotBeepButShowsOvertime]' started.
+Test Case '-[SlidePaceTests.EngineTests testLoweringTargetBelowElapsedDoesNotBeepButShowsOvertime]' passed (0.001 seconds).
+Test Case '-[SlidePaceTests.EngineTests testPausedSessionNeverAlerts]' started.
+Test Case '-[SlidePaceTests.EngineTests testPausedSessionNeverAlerts]' passed (0.000 seconds).
+Test Case '-[SlidePaceTests.EngineTests testPauseStopsTheClockAndTapResumes]' started.
+Test Case '-[SlidePaceTests.EngineTests testPauseStopsTheClockAndTapResumes]' passed (0.045 seconds).
+Test Case '-[SlidePaceTests.EngineTests testRepeatReminderWhileOver]' started.
+Test Case '-[SlidePaceTests.EngineTests testRepeatReminderWhileOver]' passed (0.002 seconds).
+Test Case '-[SlidePaceTests.EngineTests testSnapshotTurnsIntoRecoveredSession]' started.
+Test Case '-[SlidePaceTests.EngineTests testSnapshotTurnsIntoRecoveredSession]' passed (0.002 seconds).
+Test Case '-[SlidePaceTests.EngineTests testTapRecordsSlideAndRestartsTimer]' started.
+Test Case '-[SlidePaceTests.EngineTests testTapRecordsSlideAndRestartsTimer]' passed (0.001 seconds).
+Test Case '-[SlidePaceTests.EngineTests testTargetIsClampedToQuarterMinutes]' started.
+Test Case '-[SlidePaceTests.EngineTests testTargetIsClampedToQuarterMinutes]' passed (0.001 seconds).
+Test Case '-[SlidePaceTests.EngineTests testUndoRestoresPreviousSlideWithoutBeepingAgain]' started.
+Test Case '-[SlidePaceTests.EngineTests testUndoRestoresPreviousSlideWithoutBeepingAgain]' passed (0.002 seconds).
+Test Case '-[SlidePaceTests.EngineTests testUndoToASlideThatRanOverWithoutBeepingBeepsOnce]' started.
+Test Case '-[SlidePaceTests.EngineTests testUndoToASlideThatRanOverWithoutBeepingBeepsOnce]' passed (0.001 seconds).
+Test Suite 'EngineTests' passed at 2026-12-25 10:46:58.873.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.058 (0.172) seconds
+Test Suite 'FeatTests' started at 2026-12-25 10:46:58.874.
+Test Case '-[SlidePaceTests.FeatTests testBothSetsHoldEveryPicture]' started.
+Test Case '-[SlidePaceTests.FeatTests testBothSetsHoldEveryPicture]' passed (0.141 seconds).
+Test Case '-[SlidePaceTests.FeatTests testEachOneCanBeWon]' started.
+Test Case '-[SlidePaceTests.FeatTests testEachOneCanBeWon]' passed (0.106 seconds).
+Test Case '-[SlidePaceTests.FeatTests testLecturesExamsAndThePile]' started.
+Test Case '-[SlidePaceTests.FeatTests testLecturesExamsAndThePile]' passed (0.103 seconds).
+Test Case '-[SlidePaceTests.FeatTests testOneSettingChangesEveryPicture]' started.
+Test Case '-[SlidePaceTests.FeatTests testOneSettingChangesEveryPicture]' passed (0.027 seconds).
+Test Case '-[SlidePaceTests.FeatTests testYearsFromForestWinNothing]' started.
+Test Case '-[SlidePaceTests.FeatTests testYearsFromForestWinNothing]' passed (0.042 seconds).
+Test Suite 'FeatTests' passed at 2026-12-25 10:46:59.295.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.419 (0.421) seconds
+Test Suite 'FloatingTests' started at 2026-12-25 10:46:59.295.
+Test Case '-[SlidePaceTests.FloatingTests testFrameRendersAtFloatingSizeWithVisibleContent]' started.
+Test Case '-[SlidePaceTests.FloatingTests testFrameRendersAtFloatingSizeWithVisibleContent]' passed (0.258 seconds).
+Test Case '-[SlidePaceTests.FloatingTests testPlaybackDelegateAnswers]' started.
+Test Case '-[SlidePaceTests.FloatingTests testPlaybackDelegateAnswers]' passed (0.017 seconds).
+Test Case '-[SlidePaceTests.FloatingTests testWindowPlayPauseButtonMeansNextSlideOrResume]' started.
+Test Case '-[SlidePaceTests.FloatingTests testWindowPlayPauseButtonMeansNextSlideOrResume]' passed (0.035 seconds).
+Test Suite 'FloatingTests' passed at 2026-12-25 10:46:59.608.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.310 (0.312) seconds
+Test Suite 'ForestTests' started at 2026-12-25 10:46:59.608.
+Test Case '-[SlidePaceTests.ForestTests testAnAnswerCutShortIsCompletedPieceByPiece]' started.
+2026-12-25 10:46:59.629989+0000 SlidePace[14317:45029] [Common] -[PGPictureInPictureProxy (0x119158f00) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x11c58cf00> connection to service with pid 1351 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process.}
+2026-12-25 10:46:59.631488+0000 SlidePace[14317:45029] [Common] -[PGPictureInPictureProxy (0x11915a580) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x11c58d0e0> connection to service with pid 1351 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process.}
+Test Case '-[SlidePaceTests.ForestTests testAnAnswerCutShortIsCompletedPieceByPiece]' passed (1.743 seconds).
+Test Case '-[SlidePaceTests.ForestTests testARealGapIsSaidPlainly]' started.
+Test Case '-[SlidePaceTests.ForestTests testARealGapIsSaidPlainly]' passed (0.203 seconds).
+Test Case '-[SlidePaceTests.ForestTests testATreeSentBeforeTheConnectionDroppedIsNotSentAgain]' started.
+Test Case '-[SlidePaceTests.ForestTests testATreeSentBeforeTheConnectionDroppedIsNotSentAgain]' passed (0.041 seconds).
+Test Case '-[SlidePaceTests.ForestTests testForestPageAnswers]' started.
+Test Case '-[SlidePaceTests.ForestTests testForestPageAnswers]' passed (0.011 seconds).
+Test Case '-[SlidePaceTests.ForestTests testLongSessionsGrowSeveralTreesAndNothingIsMissing]' started.
+Test Case '-[SlidePaceTests.ForestTests testLongSessionsGrowSeveralTreesAndNothingIsMissing]' passed (0.046 seconds).
+Test Case '-[SlidePaceTests.ForestTests testNewSessionsArePlantedWithTagAndSplitIntoTwoHourTrees]' started.
+Test Case '-[SlidePaceTests.ForestTests testNewSessionsArePlantedWithTagAndSplitIntoTwoHourTrees]' passed (0.080 seconds).
+Test Case '-[SlidePaceTests.ForestTests testSameHourInBothAppsCountsOnce]' started.
+Test Case '-[SlidePaceTests.ForestTests testSameHourInBothAppsCountsOnce]' passed (0.057 seconds).
+Test Case '-[SlidePaceTests.ForestTests testShortSessionsOfADayBecomeOneTree]' started.
+Test Case '-[SlidePaceTests.ForestTests testShortSessionsOfADayBecomeOneTree]' passed (0.046 seconds).
+Test Case '-[SlidePaceTests.ForestTests testSignInImportsHistoryOnceAndMapsTags]' started.
+Test Case '-[SlidePaceTests.ForestTests testSignInImportsHistoryOnceAndMapsTags]' passed (0.124 seconds).
+Test Case '-[SlidePaceTests.ForestTests testSignInOnForestsPageRenewsItsPass]' started.
+Test Case '-[SlidePaceTests.ForestTests testSignInOnForestsPageRenewsItsPass]' passed (0.068 seconds).
+Test Case '-[SlidePaceTests.ForestTests testTokenParsing]' started.
+Test Case '-[SlidePaceTests.ForestTests testTokenParsing]' passed (0.008 seconds).
+Test Case '-[SlidePaceTests.ForestTests testWrongPasswordIsRefused]' started.
+Test Case '-[SlidePaceTests.ForestTests testWrongPasswordIsRefused]' passed (0.008 seconds).
+Test Suite 'ForestTests' passed at 2026-12-25 10:47:02.049.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 2.435 (2.442) seconds
+Test Suite 'LayoutRenderTests' started at 2026-12-25 10:47:02.050.
+Test Case '-[SlidePaceTests.LayoutRenderTests testFullScreen]' started.
+2026-12-25 10:47:02.131331+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-25 10:47:02.449386+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<LiveWorld>.
+2026-12-25 10:47:02.457600+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<FloatingPreview>.
+Test Case '-[SlidePaceTests.LayoutRenderTests testFullScreen]' passed (1.118 seconds).
+Test Case '-[SlidePaceTests.LayoutRenderTests testFullScreenLandscape]' started.
+2026-12-25 10:47:03.186951+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-25 10:47:03.243301+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<LiveWorld>.
+2026-12-25 10:47:03.243962+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<FloatingPreview>.
+Test Case '-[SlidePaceTests.LayoutRenderTests testFullScreenLandscape]' passed (0.398 seconds).
+Test Case '-[SlidePaceTests.LayoutRenderTests testNarrowWindow]' started.
+2026-12-25 10:47:03.580580+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-25 10:47:03.630467+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<LiveWorld>.
+2026-12-25 10:47:03.631776+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<FloatingPreview>.
+Test Case '-[SlidePaceTests.LayoutRenderTests testNarrowWindow]' passed (0.175 seconds).
+Test Case '-[SlidePaceTests.LayoutRenderTests testSlideOverWidth]' started.
+2026-12-25 10:47:03.756879+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-25 10:47:03.809456+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<LiveWorld>.
+2026-12-25 10:47:03.810818+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<FloatingPreview>.
+Test Case '-[SlidePaceTests.LayoutRenderTests testSlideOverWidth]' passed (0.160 seconds).
+Test Suite 'LayoutRenderTests' passed at 2026-12-25 10:47:03.904.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 1.852 (1.854) seconds
+Test Suite 'LibraryTests' started at 2026-12-25 10:47:03.904.
+Test Case '-[SlidePaceTests.LibraryTests testACoverOfYourOwn]' started.
+2026-12-25 10:47:03.906481+0000 SlidePace[14317:45716] [Common] -[PGPictureInPictureProxy (0x11915a880) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x11c58d0e0> connection to service with pid 1351 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process.}
+2026-12-25 10:47:03.912360+0000 SlidePace[14317:45037] [Common] -[PGPictureInPictureProxy (0x11c404f00) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x10dbcf340> connection to service with pid 1351 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process.}
+2026-12-25 10:47:03.910562+0000 SlidePace[14317:45031] [Common] -[PGPictureInPictureProxy (0x11c405b00) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x10dbcff20> connection to service with pid 1351 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process.}
+Test Case '-[SlidePaceTests.LibraryTests testACoverOfYourOwn]' passed (0.183 seconds).
+Test Case '-[SlidePaceTests.LibraryTests testANewChapterIsShownUntilItIsRead]' started.
+Test Case '-[SlidePaceTests.LibraryTests testANewChapterIsShownUntilItIsRead]' passed (0.016 seconds).
+Test Case '-[SlidePaceTests.LibraryTests testEveryBookHasANameOfItsOwn]' started.
+/Users/runner/work/slidepace/slidepace/SlidePaceTests/LibraryTests.swift:67: error: -[SlidePaceTests.LibraryTests testEveryBookHasANameOfItsOwn] : XCTAssertNotEqual failed: ("Optional("expedition")") is equal to ("Optional("expedition")")
+Test Case '-[SlidePaceTests.LibraryTests testEveryBookHasANameOfItsOwn]' failed (0.524 seconds).
+Test Case '-[SlidePaceTests.LibraryTests testItRingsOnMondayAndOnTheFirst]' started.
+Test Case '-[SlidePaceTests.LibraryTests testItRingsOnMondayAndOnTheFirst]' passed (0.039 seconds).
+Test Case '-[SlidePaceTests.LibraryTests testOnlyWhatWasStudiedSinceDecemberGoesIn]' started.
+Test Case '-[SlidePaceTests.LibraryTests testOnlyWhatWasStudiedSinceDecemberGoesIn]' passed (0.035 seconds).
+Test Case '-[SlidePaceTests.LibraryTests testTheFirstBookIsDecember2026AndEveryWeekIsAChapter]' started.
+Test Case '-[SlidePaceTests.LibraryTests testTheFirstBookIsDecember2026AndEveryWeekIsAChapter]' passed (0.009 seconds).
+Test Case '-[SlidePaceTests.LibraryTests testThePagesGetTheirFilesAndNothingElse]' started.
+Test Case '-[SlidePaceTests.LibraryTests testThePagesGetTheirFilesAndNothingElse]' passed (0.033 seconds).
+Test Case '-[SlidePaceTests.LibraryTests testTheWholeLibraryRuns]' started.
+2026-12-25 10:47:05.479534+0000 SlidePace[14317:45038] [default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: 496FD6BB-DE19-482B-AAFD-F657CC74285A])
+2026-12-25 10:47:06.900579+0000 SlidePace[14317:44517] [Process] GPU process (0x1321081e0) took 1.564746 seconds to launch
+2026-12-25 10:47:07.092494+0000 SlidePace[14317:44517] [Process] Networking process (0x132128190) took 1.643930 seconds to launch
+2026-12-25 10:47:07.192363+0000 SlidePace[14317:44517] [ResourceLoadStatistics] Failed to request storage access quirks from WebPrivacy.
+2026-12-25 10:47:07.192572+0000 SlidePace[14317:44517] [ResourceLoadStatistics] Failed to request known fingerprinting scripts from WebPrivacy: Error Domain=WebPrivacyErrorDomain Code=1001 "List data not found" UserInfo={NSLocalizedDescription=List data not found}
+2026-12-25 10:47:07.192702+0000 SlidePace[14317:44517] [ResourceLoadStatistics] Failed to request storage access user agent string quirks from WebPrivacy.
+2026-12-25 10:47:07.647256+0000 SlidePace[14317:44517] [ResourceLoadStatistics] Failed to request query parameters from WebPrivacy.
+2026-12-25 10:47:07.748260+0000 SlidePace[14317:46249] [ResourceLoadStatistics] WebContent[14711] Unable to filter tracking query parameters (missing data)
+2026-12-25 10:47:11.483349+0000 SlidePace[14317:46249] [ResourceLoadStatistics] WebContent[14711] Unable to hide query parameters from script (missing data)
+2026-12-25 10:47:11.491440+0000 SlidePace[14317:44517] [ResourceLoadStatistics] Failed to request allowed query parameters from WebPrivacy.
+2026-12-25 10:47:11.622806+0000 SlidePace[14317:44517] [ResourceLoadStatistics] Failed to request restricted opener domains from WebPrivacy
+2026-12-25 10:47:16.856243+0000 SlidePace[14317:46249] [com.apple.WebKit.WebContent] WebContent[14711] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-25 10:47:17.295781+0000 SlidePace[14317:46249] [com.apple.WebKit.WebContent] WebContent[14711] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-25 10:47:17.301932+0000 SlidePace[14317:46249] [com.apple.WebKit.WebContent] WebContent[14711] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-25 10:47:17.305364+0000 SlidePace[14317:46249] [com.apple.WebKit.WebContent] WebContent[14711] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-25 10:47:17.309257+0000 SlidePace[14317:46249] [com.apple.WebKit.WebContent] WebContent[14711] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+library: WebGL 2.0 | 13
+2026-12-25 10:47:26.466286+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:47:26.466663+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:47:26.473103+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:47:26.473321+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:47:26.477384+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:47:26.477543+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:47:26.477968+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:47:26.478165+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:47:28.678408+0000 SlidePace[14317:46249] [com.apple.WebKit.WebContent] WebContent[14711] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-25 10:47:28.684980+0000 SlidePace[14317:46249] [com.apple.WebKit.WebContent] WebContent[14711] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-25 10:47:28.685331+0000 SlidePace[14317:46249] [com.apple.WebKit.WebContent] WebContent[14711] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-25 10:47:28.685976+0000 SlidePace[14317:46249] [com.apple.WebKit.WebContent] WebContent[14711] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-25 10:47:28.687042+0000 SlidePace[14317:46249] [com.apple.WebKit.WebContent] WebContent[14711] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-25 10:47:28.687721+0000 SlidePace[14317:46249] [com.apple.WebKit.WebContent] WebContent[14711] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-25 10:47:29.015849+0000 SlidePace[14317:46249] [com.apple.WebKit.WebContent] WebContent[14711] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-25 10:47:29.015963+0000 SlidePace[14317:46249] [com.apple.WebKit.WebContent] WebContent[14711] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-25 10:47:29.016077+0000 SlidePace[14317:46249] [com.apple.WebKit.WebContent] WebContent[14711] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-25 10:47:31.733778+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:47:31.734160+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:47:31.738118+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:47:31.738309+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:47:31.742013+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:47:31.742129+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:47:31.742599+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:47:31.742995+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:47:34.669719+0000 SlidePace[14317:46249] [com.apple.WebKit.WebContent] WebContent[14711] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-25 10:47:38.031238+0000 SlidePace[14317:46249] [com.apple.WebKit.WebContent] WebContent[14711] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-25 10:47:38.132271+0000 SlidePace[14317:46249] [com.apple.WebKit.WebContent] WebContent[14711] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-25 10:47:38.296409+0000 SlidePace[14317:46249] [com.apple.WebKit.WebContent] WebContent[14711] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-25 10:47:46.587810+0000 SlidePace[14317:46249] [com.apple.WebKit.WebContent] WebContent[14711] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-25 10:47:46.692265+0000 SlidePace[14317:46249] [com.apple.WebKit.WebContent] WebContent[14711] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-25 10:47:55.057052+0000 SlidePace[14317:46249] [com.apple.WebKit.WebContent] WebContent[14711] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-25 10:48:04.748482+0000 SlidePace[14317:46249] [com.apple.WebKit.WebContent] WebContent[14711] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-25 10:48:04.915455+0000 SlidePace[14317:46249] [com.apple.WebKit.WebContent] WebContent[14711] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+library pages: {"bad":[],"pages":60,"chapters":4}
+2026-12-25 10:48:06.255904+0000 SlidePace[14317:46249] [ProcessSuspension] WebContent[14711] 0x10d05c100 - [sessionID=1] WebProcess::updateFreezerStatus: isFreezable=1, error=-1
+Test Case '-[SlidePaceTests.LibraryTests testTheWholeLibraryRuns]' passed (61.293 seconds).
+Test Case '-[SlidePaceTests.LibraryTests testWhatWasStudiedOnTheLaptopComesIn]' started.
+Test Case '-[SlidePaceTests.LibraryTests testWhatWasStudiedOnTheLaptopComesIn]' passed (0.206 seconds).
+Test Suite 'LibraryTests' failed at 2026-12-25 10:48:06.560.
+	 Executed 9 tests, with 1 failure (0 unexpected) in 62.337 (62.655) seconds
+Test Suite 'PlanningTests' started at 2026-12-25 10:48:06.562.
+Test Case '-[SlidePaceTests.PlanningTests testAchievementsUnlockOnceAndOldHistoryIsQuiet]' started.
+Test Case '-[SlidePaceTests.PlanningTests testAchievementsUnlockOnceAndOldHistoryIsQuiet]' passed (0.016 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testAnUnreadableBackupIsNeverOverwritten]' started.
+Test Case '-[SlidePaceTests.PlanningTests testAnUnreadableBackupIsNeverOverwritten]' passed (0.132 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testBackupFromTwoIPadsIsMergedNotReplaced]' started.
+Test Case '-[SlidePaceTests.PlanningTests testBackupFromTwoIPadsIsMergedNotReplaced]' passed (0.090 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testChallengeWithoutPlanIsAboutHours]' started.
+Test Case '-[SlidePaceTests.PlanningTests testChallengeWithoutPlanIsAboutHours]' passed (0.009 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testCoffeeCountsAndCorrections]' started.
+Test Case '-[SlidePaceTests.PlanningTests testCoffeeCountsAndCorrections]' passed (0.018 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testCoffeeInsightComparesWithDaysWithoutCoffee]' started.
+Test Case '-[SlidePaceTests.PlanningTests testCoffeeInsightComparesWithDaysWithoutCoffee]' passed (0.076 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testCommitteeBreakdownPerSubject]' started.
+Test Case '-[SlidePaceTests.PlanningTests testCommitteeBreakdownPerSubject]' passed (0.008 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testCommitteesAreSharedAndSessionsCountTowardTheCurrentOne]' started.
+2026-12-25 10:48:07.109807+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-25 10:48:09.931456+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.PlanningTests testCommitteesAreSharedAndSessionsCountTowardTheCurrentOne]' passed (3.054 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testContentPackAddsAchievementsChallengesQuotesAndPictures]' started.
+2026-12-25 10:48:09.976888+0000 SlidePace[14317:45031] [Common] -[PGPictureInPictureProxy (0x11c405980) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x1096437a0> connection to service with pid 1351 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process.}
+2026-12-25 10:48:09.976919+0000 SlidePace[14317:46086] [Common] -[PGPictureInPictureProxy (0x11c407780) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x109641400> connection to service with pid 1351 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process.}
+Test Case '-[SlidePaceTests.PlanningTests testContentPackAddsAchievementsChallengesQuotesAndPictures]' passed (0.141 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testContentPackIsReadFromTheBackupFolder]' started.
+Test Case '-[SlidePaceTests.PlanningTests testContentPackIsReadFromTheBackupFolder]' passed (0.081 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testDailyChallengePicksLessonsThatFitTheHours]' started.
+Test Case '-[SlidePaceTests.PlanningTests testDailyChallengePicksLessonsThatFitTheHours]' passed (0.020 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testDeepLinksFromWidgetsWithoutAppGroup]' started.
+Test Case '-[SlidePaceTests.PlanningTests testDeepLinksFromWidgetsWithoutAppGroup]' passed (0.041 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testForecastSaysWhetherYouAreOnTrack]' started.
+Test Case '-[SlidePaceTests.PlanningTests testForecastSaysWhetherYouAreOnTrack]' passed (0.031 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testFullBackupBringsEverythingBackAfterReinstall]' started.
+Test Case '-[SlidePaceTests.PlanningTests testFullBackupBringsEverythingBackAfterReinstall]' passed (0.135 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testLessonEstimatesUseTheBestDataAvailable]' started.
+Test Case '-[SlidePaceTests.PlanningTests testLessonEstimatesUseTheBestDataAvailable]' passed (0.024 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testNewSessionsQueueABanner]' started.
+Test Case '-[SlidePaceTests.PlanningTests testNewSessionsQueueABanner]' passed (0.015 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testOneTapActionsDriveTheRunningSession]' started.
+2026-12-25 10:48:10.516449+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.PlanningTests testOneTapActionsDriveTheRunningSession]' passed (1.394 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testPlansCoffeeAndAchievementsPersistEvenWithoutTheDataFile]' started.
+Test Case '-[SlidePaceTests.PlanningTests testPlansCoffeeAndAchievementsPersistEvenWithoutTheDataFile]' passed (0.029 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testPromptCalendarBlocksAndDriveLog]' started.
+Test Case '-[SlidePaceTests.PlanningTests testPromptCalendarBlocksAndDriveLog]' passed (0.020 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testShortcutBackupActionAndContentInsideTheBackup]' started.
+2026-12-25 10:48:11.910515+0000 SlidePace[14317:45717] [Common] -[PGPictureInPictureProxy (0x11c404f00) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x10dbcd900> connection to service with pid 1351 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process.}
+Test Case '-[SlidePaceTests.PlanningTests testShortcutBackupActionAndContentInsideTheBackup]' passed (0.070 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testThemesAndMotivation]' started.
+Test Case '-[SlidePaceTests.PlanningTests testThemesAndMotivation]' passed (0.014 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testThemeSettingMigratesAndSetsHeatColour]' started.
+Test Case '-[SlidePaceTests.PlanningTests testThemeSettingMigratesAndSetsHeatColour]' passed (0.009 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testWidgetTapsAreRecordedOnceAndDataIsPublished]' started.
+Test Case '-[SlidePaceTests.PlanningTests testWidgetTapsAreRecordedOnceAndDataIsPublished]' passed (0.088 seconds).
+Test Suite 'PlanningTests' passed at 2026-12-25 10:48:12.090.
+	 Executed 23 tests, with 0 failures (0 unexpected) in 5.514 (5.528) seconds
+Test Suite 'RoundsTests' started at 2026-12-25 10:48:12.090.
+Test Case '-[SlidePaceTests.RoundsTests testABreakCanWaitForYouBeLongerOrEndSooner]' started.
+2026-12-25 10:48:12.439980+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-25 10:48:12.467452+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:48:12.467582+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.RoundsTests testABreakCanWaitForYouBeLongerOrEndSooner]' passed (0.493 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testAFinishedFileStaysBehindInTheNextRound]' started.
+2026-12-25 10:48:12.594185+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-25 10:48:12.608879+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:48:12.609001+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.RoundsTests testAFinishedFileStaysBehindInTheNextRound]' passed (0.098 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testEverySubjectHasItsPicture]' started.
+Test Case '-[SlidePaceTests.RoundsTests testEverySubjectHasItsPicture]' passed (0.008 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testEverythingAboutTheFilesCanBeSkipped]' started.
+2026-12-25 10:48:12.703503+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-25 10:48:12.728212+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.RoundsTests testEverythingAboutTheFilesCanBeSkipped]' passed (0.058 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testItFollowsYouAndForgivesOneOddEvening]' started.
+Test Case '-[SlidePaceTests.RoundsTests testItFollowsYouAndForgivesOneOddEvening]' passed (0.091 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testItLearnsHowLongASlideTakesYou]' started.
+Test Case '-[SlidePaceTests.RoundsTests testItLearnsHowLongASlideTakesYou]' passed (0.049 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testOldSessionsAndSnapshotsStillOpen]' started.
+Test Case '-[SlidePaceTests.RoundsTests testOldSessionsAndSnapshotsStillOpen]' passed (0.007 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testPausingARoundMovesItsBell]' started.
+2026-12-25 10:48:12.908443+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-25 10:48:12.932515+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:48:12.932784+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.RoundsTests testPausingARoundMovesItsBell]' passed (0.070 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testRoundsDoNotGoOnForEver]' started.
+2026-12-25 10:48:12.977465+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.RoundsTests testRoundsDoNotGoOnForEver]' passed (0.122 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testRoundsGoOnWhileTheIPadSleeps]' started.
+2026-12-25 10:48:13.103863+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-25 10:48:13.154914+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.RoundsTests testRoundsGoOnWhileTheIPadSleeps]' passed (0.094 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testSeveralFilesShareTheTimeByTheirSlides]' started.
+2026-12-25 10:48:13.195175+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.RoundsTests testSeveralFilesShareTheTimeByTheirSlides]' passed (0.038 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testTheBellsAheadAreKnownInAdvance]' started.
+Test Case '-[SlidePaceTests.RoundsTests testTheBellsAheadAreKnownInAdvance]' passed (0.004 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testTheBreakIsCountedNowhere]' started.
+2026-12-25 10:48:13.242526+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-25 10:48:13.256625+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:48:13.256737+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.RoundsTests testTheBreakIsCountedNowhere]' passed (0.157 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testTheCardKnowsBreaksAndExtraTime]' started.
+2026-12-25 10:48:13.395368+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-25 10:48:13.407558+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:48:13.407686+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:48:13.449528+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.RoundsTests testTheCardKnowsBreaksAndExtraTime]' passed (0.078 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testTheClockGoesOnAfterTheBell]' started.
+2026-12-25 10:48:13.480455+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-25 10:48:13.492037+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:48:13.492198+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.RoundsTests testTheClockGoesOnAfterTheBell]' passed (0.223 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testTheEndMovesWithTheSlidesYouCount]' started.
+2026-12-25 10:48:13.700462+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-25 10:48:13.772747+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:48:13.772900+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:48:13.834087+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-25 10:48:13.862886+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.RoundsTests testTheEndMovesWithTheSlidesYouCount]' passed (0.200 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testTheFloatingWindowInEveryState]' started.
+2026-12-25 10:48:13.903251+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-25 10:48:13.980205+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:48:13.980335+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:48:14.149144+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-25 10:48:16.029705+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-25 10:48:16.105271+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:48:16.105393+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:48:16.311214+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.RoundsTests testTheFloatingWindowInEveryState]' passed (2.678 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testTheNewSheetsAreDrawn]' started.
+2026-12-25 10:48:16.716963+0000 SlidePace[14317:44517] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-25 10:48:16.877350+0000 SlidePace[14317:44517] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-25 10:48:16.915503+0000 SlidePace[14317:44517] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-25 10:48:16.919646+0000 SlidePace[14317:44517] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-25 10:48:16.929532+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<PlatformTextFieldAdaptor>.
+2026-12-25 10:48:16.931010+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<PlatformTextFieldAdaptor>.
+2026-12-25 10:48:16.931503+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<PlatformTextFieldAdaptor>.
+2026-12-25 10:48:17.238957+0000 SlidePace[14317:44517] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-25 10:48:17.248103+0000 SlidePace[14317:44517] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-25 10:48:17.257038+0000 SlidePace[14317:44517] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-25 10:48:17.260212+0000 SlidePace[14317:44517] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-25 10:48:17.263943+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<PlatformTextFieldAdaptor>.
+2026-12-25 10:48:17.264511+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<PlatformTextFieldAdaptor>.
+2026-12-25 10:48:17.265913+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<PlatformTextFieldAdaptor>.
+2026-12-25 10:48:17.438918+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<Switch>.
+2026-12-25 10:48:17.474365+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<Switch>.
+2026-12-25 10:48:17.528754+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<Switch>.
+2026-12-25 10:48:17.616739+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<Switch>.
+2026-12-25 10:48:17.691062+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<Switch>.
+2026-12-25 10:48:17.725793+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<Switch>.
+2026-12-25 10:48:17.782802+0000 SlidePace[14317:44517] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-25 10:48:17.791662+0000 SlidePace[14317:44517] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-25 10:48:17.803730+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<PlatformTextFieldAdaptor>.
+2026-12-25 10:48:17.842179+0000 SlidePace[14317:44517] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-25 10:48:17.855795+0000 SlidePace[14317:44517] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-25 10:48:17.862089+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<PlatformTextFieldAdaptor>.
+Test Case '-[SlidePaceTests.RoundsTests testTheNewSheetsAreDrawn]' passed (1.498 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testTheTimeAfterTheBellCanBeLeftOut]' started.
+2026-12-25 10:48:18.077958+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-25 10:48:18.123652+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.RoundsTests testTheTimeAfterTheBellCanBeLeftOut]' passed (0.080 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testWhatIsLeftIsBlendedFromBeforeAndToday]' started.
+Test Case '-[SlidePaceTests.RoundsTests testWhatIsLeftIsBlendedFromBeforeAndToday]' passed (0.014 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testYourOwnWaysOfStudying]' started.
+Test Case '-[SlidePaceTests.RoundsTests testYourOwnWaysOfStudying]' passed (0.166 seconds).
+Test Suite 'RoundsTests' passed at 2026-12-25 10:48:18.328.
+	 Executed 21 tests, with 0 failures (0 unexpected) in 6.225 (6.237) seconds
+Test Suite 'SanadTests' started at 2026-12-25 10:48:18.328.
+Test Case '-[SlidePaceTests.SanadTests testFailedSendKeepsSessionsPending]' started.
+20262026-12-25 10:48:18.365369+0000 SlidePace[14317:45031] [Common] -[PGPictureInPictureProxy (0x11915a700) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x11c681400> connection to service with pid 1351 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process.}
+2026-12-25 10:48:18.367977+0000 SlidePace[14317:50943] [Common] -[PGPictureInPictureProxy (0x11c5b8000) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x11c681ae0> connection to service with pid 1351 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service wi2026-12-25 10:48:18.375217+0000 SlidePace[14317:51857] [Common] -[PGPictureInPictureProxy (0x1271e1980) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x127104640> connection to service with pid 1351 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process.}
+2026-12-25 10:48:18.368840+0000 SlidePace[14317:51853] [Common] -[PGPictureInPictureProxy (0x11c5b8180) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x11c681cc0> connection to service with pid 1351 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service wi2026-12-25 10:48:18.364390+0000 SlidePace[14317:45036] [Common] -[PGPictureInPictureProxy (0x11915bd80) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x11c680320> connection to service with pid 1351 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process.}
+-12-25 10:48:18.340099+0000 SlidePace[14317:45717] [Common] -[PGPictureInPictureProxy (0x11c404f00) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x10dbcee40> connection to service with pid 1351 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pTest Case '-[SlidePaceTests.SanadTests testFailedSendKeepsSessionsPending]' passed (0.095 seconds).
+th pid 1351 named com.apple.pegasus was invalidated from this process.}
+2026-12-25 10:48:18.370793+0000 SlidePace[14317:51855] [Common] -[PGPictureInPictureProxy (0x11c5b8600) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x11c682080> connection to service with pid 1351 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process.}
+th pid 1351 named com.apple.pegasus was invalidated from this process.}
+2026-12-25 10:48:18.372017+0000 SlidePace[14317:51854] [Common] -[PGPictureInPictureProxy (0x11c5b8780) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x11c682760> connection to seid 1351 named com.apple.pegasus was invalidated from this process.}
+Test Case '-[SlidePaceTests.SanadTests testForestSessionsAreNotSentToTheWebhook]' started.
+rvice with pid 1351 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process.}
+Test Case '-[SlidePaceTests.SanadTests testForestSessionsAreNotSentToTheWebhook]' passed (0.013 seconds).
+Test Case '-[SlidePaceTests.SanadTests testPayloadContents]' started.
+Test Case '-[SlidePaceTests.SanadTests testPayloadContents]' passed (0.008 seconds).
+Test Case '-[SlidePaceTests.SanadTests testSendPendingPostsJSONWithSecretAndRemembersIt]' started.
+Test Case '-[SlidePaceTests.SanadTests testSendPendingPostsJSONWithSecretAndRemembersIt]' passed (0.063 seconds).
+Test Suite 'SanadTests' passed at 2026-12-25 10:48:18.794.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.178 (0.466) seconds
+Test Suite 'ScheduleTests' started at 2026-12-25 10:48:18.794.
+Test Case '-[SlidePaceTests.ScheduleTests testANewDayOpensItself]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testANewDayOpensItself]' passed (0.010 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testArabicMessages]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testArabicMessages]' passed (0.242 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testChangesApplyAndUndo]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testChangesApplyAndUndo]' passed (0.126 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testEnglishAndTurkishMessages]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testEnglishAndTurkishMessages]' passed (0.141 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testEveryThemeHasItsWorldPostcardAndFont]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testEveryThemeHasItsWorldPostcardAndFont]' passed (0.040 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testExcelFileUsesKnownLecturersForSubjects]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testExcelFileUsesKnownLecturersForSubjects]' passed (0.159 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testImportUsesYourSubjectsAndNeverDoubles]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testImportUsesYourSubjectsAndNeverDoubles]' passed (0.082 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testLecturesPileUpUntilStudiedAndCostIsCounted]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testLecturesPileUpUntilStudiedAndCostIsCounted]' passed (0.068 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testPastedTextAndUnreadableFiles]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testPastedTextAndUnreadableFiles]' passed (0.010 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testPDFTimetablesAreReadCompletely]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testPDFTimetablesAreReadCompletely]' passed (1.130 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testPhotoOfOneWeek]' started.
+2026-12-25 10:48:25.572125+0000 SlidePace[14317:45031] [Query] Error for queryMetaDataSync: 2
+Test Case '-[SlidePaceTests.ScheduleTests testPhotoOfOneWeek]' passed (7.052 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testRevisionCost]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testRevisionCost]' passed (0.108 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testTallTextBoxesArePulledIn]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testTallTextBoxesArePulledIn]' passed (0.003 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testWordFileIsReadCompletely]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testWordFileIsReadCompletely]' passed (0.170 seconds).
+Test Suite 'ScheduleTests' passed at 2026-12-25 10:48:28.142.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 9.341 (9.348) seconds
+Test Suite 'SessionControllerTests' started at 2026-12-25 10:48:28.142.
+Test Case '-[SlidePaceTests.SessionControllerTests testAlertPlaysChosenSoundAndMuteSilencesIt]' started.
+2026-12-25 10:48:28.162824+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-25 10:48:28.179248+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:48:28.179387+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.SessionControllerTests testAlertPlaysChosenSoundAndMuteSilencesIt]' passed (0.081 seconds).
+Test Case '-[SlidePaceTests.SessionControllerTests testEndAndSaveStoresSessionAndClearsSafetyCopy]' started.
+2026-12-25 10:48:28.233220+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.SessionControllerTests testEndAndSaveStoresSessionAndClearsSafetyCopy]' passed (0.059 seconds).
+Test Case '-[SlidePaceTests.SessionControllerTests testEverySessionIsKeptEvenAShortOne]' started.
+2026-12-25 10:48:28.292143+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.SessionControllerTests testEverySessionIsKeptEvenAShortOne]' passed (0.037 seconds).
+Test Case '-[SlidePaceTests.SessionControllerTests testNoSoundOptionStaysSilent]' started.
+2026-12-25 10:48:28.332958+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.SessionControllerTests testNoSoundOptionStaysSilent]' passed (0.047 seconds).
+Test Case '-[SlidePaceTests.SessionControllerTests testRepeatSettingIsLive]' started.
+2026-12-25 10:48:28.380308+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-25 10:48:28.396433+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:48:28.396540+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.SessionControllerTests testRepeatSettingIsLive]' passed (0.082 seconds).
+Test Case '-[SlidePaceTests.SessionControllerTests testRunningSessionLeavesSafetyCopy]' started.
+2026-12-25 10:48:28.461784+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.SessionControllerTests testRunningSessionLeavesSafetyCopy]' passed (0.034 seconds).
+Test Case '-[SlidePaceTests.SessionControllerTests testStopwatchSessionWindowButtonPauses]' started.
+2026-12-25 10:48:28.538007+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.SessionControllerTests testStopwatchSessionWindowButtonPauses]' passed (0.087 seconds).
+Test Suite 'SessionControllerTests' passed at 2026-12-25 10:48:28.571.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.426 (0.429) seconds
+Test Suite 'SittingTests' started at 2026-12-25 10:48:28.571.
+Test Case '-[SlidePaceTests.SittingTests testAnotherSubjectOnTheSameClock]' started.
+2026-12-25 10:48:28.623734+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-25 10:48:28.685748+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:48:28.685865+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+/Users/runner/work/slidepace/slidepace/SlidePaceTests/SittingTests.swift:52: error: -[SlidePaceTests.SittingTests testAnotherSubjectOnTheSameClock] : XCTAssertEqual failed: ("[]") is not equal to ("["Neoplasia"]")
+Test Case '-[SlidePaceTests.SittingTests testAnotherSubjectOnTheSameClock]' failed (0.163 seconds).
+Test Case '-[SlidePaceTests.SittingTests testARoundGoesOnWithTheFileThatWasOn]' started.
+2026-12-25 10:48:28.803918+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-25 10:48:28.875029+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:48:28.875177+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.SittingTests testARoundGoesOnWithTheFileThatWasOn]' passed (0.221 seconds).
+Test Case '-[SlidePaceTests.SittingTests testAWrongTapLeavesNoTrace]' started.
+2026-12-25 10:48:29.018404+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+/Users/runner/work/slidepace/slidepace/SlidePaceTests/SittingTests.swift:97: error: -[SlidePaceTests.SittingTests testAWrongTapLeavesNoTrace] : XCTAssertEqual failed: ("["Pathology", "Pathology"]") is not equal to ("["Pathology"]")
+/Users/runner/work/slidepace/slidepace/SlidePaceTests/SittingTests.swift:97: error: -[SlidePaceTests.SittingTests testAWrongTapLeavesNoTrace] : XCTAssertEqualWithAccuracy failed: ("597.0") is not equal to ("1800.0") +/- ("3.1")
+Test Case '-[SlidePaceTests.SittingTests testAWrongTapLeavesNoTrace]' failed (0.379 seconds).
+Test Case '-[SlidePaceTests.SittingTests testByYourPaceTheNextFileBeginsAndTheEndMoves]' started.
+2026-12-25 10:48:29.350156+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-25 10:48:29.393433+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:48:29.393604+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.SittingTests testByYourPaceTheNextFileBeginsAndTheEndMoves]' passed (0.151 seconds).
+Test Case '-[SlidePaceTests.SittingTests testEveryStopIsCounted]' started.
+2026-12-25 10:48:29.553973+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-25 10:48:29.673042+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.SittingTests testEveryStopIsCounted]' passed (0.207 seconds).
+Test Case '-[SlidePaceTests.SittingTests testFilesThatWaitFollowByThemselves]' started.
+2026-12-25 10:48:29.704375+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.SittingTests testFilesThatWaitFollowByThemselves]' passed (0.319 seconds).
+Test Case '-[SlidePaceTests.SittingTests testGoingBackAndForthMakesOneRecordForEachStretch]' started.
+2026-12-25 10:48:30.023352+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.SittingTests testGoingBackAndForthMakesOneRecordForEachStretch]' passed (0.158 seconds).
+Test Case '-[SlidePaceTests.SittingTests testItCallsYouBack]' started.
+Test Case '-[SlidePaceTests.SittingTests testItCallsYouBack]' passed (0.009 seconds).
+Test Case '-[SlidePaceTests.SittingTests testReasonsAreOfferedByWhatYouUsuallyDo]' started.
+Test Case '-[SlidePaceTests.SittingTests testReasonsAreOfferedByWhatYouUsuallyDo]' passed (1.722 seconds).
+Test Case '-[SlidePaceTests.SittingTests testStopsAreSharedOutBetweenTheSubjectsAndSurviveEverything]' started.
+2026-12-25 10:48:31.914978+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-25 10:48:32.021950+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.SittingTests testStopsAreSharedOutBetweenTheSubjectsAndSurviveEverything]' passed (0.158 seconds).
+Test Case '-[SlidePaceTests.SittingTests testTheHoursOfTheDayLeaveTheStopsOut]' started.
+2026-12-25 10:48:32.120247+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.SittingTests testTheHoursOfTheDayLeaveTheStopsOut]' passed (0.090 seconds).
+Test Case '-[SlidePaceTests.SittingTests testTheNewPanelsAreDrawn]' started.
+2026-12-25 10:48:32.180258+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-25 10:48:32.212107+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-25 10:48:32.652257+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of UIButton.
+2026-12-25 10:48:32.698563+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of UIButton.
+2026-12-25 10:48:32.775535+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of UIButton.
+2026-12-25 10:48:32.800071+0000 SlidePace[14317:44517] [Invalid Configuration] Unable to render flattened version of UIButton.
+Test Case '-[SlidePaceTests.SittingTests testTheNewPanelsAreDrawn]' passed (0.672 seconds).
+Test Case '-[SlidePaceTests.SittingTests testThoughtsLandWhereTheyCame]' started.
+2026-12-25 10:48:32.843993+0000 SlidePace[14317:44517] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+/Users/runner/work/slidepace/slidepace/SlidePaceTests/SittingTests.swift:254: error: -[SlidePaceTests.SittingTests testThoughtsLandWhereTheyCame] : XCTAssertTrue failed
+Test Case '-[SlidePaceTests.SittingTests testThoughtsLandWhereTheyCame]' failed (0.138 seconds).
+Test Case '-[SlidePaceTests.SittingTests testWhereTheTimeGoes]' started.
+Test Case '-[SlidePaceTests.SittingTests testWhereTheTimeGoes]' passed (0.007 seconds).
+Test Suite 'SittingTests' failed at 2026-12-25 10:48:32.974.
+	 Executed 14 tests, with 4 failures (0 unexpected) in 4.395 (4.403) seconds
+Test Suite 'SoundTests' started at 2026-12-25 10:48:32.975.
+Test Case '-[SlidePaceTests.SoundTests testArabicTranslationsAreComplete]' started.
+Test Case '-[SlidePaceTests.SoundTests testArabicTranslationsAreComplete]' passed (0.002 seconds).
+Test Case '-[SlidePaceTests.SoundTests testCountsAgreeWithTheirNumber]' started.
+Test Case '-[SlidePaceTests.SoundTests testCountsAgreeWithTheirNumber]' passed (0.003 seconds).
+Test Case '-[SlidePaceTests.SoundTests testDatesOnScreenAreGregorian]' started.
+Test Case '-[SlidePaceTests.SoundTests testDatesOnScreenAreGregorian]' passed (0.192 seconds).
+Test Case '-[SlidePaceTests.SoundTests testEverySoundShipsAndLoads]' started.
+Test Case '-[SlidePaceTests.SoundTests testEverySoundShipsAndLoads]' passed (0.004 seconds).
+Test Case '-[SlidePaceTests.SoundTests testPlayCountsRealSoundsOnly]' started.
+2026-12-25 10:48:33.181839+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-25 10:48:33.182195+0000 SlidePace[14317:44517] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.SoundTests testPlayCountsRealSoundsOnly]' passed (0.022 seconds).
+Test Case '-[SlidePaceTests.SoundTests testSettingsPersist]' started.
+Test Case '-[SlidePaceTests.SoundTests testSettingsPersist]' passed (0.007 seconds).
+Test Suite 'SoundTests' passed at 2026-12-25 10:48:33.209.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.230 (0.234) seconds
+Test Suite 'StopwatchTests' started at 2026-12-25 10:48:33.209.
+Test Case '-[SlidePaceTests.StopwatchTests testExpectedFinishFollowsPace]' started.
+Test Case '-[SlidePaceTests.StopwatchTests testExpectedFinishFollowsPace]' passed (0.001 seconds).
+Test Case '-[SlidePaceTests.StopwatchTests testStopwatchCountsUpAndNeverAlerts]' started.
+Test Case '-[SlidePaceTests.StopwatchTests testStopwatchCountsUpAndNeverAlerts]' passed (0.002 seconds).
+Test Suite 'StopwatchTests' passed at 2026-12-25 10:48:33.213.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'StoreTests' started at 2026-12-25 10:48:33.228.
+Test Case '-[SlidePaceTests.StoreTests testCalibrationSuggestsLimitCoveringThreeQuartersOfSlides]' started.
+Test Case '-[SlidePaceTests.StoreTests testCalibrationSuggestsLimitCoveringThreeQuartersOfSlides]' passed (0.012 seconds).
+Test Case '-[SlidePaceTests.StoreTests testDemoSeedIsDeterministic]' started.
+Test Case '-[SlidePaceTests.StoreTests testDemoSeedIsDeterministic]' passed (0.145 seconds).
+Test Case '-[SlidePaceTests.StoreTests testDriveSyncWritesLogAndRestoresAfterReinstall]' started.
+2026-12-25 10:48:33.391718+0000 SlidePace[14317:50943] [Common] -[PGPictureInPictureProxy (0x117ea5680) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x11c681cc0> connection to service with pid 1351 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process.}
+2026-12-25 10:48:33.393528+0000 SlidePace[14317:51854] [Common] -[PGPictureInPictureProxy (0x11915a700) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x11c681540> connection to service with pid 1351 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service wi2026-12-25 10:48:33.397292+0000 SlidePace[14317:51853] [Common] -[PGPictureInPictureProxy (0x11915b180) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x11c680320> connection to service with pid 1351 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process.}
+2026-12-25 10:48:33.417601+0000 SlidePace[14317:51858] [Common] -[PGPictureInPictureProxy (0x11c405500) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x11c682a80> connection to service with pid 1351 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service wi2026-12-25 10:48:33.413590+0000 SlidePace[14317:51855] [Common] -[PGPictureInPictureProxy (0x11c407000) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x11c6826c0> connection to service with pid 1351 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process.}
+2026-12-25 10:48:33.418944+0000 SlidePace[14317:53463] [Common] -[PGPictureInPictureProxy (0x11c404c00) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x11c682da0> connection to service with pid 1351 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service wi2026-12-25 10:48:33.423280+0000 SlidePace[14317:50943] [Common] -[PGPictureInPictureProxy (0x127085800) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x117550e60> connection to service with pid 1351 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process.}
+2026-12-25 10:48:33.433351+0000 SlidePace[14317:53460] [Common] -[PGPictureInPictureProxy (0x1267b1980) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x15bd983c0> connection to service with pid 1351 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1351 named com.apple.pegasus was invalidated from this process.}
+th pid 1351 named com.apple.pegasus was invalidated from this process.}
+th pid 1351 named com.apple.pegasus was invalidated from this process.}
+th pid 1351 named com.apple.pegasus was invalidated from this process.}
+Test Case '-[SlidePaceTests.StoreTests testDriveSyncWritesLogAndRestoresAfterReinstall]' passed (0.274 seconds).
+Test Case '-[SlidePaceTests.StoreTests testHeatBucketsSplitSessionsAcrossHoursAndDays]' started.
+Test Case '-[SlidePaceTests.StoreTests testHeatBucketsSplitSessionsAcrossHoursAndDays]' passed (0.025 seconds).
+Test Case '-[SlidePaceTests.StoreTests testSessionsAreAppendOnlyAndSurviveALostDataFile]' started.
+Test Case '-[SlidePaceTests.StoreTests testSessionsAreAppendOnlyAndSurviveALostDataFile]' passed (0.042 seconds).
+Test Case '-[SlidePaceTests.StoreTests testStreak]' started.
+Test Case '-[SlidePaceTests.StoreTests testStreak]' passed (0.058 seconds).
+Test Case '-[SlidePaceTests.StoreTests testStudyLogRoundTripRestoresEverything]' started.
+Test Case '-[SlidePaceTests.StoreTests testStudyLogRoundTripRestoresEverything]' passed (0.058 seconds).
+Test Case '-[SlidePaceTests.StoreTests testSubjectsPersistAndArchiveKeepsHistory]' started.
+Test Case '-[SlidePaceTests.StoreTests testSubjectsPersistAndArchiveKeepsHistory]' passed (0.036 seconds).
+Test Case '-[SlidePaceTests.StoreTests testTotalsFilesPagesAndEstimates]' started.
+Test Case '-[SlidePaceTests.StoreTests testTotalsFilesPagesAndEstimates]' passed (0.016 seconds).
+Test Case '-[SlidePaceTests.StoreTests testUnfinishedSessionIsRecoveredOnNextLaunch]' started.
+Test Case '-[SlidePaceTests.StoreTests testUnfinishedSessionIsRecoveredOnNextLaunch]' passed (0.017 seconds).
+Test Case '-[SlidePaceTests.StoreTests testUpgradeFromVersion1Data]' started.
+Test Case '-[SlidePaceTests.StoreTests testUpgradeFromVersion1Data]' passed (0.016 seconds).
+Test Suite 'StoreTests' passed at 2026-12-25 10:48:33.937.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.700 (0.709) seconds
+Test Suite 'WorldTests' started at 2026-12-25 10:48:33.938.
+Test Case '-[SlidePaceTests.WorldTests testAGifBecomesASilentFilm]' started.
+2026-12-25 10:48:33.988832+0000 SlidePace[14317:53460] [] (Fig) signalled err=0 at <>:85
+2026-12-25 10:48:34.676194+0000 SlidePace[14317:53463] [aqme]                AQMEIO.cpp:201   timed out after 0.011s (9472 9472); suspension count=0 (IOSuspensions: , , , , , , , , , , , , ) (maybe stale)
+2026-12-25 10:48:34.791082+0000 SlidePace[14317:45312] [AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-25 10:48:34.833896+0000 SlidePace[14317:45312] [AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-25 10:48:35.728320+0000 SlidePace[14317:53524] [] (Fig) signalled err=-12900 at <>:1242
+2026-12-25 10:48:35.880575+0000 SlidePace[14317:53537] [] (Fig) signalled err=-12900 at <>:1242
+2026-12-25 10:48:35.912633+0000 SlidePace[14317:53523] [] <<<< FigFile >>>> signalled err=-17913 at <>:745
+Test Case '-[SlidePaceTests.WorldTests testAGifBecomesASilentFilm]' passed (1.990 seconds).
+Test Case '-[SlidePaceTests.WorldTests testAPhotoBecomesABackground]' started.
+2026-12-25 10:48:36.303432+0000 SlidePace[14317:44517] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x1271b3d80 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+Test Case '-[SlidePaceTests.WorldTests testAPhotoBecomesABackground]' passed (1.475 seconds).
+Test Case '-[SlidePaceTests.WorldTests testAWorldPackBesideTheAppAddsAndReplaces]' started.
+Test Case '-[SlidePaceTests.WorldTests testAWorldPackBesideTheAppAddsAndReplaces]' passed (0.011 seconds).
+Test Case '-[SlidePaceTests.WorldTests testEveryWorldDrawsAPictureThatMoves]' started.
+2026-12-25 10:48:48.751320+0000 SlidePace[14317:45312] [AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+Test Case '-[SlidePaceTests.WorldTests testEveryWorldDrawsAPictureThatMoves]' passed (14.416 seconds).
+Test Case '-[SlidePaceTests.WorldTests testLightPhotosGetDarkWordsAndReadableAccents]' started.
+Test Case '-[SlidePaceTests.WorldTests testLightPhotosGetDarkWordsAndReadableAccents]' passed (0.968 seconds).
+Test Case '-[SlidePaceTests.WorldTests testTheValuesLieWhereTheShaderLooksForThem]' started.
+Test Case '-[SlidePaceTests.WorldTests testTheValuesLieWhereTheShaderLooksForThem]' passed (0.981 seconds).
+Test Suite 'WorldTests' passed at 2026-12-25 10:48:53.784.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 19.840 (19.846) seconds
+Test Suite 'SlidePaceTests.xctest' failed at 2026-12-25 10:48:53.785.
+	 Executed 178 tests, with 5 failures (0 unexpected) in 121.055 (122.227) seconds
+Test Suite 'All tests' failed at 2026-12-25 10:48:53.786.
+	 Executed 178 tests, with 5 failures (0 unexpected) in 121.055 (122.228) seconds
+2026-12-25 10:49:00.655819+0000 SlidePaceUITests-Runner[18141:56038] [Default] Running tests...
+2026-12-25 10:49:00.763095+0000 SlidePaceUITests-Runner[18141:56038] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+2026-12-25 10:49:00.802034+0000 SlidePaceUITests-Runner[18141:56148] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-25 10:49:03.024771+0000 SlidePaceUITests-Runner[18141:56151] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+objc[18141]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x106278310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x1063a0398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-25 10:49:09.662.
+Test Suite 'SlidePaceUITests.xctest' started at 2026-12-25 10:49:09.662.
+Test Suite 'LibraryUITests' started at 2026-12-25 10:49:09.663.
+Test Case '-[SlidePaceUITests.LibraryUITests testABookFromTheShelfAndBack]' started.
+    t =     0.00s Start Test at 2026-12-25 10:49:09.664
+    t =     0.00s Set Up
+    t =     0.00s     Setting device orientation to Portrait
+    t =     0.03s         Device orientation changed to Portrait
+    t =     0.09s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     0.15s         Wait for com.apple.springboard to idle
+    t =     0.27s     Setting device orientation to Landscape Left
+    t =     0.27s         Device orientation changed to Landscape Left
+    t =     0.65s         Interface orientation changed to Landscape Right
+    t =     1.92s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     1.93s         Wait for com.apple.springboard to idle
+    t =     1.96s Open io.github.mohammedalsaifm4.slidepace
+    t =     1.96s     Launch io.github.mohammedalsaifm4.slidepace
+2026-12-25 10:49:17.535 xcodebuild[12161:38594] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-25 10:49:17.535 xcodebuild[12161:38594] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    10.82s         Setting up automation session
+    t =    13.97s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    20.66s Added attachment named 'home-with-library'
+    t =    20.67s Waiting 6.0s for "libraryButton" Any to exist
+    t =    21.72s     Checking `Expect predicate `existsNoRetry == 1` for object "libraryButton" Any`
+    t =    21.72s         Checking existence of `"libraryButton" Any`
+    t =    22.19s Waiting 5.0s for "libraryButton" Any to exist
+    t =    23.27s     Checking `Expect predicate `existsNoRetry == 1` for object "libraryButton" Any`
+    t =    23.27s         Checking existence of `"libraryButton" Any`
+    t =    23.39s Tap "libraryButton" Any
+    t =    23.39s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    23.50s     Find the "libraryButton" Any
+    t =    23.61s     Check for interrupting elements affecting "libraryButton" Button
+    t =    23.89s         Wait for com.apple.springboard to idle
+    t =    24.13s     Synthesize event
+    t =    24.61s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    26.50s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =    26.50s     Find the "libraryState" Any
+    t =    27.20s     Capturing element debug description
+    t =    28.59s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =    31.80s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =    32.16s         Find: Descendants matching type Any
+    t =    32.16s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =    32.21s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =    32.46s         Find: Descendants matching type Any
+    t =    32.49s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =    68.50s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =    68.51s     Find the "libraryState" StaticText
+    t =    71.91s Added attachment named 'library-shelf'
+    t =    71.92s Find the "libraryBook" Any
+    t =    71.99s Tap Target Application 'io.github.mohammedalsaifm4.slidepace'[0.33, 0.54]
+    t =    71.99s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    72.00s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    72.48s     Check for interrupting elements affecting "SlidePace" Application
+    t =    72.93s         Wait for com.apple.springboard to idle
+    t =    73.27s     Synthesize event
+    t =    73.28s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    73.41s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    73.53s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    74.00s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    80.28s Checking `Expect predicate `label CONTAINS[c] "closed 2026-12"` for object "libraryState" Any`
+    t =    80.28s     Find the "libraryState" Any
+    t =    80.89s     Capturing element debug description
+    t =    81.77s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =    82.17s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =    82.46s         Find: Descendants matching type Any
+    t =    82.46s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =    82.49s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =    82.77s         Find: Descendants matching type Any
+    t =    82.79s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =   100.25s Checking `Expect predicate `label CONTAINS[c] "closed 2026-12"` for object "libraryState" Any`
+    t =   100.28s     Find the "libraryState" StaticText
+    t =   101.99s Checking `Expect predicate `label == "pull"` for object "librarySound" Any`
+    t =   101.99s     Find the "librarySound" Any
+    t =   104.52s Added attachment named 'library-closed'
+    t =   104.54s Press Target Application 'io.github.mohammedalsaifm4.slidepace'[0.68, 0.50] for 0.1 seconds, then drag to Target Application 'io.github.mohammedalsaifm4.slidepace'[0.30, 0.50] with velocity of 700.00 pixels per second, and then hold for 0.0 seconds 
+    t =   104.54s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   104.64s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   106.32s     Check for interrupting elements affecting "SlidePace" Application
+    t =   111.05s         Wait for com.apple.springboard to idle
+    t =   111.46s     Synthesize event
+    t =   111.76s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   112.18s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   112.54s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   112.80s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   113.03s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   114.42s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   115.45s Checking `Expect predicate `label CONTAINS[c] "open 2026-12 0"` for object "libraryState" Any`
+    t =   115.45s     Find the "libraryState" Any
+    t =   118.12s Added attachment named 'library-open'
+    t =   118.13s Press Target Application 'io.github.mohammedalsaifm4.slidepace'[0.90, 0.60] for 0.1 seconds, then drag to Target Application 'io.github.mohammedalsaifm4.slidepace'[0.25, 0.55] with velocity of 900.00 pixels per second, and then hold for 0.0 seconds 
+    t =   118.13s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   118.13s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   118.27s     Check for interrupting elements affecting "SlidePace" Application
+    t =   118.41s         Wait for com.apple.springboard to idle
+    t =   118.46s     Synthesize event
+    t =   118.46s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   118.57s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   118.66s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   118.77s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   118.89s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   120.34s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   121.38s Checking `Expect predicate `label CONTAINS[c] "open 2026-12 1"` for object "libraryState" Any`
+    t =   121.38s     Find the "libraryState" Any
+    t =   123.93s Added attachment named 'library-title'
+    t =   123.94s Tap Target Application 'io.github.mohammedalsaifm4.slidepace'[0.94, 0.50]
+    t =   123.94s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   123.95s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   124.07s     Check for interrupting elements affecting "SlidePace" Application
+    t =   124.19s         Wait for com.apple.springboard to idle
+    t =   124.22s     Synthesize event
+    t =   124.23s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   124.31s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   124.44s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   124.83s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   125.84s Checking `Expect predicate `label CONTAINS[c] "open 2026-12 2"` for object "libraryState" Any`
+    t =   125.84s     Find the "libraryState" Any
+    t =   125.93s     Capturing element debug description
+    t =   126.43s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =   126.71s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =   126.92s         Find: Descendants matching type Any
+    t =   126.92s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =   126.94s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =   127.15s         Find: Descendants matching type Any
+    t =   127.16s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =   130.88s Checking `Expect predicate `label CONTAINS[c] "open 2026-12 2"` for object "libraryState" Any`
+    t =   130.89s     Find the "libraryState" StaticText
+    t =   134.51s Added attachment named 'library-contents'
+    t =   134.51s Tap Target Application 'io.github.mohammedalsaifm4.slidepace'[0.94, 0.50]
+    t =   134.51s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   134.52s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   134.78s     Check for interrupting elements affecting "SlidePace" Application
+    t =   135.00s         Wait for com.apple.springboard to idle
+    t =   135.04s     Synthesize event
+    t =   135.05s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   135.13s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   135.24s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   135.66s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   136.78s Checking `Expect predicate `label CONTAINS[c] "open 2026-12 3"` for object "libraryState" Any`
+    t =   136.78s     Find the "libraryState" Any
+    t =   140.21s Added attachment named 'library-sky'
+    t =   140.21s Tap Target Application 'io.github.mohammedalsaifm4.slidepace'[0.06, 0.50]
+    t =   140.21s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   140.22s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   140.34s     Check for interrupting elements affecting "SlidePace" Application
+    t =   140.43s         Wait for com.apple.springboard to idle
+    t =   140.46s     Synthesize event
+    t =   140.46s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   140.56s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   140.69s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   141.09s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   142.15s Checking `Expect predicate `label CONTAINS[c] "open 2026-12 2"` for object "libraryState" Any`
+    t =   142.16s     Find the "libraryState" Any
+    t =   142.32s Waiting 20.0s for "Chapter Three" Button to exist
+    t =   143.34s     Checking `Expect predicate `existsNoRetry == 1` for object "Chapter Three" Button`
+    t =   143.36s         Checking existence of `"Chapter Three" Button`
+    t =   144.14s Tap "Chapter Three" Button
+    t =   144.14s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   144.14s     Find the "Chapter Three" Button
+    t =   145.36s     Check for interrupting elements affecting "Chapter Three" Button
+    t =   145.48s         Wait for com.apple.springboard to idle
+    t =   145.50s     Synthesize event
+    t =   145.87s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   146.90s Checking `Expect predicate `label CONTAINS[c] "open 2026-12 "` for object "libraryState" Any`
+    t =   146.90s     Find the "libraryState" Any
+    t =   153.88s Added attachment named 'library-chapter'
+    t =   153.88s Tap Target Application 'io.github.mohammedalsaifm4.slidepace'[0.94, 0.50]
+    t =   153.88s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   153.89s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   154.08s     Check for interrupting elements affecting "SlidePace" Application
+    t =   154.29s         Wait for com.apple.springboard to idle
+    t =   154.31s     Synthesize event
+    t =   154.32s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   154.46s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   154.68s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   155.09s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   163.62s Added attachment named 'library-mountains'
+    t =   163.62s Waiting 20.0s for "Share" Button to exist
+    t =   164.67s     Checking `Expect predicate `existsNoRetry == 1` for object "Share" Button`
+    t =   164.67s         Checking existence of `"Share" Button`
+    t =   167.05s Tap "Share" Button
+    t =   167.05s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   167.06s     Find the "Share" Button
+    t =   170.65s     Check for interrupting elements affecting "Share" Button
+    t =   171.22s         Wait for com.apple.springboard to idle
+    t =   171.26s     Synthesize event
+    t =   171.63s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   173.34s Added attachment named 'library-share'
+    t =   173.35s Waiting 20.0s for "These two pages" Button to exist
+    t =   174.38s     Checking `Expect predicate `existsNoRetry == 1` for object "These two pages" Button`
+    t =   174.39s         Checking existence of `"These two pages" Button`
+    t =   175.77s Tap "These two pages" Button
+    t =   175.77s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   175.78s     Find the "These two pages" Button
+    t =   177.36s     Check for interrupting elements affecting "These two pages" Button
+    t =   177.83s         Wait for com.apple.springboard to idle
+    t =   177.90s     Synthesize event
+    t =   178.26s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   179.47s Checking `Expect predicate `label CONTAINS[c] ".jpg"` for object "libraryShared" Any`
+    t =   179.47s     Find the "libraryShared" Any
+    t =   180.97s     Capturing element debug description
+    t =   181.25s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =   181.59s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =   181.87s         Find: Descendants matching type Any
+    t =   181.88s         Find: Elements matching predicate '"libraryShared" IN identifiers'
+    t =   181.90s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =   182.13s         Find: Descendants matching type Any
+    t =   182.15s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =   200.42s Checking `Expect predicate `label CONTAINS[c] ".jpg"` for object "libraryShared" Any`
+    t =   200.42s     Find the "libraryShared" StaticText
+    t =   201.18s     Capturing element debug description
+    t =   201.35s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =   201.55s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =   201.72s         Find: Descendants matching type Any
+    t =   201.73s         Find: Elements matching predicate '"libraryShared" IN identifiers'
+    t =   201.74s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =   201.95s         Find: Descendants matching type Any
+    t =   201.96s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =   214.49s Checking `Expect predicate `label CONTAINS[c] ".jpg"` for object "libraryShared" Any`
+    t =   214.49s     Find the "libraryShared" StaticText
+    t =   215.19s     Capturing element debug description
+    t =   215.47s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =   215.77s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =   215.94s         Find: Descendants matching type Any
+    t =   215.94s         Find: Elements matching predicate '"libraryShared" IN identifiers'
+    t =   215.95s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =   216.13s         Find: Descendants matching type Any
+    t =   216.14s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =   224.47s Checking `Expect predicate `label CONTAINS[c] ".jpg"` for object "libraryShared" Any`
+    t =   224.47s     Find the "libraryShared" StaticText
+    t =   224.75s     Capturing element debug description
+    t =   224.88s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =   225.12s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =   225.29s         Find: Descendants matching type Any
+    t =   225.29s         Find: Elements matching predicate '"libraryShared" IN identifiers'
+    t =   225.31s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =   225.55s         Find: Descendants matching type Any
+    t =   225.56s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =   229.46s Checking `Expect predicate `label CONTAINS[c] ".jpg"` for object "libraryShared" Any`
+    t =   229.46s     Find the "libraryShared" StaticText
+    t =   229.57s     Capturing element debug description
+    t =   229.66s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =   229.85s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =   230.17s         Find: Descendants matching type Any
+    t =   230.18s         Find: Elements matching predicate '"libraryShared" IN identifiers'
+    t =   230.19s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =   230.39s         Find: Descendants matching type Any
+    t =   230.41s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =   237.40s Checking `Expect predicate `label CONTAINS[c] ".jpg"` for object "libraryShared" Any`
+    t =   237.40s     Find the "libraryShared" StaticText
+    t =   237.62s     Capturing element debug description
+    t =   237.76s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =   238.16s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =   238.43s         Find: Descendants matching type Any
+    t =   238.43s         Find: Elements matching predicate '"libraryShared" IN identifiers'
+    t =   238.45s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =   238.66s         Requesting snapshot of accessibility hierarchy for app with pid 18700
+    t =   238.67s Checking existence of `"libraryShared" StaticText`
+    t =   238.82s Find the "libraryShared" StaticText
+    t =   240.60s Checking existence of `"libraryShared" StaticText`
+    t =   240.65s Find the "libraryShared" StaticText
+/Users/runner/work/slidepace/slidepace/SlidePaceUITests/LibraryUITests.swift:58: error: -[SlidePaceUITests.LibraryUITests testABookFromTheShelfAndBack] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - libraryShared is '', expected to contain '.jpg'
+    t =   240.97s Tear Down
+Test Case '-[SlidePaceUITests.LibraryUITests testABookFromTheShelfAndBack]' failed (241.185 seconds).
+Test Case '-[SlidePaceUITests.LibraryUITests testTheCoversAndTheSwitchesInSettings]' started.
+    t =     0.00s Start Test at 2026-12-25 10:53:10.851
+    t =     0.00s Set Up
+    t =     0.00s     Setting device orientation to Portrait
+    t =     0.04s         Device orientation changed to Portrait
+    t =     0.52s         Interface orientation changed to Portrait
+    t =     1.15s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     1.71s         Wait for com.apple.springboard to idle
+    t =     2.12s     Setting device orientation to Landscape Left
+    t =     2.23s         Interface orientation changed to Landscape Right
+    t =     2.23s         Device orientation changed to Landscape Left
+    t =     2.39s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     2.71s         Wait for com.apple.springboard to idle
+    t =     3.16s Open io.github.mohammedalsaifm4.slidepace
+    t =     3.16s     Launch io.github.mohammedalsaifm4.slidepace
+    t =     3.16s         Terminate io.github.mohammedalsaifm4.slidepace:18700
+2026-12-25 10:53:18.965 xcodebuild[12161:38594] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-25 10:53:18.965 xcodebuild[12161:38594] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     9.31s         Setting up automation session
+    t =    13.03s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    18.85s Waiting 6.0s for "settingsButton" Any to exist
+    t =    19.86s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsButton" Any`
+    t =    19.86s         Checking existence of `"settingsButton" Any`
+    t =    20.10s Waiting 5.0s for "settingsButton" Any to exist
+    t =    21.11s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsButton" Any`
+    t =    21.11s         Checking existence of `"settingsButton" Any`
+    t =    21.31s Tap "settingsButton" Any
+    t =    21.31s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    21.32s     Find the "settingsButton" Any
+    t =    21.42s     Check for interrupting elements affecting "settingsButton" Button
+    t =    21.59s         Wait for com.apple.springboard to idle
+    t =    21.68s     Synthesize event
+    t =    22.00s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    22.96s Waiting 6.0s for "reviewToggle" Any to exist
+    t =    23.98s     Checking `Expect predicate `existsNoRetry == 1` for object "reviewToggle" Any`
+    t =    23.98s         Checking existence of `"reviewToggle" Any`
+    t =    24.84s         Capturing element debug description
+    t =    25.03s     Checking `Expect predicate `existsNoRetry == 1` for object "reviewToggle" Any`
+    t =    25.03s         Checking existence of `"reviewToggle" Any`
+    t =    25.82s         Capturing element debug description
+    t =    26.02s     Checking `Expect predicate `existsNoRetry == 1` for object "reviewToggle" Any`
+    t =    26.02s         Checking existence of `"reviewToggle" Any`
+    t =    26.77s         Capturing element debug description
+    t =    26.98s     Checking `Expect predicate `existsNoRetry == 1` for object "reviewToggle" Any`
+    t =    26.98s         Checking existence of `"reviewToggle" Any`
+    t =    27.85s         Capturing element debug description
+    t =    28.00s     Checking `Expect predicate `existsNoRetry == 1` for object "reviewToggle" Any`
+    t =    28.00s         Checking existence of `"reviewToggle" Any`
+    t =    28.50s         Capturing element debug description
+    t =    28.96s     Checking `Expect predicate `existsNoRetry == 1` for object "reviewToggle" Any`
+    t =    28.96s         Checking existence of `"reviewToggle" Any`
+    t =    29.27s         Capturing element debug description
+    t =    29.27s     Checking existence of `"reviewToggle" Any`
+    t =    29.87s Collecting debug information to assist test failure triage
+    t =    29.87s     Requesting snapshot of accessibility hierarchy for app with pid 23607
+    t =    30.05s Checking existence of `CollectionView (First Match)`
+    t =    30.11s Checking existence of `CollectionView (First Match)`
+    t =    30.14s Checking existence of `"reviewToggle" Any`
+    t =    30.61s Swipe up CollectionView (First Match)
+    t =    30.61s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    30.62s     Find the CollectionView (First Match)
+    t =    30.67s     Check for interrupting elements affecting CollectionView
+    t =    30.76s         Wait for com.apple.springboard to idle
+    t =    30.82s     Synthesize event
+    t =    31.33s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    33.73s Checking existence of `"reviewToggle" Any`
+    t =    35.87s Swipe up CollectionView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =    35.87s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    36.12s     Find the CollectionView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =    36.23s     Check for interrupting elements affecting CollectionView
+    t =    36.42s         Wait for com.apple.springboard to idle
+    t =    36.47s     Synthesize event
+    t =    37.04s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    39.31s Checking existence of `"reviewToggle" Any`
+    t =    40.50s Swipe up CollectionView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =    40.50s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    40.75s     Find the CollectionView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =    40.82s     Check for interrupting elements affecting CollectionView
+    t =    40.95s         Wait for com.apple.springboard to idle
+    t =    41.01s     Synthesize event
+    t =    41.46s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    43.81s Checking existence of `"reviewToggle" Any`
+    t =    44.88s Checking existence of `"reviewToggle" Any`
+    t =    45.82s Checking existence of `"reviewToggle" Any`
+    t =    47.08s Checking existence of `"reviewToggle" Any`
+    t =    48.51s Checking existence of `"reviewToggle" Any`
+    t =    49.73s Checking existence of `"reviewToggle" Any`
+    t =    50.43s Checking existence of `"reviewToggle" Any`
+    t =    51.04s Checking existence of `"reviewToggle" Any`
+    t =    51.73s Checking existence of `"reviewToggle" Any`
+    t =    52.28s Checking existence of `"reviewToggle" Any`
+    t =    52.83s Checking existence of `"reviewToggle" Any`
+    t =    53.61s Checking existence of `"reviewToggle" Any`
+    t =    54.25s Checking existence of `"reviewToggle" Any`
+    t =    54.80s Checking existence of `"reviewToggle" Any`
+    t =    55.32s Checking existence of `"reviewToggle" Any`
+    t =    55.81s Checking existence of `"reviewToggle" Any`
+    t =    56.33s Checking existence of `"reviewToggle" Any`
+    t =    56.97s Waiting 5.0s for "reviewToggle" Any to exist
+    t =    57.97s     Checking `Expect predicate `existsNoRetry == 1` for object "reviewToggle" Any`
+    t =    57.97s         Checking existence of `"reviewToggle" Any`
+    t =    58.35s Waiting 6.0s for "reviewToggle" Any to exist
+    t =    59.36s     Checking `Expect predicate `existsNoRetry == 1` for object "reviewToggle" Any`
+    t =    59.37s         Checking existence of `"reviewToggle" Any`
+    t =    59.76s Waiting 5.0s for "reviewToggle" Any to exist
+    t =    60.77s     Checking `Expect predicate `existsNoRetry == 1` for object "reviewToggle" Any`
+    t =    60.77s         Checking existence of `"reviewToggle" Any`
+    t =    61.18s Checking existence of `"reviewToggle" Switch`
+    t =    61.36s Find the "reviewToggle" Switch
+    t =    61.53s Tap "reviewToggle" Switch[0.95, 0.50]
+    t =    61.53s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    61.54s     Find the "reviewToggle" Switch
+    t =    61.76s     Check for interrupting elements affecting "reviewToggle" Switch
+    t =    61.89s         Wait for com.apple.springboard to idle
+    t =    61.93s     Synthesize event
+    t =    61.93s         Find the "reviewToggle" Switch
+    t =    62.12s         Find the "reviewToggle" Switch
+    t =    62.32s         Find the "reviewToggle" Switch
+    t =    62.90s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    65.54s Checking `Expect predicate `value != "1"` for object "reviewToggle" Switch`
+    t =    65.54s     Find the "reviewToggle" Switch
+    t =    66.01s Find the "reviewToggle" Switch
+    t =    67.48s Checking `Expect predicate `exists == 0` for object "reviewHour" Any`
+    t =    67.48s     Checking existence of `"reviewHour" Any`
+    t =    68.72s Waiting 6.0s for "reviewToggle" Any to exist
+    t =    69.76s     Checking `Expect predicate `existsNoRetry == 1` for object "reviewToggle" Any`
+    t =    69.76s         Checking existence of `"reviewToggle" Any`
+    t =    70.51s Waiting 5.0s for "reviewToggle" Any to exist
+    t =    71.53s     Checking `Expect predicate `existsNoRetry == 1` for object "reviewToggle" Any`
+    t =    71.53s         Checking existence of `"reviewToggle" Any`
+    t =    72.32s Checking existence of `"reviewToggle" Switch`
+    t =    72.65s Find the "reviewToggle" Switch
+    t =    73.04s Tap "reviewToggle" Switch[0.95, 0.50]
+    t =    73.04s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    73.04s     Find the "reviewToggle" Switch
+    t =    73.65s     Check for interrupting elements affecting "reviewToggle" Switch
+    t =    73.74s         Wait for com.apple.springboard to idle
+    t =    73.77s     Synthesize event
+    t =    73.77s         Find the "reviewToggle" Switch
+    t =    74.20s         Find the "reviewToggle" Switch
+    t =    74.70s         Find the "reviewToggle" Switch
+    t =    75.38s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    77.79s Checking `Expect predicate `value != "0"` for object "reviewToggle" Switch`
+    t =    77.80s     Find the "reviewToggle" Switch
+    t =    78.08s Find the "reviewToggle" Switch
+    t =    78.59s Waiting 6.0s for "reviewHour" Any to exist
+    t =    79.60s     Checking `Expect predicate `existsNoRetry == 1` for object "reviewHour" Any`
+    t =    79.60s         Checking existence of `"reviewHour" Any`
+    t =    80.30s Waiting 5.0s for "reviewHour" Any to exist
+    t =    81.33s     Checking `Expect predicate `existsNoRetry == 1` for object "reviewHour" Any`
+    t =    81.33s         Checking existence of `"reviewHour" Any`
+    t =    81.96s Waiting 6.0s for "ownerName" Any to exist
+    t =    83.01s     Checking `Expect predicate `existsNoRetry == 1` for object "ownerName" Any`
+    t =    83.01s         Checking existence of `"ownerName" Any`
+    t =    84.03s Waiting 5.0s for "ownerName" Any to exist
+    t =    85.07s     Checking `Expect predicate `existsNoRetry == 1` for object "ownerName" Any`
+    t =    85.07s         Checking existence of `"ownerName" Any`
+    t =    85.98s Tap "ownerName" Any
+    t =    85.98s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    85.99s     Find the "ownerName" Any
+    t =    86.83s     Check for interrupting elements affecting "ownerName" TextField
+    t =    86.97s         Wait for com.apple.springboard to idle
+    t =    87.09s     Synthesize event
+    t =    87.40s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    89.70s Type 'Sara
+' into "ownerName" TextField
+    t =    89.70s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    89.96s     Find the "ownerName" TextField
+    t =    92.86s     Check for interrupting elements affecting "ownerName" TextField
+    t =    93.02s         Wait for com.apple.springboard to idle
+    t =    93.17s     Synthesize event
+    t =    93.50s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    94.15s Waiting 6.0s for "settingsCovers" Any to exist
+    t =    95.21s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsCovers" Any`
+    t =    95.21s         Checking existence of `"settingsCovers" Any`
+    t =    96.32s Waiting 5.0s for "settingsCovers" Any to exist
+    t =    97.33s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsCovers" Any`
+    t =    97.33s         Checking existence of `"settingsCovers" Any`
+    t =    98.13s Tap "settingsCovers" Any
+    t =    98.13s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    98.14s     Find the "settingsCovers" Any
+    t =    99.19s     Check for interrupting elements affecting "settingsCovers" Button
+    t =    99.37s         Wait for com.apple.springboard to idle
+    t =    99.56s     Synthesize event
+    t =    99.90s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   100.37s Waiting 6.0s for "cover-2026-12" Any to exist
+    t =   101.41s     Checking `Expect predicate `existsNoRetry == 1` for object "cover-2026-12" Any`
+    t =   101.41s         Checking existence of `"cover-2026-12" Any`
+    t =   101.81s Waiting 5.0s for "cover-2026-12" Any to exist
+    t =   102.86s     Checking `Expect predicate `existsNoRetry == 1` for object "cover-2026-12" Any`
+    t =   102.86s         Checking existence of `"cover-2026-12" Any`
+    t =   103.26s Waiting 6.0s for "cover-2027-01" Any to exist
+    t =   104.28s     Checking `Expect predicate `existsNoRetry == 1` for object "cover-2027-01" Any`
+    t =   104.28s         Checking existence of `"cover-2027-01" Any`
+    t =   104.48s Waiting 5.0s for "cover-2027-01" Any to exist
+    t =   105.53s     Checking `Expect predicate `existsNoRetry == 1` for object "cover-2027-01" Any`
+    t =   105.53s         Checking existence of `"cover-2027-01" Any`
+    t =   107.09s Added attachment named 'library-covers'
+    t =   107.10s Waiting 6.0s for "cover-2026-12" Any to exist
+    t =   108.13s     Checking `Expect predicate `existsNoRetry == 1` for object "cover-2026-12" Any`
+    t =   108.13s         Checking existence of `"cover-2026-12" Any`
+    t =   108.30s Waiting 5.0s for "cover-2026-12" Any to exist
+    t =   109.35s     Checking `Expect predicate `existsNoRetry == 1` for object "cover-2026-12" Any`
+    t =   109.36s         Checking existence of `"cover-2026-12" Any`
+    t =   109.57s Tap "cover-2026-12" Any
+    t =   109.57s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   109.58s     Find the "cover-2026-12" Any
+    t =   109.70s     Check for interrupting elements affecting "cover-2026-12" Button
+    t =   109.84s         Wait for com.apple.springboard to idle
+    t =   109.94s     Synthesize event
+    t =   110.31s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   111.80s Waiting 5.0s for "Choose a picture" Button to exist
+    t =   112.86s     Checking `Expect predicate `existsNoRetry == 1` for object "Choose a picture" Button`
+    t =   112.86s         Checking existence of `"Choose a picture" Button`
+    t =   113.02s Get all elements bound by index for: Elements matching predicate 'label == "Cancel"'
+    t =   113.10s Tap Target Application 'io.github.mohammedalsaifm4.slidepace'[0.03, 0.03]
+    t =   113.10s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   113.10s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   113.17s     Check for interrupting elements affecting "SlidePace" Application
+    t =   113.25s         Wait for com.apple.springboard to idle
+    t =   113.29s     Synthesize event
+    t =   113.29s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   113.39s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   113.45s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   113.83s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   114.85s Find the NavigationBar (First Match)
+    t =   114.98s Checking existence of `"Covers" NavigationBar`
+    t =   115.15s Checking existence of `"BackButton" Button`
+    t =   115.34s Tap "BackButton" Button
+    t =   115.34s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   115.34s     Find the "BackButton" Button
+    t =   115.56s     Check for interrupting elements affecting "BackButton" Button
+    t =   115.77s         Wait for com.apple.springboard to idle
+    t =   115.82s     Synthesize event
+    t =   115.84s         Scroll element to visible
+    t =   115.85s         Find the "BackButton" Button
+    t =   116.23s         Computed hit point {-1, -1} after scrolling to visible
+    t =   116.68s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   118.86s Checking `Expect predicate `exists == 0` for object "Covers" NavigationBar`
+    t =   118.86s     Checking existence of `"Covers" NavigationBar`
+    t =   118.91s     Capturing element debug description
+    t =   119.82s Checking `Expect predicate `exists == 0` for object "Covers" NavigationBar`
+    t =   119.82s     Checking existence of `"Covers" NavigationBar`
+    t =   119.89s     Capturing element debug description
+    t =   120.82s Checking `Expect predicate `exists == 0` for object "Covers" NavigationBar`
+    t =   120.82s     Checking existence of `"Covers" NavigationBar`
+    t =   120.87s     Capturing element debug description
+    t =   120.88s Checking existence of `"Covers" NavigationBar`
+    t =   120.95s Checking existence of `"BackButton" Button`
+    t =   121.03s Tap "BackButton" Button
+    t =   121.03s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   121.03s     Find the "BackButton" Button
+    t =   121.11s     Check for interrupting elements affecting "BackButton" Button
+    t =   121.22s         Wait for com.apple.springboard to idle
+    t =   121.25s     Synthesize event
+    t =   121.59s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   123.41s Checking `Expect predicate `exists == 0` for object "Covers" NavigationBar`
+    t =   123.41s     Checking existence of `"Covers" NavigationBar`
+    t =   124.83s Waiting 6.0s for "settingsLibrary" Any to exist
+    t =   125.87s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsLibrary" Any`
+    t =   125.87s         Checking existence of `"settingsLibrary" Any`
+    t =   128.13s Waiting 5.0s for "settingsLibrary" Any to exist
+    t =   129.13s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsLibrary" Any`
+    t =   129.13s         Checking existence of `"settingsLibrary" Any`
+    t =   130.30s Tap "settingsLibrary" Any
+    t =   130.30s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   130.30s     Find the "settingsLibrary" Any
+    t =   131.03s     Check for interrupting elements affecting "settingsLibrary" Button
+    t =   131.15s         Wait for com.apple.springboard to idle
+    t =   131.24s     Synthesize event
+    t =   131.56s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   133.07s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =   133.07s     Find the "libraryState" Any
+    t =   133.26s     Capturing element debug description
+    t =   133.66s         Requesting snapshot of accessibility hierarchy for app with pid 23607
+    t =   133.91s         Requesting snapshot of accessibility hierarchy for app with pid 23607
+    t =   134.15s         Find: Descendants matching type Any
+    t =   134.16s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =   134.22s         Requesting snapshot of accessibility hierarchy for app with pid 23607
+    t =   134.46s         Find: Descendants matching type Any
+    t =   134.47s         Requesting snapshot of accessibility hierarchy for app with pid 23607
+    t =   170.07s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =   170.08s     Find the "libraryState" StaticText
+    t =   170.67s Waiting 20.0s for "Leave the library" Button to exist
+    t =   171.70s     Checking `Expect predicate `existsNoRetry == 1` for object "Leave the library" Button`
+    t =   171.72s         Checking existence of `"Leave the library" Button`
+    t =   173.53s Tap "Leave the library" Button
+    t =   173.53s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   173.53s     Find the "Leave the library" Button
+    t =   174.53s     Check for interrupting elements affecting "Leave the library" Button
+    t =   174.95s         Wait for com.apple.springboard to idle
+    t =   175.27s     Synthesize event
+    t =   175.80s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   177.18s Waiting 6.0s for "settingsLibrary" Any to exist
+    t =   178.22s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsLibrary" Any`
+    t =   178.22s         Checking existence of `"settingsLibrary" Any`
+    t =   179.94s Waiting 9.0s for "settingsLibrary" Any to exist
+    t =   180.95s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsLibrary" Any`
+    t =   180.95s         Checking existence of `"settingsLibrary" Any`
+    t =   182.59s Tear Down
+Test Case '-[SlidePaceUITests.LibraryUITests testTheCoversAndTheSwitchesInSettings]' passed (182.798 seconds).
+Test Suite 'LibraryUITests' failed at 2026-12-25 10:56:13.650.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 423.983 (423.987) seconds
+Test Suite 'SittingUITests' started at 2026-12-25 10:56:13.652.
+Test Case '-[SlidePaceUITests.SittingUITests testEveryStopCounts]' started.
+    t =     0.00s Start Test at 2026-12-25 10:56:13.656
+    t =     0.01s Set Up
+    t =     0.01s     Setting device orientation to Portrait
+    t =     0.02s         Device orientation changed to Portrait
+    t =     0.20s         Interface orientation changed to Portrait
+    t =     0.40s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     0.48s         Wait for com.apple.springboard to idle
+    t =     0.49s     Setting device orientation to Landscape Left
+    t =     0.49s         Device orientation changed to Landscape Left
+    t =     0.52s         Interface orientation changed to Landscape Right
+    t =     0.58s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     2.28s         Wait for com.apple.springboard to idle
+    t =     2.29s Open io.github.mohammedalsaifm4.slidepace
+    t =     2.29s     Launch io.github.mohammedalsaifm4.slidepace
+    t =     2.29s         Terminate io.github.mohammedalsaifm4.slidepace:23607
+2026-12-25 10:56:18.303 xcodebuild[12161:38594] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-25 10:56:18.303 xcodebuild[12161:38594] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     6.62s         Setting up automation session
+    t =     9.28s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    14.19s Waiting 6.0s for "subject-Pathology" Any to exist
+    t =    15.23s     Checking `Expect predicate `existsNoRetry == 1` for object "subject-Pathology" Any`
+    t =    15.23s         Checking existence of `"subject-Pathology" Any`
+    t =    16.43s Waiting 5.0s for "subject-Pathology" Any to exist
+    t =    17.46s     Checking `Expect predicate `existsNoRetry == 1` for object "subject-Pathology" Any`
+    t =    17.46s         Checking existence of `"subject-Pathology" Any`
+    t =    18.48s Tap "subject-Pathology" Any
+    t =    18.48s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    18.50s     Find the "subject-Pathology" Any
+    t =    19.71s     Check for interrupting elements affecting "subject-Pathology" Button
+    t =    20.35s         Wait for com.apple.springboard to idle
+    t =    20.65s     Synthesize event
+    t =    20.70s         Scroll element to visible
+    t =    20.70s         Find the "subject-Pathology" Button
+    t =    22.28s         Computed hit point {187.5, 1123} after scrolling to visible
+    t =    22.58s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    23.06s Waiting 6.0s for "startButton" Any to exist
+    t =    24.10s     Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =    24.10s         Checking existence of `"startButton" Any`
+    t =    28.68s Waiting 5.0s for "startButton" Any to exist
+    t =    29.69s     Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =    29.69s         Checking existence of `"startButton" Any`
+    t =    30.73s Tap "Countdown" Button
+    t =    30.73s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    30.73s     Find the "Countdown" Button
+    t =    31.29s     Check for interrupting elements affecting "Countdown" Button
+    t =    31.42s         Wait for com.apple.springboard to idle
+    t =    31.45s     Synthesize event
+    t =    31.75s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    32.77s Waiting 6.0s for "plannedFile-Cell injury.pdf" Any to exist
+    t =    33.83s     Checking `Expect predicate `existsNoRetry == 1` for object "plannedFile-Cell injury.pdf" Any`
+    t =    33.83s         Checking existence of `"plannedFile-Cell injury.pdf" Any`
+    t =    34.72s Waiting 5.0s for "plannedFile-Cell injury.pdf" Any to exist
+    t =    35.74s     Checking `Expect predicate `existsNoRetry == 1` for object "plannedFile-Cell injury.pdf" Any`
+    t =    35.74s         Checking existence of `"plannedFile-Cell injury.pdf" Any`
+    t =    37.16s Tap "plannedFile-Cell injury.pdf" Any
+    t =    37.16s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    37.16s     Find the "plannedFile-Cell injury.pdf" Any
+    t =    38.34s     Check for interrupting elements affecting "plannedFile-Cell injury.pdf" Button
+    t =    38.48s         Wait for com.apple.springboard to idle
+    t =    38.56s     Synthesize event
+    t =    38.58s         Scroll element to visible
+    t =    38.58s         Find the "plannedFile-Cell injury.pdf" Button
+    t =    39.77s         Computed hit point {447, 495.25} after scrolling to visible
+    t =    40.07s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    40.68s Waiting 6.0s for "startButton" Any to exist
+    t =    41.73s     Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =    41.73s         Checking existence of `"startButton" Any`
+    t =    42.34s Waiting 5.0s for "startButton" Any to exist
+    t =    43.39s     Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =    43.39s         Checking existence of `"startButton" Any`
+    t =    44.06s Tap "startButton" Any
+    t =    44.06s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    44.07s     Find the "startButton" Any
+    t =    44.68s     Check for interrupting elements affecting "startButton" Button
+    t =    44.90s         Wait for com.apple.springboard to idle
+    t =    44.99s     Synthesize event
+    t =    45.30s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    45.49s Waiting 6.0s for "timerLabel" Any to exist
+    t =    46.53s     Checking `Expect predicate `existsNoRetry == 1` for object "timerLabel" Any`
+    t =    46.53s         Checking existence of `"timerLabel" Any`
+    t =    48.31s         Capturing element debug description
+    t =    48.50s     Checking `Expect predicate `existsNoRetry == 1` for object "timerLabel" Any`
+    t =    48.50s         Checking existence of `"timerLabel" Any`
+    t =    50.44s Waiting 7.0s for "timerLabel" Any to exist
+    t =    51.46s     Checking `Expect predicate `existsNoRetry == 1` for object "timerLabel" Any`
+    t =    51.46s         Checking existence of `"timerLabel" Any`
+    t =    54.30s Waiting 6.0s for "pauseButton" Any to exist
+    t =    55.35s     Checking `Expect predicate `existsNoRetry == 1` for object "pauseButton" Any`
+    t =    55.35s         Checking existence of `"pauseButton" Any`
+    t =    55.47s Waiting 5.0s for "pauseButton" Any to exist
+    t =    56.53s     Checking `Expect predicate `existsNoRetry == 1` for object "pauseButton" Any`
+    t =    56.53s         Checking existence of `"pauseButton" Any`
+    t =    56.75s Tap "pauseButton" Any
+    t =    56.75s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    56.75s     Find the "pauseButton" Any
+    t =    56.85s     Check for interrupting elements affecting "pauseButton" Button
+    t =    57.01s         Wait for com.apple.springboard to idle
+    t =    57.10s     Synthesize event
+    t =    57.47s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    57.62s Waiting 6.0s for "pausePanel" Any to exist
+    t =    58.68s     Checking `Expect predicate `existsNoRetry == 1` for object "pausePanel" Any`
+    t =    58.68s         Checking existence of `"pausePanel" Any`
+    t =    58.80s Waiting 5.0s for "pausePanel" Any to exist
+    t =    59.83s     Checking `Expect predicate `existsNoRetry == 1` for object "pausePanel" Any`
+    t =    59.83s         Checking existence of `"pausePanel" Any`
+    t =    59.97s Waiting 6.0s for "pausedFor" Any to exist
+    t =    61.01s     Checking `Expect predicate `existsNoRetry == 1` for object "pausedFor" Any`
+    t =    61.01s         Checking existence of `"pausedFor" Any`
+    t =    61.87s Waiting 5.0s for "pausedFor" Any to exist
+    t =    62.92s     Checking `Expect predicate `existsNoRetry == 1` for object "pausedFor" Any`
+    t =    62.93s         Checking existence of `"pausedFor" Any`
+    t =    64.33s Checking `Expect predicate `label CONTAINS[c] "called back"` for object "pauseLine" Any`
+    t =    64.34s     Find the "pauseLine" Any
+    t =    65.29s Added attachment named 'paused'
+    t =    65.30s Tap Button (First Match)
+    t =    65.30s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    65.30s     Find the Button (First Match)
+    t =    65.42s     Check for interrupting elements affecting "pause-messages" Button
+    t =    65.54s         Wait for com.apple.springboard to idle
+    t =    65.57s     Synthesize event
+    t =    65.88s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    65.89s Find the "stopReason" Any
+    t =    66.16s Tap Button (First Match)
+    t =    66.16s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    66.18s     Find the Button (First Match)
+    t =    66.30s     Check for interrupting elements affecting "pause-messages" Button
+    t =    66.46s         Wait for com.apple.springboard to idle
+    t =    66.49s     Synthesize event
+    t =    66.80s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    67.83s Checking `Expect predicate `label == "-"` for object "stopReason" Any`
+    t =    67.83s     Find the "stopReason" Any
+    t =    68.01s Waiting 6.0s for "pauseMore" Any to exist
+    t =    69.04s     Checking `Expect predicate `existsNoRetry == 1` for object "pauseMore" Any`
+    t =    69.04s         Checking existence of `"pauseMore" Any`
+    t =    69.33s Waiting 5.0s for "pauseMore" Any to exist
+    t =    70.37s     Checking `Expect predicate `existsNoRetry == 1` for object "pauseMore" Any`
+    t =    70.37s         Checking existence of `"pauseMore" Any`
+    t =    70.68s Tap "pauseMore" Any
+    t =    70.68s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    70.68s     Find the "pauseMore" Any
+    t =    70.97s     Check for interrupting elements affecting "pauseMore" Button
+    t =    71.15s         Wait for com.apple.springboard to idle
+    t =    71.20s     Synthesize event
+    t =    71.52s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    72.84s Waiting 2.0s for "Prayer" Button to exist
+    t =    73.88s     Checking `Expect predicate `existsNoRetry == 1` for object "Prayer" Button`
+    t =    73.88s         Checking existence of `"Prayer" Button`
+    t =    74.03s Find the "Prayer" Button
+    t =    74.20s Get all elements bound by index for: Elements matching predicate 'label == "Prayer"'
+    t =    74.37s Find the Button (Element at index 0)
+/Users/runner/work/slidepace/slidepace/SlidePaceUITests/SittingUITests.swift:91: error: -[SlidePaceUITests.SittingUITests testEveryStopCounts] : failed - button Prayer / Prayer not found
+    t =    74.64s Tear Down
+Test Case '-[SlidePaceUITests.SittingUITests testEveryStopCounts]' failed (74.847 seconds).
+Test Case '-[SlidePaceUITests.SittingUITests testFinishAndChangeWhileTheClockRuns]' started.
+    t =     0.00s Start Test at 2026-12-25 10:57:28.503
+    t =     0.00s Set Up
+    t =     0.00s     Setting device orientation to Portrait
+    t =     0.01s         Device orientation changed to Portrait
+    t =     0.23s         Interface orientation changed to Portrait
+    t =     0.27s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     0.68s         Wait for com.apple.springboard to idle
+    t =     1.10s     Setting device orientation to Landscape Left
+    t =     1.12s         Device orientation changed to Landscape Left
+    t =     1.21s         Interface orientation changed to Landscape Right
+    t =     1.26s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     1.35s         Wait for com.apple.springboard to idle
+    t =     2.24s Open io.github.mohammedalsaifm4.slidepace
+    t =     2.24s     Launch io.github.mohammedalsaifm4.slidepace
+    t =     2.24s         Terminate io.github.mohammedalsaifm4.slidepace:28983
+2026-12-25 10:57:31.751 xcodebuild[12161:38594] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-25 10:57:31.751 xcodebuild[12161:38594] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     4.11s         Setting up automation session
+    t =     5.77s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    10.48s Waiting 6.0s for "subject-Pathology" Any to exist
+    t =    11.53s     Checking `Expect predicate `existsNoRetry == 1` for object "subject-Pathology" Any`
+    t =    11.53s         Checking existence of `"subject-Pathology" Any`
+    t =    12.02s Waiting 5.0s for "subject-Pathology" Any to exist
+    t =    13.05s     Checking `Expect predicate `existsNoRetry == 1` for object "subject-Pathology" Any`
+    t =    13.05s         Checking existence of `"subject-Pathology" Any`
+    t =    13.25s Tap "subject-Pathology" Any
+    t =    13.25s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    13.25s     Find the "subject-Pathology" Any
+    t =    13.47s     Check for interrupting elements affecting "subject-Pathology" Button
+    t =    13.68s         Wait for com.apple.springboard to idle
+    t =    13.88s     Synthesize event
+    t =    13.89s         Scroll element to visible
+    t =    13.90s         Find the "subject-Pathology" Button
+    t =    14.68s         Computed hit point {187.5, 1123} after scrolling to visible
+    t =    14.98s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    15.50s Waiting 6.0s for "startButton" Any to exist
+    t =    16.54s     Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =    16.55s         Checking existence of `"startButton" Any`
+    t =    17.84s Waiting 5.0s for "startButton" Any to exist
+    t =    18.90s     Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =    18.90s         Checking existence of `"startButton" Any`
+    t =    23.10s         Capturing element debug description
+    t =    23.10s     Checking existence of `"startButton" Any`
+    t =    28.33s Tap "Countdown" Button
+    t =    28.33s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    28.35s     Find the "Countdown" Button
+    t =    29.67s     Check for interrupting elements affecting "Countdown" Button
+    t =    29.86s         Wait for com.apple.springboard to idle
+    t =    29.90s     Synthesize event
+    t =    30.23s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    31.37s Waiting 6.0s for "plannedFile-Cell injury.pdf" Any to exist
+    t =    32.42s     Checking `Expect predicate `existsNoRetry == 1` for object "plannedFile-Cell injury.pdf" Any`
+    t =    32.42s         Checking existence of `"plannedFile-Cell injury.pdf" Any`
+    t =    33.38s Waiting 5.0s for "plannedFile-Cell injury.pdf" Any to exist
+    t =    34.42s     Checking `Expect predicate `existsNoRetry == 1` for object "plannedFile-Cell injury.pdf" Any`
+    t =    34.42s         Checking existence of `"plannedFile-Cell injury.pdf" Any`
+    t =    35.34s Tap "plannedFile-Cell injury.pdf" Any
+    t =    35.34s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    35.34s     Find the "plannedFile-Cell injury.pdf" Any
+    t =    36.42s     Check for interrupting elements affecting "plannedFile-Cell injury.pdf" Button
+    t =    36.56s         Wait for com.apple.springboard to idle
+    t =    36.63s     Synthesize event
+    t =    36.64s         Scroll element to visible
+    t =    36.65s         Find the "plannedFile-Cell injury.pdf" Button
+    t =    37.57s         Computed hit point {447, 495.25} after scrolling to visible
+    t =    37.86s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    37.87s Waiting 6.0s for "startButton" Any to exist
+    t =    38.88s     Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =    38.88s         Checking existence of `"startButton" Any`
+    t =    39.66s Waiting 5.0s for "startButton" Any to exist
+    t =    40.68s     Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =    40.68s         Checking existence of `"startButton" Any`
+    t =    42.21s Tap "startButton" Any
+    t =    42.21s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    42.22s     Find the "startButton" Any
+    t =    43.15s     Check for interrupting elements affecting "startButton" Button
+    t =    43.35s         Wait for com.apple.springboard to idle
+    t =    43.43s     Synthesize event
+    t =    43.75s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    43.80s Waiting 6.0s for "timerLabel" Any to exist
+    t =    44.85s     Checking `Expect predicate `existsNoRetry == 1` for object "timerLabel" Any`
+    t =    44.85s         Checking existence of `"timerLabel" Any`
+    t =    46.95s Waiting 7.0s for "timerLabel" Any to exist
+    t =    48.00s     Checking `Expect predicate `existsNoRetry == 1` for object "timerLabel" Any`
+    t =    48.00s         Checking existence of `"timerLabel" Any`
+    t =    49.40s Checking `Expect predicate `label == "Cell injury.pdf"` for object "nowFile" Any`
+    t =    49.40s     Find the "nowFile" Any
+    t =    50.82s Checking `Expect predicate `label CONTAINS[c] "on it"` for object "nowTime" Any`
+    t =    50.82s     Find the "nowTime" Any
+    t =    51.87s Added attachment named 'now'
+    t =    54.88s Waiting 6.0s for "nowFinished" Any to exist
+    t =    55.95s     Checking `Expect predicate `existsNoRetry == 1` for object "nowFinished" Any`
+    t =    55.95s         Checking existence of `"nowFinished" Any`
+    t =    56.36s Waiting 5.0s for "nowFinished" Any to exist
+    t =    57.40s     Checking `Expect predicate `existsNoRetry == 1` for object "nowFinished" Any`
+    t =    57.40s         Checking existence of `"nowFinished" Any`
+    t =    57.80s Tap "nowFinished" Any
+    t =    57.80s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    57.81s     Find the "nowFinished" Any
+    t =    58.28s     Check for interrupting elements affecting "nowFinished" Button
+    t =    58.55s         Wait for com.apple.springboard to idle
+    t =    58.70s     Synthesize event
+    t =    59.06s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    59.65s Waiting 6.0s for "nextReport" Any to exist
+    t =    60.70s     Checking `Expect predicate `existsNoRetry == 1` for object "nextReport" Any`
+    t =    60.70s         Checking existence of `"nextReport" Any`
+    t =    63.80s Waiting 5.0s for "nextReport" Any to exist
+    t =    64.85s     Checking `Expect predicate `existsNoRetry == 1` for object "nextReport" Any`
+    t =    64.85s         Checking existence of `"nextReport" Any`
+    t =    69.06s         Capturing element debug description
+    t =    69.07s     Checking existence of `"nextReport" Any`
+    t =    72.43s Checking `Expect predicate `label CONTAINS[c] "to the bell"` for object "nextClock" Any`
+    t =    72.44s     Find the "nextClock" Any
+    t =    74.20s Waiting 6.0s for "nextSlides" Any to exist
+    t =    75.30s     Checking `Expect predicate `existsNoRetry == 1` for object "nextSlides" Any`
+    t =    75.30s         Checking existence of `"nextSlides" Any`
+    t =    77.93s Waiting 5.0s for "nextSlides" Any to exist
+    t =    79.00s     Checking `Expect predicate `existsNoRetry == 1` for object "nextSlides" Any`
+    t =    79.00s         Checking existence of `"nextSlides" Any`
+    t =    81.06s Tap "nextSlides" Any
+    t =    81.06s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    81.14s     Find the "nextSlides" Any
+    t =    83.50s     Check for interrupting elements affecting "nextSlides" TextField
+    t =    84.07s         Wait for com.apple.springboard to idle
+    t =    84.25s     Synthesize event
+    t =    84.58s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    86.36s Find the "nextSlides" TextField
+    t =    89.14s Type '12' into "nextSlides" TextField
+    t =    89.14s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    89.14s     Find the "nextSlides" TextField
+    t =    92.72s     Check for interrupting elements affecting "nextSlides" TextField
+    t =    93.04s         Wait for com.apple.springboard to idle
+    t =    93.24s     Synthesize event
+    t =    93.50s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    94.10s Added attachment named 'next'
+    t =    94.11s Find the "nextClock" Any
+    t =    98.11s Find the "nextClock" Any
+    t =   100.57s Waiting 6.0s for "nextSubject-Microbiology" Any to exist
+    t =   101.63s     Checking `Expect predicate `existsNoRetry == 1` for object "nextSubject-Microbiology" Any`
+    t =   101.63s         Checking existence of `"nextSubject-Microbiology" Any`
+    t =   105.82s Waiting 5.0s for "nextSubject-Microbiology" Any to exist
+    t =   106.88s     Checking `Expect predicate `existsNoRetry == 1` for object "nextSubject-Microbiology" Any`
+    t =   106.88s         Checking existence of `"nextSubject-Microbiology" Any`
+    t =   111.17s         Capturing element debug description
+    t =   111.17s     Checking existence of `"nextSubject-Microbiology" Any`
+    t =   113.77s Tap "nextSubject-Microbiology" Any
+    t =   113.77s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   113.80s     Find the "nextSubject-Microbiology" Any
+    t =   115.61s     Check for interrupting elements affecting "nextSubject-Microbiology" Button
+    t =   115.90s         Wait for com.apple.springboard to idle
+    t =   116.01s     Synthesize event
+    t =   116.33s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   116.68s Waiting 6.0s for "nextField" Any to exist
+    t =   117.74s     Checking `Expect predicate `existsNoRetry == 1` for object "nextField" Any`
+    t =   117.74s         Checking existence of `"nextField" Any`
+    t =   119.62s Waiting 5.0s for "nextField" Any to exist
+    t =   120.70s     Checking `Expect predicate `existsNoRetry == 1` for object "nextField" Any`
+    t =   120.70s         Checking existence of `"nextField" Any`
+    t =   122.74s Tap "nextField" Any
+    t =   122.74s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   122.77s     Find the "nextField" Any
+    t =   125.10s     Check for interrupting elements affecting "nextField" TextField
+    t =   125.43s         Wait for com.apple.springboard to idle
+    t =   125.77s     Synthesize event
+    t =   126.09s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   126.90s Type 'Gram stain' into "nextField" TextField
+    t =   126.90s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   127.10s     Find the "nextField" TextField
+    t =   129.88s     Check for interrupting elements affecting "nextField" TextField
+    t =   130.16s         Wait for com.apple.springboard to idle
+    t =   130.38s     Synthesize event
+    t =   130.84s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   130.85s Waiting 6.0s for "nextPages" Any to exist
+    t =   131.95s     Checking `Expect predicate `existsNoRetry == 1` for object "nextPages" Any`
+    t =   131.95s         Checking existence of `"nextPages" Any`
+    t =   134.17s Waiting 5.0s for "nextPages" Any to exist
+    t =   135.23s     Checking `Expect predicate `existsNoRetry == 1` for object "nextPages" Any`
+    t =   135.23s         Checking existence of `"nextPages" Any`
+    t =   137.00s Tap "nextPages" Any
+    t =   137.00s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   137.02s     Find the "nextPages" Any
+    t =   138.84s     Check for interrupting elements affecting "nextPages" TextField
+    t =   139.08s         Wait for com.apple.springboard to idle
+    t =   139.19s     Synthesize event
+    t =   139.51s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   139.69s Type '14' into "nextPages" TextField
+    t =   139.69s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   139.78s     Find the "nextPages" TextField
+    t =   141.85s     Check for interrupting elements affecting "nextPages" TextField
+    t =   142.13s         Wait for com.apple.springboard to idle
+    t =   142.21s     Synthesize event
+    t =   142.44s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   143.31s Added attachment named 'next-written'
+    t =   143.32s Waiting 6.0s for "nextGo" Any to exist
+    t =   144.35s     Checking `Expect predicate `existsNoRetry == 1` for object "nextGo" Any`
+    t =   144.35s         Checking existence of `"nextGo" Any`
+    t =   146.18s Waiting 5.0s for "nextGo" Any to exist
+    t =   147.23s     Checking `Expect predicate `existsNoRetry == 1` for object "nextGo" Any`
+    t =   147.23s         Checking existence of `"nextGo" Any`
+    t =   148.96s Tap "nextGo" Any
+    t =   148.96s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   148.99s     Find the "nextGo" Any
+    t =   150.99s     Check for interrupting elements affecting "nextGo" Button
+    t =   151.25s         Wait for com.apple.springboard to idle
+    t =   151.37s     Synthesize event
+    t =   151.75s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   153.46s Checking `Expect predicate `exists == 0` for object "nextReport" Any`
+    t =   153.46s     Checking existence of `"nextReport" Any`
+    t =   156.36s Checking `Expect predicate `label == "Gram stain"` for object "nowFile" Any`
+    t =   156.36s     Find the "nowFile" Any
+    t =   157.85s Checking `Expect predicate `label == "Microbiology"` for object "sessionSubject" Any`
+    t =   157.85s     Find the "sessionSubject" Any
+    t =   158.00s     Capturing element debug description
+    t =   158.28s         Requesting snapshot of accessibility hierarchy for app with pid 31387
+    t =   158.55s         Requesting snapshot of accessibility hierarchy for app with pid 31387
+    t =   158.79s         Find: Descendants matching type Any
+    t =   158.79s         Find: Elements matching predicate '"sessionSubject" IN identifiers'
+    t =   158.80s         Requesting snapshot of accessibility hierarchy for app with pid 31387
+    t =   159.00s         Find: Descendants matching type Any
+    t =   159.02s         Requesting snapshot of accessibility hierarchy for app with pid 31387
+    t =   164.81s Checking `Expect predicate `label == "Microbiology"` for object "sessionSubject" Any`
+    t =   164.81s     Find the "sessionSubject" StaticText
+    t =   164.92s     Capturing element debug description
+    t =   165.04s         Requesting snapshot of accessibility hierarchy for app with pid 31387
+    t =   165.15s         Requesting snapshot of accessibility hierarchy for app with pid 31387
+    t =   165.15s         Requesting snapshot of accessibility hierarchy for app with pid 31387
+    t =   165.15s         Requesting snapshot of accessibility hierarchy for app with pid 31387
+    t =   165.15s Checking existence of `"sessionSubject" StaticText`
+    t =   165.45s Find the "sessionSubject" StaticText
+    t =   165.65s Checking existence of `"sessionSubject" StaticText`
+    t =   165.86s Find the "sessionSubject" StaticText
+/Users/runner/work/slidepace/slidepace/SlidePaceUITests/SittingUITests.swift:40: error: -[SlidePaceUITests.SittingUITests testFinishAndChangeWhileTheClockRuns] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - sessionSubject is 'Pathology', expected 'Microbiology'
+    t =   166.10s Tear Down
+Test Case '-[SlidePaceUITests.SittingUITests testFinishAndChangeWhileTheClockRuns]' failed (166.304 seconds).
+Test Suite 'SittingUITests' failed at 2026-12-25 11:00:14.807.
+	 Executed 2 tests, with 2 failures (0 unexpected) in 241.151 (241.155) seconds
+Test Suite 'SlidePaceUITests.xctest' failed at 2026-12-25 11:00:14.808.
+	 Executed 4 tests, with 3 failures (0 unexpected) in 665.134 (665.145) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 11:00:14.808.
+	 Executed 4 tests, with 3 failures (0 unexpected) in 665.134 (665.147) seconds
+2026-12-25 11:01:10.748 xcodebuild[12161:38594] [MT] IDETestOperationsObserverDebug: 914.127 elapsed -- Testing started completed.
+2026-12-25 11:01:10.749 xcodebuild[12161:38594] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-25 11:01:10.749 xcodebuild[12161:38594] [MT] IDETestOperationsObserverDebug: 914.127 sec, +914.127 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+Failing tests:
+	LibraryTests.testEveryBookHasANameOfItsOwn()
+	SittingTests.testAnotherSubjectOnTheSameClock()
+	SittingTests.testAWrongTapLeavesNoTrace()
+	SittingTests.testAWrongTapLeavesNoTrace()
+	SittingTests.testThoughtsLandWhereTheyCame()
+	LibraryUITests.testABookFromTheShelfAndBack()
+	SittingUITests.testEveryStopCounts()
+	SittingUITests.testFinishAndChangeWhileTheClockRuns()
+
+** TEST EXECUTE FAILED **
+
+Testing started
