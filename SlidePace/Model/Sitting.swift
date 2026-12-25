@@ -20,6 +20,15 @@ struct StudyLeg: Codable, Hashable {
     var startedAt: Date
 }
 
+/// A thought you parked while the clock went on.
+struct Jot: Codable, Hashable, Identifiable {
+    var text: String
+    var at: Date
+    var id: Date { at }
+    /// As it stands in the session's note.
+    var line: String { "\(Fmt.time(at)) \(text)" }
+}
+
 /// A stop: when, how long, and what it was for (if you said).
 struct StudyPause: Codable, Hashable, Identifiable {
     var start: Date
@@ -79,7 +88,7 @@ extension StudySession {
                 s.laps = laps.filter { lap in mark += lap; return mark > r.from && mark <= r.to + 0.5 }
             }
             s.note = i == runs.count - 1 ? note : ""
-            s.pauses = pauses.map { l in l.filter { $0.after >= r.from && ($0.after < r.to || i == runs.count - 1) }.map { StudyPause(start: $0.start, seconds: $0.seconds, after: $0.after - r.from, reason: $0.reason) } }.flatMap { $0.isEmpty ? nil : $0 }
+            s.pauses = pauses.map { l in l.filter { $0.after >= r.from && ($0.after < r.to || i == runs.count - 1) }.map { StudyPause(start: $0.start, seconds: $0.seconds, after: $0.after - r.from, reason: $0.reason) } }
             let files = r.files.filter { $0.seconds >= 1 || r.files.count == 1 }.map { f -> StudyPart in
                 let p = said.first { ($0.subject ?? subjectID) == r.subject && $0.name.caseInsensitiveCompare(f.name) == .orderedSame }
                 // studied again later in the sitting: what you got done is written where you left it

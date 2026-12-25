@@ -552,23 +552,7 @@ final class Store: ObservableObject {
     func hourBuckets(calendar: Calendar = AppCalendar.current) -> [Date: [UUID: Double]] {
         if let c = bucketCache, c.count == sessions.count { return c.hours }
         var out: [Date: [UUID: Double]] = [:]
-        for s in sessions {
-            let wall = max(1, s.endedAt.timeIntervalSince(s.startedAt))
-            let active = s.endedAt > s.startedAt ? min(s.activeSeconds, wall) : s.activeSeconds
-            guard let first = calendar.dateInterval(of: .hour, for: s.startedAt)?.start else { continue }
-            if s.endedAt <= s.startedAt {
-                if active > 0 { out[first, default: [:]][s.subjectID, default: 0] += active }
-                continue
-            }
-            var t = s.startedAt, hour = first, steps = 0
-            while t < s.endedAt && steps < 24 * 3 {
-                let next = calendar.date(byAdding: .hour, value: 1, to: hour)!
-                let end = min(next, s.endedAt)
-                let part = end.timeIntervalSince(t) / wall * active
-                if part > 0 { out[hour, default: [:]][s.subjectID, default: 0] += part }
-                t = end; hour = next; steps += 1
-            }
-        }
+        for s in sessions { s.spread(by: .hour, calendar: calendar) { hour, part in out[hour, default: [:]][s.subjectID, default: 0] += part } }
         bucketCache = (sessions.count, out)
         return out
     }
@@ -576,20 +560,7 @@ final class Store: ObservableObject {
     /// Study seconds per clock hour for the sessions that match (not cached; for filters like a committee).
     func hourSeconds(matching keep: (StudySession) -> Bool, calendar: Calendar = AppCalendar.current) -> [Date: Double] {
         var out: [Date: Double] = [:]
-        for s in sessions where keep(s) {
-            let wall = max(1, s.endedAt.timeIntervalSince(s.startedAt))
-            let active = s.endedAt > s.startedAt ? min(s.activeSeconds, wall) : s.activeSeconds
-            guard let first = calendar.dateInterval(of: .hour, for: s.startedAt)?.start else { continue }
-            if s.endedAt <= s.startedAt { if active > 0 { out[first, default: 0] += active }; continue }
-            var t = s.startedAt, hour = first, steps = 0
-            while t < s.endedAt && steps < 24 * 3 {
-                let next = calendar.date(byAdding: .hour, value: 1, to: hour)!
-                let end = min(next, s.endedAt)
-                let part = end.timeIntervalSince(t) / wall * active
-                if part > 0 { out[hour, default: 0] += part }
-                t = end; hour = next; steps += 1
-            }
-        }
+        for s in sessions where keep(s) { s.spread(by: .hour, calendar: calendar) { hour, part in out[hour, default: 0] += part } }
         return out
     }
 

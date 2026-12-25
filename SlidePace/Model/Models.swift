@@ -267,6 +267,7 @@ struct LiveSnapshot: Codable, Equatable {
     var pauses: [StudyPause]? = nil
     var pausedAt: Date? = nil
     var pausedFor: String? = nil
+    var jots: [Jot]? = nil
 
     func asSession() -> StudySession {
         let m = mode ?? .slides
@@ -286,6 +287,8 @@ struct LiveSnapshot: Codable, Equatable {
         s.method = method
         s.fill(with: parts ?? [])
         s.expectedSeconds = expected
+        s.pauses = pauses
+        s.note = (jots ?? []).map(\.line).joined(separator: "\n")
         return s
     }
 }

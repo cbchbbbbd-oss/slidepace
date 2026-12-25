@@ -49,17 +49,22 @@ struct FrameState: Equatable {
             progress = r.length > 0 ? ((1 - stage.restLeft / r.length) * 100).rounded() / 100 : 1
         } else if e.isCountdown {
             statusText = e.isComplete ? Lang.t("Done")
-                : e.isPaused ? Lang.t("Paused")
+                : e.isPaused ? Self.paused(e)
                 : e.isPast ? Lang.f("%@ expected", Fmt.duration(e.target))
                 : e.ringsAt.map { Lang.f(stage.breakFollows ? "Break at %@" : "Rings at %@", Fmt.time($0)) } ?? Lang.t("Paused")
         } else if e.isStopwatch {
-            statusText = e.isPaused ? Lang.t("Paused")
+            statusText = e.isPaused ? Self.paused(e)
                 : e.expectedFinish.map { Lang.f("Done around %@", Fmt.time($0)) } ?? Lang.t("Studying")
         } else {
-            statusText = e.isPaused ? Lang.t("Paused")
+            statusText = e.isPaused ? Self.paused(e)
                 : e.isOver ? Lang.t("Flip the slide")
                 : Lang.f("Limit %@", Fmt.clock(e.target))
         }
+    }
+
+    /// "Paused 3:12": the stop is counted too.
+    @MainActor private static func paused(_ e: SessionEngine) -> String {
+        e.pausedAt == nil ? Lang.t("Paused") : Lang.f("Paused for %@", Fmt.clock(e.standing))
     }
 }
 

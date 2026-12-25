@@ -232,6 +232,13 @@ final class SessionEngine: ObservableObject {
         pausedFor = nil
     }
 
+    /// What the stop that is on is for.
+    func say(_ reason: String?) {
+        guard pausedAt != nil else { return }
+        pausedFor = reason
+        changed()
+    }
+
     /// What a stop was for, said when you are back.
     func say(_ reason: String?, for pause: Date) {
         guard let i = pauses.firstIndex(where: { $0.start == pause }) else { return }
@@ -241,6 +248,8 @@ final class SessionEngine: ObservableObject {
 
     /// Something else is studied from here on.
     func change(subject s: Subject, file: String, pages: Int?) {
+        // every subject has its own time per slide
+        if hasSlides, s.id != subject.id { target = Double(s.secondsPerSlide); syncAlertState() }
         subject = s
         fileName = file
         pagesPlanned = pages
@@ -382,7 +391,8 @@ final class SessionEngine: ObservableObject {
         s.committeeID = committeeID
         s.method = StudyWay.text(ways)
         s.expectedSeconds = expected.map { Int($0) }
-        s.pauses = pauses.isEmpty ? nil : pauses
+        // written down even when there was none: then it is known that you didn't stop
+        s.pauses = pauses
         return s
     }
 

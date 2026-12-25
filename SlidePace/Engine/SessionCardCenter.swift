@@ -44,6 +44,8 @@ final class SessionCardCenter: ObservableObject {
         s.colorHex = e.subject.color.hexString
         s.mode = e.mode.rawValue
         s.paused = e.isPaused
+        s.pausedAt = e.isComplete ? nil : e.pausedAt
+        s.pausedFor = PauseReason.read(e.pausedFor)?.title ?? ""
         s.finished = e.isComplete
         s.studied = e.activeSeconds
         s.studyStart = now.addingTimeInterval(-e.activeSeconds)
@@ -70,6 +72,7 @@ final class SessionCardCenter: ObservableObject {
         if let r = stage.rest {
             s.mode = "rest"
             s.paused = false
+            s.pausedAt = nil
             s.finished = r.over
             s.partStart = r.startedAt
             s.partEnd = r.endsAt
@@ -160,6 +163,7 @@ final class SessionCardCenter: ObservableObject {
         let e = stage.engine
         var parts = [Lang.f("Studied %@", Fmt.duration(e.activeSeconds))]
         if let r = stage.rest { parts.append(r.over ? Lang.t("The break is over") : Lang.f("Back at %@", Fmt.time(r.endsAt))) }
+        if stage.rest == nil, let p = e.pausedAt { parts.append(Lang.f("Paused since %@", Fmt.time(p))) }
         if e.hasSlides { parts.append(Lang.f("%@ slides done", Fmt.num(e.lapMarks.count))) }
         if let r = e.ringsAt { parts.append(Lang.f("Rings at %@", Fmt.time(r))) } else if let f = e.expectedFinish { parts.append(Lang.f("Done around %@", Fmt.time(f))) }
         parts.append(Lang.f("Today %@", Fmt.duration(today + e.activeSeconds)))
@@ -171,7 +175,7 @@ final class SessionCardCenter: ObservableObject {
         guard !e.isFinished, !LaunchOptions.isUnitTest else { return }
         let pause = UNNotificationAction(identifier: "pause", title: Lang.t(c.rest != nil ? "Go on" : e.isPaused ? "Resume" : "Pause"), options: [])
         let next = UNNotificationAction(identifier: "next", title: Lang.t("Next slide"), options: [])
-        UNUserNotificationCenter.current().setNotificationCategories([UNNotificationCategory(identifier: Self.category, actions: e.hasSlides ? [next, pause] : [pause], intentIdentifiers: [])])
+        Notices.know(UNNotificationCategory(identifier: Self.category, actions: e.hasSlides ? [next, pause] : [pause], intentIdentifiers: []))
         let n = UNMutableNotificationContent()
         n.title = Lang.line([stage.subject, c.rest != nil ? Lang.t("Break") : stage.plan != nil ? stage.place : e.isPaused ? Lang.t("Paused") : Lang.f("since %@", Fmt.time(e.startedAt))])
         n.body = Self.quietText(stage, today: c.todaySoFar)
@@ -195,7 +199,8 @@ final class NotificationHandler: NSObject, UNUserNotificationCenterDelegate {
         switch response.actionIdentifier {
         case "next": await SessionActions.next?()
         case "pause": await SessionActions.pause?()
-        default: break
+        case let a where a.hasPrefix(CallBack.answer): await CallBack.answered(String(a.dropFirst(CallBack.answer.count)))
+        default: await ReviewBell.opened(response)
         }
     }
 

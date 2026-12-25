@@ -31,6 +31,8 @@ final class SessionController: ObservableObject, Identifiable {
     private var paces: [String: Double] = [:]
     /// The last stop, while you haven't said yet what it was for.
     @Published private(set) var question: StudyPause?
+    /// Thoughts you parked. They end up in the session's note.
+    @Published private(set) var jots: [Jot] = []
     /// Study time of the rounds saved so far.
     private(set) var earlier = 0.0
     private(set) var savedRounds = 0
@@ -38,7 +40,7 @@ final class SessionController: ObservableObject, Identifiable {
     private(set) var byItself = false
     /// The last time you were surely there. Rounds don't begin by themselves for ever after it.
     private var seen: Date
-    static let alone: Double = 8 * 3600
+    static let tooLongAlone: Double = 8 * 3600
 
     private let store: Store
     private let settings: AppSettings
@@ -91,6 +93,7 @@ final class SessionController: ObservableObject, Identifiable {
         self.init(engine: SessionEngine(resuming: snap, subject: subject, time: time), parts: files, legs: snap.legs, pomodoro: snap.pomodoro, round: snap.round ?? 1, rest: snap.rest,
                   seen: snap.savedAt, store: store, settings: settings, sound: sound, time: time, startTimer: startTimer)
         byItself = snap.byItself ?? false
+        jots = snap.jots ?? []
         advance()
         seen = time.now()
     }
@@ -124,7 +127,7 @@ final class SessionController: ObservableObject, Identifiable {
 
         AudioSessionManager.activate()
         floating.attach()
-        UIApplication.shared.isIdleTimerDisabled = settings.keepAwake
+        stayAwake()
         saveLive()
         if startTimer { ticking = true; tickLater() }
         card.begin(self, enabled: settings.sessionCard)
@@ -136,6 +139,9 @@ final class SessionController: ObservableObject, Identifiable {
             }
         }
     }
+
+    /// The screen stays on while you study. While the clock stands still it may go dark like everywhere else.
+    private func stayAwake() { UIApplication.shared.isIdleTimerDisabled = settings.keepAwake && !engine.isFinished && (!engine.isPaused || engine.isComplete) }
 
     private func hook(_ e: SessionEngine) {
         e.repeatInterval = Double(settings.repeatSeconds)
@@ -190,6 +196,14 @@ final class SessionController: ObservableObject, Identifiable {
     var secondsHere: Double { current.map(seconds(on:)) ?? max(0, engine.activeSeconds - (legs.last?.from ?? 0)) }
     /// It went from one to the next, so the clock knows what each one took.
     var measured: Bool { legs.count > 1 }
+    /// Study time that went into no file at all.
+    var alone: Double {
+        var sum = 0.0
+        for (i, l) in legs.enumerated() where at(l) == nil { sum += max(0, (i + 1 < legs.count ? legs[i + 1].from : engine.activeSeconds) - l.from) }
+        return sum
+    }
+    /// How many subjects this session has touched.
+    var subjects: Int { Set(legs.map(\.subject)).count }
     /// The files to ask about at the end. Measured: the ones that were on. Otherwise you may have been in any of this subject.
     var asked: [StudyPart] {
         measured ? parts.enumerated().filter { i, p in p.finished || legs.contains { at($0) == i } }.map(\.element) : parts.filter { ($0.subject ?? engine.subject.id) == engine.subject.id }
@@ -203,6 +217,26 @@ final class SessionController: ObservableObject, Identifiable {
         if finished, !parts[i].name.isEmpty { justFinished = parts[i] }
         changed()
     }
+    /// The file that is on is done. With others waiting the next one begins at once; otherwise you are asked what comes next (true).
+    func finishFile() -> Bool {
+        guard let now = current else { return true }
+        seen = time.now()
+        if perSlide != nil, slides > 0 { count(to: slides); return false }
+        say(done: nil, finished: true)
+        guard let next = queue.first else { return true }
+        turn(to: next)
+        if now.name == justFinished?.name { UINotificationFeedbackGenerator().notificationOccurred(.success) }
+        return false
+    }
+
+    /// The slides of the file you just finished, if you write them down.
+    func hadSlides(_ n: Int) {
+        guard n > 0, let i = here else { return }
+        parts[i].pages = n
+        if parts[i].finished { parts[i].done = n; justFinished = parts[i] }
+        changed()
+    }
+
     /// The file finished last, for the line that says how it went.
     @Published private(set) var justFinished: StudyPart?
 
@@ -304,6 +338,16 @@ final class SessionController: ObservableObject, Identifiable {
 
     // MARK: Stops
 
+    /// What you are doing now, said before you leave or on the notification that calls you back. The same one again takes it back.
+    func stopFor(_ name: String) {
+        guard engine.pausedAt != nil else {
+            // already back at work: then it was the last stop
+            if let last = engine.pauses.last, last.reason == nil { question = nil; engine.say(name, for: last.start) }
+            return
+        }
+        engine.say(engine.pausedFor == name ? nil : name)
+    }
+
     /// What the last stop was for. nil: you'd rather not say.
     func answer(_ reason: PauseReason?) {
         guard let q = question else { return }
@@ -318,6 +362,15 @@ final class SessionController: ObservableObject, Identifiable {
         question = p
     }
 
+    // MARK: Thoughts
+
+    func park(_ text: String) {
+        guard !text.trimmed.isEmpty else { return }
+        jots.append(Jot(text: text.trimmed, at: time.now()))
+        changed()
+    }
+    func drop(_ j: Jot) { jots.removeAll { $0.id == j.id }; changed() }
+
     // MARK: Study and rest by turns
 
     /// Goes on to the break or to the next round when its time has come. The iPad may have slept through several of them.
@@ -328,7 +381,7 @@ final class SessionController: ObservableObject, Identifiable {
             let now = time.now()
             if let r = rest {
                 guard !r.over, now >= r.endsAt else { return }
-                if plan.goesOn, r.endsAt.timeIntervalSince(seen) < Self.alone {
+                if plan.goesOn, r.endsAt.timeIntervalSince(seen) < Self.tooLongAlone {
                     nextRound(at: r.endsAt, byItself: true)
                 } else {
                     rest?.over = true
@@ -355,7 +408,7 @@ final class SessionController: ObservableObject, Identifiable {
         // the file that was on goes on, or the next one if it is finished; what is finished stays behind, and the rest starts with a clean count
         let on = current.flatMap { $0.finished ? nil : $0.id }
         parts = parts.filter { !$0.finished }.map { StudyPart(name: $0.name, pages: $0.pages, subject: $0.subject, subjectName: $0.subjectName) }
-        parts += coming.filter { c in !parts.contains { $0.id == c.id } }
+        parts += coming.map { c in StudyPart(name: c.name, pages: c.pages, subject: c.subject ?? engine.subject.id, subjectName: c.subjectName ?? engine.subject.name) }.filter { c in !parts.contains { $0.id == c.id } }
         coming = []
         let next = parts.first { $0.id == on } ?? parts.first
         let subject = next?.subject.flatMap { store.subject($0) } ?? engine.subject
@@ -384,7 +437,13 @@ final class SessionController: ObservableObject, Identifiable {
     /// Writes a finished session down: one record for each subject that was studied in it.
     @discardableResult
     private func keep(_ s: StudySession, parts said: [StudyPart]) -> StudySession {
-        let records = s.split(legs: legs, parts: said)
+        var records = s.split(legs: legs, parts: said)
+        // each thought goes to what was being studied when it came
+        for j in jots {
+            let i = records.lastIndex { $0.startedAt <= j.at } ?? 0
+            records[i].note = records[i].note.isEmpty ? j.line : records[i].note + "\n" + j.line
+        }
+        jots = []
         for r in records { store.addSession(r) }
         for p in said where p.finished && !p.name.isEmpty { store.completeLesson(named: p.name, subjectID: p.subject ?? s.subjectID, pages: p.pages) }
         return records[0]
@@ -417,7 +476,7 @@ final class SessionController: ObservableObject, Identifiable {
     var bells: [Pomodoro.Bell] {
         let now = time.now()
         if let plan = pomodoro {
-            let alone = seen.addingTimeInterval(Self.alone)
+            let alone = seen.addingTimeInterval(Self.tooLongAlone)
             if let r = rest { return r.over ? [] : plan.bells(round: round, restEnds: r.endsAt, alone: alone).filter { $0.date > now } }
             return engine.isPaused || engine.isComplete ? [] : plan.bells(round: round, studyEnds: now.addingTimeInterval(max(0, engine.remaining)), alone: alone)
         }
@@ -472,8 +531,9 @@ final class SessionController: ObservableObject, Identifiable {
     @discardableResult
     func end(pagesDone: Int? = nil, note: String = "", finishedLesson: Bool = false, subject: Subject? = nil,
              lesson: String? = nil, method: StudyMethod? = nil, parts: [StudyPart]? = nil, ways: [StudyWay]? = nil,
-             leaveOutPast: Bool = false, syncAfter: Bool = true) -> StudySession {
+             leaveOutPast: Bool = false, reasons: [Date: String] = [:], syncAfter: Bool = true) -> StudySession {
         if leaveOutPast { engine.leaveOutPast() }
+        for (stop, reason) in reasons { engine.say(reason, for: stop) }
         var said = parts ?? self.parts
         // the only file, without a word about it from the last step
         if said.count == 1, let pagesDone, said[0].done == nil { said[0].done = pagesDone }
@@ -566,6 +626,7 @@ final class SessionController: ObservableObject, Identifiable {
         cancelReminder()
         if engine.isCountdown { scheduleBell() } else { scheduleSlideReminder() }
         if settings.sessionCard && card.needsNotification { card.postQuietly(self) }
+        CallBack.set(self, limit: settings.callBackMinutes, sessions: store.sessions, now: time.now())
     }
 
     private func scheduleSlideReminder() {
@@ -635,6 +696,7 @@ final class SessionController: ObservableObject, Identifiable {
     private func cancelReminder() {
         bellTask?.cancel()
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: Self.reminderIDs)
+        CallBack.cancel()
         if engine.isCountdown { BellAlarm.cancel() }
     }
 
@@ -699,6 +761,7 @@ final class SessionController: ObservableObject, Identifiable {
         saveLive()
         floating.refresh(force: true)
         card.update(self)
+        stayAwake()
         tellOutside()   // changed from the card, the notification or the floating window
         tickLater()
     }
@@ -710,6 +773,7 @@ final class SessionController: ObservableObject, Identifiable {
         s.parts = parts.isEmpty ? nil : parts
         if let pomodoro { s.pomodoro = pomodoro; s.round = round; s.rest = rest; s.byItself = byItself }
         s.legs = legs
+        s.jots = jots.isEmpty ? nil : jots
         store.saveLive(s)
     }
 }
