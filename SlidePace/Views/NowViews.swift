@@ -102,6 +102,7 @@ struct FinishLine: View {
     var body: some View {
         Label { Text(verbatim: text).fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: "checkmark.seal.fill").foregroundStyle(ChallengesPanel.gold) }
             .font(.system(size: 15, weight: .semibold)).multilineTextAlignment(.center)
+            .accessibilityElement(children: .ignore).accessibilityLabel(Text(verbatim: text))
             .accessibilityIdentifier("finishLine")
     }
 

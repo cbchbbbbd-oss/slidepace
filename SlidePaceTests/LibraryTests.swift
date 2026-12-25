@@ -162,6 +162,42 @@ final class LibraryTests: XCTestCase {
         XCTAssertNil(LibraryData.cover(b))
     }
 
+    /// The small books of the home screen carry the covers of the library: gold on a dark sky, dark letters on a light one, and the picture makes room for the name.
+    func testTheSmallCovers() throws {
+        func picture(_ sky: UIColor, from: CGFloat) throws -> CGImage {
+            let f = UIGraphicsImageRendererFormat(); f.scale = 1
+            return try XCTUnwrap(UIGraphicsImageRenderer(size: CGSize(width: 600, height: 900), format: f).image { c in
+                sky.setFill(); c.fill(CGRect(x: 0, y: 0, width: 600, height: 900))
+                for y in stride(from: from * 900, to: 900, by: 60) { for x in stride(from: CGFloat(0), to: 600, by: 60) { ((Int(x + y) / 60) % 2 == 0 ? UIColor.black : UIColor.white).setFill(); c.fill(CGRect(x: x, y: y, width: 60, height: 60)) } }
+            }.cgImage)
+        }
+        let light = try XCTUnwrap(MiniCover.Sky(picture(UIColor(red: 0.8, green: 0.9, blue: 1, alpha: 1), from: 0.3))), dark = try XCTUnwrap(MiniCover.Sky(picture(UIColor(red: 0.05, green: 0.05, blue: 0.2, alpha: 1), from: 0.4)))
+        XCTAssertEqual(light.end, 0.3, accuracy: 0.03); XCTAssertEqual(dark.end, 0.4, accuracy: 0.03)
+        XCTAssertGreaterThan(light.part(0.05, 0.25).light, 0.8); XCTAssertLessThan(dark.part(0.05, 0.25).light, 0.1); XCTAssertLessThan(light.part(0.05, 0.2).busy, 0.1)
+        XCTAssertEqual(light.part(2, 3).light, light.part(0.98, 1).light, accuracy: 0.5, "a place below the picture is no trap")
+        XCTAssertEqual(MiniCover.Words.roman(1), "I"); XCTAssertEqual(MiniCover.Words.roman(14), "XIV"); XCTAssertEqual(MiniCover.Words.roman(49), "XLIX")
+        for language in ["en", "ar"] {
+            Lang.code = language
+            defer { Lang.code = "en" }
+            var books: [MonthBook] = [], b = MonthBook.first
+            while books.count < 14 { books.append(b); b = b.next }
+            let w: CGFloat = 146, h = w * 1212 / 900, sheet = UIGraphicsImageRenderer(size: CGSize(width: 7 * (w + 12) + 100, height: 2 * (h + 12))).image { c in
+                UIColor(white: 0.12, alpha: 1).setFill(); c.fill(CGRect(x: 0, y: 0, width: 2000, height: 2000))
+                for (i, b) in books.enumerated() {
+                    let u = LibraryData.cover(b) ?? LibraryData.world(for: b).flatMap(LibraryData.worldFile), p = u.flatMap { UIImage(contentsOfFile: $0.path)?.cgImage }
+                    XCTAssertNotNil(p, b.id)
+                    let i1 = MiniCover.draw(.init(b), picture: p, width: w)
+                    XCTAssertEqual(i1.size.width, w); XCTAssertEqual(i1.size.height, h, accuracy: 0.5)
+                    i1.draw(at: CGPoint(x: CGFloat(i % 7) * (w + 12), y: CGFloat(i / 7) * (h + 12)))
+                    if i < 2 { MiniCover.draw(.init(b), picture: p, width: 84).draw(at: CGPoint(x: 7 * (w + 12), y: CGFloat(i) * (h + 12))) }
+                }
+            }
+            let a = XCTAttachment(image: sheet); a.name = "small-covers-\(language)"; a.lifetime = .keepAlways; add(a)
+        }
+        // without a picture it is a book of cloth
+        XCTAssertEqual(MiniCover.draw(.init(.first), picture: nil, width: 90).size.width, 90)
+    }
+
     /// The pages themselves, run by the system's own engine: the shelf comes to stand, a book opens, every page is drawn, and a chapter becomes a PDF.
     func testTheWholeLibraryRuns() async throws {
         for d in 1...24 where d % 5 != 0 { study(day(2026, 12, d, 9 + d % 6), minutes: Double(40 + d * 6 % 90), file: ["Shock", "Amyloidosis", "Neoplasia"][d % 3]) { x in x.pagesDone = 12; x.pauses = [StudyPause(start: x.startedAt.addingTimeInterval(1200), seconds: 240, after: 1200, reason: "messages")] } }

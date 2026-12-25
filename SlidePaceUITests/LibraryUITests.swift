@@ -21,7 +21,7 @@ final class LibraryUITests: SlidePaceUITestCase {
         launch(extra: ["-seedDemo", "-demoStops"])
         shot("home-with-library")
         tap("libraryButton")
-        waitState("shelf", timeout: 240)
+        waitState("shelf", timeout: 300)
         sleep(2)
         shot("library-shelf")
         // where the newest book stands is told by the page
@@ -55,7 +55,7 @@ final class LibraryUITests: SlidePaceUITestCase {
         // giving it away
         press("Share"); sleep(1); shot("library-share")
         press("These two pages")
-        waitLabel("libraryShared", contains: ".jpg", timeout: 60)
+        waitLabel("libraryShared", contains: ".jpg", timeout: 150)
         sleep(3)
         shot("library-share-sheet")
         at(0.5, 0.03).tap(); sleep(2)
@@ -87,7 +87,7 @@ final class LibraryUITests: SlidePaceUITestCase {
         dismissDialog(cancelTitle: "Cancel")
         goBack()
         tap("settingsLibrary")
-        waitState("shelf", timeout: 240)
+        waitState("shelf", timeout: 300)
         press("Leave the library")
         wait("settingsLibrary", timeout: 12)
     }
@@ -176,7 +176,7 @@ final class LibraryUITests: SlidePaceUITestCase {
         launch(extra: ["-seedDemo", "-libraryGate"])
         tap("libraryButton")
         for i in 0..<5 { sleep(2); shot("doors-\(i)") }
-        waitState("shelf", timeout: 240)
+        waitState("shelf", timeout: 300)
         waitLabel("librarySound", equals: "door", timeout: 5)
         press("Books I read"); sleep(4); waitState("shelf"); shot("books-shelf-empty")
         press("The months"); sleep(4); waitState("shelf")

@@ -113,7 +113,7 @@ export function places(n) {
  * Drawn on 1200 × 800, for two pages.
  * @returns where the words go
  */
-export async function mountains(g, r, { seed = 'x', spot = '#c2452a', scale = 1.5, rtl = false } = {}) {
+export async function mountains(g, r, { seed = 'x', spot = '#c2452a', scale = 1.5, rtl = false, rest = breathe } = {}) {
   const W = 1200, H = 800, d = dice(seed), k = SKIES[r.bird] || SKIES.moon, base = 688, month = r.start.getMonth() + 1;
   const sky = g.createLinearGradient(0, 0, 0, base);
   k.sky.forEach((c, i) => sky.addColorStop(i / (k.sky.length - 1), c));
@@ -123,7 +123,7 @@ export async function mountains(g, r, { seed = 'x', spot = '#c2452a', scale = 1.
   glow(g, lx, ly, 520, k.glow, k.sun ? 0.62 : 0.34);
   if (k.sun) { glow(g, lx, ly, 120, [255, 253, 242], 0.9); g.fillStyle = css([255, 252, 238]); g.beginPath(); g.arc(lx, ly, 34, 0, 7); g.fill(); } else drawMoon(g, lx, ly, 44, +r.start + 3 * 86400000, { light: [252, 244, 224] });
   clouds(g, seed, k, d, base);
-  await breathe();
+  await rest();
 
   // pale ranges far away
   for (const [y, h, q] of [[base - 118, 190, 1], [base - 60, 160, 2], [base - 14, 120, 3]]) {
@@ -139,12 +139,12 @@ export async function mountains(g, r, { seed = 'x', spot = '#c2452a', scale = 1.
     const by = [...p.day.by].map(([id, sec]) => ({ sec, c: (r.subjects.find(s => s.id === id) || {}).color || '#8a7a68' })).sort((a, b) => b.sec - a.sec), all = by.reduce((a, b) => a + b.sec, 0);
     let done = 0; const far = 1 - p.h / most;
     const bands = by.map((b, j) => { done += b.sec; return { to: j === by.length - 1 ? 9 : done / all, c: mix(dye(b.c, 0.40, 0.50), [120, 98, 84], 0.20) }; });
-    const q = await peak(seed + 'p' + p.i, { h: p.h, wide: 88 + p.h * 0.62, scale, bands, light: k.light, dark: k.dark, haze: mix(hex(k.sky[4]), k.far, 0.35), hazeTo: 0.55 + far * 0.12, snow: p.h > most * 0.44 ? (0.10 + 0.17 * p.h / most) * SNOW[month] : 0, side });
+    const q = await peak(seed + 'p' + p.i, { h: p.h, wide: 88 + p.h * 0.62, scale, bands, light: k.light, dark: k.dark, haze: mix(hex(k.sky[4]), k.far, 0.35), hazeTo: 0.55 + far * 0.12, snow: p.h > most * 0.44 ? (0.10 + 0.17 * p.h / most) * SNOW[month] : 0, side, rest });
     const X = p.x - q.sx, Y = base + 16 - q.foot; p.top = Y + q.line.reduce((a, b) => Math.min(a, b), 9e9) / scale;
     g.drawImage(q.canvas, X, Y, q.w, q.h);
     const line = []; for (let i = 0; i < q.line.length; i += 3) if (q.line[i] < q.foot * scale - 2) line.push([X + i / scale, Y + q.line[i] / scale]);
     ink(g, line, { w: 1.5, c: css(mix(k.dark, k.far, far * 0.6), 0.62), d, taper: 0.2 });
-    await breathe();
+    await rest();
   }
   const best = peaks.find(p => r.best && p.day === r.best);
   if (best) {

@@ -27,10 +27,10 @@ function gully(x, y, dx, dy, o) {
 }
 
 /** The height of one mountain on a grid. Heights are parts of its full height. */
-async function rock(seed, n, m, rough = 1) {
+async function rock(seed, n, m, rest, rough = 1) {
   // u: -1.25…1.25 across, v: 0 (the ridge) … 1.25 (towards us), and a little behind
   const h = new Float32Array(n * m), d = dice(seed), ox = d() * 900, oy = d() * 900, lean = (d() - 0.5) * 0.25;
-  for (let j = 0; j < m; j++) { await breathe(); for (let i = 0; i < n; i++) {
+  for (let j = 0; j < m; j++) { await rest(); for (let i = 0; i < n; i++) {
     const u = (i / (n - 1) * 2 - 1) * 1.25, v = -0.18 + j / (m - 1) * 1.43;
     // the big shape: a peak with arms, bent by slow noise
     noised(u * 1.5 + ox, v * 1.5 + oy, O); const wx = (O[0] - 0.5) * 0.62;
@@ -59,9 +59,9 @@ async function rock(seed, n, m, rough = 1) {
  * Paints one mountain. `x`: where its summit stands, `base`: the ground, `h`: how high, `bands`: [{to, c}] from the foot up (parts of the height).
  * Gives back a canvas with its place.
  */
-export async function peak(seed, { h, wide, scale = 1.5, bands, light, dark, haze, hazeTo = 0.4, snow = 0, side = 1 }) {
+export async function peak(seed, { h, wide, scale = 1.5, bands, light, dark, haze, hazeTo = 0.4, snow = 0, side = 1, rest = breathe }) {
   const W = Math.round(wide * 2.5 * scale), T = Math.round((h * 1.14 + 8) * scale), step = 2.1, n = Math.max(24, Math.round(W / step)), m = Math.max(24, Math.round(n * 0.57));
-  const f = await rock(seed, n, m), c = document.createElement('canvas'); c.width = W; c.height = T;
+  const f = await rock(seed, n, m, rest), c = document.createElement('canvas'); c.width = W; c.height = T;
   let top = 0; for (let i = 0; i < f.length; i++) if (f[i] > top) top = f[i];
   const g = c.getContext('2d'), im = g.createImageData(W, T), px = im.data, tone = noise1(seed + 't'), lay = noise1(seed + 'l'), z = T - 6 * scale, S = (h * scale) / top;
   const du = 2.5 / (n - 1), dv = 1.43 / (m - 1), R = wide * scale;          // one unit across is `wide`
@@ -69,7 +69,7 @@ export async function peak(seed, { h, wide, scale = 1.5, bands, light, dark, haz
   const low = new Float32Array(W).fill(T + 1), first = new Int16Array(W).fill(T);
   const get = (i, j) => f[Math.min(m - 1, Math.max(0, j)) * n + Math.min(n - 1, Math.max(0, i))];
   for (let j = m * 2 - 2; j >= 0; j--) {                     // from the front to the back
-    const fj = j / 2, j0 = Math.floor(fj), kj = fj - j0; if (!(j & 3)) await breathe();
+    const fj = j / 2, j0 = Math.floor(fj), kj = fj - j0; if (!(j & 3)) await rest();
     for (let X = 0; X < W; X++) {
       const fi = X / (W - 1) * (n - 1), i0 = Math.floor(fi), ki = fi - i0;
       const a = get(i0, j0) * (1 - ki) + get(i0 + 1, j0) * ki, b = get(i0, j0 + 1) * (1 - ki) + get(i0 + 1, j0 + 1) * ki, hh = a * (1 - kj) + b * kj;

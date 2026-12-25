@@ -358,37 +358,43 @@ private struct ShareParcel: UIViewControllerRepresentable {
 
 // MARK: On the home screen
 
-/// A closed book, small: its picture and its name in gold.
+/// A closed book, small, with the cover that the library prints for it.
 struct MiniBook: View {
     let book: MonthBook
     var width: CGFloat = 92
-    @State private var picture: UIImage?
+    @State private var cover: UIImage?
 
     var body: some View {
-        let h = width * 1.346, cloth = Color(hex: book.entry?.cloth ?? "#1b2a50") ?? .indigo
-        ZStack(alignment: .top) {
+        let h = width * 1212 / 900, cloth = Color(hex: book.entry?.cloth ?? "#1b2a50") ?? .indigo
+        ZStack {
             cloth
-            if let picture { Image(uiImage: picture).resizable().scaledToFill().frame(width: width, height: h).clipped() }
-            LinearGradient(stops: [.init(color: .black.opacity(0.82), location: 0), .init(color: .black.opacity(0.5), location: 0.34), .init(color: .clear, location: 0.58)], startPoint: .top, endPoint: .bottom)
-            Rectangle().strokeBorder(Color(red: 0.94, green: 0.82, blue: 0.55).opacity(0.85), lineWidth: 1).padding(width * 0.055)
-            Text(verbatim: Lang.isArabic ? book.name : book.name.uppercased())
-                .font(.custom(Lang.isArabic ? "SPReemKufi-SemiBold" : "SPCinzel-Bold", size: width * 0.125)).multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.6)
-                .foregroundStyle(LinearGradient(colors: [Color(red: 1, green: 0.95, blue: 0.82), Color(red: 0.87, green: 0.69, blue: 0.37)], startPoint: .top, endPoint: .bottom))
-                .padding(.horizontal, width * 0.12).padding(.top, width * 0.15)
+            if let cover { Image(uiImage: cover).resizable().frame(width: width, height: h).transition(.opacity) }
         }
         .frame(width: width, height: h)
-        .overlay(alignment: Lang.isArabic ? .trailing : .leading) { cloth.brightness(-0.08).frame(width: width * 0.055) }
+        // its back, and the fold where the cover opens
+        .overlay(alignment: Lang.isArabic ? .trailing : .leading) {
+            HStack(spacing: 0) {
+                cloth.brightness(-0.05).frame(width: width * 0.034)
+                LinearGradient(colors: [.black.opacity(0.42), .clear], startPoint: .leading, endPoint: .trailing).frame(width: width * 0.030)
+            }
+            .environment(\.layoutDirection, .leftToRight)
+            .scaleEffect(x: Lang.isArabic ? -1 : 1)
+        }
         .clipShape(RoundedRectangle(cornerRadius: 2.5))
         .shadow(color: .black.opacity(0.45), radius: 7, x: 3, y: 6)
-        .task(id: book.id) { picture = await Self.small(book, width: width) }
+        .task(id: book.id) {
+            let c = await Self.printed(book, width: width)
+            withAnimation(.easeOut(duration: 0.2)) { cover = c }
+        }
         .accessibilityHidden(true)
     }
 
-    private static func small(_ b: MonthBook, width: CGFloat) async -> UIImage? {
-        let url = LibraryData.cover(b) ?? LibraryData.world(for: b).flatMap(LibraryData.worldFile), most = width * 1.4 * 3
+    private static func printed(_ b: MonthBook, width: CGFloat) async -> UIImage? {
+        let url = LibraryData.cover(b) ?? LibraryData.world(for: b).flatMap(LibraryData.worldFile), words = MiniCover.Words(b), most = max(420, width * 1.5 * 3)
         return await Task.detached(priority: .utility) {
-            guard let url, let s = CGImageSourceCreateWithURL(url as CFURL, nil), let c = CGImageSourceCreateThumbnailAtIndex(s, 0, [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: most, kCGImageSourceCreateThumbnailWithTransform: true] as CFDictionary) else { return nil }
-            return UIImage(cgImage: c)
+            let s = url.flatMap { CGImageSourceCreateWithURL($0 as CFURL, nil) }
+            let c = s.flatMap { CGImageSourceCreateThumbnailAtIndex($0, 0, [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: most, kCGImageSourceCreateThumbnailWithTransform: true] as CFDictionary) }
+            return MiniCover.draw(words, picture: c, width: width)
         }.value
     }
 }

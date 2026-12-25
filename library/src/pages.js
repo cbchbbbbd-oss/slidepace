@@ -251,8 +251,8 @@ export const story = (P, B, c) => ({
 
 /** Seven days, seven mountains. */
 export const range = (P, B, c) => ({
-  id: `c${c.n}-range`, double: true, slow: true, async draw(g) {
-    const w = P.w, r = c.r, scale = P.fine ? 1.6 : 1.3, m = await mountains(g, r, { seed: B.key + 'w' + c.n, rtl: P.rtl, scale }), light = css(mix(m.light, [255, 250, 238], 0.7));
+  id: `c${c.n}-range`, double: true, slow: true, async draw(g, side, rest) {
+    const w = P.w, r = c.r, scale = P.fine ? 1.6 : 1.3, m = await mountains(g, r, { seed: B.key + 'w' + c.n, rtl: P.rtl, scale, rest }), light = css(mix(m.light, [255, 250, 238], 0.7));
     const t = new Type(g, { rtl: P.rtl, ink: light }); t.left = 0; t.width = 1200; g.shadowColor = 'rgba(8,10,24,.55)'; g.shadowBlur = 9;
     t.block(r.days.length > 1 ? w.t(`${w.cap(w.say(r.days.length))} days, ${w.say(r.days.length)} mountains`, `${w.days(r.days.length)}، ${r.days.length === 7 ? 'سبعة جبال' : r.days.length > 2 ? w.num(r.days.length) + ' جبال' : 'جبلان'}`) : w.t('One day, one mountain', 'يوم واحد، جبل واحد'), 50, 40, 400, { f: 'title', s: 38, lead: 1.12, most: 2 });
     t.block(w.t('As high as the hours, layered with the subjects. Every tree is a sitting, every fire a cup.', 'ارتفاعها بقدر الساعات، وطبقاتها المواد. كل شجرة جلسة، وكل نار كوب.'), 50, 134, 360, { f: 'italic', s: 15.5, lead: 1.4, c: light, most: 3 });

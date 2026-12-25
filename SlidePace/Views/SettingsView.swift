@@ -56,6 +56,8 @@ struct SettingsView: View {
         .scrollContentBackground(.hidden)
         .background(WorldBackdrop(style: .live))
         .navigationTitle(Text("Settings"))
+        // on the whole form: hung on a section it opened and closed again
+        .sheet(isPresented: $addingReason) { ReasonEditor(tint: settings.theme.accent) { _ in }.appEnvironment(settings) }
         .sheet(item: $forestPage) { page in
             ForestSignInSheet(signIn: page) { answer in
                 if case .older(let email) = answer { forestEmail = email; showOldSignIn = true }
@@ -317,7 +319,6 @@ struct SettingsView: View {
         } header: { Text("Stops") } footer: {
             Text("When you pause, the stop is counted on its own: how long, when, and what for if you say it. It is never part of your study time. If a stop gets long, you are called back.")
         }
-        .sheet(isPresented: $addingReason) { ReasonEditor(tint: settings.theme.accent) { _ in }.appEnvironment(settings) }
     }
 
     /// The library: a book for every month.

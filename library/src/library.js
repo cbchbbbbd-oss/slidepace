@@ -9,7 +9,7 @@ import { shelfOf, bind } from './book.js';
 import { wrapRead, bindRead, record } from './reads.js';
 import { monthKey } from './tally.js';
 import { words } from './words.js';
-import { dice, hex, mix } from './paint.js';
+import { dice, hex, mix, breathe } from './paint.js';
 import { W, H, Type } from './type.js';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k;
@@ -33,21 +33,27 @@ class Pages {
     this.busy = false;
   }
   /** Draws two pages that are one picture. What took long is kept, small, for the next time. */
-  async both(e) {
+  async both(e, rest) {
     const S = this.s, d = this.B.pages[e], c = document.createElement('canvas'); c.width = 2 * W * S; c.height = H * S; const g = c.getContext('2d'), kept = this.kept.get(e);
     if (kept) { const i = await createImageBitmap(kept); g.drawImage(i, 0, 0, c.width, c.height); i.close(); return c; }
-    g.scale(S, S); await d.draw(g); if (d.slow) await new Promise(ok => c.toBlob(b => { if (b) this.kept.set(e, b); ok(); }, 'image/jpeg', 0.93)); return c;
+    g.scale(S, S); await d.draw(g, 'l', rest); if (d.slow) await new Promise(ok => c.toBlob(b => { if (b) this.kept.set(e, b); ok(); }, 'image/jpeg', 0.93)); return c;
   }
-  /** Mountains take their time to rise: while he looks at the cover they are drawn already, between two frames. */
+  /** Mountains take their time to rise: while he looks at the cover they are drawn already, between two frames. They step aside for every page he turns to. */
   async ahead() {
-    if (this.rising) return; this.rising = true; await new Promise(r => setTimeout(r, 1200));
-    for (let e = 0; e < this.B.pages.length && !this.gone; e += 2) { const d = this.B.pages[e]; if (!d || !d.slow || this.kept.has(e) || (this.made.get(e) || {}).tex) continue; try { (await this.both(e)).width = 0; } catch (x) { console.warn('page', e, x.message); } }
+    if (this.rising) return; this.rising = true; const nap = t => new Promise(r => setTimeout(r, t)); await nap(1200);
+    const rest = async () => { await breathe(); while (this.busy && !this.hurry && !this.gone) await nap(40); if (this.gone) throw new Error('closed'); };
+    for (let e = 0; e < this.B.pages.length && !this.gone; e += 2) {
+      const d = this.B.pages[e]; if (!d || !d.slow || this.kept.has(e) || (this.made.get(e) || {}).tex) continue; while (this.busy && !this.gone) await nap(40); if (this.gone) break;
+      this.rise = e; this.risen = this.both(e, rest).then(c => { c.width = 0; }, x => { if (!this.gone) console.warn('page', e, x.message); }); await this.risen; this.rise = null; this.hurry = false;
+    }
     this.rising = false;
   }
   async make(i) {
     if ((this.made.get(i) || {}).tex) return;
     const p = this.B.pages, rtl = this.B.rtl ?? this.B.words.ar, e = i - i % 2, d = p[e] && p[e].double ? p[e] : null, S = this.s;
     if (d) {
+      // it is rising already: it is given all the time there is, and not begun twice
+      if (this.rise === e) { this.hurry = true; await this.risen; if (this.gone) return; }
       const c = await this.both(e);
       for (const k of [0, 1]) { const o = document.createElement('canvas'), right = k === (rtl ? 0 : 1); o.width = W * S; o.height = H * S; o.getContext('2d').drawImage(c, right ? -W * S : 0, 0); this.put(e + k, o); } c.width = 0;
     } else { const c = document.createElement('canvas'); c.width = W * S; c.height = H * S; const g = c.getContext('2d'); g.scale(S, S); await p[i].draw(g, (i % 2 === 0) !== rtl ? 'l' : 'r'); this.put(i, c); }

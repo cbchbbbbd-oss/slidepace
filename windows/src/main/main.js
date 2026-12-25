@@ -1,0 +1,113 @@
+// SlidePace for Windows: the windows, the files on this laptop, the tray, the keys, and the way to Google Drive.
+import { app, BrowserWindow, Menu, Notification, Tray, dialog, globalShortcut, ipcMain, nativeImage, nativeTheme, net, powerMonitor, powerSaveBlocker, protocol, safeStorage, screen, shell } from 'electron';
+import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL, fileURLToPath } from 'node:url';
+
+const here = import.meta.dirname ?? path.dirname(fileURLToPath(import.meta.url)), args = process.argv, testing = args.includes('--sp-test'), flag = n => args.find(a => a.startsWith(`--${n}=`))?.slice(n.length + 3);
+app.setAppUserModelId('io.github.slidepace.windows'); if (flag('data')) app.setPath('userData', path.resolve(flag('data')));
+if (!testing && !app.requestSingleInstanceLock()) app.quit();
+app.on('second-instance', (_, argv) => { show(); const f = argv.filter(a => /\.(pdf|pptx)$/i.test(a) && fs.existsSync(a)); if (f.length) main?.webContents.send('files', f); });
+
+const home = app.getPath('userData'), file = (...p) => path.join(home, ...p), UI = path.join(here, 'ui'), ORIGIN = 'app://slidepace';
+let main = null, mini = null, tray = null, quitting = false, blocker = null, library = '{}', state = {};
+
+// MARK: files. Everything he studied is written to the ledger first, and nothing in it is ever changed.
+
+/** A whole file is written beside the old one and then takes its place, so a power cut never leaves half of it. */
+function replace(f, data) { fs.mkdirSync(path.dirname(f), { recursive: true }); const t = f + '.new', d = fs.openSync(t, 'w'); try { fs.writeFileSync(d, data); fs.fsyncSync(d); } finally { fs.closeSync(d); } if (fs.existsSync(f)) try { fs.copyFileSync(f, f + '.before'); } catch { /* the old copy is only a spare */ } fs.renameSync(t, f); }
+const read = f => { try { return fs.readFileSync(f, 'utf8'); } catch { return null; } }, whole = t => { try { JSON.parse(t); return true; } catch { return false; } };
+function readData() { const t = read(file('data.json')); if (t && whole(t)) return t; const old = read(file('data.json.before')); return old && whole(old) ? old : null; }
+ipcMain.handle('disk:load', () => ({ data: readData(), ledger: read(file('ledger.jsonl')), live: read(file('live.json')), settings: read(file('settings.json')), places: read(file('places.json')) }));
+ipcMain.on('disk:append', (e, text) => { try { fs.mkdirSync(home, { recursive: true }); const d = fs.openSync(file('ledger.jsonl'), 'a'); try { fs.writeSync(d, text); fs.fsyncSync(d); } finally { fs.closeSync(d); } e.returnValue = true; } catch (x) { e.returnValue = x.message; } });
+ipcMain.on('disk:save', (e, text) => { try { replace(file('data.json'), text); e.returnValue = true; } catch (x) { e.returnValue = x.message; } });
+ipcMain.on('disk:live', (e, text) => { try { if (text) replace(file('live.json'), text); else fs.rmSync(file('live.json'), { force: true }); e.returnValue = true; } catch (x) { e.returnValue = x.message; } });
+for (const [k, n] of [['settings', 'settings.json'], ['places', 'places.json']]) ipcMain.on('disk:' + k, (_, text) => { try { replace(file(n), text); } catch { /* tried again with the next change */ } });
+const safe = n => /^[\w-]{1,80}\.(jpg|png|webp)$/.test(n);
+ipcMain.handle('picture:keep', (_, folder, name, bytes) => { if (!['books', 'covers', 'mine'].includes(folder) || !safe(name)) return false; replace(file(folder, name), Buffer.from(bytes)); fs.rmSync(file(folder, name + '.before'), { force: true }); return true; });
+ipcMain.handle('picture:read', (_, folder, name) => { if (!['books', 'covers', 'mine'].includes(folder) || !safe(name)) return null; try { return fs.readFileSync(file(folder, name)); } catch { return null; } });
+ipcMain.handle('picture:drop', (_, folder, name) => { if (['books', 'covers', 'mine'].includes(folder) && safe(name)) fs.rmSync(file(folder, name), { force: true }); });
+ipcMain.handle('picture:list', (_, folder) => { try { return fs.readdirSync(file(folder)).filter(safe); } catch { return []; } });
+
+// MARK: the secret of the relay. Windows locks it to his account; it is never shown again and never leaves this process.
+
+const secrets = () => { try { const o = JSON.parse(safeStorage.decryptString(fs.readFileSync(file('relay.bin')))); return o && o.url ? o : null; } catch { return null; } };
+ipcMain.handle('relay:has', () => { const s = secrets(); return { url: s?.url ?? '', token: !!s?.token }; });
+ipcMain.handle('relay:set', (_, url, token) => { const old = secrets(), s = { url: String(url || '').trim(), token: String(token || '').trim() || old?.token || '' }; if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(s.url) && !(testing && /^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(s.url))) return { ok: false, error: 'link' }; if (!s.token) return { ok: false, error: 'token' }; if (!safeStorage.isEncryptionAvailable() && !testing) return { ok: false, error: 'locked' }; replace(file('relay.bin'), safeStorage.encryptString(JSON.stringify(s))); fs.rmSync(file('relay.bin.before'), { force: true }); return { ok: true }; });
+ipcMain.handle('relay:forget', () => { fs.rmSync(file('relay.bin'), { force: true }); fs.rmSync(file('relay.bin.before'), { force: true }); });
+const FOLDER = 'SlidePace', MAY_WRITE = /^SlidePace-(laptop|book-[0-9A-Fa-f-]{36})\.json$/, MAY_READ = /^SlidePace-(laptop|backup|content|book-[0-9A-Fa-f-]{36})\.json$/;
+/** One question to his own relay. This laptop writes its own file and the pictures of books, and nothing else in his Drive. */
+ipcMain.handle('relay:call', async (_, action, name, content) => {
+  const s = secrets(); if (!s?.token) return { ok: false, error: 'not set' }; if (action === 'save' ? !MAY_WRITE.test(name) : action === 'get' ? !MAY_READ.test(name) : action !== 'ping') return { ok: false, error: 'not allowed' };
+  try { const c = new AbortController(), t = setTimeout(() => c.abort(), 90e3), r = await net.fetch(s.url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, folder: FOLDER, name, content, keepDaily: action === 'save' && name === 'SlidePace-laptop.json', token: s.token }), redirect: 'follow', signal: c.signal }), text = await r.text(); clearTimeout(t); let j = null; try { j = JSON.parse(text); } catch { return { ok: false, error: 'no answer' }; } return { ok: j.ok === true, error: j.error ?? null, content: action === 'get' ? j.content ?? '' : undefined }; }
+  catch (e) { return { ok: false, error: e.name === 'AbortError' ? 'slow' : 'offline' }; }
+});
+
+// MARK: windows
+
+const web = { preload: path.join(here, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required' };
+function guard(w) { w.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; }); w.webContents.on('will-navigate', (e, url) => { if (!url.startsWith(ORIGIN)) { e.preventDefault(); if (/^https:\/\//.test(url)) shell.openExternal(url); } }); }
+const bounds = k => { try { const b = JSON.parse(read(file('windows.json')))[k], d = screen.getDisplayMatching(b).workArea; return b.x + b.width > d.x + 40 && b.y > d.y - 10 && b.x < d.x + d.width - 40 && b.y < d.y + d.height - 40 ? b : null; } catch { return null; } };
+const remember = (k, w) => { if (!w || w.isDestroyed() || w.isMinimized()) return; let o = {}; try { o = JSON.parse(read(file('windows.json'))) ?? {}; } catch { /* first time */ } o[k] = { ...w.getNormalBounds(), full: w.isMaximized() }; try { replace(file('windows.json'), JSON.stringify(o)); } catch { /* only a comfort */ } };
+function open() {
+  const b = bounds('main'), size = flag('size')?.split('x').map(Number); main = new BrowserWindow({ width: size?.[0] ?? b?.width ?? 1380, height: size?.[1] ?? b?.height ?? 880, ...(b && !size ? { x: b.x, y: b.y } : {}), minWidth: 940, minHeight: 620, show: false, frame: false, titleBarStyle: 'hidden', backgroundColor: '#0c0d14', icon: path.join(UI, 'icon.png'), webPreferences: web });
+  if (b?.full && !size) main.maximize(); guard(main); main.loadURL(ORIGIN + '/index.html'); main.once('ready-to-show', () => { if (!args.includes('--hidden')) main.show(); });
+  main.on('close', e => { remember('main', main); if (!quitting && (state.session || state.stay) && !testing) { e.preventDefault(); main.hide(); if (state.session && !mini) floating(true); } }); main.on('closed', () => { main = null; if (!quitting && !testing) app.quit(); });
+  const say = () => main && !main.isDestroyed() && main.webContents.send('window', { max: main.isMaximized(), full: main.isFullScreen(), focus: main.isFocused(), seen: main.isVisible() && !main.isMinimized() }); for (const k of ['maximize', 'unmaximize', 'enter-full-screen', 'leave-full-screen', 'focus', 'blur', 'show', 'hide', 'minimize', 'restore']) main.on(k, say);
+}
+function show() { if (!main) return open(); if (main.isMinimized()) main.restore(); main.show(); main.focus(); }
+function floating(on) {
+  if (!on) { if (mini) { remember('mini', mini); mini.destroy(); mini = null; } main?.webContents.send('mini', false); return; } if (mini) { mini.showInactive(); return; }
+  const a = screen.getPrimaryDisplay().workArea, b = bounds('mini') ?? { width: 336, height: 168, x: a.x + a.width - 336 - 24, y: a.y + 24 }; mini = new BrowserWindow({ x: b.x, y: b.y, width: b.width, height: b.height, minWidth: 220, minHeight: 110, maxWidth: 720, maxHeight: 360, frame: false, transparent: true, resizable: true, maximizable: false, minimizable: false, fullscreenable: false, skipTaskbar: true, alwaysOnTop: true, hasShadow: true, show: false, webPreferences: web });
+  mini.setAspectRatio(2); mini.setAlwaysOnTop(true, 'screen-saver'); mini.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true }); guard(mini); mini.loadURL(ORIGIN + '/mini.html'); mini.once('ready-to-show', () => { mini?.showInactive(); main?.webContents.send('mini', true); }); mini.on('moved', () => remember('mini', mini)); mini.on('resized', () => remember('mini', mini)); mini.on('closed', () => { mini = null; main?.webContents.send('mini', false); });
+}
+ipcMain.on('window:do', (_, what) => { if (!main) return; ({ min: () => main.minimize(), max: () => main.isMaximized() ? main.unmaximize() : main.maximize(), close: () => main.close(), full: () => main.setFullScreen(!main.isFullScreen()), show, quit: () => { quitting = true; app.quit(); } })[what]?.(); });
+ipcMain.on('mini:show', (_, on) => floating(on)); ipcMain.on('mini:state', (_, s) => mini?.webContents.send('state', s)); ipcMain.on('mini:ready', () => main?.webContents.send('mini', true)); ipcMain.on('mini:do', (_, what) => { if (what === 'show') show(); else main?.webContents.send('do', what); });
+
+// MARK: tray, taskbar, keys, messages
+
+const dot = n => nativeImage.createFromPath(path.join(UI, n));
+/** What the taskbar, the tray and the lid of the laptop should know about the session. */
+ipcMain.on('state', (_, s) => {
+  state = s; if (main && !main.isDestroyed()) { main.setTitle(s.title || 'SlidePace'); main.setProgressBar(s.session ? Math.max(0.01, Math.min(1, s.progress ?? 0)) : -1, { mode: s.over ? 'error' : s.paused ? 'paused' : 'normal' }); main.setThumbarButtons?.(s.session ? [{ tooltip: s.words.toggle, icon: dot(s.paused ? 'bar-play.png' : 'bar-pause.png'), click: () => main.webContents.send('do', 'toggle') }, ...(s.slides ? [{ tooltip: s.words.next, icon: dot('bar-next.png'), click: () => main.webContents.send('do', 'next') }] : []), { tooltip: s.words.end, icon: dot('bar-end.png'), click: () => { show(); main.webContents.send('do', 'end'); } }] : []); }
+  if (s.awake && blocker === null) blocker = powerSaveBlocker.start('prevent-display-sleep'); else if (!s.awake && blocker !== null) { powerSaveBlocker.stop(blocker); blocker = null; } menu();
+});
+let menuMark = ''; function menu() {
+  if (!tray) return; tray.setToolTip(state.title || 'SlidePace'); const w = state.words; if (!w) return; const mark = JSON.stringify([!!state.session, !!state.paused, !!state.slides, w]); if (mark === menuMark) return; menuMark = mark; const go = k => () => main?.webContents.send('do', k);
+  tray.setContextMenu(Menu.buildFromTemplate([{ label: w.open, click: show, }, { type: 'separator' }, ...(state.session ? [{ label: w.toggle, click: go('toggle') }, ...(state.slides ? [{ label: w.next, click: go('next') }] : []), { label: w.mini, click: () => floating(!mini) }, { label: w.end, click: () => { show(); go('end')(); } }] : [{ label: w.start, click: () => { show(); go('new')(); } }]), { type: 'separator' }, { label: w.quit, click: () => { quitting = true; app.quit(); } }]));
+}
+ipcMain.handle('keys', (_, map) => { globalShortcut.unregisterAll(); const bad = []; for (const [what, k] of Object.entries(map)) { if (!k) continue; let ok = false; try { ok = globalShortcut.register(k, () => { if (what === 'mini') floating(!mini); else if (what === 'end') { show(); main?.webContents.send('do', 'end'); } else main?.webContents.send('do', what); }); } catch { ok = false; } if (!ok) bad.push(what); } return bad; });
+const told = new Set(); ipcMain.on('tell', (_, { title, body, go }) => { if (!Notification.isSupported()) return; const n = new Notification({ title, body, silent: true, icon: path.join(UI, 'icon.png') }); told.add(n); n.on('click', () => { show(); if (go) main?.webContents.send('go', go); told.delete(n); }); n.on('close', () => told.delete(n)); n.show(); });
+ipcMain.on('flash', () => { if (main && !main.isFocused()) main.flashFrame(true); });
+ipcMain.on('login', (_, on) => { if (process.platform === 'win32' && app.isPackaged) app.setLoginItemSettings({ openAtLogin: on, args: ['--hidden'] }); });
+
+// MARK: his files
+
+ipcMain.handle('file:open', async (_, f) => { if (!/\.(pdf|pptx?|docx?)$/i.test(f) || !fs.existsSync(f)) return false; return !(await shell.openPath(f)); });
+ipcMain.handle('file:bytes', (_, f) => { if (!/\.(pdf|pptx)$/i.test(f)) return null; try { return fs.statSync(f).size < 4e8 ? fs.readFileSync(f) : null; } catch { return null; } });
+ipcMain.handle('file:choose', async (_, kind) => { const r = await dialog.showOpenDialog(main, { properties: kind === 'study' ? ['openFile', 'multiSelections'] : ['openFile'], filters: kind === 'study' ? [{ name: 'PDF, PowerPoint', extensions: ['pdf', 'pptx'] }] : kind === 'picture' ? [{ name: 'Pictures', extensions: ['jpg', 'jpeg', 'png', 'webp', 'avif', 'bmp'] }] : [{ name: 'SlidePace', extensions: ['json'] }] }); return r.canceled ? [] : r.filePaths; });
+ipcMain.handle('file:picture', (_, f) => { if (!/\.(jpe?g|png|webp|avif|bmp)$/i.test(f)) return null; try { return fs.readFileSync(f); } catch { return null; } });
+ipcMain.handle('file:json', (_, f) => { if (!/\.json$/i.test(f)) return null; try { return fs.statSync(f).size < 6e7 ? fs.readFileSync(f, 'utf8') : null; } catch { return null; } });
+ipcMain.handle('file:save', async (_, name, bytes) => { const clean = String(name).replace(/[<>:"/\\|?*\u0000-\u001f]/g, ' ').slice(0, 120), to = testing ? file('saved', clean) : (await dialog.showSaveDialog(main, { defaultPath: path.join(app.getPath('downloads'), clean) })).filePath; if (!to) return null; fs.mkdirSync(path.dirname(to), { recursive: true }); fs.writeFileSync(to, Buffer.from(bytes)); if (!testing) shell.showItemInFolder(to); return to; });
+ipcMain.handle('library:data', (_, text) => { library = text; });
+
+// MARK: what the pages may load
+
+protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, codeCache: true } }]);
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.wav': 'audio/wav', '.m4a': 'audio/mp4', '.shader': 'text/plain', '.mjs': 'text/javascript' };
+const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: data:; font-src 'self'; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'";
+function serve(request) {
+  const u = new URL(request.url), p = decodeURIComponent(u.pathname); if (p.includes('..') || p.includes('\\')) return new Response('', { status: 400 }); const head = f => ({ 'Content-Type': TYPES[path.extname(f).toLowerCase()] ?? 'application/octet-stream', 'Content-Security-Policy': CSP, 'Cache-Control': 'no-cache' });
+  // the library is the same page as on the iPad. It is told whom to talk to, and gets his own covers and books first.
+  if (p === '/library/data.json') return new Response(library, { headers: head('x.json') });
+  if (p === '/library/index.html') return new Response(read(path.join(UI, 'library', 'index.html')).replace('<head>', '<head><script>window.SPHost=parent.SPHost</script>'), { headers: head('x.html') });
+  const tries = []; for (const [at, folder] of [['/library/covers/', 'covers'], ['/library/books/', 'books'], ['/mine/', 'mine']]) if (p.startsWith(at) && safe(p.slice(at.length))) tries.push(file(folder, p.slice(at.length))); if (p.startsWith('/library/fonts/')) tries.push(path.join(UI, 'library', 'fonts', path.basename(p)), path.join(UI, 'fonts', path.basename(p))); for (const k of ['art', 'worlds']) if (p.startsWith(`/library/${k}/`)) tries.push(path.join(UI, k, p.slice(`/library/${k}/`.length))); tries.push(path.join(UI, p));
+  for (const f of tries) if (f.startsWith(UI) || f.startsWith(home)) try { return new Response(fs.readFileSync(f), { headers: head(f) }); } catch { /* the next one */ } return new Response('', { status: 404 });
+}
+
+app.whenReady().then(() => {
+  protocol.handle('app', serve); Menu.setApplicationMenu(null); nativeTheme.themeSource = 'dark'; open(); try { tray = new Tray(dot(process.platform === 'win32' ? 'tray.ico' : 'tray.png')); tray.on('click', show); menu(); } catch { tray = null; }
+  // the lid was closed or the laptop slept: the clock of the session is told how long
+  for (const [k, n] of [['suspend', 'sleep'], ['resume', 'wake'], ['lock-screen', 'lock'], ['unlock-screen', 'unlock']]) powerMonitor.on(k, () => main?.webContents.send('power', n)); powerMonitor.on('shutdown', () => { quitting = true; });
+});
+app.on('before-quit', () => { quitting = true; }); app.on('will-quit', () => globalShortcut.unregisterAll()); app.on('window-all-closed', () => { if (testing || quitting || process.platform !== 'darwin') app.quit(); }); app.on('activate', show);
+process.on('uncaughtException', e => { try { fs.appendFileSync(file('trouble.log'), `${new Date().toISOString()} ${e.stack}\n`); } catch { /* nothing more to do */ } });
+if (testing) global.sp = { file, show, floating, get main() { return main; }, get mini() { return mini; }, get state() { return state; }, pathToFileURL };
