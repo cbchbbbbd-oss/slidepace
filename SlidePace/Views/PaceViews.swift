@@ -179,7 +179,7 @@ private struct Learning: View {
     var body: some View {
         let level = PaceModel.Level(seconds), goal = (level == .rough ? PaceModel.Level.hours.good : PaceModel.Level.hours.sharp) * 3600
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 5) {
+            HStack(alignment: .bottom, spacing: 5) {
                 ForEach(0..<20, id: \.self) { i in
                     RoundedRectangle(cornerRadius: 2, style: .continuous).fill(Double(i) < seconds / 3600 ? tint : Color.primary.opacity(0.12)).frame(height: i == 9 || i == 19 ? 14 : 9)
                 }

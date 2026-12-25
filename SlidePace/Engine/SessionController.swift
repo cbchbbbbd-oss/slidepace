@@ -96,12 +96,12 @@ final class SessionController: ObservableObject, Identifiable {
         self.engine = engine
         self.parts = parts
         self.pomodoro = pomodoro
-        self.round = round
-        self.rest = rest
         self.seen = seen ?? time.now()
         savedRounds = round - 1
         perSlide = engine.expected.flatMap { e in (StudyPart.pages(parts) ?? engine.pagesPlanned).flatMap { $0 > 0 ? e / Double($0) : nil } }
         todayBefore = store.todaySeconds()
+        self.round = round
+        self.rest = rest
         SessionController.current = self
         hook(engine)
         floating.autoFloat = settings.autoFloat
