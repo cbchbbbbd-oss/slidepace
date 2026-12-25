@@ -17,7 +17,7 @@ export class App {
   tell() { if (this.telling) return; this.telling = true; queueMicrotask(() => { this.telling = false; for (const f of [...this.listeners]) f(); }); }
 
   async start() {
-    const d = await pc.load(); try { Object.assign(this.settings, JSON.parse(d.settings || '{}')); } catch { /* the first time */ } try { this.places = JSON.parse(d.places || '{}'); } catch { this.places = {}; } this.dress();
+    const d = await pc.load(); this.settings.ownerName = this.owner ?? ''; try { Object.assign(this.settings, JSON.parse(d.settings || '{}')); } catch { /* the first time */ } try { this.places = JSON.parse(d.places || '{}'); } catch { this.places = {}; } this.dress();
     this.store = new Store({ append: x => { const r = pc.append(x); if (r !== true) this.trouble(r); }, save: x => { const r = pc.save(x); if (r !== true) this.trouble(r); this.sendSoon(); }, live: x => pc.live(x) }, this.settings).load(d); this.store.on(() => this.changed());
     this.sync = { ...this.sync, ...(await pc.relay.has()) }; this.wire(); if (this.store.resumable) this.take(new Session({ store: this.store, settings: this.settings, outside: this.outside() }, { live: this.store.resumable })); this.heart = setInterval(() => this.beat(), 1000); this.beat(); if (!pc.testing) pc.login(this.settings.login); this.keys(); this.tell(); if (this.sync.token) this.look(true); const l = await pc.firstFiles(); if (l.length) this.files(l); return this;
   }

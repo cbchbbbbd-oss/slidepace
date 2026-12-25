@@ -114,6 +114,7 @@ function serve(request) {
 app.whenReady().then(() => {
   if (!alone || args.includes('--quit')) return;
   if (testing && process.platform === 'linux') safeStorage.setUsePlainTextEncryption(true);
+  session.defaultSession.setSpellCheckerEnabled(false);
   // the pages may use the camera (to read the square on the iPad) and the clipboard (pictures of books), and nothing else
   const may = (what, url, kinds) => String(url).startsWith(ORIGIN) && (['clipboard-read', 'clipboard-sanitized-write', 'fullscreen'].includes(what) || (what === 'media' && !(kinds ?? []).includes('audio'))); session.defaultSession.setPermissionRequestHandler((_, what, say, d) => say(may(what, d.requestingUrl, d.mediaTypes))); session.defaultSession.setPermissionCheckHandler((_, what, from, d) => may(what, from, d?.mediaType ? [d.mediaType] : []));
   protocol.handle('app', serve); Menu.setApplicationMenu(null); nativeTheme.themeSource = 'dark'; open(); try { tray = new Tray(dot(process.platform === 'win32' ? 'tray.ico' : 'tray.png')); tray.on('click', show); menu(); } catch { tray = null; }
