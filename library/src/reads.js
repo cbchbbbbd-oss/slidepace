@@ -26,7 +26,7 @@ export function record(q, now) {
 // MARK: the outside
 
 const weave = (g, tile, w, h) => { if (!tile) return; g.globalCompositeOperation = 'overlay'; g.globalAlpha = 0.5; g.fillStyle = g.createPattern(tile, 'repeat'); g.fillRect(0, 0, w, h); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; };
-const fit = (T, t, w, f, s, most, tall) => { let l; for (;;) { l = T.wrap(t, w, f, s); if ((l.length <= most && l.every(z => T.measure(z, f, s) <= w) && l.length * s * 1.10 < tall) || s < 26) return { l, s }; s -= 2; } };
+const fit = (T, t, w, f, s, most, tall) => { let l; for (;;) { l = T.wrap(t, w, f, s); if ((l.length <= most && l.every(z => T.measure(z, f, s) <= w) && l.length * s * 1.10 < tall) || s < 26) return { l: T.even(t, w, f, s), s }; s -= 2; } };
 
 /** A cover for a book without a picture: cloth, a gold frame, a small engraving, and the title as large as it can be. */
 export async function plainFront(q, L, f = 1) {

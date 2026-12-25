@@ -63,6 +63,9 @@ export class Type {
     return out;
   }
 
+  /** Lines of nearly the same length, without a lost word at the end: for titles. */
+  even(t, w, f, s) { const l = this.wrap(t, w, f, s); if (l.length < 2) return l; let best = l; for (let q = w * 0.97; q > w * 0.40; q -= w * 0.03) { const n = this.wrap(t, q, f, s); if (n.length !== l.length || n.some(z => this.measure(z, f, s) > w)) break; best = n; } return best; }
+
   /** A block of ragged text. `y` is the top. Shrinks to at most `most` lines. Returns its height. */
   block(t, x, y, w, { f = 'text', s = 16, lead = 1.4, c = this.ink, a = 'start', most = 99, min = 0.62 } = {}) {
     let size = s, l = this.wrap(t, w, f, size);

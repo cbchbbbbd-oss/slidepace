@@ -32,10 +32,11 @@ export function front(B, words, img, scale = 1) {
   const W = 900, H = 1212, c = canvas(W * scale, H * scale), g = c.getContext('2d'), col = hex(B.cloth); g.scale(scale, scale);
   g.fillStyle = B.cloth; g.fillRect(0, 0, W, H);
   if (img) { const k = Math.max(W / img.width, H / img.height); g.imageSmoothingQuality = 'high'; g.drawImage(img, (W - img.width * k) / 2, (H - img.height * k) * 0.5, img.width * k, img.height * k); }
-  const deep = mix(col, [6, 5, 10], 0.62), t = g.createLinearGradient(0, 0, 0, H); for (const [p, a] of [[0, 0.86], [0.20, 0.70], [0.36, 0.42], [0.52, 0.06], [0.60, 0], [0.76, 0.02], [0.88, 0.52], [1, 0.86]]) t.addColorStop(p, css(deep, a)); g.fillStyle = t; g.fillRect(0, 0, W, H);
+  const deep = mix(col, [6, 5, 10], 0.62), t = g.createLinearGradient(0, 0, 0, H); for (const [p, a] of [[0, 0.80], [0.20, 0.60], [0.36, 0.33], [0.50, 0.04], [0.58, 0], [0.80, 0.02], [0.90, 0.48], [1, 0.82]]) t.addColorStop(p, css(deep, a)); g.fillStyle = t; g.fillRect(0, 0, W, H);
   const v = g.createRadialGradient(W / 2, H * 0.55, H * 0.34, W / 2, H * 0.55, H * 0.80); v.addColorStop(0, css(deep, 0)); v.addColorStop(1, css(deep, 0.55)); g.fillStyle = v; g.fillRect(0, 0, W, H);
-  const rtl = words.ar;
-  const gold = gilded(W * scale, H * scale, q => {
+  const rtl = words.ar, calm = (y0, y1, l) => { const k = g.createLinearGradient(0, y0, 0, y1); for (const [p, a] of l) k.addColorStop(p, css(deep, a)); g.fillStyle = k; g.fillRect(0, y0, W, y1 - y0); };
+  // small letters keep a quiet ground, whatever is painted behind them
+  let small = 0; const gold = gilded(W * scale, H * scale, q => {
     q.scale(scale, scale); const paint = goldInk(q, 0, 0, W, H); q.strokeStyle = paint; q.fillStyle = paint;
     q.lineWidth = 4; q.strokeRect(44, 44, W - 88, H - 88); q.lineWidth = 1.6; q.strokeRect(56, 56, W - 112, H - 112);
     for (const [x, y, a, b] of [[64, 64, 1, 1], [W - 64, 64, -1, 1], [64, H - 64, 1, -1], [W - 64, H - 64, -1, -1]]) corner(q, x, y, a, b);
@@ -44,11 +45,11 @@ export function front(B, words, img, scale = 1) {
     q.fillRect(W / 2 - 62, 174, 124, 1.8); q.save(); q.translate(W / 2, 175); q.rotate(Math.PI / 4); q.fillRect(-5, -5, 10, 10); q.restore();
     // the name, as large as it can be
     const name = rtl ? B.name : B.name.toUpperCase(), f = rtl ? 'title' : 'caps'; let s = 104, l; for (;;) { l = T.wrap(name, 680, f, s); if ((l.length <= 3 && l.every(z => T.measure(z, f, s) <= 684) && l.length * s * 1.08 < 250) || s < 40) break; s -= 2; }
-    const y0 = 206; l.forEach((z, i) => T.line(z, m, y0 + s * (0.90 + i * 1.08), { f, s, a: 'center', c: ink }));
-    const y1 = y0 + s * (0.95 + (l.length - 1) * 1.08) + 46; const O = new Type(q, { rtl: !rtl, ink: '#fff' }); O.left = 100; O.width = W - 200; O.line(B.other, m, y1 + 10, { f: rtl ? 'italic' : 'text', s: rtl ? 34 : 38, a: 'center', c: ink, max: 640 });
+    l = T.even(name, 680, f, s); const y0 = 206; l.forEach((z, i) => T.line(z, m, y0 + s * (0.90 + i * 1.08), { f, s, a: 'center', c: ink }));
+    const y1 = y0 + s * (0.95 + (l.length - 1) * 1.08) + 46; const O = new Type(q, { rtl: !rtl, ink: '#fff' }); O.left = 100; O.width = W - 200; small = y1; O.line(B.other, m, y1 + 10, { f: rtl ? 'italic' : 'bold', s: rtl ? 34 : 39, a: 'center', c: ink, max: 640 });
     T.line(words.volumeNo(B.volume).toUpperCase(), m, H - 104, { f: 'caps', s: 24, track: 8, a: 'center', c: goldInk(q, 0, H - 130, 0, H - 90) });
   });
-  g.drawImage(gold.ink, 0, 0, W, H);
+  if (img) { calm(small - 150, small + 150, [[0, 0], [0.25, 0.10], [0.45, 0.26], [0.58, 0.26], [0.78, 0.10], [1, 0]]); calm(H - 190, H, [[0, 0], [0.40, 0.18], [1, 0.26]]); } g.drawImage(gold.ink, 0, 0, W, H);
   return { map: c, gold: gold.mask };
 }
 

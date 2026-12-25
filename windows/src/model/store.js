@@ -6,7 +6,7 @@ import { t, f, Fmt } from './lang.js';
 
 export class Store {
   /** disk: { append(text), save(text), live(text|null) } */
-  constructor(disk = {}, settings = {}) { this.disk = disk; this.settings = settings; Object.assign(this, { subjects: [], sessions: [], notes: [], committees: [], currentCommitteeID: null, lessons: [], coffee: [], achievements: [], dailyChallenges: [], edits: new Map(), mine: new Set(), celebrations: [], notice: null, resumable: null, quietly: false, content: null }); this.ids = new Set(); this.rev = 0; this.memo = new Map(); this.listeners = new Set(); }
+  constructor(disk = {}, settings = {}) { this.disk = disk; this.settings = settings; Object.assign(this, { subjects: [], sessions: [], notes: [], committees: [], currentCommitteeID: null, lessons: [], coffee: [], achievements: [], dailyChallenges: [], books: [], readings: [], edits: new Map(), mine: new Set(), celebrations: [], notice: null, resumable: null, quietly: false, content: null }); this.ids = new Set(); this.rev = 0; this.memo = new Map(); this.listeners = new Set(); }
   on(f) { this.listeners.add(f); return () => this.listeners.delete(f); }
   /** Something is remembered until the records change. */
   once(k, make) { const m = this.memo.get(k); if (m && m.rev === this.rev) return m.v; const v = make(); this.memo.set(k, { rev: this.rev, v }); return v; }
@@ -14,8 +14,8 @@ export class Store {
   // MARK: keeping it
 
   load({ data = null, ledger = null, live = null } = {}) {
-    const snap = data ? parse(data) ?? {} : {}, j = { sessions: [], notes: [], coffee: [], achievements: [], committees: new Map(), lessons: new Map() };
-    for (const l of String(ledger ?? '').split('\n')) { if (!l) continue; const x = parse(l); if (!x) continue; if (x.session) j.sessions.push(x.session); if (x.note) j.notes.push(x.note); if (x.coffee) j.coffee.push(x.coffee); if (x.achievement) j.achievements.push(x.achievement); if (x.committee) j.committees.set(x.committee.id, x.committee); if (x.lesson) j.lessons.set(x.lesson.id, x.lesson); if (x.mine) for (const i of x.mine) this.mine.add(i); if (x.edit) this.edits.set(editKey(x.edit), x.edit); }
+    const snap = data ? parse(data) ?? {} : {}, j = { sessions: [], notes: [], coffee: [], achievements: [], committees: new Map(), lessons: new Map(), books: new Map(), readings: [] };
+    for (const l of String(ledger ?? '').split('\n')) { if (!l) continue; const x = parse(l); if (!x) continue; if (x.session) j.sessions.push(x.session); if (x.note) j.notes.push(x.note); if (x.coffee) j.coffee.push(x.coffee); if (x.achievement) j.achievements.push(x.achievement); if (x.committee) j.committees.set(x.committee.id, x.committee); if (x.lesson) j.lessons.set(x.lesson.id, x.lesson); if (x.book) { const o = j.books.get(x.book.id); if (!o || (o.changed ?? '') <= (x.book.changed ?? '')) j.books.set(x.book.id, x.book); } if (x.reading) j.readings.push(x.reading); if (x.mine) for (const i of x.mine) this.mine.add(i); if (x.edit) this.edits.set(editKey(x.edit), x.edit); }
     this.subjects = snap.subjects ?? []; this.currentCommitteeID = snap.currentCommitteeID ?? null; this.dailyChallenges = snap.dailyChallenges ?? []; this.content = snap.content ?? null; for (const i of snap.mine ?? []) this.mine.add(i); for (const e of snap.edits ?? []) { const k = editKey(e), o = this.edits.get(k); if (!o || o.at < e.at) this.edits.set(k, e); } this.settled = snap.settled ?? 0; this.pad = snap.pad ?? null; for (const [k, e] of this.edits) if (e.at <= this.settled) this.edits.delete(k);
     // the ledger holds every record ever saved; what is missing from data.json comes back from it
     const join = (a, b) => { const seen = new Set(), out = []; for (const x of [...(a ?? []), ...b]) if (!seen.has(x.id)) { seen.add(x.id); out.push(x); } return out; };
@@ -23,22 +23,23 @@ export class Store {
     // plans: the ledger has the newest version of each
     const newest = (a, m) => { const l = (a ?? []).map(x => m.get(x.id) ?? x), have = new Set(l.map(x => x.id)); for (const x of m.values()) if (!have.has(x.id)) l.push(x); return l.sort(by('createdAt')); };
     this.committees = newest(snap.committees, j.committees); this.lessons = newest(snap.lessons, j.lessons); if (!this.committees.some(c => c.id === this.currentCommitteeID)) this.currentCommitteeID = this.committees.at(-1)?.id ?? null;
+    this.books = newest(snap.books, j.books).sort(by('added')); this.readings = join(snap.readings, j.readings).sort(by('startedAt'));
     this.ids = new Set(this.sessions.map(s => s.id)); this.noteIDs = new Set(this.notes.map(n => n.id)); const l = live ? parse(live) : null; if (l) this.resumable = l; this.touch(false); this.quietly = true; this.evaluate(false); this.quietly = false; return this;
   }
-  snapshot() { return { version: 3, subjects: this.subjects, sessions: this.sessions, notes: this.notes, committees: this.committees, currentCommitteeID: this.currentCommitteeID, lessons: this.lessons, coffee: this.coffee, achievements: this.achievements, dailyChallenges: this.dailyChallenges, mine: [...this.mine], edits: [...this.edits.values()], settled: this.settled ?? 0, pad: this.pad ?? null, content: this.content }; }
+  snapshot() { return { version: 3, subjects: this.subjects, sessions: this.sessions, notes: this.notes, committees: this.committees, currentCommitteeID: this.currentCommitteeID, lessons: this.lessons, coffee: this.coffee, achievements: this.achievements, dailyChallenges: this.dailyChallenges, books: this.books, readings: this.readings, mine: [...this.mine], edits: [...this.edits.values()], settled: this.settled ?? 0, pad: this.pad ?? null, content: this.content }; }
   touch(tell = true) { this.rev++; if (tell) for (const f of this.listeners) f(); }
   save() { this.touch(); if (this.pending) return; this.pending = true; queueMicrotask(() => { this.pending = false; this.disk.save?.(JSON.stringify(this.snapshot())); }); }
   /** lines: the ledger's, one record each; what was made here goes into the laptop's own file for the iPad. */
-  write(lines, here = true) { if (!lines.length) return; if (here) { const ids = lines.map(l => (l.session ?? l.note ?? l.coffee ?? l.achievement ?? l.committee ?? l.lesson)?.id).filter(i => i && !this.mine.has(i)); if (ids.length) { for (const i of ids) this.mine.add(i); lines = [...lines, { mine: ids }]; } } this.disk.append?.(lines.map(l => JSON.stringify(l)).join('\n') + '\n'); }
+  write(lines, here = true) { if (!lines.length) return; if (here) { const ids = lines.map(l => (l.session ?? l.note ?? l.coffee ?? l.achievement ?? l.committee ?? l.lesson ?? l.book ?? l.reading)?.id).filter(i => i && !this.mine.has(i)); if (ids.length) { for (const i of ids) this.mine.add(i); lines = [...lines, { mine: ids }]; } } this.disk.append?.(lines.map(l => JSON.stringify(l)).join('\n') + '\n'); }
   saveLive(s) { this.disk.live?.(JSON.stringify(s)); }
   clearLive() { this.resumable = null; this.disk.live?.(null); }
 
   // MARK: the two devices
 
   /** Everything, in the form of the iPad's backup. */
-  backup(settings = {}) { return { app: 'SlidePace', version: 3, savedAt: iso(clock.now()), subjects: this.subjects, sessions: this.sessions, notes: this.notes, committees: this.committees, ...(this.currentCommitteeID ? { currentCommitteeID: this.currentCommitteeID } : {}), lessons: this.lessons, coffee: this.coffee, achievements: this.achievements, dailyChallenges: this.dailyChallenges, settings }; }
+  backup(settings = {}) { return { app: 'SlidePace', version: 3, savedAt: iso(clock.now()), subjects: this.subjects, sessions: this.sessions, notes: this.notes, committees: this.committees, ...(this.currentCommitteeID ? { currentCommitteeID: this.currentCommitteeID } : {}), lessons: this.lessons, coffee: this.coffee, achievements: this.achievements, dailyChallenges: this.dailyChallenges, ...(this.books.length ? { books: this.books } : {}), ...(this.readings.length ? { readings: this.readings } : {}), settings }; }
   /** What was made on this laptop: the iPad adds it to its own. */
-  laptopFile() { const m = x => this.mine.has(x.id), used = new Set(this.sessions.filter(m).map(s => s.subjectID)); return { ...this.backup(), subjects: this.subjects.filter(s => m(s) || used.has(s.id)), sessions: this.sessions.filter(m), notes: this.notes.filter(m), committees: this.committees.filter(m), currentCommitteeID: undefined, lessons: this.lessons.filter(m), coffee: this.coffee.filter(m), achievements: this.achievements.filter(m), dailyChallenges: [], changes: [...this.edits.values()].sort((a, b) => a.at - b.at) }; }
+  laptopFile() { const m = x => this.mine.has(x.id), used = new Set(this.sessions.filter(m).map(s => s.subjectID)); return { ...this.backup(), subjects: this.subjects.filter(s => m(s) || used.has(s.id)), sessions: this.sessions.filter(m), notes: this.notes.filter(m), committees: this.committees.filter(m), currentCommitteeID: undefined, lessons: this.lessons.filter(m), coffee: this.coffee.filter(m), achievements: this.achievements.filter(m), dailyChallenges: [], books: this.books.filter(m), readings: this.readings.filter(m), changes: [...this.edits.values()].sort((a, b) => a.at - b.at) }; }
   /** Changes a lecture, a committee or a subject, and remembers which of its fields: the iPad takes over just those. */
   edit(kind, id, patch) {
     const list = this[LISTS[kind]], i = list.findIndex(x => x.id === id); if (i < 0) return null; const old = list[i], fields = Object.keys(patch).filter(k => !equal([old[k] ?? null], [patch[k] ?? null])); if (!fields.length) return old;
@@ -46,7 +47,7 @@ export class Store {
   }
   /** Adds everything from the iPad's backup that is not here yet. Records are never removed or overwritten; plans follow the iPad, except for what was changed here since it last looked. `mine`: this laptop's own file, after a new installation. */
   merge(b, { mine = false } = {}) {
-    const r = { sessions: 0, notes: 0, subjects: 0, committees: 0, lessons: 0, coffee: 0, achievements: 0, moved: 0 }, was = this.quietly, lines = [], fresh = (have, l) => { const s = new Set(have.map(x => x.id)); return (l ?? []).filter(x => x && x.id && !s.has(x.id)); }; this.quietly = true;
+    const r = { sessions: 0, notes: 0, subjects: 0, committees: 0, lessons: 0, coffee: 0, achievements: 0, books: 0, readings: 0, moved: 0 }, was = this.quietly, lines = [], fresh = (have, l) => { const s = new Set(have.map(x => x.id)); return (l ?? []).filter(x => x && x.id && !s.has(x.id)); }; this.quietly = true;
     // what the iPad has taken over by now needs no more telling
     const seen = +(b.settings?.laptopSeen ?? 0) || 0; if (!mine && seen > (this.settled ?? 0)) { this.settled = seen; for (const [k, e] of this.edits) if (e.at <= seen) this.edits.delete(k); }
     if (mine) for (const e of b.changes ?? []) { const k = editKey(e), o = this.edits.get(k); if (e.at > (this.settled ?? 0) && (!o || o.at < e.at)) { this.edits.set(k, e); lines.push({ edit: e }); } }
@@ -58,11 +59,14 @@ export class Store {
     const at = this.edits.get('current')?.current ?? b.currentCommitteeID; if (at && this.committees.some(c => c.id === at) && (!mine || !this.currentCommitteeID)) this.currentCommitteeID = at; else if (!this.currentCommitteeID) this.currentCommitteeID = this.committees.at(-1)?.id ?? null;
     const cof = fresh(this.coffee, b.coffee); this.coffee.push(...cof); this.coffee.sort(by('date')); lines.push(...cof.map(coffee => ({ coffee }))); r.coffee = cof.length;
     const ach = fresh(this.achievements, b.achievements).filter(a => !this.achievements.some(x => x.key === a.key && (x.detail ?? '') === (a.detail ?? ''))); this.achievements.push(...ach); this.achievements.sort(by('date')); lines.push(...ach.map(achievement => ({ achievement }))); r.achievements = ach.length;
+    // of two cards of a book the newer one counts
+    for (const n of b.books ?? []) { if (!n?.id) continue; const i = this.books.findIndex(x => x.id === n.id); if (i < 0) this.books.push(n); else if ((n.changed ?? '') > (this.books[i].changed ?? '')) this.books[i] = n; else continue; lines.push({ book: n }); r.books++; } this.books.sort(by('added'));
+    const rds = fresh(this.readings, b.readings); this.readings.push(...rds); this.readings.sort(by('startedAt')); lines.push(...rds.map(reading => ({ reading }))); r.readings = rds.length;
     // of two versions of a day's challenges the later one counts
     const days = new Map(this.dailyChallenges.map(d => [d.day, d])); for (const d of b.dailyChallenges ?? []) { const o = days.get(d.day); if (!o || (o.createdAt ?? '') < (d.createdAt ?? '')) days.set(d.day, d); } this.dailyChallenges = [...days.values()].sort(by('day')); if (b.content) this.content = b.content;
     const ses = (b.sessions ?? []).filter(s => s && s.id && !this.ids.has(s.id)).map(wake); for (const s of ses) this.ids.add(s.id); this.sessions.push(...ses); this.sessions.sort((a, c) => c._s - a._s); lines.push(...ses.map(session => ({ session }))); r.sessions = ses.length;
     const nts = (b.notes ?? []).filter(n => n && n.id && !this.noteIDs.has(n.id)); for (const n of nts) this.noteIDs.add(n.id); this.notes.push(...nts); this.notes.sort(by('createdAt')); lines.push(...nts.map(note => ({ note }))); r.notes = nts.length;
-    this.write(lines, mine); r.total = r.sessions + r.notes + r.subjects + r.committees + r.lessons + r.coffee + r.achievements; if (r.total || r.moved || lines.length) { this.save(); this.evaluate(false); } else this.touch(); this.quietly = was; return r;
+    this.write(lines, mine); r.total = r.sessions + r.notes + r.subjects + r.committees + r.lessons + r.coffee + r.achievements + r.books + r.readings; if (r.total || r.moved || lines.length) { this.save(); this.evaluate(false); } else this.touch(); this.quietly = was; return r;
   }
 
   // MARK: subjects
