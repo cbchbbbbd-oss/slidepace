@@ -8,7 +8,7 @@ const FS = `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,
 
 export class Stage {
   constructor(el, { quality = 1 } = {}) {
-    this.el = el; this.quality = quality; this.loop = this.loop.bind(this); this.awake = false; this.until = 0;
+    this.el = el; this.quality = quality; this.ease = 1; this.fine = this.sharp = false; this.grain = 1; this.rests = 0; this.most = 130; this.loop = this.loop.bind(this); this.awake = false; this.until = 0;
     const r = this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', alpha: false }); r.setClearColor('#0b0705'); el.append(r.domElement); r.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none';
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.shadowMap.autoUpdate = false; r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.0;        // paintings keep the colours they were painted in
     r.autoClear = false;
@@ -28,11 +28,28 @@ export class Stage {
     r.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; }); r.domElement.addEventListener('webglcontextrestored', () => { this.lost = false; location.reload(); });
   }
 
+  /** How many points of the screen one point of the page has here. */
+  full() { return Math.min(devicePixelRatio || 1, 2); }
   size() {
-    const w = Math.max(1, this.el.clientWidth), h = Math.max(1, this.el.clientHeight), d = Math.min(devicePixelRatio || 1, 2) * this.quality; this.w = w; this.h = h; this.renderer.setPixelRatio(d); this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
-    const k = Math.min(1, 1.5 / d) * d, make = (a, b, s) => new THREE.WebGLRenderTarget(Math.max(2, Math.round(a)), Math.max(2, Math.round(b)), { type: THREE.HalfFloatType, samples: s });
-    for (const t of [this.A, this.B, this.C]) t && t.dispose(); this.A = make(w * k, h * k, this.quality < 0.8 ? 0 : 4); this.B = make(w * k / 4, h * k / 4, 0); this.C = make(w * k / 4, h * k / 4, 0); this.stale = true; this.onsize && this.onsize(); this.wake();
+    const w = Math.max(1, this.el.clientWidth), h = Math.max(1, this.el.clientHeight), d = this.full() * this.quality; this.w = w; this.h = h; this.sharp = false; this.renderer.setPixelRatio(d); this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
+    const k = Math.min(d, 1.5) * this.ease; for (const t of [this.A, this.B, this.C, this.F]) t && t.dispose(); this.F = null; this.fine = false; this.rests = 0; this.grain = this.ease;
+    this.A = this.target(w * k, h * k, this.quality * this.ease < 0.8 ? 0 : 4); this.B = this.target(w * k / 4, h * k / 4, 0); this.C = this.target(w * k / 4, h * k / 4, 0); this.stale = true; this.onsize && this.onsize(); this.wake();
   }
+  target(w, h, samples) { return new THREE.WebGLRenderTarget(Math.max(2, Math.round(w)), Math.max(2, Math.round(h)), { type: THREE.HalfFloatType, samples }); }
+
+  /**
+   * A machine that has to draw coarser while things move does not have to when they stand still: a moment later the shelves are drawn as finely as the screen shows them.
+   * One that takes too long even for that (no graphics card at all) stays with the coarser picture.
+   */
+  rest(dt) {
+    this.rests = this.ease * this.quality < 1 && this.steady && !this.moving.size && !this.tooSlow ? this.rests + dt : 0; const fine = this.rests > 0.22; if (fine === this.fine) return; this.fine = fine; this.stale = true; this.canvas(fine);
+    const k = Math.min(this.full(), 1.5); this.grain = fine ? k / Math.min(this.full() * this.quality, 1.5) : this.ease; if (!fine || this.F) return;
+    const g = this.renderer.getContext(), dot = new Uint8Array(4), once = () => { this.stale = true; const at = performance.now(); this.draw(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, dot); return performance.now() - at; };
+    this.F = this.target(this.w * k, this.h * k, 4); once(); this.cost = once(); this.stale = true;
+    if (this.cost > this.most) { this.tooSlow = true; this.fine = false; this.canvas(false); this.grain = this.ease; this.F.dispose(); this.F = null; }
+  }
+  /** The canvas itself, as fine as the screen or as coarse as this machine likes it. Whoever calls this draws right after it. */
+  canvas(sharp) { if (this.sharp === sharp || this.quality >= 1) return; this.sharp = sharp; this.renderer.setPixelRatio(this.full() * (sharp ? 1 : this.quality)); }
 
   /** Something runs from 0 to 1. */
   tween(seconds, fn, e = ease.inOut, wait = 0) { return new Promise(done => { const t = { t: -wait, d: Math.max(0.001, seconds / (this.speed || 1)), fn, e, done }; if (wait <= 0) fn(e(0), 0); this.moving.add(t); this.wake(); }); }
@@ -41,28 +58,30 @@ export class Stage {
 
   loop(now) {
     if (this.lost) { this.awake = false; return; }
+    // while it is drawn finely nothing moves but the light and the dust: a few pictures in a second are enough
+    if (this.fine && this.last && !this.moving.size && now - this.last < Math.max(48, this.cost * 2.5)) { requestAnimationFrame(this.loop); return; }
     if (this.last) this.pulse(now - this.last);
-    const dt = (this.last ? Math.min(0.05, (now - this.last) / 1000) : 1 / 60) * (this.rate || 1); this.last = now;
+    const dt = (this.last ? Math.min(this.fine ? 0.2 : 0.05, (now - this.last) / 1000) : 1 / 60) * (this.rate || 1); this.last = now;
     for (const m of [...this.moving]) { m.t += dt; if (m.t < 0) continue; const k = Math.min(1, m.t / m.d); m.fn(m.e(k), k); if (k >= 1) { this.moving.delete(m); m.done(); } }
     for (const f of this.each) if (f(dt, now / 1000)) this.until = Math.max(this.until, now + 200);
-    this.draw();
-    if (this.moving.size || now < this.until) requestAnimationFrame(this.loop); else this.awake = false;
+    const on = this.moving.size || now < this.until; this.rest(dt); if (!this.fine) this.canvas(!on && !this.tooSlow); this.draw();
+    if (on || this.moving.size || now < this.until) requestAnimationFrame(this.loop); else this.awake = false;
   }
 
   /** On a slow machine everything is drawn a little coarser, so that it still moves like paper. */
   pulse(ms) {
-    if (this.quality <= 0.5 || ms > 1000) return; const l = this.beats || (this.beats = []); l.push(ms); if (l.length < 45) return; l.sort((a, b) => a - b); const mid = l[22]; this.beats = []; if (mid > 27) { this.quality = Math.max(0.5, this.quality * 0.74); this.size(); }
+    if (this.fine || ms > 1000) return; const what = this.focus > 0.5 ? 'quality' : 'ease', l = this.beats || (this.beats = []); if (this[what] <= 0.5) return; l.push(ms); if (l.length < 45) return; l.sort((a, b) => a - b); const mid = l[22]; this.beats = []; if (mid > 27) { this[what] = Math.max(0.5, this[what] * 0.74); this.size(); }
   }
 
   draw() {
-    const r = this.renderer, q = this.quad; this.frames++;
+    const r = this.renderer, q = this.quad, A = this.fine && this.F || this.A; this.frames++;
     if (this.stale || this.live) {
       if (this.shade) { r.shadowMap.needsUpdate = true; this.shade = false; }
-      const tm = r.toneMapping; r.setRenderTarget(this.A); r.clear(); r.render(this.back, this.camera); if (this.gate) { r.clearDepth(); r.render(this.gate, this.camera); }
-      if (this.focus > 0.002) { q.material = this.blurM; let src = this.A.texture; for (let i = 0; i < 3; i++) { const s = 1 + i * 0.9; for (const [t, x, y] of [[this.B, s, 0], [this.C, 0, s]]) { this.blurM.uniforms.t.value = src; this.blurM.uniforms.d.value.set(x / this.B.width, y / this.B.height); r.setRenderTarget(t); r.render(this.flat, this.ortho); src = t.texture; } } }
+      const tm = r.toneMapping; r.setRenderTarget(A); r.clear(); r.render(this.back, this.camera); if (this.gate) { r.clearDepth(); r.render(this.gate, this.camera); }
+      if (this.focus > 0.002) { q.material = this.blurM; let src = A.texture; for (let i = 0; i < 3; i++) { const s = 1 + i * 0.9; for (const [t, x, y] of [[this.B, s, 0], [this.C, 0, s]]) { this.blurM.uniforms.t.value = src; this.blurM.uniforms.d.value.set(x / this.B.width, y / this.B.height); r.setRenderTarget(t); r.render(this.flat, this.ortho); src = t.texture; } } }
       r.setRenderTarget(null); r.toneMapping = tm; this.stale = false;
     }
-    r.clear(); const u = this.mixM.uniforms; u.a.value = this.A.texture; u.b.value = this.C.texture; u.k.value = this.focus; u.dim.value = this.dim; u.asp.value = this.w / this.h; q.material = this.mixM; r.render(this.flat, this.ortho); r.clearDepth();
+    r.clear(); const u = this.mixM.uniforms; u.a.value = A.texture; u.b.value = this.C.texture; u.k.value = this.focus; u.dim.value = this.dim; u.asp.value = this.w / this.h; q.material = this.mixM; r.render(this.flat, this.ortho); r.clearDepth();
     if (this.front.userData.shown) r.render(this.front, this.camera);
   }
 

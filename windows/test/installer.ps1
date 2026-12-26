@@ -13,7 +13,7 @@ function look($name, $h) { $r = New-Object W+R; if ($h) { [W]::SetForegroundWind
 function caption($h, $id) { $s = New-Object System.Text.StringBuilder 300; [W]::GetWindowText([W]::GetDlgItem($h, $id), $s, 300) | Out-Null; $s.ToString() }
 function press($h) { [W]::PostMessage($h, 0x111, [IntPtr]1, [W]::GetDlgItem($h, 1)) | Out-Null }
 function must($ok, $why) { if (-not $ok) { say "FAIL  $why"; look 'installer-failed' $null; throw $why } else { say "ok    $why" } }
-function window($t, $s = 30) { for ($i = 0; $i -lt $s * 5; $i++) { $h = [W]::FindWindow('#32770', $t); if ($h -ne [IntPtr]::Zero -and [W]::IsWindowVisible($h)) { return $h }; Start-Sleep -Milliseconds 200 }; return [IntPtr]::Zero }
+function window($t, $s = 30) { for ($i = 0; $i -lt $s * 5; $i++) { foreach ($n in $t, "$t ") { $h = [W]::FindWindow('#32770', $n); if ($h -ne [IntPtr]::Zero -and [W]::IsWindowVisible($h)) { return $h } }; Start-Sleep -Milliseconds 200 }; return [IntPtr]::Zero }   # while it works its name ends with a blank
 
 $setup = (Get-ChildItem dist/SlidePace-Setup-*.exe).FullName; $home_ = "$env:LOCALAPPDATA\Programs\SlidePace"; $exe = "$home_\SlidePace.exe"; $data = "$env:APPDATA\SlidePace"
 $gone = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\SlidePace'
@@ -36,7 +36,7 @@ Start-Sleep 25; $c = cpu; Start-Sleep 20; $busy = ((cpu) - $c) / 20 * 100; $mem 
 # 2: a new version over the running program, opened like he opens it: it asks nothing and opens SlidePace again; what he studied stays
 $mark = "$data\ledger.jsonl"; if (-not (Test-Path $mark)) { Set-Content $mark '' }; $before = (Get-FileHash $mark).Hash; $was = @(Get-Process SlidePace).Id
 $p = Start-Process $setup -PassThru; $h = window 'SlidePace'; must ($h -ne [IntPtr]::Zero) 'the new version opens'; Start-Sleep 2; if ([W]::IsWindow($h)) { look 'installer-again' $h }
-for ($i = 0; $i -lt 480 -and -not $p.HasExited; $i++) { Start-Sleep -Milliseconds 500 }; must ($p.HasExited) 'it asks nothing'; must ($p.ExitCode -eq 0) 'and comes to a good end'
+for ($i = 0; $i -lt 480 -and -not $p.HasExited; $i++) { Start-Sleep -Milliseconds 500 }; must ($p.HasExited) "it asks nothing ($([math]::Round($i / 2 + 2)) s)"; must ($p.ExitCode -eq 0) 'and comes to a good end'
 for ($i = 0; $i -lt 60 -and @(Get-Process SlidePace -ErrorAction SilentlyContinue).Count -eq 0; $i++) { Start-Sleep -Milliseconds 500 }; Start-Sleep 6; $is = @(Get-Process SlidePace -ErrorAction SilentlyContinue).Id; must ($is.Count -gt 0) 'the new version opens by itself'; must (@($is | Where-Object { $was -contains $_ }).Count -eq 0) 'and it is the new one'; must ((Get-FileHash $mark).Hash -eq $before) 'the records did not change'; look 'installed-again' $null
 
 # and once more without any window

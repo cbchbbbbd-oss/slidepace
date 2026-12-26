@@ -176,14 +176,14 @@ export class Library {
   where(b = this.hand ? this.hand.o : this.side ? this.reads.find(b => !b.read.done) || this.reads.at(-1) : this.books.filter(b => !b.v.sealed).at(-1)) { if (!b || !b.tgt) return [0, 0]; const p = this.seen(b.tgt.x, b.tgt.y, b.slot.kind === 'spine' || b.slot.kind === 'flat' ? FRONT : b.tgt.z + 0.1), s = this.stage; return [p.x / s.w, p.y / s.h]; }
 
   idle(dt) {
-    this.clock += dt; this.quiet += dt; this.dustM.uniforms.t.value = this.clock; if (this.puff.visible) { this.puffM.uniforms.t.value += dt; if (this.puffM.uniforms.t.value > 1.8) this.puff.visible = false; }
-    const s = this.stage, u = this.look, g = this.goal, H = this.hall, near = this.lamp || [1, 1]; let busy = this.glide(dt); if (this.hand) busy = this.sway(dt);
+    this.dustM.uniforms.s.value = this.puffM.uniforms.s.value = this.scale * 0.0022 * this.stage.grain; this.clock += dt; this.quiet += dt; this.dustM.uniforms.t.value = this.clock; if (this.puff.visible) { this.puffM.uniforms.t.value += dt; if (this.puffM.uniforms.t.value > 1.8) this.puff.visible = false; }
+    const s = this.stage, u = this.look, g = this.goal, H = this.hall, near = this.lamp || [1, 1]; const gliding = this.glide(dt); let busy = gliding, turned = false; if (this.hand) busy = this.sway(dt);
     if (s.focus < 1) {
       H.cases.forEach((c, i) => { const o = Math.min(1, Math.abs(this.eye.x - c.x) / (c.w + 1.75)); c.light(near[0], near[1]); c.tick(this.clock, 1 - 0.45 * o); }); const f = H.cases[this.side].f; H.lamps.forEach((l, i) => { l.intensity = H.base.lamp * near[i] * (1 + (f[i] - 1) * 3); }); s.stale = true;
-      if (this.state === 'shelf') { const k = 1 - Math.exp(-dt * 6); if (Math.abs(g.x - u.x) + Math.abs(g.y - u.y) > 1e-4) { u.x += (g.x - u.x) * k; u.y += (g.y - u.y) * k; this.place(); busy = true; } busy = busy || this.quiet < 25; }
+      if (this.state === 'shelf') { const k = 1 - Math.exp(-dt * 6); if (Math.abs(g.x - u.x) + Math.abs(g.y - u.y) > 1e-4) { u.x += (g.x - u.x) * k; u.y += (g.y - u.y) * k; this.place(); busy = true; turned = Math.abs(g.x - u.x) + Math.abs(g.y - u.y) > 0.004; } s.steady = !this.hand && !this.puff.visible && !turned && !gliding; busy = busy || this.quiet < 25; } else s.steady = false;
     }
     if (this.b && (this.state === 'closed' || this.state === 'craft')) {
-      const b = this.b, k = 1 - Math.exp(-dt * 6.5), t = b.turn; if (!this.held) { t.x += (0 - t.x) * k; t.y += ((t.rest || 0) - t.y) * k; } const w = this.calm ? 0 : Math.max(0, 1 - Math.max(0, this.quiet - 14) / 4); b.bob = Math.sin(this.clock * 1.25) * 0.022 * w; b.sway = Math.sin(this.clock * 0.8) * 0.055 * w; this.pose(b); busy = busy || w > 0 || Math.abs(t.x) + Math.abs(t.y - (t.rest || 0)) > 1e-3;
+      const b = this.b, k = 1 - Math.exp(-dt * 6.5), t = b.turn; if (!this.held) { t.x += (0 - t.x) * k; t.y += ((t.rest || 0) - t.y) * k; } const w = this.calm ? 0 : Math.max(0, 1 - Math.max(0, this.quiet - 14) / 4); b.bob = Math.sin(this.clock * 1.25) * 0.022 * w; b.sway = Math.sin(this.clock * 0.8) * 0.055 * w; const lies = w === 0 && !this.held && Math.abs(t.x) + Math.abs(t.y - (t.rest || 0)) <= 1e-3, q = this.seat(), at = lies && [q.x, q.y, q.z, this.zoom, this.pan.x, this.pan.y, this.eye.x, this.eye.y, this.eye.z, b.pop, b.body.open].join(); if (!lies || b.lies !== at) this.pose(b); b.lies = at; busy = busy || !lies;
     }
     s.live = s.focus < 1; return busy;
   }
