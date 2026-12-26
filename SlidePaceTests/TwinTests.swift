@@ -1,0 +1,143 @@
+import XCTest
+@testable import SlidePace
+
+/// The iPad's half of the pair. The laptop's half hears the same story in windows/test/twin.mjs.
+@MainActor
+final class TwinTests: XCTestCase {
+    private final class Device {
+        var s: TwinState = [:]
+        var later = Set<String>()
+        let twin: Twin
+        init(_ first: Double) { twin = Twin(url: nil, first: first) }
+        var side: Twin.Side {
+            Twin.Side(state: { self.s }, apply: { what, f in
+                var wait = Set<String>()
+                for (k, v) in f {
+                    if self.later.contains(what + "/" + k) || (["lesson:", "subject:", "committee:"].contains { what.hasPrefix($0) } && self.s[what] == nil) { wait.insert(k); continue }
+                    if what.hasPrefix("picture:"), v == .none { self.s[what] = nil; continue }
+                    self.s[what, default: [:]][k] = v
+                }
+                return wait
+            })
+        }
+    }
+
+    func testTheStoryOfTwoDevices() throws {
+        let d = try Data(contentsOf: XCTUnwrap(Bundle(for: TwinTests.self).url(forResource: "twin", withExtension: "json")))
+        let steps = try XCTUnwrap((JSONSerialization.jsonObject(with: d) as? [String: Any])?["steps"] as? [[String: Any]])
+        let a = Device(2), b = Device(1), all = ["a": a, "b": b]
+        var quiet = false, asked = 0
+        let values = { (x: Any?) -> [String: TwinValue] in ((x as? [String: Any]) ?? [:]).mapValues { TwinValue(json: $0) } }
+        for (i, x) in steps.enumerated() {
+            let me = (x["on"] as? String).flatMap { all[$0] }, now = x["now"] as? Double ?? 0, field = x["field"] as? String ?? "", at = "step \(i): \(x)"
+            if let w = x["add"] as? String { me!.s[w] = values(x["fields"]) }
+            else if let w = x["set"] as? String { me!.s[w, default: [:]].merge(values(x["fields"])) { $1 }; if x["record"] == nil { me!.twin.scan(me!.side, now: now) } }
+            else if x["look"] != nil { me!.twin.scan(me!.side, now: now) }
+            else if let w = x["later"] as? String { me!.later.insert(w + "/" + field) }
+            else if let w = x["ready"] as? String { me!.later.remove(w + "/" + field) }
+            else if let w = x["remove"] as? String { me!.s[w] = nil }
+            else if let w = x["fetched"] as? String { let v = TwinValue(json: x["value"]); me!.s[w] = [field: v]; me!.twin.settle(w, field, v) }
+            else if x["ahead"] != nil { continue }   // only the laptop's story can set the other's clock
+            else if x["sync"] != nil {
+                let before = [a.twin.words, b.twin.words]
+                a.twin.scan(a.side, now: now)
+                b.twin.absorb(try over(a.twin.words), b.side, now: now)
+                b.twin.scan(b.side, now: now + 1)
+                a.twin.absorb(try over(b.twin.words), a.side, now: now + 2)
+                quiet = before == [a.twin.words, b.twin.words]
+            } else if x["quiet"] != nil { XCTAssertTrue(quiet, at) }
+            else if let w = x["expect"] as? String {
+                for (k, me) in all {
+                    guard let want = x["both"] ?? x[k] else { continue }
+                    if want as? String == "missing" { XCTAssertNil(me.s[w], "\(k) \(at)") } else { XCTAssertEqual(me.s[w]?[field] ?? TwinValue.none, TwinValue(json: want), "\(k) \(at)") }
+                    asked += 1
+                }
+            }
+        }
+        XCTAssertGreaterThan(asked, 30)
+    }
+    /// As it travels: written as JSON and read again.
+    private func over(_ w: TwinWords) throws -> TwinWords { try JSONDecoder().decode(TwinWords.self, from: JSONEncoder().encode(w)) }
+
+    func testWordsAreWrittenShortly() throws {
+        let w: TwinWords = ["settings": ["theme": TwinWord(1_798_243_200_123, .text("maple")), "goal": TwinWord(5, .number(6)), "x": TwinWord(6, .number(0.25)), "on": TwinWord(7, .flag(true)), "off": TwinWord(8, .none)]]
+        let e = JSONEncoder()
+        e.outputFormatting = .sortedKeys
+        XCTAssertEqual(String(decoding: try e.encode(w), as: UTF8.self), #"{"settings":{"goal":[5,6],"off":[8,null],"on":[7,true],"theme":[1798243200123,"maple"],"x":[6,0.25]}}"#)
+        XCTAssertEqual(try over(w), w)
+        XCTAssertEqual(TwinValue(json: ["b": 1, "a": [2]] as [String: Any]), .text(#"json:{"a":[2],"b":1}"#))
+        XCTAssertEqual(TwinValue(json: true), .flag(true)); XCTAssertEqual(TwinValue(json: 1), .number(1)); XCTAssertEqual(TwinValue(json: NSNull()), TwinValue.none)
+        XCTAssertEqual(TwinValue.text("json:[1,2]").json as? [Int], [1, 2])
+    }
+
+    // MARK: The real iPad
+
+    private func device(_ name: String) -> (Store, AppSettings, Twin) {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("twin-\(name)-\(UUID().uuidString)")
+        let d = UserDefaults(suiteName: "twin-\(UUID().uuidString)")!
+        return (Store(directory: dir), AppSettings(defaults: d), Twin(url: dir.appendingPathComponent("twin.json"), first: name == "ipad" ? 2 : 1))
+    }
+
+    func testEverythingThatCanChangeGoesOverAndNothingElse() throws {
+        let (s1, set1, t1) = device("ipad"), (s2, set2, t2) = device("other")
+        let kidney = s1.addSubject(name: "Pathology", colorIndex: 2, secondsPerSlide: 300), c = s1.addCommittee(name: "304"), l = try XCTUnwrap(s1.addLesson(subjectID: kidney.id, committeeID: c.id, name: "Glomerular diseases", pages: 60))
+        s1.addSession(StudySession(subjectID: kidney.id, subjectName: "Pathology", fileName: l.name, startedAt: Date(timeIntervalSince1970: 1_798_200_000), endedAt: Date(timeIntervalSince1970: 1_798_203_600), activeSeconds: 3600, laps: [], targetSeconds: 300, mode: .stopwatch))
+        var told: [String: ShelfPlace] = [:]
+        let h1 = TwinHome(store: s1, settings: set1, pictures: OwnPictures(worlds: WorldLibrary(directory: s1.directory.appendingPathComponent("w")), covers: s1.directory.appendingPathComponent("c"))), h2 = TwinHome(store: s2, settings: set2, pictures: OwnPictures(worlds: WorldLibrary(directory: s2.directory.appendingPathComponent("w")), covers: s2.directory.appendingPathComponent("c")), placed: { told.merge($0) { $1 } })
+        t1.scan(h1.side); t2.scan(h2.side)
+        // the records first, as a backup does it
+        s2.merge(s1.makeBackup(settings: [:])); t2.scan(h2.side)
+        func over() throws { t1.scan(h1.side); t2.absorb(try self.over(t1.words), h2.side); t2.scan(h2.side); t1.absorb(try self.over(t2.words), h1.side) }
+        try over()
+        XCTAssertEqual(set2.themeID, set1.themeID)
+
+        // changed there
+        var k = try XCTUnwrap(s2.subject(kidney.id)); k.name = "Pathology II"; k.icon = "lungs"; k.archived = true; s2.updateSubject(k)
+        s2.setLessonDone(l.id, done: true, at: Date(timeIntervalSince1970: 1_798_300_000))
+        var c2 = try XCTUnwrap(s2.committee(c.id)); c2.examDate = Date(timeIntervalSince1970: 1_801_000_000); s2.updateCommittee(c2)
+        set2.themeID = "maple"; set2.dailyGoalHours = 9; set2.ownWays = [StudyWay(name: "Teaching my cat", symbol: "pencil")]; set2.weeklyGoalHours = 44; set2.plannedHoursToday = 7.5
+        set2.place(["thing:owl": ["c": 1, "r": 0, "x": 1.25, "at": 5.0], "book:\(UUID().uuidString)": ["c": 1, "r": 2, "x": -3.0, "p": "flat", "at": 5.0], "nonsense": ["c": 1, "r": 0, "x": 1.0, "at": 5.0]])
+        // and here
+        var l1 = try XCTUnwrap(s1.lesson(l.id)); l1.pages = 72; s1.updateLesson(l1); set1.ownerName = "Somebody"
+        try over()
+        let s = try XCTUnwrap(s1.subject(kidney.id)); XCTAssertEqual(s.name, "Pathology II"); XCTAssertEqual(s.icon, "lungs"); XCTAssertTrue(s.archived); XCTAssertEqual(s.secondsPerSlide, 300)
+        for x in [s1, s2] { let l = try XCTUnwrap(x.lesson(l.id)); XCTAssertEqual(l.pages, 72); XCTAssertEqual(l.doneAt, Date(timeIntervalSince1970: 1_798_300_000)); XCTAssertEqual(l.subjectID, kidney.id); XCTAssertEqual(x.committee(c.id)?.examDate, c2.examDate) }
+        for x in [set1, set2] { XCTAssertEqual(x.themeID, "maple"); XCTAssertEqual(x.dailyGoalHours, 9); XCTAssertEqual(x.ownWays.map(\.name), ["Teaching my cat"]); XCTAssertEqual(x.weeklyGoalHours, 44); XCTAssertEqual(x.ownerName, "Somebody"); XCTAssertEqual(x.plannedHoursToday, 7.5); XCTAssertEqual(x.shelf.count, 2); XCTAssertEqual(x.shelf["thing:owl"]?.x, 1.25); XCTAssertNil(x.shelf["nonsense"]) }
+        // thrown away there is thrown away here
+        set2.ownWays = []
+        try over()
+        XCTAssertTrue(set1.ownWays.isEmpty)
+        // moved here: the open library over there is told
+        set1.place(["thing:owl": ["c": 0, "r": 2, "x": 2.0, "at": Date().timeIntervalSince1970 * 1000]])
+        try over()
+        XCTAssertEqual(told["thing:owl"]?.r, 2); XCTAssertEqual(set2.shelf["thing:owl"]?.c, 0)
+        // what was studied is untouched, and there is nothing left to say
+        XCTAssertEqual(s1.sessions, s2.sessions); XCTAssertEqual(s1.sessions.count, 1)
+        XCTAssertFalse(t1.scan(h1.side)); XCTAssertFalse(t2.scan(h2.side))
+        // and it survives being closed
+        let again = Twin(url: s1.directory.appendingPathComponent("twin.json"))
+        XCTAssertEqual(again.words, t1.words); XCTAssertFalse(again.scan(h1.side))
+    }
+
+    func testAThemeWaitsForItsPicture() throws {
+        let (s1, set1, t1) = device("ipad"), dir = s1.directory.appendingPathComponent("w"), h = TwinHome(store: s1, settings: set1, pictures: OwnPictures(worlds: WorldLibrary(directory: dir), covers: s1.directory.appendingPathComponent("c")))
+        t1.scan(h.side)
+        let before = set1.themeID, now = Date().timeIntervalSince1970 * 1000
+        t1.absorb(["settings": ["theme": TwinWord(now, .text("my-abcd1234"))], "picture:my-abcd1234": ["mark": TwinWord(now, .text("q1"))]], h.side)
+        XCTAssertEqual(set1.themeID, before); XCTAssertFalse(t1.scan(h.side), "waiting is not a change of mind")
+        XCTAssertEqual(t1.words["settings"]?["theme"]?.value, .text("my-abcd1234"), "and it is still passed on")
+        XCTAssertEqual(t1.waiting.count, 1)
+    }
+
+    func testThePlacesOnTheShelves() throws {
+        XCTAssertNil(ShelfPlace(["c": 9, "r": 0, "x": 1.0])); XCTAssertNil(ShelfPlace(["c": 0, "r": 0])); XCTAssertNil(ShelfPlace("x")); XCTAssertNil(ShelfPlace(["c": 0, "r": 0, "x": Double.nan]))
+        let p = try XCTUnwrap(ShelfPlace(["c": 1, "r": 2, "x": -1.5, "p": "upside down", "on": "book:1", "dx": 0.25, "s": 1.2, "at": 7.0]))
+        XCTAssertNil(p.p); XCTAssertEqual(p.on, "book:1"); XCTAssertEqual(p.text, #"{"c":1,"dx":0.25,"on":"book:1","r":2,"s":1.2,"x":-1.5}"#)
+        XCTAssertEqual(ShelfPlace(text: p.text, at: 7), p)
+        XCTAssertEqual(ShelfPlace(["off": true, "at": 3.0])?.text, #"{"off":true}"#); XCTAssertEqual(ShelfPlace(["auto": true])?.auto, true)
+        let d = UserDefaults(suiteName: "shelf-\(UUID().uuidString)")!, s = AppSettings(defaults: d)
+        s.place(["thing:a": ["c": 0, "r": 0, "x": 1.0, "at": 10.0]]); s.place(["thing:a": ["c": 1, "r": 0, "x": 1.0, "at": 9.0]])
+        XCTAssertEqual(s.shelf["thing:a"]?.c, 0, "older words change nothing")
+        XCTAssertEqual(AppSettings(defaults: d).shelf, s.shelf, "and it is kept")
+    }
+}
