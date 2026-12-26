@@ -81,7 +81,7 @@ function floating(on) {
   mini.setAspectRatio(2); mini.setAlwaysOnTop(true, 'screen-saver'); mini.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true }); guard(mini); mini.loadURL(ORIGIN + '/mini.html'); mini.once('ready-to-show', () => { mini?.showInactive(); main?.webContents.send('mini', true); }); mini.on('moved', () => remember('mini', mini)); mini.on('resized', () => remember('mini', mini)); mini.on('closed', () => { mini = null; main?.webContents.send('mini', false); });
 }
 ipcMain.on('window:do', (_, what) => { if (!main) return; ({ min: () => main.minimize(), max: () => main.isMaximized() ? main.unmaximize() : main.maximize(), close: () => main.close(), full: () => main.setFullScreen(!main.isFullScreen()), show, quit: () => { quitting = true; app.quit(); } })[what]?.(); });
-ipcMain.on('mini:show', (_, on) => floating(on)); ipcMain.on('mini:state', (_, s) => mini?.webContents.send('state', s)); ipcMain.on('mini:ready', () => main?.webContents.send('mini', true)); ipcMain.on('mini:do', (_, what) => { if (what === 'show') show(); else main?.webContents.send('do', what); });
+ipcMain.on('mini:show', (_, on) => floating(on)); ipcMain.on('mini:state', (_, s) => mini?.webContents.send('state', s)); ipcMain.on('mini:ready', () => main?.webContents.send('mini', true)); ipcMain.on('mini:do', (_, what) => { if (what === 'show' || what === 'end') show(); if (what !== 'show') main?.webContents.send('do', what); });
 
 // MARK: tray, taskbar, keys, messages
 
