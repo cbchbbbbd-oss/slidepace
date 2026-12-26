@@ -72,7 +72,7 @@ function open() {
   if (b?.full && !size) main.maximize(); guard(main); main.loadURL(ORIGIN + '/index.html'); // it is shown when its first picture stands, not before: no white flash, no empty window
   let shown = args.includes('--hidden'); const first = () => { if (!shown && main) { shown = true; main.show(); } }; ipcMain.once('page:ready', first); setTimeout(first, 6000);
   main.on('close', e => { remember('main', main); if (!quitting && (state.session || state.stay) && !testing) { e.preventDefault(); main.hide(); if (state.session && !mini) floating(true); } }); main.on('closed', () => { main = null; if (!quitting && !testing) app.quit(); });
-  const say = () => main && !main.isDestroyed() && main.webContents.send('window', { max: main.isMaximized(), full: main.isFullScreen(), focus: main.isFocused(), seen: main.isVisible() && !main.isMinimized() }); for (const k of ['maximize', 'unmaximize', 'enter-full-screen', 'leave-full-screen', 'focus', 'blur', 'show', 'hide', 'minimize', 'restore']) main.on(k, say);
+  const say = () => main && !main.isDestroyed() && main.webContents.send('window', { max: main.isMaximized(), full: main.isFullScreen(), focus: main.isFocused(), seen: main.isVisible() && !main.isMinimized() }); for (const k of ['maximize', 'unmaximize', 'enter-full-screen', 'leave-full-screen', 'focus', 'blur', 'show', 'hide', 'minimize', 'restore']) main.on(k, say); main.on('focus', hush);
 }
 function show() { if (!main) return open(); if (main.isMinimized()) main.restore(); main.show(); main.focus(); }
 function floating(on) {
@@ -96,7 +96,13 @@ let menuMark = ''; function menu() {
   tray.setContextMenu(Menu.buildFromTemplate([{ label: w.open, click: show, }, { type: 'separator' }, ...(state.session ? [{ label: w.toggle, click: go('toggle') }, ...(state.slides ? [{ label: w.next, click: go('next') }] : []), { label: w.mini, click: () => floating(!mini) }, { label: w.end, click: () => { show(); go('end')(); } }] : [{ label: w.start, click: () => { show(); go('new')(); } }]), { type: 'separator' }, { label: w.quit, click: () => { quitting = true; app.quit(); } }]));
 }
 ipcMain.handle('keys', (_, map) => { globalShortcut.unregisterAll(); const bad = []; for (const [what, k] of Object.entries(map)) { if (!k) continue; let ok = false; try { ok = globalShortcut.register(k, () => { if (what === 'mini') floating(!mini); else if (what === 'end') { show(); main?.webContents.send('do', 'end'); } else main?.webContents.send('do', what); }); } catch { ok = false; } if (!ok) bad.push(what); } return bad; });
-const told = new Set(); ipcMain.on('tell', (_, { title, body, go }) => { if (!Notification.isSupported()) return; const n = new Notification({ title, body, silent: true, icon: path.join(UI, 'icon.png') }); told.add(n); n.on('click', () => { show(); if (go) main?.webContents.send('go', go); told.delete(n); }); n.on('close', () => told.delete(n)); n.show(); });
+/** What drops down from the edge of the screen. A bell stays there until he has seen it; it goes when he is back in the app. */
+const told = new Map(); let tells = 0; ipcMain.on('tell', (_, m) => {
+  const id = ++tells, answer = go => { told.delete(id); if (!go?.quiet) show(); if (go) main?.webContents.send('go', go); }; if (testing) global.sp.told.push({ ...m, answer }); if (!Notification.isSupported()) return; if (m.bell) hush();
+  const n = new Notification({ title: String(m.title), body: String(m.body ?? ''), silent: true, icon: m.picture ? nativeImage.createFromDataURL(m.picture) : path.join(UI, 'icon.png'), actions: (m.buttons ?? []).map(b => ({ type: 'button', text: b.text })), ...(m.stays ? { timeoutType: 'never' } : {}) });
+  told.set(id, { n, bell: m.bell }); n.on('click', () => answer(m.go)); n.on('action', (e, i) => answer(m.buttons?.[e?.actionIndex ?? i]?.go ?? m.go)); n.on('close', () => told.delete(id)); n.show();
+});
+function hush() { for (const [id, x] of told) if (x.bell) { told.delete(id); x.n.close(); } }
 ipcMain.on('flash', () => { if (main && !main.isFocused()) main.flashFrame(true); });
 ipcMain.on('login', (_, on) => { if (process.platform === 'win32' && app.isPackaged) app.setLoginItemSettings({ openAtLogin: on, args: ['--hidden'] }); });
 
@@ -138,6 +144,7 @@ app.whenReady().then(() => {
   // the lid was closed or the laptop slept: the clock of the session is told how long
   for (const [k, n] of [['suspend', 'sleep'], ['resume', 'wake'], ['lock-screen', 'lock'], ['unlock-screen', 'unlock']]) powerMonitor.on(k, () => main?.webContents.send('power', n)); powerMonitor.on('shutdown', () => { quitting = true; });
 });
-app.on('before-quit', () => { quitting = true; }); app.on('will-quit', () => globalShortcut.unregisterAll()); app.on('window-all-closed', () => { if (testing || quitting || process.platform !== 'darwin') app.quit(); }); app.on('activate', show);
+app.on('before-quit', () => { quitting = true; hush(); }); app.on('will-quit', () => globalShortcut.unregisterAll()); app.on('window-all-closed', () => { if (testing || quitting || process.platform !== 'darwin') app.quit(); }); app.on('activate', show);
 process.on('uncaughtException', e => { try { fs.appendFileSync(file('trouble.log'), `${new Date().toISOString()} ${e.stack}\n`); } catch { /* nothing more to do */ } });
-if (testing) global.sp = { file, show, floating, get main() { return main; }, get mini() { return mini; }, get state() { return state; }, pathToFileURL };
+if (testing) ipcMain.handle('told', (_, x) => { const l = global.sp.told; if (x) { const m = l[x.n]; m.answer(x.button === undefined ? m.go : m.buttons[x.button].go); } return l.map(({ answer, picture, ...m }) => ({ ...m, picture: picture?.length ?? 0 })); });
+if (testing) global.sp = { told: [], file, show, floating, get main() { return main; }, get mini() { return mini; }, get state() { return state; }, pathToFileURL };

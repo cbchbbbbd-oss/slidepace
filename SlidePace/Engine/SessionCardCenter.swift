@@ -201,7 +201,7 @@ final class NotificationHandler: NSObject, UNUserNotificationCenterDelegate {
         case "next": await SessionActions.next?()
         case "pause": await SessionActions.pause?()
         case "longer": await SessionController.fromOutside { if $0.engine.canExtend { $0.extendCountdown(minutes: 15) } }
-        case let a where response.notification.request.content.categoryIdentifier == BellNotice.category && (a == "save" || a == UNNotificationDefaultActionIdentifier): await SessionController.openToSave()
+        case let a where response.notification.request.content.categoryIdentifier.hasPrefix(BellNotice.category) && (a == "save" || a == UNNotificationDefaultActionIdentifier): await SessionController.openToSave()
         case let a where a.hasPrefix(CallBack.answer): await CallBack.answered(String(a.dropFirst(CallBack.answer.count)))
         default: await LibraryBell.opened(response)
         }

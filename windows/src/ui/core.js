@@ -1,6 +1,6 @@
 // What the whole app stands on: the records, the settings, the session that is on, and the way to the iPad.
-import { make, themeOf, cardOf } from './myworld.js';
-import { Store } from '../model/store.js'; import '../model/planning.js'; import '../model/timetable/plan.js'; import { Session } from '../model/session.js'; import { clock, calendar, stamp, dayOf, ms, iso, DAY, MIN } from '../model/time.js';
+import { bell } from './notice.js'; import { make, themeOf, cardOf } from './myworld.js';
+import { Store } from '../model/store.js'; import '../model/planning.js'; import '../model/timetable/plan.js'; import '../model/coffee.js'; import { Session } from '../model/session.js'; import { clock, calendar, stamp, dayOf, ms, iso, DAY, MIN } from '../model/time.js';
 import { lang, t, f, line, Fmt, isArabic } from '../model/lang.js'; import { GENERAL, ways as allWays, color, has } from '../model/records.js'; import { en, forms, themes as THEMES, faces, lines as LINES } from '../shared.js'; import arAll from '../ar-all.json';
 import { sound } from './sound.js'; import { libraryData, freshBook, ringsToday } from './books.js'; import { Pair } from './pair.js';
 
@@ -66,8 +66,10 @@ export class App {
   take(s) { this.session = s; this.sheet = null; this.page = 'home'; this.back = []; this.called = 0; this.beat(); this.push(); this.tell(); }
   start_(subject, mode = this.settings.quickMode, o = {}) { const s = subject ?? this.store.general(); this.begin({ subject: s, mode, countdown: this.settings.countdownMinutes * 60, ways: [], ...o }); }
   ring(kind) {
-    const s = this.session, w = { rest: t('Time for a break'), ready: t('The break is over'), study: t('The next round has begun'), past: t('The bell. You may go on'), end: t('The bell') }[kind ?? 'rest'] ?? t('The bell'); sound.play(this.settings.sound === 'none' ? null : kind === 'study' ? 'chime' : this.settings.sound === 'chime' ? 'chime' : 'bell'); pc.flash(); if (this.settings.toasts && !(this.window.focus && this.window.seen)) pc.tell({ title: w, body: s ? line([s.reading?.title ?? s.engine.subject.name, Fmt.duration(s.engine.active)]) : '' }); this.push(); this.tell();
+    sound.play(this.settings.sound === 'none' ? null : kind === 'study' ? 'chime' : this.settings.sound === 'chime' ? 'chime' : 'bell'); pc.flash(); if (this.settings.toasts && !(this.window.focus && this.window.seen)) bell(this, kind); this.push(); this.tell();
   }
+  /** A click on what dropped down, or on one of its buttons. */
+  answer(w) { const s = this.session, e = s?.engine; if (!s) return; if (w === 'save' && (e.complete || e.past) && !s.rest) { this.page = 'home'; this.back = []; this.finish(); } else if (w === 'longer' && e.canExtend) s.extend(15); else if (w === 'round' && s.rest?.over) s.endRest(); this.push(); this.tell(); }
   /** Once a second: the clock, the calls back, and what the taskbar shows. */
   beat() {
     const now = clock.now(), day = dayOf(this.now); this.now = now; if (dayOf(now) !== day) { this.store.touch(); this.offset = 0; if (this.settings.theme === 'system') this.dress(); } if (this.settings.theme === 'system' && this.theme.id !== this.worldMark) this.dress();
@@ -85,7 +87,7 @@ export class App {
   reason(n) { return this.store.reasons?.(n) ?? null; }
   wire() {
     pc.onWindow(w => { const was = this.window; this.window = w; document.body.classList.toggle('away', !w.seen); if (this.session && this.settings.miniOnLeave && was.seen && !w.seen) pc.mini(true); if (w.focus && !was.focus && Date.now() - (this.looked ?? 0) > 5000) this.nextLook = 0; this.tell(); });
-    pc.onMini(v => { this.mini = v; if (v) this.pushMini(); this.tell(); }); pc.onDo(w => this.do(w)); pc.onGo(g => this.go(g.page, g.at)); pc.onFiles(l => this.files(l)); pc.onPower(w => this.power(w)); addEventListener('beforeunload', () => { this.session?.save(); });
+    pc.onMini(v => { this.mini = v; if (v) this.pushMini(); this.tell(); }); pc.onDo(w => this.do(w)); pc.onGo(g => g.do ? this.answer(g.do) : this.go(g.page, g.at)); pc.onFiles(l => this.files(l)); pc.onPower(w => this.power(w)); addEventListener('beforeunload', () => { this.session?.save(); });
   }
   do(w) { const s = this.session; if (w === 'new') { if (!s) this.open('new'); return; } if (!s) return; if (w === 'toggle') s.toggle(); else if (w === 'next') { if (s.engine.hasSlides) s.next(); else if (s.perSlide) s.count(s.done + 1); } else if (w === 'end') this.finish(); this.push(); this.tell(); }
   finish() { const s = this.session; if (!s || this.sheet?.name === 'end') return; s.hold(); this.open('end'); }

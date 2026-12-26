@@ -697,7 +697,7 @@ final class SessionController: ObservableObject, Identifiable {
     /// What drops down at a bell.
     private func notice(_ b: Pomodoro.Bell, sound: Bool) -> UNMutableNotificationContent {
         let text = Self.words(for: b, plan: pomodoro, length: engine.target, reading: book != nil)
-        return BellNotice.content(title: text.title, body: text.body, stage: stage, ends: b.kind == .end || b.kind == .past, sound: sound)
+        return BellNotice.content(title: text.title, body: text.body, stage: stage, category: b.kind == .end ? BellNotice.category : b.kind == .past ? BellNotice.past : nil, sound: sound)
     }
 
     /// The bells while you are not looking: a notification for each, and where the iPad allows it a real alarm that does the ringing.
@@ -762,7 +762,7 @@ final class SessionController: ObservableObject, Identifiable {
     // MARK: Buttons outside the app (the card, the notification)
 
     /// Does something to the running session, picking it up first if the iPad had closed the app.
-    static func fromOutside(_ action: (SessionController) -> Void) async {
+    static func fromOutside(_ action: @MainActor (SessionController) -> Void) async {
         guard let c = current ?? resume(store: .shared, settings: .shared) else {
             SessionCardCenter.shared.end()
             SessionCardCenter.shared.removeQuiet()

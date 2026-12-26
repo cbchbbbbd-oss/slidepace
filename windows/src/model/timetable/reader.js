@@ -23,7 +23,8 @@ function lastOf(s, part) { const bare = x => { const at = []; let out = '', i = 
 
 export class Reader {
   /** `lecturers`: who teaches what, learned from the lectures that are already in the plan. */
-  constructor({ today, fileName = '', lecturers = {} }) { this.today = today; this.fileName = fileName; this.schoolYear = null; this.people = new Set(); this.teaches = new Map(); for (const [n, s] of Object.entries(lecturers)) { this.teaches.set(plain(n), s); this.people.add(n); } }
+  constructor({ today, fileName = '', lecturers = {} }) { this.today = today; this.fileName = fileName; this.schoolYear = null; this.people = new Set(); this.teaches = new Map(); this.photo = false; // from a photo: an İ is easily read as an i
+    for (const [n, s] of Object.entries(lecturers)) { this.teaches.set(plain(n), s); this.people.add(n); } }
   day(f) { return resolve(f, this.schoolYear, this.today); }
   note(d, key, ...args) { if (!d.notes.some(n => n.key === key && JSON.stringify(n.args) === JSON.stringify(args))) d.notes.push({ key, args }); }
 
@@ -96,7 +97,7 @@ export class Reader {
   /** "Ayşe Nur Eğridere", "Prof. Dr. X Y": two to five words with capitals, none of them an ordinary word of a lecture. */
   isPerson(s) {
     if (titled(s) || this.people.has(cleanName(s))) return true; const words = s.replaceAll('.', ' ').split(/[ ,/&]+/).filter(Boolean); if (words.length < 2 || words.length > 6 || /\p{N}/u.test(s)) return false;
-    for (const w of words) { const c = [...w][0]; if (!(/\p{Lu}/u.test(c) || (/\p{L}/u.test(c) && !/\p{Ll}/u.test(c)))) return false; const p = plain(w); if (COMMON.has(p) || ENDS.some(e => p.length > e.length + 2 && p.endsWith(e)) || SMALL.has(p)) return false; } return true;
+    for (const w of words) { const c = [...w][0]; if (!(this.photo && /[iıl]/.test(c) && words.some(x => /^\p{Lu}/u.test(x))) && !(/\p{Lu}/u.test(c) || (/\p{L}/u.test(c) && !/\p{Ll}/u.test(c)))) return false; const p = plain(w); if (COMMON.has(p) || ENDS.some(e => p.length > e.length + 2 && p.endsWith(e)) || SMALL.has(p)) return false; } return true;
   }
   /** The staff table says who teaches what; names also come from lines like "Prof. Dr. …". */
   learn(grids) {
@@ -150,7 +151,7 @@ export class Reader {
     const from = this.fileName + '\n' + text;
     if (!d.name || d.name.length > 24) {
       const source = d.name ? d.name + '\n' + from : from, m = rx('\\bMED[\\s_\\-]*\\d{3}\\b', 'i').exec(source), c = !m && rx('\\bcommittee\\s*\\d{1,3}\\b', 'i').exec(source);
-      if (m) { const after = source.slice(m.index + m[0].length, m.index + m[0].length + 90).split(/[\n|(—]/)[0], NO = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december', 'week', 'programme', 'program', 'schedule', 'last', 'taslak', 'starred', 'draft', ':']; d.detail = after.replace(/[_-]+/g, ' ').replace(/\.(pdf|docx|xlsx|json|csv|txt|png|jpe?g).*/i, '').split(' ').filter(w => w && !NO.includes(w.toLowerCase()) && !w.toLowerCase().startsWith('ver') && !/\p{N}/u.test(w)).slice(0, 7).join(' '); d.name = 'MED ' + m[0].replace(/\D/g, ''); }
+      if (m) { const after = source.slice(m.index + m[0].length, m.index + m[0].length + 90).split(/[\n|(—]/)[0], NO = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december', 'week', 'programme', 'program', 'schedule', 'last', 'taslak', 'starred', 'draft', ':']; d.detail = after.replace(/\b(phase|group|week)\b.*/i, '').replace(/[_-]+/g, ' ').replace(/\.(pdf|docx|xlsx|json|csv|txt|png|jpe?g).*/i, '').split(' ').filter(w => w && !NO.includes(w.toLowerCase()) && !w.toLowerCase().startsWith('ver') && !/\p{N}/u.test(w)).slice(0, 7).join(' '); d.name = 'MED ' + m[0].replace(/\D/g, ''); }
       else if (c) d.name = c[0].toLowerCase().replace(/^\p{L}/u, x => x.toUpperCase());
     }
     // the same lecturer teaches one subject

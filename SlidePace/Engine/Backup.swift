@@ -52,8 +52,15 @@ extension AppSettings {
          Key.sheetKind: sheetKind.rawValue, Key.paceGoesPast: paceGoesPast ? "1" : "0",
          Key.askAfterMinutes: String(askAfterMinutes), Key.callBackMinutes: String(callBackMinutes), Key.ownerName: ownerName, Key.reviewOn: reviewOn ? "1" : "0",
          Key.reviewHour: String(reviewHour), Key.weekStart: String(weekStart), Key.readBooks: readBooks.sorted().joined(separator: ","),
-         Key.ownReasons: (try? JSONEncoder().encode(ownReasons)).flatMap { String(data: $0, encoding: .utf8) } ?? "[]",
-         Key.ownWays: (try? JSONEncoder().encode(ownWays)).flatMap { String(data: $0, encoding: .utf8) } ?? "[]", Key.scheduleOn: scheduleOn ? "1" : "0", Key.revisionSpeed: String(revisionSpeed)]
+         Key.ownReasons: Self.written(ownReasons),
+         Key.ownWays: Self.written(ownWays), Key.scheduleOn: scheduleOn ? "1" : "0", Key.revisionSpeed: String(revisionSpeed)]
+    }
+
+    /// A list as text, always written the same way: without sorted keys the same list looks different every time, and the laptop would be told of a change that never was.
+    private static func written<T: Encodable>(_ list: [T]) -> String {
+        let e = JSONEncoder()
+        e.outputFormatting = .sortedKeys
+        return (try? e.encode(list)).map { String(decoding: $0, as: UTF8.self) } ?? "[]"
     }
 
     func apply(backup v: [String: String]) {

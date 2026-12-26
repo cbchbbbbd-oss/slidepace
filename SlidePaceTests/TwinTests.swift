@@ -95,14 +95,16 @@ final class TwinTests: XCTestCase {
         var k = try XCTUnwrap(s2.subject(kidney.id)); k.name = "Pathology II"; k.icon = "lungs"; k.archived = true; s2.updateSubject(k)
         s2.setLessonDone(l.id, done: true, at: Date(timeIntervalSince1970: 1_798_300_000))
         var c2 = try XCTUnwrap(s2.committee(c.id)); c2.examDate = Date(timeIntervalSince1970: 1_801_000_000); s2.updateCommittee(c2)
-        set2.themeID = "maple"; set2.dailyGoalHours = 9; set2.ownWays = [StudyWay(name: "Teaching my cat", symbol: "pencil")]; set2.weeklyGoalHours = 44; set2.plannedHoursToday = 7.5
+        set2.themeID = "dune"; set2.dailyGoalHours = 9; set2.ownWays = [StudyWay(name: "Teaching my cat", symbol: "pencil")]; set2.weeklyGoalHours = 44; set2.plannedHoursToday = 7.5
         set2.place(["thing:owl": ["c": 1, "r": 0, "x": 1.25, "at": 5.0], "book:\(UUID().uuidString)": ["c": 1, "r": 2, "x": -3.0, "p": "flat", "at": 5.0], "nonsense": ["c": 1, "r": 0, "x": 1.0, "at": 5.0]])
         // and here
         var l1 = try XCTUnwrap(s1.lesson(l.id)); l1.pages = 72; s1.updateLesson(l1); set1.ownerName = "Somebody"
         try over()
         let s = try XCTUnwrap(s1.subject(kidney.id)); XCTAssertEqual(s.name, "Pathology II"); XCTAssertEqual(s.icon, "lungs"); XCTAssertTrue(s.archived); XCTAssertEqual(s.secondsPerSlide, 300)
         for x in [s1, s2] { let l = try XCTUnwrap(x.lesson(l.id)); XCTAssertEqual(l.pages, 72); XCTAssertEqual(l.doneAt, Date(timeIntervalSince1970: 1_798_300_000)); XCTAssertEqual(l.subjectID, kidney.id); XCTAssertEqual(x.committee(c.id)?.examDate, c2.examDate) }
-        for x in [set1, set2] { XCTAssertEqual(x.themeID, "maple"); XCTAssertEqual(x.dailyGoalHours, 9); XCTAssertEqual(x.ownWays.map(\.name), ["Teaching my cat"]); XCTAssertEqual(x.weeklyGoalHours, 44); XCTAssertEqual(x.ownerName, "Somebody"); XCTAssertEqual(x.plannedHoursToday, 7.5); XCTAssertEqual(x.shelf.count, 2); XCTAssertEqual(x.shelf["thing:owl"]?.x, 1.25); XCTAssertNil(x.shelf["nonsense"]) }
+        for x in [set1, set2] { XCTAssertEqual(x.themeID, "dune"); XCTAssertEqual(x.dailyGoalHours, 9); XCTAssertEqual(x.ownWays.map(\.name), ["Teaching my cat"]); XCTAssertEqual(x.weeklyGoalHours, 44); XCTAssertEqual(x.ownerName, "Somebody"); XCTAssertEqual(x.plannedHoursToday, 7.5); XCTAssertEqual(x.shelf.count, 2); XCTAssertEqual(x.shelf["thing:owl"]?.x, 1.25); XCTAssertNil(x.shelf["nonsense"]) }
+        // written down again and again it stays the same: nothing new to say
+        for _ in 0..<20 { XCTAssertFalse(t1.scan(h1.side)); XCTAssertFalse(t2.scan(h2.side)) }
         // thrown away there is thrown away here
         set2.ownWays = []
         try over()

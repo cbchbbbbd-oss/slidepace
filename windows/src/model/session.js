@@ -148,7 +148,7 @@ export class Session {
   discard() { if (!this.canDiscard) return false; this.engine.finish(); this.shut(); return true; }
   shut() { this.over = true; this.store.clearLive(); this.out.quiet?.(); this.out.over?.(); }
 
-  alert() { if (this.engine.countdown) { if (!((this.engine.sinceCompletion ?? 0) > 5) && !this.muted) this.out.ring?.(this.engine.past ? 'past' : 'end'); } else if (!this.muted) this.out.beep?.(); }
+  alert() { if (this.engine.countdown) { if (!((this.engine.sinceCompletion ?? 0) > 5) && !this.muted) this.out.ring?.(this.engine.past ? 'past' : this.pomodoro && !isLast(this.pomodoro, this.round) ? 'rest' : 'end'); } else if (!this.muted) this.out.beep?.(); }
   changed() { if (this.over) return; this.save(); this.out.changed?.(); }
   save() {
     if (this.engine.finished) return; this.lastSave = clock.now(); const s = this.engine.snapshot(); if (this.parts.length) s.parts = this.parts; if (this.pomodoro) { s.pomodoro = this.pomodoro; s.round = this.round; s.rest = this.rest ? { ...this.rest, startedAt: new Date(this.rest.startedAt).toISOString() } : null; s.byItself = this.byItself; } s.legs = this.legs; if (this.reading) { s.book = this.reading.id; s.fromPage = this.fromPage; delete s.legs; } if (this.jots.length) s.jots = this.jots; this.store.saveLive(clean(s));

@@ -4,9 +4,10 @@ import UserNotifications
 /// What drops down when your time is up: how long you studied, what it was, and a tap that leads straight to saving it.
 @MainActor
 enum BellNotice {
-    static let category = "slidepace.bell"
+    /// The time is up; and the bell after which the clock goes on by itself.
+    nonisolated static let category = "slidepace.bell", past = "slidepace.bell.past"
 
-    static func content(title: String, body: String, stage: SessionStage, ends: Bool, sound: Bool) -> UNMutableNotificationContent {
+    static func content(title: String, body: String, stage: SessionStage, category: String?, sound: Bool) -> UNMutableNotificationContent {
         let n = UNMutableNotificationContent()
         n.title = title
         n.subtitle = Lang.line([stage.subject, stage.lesson].filter { !$0.isEmpty })
@@ -14,17 +15,17 @@ enum BellNotice {
         if sound { n.sound = UNNotificationSound(named: UNNotificationSoundName(SoundPlayer.bellFile)) }
         n.interruptionLevel = .timeSensitive
         n.relevanceScore = 1
-        n.threadIdentifier = category
-        if ends { n.categoryIdentifier = category }
+        n.threadIdentifier = Self.category
+        if let category { n.categoryIdentifier = category }
         return n
     }
 
-    /// Its two buttons.
+    /// Its buttons.
     static func know() {
-        Notices.know(UNNotificationCategory(identifier: category, actions: [
-            UNNotificationAction(identifier: "save", title: Lang.t("Save it"), options: [.foreground]),
-            UNNotificationAction(identifier: "longer", title: Lang.t("15 more minutes"), options: []),
-        ], intentIdentifiers: []))
+        let save = UNNotificationAction(identifier: "save", title: Lang.t("Save it"), options: [.foreground])
+        let longer = UNNotificationAction(identifier: "longer", title: Lang.t("15 more minutes"), options: [])
+        Notices.know(UNNotificationCategory(identifier: category, actions: [save, longer], intentIdentifiers: []))
+        Notices.know(UNNotificationCategory(identifier: past, actions: [save], intentIdentifiers: []))
     }
 }
 

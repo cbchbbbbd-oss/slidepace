@@ -70,7 +70,7 @@ export function Home() {
     <div class="today"><DayClock app={app} /><StartPanel /></div>
     {shares.length > 0 && <div class="wrap" style="margin-top:-6px">{shares.map(s => <span class="chip" style="background:var(--glass)"><i style={{ width: 9, height: 9, borderRadius: 5, background: color(s.colorIndex) }} />{s.name}<b class="num">{Fmt.duration(s.seconds)}</b></span>)}</div>}
     <Lectures app={app} /><LibraryCard app={app} />
-    <button type="button" class="card" onClick={() => app.go('stats')} id="heatmap"><div class="row" style="margin-bottom:12px"><h2 class="h grow">{t('Your year')}</h2><span class="s sec">{f('%@ in total', Fmt.duration(S.seconds()))}</span><Icon n="right" s={16} style={{ opacity: 0.5, marginInlineStart: 8 }} /></div><Heatmap app={app} /></button>
+    <button type="button" class="card" onClick={() => app.go('heat')} id="heatmap"><div class="row" style="margin-bottom:12px"><h2 class="h grow">{t('Your year')}</h2><span class="s sec">{f('%@ in total', Fmt.duration(S.seconds()))}</span><Icon n="right" s={16} style={{ opacity: 0.5, marginInlineStart: 8 }} /></div><Heatmap app={app} /></button>
   </div><div class="col"><Challenges app={app} /><Subjects app={app} /><Weekly app={app} /><Cups app={app} /></div></div></div>;
 }
 export { GENERAL, ms, locale, monthOf };
