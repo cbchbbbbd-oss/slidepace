@@ -10,7 +10,7 @@ export function everyTap(said = () => {}) {
   let down = null, downs = 0, heard = -1, late = null, rolled = -1e9; const quiet = { capture: true, passive: true };
   // a finger that stops a rolling row presses nothing
   addEventListener('scroll', () => { rolled = performance.now(); }, quiet);
-  addEventListener('pointerdown', e => { downs++; const b = e.pointerType === 'touch' && e.isPrimary && e.target.closest ? e.target.closest('button') : null; down = b && performance.now() - rolled > 150 ? { b, x: e.clientX, y: e.clientY, t: e.timeStamp, now: performance.now() } : null; }, quiet);
+  addEventListener('pointerdown', e => { downs++; const b = e.pointerType !== 'mouse' && e.isPrimary && e.target.closest ? e.target.closest('button') : null; down = b && performance.now() - rolled > 150 ? { b, x: e.clientX, y: e.clientY, t: e.timeStamp, now: performance.now() } : null; }, quiet);
   addEventListener('pointercancel', () => { down = null; }, quiet);
   addEventListener('pointerup', e => {
     const d = down; down = null; if (!d || rolled > d.now || e.timeStamp - d.t > 800 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12) return; const b = at(e.clientX, e.clientY); if (!b || !same(d.b, b)) return;
