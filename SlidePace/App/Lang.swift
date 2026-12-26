@@ -81,11 +81,35 @@ enum Lang {
         "%@ cups": "%@ {cup|cups}",
         "%@ cups in total": "%@ {cup|cups} in total",
         "Delivered (%@) · %@ sessions": "Delivered (%@) · %@ {session|sessions}",
+        "%@ stops": "%@ {stop|stops}",
+        "%@ stops, while you were studying": "%@ {stop|stops}, while you were studying",
+        "%@ stops, %@ for each hour studied": "%@ {stop|stops}, %@ for each hour studied",
+        "in %@ stops, %@ for each hour studied": "in %@ {stop|stops}, %@ for each hour studied",
+        "It slipped away in %@ stops.": "It slipped away in %@ {stop|stops}.",
+        "%@ of %@ slides": "%@ of %@ {slide|slides}",
+        "%@ is done: %@ slides in %@": "%@ is done: %@ {slide|slides} in %@",
+        "%@ lectures": "%@ {lecture|lectures}",
+        "%@ subjects": "%@ {subject|subjects}",
+        "On %@ days.": "On %@ {day|days}.",
+        "%@ slides passed under the lamp.": "%@ {slide|slides} passed under the lamp.",
+        "%@ in %@ sittings, %@ of the %@": "%@ in %@ {sitting|sittings}, %@ of the %@",
+        "from %@ until %@, in %@ sittings": "from %@ until %@, in %@ {sitting|sittings}",
+        "In all, %@ were studied in %@ sittings, on %@ of %@ days.": "In all, %@ were studied in %@ {sitting|sittings}, on %@ of %@ {day|days}.",
+        "That is %@ a day, over %@ days of study.": "That is %@ a day, over %@ {day|days} of study.",
+        "The exam of committee %@ is in %@ days.": "The exam of committee %@ is in %@ {day|days}.",
+        "To the %@ days that reached the goal. You know who you are.": "To the %@ {day that reached the goal. You know which one you are|days that reached the goal. You know who you are}.",
+        "As long as %@ football matches.": "As long as %@ football {match|matches}.",
+        "Study on %@ of %@ days. The darker, the longer.": "Study on %@ of %@ {day|days}. The darker, the longer.",
         "Restored %@ sessions from the log": "Restored %@ {session|sessions} from the log",
         "Imported %@ sessions from Forest": "Imported %@ {session|sessions} from Forest",
         "Send %@ SlidePace sessions Forest doesn't have": "Send %@ SlidePace {session|sessions} Forest doesn't have",
         "Brought back: %@ sessions, %@ lessons, %@ coffees, %@ achievements":
             "Brought back: %@ {session|sessions}, %@ {lesson|lessons}, %@ {coffee|coffees}, %@ {achievement|achievements}",
+        "%@ people": "%@ {person|people}",
+        "%@ coins": "%@ {coin|coins}",
+        "%@ coins from your study since 1 December": "%@ {coin|coins} from your study since 1 December",
+        "%@ of %@ builders at work": "%@ of %@ {builder|builders} at work",
+        "Your kingdom: +%@ coins": "Your kingdom: +%@ {coin|coins}",
     ]
 
     /// Joins pieces into one line. In Arabic each piece keeps its own direction, so an English name can't shuffle the numbers after it.
@@ -96,10 +120,12 @@ enum Lang {
 
 /// Gregorian calendar in the iPad's time zone and week start (an Arabic region could otherwise switch it to Hijri).
 enum AppCalendar {
+    /// Set by the settings: the day a week begins with (0: as the iPad has it).
+    nonisolated(unsafe) static var weekStart = 2
     static var current: Calendar {
         var c = Calendar(identifier: .gregorian)
         c.timeZone = .current
-        c.firstWeekday = Calendar.current.firstWeekday
+        c.firstWeekday = (1...7).contains(weekStart) ? weekStart : Calendar.current.firstWeekday
         c.locale = Lang.locale
         return c
     }

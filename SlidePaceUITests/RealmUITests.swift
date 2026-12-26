@@ -1,0 +1,162 @@
+import XCTest
+
+/// The kingdom with a real finger: founded, built, looked at from near and far, closed when he has not studied yet, and the same one when he comes back.
+final class RealmUITests: SlidePaceUITestCase {
+
+    override func setUp() {
+        super.setUp()
+        XCUIDevice.shared.orientation = .landscapeLeft
+    }
+
+    private func waitState(_ s: String, timeout: TimeInterval = 300, line: UInt = #line) { waitLabel("realmState", contains: s, timeout: timeout, line: line) }
+    private func at(_ x: Double, _ y: Double) -> XCUICoordinate { app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)) }
+    private var deeds: Int { Int(label("realmDeeds")) ?? -1 }
+    private func waitDeeds(_ n: Int, timeout: TimeInterval = 60, line: UInt = #line) {
+        let end = Date().addingTimeInterval(timeout)
+        while Date() < end { if deeds >= n { return }; usleep(400_000) }
+        shot("too-few-deeds")
+        XCTFail("\(deeds) deeds instead of \(n); the last one: \(label("realmSaid"))", line: line)
+    }
+    /// A button of the page, by what it says.
+    private func button(_ title: String) -> XCUIElement { app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch }
+    private func press(_ title: String, timeout: TimeInterval = 40, line: UInt = #line) {
+        let b = button(title)
+        if !b.waitForExistence(timeout: timeout) { shot("no-\(title)"); print(app.webViews.firstMatch.debugDescription) }
+        XCTAssertTrue(b.exists, "no button '\(title)'", line: line)
+        b.tap()
+    }
+    private func openAchievements() {
+        for _ in 0..<3 where !el("kingdom").exists { tap("achievementsButton"); if el("kingdom").waitForExistence(timeout: 10) { break } }
+        wait("kingdom")
+    }
+    /// The made-up town, founded so many days ago (0: this morning, so the gates are open).
+    private func town(days: Int) throws {
+        let u = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "town", withExtension: "json")), l = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(contentsOf: u)) as? [[Any]])
+        let now = Date(), day = Calendar.current.startOfDay(for: now), start = days == 0 ? max(day.addingTimeInterval(20), now.addingTimeInterval(-4000)) : now.addingTimeInterval(-86400 * Double(days))
+        let out: [[String: String]] = try l.map { x in
+            var e = try XCTUnwrap(x[1] as? [String: Any])
+            e["at"] = Int(start.timeIntervalSince1970 * 1000) + Int(try XCTUnwrap(x[0] as? Double))
+            if e["k"] as? String == "found" { e["tz"] = TimeZone.current.secondsFromGMT() / 60 }
+            return ["id": (e["eid"] ?? e["id"]) as? String ?? "", "v": String(decoding: try JSONSerialization.data(withJSONObject: e), as: UTF8.self)]
+        }
+        app.launchEnvironment["SP_REALM"] = String(decoding: try JSONSerialization.data(withJSONObject: out), as: UTF8.self)
+    }
+
+    /// From an empty valley to the first houses, out again, and in again.
+    func testFromTheFirstTent() {
+        launch(extra: ["-seedDemo"])
+        openAchievements()
+        waitLabel("kingdomName", equals: "A valley is waiting", timeout: 20)
+        waitLabel("kingdomCoins", contains: "coins", timeout: 20)
+        shot("realm-card-first")
+        tap("kingdomEnter")
+        waitState("valley", timeout: 420)
+        sleep(2)
+        shot("realm-valley")
+        press("Found the kingdom")
+        let name = app.webViews.textFields.firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout: 30))
+        name.tap()
+        for _ in 0..<4 where app.keyboards.count == 0 { sleep(1); if app.keyboards.count == 0 { name.tap() } }
+        shot("realm-keyboard")
+        name.typeText("Al Nahda")
+        XCTAssertTrue(name.isHittable, "the keyboard lies over what he writes")
+        name.typeText("\n")
+        // the key for "done" puts the keyboard away, and the whole sheet is there again
+        let gone = Date().addingTimeInterval(10)
+        while Date() < gone, app.keyboards.count > 0, app.keyboards.firstMatch.frame.height > 120 { usleep(300_000) }
+        sleep(1)
+        shot("realm-name")
+        XCTAssertTrue(button("Next").isHittable, "the way on is hidden")
+        press("Next")
+        sleep(8)
+        shot("realm-december")
+        press("Take it to the valley")
+        sleep(6)
+        shot("realm-place")
+        // the tent is moved with the finger, and stands where it was let go
+        at(0.5, 0.52).press(forDuration: 0.1, thenDragTo: at(0.58, 0.60), withVelocity: 300, thenHoldForDuration: 0.2)
+        sleep(2)
+        press("Build here")
+        waitState("open"); waitDeeds(1)
+        sleep(12)
+        shot("realm-founded")
+        // the first chapter is told; then there is something to build
+        for t in ["To work", "Close", "Go on"] where button(t).exists && button(t).isHittable { button(t).tap(); sleep(1) }
+        press("Build")
+        sleep(3)
+        shot("realm-shelf")
+        press("Hut")
+        sleep(3)
+        shot("realm-hut")
+        press("Build here")
+        waitDeeds(2)
+        sleep(4)
+        shot("realm-hut-stands")
+        for _ in 0..<3 where button("Close").exists && button("Close").isHittable { button("Close").tap(); sleep(1) }
+        press("Leave")
+        wait("kingdomEnter", timeout: 20)
+        waitLabel("kingdomName", equals: "Al Nahda", timeout: 20)
+        waitLabel("kingdomCoins", contains: "coins")
+        shot("realm-card")
+        // the app is closed and opened again: it is the same kingdom
+        app.terminate()
+        launch(reset: false)
+        openAchievements()
+        waitLabel("kingdomName", equals: "Al Nahda", timeout: 20)
+        tap("kingdomEnter")
+        waitState("open", timeout: 420)
+        sleep(4)
+        shot("realm-again")
+        press("Leave")
+        wait("kingdomEnter", timeout: 20)
+    }
+
+    /// A town, from near and far, and everything that opens.
+    func testATownByFinger() throws {
+        try town(days: 0)
+        launch(extra: ["-seedDemo"])
+        openAchievements()
+        waitLabel("kingdomName", equals: "Al Nahda", timeout: 20)
+        shot("town-card")
+        tap("kingdomEnter")
+        waitState("open", timeout: 420)
+        sleep(5)
+        for _ in 0..<4 { if button("Close").exists, button("Close").isHittable { button("Close").tap(); sleep(1) } else { break } }
+        shot("town")
+        let page = app.webViews.firstMatch
+        page.pinch(withScale: 2.6, velocity: 1.2); sleep(3); shot("town-near")
+        at(0.7, 0.6).press(forDuration: 0.05, thenDragTo: at(0.4, 0.45), withVelocity: 500, thenHoldForDuration: 0); sleep(3); shot("town-moved")
+        page.rotate(0.9, withVelocity: 1); sleep(3); shot("town-turned")
+        page.pinch(withScale: 0.3, velocity: -1.2); sleep(3); shot("town-far")
+        for (b, n) in [("Build", "build"), ("People", "people"), ("Army", "army"), ("Market", "market")] { press(b); sleep(3); shot("town-\(n)"); press("Close"); sleep(1) }
+        press("Royal book"); sleep(3); shot("town-book"); press("Close"); sleep(1)
+        press("Map"); sleep(7); shot("town-map")
+        press("Leave")
+        wait("kingdomEnter", timeout: 20)
+    }
+
+    /// An ordinary day on which he has not studied yet: the gates are closed, and they show the way to studying.
+    func testTheGatesAreClosed() throws {
+        try town(days: 5)
+        launch(extra: ["-seedDemo", "-idleToday"], language: "ar")
+        openAchievements()
+        waitLabel("kingdomName", equals: "Al Nahda", timeout: 20)
+        wait("kingdomGate", timeout: 20)
+        shot("gate-card-ar")
+        tap("kingdomEnter")
+        waitState("gate")
+        sleep(3)
+        shot("gate-ar")
+        press("إغلاق")
+        wait("kingdomEnter", timeout: 20)
+        tap("kingdomEnter")
+        waitState("gate")
+        sleep(2)
+        press("ذاكر الحين")
+        // straight to the first page, where studying begins
+        wait("dayStart", timeout: 20)
+        XCTAssertFalse(el("kingdom").exists)
+        shot("gate-to-study")
+    }
+}

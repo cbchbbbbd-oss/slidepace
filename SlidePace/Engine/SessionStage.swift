@@ -24,6 +24,7 @@ struct SessionStage {
     var place: String {
         if plan != nil { return Self.round(rest == nil ? round : round + 1, of: rounds) }
         if engine.hasSlides { return Lang.f("Slide %@", Fmt.num(engine.slideNumber)) }
+        if engine.subject.isBook && engine.isStopwatch { return Lang.t("Reading") }
         return Lang.t(engine.isStopwatch ? "Stopwatch" : engine.expected != nil ? "My pace" : "Countdown")
     }
     /// A break follows this round.

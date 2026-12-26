@@ -1,0 +1,31 @@
+{
+  "name": "slidepace",
+  "productName": "SlidePace",
+  "version": "1.2.0",
+  "description": "Your study clock, on Windows",
+  "author": "SlidePace",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "main": "app/main.cjs",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "start": "node tools/build.mjs && electron .",
+    "test": "node --test test/"
+  },
+  "devDependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/tur": "^1.0.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.25.0",
+    "fflate": "^0.8.2",
+    "jsqr": "^1.4.0",
+    "lucide": "^1.96.0",
+    "pdfjs-dist": "^4.10.38",
+    "preact": "^10.26.0",
+    "puppeteer-core": "^26.3.0",
+    "resedit": "^2.0.3",
+    "tesseract.js": "^7.0.0"
+  }
+}

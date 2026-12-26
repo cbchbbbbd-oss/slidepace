@@ -1,0 +1,53 @@
+name: Windows
+
+# Looks for something that happens only now and then: the same tests over and over.
+on:
+  push:
+    branches: ['win-*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+        working-directory: windows
+    env:
+      OUT: ${{ github.workspace }}/out
+      SP_SHOTS: ${{ github.workspace }}/out/shots
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+
+      - name: Parts
+        run: |
+          mkdir -p "$OUT/logs" "$SP_SHOTS"
+          npm ci --no-audit --no-fund 2>&1 | tail -5
+          node node_modules/electron/install.js
+          node tools/build.mjs | tee "$OUT/logs/build.log"
+
+      - name: Over and over
+        id: source
+        run: |
+          bad=0; for i in $(seq 1 2); do echo "== $i"; node test/all.mjs "another program holds" || { bad=$((bad+1)); mkdir -p "$OUT/shots-$i"; cp -R "$SP_SHOTS"/failed* "$OUT/shots-$i/" || true; }; done 2>&1 | tee "$OUT/logs/source.log"; echo "bad: $(grep -c FAIL "$OUT/logs/source.log")" | tee -a "$OUT/logs/source.log"; ! grep -q FAIL "$OUT/logs/source.log"
+
+      - name: Publish results to a branch
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BR="ci-logs/windows-${GITHUB_RUN_NUMBER}"
+          T=$(mktemp -d); cp -R "$OUT/logs" "$OUT"/shots* "$T/" 2>/dev/null || true
+          printf 'commit: %s\nsource: %s\n' "$GITHUB_SHA" "${{ steps.source.outcome }}" > "$T/RUN.md"
+          cd "$T"; git init -q -b "$BR"; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Windows run ${GITHUB_RUN_ID}"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$BR"

@@ -191,7 +191,7 @@ struct MyWorldEditor: View {
                     }
                     .buttonStyle(.plain).accessibilityLabel(Text(verbatim: a)).accessibilityAddTraits(world.accent == a ? .isSelected : []).accessibilityIdentifier("accent-\(a)")
                 }
-                Picker("Words", selection: value(\.dark)) { Text("Light words").tag(true); Text("Dark words").tag(false) }
+                Picker("Words", selection: words) { Text("Light words").tag(true); Text("Dark words").tag(false) }
                     .pickerStyle(.segmented).frame(maxWidth: 230).accessibilityIdentifier("myWorldDark")
             }
             HStack(spacing: 20) {
@@ -216,6 +216,7 @@ struct MyWorldEditor: View {
         }
         .onAppear { load() }
         .onChange(of: world.id) { _, _ in load() }
+        .onChange(of: world.dark) { _, _ in load() }   // the colours to choose from follow the words
         .confirmationDialog(Text("Delete this background?"), isPresented: $asking, titleVisibility: .visible) {
             Button("Delete", role: .destructive, action: onDelete).accessibilityIdentifier("myWorldDeleteConfirm")
             Button("Cancel", role: .cancel) {}
@@ -233,7 +234,7 @@ struct MyWorldEditor: View {
         name = world.name
         brightness = world.brightness
         let card = WorldLibrary.shared.postcard(world.id)?.cgImage
-        var list = card.map { MyWorldMaker.Colours(of: $0).accents } ?? []
+        var list = card.map { MyWorldMaker.Colours(of: $0, dark: world.dark).accents } ?? []
         if !list.contains(world.accent) { list.insert(world.accent, at: 0) }
         accents = Array(list.prefix(6))
     }
@@ -243,6 +244,14 @@ struct MyWorldEditor: View {
         edit(&w)
         guard w != world else { return }
         try? WorldLibrary.shared.save(w)
+    }
+
+    /// Light words need dark cards under them, and dark words light ones: the colours are taken from the picture once more.
+    private var words: Binding<Bool> {
+        Binding(get: { world.dark }, set: { v in
+            guard v != world.dark else { return }
+            change { $0.wear(dark: v, card: WorldLibrary.shared.postcard($0.id)?.cgImage) }
+        })
     }
 
     private func value<V: Equatable>(_ path: WritableKeyPath<MyWorld, V>) -> Binding<V> {

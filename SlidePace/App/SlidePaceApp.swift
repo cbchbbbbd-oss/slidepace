@@ -29,10 +29,23 @@ enum LaunchOptions {
     static var resetData: Bool { arguments.contains("-resetData") }
     static var seedDemo: Bool { arguments.contains("-seedDemo") }
     static var driveTestFolder: Bool { arguments.contains("-driveTestFolder") }
+    /// The system's own notifications and alarms are used in a test too, and it answers the questions about them.
+    static var realNotices: Bool { arguments.contains("-realNotices") }
     /// Makes every countdown this short, so a test can wait for the bell.
     static var countdownSeconds: Int? { value(after: "-countdownSeconds").flatMap(Int.init) }
     /// The same for the breaks of a Pomodoro.
     static var restSeconds: Int? { value(after: "-restSeconds").flatMap(Int.init) }
+    /// Stops this long are asked about, so a test needn't wait for a minute.
+    static var askAfterSeconds: Double? { value(after: "-askAfterSeconds").flatMap(Double.init) }
+    /// The demo history has nothing in it for today.
+    static var idleToday: Bool { arguments.contains("-idleToday") }
+    /// The demo history has stops in it.
+    static var demoStops: Bool { arguments.contains("-demoStops") }
+    /// A kingdom that is there already, as the test wrote it down.
+    static var realm: [RealmEvent] {
+        guard isUITest, let t = ProcessInfo.processInfo.environment["SP_REALM"] else { return [] }
+        return (try? JSONDecoder().decode([RealmEvent].self, from: Data(t.utf8))) ?? []
+    }
     static func value(after flag: String) -> String? {
         guard let i = arguments.firstIndex(of: flag), i + 1 < arguments.count else { return nil }
         return arguments[i + 1]

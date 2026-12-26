@@ -25,7 +25,9 @@ class SlidePaceUITestCase: XCTestCase {
     func wait(_ id: String, timeout: TimeInterval = 8, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
         let e = el(id)
         if !e.waitForExistence(timeout: min(timeout, 6)) { reveal(e) }
-        XCTAssertTrue(e.waitForExistence(timeout: max(1, timeout - 3)), "missing element \(id)", file: file, line: line)
+        let there = e.waitForExistence(timeout: max(1, timeout - 3))
+        if !there { shot("missing-\(id)"); print("nothing called \(id) in:\n\(app.debugDescription)") }
+        XCTAssertTrue(there, "missing element \(id)", file: file, line: line)
         return e
     }
 
@@ -40,7 +42,8 @@ class SlidePaceUITestCase: XCTestCase {
 
     func tap(_ id: String, file: StaticString = #filePath, line: UInt = #line) {
         let e = wait(id, file: file, line: line)
-        e.tap()
+        // the page behind a sheet can hold something of the same name: the one in front is meant
+        if !e.isHittable, let front = app.descendants(matching: .any).matching(identifier: id).allElementsBoundByIndex.last(where: \.isHittable) { front.tap() } else { e.tap() }
     }
 
     func label(_ id: String) -> String { el(id).label }
@@ -50,6 +53,7 @@ class SlidePaceUITestCase: XCTestCase {
         let p = NSPredicate(format: "label == %@", value)
         let r = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: p, object: e)], timeout: timeout)
         if r != .completed, e.exists, e.label == value { return }   // a slow machine: right, only later than the clock allowed
+        if r != .completed { shot("wrong-\(id)") }
         XCTAssertEqual(r, .completed, "\(id) is '\(e.exists ? e.label : "<missing>")', expected '\(value)'", file: file, line: line)
     }
 
@@ -58,6 +62,7 @@ class SlidePaceUITestCase: XCTestCase {
         let p = NSPredicate(format: "label CONTAINS[c] %@", value)
         let r = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: p, object: e)], timeout: timeout)
         if r != .completed, e.exists, e.label.localizedCaseInsensitiveContains(value) { return }
+        if r != .completed { shot("wrong-\(id)") }
         XCTAssertEqual(r, .completed, "\(id) is '\(e.exists ? e.label : "<missing>")', expected to contain '\(value)'", file: file, line: line)
     }
 
@@ -77,6 +82,12 @@ class SlidePaceUITestCase: XCTestCase {
             if el(id).waitForExistence(timeout: 2) { return }
         }
         XCTFail("no segment shows \(id)", file: file, line: line)
+    }
+
+    /// Waits until this is written somewhere on the screen.
+    func waitText(_ text: String) {
+        let t = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+        XCTAssertTrue(t.waitForExistence(timeout: 6), "\(text) is on the page")
     }
 
     func waitGone(_ id: String, timeout: TimeInterval = 6, file: StaticString = #filePath, line: UInt = #line) {
@@ -105,6 +116,8 @@ class SlidePaceUITestCase: XCTestCase {
     func type(into id: String, _ text: String, clear: Bool = false) {
         let f = wait(id)
         f.tap()
+        // a slow machine: the field was touched, but the keyboard is not its own yet
+        for _ in 0..<4 where !((f.value(forKey: "hasKeyboardFocus") as? Bool) ?? true) { sleep(1); if !((f.value(forKey: "hasKeyboardFocus") as? Bool) ?? true) { f.tap() } }
         if clear, let current = f.value as? String, !current.isEmpty {
             f.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count + 2))
         }
@@ -249,7 +262,7 @@ final class FlowUITests: SlidePaceUITestCase {
 
         // Session screen
         wait("timerLabel", timeout: 10)
-        waitLabel("sessionFile", equals: "Lecture 3 - Inflammation")
+        waitLabel("nowFile", equals: "Lecture 3 - Inflammation")
         waitLabel("slideNumber", equals: "Slide 1")
         XCTAssertFalse(el("undoButton").isEnabled)
         // Limit −/+ inside the session
