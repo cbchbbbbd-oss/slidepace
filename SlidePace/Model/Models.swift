@@ -81,14 +81,19 @@ struct Subject: Identifiable, Codable, Hashable {
     var preferredMode: StudyMode = .slides
     /// The picture you chose for it (nil: the one that suits its name).
     var icon: String? = nil
+    /// A colour that is not in the palette, as the cloth of a book has it. It is never written down.
+    var tint: String? = nil
+    private enum CodingKeys: String, CodingKey { case id, name, colorIndex, secondsPerSlide, createdAt, archived, preferredMode, icon }
 
-    var color: Color { Palette.color(colorIndex) }
-    var uiColor: UIColor { Palette.uiColor(colorIndex) }
+    var color: Color { Color(uiColor: uiColor) }
+    var uiColor: UIColor { tint.flatMap(Palette.cloth) ?? Palette.uiColor(colorIndex) }
 
     /// Study time with no subject chosen. The id is the same on every iPad, so a restore never makes a second one.
     static let generalID = UUID(uuidString: "5C1DE9AC-0000-4000-8000-000000000001")!
     static let generalName = "General study"
     var isGeneral: Bool { id == Subject.generalID }
+    /// It stands for a book you read, not for something you study.
+    var isBook: Bool { tint != nil }
 
     init(id: UUID = UUID(), name: String, colorIndex: Int, secondsPerSlide: Int, createdAt: Date = Date(),
          archived: Bool = false, preferredMode: StudyMode = .slides) {
@@ -136,6 +141,10 @@ struct StudySession: Identifiable, Codable, Hashable {
     var parts: [StudyPart]? = nil
     /// How long the app expected this to take, when it ran by your own pace.
     var expectedSeconds: Int? = nil
+    /// Every stop in it.
+    var pauses: [StudyPause]? = nil
+    /// It was one stretch of a longer sitting (another subject came before or after it, on the same clock).
+    var sitting: Sitting? = nil
 
     /// The subject's name as shown on screen.
     var shownSubject: String { subjectID == Subject.generalID ? Lang.t(Subject.generalName) : subjectName }
@@ -165,7 +174,7 @@ struct StudySession: Identifiable, Codable, Hashable {
 
     enum CodingKeys: String, CodingKey {
         case id, subjectID, subjectName, fileName, startedAt, endedAt, activeSeconds, laps, targetSeconds
-        case mode, pagesPlanned, pagesDone, note, source, forestPlantID, withered, recovered, committeeID, method, parts, expectedSeconds
+        case mode, pagesPlanned, pagesDone, note, source, forestPlantID, withered, recovered, committeeID, method, parts, expectedSeconds, pauses, sitting
     }
 
     init(from d: Decoder) throws {
@@ -191,6 +200,8 @@ struct StudySession: Identifiable, Codable, Hashable {
         method = try c.decodeIfPresent(String.self, forKey: .method)
         parts = try c.decodeIfPresent([StudyPart].self, forKey: .parts)
         expectedSeconds = try c.decodeIfPresent(Int.self, forKey: .expectedSeconds)
+        pauses = try c.decodeIfPresent([StudyPause].self, forKey: .pauses)
+        sitting = try c.decodeIfPresent(Sitting.self, forKey: .sitting)
     }
 
     func encode(to e: Encoder) throws {
@@ -215,6 +226,8 @@ struct StudySession: Identifiable, Codable, Hashable {
         try c.encodeIfPresent(method, forKey: .method)
         try c.encodeIfPresent(parts, forKey: .parts)
         try c.encodeIfPresent(expectedSeconds, forKey: .expectedSeconds)
+        try c.encodeIfPresent(pauses, forKey: .pauses)
+        try c.encodeIfPresent(sitting, forKey: .sitting)
     }
 }
 
@@ -254,7 +267,15 @@ struct LiveSnapshot: Codable, Equatable {
     /// By your own pace: what was expected, whether the clock goes on after it, and the slides done so far.
     var expected: Int? = nil
     var goesPast: Bool? = nil
-    var count: Int? = nil
+    /// What was studied when, the stops so far, and since when it is standing still.
+    var legs: [StudyLeg]? = nil
+    var pauses: [StudyPause]? = nil
+    var pausedAt: Date? = nil
+    var pausedFor: String? = nil
+    var jots: [Jot]? = nil
+    /// The book that is being read, and the page it was opened at.
+    var book: UUID? = nil
+    var fromPage: Int? = nil
 
     func asSession() -> StudySession {
         let m = mode ?? .slides
@@ -274,6 +295,8 @@ struct LiveSnapshot: Codable, Equatable {
         s.method = method
         s.fill(with: parts ?? [])
         s.expectedSeconds = expected
+        s.pauses = pauses
+        s.note = (jots ?? []).map(\.line).joined(separator: "\n")
         return s
     }
 }
@@ -293,6 +316,13 @@ enum Palette {
     static func wrap(_ i: Int) -> Int { ((i % count) + count) % count }
     static func color(_ i: Int) -> Color { let c = rgb[wrap(i)]; return Color(red: c.0, green: c.1, blue: c.2) }
     static func uiColor(_ i: Int) -> UIColor { let c = rgb[wrap(i)]; return UIColor(red: c.0, green: c.1, blue: c.2, alpha: 1) }
+    /// The colour of a book's cloth, light enough to write and draw with on a dark screen.
+    static func cloth(_ hex: String) -> UIColor? {
+        guard let c = Color(hex: hex) else { return nil }
+        var h: CGFloat = 0, s: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        UIColor(c).getHue(&h, saturation: &s, brightness: &b, alpha: &a)
+        return UIColor(hue: h, saturation: min(0.72, s), brightness: max(0.74, b), alpha: 1)
+    }
     static let over = Color(red: 0.94, green: 0.30, blue: 0.27)
     static let overUI = UIColor(red: 0.94, green: 0.30, blue: 0.27, alpha: 1)
     static let under = Color(red: 0.20, green: 0.66, blue: 0.40)
