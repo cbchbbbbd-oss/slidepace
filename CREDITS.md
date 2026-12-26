@@ -31,7 +31,10 @@ Changed pictures whose original is under CC BY-SA 4.0 are themselves under CC BY
 | Turquoise Shore | Nattu Adnan | [Unsplash](https://unsplash.com/license) |
 | Coffee House | Kari Shea | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Painted icons | Fluent Emoji, Microsoft | [MIT](https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE) |
-| Lettering | Silkscreen, Bricolage Grotesque, Fraunces, Cinzel, Reem Kufi, Zen Maru Gothic, Alexandria, Instrument Serif, Chakra Petch | [SIL OFL 1.1](https://openfontlicense.org) |
+| Lettering | Silkscreen, Bricolage Grotesque, Fraunces, Cinzel, Reem Kufi, Zen Maru Gothic, Alexandria, Instrument Serif, Chakra Petch, Libre Caslon, Playfair Display, UnifrakturCook, Amiri | [SIL OFL 1.1](https://openfontlicense.org) |
+| The sound of paper | “RPG Audio”, [Kenney](https://kenney.nl) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| The library | drawn with [three.js](https://threejs.org), words divided by [hyphen](https://github.com/ytiurin/hyphen) | MIT, ISC (`SlidePace/Resources/Library/LICENSES.txt`) |
+| The kingdom | drawn with [three.js](https://threejs.org); many of its houses, trees, animals and people began as models by [Quaternius](https://quaternius.com); sounds by [Kenney](https://kenney.nl), [rubberduck](https://opengameart.org/users/rubberduck) and others of OpenGameArt | MIT (`SlidePace/Resources/Realm/LICENSES.txt`), CC0 (`Realm/CREDITS.md`) |
 
 The pictures were gathered from the wallpaper collections of elementary OS, Pop!_OS, Budgie, KDE and others on GitHub.
 Two tools helped to prepare them and are not part of the app: Real-ESRGAN (BSD 3-Clause) and Depth Anything V2 Small (Apache 2.0).

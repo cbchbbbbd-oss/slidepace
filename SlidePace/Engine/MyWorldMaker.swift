@@ -224,7 +224,8 @@ enum MyWorldMaker {
         var card: String
         var accents: [String]
 
-        init(of image: CGImage) {
+        /// `dark`: you chose light words (true) or dark ones, whatever the picture suggests; the cards under them follow.
+        init(of image: CGImage, dark wanted: Bool? = nil) {
             let n = 40
             var px = [UInt8](repeating: 0, count: n * n * 4)
             px.withUnsafeMutableBytes { raw in
@@ -245,7 +246,7 @@ enum MyWorldMaker {
                 hues[k].weight += w; hues[k].h += Double(h) * w; hues[k].s += Double(s) * w; hues[k].b += Double(v) * w
             }
             let count = Double(n * n)
-            dark = light / count < 0.62
+            dark = wanted ?? (light / count < 0.62)
             var h: CGFloat = 0, s: CGFloat = 0
             UIColor(red: sum.0 / count, green: sum.1 / count, blue: sum.2 / count, alpha: 1).getHue(&h, saturation: &s, brightness: nil, alpha: nil)
             let night = dark

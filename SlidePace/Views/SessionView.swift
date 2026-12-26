@@ -20,22 +20,63 @@ struct SessionScreen: View {
     @State private var tapPulse = false
     /// Writing in the break: the keyboard needs the room of the buttons.
     @State private var writing = false
+    /// "What's next?" is open: after a finished file, or to change to something else.
+    @State private var next: Turn?
+    @State private var parking = false
+    /// How the last finished file went, for a moment.
+    @State private var praise: String?
     @Environment(\.theme) private var theme
     @Environment(\.colorScheme) private var scheme
     @ObservedObject private var settings = AppSettings.shared
     @ObservedObject private var world = WorldEngine.shared
     @EnvironmentObject private var store: Store
 
+    private enum Turn: String, Identifiable { case finished, change; var id: String { rawValue } }
     private var accent: Color { engine.subject.color }
+
+    /// What stands under the clock at this moment.
+    private enum Row { case pace, countdown, stopwatch, limit, paused, question, now, files, rounds, laps, praise, book }
+    private var lines: [Row] {
+        var l: [Row] = []
+        guard controller.rest == nil else { return controller.pomodoro == nil ? [] : [.rounds] }
+        let paused = engine.pausedAt != nil && !engine.isComplete
+        if controller.perSlide != nil { l.append(.pace) }
+        if paused { l.append(.paused) } else if controller.question != nil { l.append(.question) } else if controller.perSlide == nil { l.append(engine.isCountdown ? .countdown : engine.isStopwatch ? .stopwatch : .limit) }
+        if praise != nil && !paused { l.append(.praise) }
+        if controller.book != nil { l.append(.book); return l }
+        if !(engine.isComplete && controller.perSlide != nil) { l.append(.now) }
+        if controller.parts.count > 1 && !paused { l.append(.files) }
+        if controller.pomodoro != nil { l.append(.rounds) }
+        if engine.hasSlides && !engine.completedLaps.isEmpty { l.append(.laps) }
+        return l
+    }
+    private func height(_ r: Row) -> CGFloat {
+        switch r {
+        case .pace: return 98
+        case .countdown: return engine.isComplete ? 60 : 78
+        case .stopwatch: return 42
+        case .limit: return 78
+        case .paused: return 128
+        case .question: return 132
+        case .now: return 66
+        case .files: return 38
+        case .rounds, .laps: return 32
+        case .praise: return 24
+        case .book: return 92
+        }
+    }
     private var targetBinding: Binding<Int> {
         Binding(get: { Int(engine.target) }, set: { controller.setTarget($0) })
     }
 
     var body: some View {
         GeometryReader { geo in
-            let compact = geo.size.width < 520
-            let dial = min(geo.size.width - (compact ? 40 : 120), geo.size.height * (compact ? 0.46 : 0.52), 560)
-            VStack(spacing: compact ? 12 : 20) {
+            let compact = geo.size.width < 520, gap: CGFloat = compact ? 12 : 16
+            let rows = lines
+            // the clock takes the room that the lines under it leave
+            let room = geo.size.height - (compact ? 20 : 36) - (compact ? 92 : 98) - (compact ? 60 : 74) - rows.reduce(0) { $0 + height($1) + gap } - gap * 2
+            let dial = min(geo.size.width - (compact ? 40 : 120), geo.size.height * (compact ? 0.46 : 0.54), controller.rest == nil ? room : .infinity, 560)
+            VStack(spacing: gap) {
                 topBar(compact: compact)
                 Spacer(minLength: 0)
                 if let rest = controller.rest {
@@ -43,8 +84,18 @@ struct SessionScreen: View {
                 } else {
                     TimerDial(engine: engine, color: accent, diameter: max(180, dial), pulse: tapPulse,
                               onTap: tapDial, onLongPress: { controller.toggleFloating() })
-                    if controller.perSlide != nil { SlideCounter(controller: controller, engine: engine, tint: accent) } else if engine.isCountdown { countdownRow } else if engine.isStopwatch { stopwatchRow } else { paceRow(compact: compact) }
-                    if controller.parts.count > 1 && controller.perSlide == nil { filesRow }
+                    if rows.contains(.pace) { SlideCounter(controller: controller, engine: engine, tint: accent) }
+                    if rows.contains(.paused) { PausePanel(controller: controller, engine: engine, tint: accent) }
+                    if rows.contains(.question), let q = controller.question { StopQuestion(controller: controller, stop: q, tint: accent) }
+                    if rows.contains(.countdown) { countdownRow }
+                    if rows.contains(.stopwatch) { stopwatchRow }
+                    if rows.contains(.limit) { paceRow(compact: compact) }
+                    if let praise, rows.contains(.praise) { FinishLine(text: praise).transition(.opacity) }
+                    if rows.contains(.now) {
+                        NowBar(controller: controller, engine: engine, tint: accent, compact: compact, onFinish: finishFile) { next = controller.current?.finished == true ? .finished : .change }
+                    }
+                    if rows.contains(.files) { FileRail(controller: controller, tint: accent) }
+                    if rows.contains(.book) { ReadingBar(controller: controller, engine: engine, compact: compact) }
                 }
                 Spacer(minLength: 0)
                 if !writing {
@@ -54,17 +105,37 @@ struct SessionScreen: View {
                 }
             }
             .padding(.horizontal, compact ? 14 : 32)
-            .padding(.vertical, compact ? 10 : 20)
+            .padding(.vertical, compact ? 10 : 18)
             .frame(width: geo.size.width, height: geo.size.height)
         }
+        .onChange(of: controller.askedToEnd, initial: true) { _, _ in endAsAsked() }
+        .onChange(of: engine.isComplete) { _, _ in endAsAsked() }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in writing = controller.rest != nil && !confirmEnd }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in writing = false }
         .background(background.ignoresSafeArea())
-        .overlay { if engine.isComplete && controller.pomodoro.map({ $0.isLast(controller.round) }) ?? true { Burst(colors: [accent, ChallengesPanel.gold, theme.accent, .white, .pink]).ignoresSafeArea() } }
+        .overlay { if engine.isComplete && controller.pomodoro.map({ $0.isLast(controller.round) }) ?? true { Burst(colors: [accent]).ignoresSafeArea() } }
         .overlay(alignment: .bottomLeading) { probes }
         .sheet(isPresented: $confirmEnd) {
-            EndSessionSheet(engine: engine, parts: controller.parts, accent: accent, savedRounds: controller.savedRounds, byItself: controller.byItself, onSave: { r in
-                controller.end(pagesDone: r.pages, note: r.note, finishedLesson: r.finishedLesson, subject: r.subject, lesson: r.lesson, parts: r.parts, ways: r.ways, leaveOutPast: r.leaveOutPast)
+            if let book = controller.book {
+                EndReadingSheet(controller: controller, book: store.book(book.id) ?? book, onSave: { finished in
+                    // a book that is finished is shown in its place among the others
+                    if finished { LibraryBell.shared.after = book.id.uuidString }
+                    confirmEnd = false
+                    onClose()
+                }, onDiscard: controller.canDiscard ? {
+                    controller.discard()
+                    confirmEnd = false
+                    onClose()
+                } : nil, onGoOn: {
+                    controller.goOn(resume: !pausedBeforeEnd)
+                    confirmEnd = false
+                })
+                .interactiveDismissDisabled()
+                .environmentObject(store)
+                .appEnvironment(AppSettings.shared)
+            } else {
+            EndSessionSheet(controller: controller, accent: accent, onSave: { r in
+                controller.end(pagesDone: r.pages, note: r.note, finishedLesson: r.finishedLesson, subject: r.subject, lesson: r.lesson, parts: r.parts, ways: r.ways, leaveOutPast: r.leaveOutPast, reasons: r.reasons)
                 confirmEnd = false
                 onClose()
             }, onDiscard: controller.canDiscard ? {
@@ -78,6 +149,19 @@ struct SessionScreen: View {
             .interactiveDismissDisabled()
             .environmentObject(store)
             .appEnvironment(AppSettings.shared)
+            }
+        }
+        .sheet(item: $next) { t in
+            NextSheet(controller: controller, finished: t == .finished) { DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { end() } }
+                .environmentObject(store)
+                .appEnvironment(AppSettings.shared)
+        }
+        .sheet(isPresented: $parking) { ParkSheet(controller: controller, tint: accent).appEnvironment(AppSettings.shared) }
+        .onChange(of: controller.current?.id) { _, _ in tellHowItWent() }
+        .task(id: praise) {
+            guard praise != nil else { return }
+            try? await Task.sleep(for: .seconds(LaunchOptions.isUITest ? 60 : 9))
+            if !Task.isCancelled { withAnimation(.easeInOut(duration: 0.4)) { praise = nil } }
         }
         .alert(Text("Your session kept running"), isPresented: Binding(get: { engine.gap != nil }, set: { _ in })) {
             Button("Count that time") { engine.keepGap() }.accessibilityIdentifier("gapKeep")
@@ -129,12 +213,10 @@ struct SessionScreen: View {
                             .accessibilityIdentifier("sessionMethod")
                     }
                 }
-                if !engine.fileName.isEmpty && controller.parts.count < 2 {
-                    Text(engine.fileName).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
-                        .accessibilityIdentifier("sessionFile")
-                }
                 Group {
-                    if !engine.hasSlides {
+                    if controller.book != nil {
+                        Text(Lang.f("Read for %@", Fmt.clock(engine.activeSeconds)))
+                    } else if !engine.hasSlides {
                         Text("\(Fmt.clock(engine.activeSeconds)) studied")
                     } else {
                         Text("\(Fmt.clock(engine.activeSeconds)) studied · avg \(engine.averageLap.map { Fmt.clock($0) } ?? "–")")
@@ -143,11 +225,29 @@ struct SessionScreen: View {
                 .font(.footnote.monospacedDigit())
                 .foregroundStyle(.secondary)
                 .accessibilityIdentifier("sessionStats")
-                Text(Lang.f("Today %@", Fmt.duration(controller.today)))
+                Text(Lang.f(controller.book == nil ? "Today %@" : "Read today: %@", Fmt.duration(controller.today)))
                     .font(.footnote.weight(.semibold).monospacedDigit()).foregroundStyle(.secondary)
                     .accessibilityIdentifier("sessionToday")
             }
             Spacer(minLength: 8)
+            if controller.rest == nil {
+                Button { parking = true } label: {
+                    Image(systemName: "square.and.pencil")
+                        .font(.system(size: 17, weight: .semibold))
+                        .frame(width: 42, height: 42)
+                        .background(CardBackground(radius: 21))
+                        .foregroundStyle(theme.accent)
+                        .overlay(alignment: .topTrailing) {
+                            if !controller.jots.isEmpty {
+                                Text(verbatim: Fmt.num(controller.jots.count)).font(.system(size: 11, weight: .bold).monospacedDigit()).foregroundStyle(.white)
+                                    .frame(minWidth: 18, minHeight: 18).background(Circle().fill(accent)).offset(x: 4, y: -4)
+                            }
+                        }
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Park a thought"))
+                .accessibilityIdentifier("parkButton")
+            }
             Button { controller.muted.toggle() } label: {
                 Image(systemName: controller.muted ? "speaker.slash.fill" : "speaker.wave.2.fill")
                     .font(.system(size: 17, weight: .semibold))
@@ -247,6 +347,30 @@ struct SessionScreen: View {
         confirmEnd = true
     }
 
+    /// The notification that your time is up was tapped: straight to saving. What is open closes first.
+    private func endAsAsked() {
+        guard controller.askedToEnd, engine.isComplete || engine.isPast, controller.rest == nil else { return }
+        controller.askedToEnd = false
+        guard !confirmEnd else { return }
+        let open = next != nil || parking
+        next = nil
+        parking = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + (open ? 0.8 : 0.2)) { if !confirmEnd { end() } }
+    }
+
+    /// The file that is on is done: the next one that waits begins, or you choose.
+    private func finishFile() {
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        var asks = false
+        withAnimation(.snappy(duration: 0.3)) { asks = controller.finishFile() }
+        if asks { next = .finished }
+    }
+
+    private func tellHowItWent() {
+        guard let p = controller.justFinished, p.id != controller.current?.id, controller.measured else { return }
+        withAnimation(.snappy(duration: 0.3)) { praise = FinishLine.words(p, seconds: controller.seconds(on: p), usual: controller.pace(of: p)) }
+    }
+
     private func tapDial() {
         if engine.isComplete { SoundPlayer.shared.stopRinging() } else if engine.hasSlides { controller.nextSlide() } else { controller.togglePause() }
         tapPulse.toggle()
@@ -256,8 +380,8 @@ struct SessionScreen: View {
         VStack(spacing: 8) {
             if engine.isComplete {
                 HStack(spacing: 12) {
-                    ArtIcon(name: "medal", size: 40)
-                    Text("You went all the way. This one counts for your awards.").font(.headline).fixedSize(horizontal: false, vertical: true)
+                    ArtIcon(name: controller.book == nil ? "medal" : "lantern", size: 40)
+                    Text(controller.book == nil ? "You went all the way. This one counts for your awards." : "Your reading time is over. Which page did you get to?").font(.headline).fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.horizontal, 18).padding(.vertical, 10)
                 .background(CardBackground(radius: min(24, theme.radius)))
@@ -281,25 +405,13 @@ struct SessionScreen: View {
                 }
                 .padding(.leading, 18).padding(.trailing, engine.canExtend ? 8 : 18).padding(.vertical, 8)
                 .background(CardBackground(radius: min(26, theme.radius)))
-                Text(engine.reachedTarget != nil ? "Your awards are already safe. Stop whenever you like." : "Reach the bell and it counts for your awards")
-                    .font(.footnote).foregroundStyle(.secondary)
-            }
-        }
-    }
-
-    /// Tick a file off the moment you finish it. The last step asks about all of them again.
-    private var filesRow: some View {
-        FlowLayout(spacing: 8) {
-            ForEach(Array(controller.parts.enumerated()), id: \.element.id) { i, p in
-                PickChip(title: p.name, symbol: p.finished ? "checkmark.seal.fill" : "doc.text", on: p.finished, tint: accent) {
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                    controller.parts[i].finished.toggle()
-                    controller.parts[i].done = controller.parts[i].finished ? p.pages : nil
+                NoticesOffRow()
+                if controller.book == nil {
+                    Text(engine.reachedTarget != nil ? "Your awards are already safe. Stop whenever you like." : "Reach the bell and it counts for your awards")
+                        .font(.footnote).foregroundStyle(.secondary)
                 }
-                .accessibilityIdentifier("liveFile-\(i)")
             }
         }
-        .frame(maxWidth: 860)
     }
 
     private func roundsRow(_ plan: Pomodoro) -> some View {
@@ -354,6 +466,9 @@ struct SessionScreen: View {
                 TestProbe(id: "isComplete", value: engine.isComplete ? "yes" : "no")
                 TestProbe(id: "roundNow", value: Fmt.num(controller.round))
                 TestProbe(id: "roundsSaved", value: Fmt.num(controller.savedRounds))
+                TestProbe(id: "stopsCounted", value: Fmt.num(engine.pauses.count))
+                TestProbe(id: "stopReason", value: engine.pausedFor ?? engine.pauses.last?.reason ?? "-")
+                TestProbe(id: "legsCounted", value: Fmt.num(controller.legs.count))
                 TestProbe(id: "resting", value: controller.rest.map { $0.over ? "over" : "yes" } ?? "no")
                 TestProbe(id: "worldDim", value: world.dim ? "yes" : "no")
                 TestProbe(id: "worldState", value: world.state)
@@ -408,10 +523,10 @@ struct TimerDial: View {
     @Environment(\.colorScheme) private var scheme
 
     private var status: LocalizedStringKey {
-        if engine.isComplete { return "Done" }
+        if engine.isComplete { return "Complete" }
         if engine.isPaused { return "Paused" }
         if engine.isPast { return "Extra time" }
-        if engine.isStopwatch { return "Studying" }
+        if engine.isStopwatch { return engine.subject.isBook ? "Reading" : "Studying" }
         return engine.isOver ? "Flip the slide" : "Remaining"
     }
 
@@ -428,6 +543,8 @@ struct TimerDial: View {
         let share = engine.isCountdown ? (done ? 1 : 1 - engine.progress) : engine.progress
         let color = done ? ChallengesPanel.gold : color
         let line = max(5, diameter * 0.016)
+        // the time is up: what was reached stands there, and not a zero
+        let figures = engine.isComplete ? Fmt.clock(engine.activeSeconds) : engine.displayTime, size = diameter * (figures.count > 5 ? 0.17 : 0.235)
         ZStack {
             Circle()
                 .fill(theme.cardColor.opacity(scheme == .dark ? 0.70 : 0.82))
@@ -447,12 +564,12 @@ struct TimerDial: View {
                     .textCase(.uppercase)
                     .foregroundStyle(done ? ChallengesPanel.gold : over && !engine.isPaused ? Palette.over : .secondary)
                     .accessibilityIdentifier("dialStatus")
-                SteadyClock(text: engine.displayTime, size: diameter * (engine.displayTime.count > 5 ? 0.17 : 0.235))
-                    .font(theme.numberFont(diameter * (engine.displayTime.count > 5 ? 0.17 : 0.235)))
+                SteadyClock(text: figures, size: size)
+                    .font(theme.numberFont(size))
                     .foregroundStyle(over ? Palette.over : (engine.isPaused && !done ? Color.secondary : Color.primary))
-                    .animation(WorldEngine.shared.lively ? .snappy(duration: 0.25) : nil, value: engine.displayTime)
+                    .animation(WorldEngine.shared.lively ? .snappy(duration: 0.25) : nil, value: figures)
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(Text(verbatim: engine.displayTime))
+                    .accessibilityLabel(Text(verbatim: figures))
                     .accessibilityIdentifier("timerLabel")
                 Text(verbatim: subtitle)
                     .font(theme.titleFont(max(15, diameter * 0.052)))
@@ -550,16 +667,15 @@ struct EndResult {
     var ways: [StudyWay] = []
     var parts: [StudyPart] = []
     var leaveOutPast = false
+    /// What the stops were for, by the moment they began.
+    var reasons: [Date: String] = [:]
 }
 
 /// Last step of a session: how far you got in each file, how you studied, a note. All of it can be skipped; every session is saved.
 struct EndSessionSheet: View {
+    let controller: SessionController
     @ObservedObject var engine: SessionEngine
     let accent: Color
-    /// Rounds of this Pomodoro that are saved already.
-    let savedRounds: Int
-    /// This round began without you.
-    let byItself: Bool
     let onSave: (EndResult) -> Void
     /// Only in the first minute: leave without saving.
     let onDiscard: (() -> Void)?
@@ -576,16 +692,26 @@ struct EndSessionSheet: View {
     @State private var parts: [StudyPart]
     /// The time after the bell was study time.
     @State private var countPast = true
+    @State private var reasons: [Date: String] = [:]
+    @State private var stopsOpen = false
     @FocusState private var pagesFocused: Bool
+
+    /// Rounds of this Pomodoro that are saved already.
+    private var savedRounds: Int { controller.savedRounds }
+    /// This round began without you.
+    private var byItself: Bool { controller.byItself }
+    /// The clock knows what each file took, because you went from one to the next.
+    private var measured: Bool { controller.measured }
+    /// The files, one by one. With a single one its slides are asked below, together with the note.
+    private var several: Bool { measured || parts.count > 1 }
 
     private var general: Bool { engine.subject.isGeneral }
     private var chosen: Subject? { subjectID.flatMap { store.subject($0) } }
 
-    init(engine: SessionEngine, parts: [StudyPart] = [], accent: Color, savedRounds: Int = 0, byItself: Bool = false,
-         onSave: @escaping (EndResult) -> Void, onDiscard: (() -> Void)? = nil, onKeepStudying: @escaping () -> Void) {
+    init(controller: SessionController, accent: Color, onSave: @escaping (EndResult) -> Void, onDiscard: (() -> Void)? = nil, onKeepStudying: @escaping () -> Void) {
+        let engine = controller.engine, parts = controller.asked
+        self.controller = controller
         self.onDiscard = onDiscard
-        self.savedRounds = savedRounds
-        self.byItself = byItself
         _ways = State(initialValue: engine.ways)
         _parts = State(initialValue: parts)
         self.engine = engine
@@ -602,7 +728,14 @@ struct EndSessionSheet: View {
 
     private var pages: Int? { Int(pagesText.trimmed).flatMap { $0 >= 0 ? $0 : nil } }
     /// The files with what was said about them.
-    private var said: [StudyPart] { parts.count == 1 ? [StudyPart(name: parts[0].name, pages: parts[0].pages, done: pages, finished: finishedLesson)] : parts }
+    private var said: [StudyPart] {
+        guard !several, var only = parts.first else { return parts }
+        only.done = pages
+        only.finished = finishedLesson
+        return [only]
+    }
+    /// Stops worth a word. The very short ones are only counted.
+    private var stops: [StudyPause] { engine.pauses }
 
     /// What was expected and what it took; and the time after the bell, if nobody was studying any more.
     private var paceSection: some View {
@@ -619,6 +752,40 @@ struct EndSessionSheet: View {
                 .accessibilityIdentifier("countPast")
             }
         }
+    }
+
+    /// The stops of this session, and what each was for if you want to say it.
+    private var stopsSection: some View {
+        Section {
+            DisclosureGroup(isExpanded: $stopsOpen) {
+                ForEach(stops) { p in
+                    let r = PauseReason.read(reasons[p.start] ?? p.reason)
+                    HStack(spacing: 12) {
+                        Text(verbatim: Fmt.time(p.start)).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                        Text(p.seconds < 60 ? Fmt.clock(p.seconds) : Fmt.duration(p.seconds)).font(.system(size: 16, weight: .semibold).monospacedDigit())
+                        Spacer(minLength: 8)
+                        Menu {
+                            ForEach(PauseReason.likely(for: p.seconds, at: p.start, sessions: store.sessions)) { x in
+                                Button { reasons[p.start] = x.name } label: { Label(x.title, systemImage: x.symbol) }
+                            }
+                        } label: {
+                            Label(r?.title ?? Lang.t("What was it?"), systemImage: r?.symbol ?? "questionmark").font(.system(size: 15, weight: .semibold)).lineLimit(1)
+                        }
+                        .tint(r == nil ? .secondary : accent)
+                        .accessibilityIdentifier("endStop-\(stops.firstIndex(of: p) ?? 0)")
+                    }
+                }
+            } label: {
+                HStack {
+                    Label(stops.count == 1 ? Lang.t("One stop") : Lang.f("%@ stops", Fmt.num(stops.count)), systemImage: "pause.circle")
+                    Spacer()
+                    Text(engine.pausedSeconds < 60 ? Fmt.clock(engine.pausedSeconds) : Fmt.duration(engine.pausedSeconds)).monospacedDigit().foregroundStyle(.secondary)
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("endStops")
+            }
+            .tint(accent)
+        } footer: { if !stopsOpen { Text("Not part of your study time. Open it to say what they were for.") } }
     }
 
     /// One more file that you also studied.
@@ -723,22 +890,27 @@ struct EndSessionSheet: View {
                             Text(Fmt.num(engine.slideNumber)).monospacedDigit()
                         }
                     }
-                    if let only = parts.first, parts.count == 1 {
+                    if let only = parts.first, !several {
                         LabeledContent("Lesson") { Text(verbatim: only.name).lineLimit(2) }
                     }
+                    if measured, controller.alone >= 60 { LabeledContent("Without a file") { Text(Fmt.duration(controller.alone)).monospacedDigit() } }
                     if savedRounds > 0 {
                         Label(Lang.f("%@ rounds before this one are saved", Fmt.num(savedRounds)), systemImage: "checkmark.circle").foregroundStyle(.secondary)
                             .accessibilityIdentifier("endRounds")
                     }
                 }
-                if parts.count > 1 {
+                if several && !parts.isEmpty {
                     Section {
-                        ForEach(parts.indices, id: \.self) { i in PartRow(part: $parts[i], index: i, tint: accent) }
-                        if !general { addPart }
+                        ForEach(parts.indices, id: \.self) { i in
+                            let s = parts[i].subject.flatMap { store.subject($0) }
+                            PartRow(part: $parts[i], index: i, tint: s?.color ?? accent, seconds: measured ? controller.seconds(on: parts[i]) : nil, subject: controller.subjects > 1 ? s?.name : nil)
+                        }
+                        if !general && !measured { addPart }
                     } header: { Text("How far did you get?") } footer: { Text("Skip whatever you don't want to say. A finished file counts all of its slides and is ticked off in your plan.") }
                 }
+                if !stops.isEmpty { stopsSection }
                 Section {
-                    if parts.count < 2 { HStack {
+                    if !several { HStack {
                         Text("Slides done")
                         Spacer()
                         Button { step(-1) } label: { stepIcon("minus") }
@@ -758,14 +930,18 @@ struct EndSessionSheet: View {
                             .accessibilityLabel(Text("More slides"))
                     }
                     .environment(\.layoutDirection, .leftToRight) }
-                    if parts.count == 1 || !lesson.isEmpty {
+                    if !several && parts.count == 1 || !lesson.isEmpty {
                         Toggle(isOn: $finishedLesson) {
                             Label("I finished this lesson", systemImage: "checkmark.seal")
                         }
                         .tint(accent)
                         .accessibilityIdentifier("finishedLessonToggle")
                     }
-                    if parts.count < 2 && !general { addPart }
+                    if !several && !general { addPart }
+                    ForEach(controller.jots) { j in
+                        Label { Text(verbatim: j.line).font(.subheadline) } icon: { Image(systemName: "pin.fill").foregroundStyle(accent) }
+                            .accessibilityIdentifier("endJot")
+                    }
                     TextField("Note (optional)", text: $note, axis: .vertical)
                         .lineLimit(1...4)
                         .accessibilityIdentifier("endNoteField")
@@ -788,7 +964,7 @@ struct EndSessionSheet: View {
                 }
             }
             .safeAreaInset(edge: .bottom) {
-                Button { onSave(EndResult(pages: parts.count > 1 ? nil : pages, note: note, finishedLesson: finishedLesson, subject: chosen, lesson: lesson, ways: ways, parts: said, leaveOutPast: engine.isPast && !countPast)) } label: {
+                Button { onSave(EndResult(pages: several ? nil : pages, note: note, finishedLesson: finishedLesson, subject: chosen, lesson: lesson, ways: ways, parts: said, leaveOutPast: engine.isPast && !countPast, reasons: reasons)) } label: {
                     Label(engine.missing > 0 ? "Stop and save the time" : "Save session", systemImage: "checkmark")
                         .font(.headline)
                         .frame(maxWidth: .infinity, minHeight: 34)
