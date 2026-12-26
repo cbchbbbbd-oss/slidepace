@@ -46,17 +46,18 @@ export class Store {
     const n = list[i] = clean({ ...old, ...patch }), e = { at: Math.round(clock.now()) / 1000, fields: [...new Set([...(this.edits.get(kind + id)?.fields ?? []), ...fields])], [kind]: n }; this.edits.set(kind + id, e); this.write([...(kind === 'subject' ? [] : [{ [kind]: n }]), { edit: e }]); this.save(); return n;
   }
   /** Adds everything from the iPad's backup that is not here yet. Records are never removed or overwritten; plans follow the iPad, except for what was changed here since it last looked. `mine`: this laptop's own file, after a new installation. */
-  merge(b, { mine = false } = {}) {
+  merge(b, { mine = false, twin = false } = {}) {
     const r = { sessions: 0, notes: 0, subjects: 0, committees: 0, lessons: 0, coffee: 0, achievements: 0, books: 0, readings: 0, moved: 0 }, was = this.quietly, lines = [], fresh = (have, l) => { const s = new Set(have.map(x => x.id)); return (l ?? []).filter(x => x && x.id && !s.has(x.id)); }; this.quietly = true;
     // what the iPad has taken over by now needs no more telling
     const seen = +(b.settings?.laptopSeen ?? 0) || 0; if (!mine && seen > (this.settled ?? 0)) { this.settled = seen; for (const [k, e] of this.edits) if (e.at <= seen) this.edits.delete(k); }
     if (mine) for (const e of b.changes ?? []) { const k = editKey(e), o = this.edits.get(k); if (e.at > (this.settled ?? 0) && (!o || o.at < e.at)) { this.edits.set(k, e); lines.push({ edit: e }); } }
     for (const [kind, name] of [['subject', 'subjects'], ['committee', 'committees'], ['lesson', 'lessons']]) {
       const list = this[name], add = fresh(list, b[name]); list.push(...add); r[name] = add.length; if (kind !== 'subject') lines.push(...add.map(x => ({ [kind]: x })));
-      if (!mine) { const theirs = new Map((b[name] ?? []).map(x => [x.id, x])); list.forEach((x, i) => { const n = theirs.get(x.id); if (!n) return; const e = this.edits.get(kind + x.id), v = e ? clean({ ...n, ...Object.fromEntries(e.fields.map(k => [k, e[kind][k]])) }) : n; if (equal(v, x)) return; list[i] = v; if (kind !== 'subject') lines.push({ [kind]: v }); r.moved++; }); } else for (const e of this.edits.values()) if (e[kind]) { const i = list.findIndex(x => x.id === e[kind].id); if (i >= 0) list[i] = clean({ ...list[i], ...Object.fromEntries(e.fields.map(k => [k, e[kind][k]])) }); }
+      // an iPad that knows about the pair says field by field what was changed (see ui/pair.js); from its files only new plans are taken
+      if (twin && !mine) { /* nothing more here */ } else if (!mine) { const theirs = new Map((b[name] ?? []).map(x => [x.id, x])); list.forEach((x, i) => { const n = theirs.get(x.id); if (!n) return; const e = this.edits.get(kind + x.id), v = e ? clean({ ...n, ...Object.fromEntries(e.fields.map(k => [k, e[kind][k]])) }) : n; if (equal(v, x)) return; list[i] = v; if (kind !== 'subject') lines.push({ [kind]: v }); r.moved++; }); } else for (const e of this.edits.values()) if (e[kind]) { const i = list.findIndex(x => x.id === e[kind].id); if (i >= 0) list[i] = clean({ ...list[i], ...Object.fromEntries(e.fields.map(k => [k, e[kind][k]])) }); }
       if (kind !== 'subject') list.sort(by('createdAt'));
     }
-    const at = this.edits.get('current')?.current ?? b.currentCommitteeID; if (at && this.committees.some(c => c.id === at) && (!mine || !this.currentCommitteeID)) this.currentCommitteeID = at; else if (!this.currentCommitteeID) this.currentCommitteeID = this.committees.at(-1)?.id ?? null;
+    const at = twin && !mine && this.currentCommitteeID ? null : this.edits.get('current')?.current ?? b.currentCommitteeID; if (at && this.committees.some(c => c.id === at) && (!mine || !this.currentCommitteeID)) this.currentCommitteeID = at; else if (!this.currentCommitteeID) this.currentCommitteeID = this.committees.at(-1)?.id ?? null;
     const cof = fresh(this.coffee, b.coffee); this.coffee.push(...cof); this.coffee.sort(by('date')); lines.push(...cof.map(coffee => ({ coffee }))); r.coffee = cof.length;
     const ach = fresh(this.achievements, b.achievements).filter(a => !this.achievements.some(x => x.key === a.key && (x.detail ?? '') === (a.detail ?? ''))); this.achievements.push(...ach); this.achievements.sort(by('date')); lines.push(...ach.map(achievement => ({ achievement }))); r.achievements = ach.length;
     // of two cards of a book the newer one counts
@@ -68,6 +69,11 @@ export class Store {
     const nts = (b.notes ?? []).filter(n => n && n.id && !this.noteIDs.has(n.id)); for (const n of nts) this.noteIDs.add(n.id); this.notes.push(...nts); this.notes.sort(by('createdAt')); lines.push(...nts.map(note => ({ note }))); r.notes = nts.length;
     this.write(lines, mine); r.total = r.sessions + r.notes + r.subjects + r.committees + r.lessons + r.coffee + r.achievements + r.books + r.readings; if (r.total || r.moved || lines.length) { this.save(); this.evaluate(false); } else this.touch(); this.quietly = was; return r;
   }
+
+  /** Changed on the iPad: these fields and no others, and nothing about it is told back. false: it is not here yet. */
+  takeOver(kind, id, patch) { const list = this[LISTS[kind]], i = list.findIndex(x => x.id === id); if (i < 0) return false; const n = clean({ ...list[i], ...patch }); if (!equal(n, list[i])) { list[i] = n; if (kind !== 'subject') this.write([{ [kind]: n }], false); this.save(); } return true; }
+  /** The old way of telling changes is not needed any more. */
+  forgetEdits() { if (!this.edits.size) return; this.settled = Math.max(this.settled ?? 0, ...[...this.edits.values()].map(e => e.at)); this.edits.clear(); this.save(); }
 
   // MARK: subjects
 

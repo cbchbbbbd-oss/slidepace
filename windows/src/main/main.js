@@ -18,11 +18,11 @@ let main = null, mini = null, tray = null, quitting = false, blocker = null, lib
 function replace(f, data) { fs.mkdirSync(path.dirname(f), { recursive: true }); const t = f + '.new', d = fs.openSync(t, 'w'); try { fs.writeFileSync(d, data); fs.fsyncSync(d); } finally { fs.closeSync(d); } if (fs.existsSync(f)) try { fs.copyFileSync(f, f + '.before'); } catch { /* the old copy is only a spare */ } fs.renameSync(t, f); }
 const read = f => { try { return fs.readFileSync(f, 'utf8'); } catch { return null; } }, whole = t => { try { JSON.parse(t); return true; } catch { return false; } };
 function readData() { const t = read(file('data.json')); if (t && whole(t)) return t; const old = read(file('data.json.before')); return old && whole(old) ? old : null; }
-ipcMain.handle('disk:load', () => ({ data: readData(), ledger: read(file('ledger.jsonl')), live: read(file('live.json')), settings: read(file('settings.json')), places: read(file('places.json')) }));
+ipcMain.handle('disk:load', () => ({ data: readData(), ledger: read(file('ledger.jsonl')), live: read(file('live.json')), settings: read(file('settings.json')), places: read(file('places.json')), twin: read(file('twin.json')) }));
 ipcMain.on('disk:append', (e, text) => { try { fs.mkdirSync(home, { recursive: true }); const d = fs.openSync(file('ledger.jsonl'), 'a'); try { fs.writeSync(d, text); fs.fsyncSync(d); } finally { fs.closeSync(d); } e.returnValue = true; } catch (x) { e.returnValue = x.message; } });
 ipcMain.on('disk:save', (e, text) => { try { replace(file('data.json'), text); e.returnValue = true; } catch (x) { e.returnValue = x.message; } });
 ipcMain.on('disk:live', (e, text) => { try { if (text) replace(file('live.json'), text); else fs.rmSync(file('live.json'), { force: true }); e.returnValue = true; } catch (x) { e.returnValue = x.message; } });
-for (const [k, n] of [['settings', 'settings.json'], ['places', 'places.json']]) ipcMain.on('disk:' + k, (_, text) => { try { replace(file(n), text); } catch { /* tried again with the next change */ } });
+for (const [k, n] of [['settings', 'settings.json'], ['places', 'places.json'], ['twin', 'twin.json']]) ipcMain.on('disk:' + k, (_, text) => { try { replace(file(n), text); } catch { /* tried again with the next change */ } });
 const safe = n => /^[\w-]{1,80}\.(jpg|png|webp)$/.test(n);
 ipcMain.handle('picture:keep', (_, folder, name, bytes) => { if (!['books', 'covers', 'mine'].includes(folder) || !(safe(name) || (folder === 'mine' && FILM.test(name)))) return false; replace(file(folder, name), Buffer.from(bytes)); fs.rmSync(file(folder, name + '.before'), { force: true }); return true; });
 ipcMain.handle('picture:read', (_, folder, name) => { if (!['books', 'covers', 'mine'].includes(folder) || !safe(name)) return null; try { return fs.readFileSync(file(folder, name)); } catch { return null; } });
@@ -30,6 +30,8 @@ ipcMain.handle('picture:drop', (_, folder, name) => { if (['books', 'covers', 'm
 const FILM = /^my-[a-z0-9]{4,12}\.(mp4|webm|mov|m4v|gif)$/;
 /** A film of his own is copied into the app; the pages play it from there, piece by piece. */
 ipcMain.handle('film:keep', async (_, from, id) => { const name = `${id}${path.extname(from).toLowerCase()}`; try { if (!FILM.test(name) || fs.statSync(from).size > 6e8) return null; fs.mkdirSync(file('mine'), { recursive: true }); await fs.promises.copyFile(from, file('mine', name)); return name; } catch { return null; } });
+/** A film that is short enough to go over to the iPad. */
+ipcMain.handle('film:read', (_, name) => { try { return FILM.test(name) && fs.statSync(file('mine', name)).size < 7e6 ? fs.readFileSync(file('mine', name)) : null; } catch { return null; } });
 ipcMain.handle('world:drop', (_, id) => { if (!/^my-[a-z0-9]{4,12}$/.test(id)) return; for (const f of fs.existsSync(file('mine')) ? fs.readdirSync(file('mine')) : []) if (f.startsWith(id)) fs.rmSync(file('mine', f), { force: true }); });
 function film(request, name) {
   const f = file('mine', name); let size = 0; try { size = fs.statSync(f).size; } catch { return new Response('', { status: 404 }); } const m = /bytes=(\d+)-(\d*)/.exec(request.headers.get('range') ?? ''), a = m ? +m[1] : 0, b = m && m[2] ? Math.min(size - 1, +m[2]) : size - 1; if (a > b) return new Response('', { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
@@ -42,11 +44,14 @@ ipcMain.handle('picture:list', (_, folder) => { try { return fs.readdirSync(file
 const secrets = () => { try { const o = JSON.parse(safeStorage.decryptString(fs.readFileSync(file('relay.bin')))); return o && o.url ? o : null; } catch { return null; } };
 ipcMain.handle('relay:has', () => { const s = secrets(); return { url: s?.url ?? '', token: !!s?.token }; });
 ipcMain.handle('relay:forget', () => { fs.rmSync(file('relay.bin'), { force: true }); fs.rmSync(file('relay.bin.before'), { force: true }); });
-const FOLDER = 'SlidePace', MAY_WRITE = /^SlidePace-(laptop|book-[0-9A-Fa-f-]{36})\.json$/, MAY_READ = /^SlidePace-(laptop|backup|content|book-[0-9A-Fa-f-]{36}|picture-cover-\d{4}-\d\d|picture-my-[a-z0-9]{4,12})\.json$/;
-/** One question to his own relay. This laptop writes its own file and the pictures of books, and nothing else in his Drive. */
+const FOLDER = 'SlidePace', MAY_WRITE = /^SlidePace-(laptop|book-[0-9A-Fa-f-]{36}|picture-cover-\d{4}-\d\d|picture-my-[a-z0-9]{4,12})\.json$/, MAY_READ = /^SlidePace-(laptop|backup|ipad|content|book-[0-9A-Fa-f-]{36}|picture-cover-\d{4}-\d\d|picture-my-[a-z0-9]{4,12})\.json$/;
+/** One question to his own relay. This laptop writes its own file, the pictures of books and his own covers and backgrounds, and nothing else in his Drive. */
+let lastDaily = 0;
 async function ask(s, action, name, content) {
-  if (!s?.token) return { ok: false, error: 'not set' }; if (action === 'save' ? !MAY_WRITE.test(name) : action === 'get' ? !MAY_READ.test(name) : action !== 'ping') return { ok: false, error: 'not allowed' };
-  try { const c = new AbortController(), t = setTimeout(() => c.abort(), 90e3), r = await net.fetch(s.url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, folder: FOLDER, name, content, keepDaily: action === 'save' && name === 'SlidePace-laptop.json', token: s.token }), redirect: 'follow', signal: c.signal }), text = await r.text(); clearTimeout(t); let j = null; try { j = JSON.parse(text); } catch { return { ok: false, error: 'no answer' }; } return { ok: j.ok === true, error: j.error ?? null, content: action === 'get' ? j.content ?? '' : undefined }; }
+  if (!s?.token) return { ok: false, error: 'not set' }; if (action === 'save' ? !MAY_WRITE.test(name) : action === 'get' ? !MAY_READ.test(name) : !['ping', 'list'].includes(action)) return { ok: false, error: 'not allowed' };
+  // one copy of the day is enough every half an hour
+  const daily = action === 'save' && name === 'SlidePace-laptop.json' && Date.now() - lastDaily > 18e5; if (daily) lastDaily = Date.now(); if (action === 'list') name = 'x';
+  try { const c = new AbortController(), t = setTimeout(() => c.abort(), 90e3), r = await net.fetch(s.url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, folder: FOLDER, name, content, keepDaily: daily, token: s.token }), redirect: 'follow', signal: c.signal }), text = await r.text(); clearTimeout(t); let j = null; try { j = JSON.parse(text); } catch { return { ok: false, error: 'no answer' }; } return { ok: j.ok === true, error: j.error ?? null, content: action === 'get' ? j.content ?? '' : undefined, files: action === 'list' ? (j.files ?? []).map(f => ({ name: String(f.name), updated: String(f.updated) })) : undefined }; }
   catch (e) { return { ok: false, error: e.name === 'AbortError' ? 'slow' : 'offline' }; }
 }
 /** A new link and token are tried first. Only when the relay answers are they locked away; until then the old ones stay. */

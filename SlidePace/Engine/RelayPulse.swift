@@ -48,8 +48,8 @@ extension RelaySync {
         return try? Store.makeEncoder().encode(b)
     }
 
-    /// Called every few seconds while the app is in front.
-    func pulse(store: Store, settings: AppSettings, now: Date = Date()) async {
+    /// Called every few seconds while the app is in front. `calm`: he is studying, nothing here is looked at, and the battery comes first.
+    func pulse(store: Store, settings: AppSettings, calm: Bool = false, now: Date = Date()) async {
         guard relay != nil, !isBusy, !quickBusy else { return }
         quickBusy = true
         defer { quickBusy = false }
@@ -62,7 +62,7 @@ extension RelaySync {
         }
         do {
             if owed, now >= nextSay { try await say(store: store, settings: settings, now: now) }
-            if now >= nextLook { try await look(store: store, settings: settings, now: now) }
+            if now >= nextLook { try await look(store: store, settings: settings, calm: calm, now: now) }
             failures = 0
         } catch {
             failures += 1
@@ -95,7 +95,7 @@ extension RelaySync {
     }
 
     /// Asks what has been written in the folder since the last time, and fetches only that.
-    func look(store: Store, settings: AppSettings, now: Date = Date()) async throws {
+    func look(store: Store, settings: AppSettings, calm: Bool = false, now: Date = Date()) async throws {
         guard let relay else { return }
         try await own(store: store, settings: settings)
         let files = try await relay.list(folder: RelaySync.folder)
@@ -108,7 +108,7 @@ extension RelaySync {
         if await fetchWaiting(files: files, store: store, settings: settings) > 0 { arrived() }
         if let at = files[RelaySync.contentName], at != seenFiles[RelaySync.contentName] { await fetchContent(store: store); seenFiles[RelaySync.contentName] = at }
         let lively = lastHeard.map { now.timeIntervalSince($0) < 300 } ?? false || now.timeIntervalSince(quickSent) < 180
-        nextLook = now.addingTimeInterval(lively ? 12 : 30)
+        nextLook = now.addingTimeInterval(calm ? 90 : lively ? 12 : 30)
     }
 
     /// Pictures the laptop has spoken of. They are laid in their places; what had to wait for them (a background as the theme) is done with the next look at the twin.
@@ -123,7 +123,8 @@ extension RelaySync {
             guard let text = try? await relay.get(folder: RelaySync.folder, name: file), let p = try? Store.makeDecoder().decode(PictureParcel.self, from: Data(text.utf8)), p.name == name else { continue }
             seenFiles[file] = at
             // the parcel is older than the word: the new one is still on its way
-            guard p.mark == nil || p.mark == mark, pictures.put(p) else { continue }
+            if let m = p.mark, m != mark, let sent = Self.moment(at), sent < w.at - 120_000 { continue }
+            guard pictures.put(p) else { continue }
             let own = pictures.marks[name]
             twin.settle(what, "mark", own.map { TwinValue.text($0) } ?? .none)
             sentPictures[name] = own
@@ -131,6 +132,15 @@ extension RelaySync {
         }
         if n > 0 { twin.scan(home(store, settings).side); store.objectWillChange.send() }
         return n
+    }
+
+    /// "2026-12-26T02:55:10.934Z" in milliseconds since 1970.
+    nonisolated static func moment(_ text: String) -> Double? {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let d = f.date(from: text) { return d.timeIntervalSince1970 * 1000 }
+        f.formatOptions = [.withInternetDateTime]
+        return f.date(from: text).map { $0.timeIntervalSince1970 * 1000 }
     }
 
     private static let saidKey = "relayJournalSaid"

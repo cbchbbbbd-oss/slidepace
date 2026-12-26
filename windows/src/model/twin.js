@@ -59,6 +59,9 @@ export class Twin {
   /** Something that had to be fetched first is here now, and this is how this device writes it. */
   settle(what, field, value) { const w = this.known[what]?.[field]; if (!w) return; this.known[what][field] = [w[0], value ?? null]; this.waiting.delete(path(what, field)); if (value === null || value === undefined) this.here.delete(what); else this.here.add(what); this.keep?.(this); }
 
+  /** An iPad that does not know about the pair yet has changed things the old way: they are taken as they are, and are nobody's word. */
+  calm(side) { const state = side.state(); for (const [what, fields] of Object.entries(state)) { this.here.add(what); const k = this.known[what] ??= {}; for (const [f, v] of Object.entries(fields)) if (!k[f]) k[f] = [carried(what) ? this.first : 0, v ?? null]; else if (!same(k[f][1], v) && !this.waiting.has(path(what, f))) k[f] = [k[f][0], v ?? null]; } for (const what of [...this.here]) if (!state[what] && what.startsWith('picture:')) { this.here.delete(what); for (const [f, w] of Object.entries(this.known[what] ?? {})) this.known[what][f] = [w[0], null]; } this.begun = true; this.keep?.(this); }
+
   /** What nobody has ever changed is as the iPad has it. `state`: the plans in its backup. */
   follow(state, side) {
     const list = []; for (const [what, fields] of Object.entries(state)) { const k = this.known[what]; if (!k || !this.here.has(what)) continue; const n = {}; for (const [f, v] of Object.entries(fields)) if (k[f] && k[f][0] === 0 && !same(k[f][1], v)) { k[f] = [0, v ?? null]; n[f] = v ?? null; } if (Object.keys(n).length) list.push([what, n]); }

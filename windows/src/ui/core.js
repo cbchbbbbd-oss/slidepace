@@ -1,11 +1,11 @@
 // What the whole app stands on: the records, the settings, the session that is on, and the way to the iPad.
-import { make, takeOver, themeOf, cardOf } from './myworld.js';
+import { make, themeOf, cardOf } from './myworld.js';
 import { Store } from '../model/store.js'; import '../model/planning.js'; import { Session } from '../model/session.js'; import { clock, calendar, stamp, dayOf, ms, iso, DAY, MIN } from '../model/time.js';
 import { lang, t, f, line, Fmt, isArabic } from '../model/lang.js'; import { GENERAL, ways as allWays, color, has } from '../model/records.js'; import { en, forms, themes as THEMES, faces, lines as LINES } from '../shared.js'; import arAll from '../ar-all.json';
-import { sound } from './sound.js'; import { libraryData, freshBook, ringsToday, pictures } from './books.js';
+import { sound } from './sound.js'; import { libraryData, freshBook, ringsToday } from './books.js'; import { Pair } from './pair.js';
 
 lang.ar = arAll; Object.assign(lang.en, en); lang.forms = forms;
-const pc = window.pc, DEFAULTS = { sound: 'bell', repeatSeconds: 0, countdownMinutes: 60, pomodoroOn: false, restMinutes: 10, pomodoroRounds: 0, pomodoroGoesOn: true, ownWays: [], sheetKind: 'countdown', paceGoesPast: true, askAfterMinutes: 3, callBackMinutes: 10, ownReasons: [], ownerName: '', reviewOn: true, reviewHour: 9, readBooks: [], weekStart: 2, quickMode: 'countdown', keepAwake: true, language: 'en', linkLater: false, myWorlds: [], heatColor: '', dailyGoalHours: 6, theme: 'system', weeklyGoalHours: 30, defaultLessonHours: 2, worldOn: true, worldInSession: true, worldRests: true, worldMotion: 'normal', artStyle: 'automatic', revisionSpeed: 0,
+const pc = window.pc, DEFAULTS = { sound: 'bell', repeatSeconds: 0, countdownMinutes: 60, pomodoroOn: false, restMinutes: 10, pomodoroRounds: 0, pomodoroGoesOn: true, ownWays: [], sheetKind: 'countdown', paceGoesPast: true, askAfterMinutes: 3, callBackMinutes: 10, ownReasons: [], ownerName: '', reviewOn: true, reviewHour: 9, readBooks: [], weekStart: 2, quickMode: 'countdown', keepAwake: true, language: 'en', linkLater: false, myWorlds: [], heatColor: '', dailyGoalHours: 6, theme: 'system', weeklyGoalHours: 30, defaultLessonHours: 2, worldOn: true, worldInSession: true, worldRests: true, worldMotion: 'normal', artStyle: 'automatic', revisionSpeed: 0, scheduleOn: true, shelf: {},
   // of this laptop alone
   miniOnLeave: true, stay: true, login: false, toasts: true, keys: { toggle: 'CommandOrControl+Alt+Space', next: 'CommandOrControl+Alt+N', mini: 'CommandOrControl+Alt+M' }, plannedHours: 0, plannedDay: '', pausesOnSleep: true, changed: {}, first: true };
 /** What the iPad calls them, and which ones both should have in common. */
@@ -19,15 +19,15 @@ export class App {
 
   async start() {
     const d = await pc.load(); this.settings.ownerName = this.owner ?? ''; try { Object.assign(this.settings, JSON.parse(d.settings || '{}')); } catch { /* the first time */ } try { this.places = JSON.parse(d.places || '{}'); } catch { this.places = {}; } this.dress();
-    this.store = new Store({ append: x => { const r = pc.append(x); if (r !== true) this.trouble(r); }, save: x => { const r = pc.save(x); if (r !== true) this.trouble(r); this.sendSoon(); }, live: x => pc.live(x) }, this.settings).load(d); this.store.on(() => this.changed());
-    this.sync = { ...this.sync, ...(await pc.relay.has()) }; this.wire(); if (this.store.resumable) this.take(new Session({ store: this.store, settings: this.settings, outside: this.outside() }, { live: this.store.resumable })); this.heart = setInterval(() => this.beat(), 1000); this.beat(); if (!pc.testing) pc.login(this.settings.login); this.keys(); this.tell(); if (this.sync.token) this.look(true); const l = await pc.firstFiles(); if (l.length) this.files(l); return this;
+    this.store = new Store({ append: x => { const r = pc.append(x); if (r !== true) this.trouble(r); }, save: x => { const r = pc.save(x); if (r !== true) this.trouble(r); if (!this.muteSend) this.sendSoon(); }, live: x => pc.live(x) }, this.settings).load(d); this.store.on(() => this.changed());
+    this.sync = { ...this.sync, ...(await pc.relay.has()) }; await this.pairUp(d.twin); this.wire(); if (this.store.resumable) this.take(new Session({ store: this.store, settings: this.settings, outside: this.outside() }, { live: this.store.resumable })); this.heart = setInterval(() => this.beat(), 1000); this.beat(); if (!pc.testing) pc.login(this.settings.login); this.keys(); this.tell(); if (this.sync.token) this.look(true); const l = await pc.firstFiles(); if (l.length) this.files(l); return this;
   }
   trouble(why) { if (this.troubled) return; this.troubled = true; this.toast({ plain: true, icon: 'alert', title: t("This could not be written to the laptop's disk"), text: String(why).slice(0, 160), stay: true }); }
   changed() { while (this.store.celebrations.length) { const a = this.store.award(this.store.celebrations.shift().key); if (a) this.toast({ art: a.image, of: a.of, title: a.key?.startsWith('quest') ? t('Challenge complete!') : t('Achievement unlocked!'), text: a.title, more: a.detail, sound: true }); } this.tell(); }
 
   // MARK: settings
 
-  set(k, v) { if (JSON.stringify(this.settings[k]) === JSON.stringify(v)) return; this.settings[k] = v; if (SHARED.has(k)) this.settings.changed = { ...this.settings.changed, [k]: Date.now() }; this.keep(); if (['language', 'theme', 'weekStart', 'heatColor'].includes(k)) { this.dress(); this.store.memo.clear(); this.store.rev++; } if (k === 'keys') this.keys(); if (k === 'login') pc.login(v); if (k === 'dailyGoalHours' || k === 'weeklyGoalHours') this.store.evaluate(true); this.tell(); }
+  set(k, v) { if (JSON.stringify(this.settings[k]) === JSON.stringify(v)) return; this.settings[k] = v; if (SHARED.has(k)) this.settings.changed = { ...this.settings.changed, [k]: Date.now() }; if (k === 'theme') this.settings.heatColor = ''; this.touchedAt = Date.now(); this.keep(); if (['language', 'theme', 'weekStart', 'heatColor'].includes(k)) { this.dress(); this.store.memo.clear(); this.store.rev++; } if (k === 'keys') this.keys(); if (k === 'login') pc.login(v); if (k === 'dailyGoalHours' || k === 'weeklyGoalHours') this.store.evaluate(true); this.tell(); }
   keep() { pc.settings(JSON.stringify(this.settings)); }
   async keys() { this.badKeys = pc.testing ? [] : await pc.keys(this.settings.keys); this.tell(); }
   /** The settings of the iPad: all of them the first time, later those that both share, unless this laptop changed one since. */
@@ -39,7 +39,7 @@ export class App {
   get themes() { return [...THEMES, ...this.extra, ...this.settings.myWorlds.map(themeOf)]; }
   /** A picture or a film of his own becomes the background. */
   async addWorld(path) { const w = await make(path); this.set('myWorlds', [...this.settings.myWorlds, w]); this.set('theme', w.id); return w; }
-  changeWorld(id, patch) { this.settings.myWorlds = this.settings.myWorlds.map(w => w.id === id ? { ...w, ...patch } : w); this.keep(); if (this.settings.theme === id) this.dress(); this.tell(); }
+  changeWorld(id, patch) { this.settings.myWorlds = this.settings.myWorlds.map(w => w.id === id ? { ...w, ...patch } : w); this.touchedAt = Date.now(); this.keep(); if (this.settings.theme === id) this.dress(); this.tell(); }
   async dropWorld(id) { if (this.settings.theme === id) this.set('theme', 'system'); this.set('myWorlds', this.settings.myWorlds.filter(w => w.id !== id)); await pc.dropWorld(id); }
   get theme() { const x = this.themes.find(q => q.id === this.settings.theme) ?? THEMES[0]; if (x.id !== 'system') return x; const h = new Date().getHours(); return THEMES.find(q => q.id === (h >= 7 && h < 18 ? 'light' : 'dark')); }
   get pixel() { return this.settings.artStyle === 'pixel' || (this.settings.artStyle === 'automatic' && !!this.theme.pixel); }
@@ -73,7 +73,7 @@ export class App {
     const now = clock.now(), day = dayOf(this.now); this.now = now; if (dayOf(now) !== day) { this.store.touch(); this.offset = 0; if (this.settings.theme === 'system') this.dress(); } if (this.settings.theme === 'system' && this.theme.id !== this.worldMark) this.dress();
     const s = this.session; if (s) { s.tick(); if (this.session) { const e = s.engine, stop = e.pausedAt && !s.rest && !s.ending && this.settings.callBackMinutes ? Math.floor(e.standing / (this.settings.callBackMinutes * 60)) : 0; if (stop > this.called) { this.called = stop; sound.play('knock'); if (this.settings.toasts) pc.tell({ title: f('%@ since you stopped', Fmt.duration(e.standing)), body: t('Come back to it. The clock is waiting.') }); } if (!e.pausedAt) this.called = 0; this.push(); } }
     else if (now % MIN < 1000) for (const r of ringsToday(this, now)) if (this.settings.toasts) pc.tell({ title: r.title, body: r.body, go: { page: 'library', at: { open: r.book } } });
-    if (this.sync.token && now - (this.looked ?? 0) > (this.window.focus ? 4 : 20) * MIN) this.look();
+    this.pulse();
   }
   /** The taskbar, the tray and the small window. */
   push() {
@@ -84,7 +84,7 @@ export class App {
   footOf(s) { const e = s.engine; if (s.rest) return s.rest.over ? t('Ready when you are') : f('Study at %@', at(s.rest.startedAt + s.rest.length * 1000)); if (e.paused && !e.complete) return e.pausedFor ? (this.reason(e.pausedFor)?.title ?? '') : t('Paused'); if (e.ringsAt) return f(s.pomodoro ? 'Break at %@' : 'Rings at %@', at(e.ringsAt)); if (e.past) return t('Past the bell'); if (e.hasSlides) return f('%@ a slide', Fmt.clock(e.target)); return f('%@ today', Fmt.duration(s.today)); }
   reason(n) { return this.store.reasons?.(n) ?? null; }
   wire() {
-    pc.onWindow(w => { const was = this.window; this.window = w; document.body.classList.toggle('away', !w.seen); if (this.session && this.settings.miniOnLeave && was.seen && !w.seen) pc.mini(true); if (w.focus && !was.focus && this.sync.token && Date.now() - (this.looked ?? 0) > MIN) this.look(); this.tell(); });
+    pc.onWindow(w => { const was = this.window; this.window = w; document.body.classList.toggle('away', !w.seen); if (this.session && this.settings.miniOnLeave && was.seen && !w.seen) pc.mini(true); if (w.focus && !was.focus && Date.now() - (this.looked ?? 0) > 5000) this.nextLook = 0; this.tell(); });
     pc.onMini(v => { this.mini = v; if (v) this.pushMini(); this.tell(); }); pc.onDo(w => this.do(w)); pc.onGo(g => this.go(g.page, g.at)); pc.onFiles(l => this.files(l)); pc.onPower(w => this.power(w)); addEventListener('beforeunload', () => { this.session?.save(); });
   }
   do(w) { const s = this.session; if (w === 'new') { if (!s) this.open('new'); return; } if (!s) return; if (w === 'toggle') s.toggle(); else if (w === 'next') { if (s.engine.hasSlides) s.next(); else if (s.perSlide) s.count(s.done + 1); } else if (w === 'end') this.finish(); this.push(); this.tell(); }
@@ -98,7 +98,7 @@ export class App {
   get ways() { return allWays(this.settings.ownWays); }
   /** The hours he said he has today. */
   get hours() { return this.settings.plannedDay === stamp(this.now) && this.settings.plannedHours ? this.settings.plannedHours : this.settings.dailyGoalHours; }
-  setHours(h) { this.settings.plannedHours = h; this.settings.plannedDay = stamp(this.now); this.keep(); this.store.makeChallenge(h); }
+  setHours(h) { this.settings.plannedHours = h; this.settings.plannedDay = stamp(this.now); this.touchedAt = Date.now(); this.keep(); this.store.makeChallenge(h); }
   say(offset = this.offset) { const l = [...LINES, ...(this.store.content?.quotes ?? [])], d = Math.floor((dayOf(this.now) - new Date(this.now).getTimezoneOffset() * 6e4) / DAY) + 719163; return t(l[(((d + offset) % l.length) + l.length) % l.length]); }
   async files(l) { this.dropped = l; if (this.session) this.open('turn', { files: l }); else this.open('new', { files: l }); }
   place(name, file) { if (!name || !file) return; this.places = { ...this.places, [name.toLowerCase()]: file }; pc.places(JSON.stringify(this.places)); }
@@ -117,36 +117,13 @@ export class App {
     const r = await pc.relay.set(url, token); if (!r.ok) return { ok: false, text: this.why(r.error) }; Object.assign(this.sync, await pc.relay.has(), { error: null });
     this.owned = false; this.set('linkLater', true); const before = this.store.sessions.length, sec = this.store.seconds(); while (this.sync.busy) await new Promise(q => setTimeout(q, 100)); await this.look(true); const e = this.sync.error; this.tell(); return e && e !== 'not found' ? { ok: false, text: this.why(e) } : { ok: true, sessions: this.store.sessions.length - before, hours: this.store.seconds() - sec };
   }
-
-  sendSoon() { if (!this.sync.token || this.muteSend) return; clearTimeout(this.sending); this.sending = setTimeout(() => this.send(), 4000); }
-  /** Once in every run what is already in the laptop's file comes in first, so that a new installation can never empty it. */
-  async own() { if (this.owned) return true; const r = await pc.relay.call('get', 'SlidePace-laptop.json'); if (r.ok) { try { this.quiet(() => this.store.merge(JSON.parse(r.content), { mine: true })); } catch { return false; } } else if (r.error !== 'not found') { this.sync.error = r.error; return false; } this.owned = true; return true; }
-  quiet(f) { this.muteSend = true; try { return f(); } finally { this.muteSend = false; } }
-  async send() {
-    if (!this.sync.token) return; if (this.sync.busy) return this.sendSoon(); this.sync.busy = true; this.tell(); try { if (!(await this.own())) return; const text = JSON.stringify({ ...this.store.laptopFile(), settings: {} }), mark = text.replace(/"savedAt":"[^"]*"/, ''); if (mark !== this.sent && (this.store.mine.size || this.store.edits.size)) { const r = await pc.relay.call('save', 'SlidePace-laptop.json', text); if (!r.ok) { this.sync.error = r.error; clearTimeout(this.sending); this.sending = setTimeout(() => this.send(), 5 * MIN); return; } this.sent = mark; } await this.sendBooks(); this.sync.error = null; this.sync.last = Date.now(); } finally { this.sync.busy = false; this.tell(); }
-  }
-  async look(force = false) {
-    if (!this.sync.token || this.sync.busy) return null; this.looked = Date.now(); this.sync.busy = true; this.tell(); let r = null; try { if (!(await this.own())) return null; const q = await pc.relay.call('get', 'SlidePace-backup.json'); if (!q.ok) { this.sync.error = q.error; return null; } let b; try { b = JSON.parse(q.content); } catch { this.sync.error = 'not a backup'; return null; } if (b?.app !== 'SlidePace') { this.sync.error = 'not a backup'; return null; } this.sync.error = null; this.sync.last = Date.now(); if (b.savedAt === this.seenBackup && !force) return { total: 0 }; this.seenBackup = b.savedAt; this.sync.ipad = ms(b.savedAt); r = this.quiet(() => { const x = this.store.merge(b); this.adopt(b); return x; }); await this.fetchBooks(); await this.fetchPictures(b.settings?.ownPictures); return r; } finally { this.sync.busy = false; if (r?.total) this.sendSoon(); this.tell(); }
-  }
-  async sendBooks() { const sent = JSON.parse(localStorage.getItem('booksSent') || '{}'); for (const b of this.store.books) { if (!this.store.mine.has(b.id) || b.gone || (!has(b.front) && !has(b.spine))) continue; const mark = `${b.front ?? 0}.${b.spine ?? 0}`; if (sent[b.id] === mark) continue; const one = async s => has(b[s]) ? base64(await pc.picture('books', `${b.id}-${s}.jpg`)) : undefined, r = await pc.relay.call('save', `SlidePace-book-${b.id}.json`, JSON.stringify({ app: 'SlidePace', book: b, front: await one('front'), spine: await one('spine') })); if (!r.ok) return; sent[b.id] = mark; localStorage.setItem('booksSent', JSON.stringify(sent)); localStorage.setItem('booksHere', JSON.stringify({ ...JSON.parse(localStorage.getItem('booksHere') || '{}'), [b.id]: mark })); } }
-  async fetchBooks() { const here = JSON.parse(localStorage.getItem('booksHere') || '{}'); for (const b of this.store.books) { if (b.gone || (!has(b.front) && !has(b.spine)) || here[b.id] === `${b.front ?? 0}.${b.spine ?? 0}`) continue; const r = await pc.relay.call('get', `SlidePace-book-${b.id}.json`); if (!r.ok) continue; try { const p = JSON.parse(r.content); if ((p.book.front ?? 0) !== (b.front ?? 0) || (p.book.spine ?? 0) !== (b.spine ?? 0)) continue; for (const s of ['front', 'spine']) if (p[s]) await pc.keepPicture('books', `${b.id}-${s}.jpg`, bytes(p[s])); here[b.id] = `${b.front ?? 0}.${b.spine ?? 0}`; localStorage.setItem('booksHere', JSON.stringify(here)); } catch { /* another time */ } } }
-  /** The covers he chose on the iPad and the backgrounds he made there. What he chose on this laptop stays as it is. */
-  async fetchPictures(listed) {
-    if (typeof listed !== 'string') return; const here = JSON.parse(localStorage.getItem('picturesHere') || '{}'), there = Object.fromEntries(listed.split(';').map(e => e.split('=')).filter(e => e.length === 2 && e[1])), covers = new Set(await pc.pictures('covers')), month = n => /^cover-(\d{4}-\d\d)$/.exec(n)?.[1]; let n = 0;
-    for (const name of Object.keys(here)) if (!(name in there)) { if (month(name)) { await pc.dropPicture('covers', month(name) + '.jpg'); n++; } delete here[name]; }
-    for (const [name, mark] of Object.entries(there)) {
-      const m = month(name); if (here[name] === mark || !(m || /^my-[a-z0-9]{4,12}$/.test(name)) || (!(name in here) && (m ? covers.has(m + '.jpg') : this.settings.myWorlds.some(w => w.id === name)))) continue; const r = await pc.relay.call('get', `SlidePace-picture-${name}.json`); if (!r.ok) continue;
-      try { const p = JSON.parse(r.content); if (p.name !== name) continue; const files = Object.fromEntries(Object.entries(p.files).map(([k, v]) => [k, bytes(v)])); if (m) await pc.keepPicture('covers', m + '.jpg', files['cover.jpg']); else { const w = await takeOver(name, p.world, files); this.set('myWorlds', [...this.settings.myWorlds.filter(q => q.id !== name), w]); } here[name] = mark; n++; } catch { /* another time */ }
-    }
-    localStorage.setItem('picturesHere', JSON.stringify(here)); if (n) { window.monthPictures = await pictures(this.now); this.tell(); }
-  }
 }
 
 export const at = x => { const d = new Date(x); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 /** Black or white, whichever can be read on it. */
 export const onto = c => { const n = parseInt(c.slice(1), 16), l = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }, L = 0.2126 * l(n >> 16) + 0.7152 * l(n >> 8 & 255) + 0.0722 * l(n & 255); return L > 0.36 ? '#10121a' : '#ffffff'; };
-const base64 = b => { if (!b) return undefined; let s = ''; const u = new Uint8Array(b); for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); }, bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 import { suits, oldNames } from '../shared.js';
 let there = new Set(); export const setArt = l => { there = new Set(l); }; export const hasArt = n => there.has(oldNames[n] ?? n); export const artName = n => oldNames[n] ?? n;
 export function iconFor(name, general) { if (general) return 'books'; const n = name.toLowerCase(), words = new Set(n.split(/[^\p{L}]+/u)); for (const [pictures, parts] of suits) if (parts.some(p => p.length <= 3 ? words.has(p) : n.includes(p))) { const p = pictures.find(hasArt); if (p) return p; } return 'medal'; }
 export { t, f, line, Fmt, clock, iso, faces };
+Object.assign(App.prototype, Pair);

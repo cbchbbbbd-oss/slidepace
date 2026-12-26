@@ -2,7 +2,7 @@
 import { contextBridge, ipcRenderer as ipc, webUtils } from 'electron';
 const on = name => f => { const g = (_, ...a) => f(...a); ipc.on(name, g); return () => ipc.removeListener(name, g); };
 contextBridge.exposeInMainWorld('pc', {
-  load: () => ipc.invoke('disk:load'), append: t => ipc.sendSync('disk:append', t), save: t => ipc.sendSync('disk:save', t), live: t => ipc.sendSync('disk:live', t), settings: t => ipc.send('disk:settings', t), places: t => ipc.send('disk:places', t),
+  load: () => ipc.invoke('disk:load'), append: t => ipc.sendSync('disk:append', t), save: t => ipc.sendSync('disk:save', t), live: t => ipc.sendSync('disk:live', t), settings: t => ipc.send('disk:settings', t), places: t => ipc.send('disk:places', t), twin: t => ipc.send('disk:twin', t), film: n => ipc.invoke('film:read', n),
   keepPicture: (folder, name, bytes) => ipc.invoke('picture:keep', folder, name, bytes), picture: (folder, name) => ipc.invoke('picture:read', folder, name), dropPicture: (folder, name) => ipc.invoke('picture:drop', folder, name), pictures: folder => ipc.invoke('picture:list', folder), keepFilm: (from, id) => ipc.invoke('film:keep', from, id), dropWorld: id => ipc.invoke('world:drop', id),
   relay: { has: () => ipc.invoke('relay:has'), set: (u, t) => ipc.invoke('relay:set', u, t), forget: () => ipc.invoke('relay:forget'), call: (a, n, c) => ipc.invoke('relay:call', a, n, c) },
   ready: () => ipc.send('page:ready'), window: w => ipc.send('window:do', w), onWindow: on('window'), mini: v => ipc.send('mini:show', v), miniState: s => ipc.send('mini:state', s), miniReady: () => ipc.send('mini:ready'), miniDo: w => ipc.send('mini:do', w), onMini: on('mini'), onState: on('state'),

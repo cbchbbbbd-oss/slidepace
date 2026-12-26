@@ -114,7 +114,7 @@ struct RootView: View {
         .task(id: scenePhase == .active) {
             guard scenePhase == .active else { return }
             while !Task.isCancelled {
-                await RelaySync.shared.pulse(store: store, settings: settings)
+                await RelaySync.shared.pulse(store: store, settings: settings, calm: activeSession != nil)
                 try? await Task.sleep(for: .seconds(2))
             }
         }

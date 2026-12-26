@@ -291,7 +291,10 @@ final class RelaySync: ObservableObject {
         var n = 0
         for name in listed.keys.sorted() where !pictures.has(name) {
             guard let text = try? await relay.get(folder: RelaySync.folder, name: PictureParcel.file(name)), let p = try? Store.makeDecoder().decode(PictureParcel.self, from: Data(text.utf8)), p.name == name, pictures.put(p) else { continue }
-            sentPictures[name] = pictures.marks[name]
+            // this is the one that was spoken of, only written down by another installation
+            let own = pictures.marks[name]
+            sentPictures[name] = own
+            if let own { twin.settle("picture:" + name, "mark", .text(own)) }
             n += 1
         }
         return n
