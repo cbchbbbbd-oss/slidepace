@@ -1,0 +1,380 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project SlidePace.xcodeproj -scheme SlidePace -destination id=0DAA0731-38C0-443B-B162-C79FBBF8320D -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:SlidePaceUITests/OutsideUITests/testTheCardHasItsPicture" -test-timeouts-enabled YES -default-test-execution-time-allowance 2400 -maximum-test-execution-time-allowance 2700 -resultBundlePath /Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+Writing result bundle at path:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:0DAA0731-38C0-443B-B162-C79FBBF8320D, OS:26.5, name:SlidePaceTest }
+{ platform:iOS Simulator, arch:x86_64, id:0DAA0731-38C0-443B-B162-C79FBBF8320D, OS:26.5, name:SlidePaceTest }
+2026-12-26 04:16:31.801864+0000 SlidePaceUITests-Runner[11209:37753] [Default] Running tests...
+2026-12-26 04:16:31.981157+0000 SlidePaceUITests-Runner[11209:37753] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+objc[11209]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x10a7c0310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10a65c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-26 04:16:43.462.
+Test Suite 'SlidePaceUITests.xctest' started at 2026-12-26 04:16:43.462.
+Test Suite 'OutsideUITests' started at 2026-12-26 04:16:43.463.
+Test Case '-[SlidePaceUITests.OutsideUITests testTheCardHasItsPicture]' started.
+    t =     0.00s Start Test at 2026-12-26 04:16:43.464
+    t =     0.00s Set Up
+    t =     0.00s     Setting device orientation to Portrait
+    t =     0.02s         Device orientation changed to Portrait
+    t =     0.06s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     0.11s         Wait for com.apple.springboard to idle
+    t =     0.18s Setting device orientation to Landscape Left
+    t =     0.19s     Device orientation changed to Landscape Left
+    t =     0.36s     Interface orientation changed to Landscape Right
+    t =     0.82s     Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     0.83s     Wait for com.apple.springboard to idle
+    t =     0.84s Open io.github.mohammedalsaifm4.slidepace
+    t =     0.84s     Launch io.github.mohammedalsaifm4.slidepace
+2026-12-26 04:16:47.901 xcodebuild[9660:33319] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-26 04:16:47.901 xcodebuild[9660:33319] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    15.22s         Setting up automation session
+    t =    18.15s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    23.22s Checking existence of `"emptyAddSubject" Any`
+    t =    28.01s Waiting 6.0s for "emptyAddSubject" Any to exist
+    t =    29.04s     Checking `Expect predicate `existsNoRetry == 1` for object "emptyAddSubject" Any`
+    t =    29.04s         Checking existence of `"emptyAddSubject" Any`
+    t =    29.17s Waiting 5.0s for "emptyAddSubject" Any to exist
+    t =    30.23s     Checking `Expect predicate `existsNoRetry == 1` for object "emptyAddSubject" Any`
+    t =    30.23s         Checking existence of `"emptyAddSubject" Any`
+    t =    30.45s Find the "emptyAddSubject" Any
+    t =    31.03s Tap "emptyAddSubject" Button
+    t =    31.03s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    31.04s     Find the "emptyAddSubject" Button
+    t =    31.23s     Check for interrupting elements affecting "emptyAddSubject" Button
+    t =    31.35s         Wait for com.apple.springboard to idle
+    t =    31.59s     Synthesize event
+    t =    32.07s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    37.18s Waiting 6.0s for "subjectNameField" Any to exist
+    t =    38.19s     Checking `Expect predicate `existsNoRetry == 1` for object "subjectNameField" Any`
+    t =    38.20s         Checking existence of `"subjectNameField" Any`
+    t =    40.36s Waiting 5.0s for "subjectNameField" Any to exist
+    t =    41.39s     Checking `Expect predicate `existsNoRetry == 1` for object "subjectNameField" Any`
+    t =    41.39s         Checking existence of `"subjectNameField" Any`
+    t =    42.51s Tap "subjectNameField" Any
+    t =    42.51s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    42.51s     Find the "subjectNameField" Any
+    t =    43.68s     Check for interrupting elements affecting "subjectNameField" TextField
+    t =    43.85s         Wait for com.apple.springboard to idle
+    t =    43.99s     Synthesize event
+    t =    44.31s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    51.12s Find the "subjectNameField" TextField
+    t =    55.03s Find the "subjectNameField" TextField
+    t =    56.64s Find the "subjectNameField" TextField
+    t =    63.08s Find the "subjectNameField" TextField
+    t =    65.72s Type 'Internal Medicine' into "subjectNameField" TextField
+    t =    65.72s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    65.72s     Find the "subjectNameField" TextField
+    t =    68.34s     Check for interrupting elements affecting "subjectNameField" TextField
+    t =    68.65s         Wait for com.apple.springboard to idle
+    t =    68.76s     Synthesize event
+    t =    69.34s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    69.84s Waiting 6.0s for "color-3" Any to exist
+    t =    70.86s     Checking `Expect predicate `existsNoRetry == 1` for object "color-3" Any`
+    t =    70.87s         Checking existence of `"color-3" Any`
+    t =    74.24s Waiting 5.0s for "color-3" Any to exist
+    t =    75.27s     Checking `Expect predicate `existsNoRetry == 1` for object "color-3" Any`
+    t =    75.27s         Checking existence of `"color-3" Any`
+    t =    76.94s Find the "color-3" Any
+    t =    78.62s Tap "color-3" Button
+    t =    78.62s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    78.63s     Find the "color-3" Button
+    t =    79.96s     Check for interrupting elements affecting "color-3" Button
+    t =    80.09s         Wait for com.apple.springboard to idle
+    t =    80.16s     Synthesize event
+    t =    80.46s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    80.47s Waiting 6.0s for "editorSave" Any to exist
+    t =    81.53s     Checking `Expect predicate `existsNoRetry == 1` for object "editorSave" Any`
+    t =    81.53s         Checking existence of `"editorSave" Any`
+    t =    81.79s Waiting 5.0s for "editorSave" Any to exist
+    t =    82.86s     Checking `Expect predicate `existsNoRetry == 1` for object "editorSave" Any`
+    t =    82.86s         Checking existence of `"editorSave" Any`
+    t =    83.12s Find the "editorSave" Any
+    t =    83.41s Tap "editorSave" Other
+    t =    83.41s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    83.41s     Find the "editorSave" Other
+    t =    83.70s     Check for interrupting elements affecting "editorSave" Other
+    t =    83.80s         Wait for com.apple.springboard to idle
+    t =    83.87s     Synthesize event
+    t =    84.30s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    85.27s Waiting 6.0s for "subject-Internal Medicine" Any to exist
+    t =    86.31s     Checking `Expect predicate `existsNoRetry == 1` for object "subject-Internal Medicine" Any`
+    t =    86.31s         Checking existence of `"subject-Internal Medicine" Any`
+    t =    86.40s Waiting 5.0s for "subject-Internal Medicine" Any to exist
+    t =    87.43s     Checking `Expect predicate `existsNoRetry == 1` for object "subject-Internal Medicine" Any`
+    t =    87.43s         Checking existence of `"subject-Internal Medicine" Any`
+    t =    87.63s Waiting 6.0s for "subject-Internal Medicine" Any to exist
+    t =    88.67s     Checking `Expect predicate `existsNoRetry == 1` for object "subject-Internal Medicine" Any`
+    t =    88.68s         Checking existence of `"subject-Internal Medicine" Any`
+    t =    88.86s Waiting 5.0s for "subject-Internal Medicine" Any to exist
+    t =    89.93s     Checking `Expect predicate `existsNoRetry == 1` for object "subject-Internal Medicine" Any`
+    t =    89.94s         Checking existence of `"subject-Internal Medicine" Any`
+    t =    90.19s Find the "subject-Internal Medicine" Any
+    t =    90.40s Tap "subject-Internal Medicine" Button
+    t =    90.40s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    90.40s     Find the "subject-Internal Medicine" Button
+    t =    90.56s     Check for interrupting elements affecting "subject-Internal Medicine" Button
+    t =    90.63s         Wait for com.apple.springboard to idle
+    t =    90.73s     Synthesize event
+    t =    91.03s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   110.08s Tap "Countdown" Button
+    t =   110.12s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   111.32s     Find the "Countdown" Button
+    t =   111.85s     Check for interrupting elements affecting "Countdown" Button
+    t =   112.00s         Wait for com.apple.springboard to idle
+    t =   112.06s     Synthesize event
+    t =   112.38s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   113.74s Waiting 6.0s for "startFileField" Any to exist
+    t =   114.78s     Checking `Expect predicate `existsNoRetry == 1` for object "startFileField" Any`
+    t =   114.78s         Checking existence of `"startFileField" Any`
+    t =   118.76s Waiting 5.0s for "startFileField" Any to exist
+    t =   119.81s     Checking `Expect predicate `existsNoRetry == 1` for object "startFileField" Any`
+    t =   119.81s         Checking existence of `"startFileField" Any`
+    t =   124.04s         Capturing element debug description
+    t =   124.05s     Checking existence of `"startFileField" Any`
+    t =   128.22s Tap "startFileField" Any
+    t =   128.22s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   128.23s     Find the "startFileField" Any
+    t =   130.95s     Check for interrupting elements affecting "startFileField" TextField
+    t =   131.26s         Wait for com.apple.springboard to idle
+    t =   131.44s     Synthesize event
+    t =   131.80s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   133.28s Find the "startFileField" TextField
+    t =   137.93s Find the "startFileField" TextField
+    t =   140.94s Find the "startFileField" TextField
+    t =   143.43s Find the "startFileField" TextField
+    t =   145.86s Type 'Gastritis
+' into "startFileField" TextField
+    t =   145.86s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   145.87s     Find the "startFileField" TextField
+    t =   148.42s     Check for interrupting elements affecting "startFileField" TextField
+    t =   148.69s         Wait for com.apple.springboard to idle
+    t =   148.87s     Synthesize event
+    t =   149.30s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   149.89s Waiting 6.0s for "startButton" Any to exist
+    t =   150.95s     Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =   150.95s         Checking existence of `"startButton" Any`
+    t =   151.57s Waiting 5.0s for "startButton" Any to exist
+    t =   152.59s     Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =   152.59s         Checking existence of `"startButton" Any`
+    t =   153.21s Find the "startButton" Any
+    t =   154.04s Tap "startButton" Button
+    t =   154.04s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   154.04s     Find the "startButton" Button
+    t =   154.79s     Check for interrupting elements affecting "startButton" Button
+    t =   154.97s         Wait for com.apple.springboard to idle
+    t =   155.10s     Synthesize event
+    t =   155.42s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   155.57s Waiting 12.0s for Alert (First Match) to exist
+    t =   156.62s     Checking `Expect predicate `existsNoRetry == 1` for object Alert (First Match)`
+    t =   156.62s         Checking existence of `Alert (First Match)`
+    t =   156.75s         Capturing element debug description
+    t =   157.59s     Checking `Expect predicate `existsNoRetry == 1` for object Alert (First Match)`
+    t =   157.59s         Checking existence of `Alert (First Match)`
+    t =   157.74s         Capturing element debug description
+    t =   158.66s     Checking `Expect predicate `existsNoRetry == 1` for object Alert (First Match)`
+    t =   158.67s         Checking existence of `Alert (First Match)`
+    t =   158.86s         Capturing element debug description
+    t =   159.59s     Checking `Expect predicate `existsNoRetry == 1` for object Alert (First Match)`
+    t =   159.59s         Checking existence of `Alert (First Match)`
+    t =   160.49s Added attachment named 'outside-question-0'
+    t =   160.51s Tap Button (First Match)
+    t =   160.51s     Wait for com.apple.springboard to idle
+    t =   160.53s     Find the Button (First Match)
+    t =   160.68s     Check for interrupting elements affecting "Allow" Button
+    t =   160.78s     Synthesize event
+    t =   161.50s     Wait for com.apple.springboard to idle
+    t =   162.82s Waiting 8.0s for Alert (First Match) to exist
+    t =   163.89s     Checking `Expect predicate `existsNoRetry == 1` for object Alert (First Match)`
+    t =   163.89s         Checking existence of `Alert (First Match)`
+    t =   163.97s         Capturing element debug description
+    t =   164.84s     Checking `Expect predicate `existsNoRetry == 1` for object Alert (First Match)`
+    t =   164.84s         Checking existence of `Alert (First Match)`
+    t =   164.97s         Capturing element debug description
+    t =   165.83s     Checking `Expect predicate `existsNoRetry == 1` for object Alert (First Match)`
+    t =   165.83s         Checking existence of `Alert (First Match)`
+    t =   165.89s         Capturing element debug description
+    t =   166.86s     Checking `Expect predicate `existsNoRetry == 1` for object Alert (First Match)`
+    t =   166.86s         Checking existence of `Alert (First Match)`
+    t =   166.96s         Capturing element debug description
+    t =   167.83s     Checking `Expect predicate `existsNoRetry == 1` for object Alert (First Match)`
+    t =   167.84s         Checking existence of `Alert (First Match)`
+    t =   167.89s         Capturing element debug description
+    t =   168.84s     Checking `Expect predicate `existsNoRetry == 1` for object Alert (First Match)`
+    t =   168.84s         Checking existence of `Alert (First Match)`
+    t =   168.93s         Capturing element debug description
+    t =   169.87s     Checking `Expect predicate `existsNoRetry == 1` for object Alert (First Match)`
+    t =   169.87s         Checking existence of `Alert (First Match)`
+    t =   169.94s         Capturing element debug description
+    t =   170.83s     Checking `Expect predicate `existsNoRetry == 1` for object Alert (First Match)`
+    t =   170.83s         Checking existence of `Alert (First Match)`
+    t =   170.90s         Capturing element debug description
+    t =   170.90s     Checking existence of `Alert (First Match)`
+    t =   171.02s Collecting debug information to assist test failure triage
+    t =   171.02s     Requesting snapshot of accessibility hierarchy for app with pid 1323
+    t =   171.19s Waiting 6.0s for "timerLabel" Any to exist
+    t =   172.23s     Checking `Expect predicate `existsNoRetry == 1` for object "timerLabel" Any`
+    t =   172.23s         Checking existence of `"timerLabel" Any`
+    t =   172.49s Waiting 7.0s for "timerLabel" Any to exist
+    t =   173.56s     Checking `Expect predicate `existsNoRetry == 1` for object "timerLabel" Any`
+    t =   173.56s         Checking existence of `"timerLabel" Any`
+    t =   174.96s Checking `Expect predicate `label == "yes"` for object "cardShown" Any`
+    t =   174.97s     Find the "cardShown" Any
+    t =   175.37s Pressing Home button
+    t =   180.09s Checking existence of `"Internal Medicine" StaticText`
+    t =   183.75s Press Application 'com.apple.springboard'[0.30, 0.00] for 0.1 seconds, then drag to Application 'com.apple.springboard'[0.30, 0.80] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =   183.75s     Wait for com.apple.springboard to idle
+    t =   183.80s     Find the Application 'com.apple.springboard'
+    t =   183.95s     Check for interrupting elements affecting " " Application
+    t =   183.99s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =   184.14s     Synthesize event
+    t =   184.14s         Find the Application 'com.apple.springboard'
+    t =   184.23s         Find the Application 'com.apple.springboard'
+    t =   184.38s         Find the Application 'com.apple.springboard'
+    t =   184.59s         Find the Application 'com.apple.springboard'
+    t =   184.68s         Find the Application 'com.apple.springboard'
+    t =   188.19s     Wait for com.apple.springboard to idle
+    t =   189.28s Waiting 6.0s for "Internal Medicine" StaticText to exist
+    t =   190.32s     Checking `Expect predicate `existsNoRetry == 1` for object "Internal Medicine" StaticText`
+    t =   190.32s         Checking existence of `"Internal Medicine" StaticText`
+    t =   194.23s         Capturing element debug description
+    t =   194.34s     Checking `Expect predicate `existsNoRetry == 1` for object "Internal Medicine" StaticText`
+    t =   194.34s         Checking existence of `"Internal Medicine" StaticText`
+    t =   194.47s         Capturing element debug description
+    t =   195.29s     Checking `Expect predicate `existsNoRetry == 1` for object "Internal Medicine" StaticText`
+    t =   195.29s         Checking existence of `"Internal Medicine" StaticText`
+    t =   195.41s         Capturing element debug description
+    t =   195.41s     Checking existence of `"Internal Medicine" StaticText`
+    t =   195.51s Collecting debug information to assist test failure triage
+    t =   195.51s     Requesting snapshot of accessibility hierarchy for app with pid 1323
+    t =   195.74s Checking existence of `"Internal Medicine" StaticText`
+    t =   195.94s Press Application 'com.apple.springboard'[0.30, 0.00] for 0.1 seconds, then drag to Application 'com.apple.springboard'[0.30, 0.80] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =   195.94s     Wait for com.apple.springboard to idle
+    t =   196.06s     Find the Application 'com.apple.springboard'
+    t =   196.28s     Check for interrupting elements affecting " " Application
+    t =   196.38s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =   196.62s     Synthesize event
+    t =   196.63s         Find the Application 'com.apple.springboard'
+    t =   196.73s         Find the Application 'com.apple.springboard'
+    t =   196.83s         Find the Application 'com.apple.springboard'
+    t =   196.94s         Find the Application 'com.apple.springboard'
+    t =   197.04s         Find the Application 'com.apple.springboard'
+    t =   199.39s     Wait for com.apple.springboard to idle
+    t =   199.40s Waiting 6.0s for "Internal Medicine" StaticText to exist
+    t =   200.44s     Checking `Expect predicate `existsNoRetry == 1` for object "Internal Medicine" StaticText`
+    t =   200.44s         Checking existence of `"Internal Medicine" StaticText`
+    t =   200.62s         Capturing element debug description
+    t =   201.45s     Checking `Expect predicate `existsNoRetry == 1` for object "Internal Medicine" StaticText`
+    t =   201.46s         Checking existence of `"Internal Medicine" StaticText`
+    t =   201.65s         Capturing element debug description
+    t =   202.49s     Checking `Expect predicate `existsNoRetry == 1` for object "Internal Medicine" StaticText`
+    t =   202.49s         Checking existence of `"Internal Medicine" StaticText`
+    t =   202.61s         Capturing element debug description
+    t =   203.46s     Checking `Expect predicate `existsNoRetry == 1` for object "Internal Medicine" StaticText`
+    t =   203.46s         Checking existence of `"Internal Medicine" StaticText`
+    t =   203.57s         Capturing element debug description
+    t =   204.41s     Checking `Expect predicate `existsNoRetry == 1` for object "Internal Medicine" StaticText`
+    t =   204.41s         Checking existence of `"Internal Medicine" StaticText`
+    t =   204.51s         Capturing element debug description
+    t =   205.41s     Checking `Expect predicate `existsNoRetry == 1` for object "Internal Medicine" StaticText`
+    t =   205.41s         Checking existence of `"Internal Medicine" StaticText`
+    t =   205.56s         Capturing element debug description
+    t =   205.56s     Checking existence of `"Internal Medicine" StaticText`
+    t =   205.65s Collecting debug information to assist test failure triage
+    t =   205.65s     Requesting snapshot of accessibility hierarchy for app with pid 1323
+    t =   205.73s Checking existence of `"Internal Medicine" StaticText`
+    t =   205.83s Press Application 'com.apple.springboard'[0.30, 0.00] for 0.1 seconds, then drag to Application 'com.apple.springboard'[0.30, 0.80] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =   205.83s     Wait for com.apple.springboard to idle
+    t =   205.84s     Find the Application 'com.apple.springboard'
+    t =   205.89s     Check for interrupting elements affecting " " Application
+    t =   205.90s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =   205.99s     Synthesize event
+    t =   205.99s         Find the Application 'com.apple.springboard'
+    t =   206.04s         Find the Application 'com.apple.springboard'
+    t =   206.09s         Find the Application 'com.apple.springboard'
+    t =   206.15s         Find the Application 'com.apple.springboard'
+    t =   206.20s         Find the Application 'com.apple.springboard'
+    t =   208.27s     Wait for com.apple.springboard to idle
+    t =   208.28s Waiting 6.0s for "Internal Medicine" StaticText to exist
+    t =   209.31s     Checking `Expect predicate `existsNoRetry == 1` for object "Internal Medicine" StaticText`
+    t =   209.31s         Checking existence of `"Internal Medicine" StaticText`
+    t =   209.45s         Capturing element debug description
+    t =   210.28s     Checking `Expect predicate `existsNoRetry == 1` for object "Internal Medicine" StaticText`
+    t =   210.28s         Checking existence of `"Internal Medicine" StaticText`
+    t =   210.38s         Capturing element debug description
+    t =   211.33s     Checking `Expect predicate `existsNoRetry == 1` for object "Internal Medicine" StaticText`
+    t =   211.33s         Checking existence of `"Internal Medicine" StaticText`
+    t =   211.45s         Capturing element debug description
+    t =   212.29s     Checking `Expect predicate `existsNoRetry == 1` for object "Internal Medicine" StaticText`
+    t =   212.29s         Checking existence of `"Internal Medicine" StaticText`
+    t =   212.38s         Capturing element debug description
+    t =   213.31s     Checking `Expect predicate `existsNoRetry == 1` for object "Internal Medicine" StaticText`
+    t =   213.31s         Checking existence of `"Internal Medicine" StaticText`
+    t =   213.39s         Capturing element debug description
+    t =   214.28s     Checking existence of `"Internal Medicine" StaticText`
+    t =   214.38s Collecting debug information to assist test failure triage
+    t =   214.38s     Requesting snapshot of accessibility hierarchy for app with pid 1323
+    t =   214.47s Checking existence of `"Internal Medicine" StaticText`
+    t =   214.56s Press Application 'com.apple.springboard'[0.30, 0.00] for 0.1 seconds, then drag to Application 'com.apple.springboard'[0.30, 0.80] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =   214.56s     Wait for com.apple.springboard to idle
+    t =   214.56s     Find the Application 'com.apple.springboard'
+    t =   214.61s     Check for interrupting elements affecting " " Application
+    t =   214.62s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =   214.71s     Synthesize event
+    t =   214.71s         Find the Application 'com.apple.springboard'
+    t =   214.76s         Find the Application 'com.apple.springboard'
+    t =   214.81s         Find the Application 'com.apple.springboard'
+    t =   214.85s         Find the Application 'com.apple.springboard'
+    t =   214.91s         Find the Application 'com.apple.springboard'
+    t =   217.03s     Wait for com.apple.springboard to idle
+    t =   217.04s Waiting 6.0s for "Internal Medicine" StaticText to exist
+    t =   218.08s     Checking `Expect predicate `existsNoRetry == 1` for object "Internal Medicine" StaticText`
+    t =   218.08s         Checking existence of `"Internal Medicine" StaticText`
+    t =   218.35s         Capturing element debug description
+    t =   219.08s     Checking `Expect predicate `existsNoRetry == 1` for object "Internal Medicine" StaticText`
+    t =   219.08s         Checking existence of `"Internal Medicine" StaticText`
+    t =   219.21s         Capturing element debug description
+    t =   220.05s     Checking `Expect predicate `existsNoRetry == 1` for object "Internal Medicine" StaticText`
+    t =   220.05s         Checking existence of `"Internal Medicine" StaticText`
+    t =   220.19s         Capturing element debug description
+    t =   221.10s     Checking `Expect predicate `existsNoRetry == 1` for object "Internal Medicine" StaticText`
+    t =   221.11s         Checking existence of `"Internal Medicine" StaticText`
+    t =   221.33s         Capturing element debug description
+    t =   222.05s     Checking `Expect predicate `existsNoRetry == 1` for object "Internal Medicine" StaticText`
+    t =   222.05s         Checking existence of `"Internal Medicine" StaticText`
+    t =   222.22s         Capturing element debug description
+    t =   223.05s     Checking `Expect predicate `existsNoRetry == 1` for object "Internal Medicine" StaticText`
+    t =   223.05s         Checking existence of `"Internal Medicine" StaticText`
+    t =   223.18s         Capturing element debug description
+    t =   223.18s     Checking existence of `"Internal Medicine" StaticText`
+    t =   223.31s Collecting debug information to assist test failure triage
+    t =   223.31s     Requesting snapshot of accessibility hierarchy for app with pid 1323
+    t =   226.19s Added attachment named 'card-picture'
+    t =   226.20s Requesting snapshot of accessibility hierarchy for app with pid 1323
+    t =   227.01s Requesting snapshot of accessibility hierarchy for app with pid 1323
+    t =   227.15s Added attachment named 'card-picture-tree'
+    t =   227.16s Checking existence of `"Internal Medicine" StaticText`
+/Users/runner/work/slidepace/slidepace/SlidePaceUITests/OutsideUITests.swift:78: error: -[SlidePaceUITests.OutsideUITests testTheCardHasItsPicture] : XCTAssertTrue failed - the card is there
+    t =   228.09s Tear Down
+Test Case '-[SlidePaceUITests.OutsideUITests testTheCardHasItsPicture]' failed (228.300 seconds).
+Test Suite 'OutsideUITests' failed at 2026-12-26 04:20:31.764.
+	 Executed 1 test, with 1 failure (0 unexpected) in 228.300 (228.301) seconds
+Test Suite 'SlidePaceUITests.xctest' failed at 2026-12-26 04:20:31.768.
+	 Executed 1 test, with 1 failure (0 unexpected) in 228.300 (228.305) seconds
+Test Suite 'Selected tests' failed at 2026-12-26 04:20:31.768.
+	 Executed 1 test, with 1 failure (0 unexpected) in 228.300 (228.306) seconds
+2026-12-26 04:21:03.853 xcodebuild[9660:33319] [MT] IDETestOperationsObserverDebug: 305.975 elapsed -- Testing started completed.
+2026-12-26 04:21:03.853 xcodebuild[9660:33319] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-26 04:21:03.853 xcodebuild[9660:33319] [MT] IDETestOperationsObserverDebug: 305.975 sec, +305.975 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+Failing tests:
+	OutsideUITests.testTheCardHasItsPicture()
+
+** TEST EXECUTE FAILED **
+
+Testing started
