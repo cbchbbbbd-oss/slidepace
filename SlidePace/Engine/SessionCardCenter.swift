@@ -226,3 +226,82 @@ final class NotificationHandler: NSObject, UNUserNotificationCenterDelegate {
         Task { @MainActor in over.it(UIApplication.shared.applicationState != .active ? [.banner, .list, .sound] : []) }
     }
 }
+
+// MARK: The bell as a real alarm
+
+/// Opens the finished countdown from the alarm.
+struct OpenSessionIntent: LiveActivityIntent {
+    static let title: LocalizedStringResource = "Open the session"
+    static let openAppWhenRun = true
+    static let isDiscoverable = false
+    init() {}
+    func perform() async throws -> some IntentResult { .result() }
+}
+
+/// On iPadOS 26 and later the end of a countdown can ring like the Clock app's timer: through silent mode and Focus,
+/// until it is stopped. Before that (or if you don't allow it) the bell is the sound of a notification.
+@MainActor
+enum BellAlarm {
+    /// The alarms that are set at this moment. Every bell gets a new name: one that was just taken back is not mixed up with the next.
+    private static let key = "bellAlarms"
+    private static var ringing: [UUID] {
+        get { (UserDefaults.standard.stringArray(forKey: key) ?? []).compactMap(UUID.init(uuidString:)) }
+        set { UserDefaults.standard.set(newValue.map(\.uuidString), forKey: key) }
+    }
+    private static var allowed: Bool { (!LaunchOptions.isUITest || (LaunchOptions.realNotices && !LaunchOptions.arguments.contains("-noAlarms"))) && !LaunchOptions.isUnitTest }
+
+    static var isPossible: Bool { if #available(iOS 26.0, *) { return true } else { return false } }
+
+    #if canImport(AlarmKit)
+    @available(iOS 26.0, *)
+    struct Info: AlarmMetadata {}
+    #endif
+
+    static func ask() async {
+        #if canImport(AlarmKit)
+        guard #available(iOS 26.0, *), allowed else { return }
+        if AlarmManager.shared.authorizationState == .notDetermined { _ = try? await AlarmManager.shared.requestAuthorization() }
+        #endif
+    }
+
+    /// Sets one alarm after the other. Returns how many the system took.
+    static func set(_ list: [(date: Date, title: String)], tint: Color) async -> Int {
+        cancel()
+        var n = 0
+        for bell in list {
+            let id = UUID()
+            guard !Task.isCancelled, await set(id, at: bell.date, title: bell.title, tint: tint) else { break }
+            ringing.append(id)
+            n += 1
+        }
+        return n
+    }
+
+    private static func set(_ id: UUID, at date: Date, title: String, tint: Color) async -> Bool {
+        #if canImport(AlarmKit)
+        guard #available(iOS 26.0, *), allowed else { return false }
+        guard AlarmManager.shared.authorizationState == .authorized, date > Date() else { return false }
+        let alert = AlarmPresentation.Alert(title: LocalizedStringResource(stringLiteral: title),
+                                            stopButton: AlarmButton(text: LocalizedStringResource(stringLiteral: Lang.t("Stop")), textColor: .white, systemImageName: "stop.fill"),
+                                            secondaryButton: AlarmButton(text: LocalizedStringResource(stringLiteral: Lang.t("Open")), textColor: .white, systemImageName: "arrow.up.forward.app"),
+                                            secondaryButtonBehavior: .custom)
+        let attributes = AlarmAttributes<Info>(presentation: AlarmPresentation(alert: alert), metadata: Info(), tintColor: tint)
+        let config = AlarmManager.AlarmConfiguration<Info>.alarm(schedule: .fixed(date), attributes: attributes, secondaryIntent: OpenSessionIntent(), sound: .named(SoundPlayer.bellFile))
+        return (try? await AlarmManager.shared.schedule(id: id, configuration: config)) != nil
+        #else
+        return false
+        #endif
+    }
+
+    static func cancel() {
+        #if canImport(AlarmKit)
+        guard #available(iOS 26.0, *), allowed else { return }
+        // SlidePace sets no other alarms than these
+        for id in Set(((try? AlarmManager.shared.alarms) ?? []).map(\.id)).union(ringing) {
+            try? AlarmManager.shared.stop(id: id)
+            try? AlarmManager.shared.cancel(id: id)
+        }
+        if !ringing.isEmpty { ringing = [] }
+        #endif
+    }
+}
