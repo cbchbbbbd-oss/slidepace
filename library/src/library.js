@@ -265,6 +265,8 @@ export class Library {
     await s.tween(this.calm ? 0.6 : 1.45, (_, t) => { const k = ease.out(clamp(t / 0.8)); s.focus = ease.soft(clamp(t * 1.5)); s.dim = 1 - 0.46 * s.focus; this.look.x = lx * (1 - k); this.look.y = ly * (1 - k); this.place(); b.pop = Math.max(0.001, ease.back(clamp(t / 0.7))); b.turn.y = this.lean - (1 - ease.out(t)) * Math.PI * 1.5 * this.way; b.turn.x = (1 - k) * 0.5; s.stale = true; this.pose(b); }, ease.line);
     b.pop = 1; b.turn.rest = this.lean; this.state = 'craft'; this.quiet = 0; return true;
   }
+  /** Turns the book beside the card so that this side of it is seen. */
+  face(side) { const b = this.b; if (!b || this.state !== 'craft') return; const m = this.way, all = Math.PI * 2, want = side === 'back' ? (Math.PI - 0.42) * m : side === 'spine' ? 1.22 * m : this.lean, n = Math.round((b.turn.y - want) / all) * all; b.turn.y -= n; b.turn.rest = want; this.quiet = 0; this.stage.wake(1); }
   /** The same book, bound anew: another title, another picture. Only the last wish counts. */
   rebind(q) {
     this.wish = q; if (this.binding) return this.binding;
@@ -277,7 +279,7 @@ export class Library {
     })();
   }
   /** What makes a book look the way it does. */
-  markOf(q) { return JSON.stringify([q.title, q.author, q.pages, q.cloth, q.emblem, q.front && q.front.length > 400 ? q.front.length + q.front.slice(-60) : q.front, q.spine && q.spine.length > 400 ? q.spine.length + q.spine.slice(-60) : q.spine]); }
+  markOf(q) { return JSON.stringify([q.title, q.author, q.pages, q.cloth, q.emblem, q.front && q.front.length > 400 ? q.front.length + q.front.slice(-60) : q.front, q.spine && q.spine.length > 400 ? q.spine.length + q.spine.slice(-60) : q.spine, ...(q.back ? [q.back.length > 400 ? q.back.length + q.back.slice(-60) : q.back] : [])]); }
   /** The card is filled in. A new book flies to its place, one that was changed comes back to the middle. */
   async keep(q) {
     if (this.state !== 'craft') return; await this.rebind(q); this.state = 'busy'; const b = this.b, fresh = b.loose, s = this.stage; b.loose = false; b.read = q; b.v.name = q.title; b.v.month = q.author || ''; const l = this.data.books || (this.data.books = []), i = l.findIndex(x => x.id === q.id); if (i < 0) l.push(q); else l[i] = q; if (!this.reads.includes(b)) this.reads.push(b); await this.arrange();

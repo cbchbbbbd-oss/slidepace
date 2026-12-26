@@ -66,17 +66,19 @@ function foil(c) {
   let n = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const j = y * w + x, i = j * 4, d = near[((y / k) | 0) * sw + ((x / k) | 0)], v = on[j] / 255 * clamp((0.52 - d) * 5); if (v > 0.5) n++; p[i] = 0; p[i + 1] = 226 - v * 140; p[i + 2] = v * 170; p[i + 3] = 255; }
   g.putImageData(im, 0, 0); void n; return m;
 }
+/** Fills the whole board, and loses a little at the sides rather than being squeezed. */
+const filled = (img, w, h) => { const c = canvas(w, h), g = c.getContext('2d'), k = Math.max(w / img.width, h / img.height); g.imageSmoothingQuality = 'high'; g.drawImage(img, (w - img.width * k) / 2, (h - img.height * k) / 2, img.width * k, img.height * k); return c; };
 const drawn = (img, w, h) => { const c = canvas(w, h), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, w, h); return c; };
 
 /** One book, bound: with his pictures if he gave it any, otherwise in cloth and gold. */
 export async function wrapRead(q0, L) {
   const q = { ...q0, title: (q0.title || '').trim() || L.words.t('A new book', 'كتاب جديد') }, id = hash(q.id); q.cloth = q.cloth || CLOTHS[id % CLOTHS.length]; if (!q0.cloth) q0.cloth = q.cloth;
-  const get = u => u ? L.load(u).catch(() => null) : null, first = q.front && !q.ratio ? await get(q.front) : null, side = await get(q.spine), std = o => new THREE.MeshStandardMaterial({ roughness: 0.78, envMapIntensity: 0.8, ...o }), col = new THREE.Color(q.cloth);
+  const get = u => u ? L.load(u).catch(() => null) : null, first = q.front && !q.ratio ? await get(q.front) : null, side = await get(q.spine), far = q.back, std = o => new THREE.MeshStandardMaterial({ roughness: 0.78, envMapIntensity: 0.8, ...o }), col = new THREE.Color(q.cloth);
   const f = q.front && (q.ratio || first) ? clamp((q.ratio || first.width / first.height) / (CW / CH), 0.80, 1.12) : 0.90, k = 0.93 + (id % 97) / 97 * 0.15; let t = q.pages ? clamp(0.10 + q.pages * 0.00060, 0.13, 0.66) : side ? clamp(side.width / side.height * CH, 0.16, 0.62) - BOARD * 2 : 0.26; t = Math.max(0.10, t);
   const cloth = std({ color: col, roughness: 0.86 }), inside = std({ color: col, envMapIntensity: 0.4 }), front = std({ color: col }), rear = std({ color: col }), spine = std({}), S = side ? (() => { const c = drawn(side, Math.max(96, Math.round((t + BOARD * 2) / CH * 1240)), 1240); return { map: c, gold: foil(c) }; })() : plainSpine(q, L, t + BOARD * 2); L.lay(spine, S);
   const body = new Book3D({ thick: t, rtl: arabic(q.title), materials: { cloth, inside }, cover: front, spine, back: rear, grain: L.grain, edge: L.edgeM }); body.inner.scale.x = f; const face = async () => { const i = await get(q.front); b.img = i; if (!i) return plainFront(q, L, f); const c = drawn(i, Math.round(1000 * f), 1346); return { map: c, gold: foil(c) }; };
   const b = { v: { key: q.id, name: q.title, month: q.author || '', cloth: q.cloth }, body, spread: 0, img: first, f, k, T: t, hash: id, wide: (t + BOARD * 2 + 0.014) * k, turn: { x: 0, y: 0, rest: 0 }, read: q0, cover: async () => (await face()).map.toDataURL('image/jpeg', 0.92), picture: async () => (await get(q.front)) || (await plainFront(q, L, f)).map };
-  b.dress = () => b.dressing = b.dressing || (async () => { const [F, B] = await Promise.all([face(), plainBack(q, L, f)]); L.lay(front, F); L.lay(rear, B); L.stage.stale = true; L.stage.wake(0.5); })(); b.undress = () => { if (!b.dressing) return; b.dressing = null; for (const m of [front, rear]) L.lay(m, null, col); }; return b;
+  b.dress = () => b.dressing = b.dressing || (async () => { const [F, i] = await Promise.all([face(), get(far)]), B = i ? (() => { const c = filled(i, Math.round(1000 * f), 1346); return { map: c, gold: foil(c) }; })() : await plainBack(q, L, f); L.lay(front, F); L.lay(rear, B); L.stage.stale = true; L.stage.wake(0.5); })(); b.undress = () => { if (!b.dressing) return; b.dressing = null; for (const m of [front, rear]) L.lay(m, null, col); }; return b;
 }
 
 // MARK: the pages
