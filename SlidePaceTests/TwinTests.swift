@@ -23,7 +23,7 @@ final class TwinTests: XCTestCase {
     }
 
     func testTheStoryOfTwoDevices() throws {
-        let d = try Data(contentsOf: XCTUnwrap(Bundle(for: TwinTests.self).url(forResource: "twin", withExtension: "json")))
+        let b0 = Bundle(for: Self.self), d = try Data(contentsOf: XCTUnwrap(b0.url(forResource: "twin", withExtension: "json") ?? b0.url(forResource: "twin", withExtension: "json", subdirectory: "Fixtures")))
         let steps = try XCTUnwrap((JSONSerialization.jsonObject(with: d) as? [String: Any])?["steps"] as? [[String: Any]])
         let a = Device(2), b = Device(1), all = ["a": a, "b": b]
         var quiet = false, asked = 0
