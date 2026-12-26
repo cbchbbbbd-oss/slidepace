@@ -42,8 +42,19 @@ void main(){ Part o; o.depth=a_.x;o.alpha=a_.y;o.seed=a_.z;o.turn=a_.w; o_=partC
   }
   /** Other weather, other light, the same picture. */
   tune(w) { if (this.w) { this.shown_ = w; this.w = { ...DEFAULT, ...w.values, image: this.w.image, also: w.also ?? [] }; this.wake(); } }
-  use(p, P) { const gl = this.gl; gl.useProgram(p); let i = 0; for (const [k, t] of [['img', this.on[0]], ['m1', this.on[1]], ['m2', this.on[2]], ['noi', this.tex.noi], ['spr', this.on[3]]]) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); const l = this.where(p, k); if (l) gl.uniform1i(l, i); i++; } for (const [k, v] of Object.entries(P)) { if (k === 'also') continue; const l = this.where(p, 'u.' + k); if (!l) continue; if (Array.isArray(v)) v.length === 2 ? gl.uniform2fv(l, v) : gl.uniform3fv(l, v); else gl.uniform1f(l, v); } }
-  where(p, k) { let m = this.places.get(p); if (!m) this.places.set(p, m = {}); return k in m ? m[k] : (m[k] = this.gl.getUniformLocation(p, k)); }
+  /**
+   * Every knob of the painter is turned for every picture. One that a world does not mention stands at zero:
+   * the graphics card keeps the last value of each, and the pixels of one world or the rain on the window of another would otherwise stay on all that come after.
+   */
+  use(p, P) {
+    const gl = this.gl, from = { img: this.on[0], m1: this.on[1], m2: this.on[2], noi: this.tex.noi, spr: this.on[3] }; gl.useProgram(p); let i = 0;
+    for (const k of this.knobs(p)) {
+      if (k.name in from) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, from[k.name]); gl.uniform1i(k.at, i++); continue; }
+      const v = P[k.name], n = (q, d = 0) => Number.isFinite(q) ? q : d; if (k.size === 1) gl.uniform1f(k.at, n(Array.isArray(v) ? v[0] : v)); else if (k.size === 2) gl.uniform2f(k.at, n(v?.[0]), n(v?.[1])); else gl.uniform3f(k.at, n(v?.[0]), n(v?.[1]), n(v?.[2]));
+    }
+  }
+  /** All the knobs a painter really has, asked of the painter itself. */
+  knobs(p) { const gl = this.gl; let l = this.places.get(p); if (!l) { l = []; const size = { [gl.FLOAT_VEC2]: 2, [gl.FLOAT_VEC3]: 3 }; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i); l.push({ name: a.name.replace(/^u\./, ''), size: size[a.type] ?? 1, at: gl.getUniformLocation(p, a.name) }); } this.places.set(p, l); } return l; }
   draw() {
     if (!this.w || this.lost) return; const c = this.c, gl = this.gl, k = Math.min(devicePixelRatio, 1.5) * this.level, W = Math.max(2, Math.round(c.clientWidth * k)), H = Math.max(2, Math.round(c.clientHeight * k)); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } const force = this.power ?? 1, m = (this.w.move ?? 0.010) * (0.4 + 0.6 * force), t = this.time, P = { ...this.w, size: [W, H], time: t, growth: this.growth ?? 0.75, beat: 99, beatGain: 1, drift: [Math.sin(t * 0.17) * m, Math.sin(t * 0.13 + 1) * m * 0.55] };
     gl.viewport(0, 0, W, H); gl.disable(gl.BLEND); this.use(this.pic, P); gl.drawArrays(gl.TRIANGLES, 0, 3); for (const layer of [{}, ...P.also]) { const Q = { ...P, ...layer }; if (Q.kind > 0 && Q.count > 0) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); this.use(this.air, Q); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, Math.max(1, Math.round(Q.count * (0.45 + 0.55 * force)))); } } this.drawn = (this.drawn ?? 0) + 1;
