@@ -22,9 +22,11 @@ struct SettingsView: View {
     @ObservedObject private var relay = RelaySync.shared
     @State private var relayURL = RelaySync.shared.urlText
     @State private var relayToken = ""
+    @State private var linkingLaptop = false
     @Environment(\.openURL) private var openURL
     @State private var backupFile: URL? = nil
     @State private var restoreMessage: String? = nil
+    @State private var addingReason = false
 
     var body: some View {
         Form {
@@ -35,6 +37,8 @@ struct SettingsView: View {
             heatmapSection
             soundSection
             studyingSection
+            stopsSection
+            booksSection
             oneTapSection
             googleDriveSection
             driveSection
@@ -53,6 +57,9 @@ struct SettingsView: View {
         .scrollContentBackground(.hidden)
         .background(WorldBackdrop(style: .live))
         .navigationTitle(Text("Settings"))
+        // on the whole form: hung on a section it opened and closed again
+        .sheet(isPresented: $linkingLaptop) { LaptopLinkSheet().appEnvironment(settings) }
+        .sheet(isPresented: $addingReason) { ReasonEditor(tint: settings.theme.accent) { _ in }.appEnvironment(settings) }
         .sheet(item: $forestPage) { page in
             ForestSignInSheet(signIn: page) { answer in
                 if case .older(let email) = answer { forestEmail = email; showOldSignIn = true }
@@ -85,10 +92,7 @@ struct SettingsView: View {
                 let ok = url.startAccessingSecurityScopedResource()
                 defer { if ok { url.stopAccessingSecurityScopedResource() } }
                 if let data = try? Data(contentsOf: url), let b = try? Store.decodeBackup(data) {
-                    let fresh = store.sessions.isEmpty && store.coffee.isEmpty
-                    let r = store.merge(b)
-                    if fresh { settings.apply(backup: b.settings) }
-                    restoreMessage = restoreSummary(r)
+                    restoreMessage = restoreSummary(RelaySync.shared.bringBack(b, store: store, settings: settings))
                 } else {
                     restoreMessage = Lang.t("This is not a SlidePace backup file.")
                 }
@@ -165,6 +169,10 @@ struct SettingsView: View {
                 }
             }
             .accessibilityIdentifier("lessonHoursStepper")
+            Picker("The week begins on", selection: $settings.weekStart) {
+                Text(verbatim: Heat.weekday(2)).tag(2); Text(verbatim: Heat.weekday(1)).tag(1); Text(verbatim: Heat.weekday(7)).tag(7); Text("As on the iPad").tag(0)
+            }
+            .accessibilityIdentifier("settingsWeekStart")
             Toggle("Each day's lectures on the home screen", isOn: $settings.scheduleOn).accessibilityIdentifier("settingsSchedule")
             NavigationLink { PlanScreen() } label: { Label("Committees and lessons", systemImage: "graduationcap") }
                 .accessibilityIdentifier("settingsPlan")
@@ -269,6 +277,7 @@ struct SettingsView: View {
                 .accessibilityIdentifier("bellAlarmToggle")
                 .onChange(of: settings.bellBreaksThrough) { _, on in if on { Task { await BellAlarm.ask() } } }
             }
+            NoticesOffRow()
             Button { sound.ring() } label: { Label("Hear the bell", systemImage: "bell.and.waves.left.and.right") }
                 .accessibilityIdentifier("previewBell")
             Toggle(isOn: $settings.keepAwake) {
@@ -280,6 +289,54 @@ struct SettingsView: View {
         } footer: {
             Text("Swipe down from the top of the screen while you study: the card shows the time left, the slides done and today's hours, with buttons for the next slide and pause. You can still float the timer once by hand with the button next to the speaker.")
         }
+    }
+
+    /// Every stop is counted. What it was for is asked, if you like.
+    private var stopsSection: some View {
+        Section {
+            Picker(selection: $settings.askAfterMinutes) {
+                ForEach([1, 3, 5, 10], id: \.self) { n in Text(Lang.f("Stops of %@ or more", Fmt.duration(Double(n) * 60))).tag(n) }
+                Text("Never").tag(0)
+            } label: { Label("Ask me what it was", systemImage: "questionmark.bubble") }
+            .accessibilityIdentifier("askAfter")
+            Picker(selection: $settings.callBackMinutes) {
+                ForEach([5, 10, 15, 20, 30, 45], id: \.self) { n in Text(Lang.f("After %@", Fmt.duration(Double(n) * 60))).tag(n) }
+                Text("Never").tag(0)
+            } label: { Label("Call me back", systemImage: "bell.and.waves.left.and.right") }
+            .accessibilityIdentifier("callBack")
+            ForEach(settings.ownReasons) { r in
+                HStack(spacing: 12) {
+                    Image(systemName: r.symbol).foregroundStyle(r.lost ? StopTint.lost : StopTint.needed).frame(width: 26)
+                    Text(verbatim: r.name)
+                    Spacer()
+                    Text(r.lost ? "Lost time" : "Needed time").font(.subheadline).foregroundStyle(.secondary)
+                    Button { settings.ownReasons.removeAll { $0.id == r.id } } label: { Image(systemName: "xmark").font(.footnote.weight(.bold)).foregroundStyle(.secondary).frame(width: 30, height: 30).contentShape(Rectangle()) }
+                        .buttonStyle(.borderless).accessibilityLabel(Text(Lang.f("Remove %@", r.name))).accessibilityIdentifier("reasonRemove-\(r.name)")
+                }
+            }
+            Button { addingReason = true } label: { Label("Add your own reason", systemImage: "plus") }.accessibilityIdentifier("reasonNew")
+            NavigationLink { StopsScreen() } label: { Label("Where the time goes", systemImage: "hourglass") }.accessibilityIdentifier("settingsStops")
+        } header: { Text("Stops") } footer: {
+            Text("When you pause, the stop is counted on its own: how long, when, and what for if you say it. It is never part of your study time. If a stop gets long, you are called back.")
+        }
+    }
+
+    /// The library: a book for every month.
+    private var booksSection: some View {
+        Section {
+            Button { LibraryBell.shared.open = "" } label: { Label("Open the library", systemImage: "books.vertical") }.accessibilityIdentifier("settingsLibrary")
+            Toggle(isOn: $settings.reviewOn) { SwitchLabel(title: "Tell me when a chapter is written", symbol: "book.closed", detail: Lang.t("Every Monday for the week that ended, and on the first when a book is finished.")) }
+                .accessibilityIdentifier("reviewToggle")
+            if settings.reviewOn {
+                Picker(selection: $settings.reviewHour) { ForEach(6...22, id: \.self) { h in Text(verbatim: "\(h):00").tag(h) } } label: { Label("At", systemImage: "clock") }.accessibilityIdentifier("reviewHour")
+            }
+            HStack(spacing: 12) {
+                Label("Your name", systemImage: "signature")
+                Spacer(minLength: 12)
+                TextField("As it should stand in your books", text: $settings.ownerName).multilineTextAlignment(.trailing).submitLabel(.done).accessibilityIdentifier("ownerName")
+            }
+            NavigationLink { CoversScreen() } label: { Label("Covers", systemImage: "book.closed.fill") }.accessibilityIdentifier("settingsCovers")
+        } header: { Text("Library") } footer: { Text("Every month is a book and every week a chapter in it. The first one is December 2026.") }
     }
 
     private var driveSection: some View {
@@ -347,7 +404,7 @@ struct SettingsView: View {
             TextField("Relay link (ends with /exec)", text: $relayURL)
                 .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
                 .accessibilityIdentifier("relayURLField")
-            SecureField(relay.hasToken ? Lang.t("Token saved — type to replace") : Lang.t("Token"), text: $relayToken)
+            SecureField(relay.hasToken ? Lang.t("Token saved, type to replace it") : Lang.t("Token"), text: $relayToken)
                 .textInputAutocapitalization(.never).autocorrectionDisabled()
                 .accessibilityIdentifier("relayTokenField")
             Button {
@@ -379,6 +436,8 @@ struct SettingsView: View {
                 Text(e).font(.footnote).foregroundStyle(Palette.over).accessibilityIdentifier("relayError")
             }
             if relay.isConfigured {
+                Button { linkingLaptop = true } label: { Label("Connect a laptop", systemImage: "laptopcomputer") }
+                    .accessibilityIdentifier("relayLaptop")
                 Button(role: .destructive) { relay.forget(); relayURL = "" } label: { Label("Remove link and token", systemImage: "xmark.circle") }
                     .accessibilityIdentifier("relayForget")
             }
@@ -394,7 +453,7 @@ struct SettingsView: View {
         } header: {
             Text("Backup to Google Drive")
         } footer: {
-            Text("Uses the Drive Relay script in your own Google account. SlidePace saves SlidePace-backup.json and SlidePace-log.csv in Google Drive › SlidePace after every session and whenever you leave the app, plus one dated copy a day in SlidePace › history. After reinstalling: paste the link and token again, then Restore from Google Drive. The token stays in this iPad's Keychain and is never put in the backup.")
+            Text("Uses the Drive Relay script in your own Google account. SlidePace saves SlidePace-backup.json and SlidePace-log.csv in Google Drive › SlidePace after every session and whenever you leave the app, plus one dated copy a day in SlidePace › history. Your own covers and backgrounds go along, except films of more than 6 MB. After reinstalling: paste the link and token again, then Restore from Google Drive. The token stays in this iPad's Keychain and is never put in the backup.")
         }
     }
 
@@ -552,7 +611,7 @@ struct SettingsView: View {
         } header: {
             Text("Sanad")
         } footer: {
-            Text("Each finished session is sent as JSON (subject, lesson, minutes, pages, time per page and per slide) to this link — for example an n8n webhook your agent reads. The secret is sent as a Bearer token.")
+            Text("Each finished session is sent as JSON (subject, lesson, minutes, pages, time per page and per slide) to this link, for example an n8n webhook your agent reads. The secret is sent as a Bearer token.")
         }
     }
 
@@ -560,7 +619,7 @@ struct SettingsView: View {
         exports = Exporter.writeFiles(store: store)
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("export", isDirectory: true)
             .appendingPathComponent(Backup.fileName)
-        if let d = try? store.backupData(settings: settings.backupValues()), (try? d.write(to: url, options: .atomic)) != nil {
+        if let d = try? BackupOutbox.data(store: store, settings: settings), (try? d.write(to: url, options: .atomic)) != nil {
             backupFile = url
         }
     }
