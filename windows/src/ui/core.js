@@ -45,7 +45,7 @@ export class App {
   get pixel() { return this.settings.artStyle === 'pixel' || (this.settings.artStyle === 'automatic' && !!this.theme.pixel); }
   dress() {
     lang.code = this.settings.language === 'ar' ? 'ar' : 'en'; calendar.weekStart = this.settings.weekStart || 2; const x = this.theme, r = document.documentElement, s = r.style, face = { bricolage: ['Bric', 1], kufi: ['Kufi', 1.04], cinzel: ['Cinzel', 0.94], fraunces: ['Fraunces', 1], instrument: ['Instrument', 1.16], chakra: ['Chakra', 1.02], maru: ['Maru', 1], silkscreen: ['Silk', 0.8] }[x.face] ?? ['Bric', 1];
-    r.lang = lang.code; r.dir = isArabic() ? 'rtl' : 'ltr'; r.classList.toggle('light', x.scheme === 'light'); for (const [k, v] of Object.entries({ '--bg': x.bg, '--card': x.card, '--accent': x.accent, '--on': onto(x.accent), '--heat': this.settings.heatColor || x.heat, '--r': Math.min(22, x.radius ?? 18) + 'px', '--face': face[0] })) s.setProperty(k, v); this.worldMark = x.id;
+    r.lang = lang.code; r.dir = isArabic() ? 'rtl' : 'ltr'; r.classList.toggle('light', x.scheme === 'light'); r.classList.toggle('pixels', x.face === 'silkscreen'); for (const [k, v] of Object.entries({ '--bg': x.bg, '--card': x.card, '--accent': x.accent, '--on': onto(x.accent), '--heat': this.settings.heatColor || x.heat, '--r': Math.min(22, x.radius ?? 18) + 'px', '--face': face[0] })) s.setProperty(k, v); this.worldMark = x.id;
   }
 
   // MARK: where he is
