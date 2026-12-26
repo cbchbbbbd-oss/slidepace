@@ -10,7 +10,7 @@ final class RealmUITests: SlidePaceUITestCase {
 
     /// The valley is put away before the next test, so that it finds a free machine.
     override func tearDown() {
-        for t in ["Close", "Leave"] where app.state == .runningForeground && button(t).exists && button(t).isHittable { button(t).tap(); sleep(1) }
+        for t in ["All right", "Close", "Leave"] where app.state == .runningForeground && button(t).exists && button(t).isHittable { button(t).tap(); sleep(1) }
         quit()
         super.tearDown()
     }
@@ -58,6 +58,11 @@ final class RealmUITests: SlidePaceUITestCase {
         app.launchEnvironment["SP_REALM"] = String(decoding: try JSONSerialization.data(withJSONObject: out), as: UTF8.self)
     }
 
+    /// Whatever lies open is read and put away.
+    private func putSheetsAway() {
+        for _ in 0..<6 { let b = ["All right", "Close", "Go on"].map(button).first { $0.exists && $0.isHittable }; if let b { b.tap(); sleep(2) } else { break } }
+    }
+
     /// From an empty valley to the first houses, out again, and in again.
     func testFromTheFirstTent() {
         launch(extra: ["-seedDemo"])
@@ -98,7 +103,7 @@ final class RealmUITests: SlidePaceUITestCase {
         sleep(12)
         shot("realm-founded")
         // the first chapter is told; then there is something to build
-        for t in ["To work", "Close", "Go on"] where button(t).exists && button(t).isHittable { button(t).tap(); sleep(1) }
+        putSheetsAway()
         press("Build")
         sleep(3)
         shot("realm-shelf")
@@ -109,14 +114,14 @@ final class RealmUITests: SlidePaceUITestCase {
         waitDeeds(2)
         sleep(4)
         shot("realm-hut-stands")
-        for _ in 0..<3 where button("Close").exists && button("Close").isHittable { button("Close").tap(); sleep(1) }
+        putSheetsAway()
         press("Leave")
         wait("kingdomEnter", timeout: 20)
         waitLabel("kingdomName", equals: "Al Nahda", timeout: 20)
         waitLabel("kingdomCoins", contains: "coins")
         shot("realm-card")
         // the app is closed and opened again: it is the same kingdom
-        app.terminate()
+        quit()
         launch(reset: false)
         openAchievements()
         waitLabel("kingdomName", equals: "Al Nahda", timeout: 20)
@@ -165,7 +170,7 @@ final class RealmUITests: SlidePaceUITestCase {
         tap("kingdomEnter")
         waitState("open", timeout: 420)
         sleep(6)
-        for _ in 0..<6 { let b = ["All right", "Close", "Go on"].map(button).first { $0.exists && $0.isHittable }; if let b { b.tap(); sleep(2) } else { break } }
+        putSheetsAway()
         shot("village-waits")
         let waits = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Pine Hill")).firstMatch
         XCTAssertTrue(waits.waitForExistence(timeout: 20), "the army does not wait")
