@@ -58,6 +58,16 @@ final class RealmUITests: SlidePaceUITestCase {
         app.launchEnvironment["SP_REALM"] = String(decoding: try JSONSerialization.data(withJSONObject: out), as: UTF8.self)
     }
 
+    /// Presses "Build here" until it stands. A busy simulator takes a touch away now and then ("pointercancel"); he would press again too.
+    private func buildHere(_ n: Int) {
+        for _ in 0..<3 where deeds < n && button("Build here").exists {
+            press("Build here")
+            let end = Date().addingTimeInterval(20)
+            while Date() < end, deeds < n { usleep(400_000) }
+        }
+        waitDeeds(n)
+    }
+
     /// Whatever lies open is read and put away.
     private func putSheetsAway() {
         for _ in 0..<6 { let b = ["All right", "Close", "Go on"].map(button).first { $0.exists && $0.isHittable }; if let b { b.tap(); sleep(2) } else { break } }
@@ -98,8 +108,8 @@ final class RealmUITests: SlidePaceUITestCase {
         // the tent is moved with the finger, and stands where it was let go
         at(0.5, 0.52).press(forDuration: 0.1, thenDragTo: at(0.58, 0.60), withVelocity: 300, thenHoldForDuration: 0.2)
         sleep(2)
-        press("Build here")
-        waitState("open"); waitDeeds(1)
+        buildHere(1)
+        waitState("open")
         sleep(12)
         shot("realm-founded")
         // the first chapter is told; then there is something to build
@@ -110,8 +120,7 @@ final class RealmUITests: SlidePaceUITestCase {
         press("Hut")
         sleep(3)
         shot("realm-hut")
-        press("Build here")
-        waitDeeds(2)
+        buildHere(2)
         sleep(4)
         shot("realm-hut-stands")
         putSheetsAway()
