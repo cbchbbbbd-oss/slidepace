@@ -1,0 +1,3 @@
+// The page of the game, and its rules alone for the app: node build.mjs [--plain]
+import { buildSync } from 'esbuild'; import path from 'path'; import { fileURLToPath } from 'url'; const B = path.dirname(fileURLToPath(import.meta.url)), R = path.resolve(B, '..'), O = process.env.OUT ?? path.join(R, 'app'), common = { bundle: true, minify: !process.argv.includes('--plain'), format: 'iife', logLevel: 'error', nodePaths: [path.join(B, 'node_modules')] };
+buildSync({ ...common, entryPoints: [path.join(R, 'src/main.js')], target: ['safari17', 'chrome120'], outfile: path.join(O, 'realm.js') }); buildSync({ ...common, entryPoints: [path.join(R, 'src/brain.js')], target: ['safari17'], outfile: path.join(O, 'brain.js') }); console.log('built');

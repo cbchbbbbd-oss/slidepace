@@ -257,7 +257,9 @@ final class CountdownTests: XCTestCase {
         XCTAssertEqual(s.partEnd, c.startedAt.addingTimeInterval(3600))
         XCTAssertTrue(SessionCardCenter.quietText(c, today: 0, now: u.now()).contains("Rings at"))
         u.advance(3000); c.tick()
-        XCTAssertTrue(SessionCardCenter.state(c, today: 0, now: u.now()).finished)
+        s = SessionCardCenter.state(c, today: 0, now: u.now())
+        XCTAssertTrue(s.finished); XCTAssertFalse(s.paused, "the time is up: nobody has paused"); XCTAssertEqual(s.studied, 3600, accuracy: 0.01); XCTAssertEqual(SessionCardView.longest, Double(Countdown.range.upperBound * 60))
+        XCTAssertFalse(SessionCardCenter.quietText(c, today: 0, now: u.now()).contains("Paused"))
         let size = try? JSONEncoder().encode(s).count + JSONEncoder().encode(SessionCardCenter.words).count
         XCTAssertLessThan(size ?? 9999, 3000, "the system takes at most 4 KB")
     }
@@ -458,5 +460,22 @@ final class CountdownTests: XCTestCase {
         let s = FrameState(engine: e)
         XCTAssertEqual(s.timeText, "59:00"); XCTAssertEqual(s.slideText, "Countdown"); XCTAssertTrue(s.statusText.contains("Rings at"))
         XCTAssertNotNil(FrameRenderer.pixelBuffer(s))
+        t.advance(3540); e.tick()
+        let done = FrameState(engine: e)
+        XCTAssertEqual(done.timeText, "1:00:00", "what was reached, not a zero"); XCTAssertEqual(done.statusText, "Complete"); XCTAssertTrue(done.isPast, "in gold")
+        let a = XCTAttachment(image: FrameRenderer.image(done)); a.name = "floating-complete"; a.lifetime = .keepAlways; add(a)
+    }
+
+    func testFifteenMoreMinutesFromTheCard() async {
+        let t = FakeTime()
+        let c = SessionController(subject: subject, fileName: "Neoplasia", mode: .countdown, countdown: 3600, store: store, settings: settings, sound: SoundPlayer(), time: t, startTimer: false)
+        SessionController.connectOutside()
+        t.advance(3600); c.engine.tick()
+        XCTAssertTrue(c.engine.isComplete)
+        await SessionActions.more?()
+        XCTAssertFalse(c.engine.isComplete); XCTAssertFalse(c.engine.isPaused); XCTAssertEqual(c.engine.target, 4500, accuracy: 0.01)
+        t.advance(900); c.engine.tick()
+        XCTAssertTrue(c.engine.isComplete); XCTAssertEqual(c.engine.activeSeconds, 4500, accuracy: 0.01)
+        c.end(syncAfter: false)
     }
 }

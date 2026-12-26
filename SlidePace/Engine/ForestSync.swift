@@ -463,7 +463,7 @@ final class ForestSync: ObservableObject {
         guard isConnected, settings.forestPush || everything, !isBusy, let since = connectedSince else { return }
         let from = everything ? Date.distantPast : since
         // every session of 10 minutes or more, and the short ones of a day together once they add up to 10
-        var jobs = waiting(store: store, since: from).map { [$0] } + shortOnes(store: store, since: from)
+        var jobs = ForestSync.together(waiting(store: store, since: from)) + shortOnes(store: store, since: from)
         guard !jobs.isEmpty else { return }
         jobs.sort { $0[0].startedAt < $1[0].startedAt }
         isBusy = true
@@ -478,13 +478,18 @@ final class ForestSync: ObservableObject {
             let sent = there.filter { ($0.note ?? "").contains(ForestSync.marker) }
             for job in jobs {
                 let last = job.last!
-                if job.count == 1 {
-                    let same = ForestSync.trees(trees, coveringHalfOf: last)
-                    if !same.isEmpty { store.markForestPushed(last.id, plants: same); continue }
+                if job.count == 1 || last.sitting != nil {
+                    var whole = last
+                    whole.activeSeconds = job.reduce(0) { $0 + $1.activeSeconds }
+                    let same = ForestSync.trees(trees, coveringHalfOf: whole)
+                    if !same.isEmpty { for s in job { store.markForestPushed(s.id, plants: same) }; continue }
                 }
-                let tagID = tagNames.first { $0.value.caseInsensitiveCompare(last.subjectName) == .orderedSame }?.key ?? 0
+                // a sitting is one stay in the forest, under the subject that had most of it
+                let main = Dictionary(grouping: job) { $0.subjectName }.max { a, b in a.value.reduce(0) { $0 + $1.activeSeconds } < b.value.reduce(0) { $0 + $1.activeSeconds } }?.key ?? last.subjectName
+                let tagID = tagNames.first { $0.value.caseInsensitiveCompare(main) == .orderedSame }?.key ?? 0
                 let files = job.map(\.fileName).filter { !$0.isEmpty }.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
-                let note = "\(ForestSync.marker) \(last.subjectName)\(files.isEmpty ? "" : " – " + files.joined(separator: ", "))"
+                let subjects = job.map(\.subjectName).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+                let note = "\(ForestSync.marker) \(subjects.joined(separator: " + "))\(files.isEmpty ? "" : " – " + files.joined(separator: ", "))"
                 var ids: [Int] = []
                 for (start, end) in ForestSync.chunks(end: last.endedAt, seconds: job.reduce(0) { $0 + $1.activeSeconds }) {
                     if let old = sent.first(where: { p in ForestSync.parseDate(p.start_time).map { abs($0.timeIntervalSince(start)) < 2 } ?? false }) { ids.append(old.id); continue }
@@ -513,8 +518,19 @@ final class ForestSync: ObservableObject {
     }
 
     /// Forest doesn't count less than 10 minutes, so a day's short sessions of one subject wait until together they are enough for a tree.
+    /// Sessions of one sitting are planted together: 3 hours stay 3 hours, however many files were studied in them.
+    nonisolated static func together(_ l: [StudySession]) -> [[StudySession]] {
+        var out: [[StudySession]] = [], at: [UUID: Int] = [:]
+        for s in l.sorted(by: { $0.startedAt < $1.startedAt }) {
+            if let id = s.sitting?.id {
+                if let i = at[id] { out[i].append(s) } else { at[id] = out.count; out.append([s]) }
+            } else { out.append([s]) }
+        }
+        return out
+    }
+
     func shortOnes(store: Store, since: Date) -> [[StudySession]] {
-        let short = store.sessions.filter { $0.source != .forest && $0.source != .manual && $0.endedAt >= since && store.sync.forestPushed[$0.id] == nil && $0.activeSeconds > 0 && $0.activeSeconds < minimumMinutes * 60 }
+        let short = store.sessions.filter { $0.sitting == nil && $0.source != .forest && $0.source != .manual && $0.endedAt >= since && store.sync.forestPushed[$0.id] == nil && $0.activeSeconds > 0 && $0.activeSeconds < minimumMinutes * 60 }
         let groups = Dictionary(grouping: short) { "\($0.subjectName.lowercased())|\(AppSettings.dayStamp($0.endedAt))" }
         return groups.values.filter { $0.reduce(0) { $0 + $1.activeSeconds } >= minimumMinutes * 60 }.map { $0.sorted { $0.endedAt < $1.endedAt } }
     }
@@ -530,7 +546,7 @@ final class ForestSync: ObservableObject {
     func waiting(store: Store, since: Date) -> [StudySession] {
         let trees = store.sessions.filter { $0.source == .forest }.map { ($0.startedAt, $0.endedAt) }
         return store.sessions.filter { s in
-            guard s.source != .forest, s.source != .manual, s.endedAt >= since, store.sync.forestPushed[s.id] == nil, s.activeSeconds >= minimumMinutes * 60 else { return false }
+            guard s.source != .forest, s.source != .manual, s.endedAt >= since, store.sync.forestPushed[s.id] == nil, s.sittingSeconds >= minimumMinutes * 60 else { return false }
             let start = s.endedAt.addingTimeInterval(-s.activeSeconds)
             let shared = trees.reduce(0.0) { $0 + max(0, min($1.1, s.endedAt).timeIntervalSince(max($1.0, start))) }
             return shared < s.activeSeconds * 0.5

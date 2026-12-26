@@ -108,8 +108,8 @@ struct ArtImage: View {
     var body: some View {
         let pixel = entry.data?.pixel ?? false
         Group {
-            if let i = ArtFiles.image(name, pixel: pixel) {
-                Image(uiImage: i).resizable().interpolation(pixel && i.size.width * i.scale < size * 2 ? .none : .high).scaledToFit()
+            if let i = ArtFiles.small(name, pixel: pixel, points: size) {
+                Image(uiImage: i).resizable().interpolation(pixel && i.size.width < size * 2 ? .none : .high).scaledToFit()
             } else {
                 Image(systemName: "star.fill").resizable().scaledToFit()
             }

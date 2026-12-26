@@ -32,7 +32,8 @@ final class CountdownUITests: SlidePaceUITestCase {
         waitLabel("isComplete", equals: "yes", timeout: 40)
         waitLabel("lastSound", equals: "bell")
         waitLabel("playCount", equals: "1")
-        waitLabel("dialStatus", contains: "done")
+        waitLabel("dialStatus", contains: "complete")
+        XCTAssertNotEqual(label("timerLabel"), "0:00", "what was reached, not a zero")
         wait("countdownDone")
         shot("countdown-bell")
 
@@ -175,12 +176,27 @@ final class CountdownUITests: SlidePaceUITestCase {
                 tap("subjectMenu-Pathology")
                 intoTheNextMinute(by: Double(i) * 0.3)
                 tapButton(id: "archiveSubject", title: "Archive")
-                dismissDialog(cancelTitle: "Cancel")
+                leaveTheQuestion()
             }
-            XCTAssertTrue(el("dayStart").waitForExistence(timeout: 25), "frozen after \(what)")
+            if !el("dayStart").waitForExistence(timeout: 25) { shot("frozen-after-\(what)"); XCTFail("frozen after \(what): \(app.debugDescription)") }
             XCTAssertNotEqual(label("homeRingsAt"), before, "the time stood still under \(what)")
         }
         tap("length-45"); waitLabel("lengthValue", contains: "45")
+        // the question comes every time, and is gone every time
+        for _ in 0..<8 {
+            tap("subjectMenu-Pathology")
+            tapButton(id: "archiveSubject", title: "Archive")
+            leaveTheQuestion()
+            wait("dayStart", timeout: 12)
+        }
+    }
+
+    /// Before a subject is put away you are asked. Here nobody answers.
+    private func leaveTheQuestion() {
+        let q = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'leaves the home screen'")).firstMatch
+        if !q.waitForExistence(timeout: 12) { shot("question-missing"); XCTFail("the question did not come: \(app.debugDescription)") }
+        dismissDialog(cancelTitle: "Cancel")
+        if !q.waitForNonExistence(timeout: 12) { shot("question-stays"); XCTFail("the question stays: \(app.debugDescription)") }
     }
 
     /// Sleeps until `s` seconds after the next full minute.
@@ -224,7 +240,7 @@ final class CountdownUITests: SlidePaceUITestCase {
         let pause = springboard.buttons.matching(NSPredicate(format: "label ==[c] 'Pause'")).firstMatch
         XCTAssertTrue(pause.waitForExistence(timeout: 5))
         pause.tap()
-        let still = springboard.staticTexts.matching(NSPredicate(format: "label ==[c] 'Paused'")).firstMatch.waitForExistence(timeout: 25)
+        let still = springboard.staticTexts.matching(NSPredicate(format: "label BEGINSWITH[c] 'Paused'")).firstMatch.waitForExistence(timeout: 25)
         shot("card-paused")
         let after = XCTAttachment(string: springboard.debugDescription); after.name = "card-tree-after"; after.lifetime = .keepAlways; add(after)
         app.activate()

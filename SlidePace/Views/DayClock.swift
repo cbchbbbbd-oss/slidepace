@@ -495,20 +495,22 @@ struct FlowLayout: Layout {
 
 // MARK: Celebration
 
-/// Squares of light thrown up from the middle, falling back down. Two and a half seconds, then gone.
+/// Glowing sparks thrown out from the middle: white hot at first, then gold, then ember, until they go out. Two and a half seconds, then gone.
 struct Burst: View {
+    /// The first one tints some of the sparks.
     let colors: [Color]
-    var count = 150
+    var count = 190
     @State private var began = Date()
     /// Nothing is drawn any more, so the screen may rest.
     @State private var over = false
     @Environment(\.theme) private var theme
+    @Environment(\.colorScheme) private var scheme
 
-    private struct Bit { var angle, speed, size, spin, delay: Double; var color: Int }
-    private static let bits: [Bit] = {
+    private struct Spark { var angle, speed, size, life, delay, flicker: Double }
+    private static let sparks: [Spark] = {
         var seed = UInt64(77)
         func r() -> Double { seed = seed &* 6364136223846793005 &+ 1442695040888963407; return Double(seed >> 11) / Double(1 << 53) }
-        return (0..<240).map { i in Bit(angle: r() * 2 * .pi, speed: 0.35 + r() * 0.95, size: 5 + r() * 9, spin: (r() - 0.5) * 11, delay: r() * 0.16, color: i) }
+        return (0..<240).map { _ in Spark(angle: r() * 2 * .pi, speed: 0.22 + 0.98 * r() * r(), size: 1.1 + r() * 2.1, life: 1.1 + r() * 1.4, delay: r() * 0.14, flicker: 9 + r() * 16) }
     }()
 
     var body: some View {
@@ -524,21 +526,34 @@ struct Burst: View {
         }
     }
 
+    /// Where a spark is after so many seconds: fast at first, held back by the air, and falling.
+    private func place(_ b: Spark, _ t: Double, _ size: CGSize) -> CGPoint {
+        let reach = Double(max(size.width, size.height)) * 0.60, out: Double = (1 - exp(-t * 2.7)) * b.speed * reach
+        let x: Double = Double(size.width) / 2 + cos(b.angle) * out
+        let y: Double = Double(size.height) * 0.46 + sin(b.angle) * out * 0.86 + t * t * 0.12 * Double(size.height)
+        return CGPoint(x: x, y: y)
+    }
+
     private func draw(_ g: inout GraphicsContext, _ size: CGSize, _ time: Double) {
         guard time < 2.8 else { return }
-        let c = CGPoint(x: size.width / 2, y: size.height * 0.46), reach = max(size.width, size.height) * 0.62
-        for b in Burst.bits.prefix(count) {
+        if scheme == .dark { g.blendMode = .plusLighter }
+        for (i, b) in Burst.sparks.prefix(count).enumerated() {
             let t = time - b.delay
-            guard t > 0 else { continue }
-            let out = CGFloat((1 - exp(-t * 2.6)) * b.speed) * reach
-            let x: CGFloat = c.x + CGFloat(cos(b.angle)) * out
-            let y: CGFloat = c.y + CGFloat(sin(b.angle)) * out * 0.8 + CGFloat(t * t * 0.16) * size.height
-            let fade: Double = max(0, min(1, (2.6 - time) / 0.9))
-            let s = CGFloat(b.size * (theme.pixel ? 1.3 : 1))
-            var h = g
-            h.translateBy(x: x, y: y)
-            if !theme.pixel { h.rotate(by: .radians(b.spin * t)) }
-            h.fill(Path(CGRect(x: -s / 2, y: -s / 2, width: s, height: theme.pixel ? s : s * 0.62)), with: .color(colors[b.color % max(1, colors.count)].opacity(fade)))
+            guard t > 0, t < b.life else { continue }
+            let hot: Double = 1 - t / b.life, light: Double = hot * (0.76 + 0.24 * sin(time * b.flicker))
+            let gold = scheme == .dark ? Color(red: 1, green: 0.42 + 0.54 * hot, blue: 0.10 + 0.76 * hot * hot) : Color(red: 0.88, green: 0.44 + 0.16 * hot, blue: 0.08)
+            let ink = i % 6 == 0 ? colors.first ?? gold : gold
+            let p = place(b, t, size)
+            if theme.pixel {
+                let s = CGFloat(3 * (b.size > 2.2 ? 3 : 2))
+                g.fill(Path(CGRect(x: (p.x / 3).rounded() * 3, y: (p.y / 3).rounded() * 3, width: s, height: s)), with: .color(ink.opacity(light)))
+                continue
+            }
+            var line = Path()
+            line.move(to: place(b, max(0, t - 0.030 - 0.022 * hot), size))
+            line.addLine(to: p)
+            g.stroke(line, with: .color(ink.opacity(light * 0.16)), style: StrokeStyle(lineWidth: CGFloat(b.size * 4.5), lineCap: .round))
+            g.stroke(line, with: .color(ink.opacity(light)), style: StrokeStyle(lineWidth: CGFloat(b.size * (0.45 + 0.55 * hot)), lineCap: .round))
         }
     }
 }
