@@ -40,7 +40,7 @@ must (@(Get-Process SlidePace -ErrorAction SilentlyContinue).Count -eq 0) 'the r
 Remove-Item "$([Environment]::GetFolderPath('Desktop'))\SlidePace.lnk"; $p = Start-Process $setup '/S' -PassThru; $p.WaitForExit(240000) | Out-Null; must (-not (Test-Path "$([Environment]::GetFolderPath('Desktop'))\SlidePace.lnk")) 'the picture he took off the desktop does not come back'
 
 # 3: the installed program goes through the same tests
-$env:SP_EXE = $exe; node test/all.mjs quick Pomodoro reading library 2>&1 | Tee-Object -FilePath "$env:OUT/logs/installed.log"; must ($LASTEXITCODE -eq 0) 'the installed program works'
+$env:SP_EXE = $exe; node test/all.mjs quick Pomodoro reading library 'real desktop' 2>&1 | Tee-Object -FilePath "$env:OUT/logs/installed.log"; must ($LASTEXITCODE -eq 0) 'the installed program works'
 
 # 4: away again
 $p = Start-Process "$home_\Uninstall SlidePace.exe" '/S' -PassThru; $p.WaitForExit(120000) | Out-Null; for ($i = 0; $i -lt 60 -and (Test-Path $exe); $i++) { Start-Sleep 1 }
