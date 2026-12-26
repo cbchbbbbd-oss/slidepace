@@ -1,0 +1,471 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project SlidePace.xcodeproj -scheme SlidePace -destination id=A2F8572F-A2A8-4CCE-B8A8-C84B354E89BA -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:SlidePaceUITests/OutsideUITests/testTheCardWhenTheTimeIsUp" -test-timeouts-enabled YES -default-test-execution-time-allowance 2400 -maximum-test-execution-time-allowance 2700 -resultBundlePath /Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+Writing result bundle at path:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:A2F8572F-A2A8-4CCE-B8A8-C84B354E89BA, OS:26.5, name:SlidePaceTest }
+{ platform:iOS Simulator, arch:x86_64, id:A2F8572F-A2A8-4CCE-B8A8-C84B354E89BA, OS:26.5, name:SlidePaceTest }
+2026-12-26 06:03:40.979328+0000 SlidePaceUITests-Runner[14302:45172] [Default] Running tests...
+2026-12-26 06:03:41.045880+0000 SlidePaceUITests-Runner[14302:45172] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+objc[14302]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x108cf4310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x107cd0398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-26 06:03:47.690.
+Test Suite 'SlidePaceUITests.xctest' started at 2026-12-26 06:03:47.691.
+Test Suite 'OutsideUITests' started at 2026-12-26 06:03:47.691.
+Test Case '-[SlidePaceUITests.OutsideUITests testTheCardWhenTheTimeIsUp]' started.
+    t =     0.00s Start Test at 2026-12-26 06:03:47.694
+    t =     0.01s Set Up
+    t =     0.02s     Setting device orientation to Portrait
+    t =     0.03s         Device orientation changed to Portrait
+    t =     0.07s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     0.15s         Wait for com.apple.springboard to idle
+    t =     0.36s Setting device orientation to Landscape Left
+    t =     0.36s     Device orientation changed to Landscape Left
+    t =     0.44s     Interface orientation changed to Landscape Right
+    t =     0.75s     Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     0.78s     Wait for com.apple.springboard to idle
+    t =     0.89s Open io.github.mohammedalsaifm4.slidepace
+    t =     0.89s     Launch io.github.mohammedalsaifm4.slidepace
+2026-12-26 06:03:49.791 xcodebuild[11814:37616] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-26 06:03:49.791 xcodebuild[11814:37616] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     9.70s         Setting up automation session
+    t =    11.69s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    16.72s Checking existence of `"emptyAddSubject" Any`
+    t =    18.28s Waiting 6.0s for "emptyAddSubject" Any to exist
+    t =    19.33s     Checking `Expect predicate `existsNoRetry == 1` for object "emptyAddSubject" Any`
+    t =    19.33s         Checking existence of `"emptyAddSubject" Any`
+    t =    19.52s Waiting 5.0s for "emptyAddSubject" Any to exist
+    t =    20.56s     Checking `Expect predicate `existsNoRetry == 1` for object "emptyAddSubject" Any`
+    t =    20.56s         Checking existence of `"emptyAddSubject" Any`
+    t =    20.70s Find the "emptyAddSubject" Any
+    t =    20.91s Tap "emptyAddSubject" Button
+    t =    20.91s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    20.92s     Find the "emptyAddSubject" Button
+    t =    21.16s     Check for interrupting elements affecting "emptyAddSubject" Button
+    t =    21.34s         Wait for com.apple.springboard to idle
+    t =    21.50s     Synthesize event
+    t =    21.97s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    22.66s Waiting 6.0s for "subjectNameField" Any to exist
+    t =    23.69s     Checking `Expect predicate `existsNoRetry == 1` for object "subjectNameField" Any`
+    t =    23.69s         Checking existence of `"subjectNameField" Any`
+    t =    24.50s Waiting 5.0s for "subjectNameField" Any to exist
+    t =    25.53s     Checking `Expect predicate `existsNoRetry == 1` for object "subjectNameField" Any`
+    t =    25.53s         Checking existence of `"subjectNameField" Any`
+    t =    26.62s Tap "subjectNameField" Any
+    t =    26.62s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    26.63s     Find the "subjectNameField" Any
+    t =    27.73s     Check for interrupting elements affecting "subjectNameField" TextField
+    t =    27.87s         Wait for com.apple.springboard to idle
+    t =    28.00s     Synthesize event
+    t =    28.31s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    31.79s Find the "subjectNameField" TextField
+    t =    36.16s Find the "subjectNameField" TextField
+    t =    41.13s Find the "subjectNameField" TextField
+    t =    44.76s Find the "subjectNameField" TextField
+    t =    47.58s Type 'Internal Medicine' into "subjectNameField" TextField
+    t =    47.58s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    47.58s     Find the "subjectNameField" TextField
+    t =    49.70s     Check for interrupting elements affecting "subjectNameField" TextField
+    t =    49.93s         Wait for com.apple.springboard to idle
+    t =    50.12s     Synthesize event
+    t =    50.63s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    50.80s Waiting 6.0s for "color-3" Any to exist
+    t =    51.82s     Checking `Expect predicate `existsNoRetry == 1` for object "color-3" Any`
+    t =    51.82s         Checking existence of `"color-3" Any`
+    t =    53.57s Waiting 5.0s for "color-3" Any to exist
+    t =    54.59s     Checking `Expect predicate `existsNoRetry == 1` for object "color-3" Any`
+    t =    54.59s         Checking existence of `"color-3" Any`
+    t =    56.06s Find the "color-3" Any
+    t =    57.43s Tap "color-3" Button
+    t =    57.43s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    57.45s     Find the "color-3" Button
+    t =    58.80s     Check for interrupting elements affecting "color-3" Button
+    t =    59.05s         Wait for com.apple.springboard to idle
+    t =    59.16s     Synthesize event
+    t =    59.48s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    59.49s Waiting 6.0s for "editorSave" Any to exist
+    t =    60.56s     Checking `Expect predicate `existsNoRetry == 1` for object "editorSave" Any`
+    t =    60.56s         Checking existence of `"editorSave" Any`
+    t =    61.41s Waiting 5.0s for "editorSave" Any to exist
+    t =    62.44s     Checking `Expect predicate `existsNoRetry == 1` for object "editorSave" Any`
+    t =    62.44s         Checking existence of `"editorSave" Any`
+    t =    63.11s Find the "editorSave" Any
+    t =    63.85s Tap "editorSave" Other
+    t =    63.85s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    63.85s     Find the "editorSave" Other
+    t =    64.51s     Check for interrupting elements affecting "editorSave" Other
+    t =    64.71s         Wait for com.apple.springboard to idle
+    t =    64.98s     Synthesize event
+    t =    65.82s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    67.23s Waiting 6.0s for "subject-Internal Medicine" Any to exist
+    t =    68.25s     Checking `Expect predicate `existsNoRetry == 1` for object "subject-Internal Medicine" Any`
+    t =    68.25s         Checking existence of `"subject-Internal Medicine" Any`
+    t =    68.65s Waiting 5.0s for "subject-Internal Medicine" Any to exist
+    t =    69.65s     Checking `Expect predicate `existsNoRetry == 1` for object "subject-Internal Medicine" Any`
+    t =    69.65s         Checking existence of `"subject-Internal Medicine" Any`
+    t =    70.21s Waiting 6.0s for "subject-Internal Medicine" Any to exist
+    t =    71.25s     Checking `Expect predicate `existsNoRetry == 1` for object "subject-Internal Medicine" Any`
+    t =    71.25s         Checking existence of `"subject-Internal Medicine" Any`
+    t =    71.87s Waiting 5.0s for "subject-Internal Medicine" Any to exist
+    t =    72.89s     Checking `Expect predicate `existsNoRetry == 1` for object "subject-Internal Medicine" Any`
+    t =    72.89s         Checking existence of `"subject-Internal Medicine" Any`
+    t =    73.07s Find the "subject-Internal Medicine" Any
+    t =    73.30s Tap "subject-Internal Medicine" Button
+    t =    73.30s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    73.31s     Find the "subject-Internal Medicine" Button
+    t =    73.46s     Check for interrupting elements affecting "subject-Internal Medicine" Button
+    t =    73.60s         Wait for com.apple.springboard to idle
+    t =    73.70s     Synthesize event
+    t =    74.03s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    74.37s Tap "Countdown" Button
+    t =    74.37s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    75.20s     Find the "Countdown" Button
+    t =    75.58s     Check for interrupting elements affecting "Countdown" Button
+    t =    75.72s         Wait for com.apple.springboard to idle
+    t =    75.76s     Synthesize event
+    t =    76.08s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    77.24s Waiting 6.0s for "startFileField" Any to exist
+    t =    78.26s     Checking `Expect predicate `existsNoRetry == 1` for object "startFileField" Any`
+    t =    78.26s         Checking existence of `"startFileField" Any`
+    t =    79.06s Waiting 5.0s for "startFileField" Any to exist
+    t =    80.09s     Checking `Expect predicate `existsNoRetry == 1` for object "startFileField" Any`
+    t =    80.09s         Checking existence of `"startFileField" Any`
+    t =    80.81s Tap "startFileField" Any
+    t =    80.81s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    80.82s     Find the "startFileField" Any
+    t =    81.44s     Check for interrupting elements affecting "startFileField" TextField
+    t =    81.60s         Wait for com.apple.springboard to idle
+    t =    81.70s     Synthesize event
+    t =    82.03s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    82.68s Find the "startFileField" TextField
+    t =    83.91s Find the "startFileField" TextField
+    t =    84.96s Find the "startFileField" TextField
+    t =    85.99s Find the "startFileField" TextField
+    t =    87.05s Type 'Gastritis
+' into "startFileField" TextField
+    t =    87.05s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    87.06s     Find the "startFileField" TextField
+    t =    87.97s     Check for interrupting elements affecting "startFileField" TextField
+    t =    88.13s         Wait for com.apple.springboard to idle
+    t =    88.24s     Synthesize event
+    t =    88.61s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    88.70s Waiting 6.0s for "startButton" Any to exist
+    t =    89.76s     Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =    89.76s         Checking existence of `"startButton" Any`
+    t =    90.30s Waiting 5.0s for "startButton" Any to exist
+    t =    91.32s     Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =    91.32s         Checking existence of `"startButton" Any`
+    t =    91.72s Find the "startButton" Any
+    t =    92.08s Tap "startButton" Button
+    t =    92.09s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    92.09s     Find the "startButton" Button
+    t =    92.45s     Check for interrupting elements affecting "startButton" Button
+    t =    92.60s         Wait for com.apple.springboard to idle
+    t =    92.72s     Synthesize event
+    t =    93.04s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    93.40s Waiting 12.0s for Alert (First Match) to exist
+    t =    94.45s     Checking `Expect predicate `existsNoRetry == 1` for object Alert (First Match)`
+    t =    94.45s         Checking existence of `Alert (First Match)`
+    t =    94.56s         Capturing element debug description
+    t =    95.43s     Checking `Expect predicate `existsNoRetry == 1` for object Alert (First Match)`
+    t =    95.44s         Checking existence of `Alert (First Match)`
+    t =    95.59s         Capturing element debug description
+    t =    96.46s     Checking `Expect predicate `existsNoRetry == 1` for object Alert (First Match)`
+    t =    96.46s         Checking existence of `Alert (First Match)`
+    t =    97.51s Added attachment named 'outside-question-0'
+    t =    97.53s Tap Button (First Match)
+    t =    97.53s     Wait for com.apple.springboard to idle
+    t =    97.54s     Find the Button (First Match)
+    t =    97.62s     Check for interrupting elements affecting "Allow" Button
+    t =    97.69s     Synthesize event
+    t =    98.12s     Wait for com.apple.springboard to idle
+    t =    99.31s Waiting 8.0s for Alert (First Match) to exist
+    t =   100.36s     Checking `Expect predicate `existsNoRetry == 1` for object Alert (First Match)`
+    t =   100.37s         Checking existence of `Alert (First Match)`
+    t =   100.43s         Capturing element debug description
+    t =   101.36s     Checking `Expect predicate `existsNoRetry == 1` for object Alert (First Match)`
+    t =   101.36s         Checking existence of `Alert (First Match)`
+    t =   101.43s         Capturing element debug description
+    t =   102.40s     Checking `Expect predicate `existsNoRetry == 1` for object Alert (First Match)`
+    t =   102.40s         Checking existence of `Alert (First Match)`
+    t =   102.47s         Capturing element debug description
+    t =   103.40s     Checking `Expect predicate `existsNoRetry == 1` for object Alert (First Match)`
+    t =   103.40s         Checking existence of `Alert (First Match)`
+    t =   103.49s         Capturing element debug description
+    t =   104.31s     Checking `Expect predicate `existsNoRetry == 1` for object Alert (First Match)`
+    t =   104.31s         Checking existence of `Alert (First Match)`
+    t =   104.39s         Capturing element debug description
+    t =   105.32s     Checking `Expect predicate `existsNoRetry == 1` for object Alert (First Match)`
+    t =   105.33s         Checking existence of `Alert (First Match)`
+    t =   105.41s         Capturing element debug description
+    t =   106.34s     Checking `Expect predicate `existsNoRetry == 1` for object Alert (First Match)`
+    t =   106.35s         Checking existence of `Alert (First Match)`
+    t =   106.45s         Capturing element debug description
+    t =   107.31s     Checking `Expect predicate `existsNoRetry == 1` for object Alert (First Match)`
+    t =   107.31s         Checking existence of `Alert (First Match)`
+    t =   107.38s         Capturing element debug description
+    t =   107.38s     Checking existence of `Alert (First Match)`
+    t =   107.44s Collecting debug information to assist test failure triage
+    t =   107.44s     Requesting snapshot of accessibility hierarchy for app with pid 1327
+    t =   107.61s Waiting 6.0s for "timerLabel" Any to exist
+    t =   108.66s     Checking `Expect predicate `existsNoRetry == 1` for object "timerLabel" Any`
+    t =   108.66s         Checking existence of `"timerLabel" Any`
+    t =   108.91s Waiting 7.0s for "timerLabel" Any to exist
+    t =   109.97s     Checking `Expect predicate `existsNoRetry == 1` for object "timerLabel" Any`
+    t =   109.97s         Checking existence of `"timerLabel" Any`
+    t =   111.35s Checking `Expect predicate `label == "yes"` for object "cardShown" Any`
+    t =   111.35s     Find the "cardShown" Any
+    t =   111.51s Pressing Home button
+    t =   112.08s Waiting 105.0s for Any (First Match) to exist
+    t =   113.14s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   113.14s         Checking existence of `Any (First Match)`
+    t =   113.47s         Capturing element debug description
+    t =   114.10s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   114.10s         Checking existence of `Any (First Match)`
+    t =   114.25s         Capturing element debug description
+    t =   115.14s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   115.14s         Checking existence of `Any (First Match)`
+    t =   115.25s         Capturing element debug description
+    t =   116.11s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   116.11s         Checking existence of `Any (First Match)`
+    t =   116.24s         Capturing element debug description
+    t =   117.09s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   117.09s         Checking existence of `Any (First Match)`
+    t =   117.23s         Capturing element debug description
+    t =   118.09s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   118.09s         Checking existence of `Any (First Match)`
+    t =   118.19s         Capturing element debug description
+    t =   119.11s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   119.11s         Checking existence of `Any (First Match)`
+    t =   119.23s         Capturing element debug description
+    t =   120.16s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   120.16s         Checking existence of `Any (First Match)`
+    t =   120.25s         Capturing element debug description
+    t =   121.09s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   121.09s         Checking existence of `Any (First Match)`
+    t =   121.20s         Capturing element debug description
+    t =   122.14s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   122.14s         Checking existence of `Any (First Match)`
+    t =   122.25s         Capturing element debug description
+    t =   123.18s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   123.18s         Checking existence of `Any (First Match)`
+    t =   123.28s         Capturing element debug description
+    t =   124.13s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   124.13s         Checking existence of `Any (First Match)`
+    t =   124.24s         Capturing element debug description
+    t =   125.09s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   125.09s         Checking existence of `Any (First Match)`
+    t =   125.20s         Capturing element debug description
+    t =   126.14s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   126.14s         Checking existence of `Any (First Match)`
+    t =   126.25s         Capturing element debug description
+    t =   127.10s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   127.10s         Checking existence of `Any (First Match)`
+    t =   127.23s         Capturing element debug description
+    t =   128.09s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   128.10s         Checking existence of `Any (First Match)`
+    t =   128.19s         Capturing element debug description
+    t =   129.11s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   129.11s         Checking existence of `Any (First Match)`
+    t =   129.24s         Capturing element debug description
+    t =   130.09s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   130.09s         Checking existence of `Any (First Match)`
+    t =   130.21s         Capturing element debug description
+    t =   131.16s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   131.16s         Checking existence of `Any (First Match)`
+    t =   131.25s         Capturing element debug description
+    t =   132.09s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   132.09s         Checking existence of `Any (First Match)`
+    t =   132.23s         Capturing element debug description
+    t =   133.17s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   133.17s         Checking existence of `Any (First Match)`
+    t =   133.31s         Capturing element debug description
+    t =   134.15s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   134.15s         Checking existence of `Any (First Match)`
+    t =   134.30s         Capturing element debug description
+    t =   135.14s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   135.14s         Checking existence of `Any (First Match)`
+    t =   135.27s         Capturing element debug description
+    t =   136.10s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   136.10s         Checking existence of `Any (First Match)`
+    t =   136.18s         Capturing element debug description
+    t =   137.13s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   137.13s         Checking existence of `Any (First Match)`
+    t =   137.26s         Capturing element debug description
+    t =   138.11s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   138.11s         Checking existence of `Any (First Match)`
+    t =   138.22s         Capturing element debug description
+    t =   139.18s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   139.18s         Checking existence of `Any (First Match)`
+    t =   139.37s         Capturing element debug description
+    t =   140.10s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   140.10s         Checking existence of `Any (First Match)`
+    t =   140.19s         Capturing element debug description
+    t =   141.14s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   141.14s         Checking existence of `Any (First Match)`
+    t =   141.35s         Capturing element debug description
+    t =   142.09s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   142.09s         Checking existence of `Any (First Match)`
+    t =   142.21s         Capturing element debug description
+    t =   143.09s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   143.09s         Checking existence of `Any (First Match)`
+    t =   143.21s         Capturing element debug description
+    t =   144.15s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   144.15s         Checking existence of `Any (First Match)`
+    t =   144.26s         Capturing element debug description
+    t =   145.09s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   145.09s         Checking existence of `Any (First Match)`
+    t =   145.20s         Capturing element debug description
+    t =   146.14s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   146.14s         Checking existence of `Any (First Match)`
+    t =   146.24s         Capturing element debug description
+    t =   147.18s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   147.18s         Checking existence of `Any (First Match)`
+    t =   147.29s         Capturing element debug description
+    t =   148.10s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   148.10s         Checking existence of `Any (First Match)`
+    t =   148.23s         Capturing element debug description
+    t =   149.09s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   149.09s         Checking existence of `Any (First Match)`
+    t =   149.24s         Capturing element debug description
+    t =   150.09s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   150.09s         Checking existence of `Any (First Match)`
+    t =   150.25s         Capturing element debug description
+    t =   151.09s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   151.09s         Checking existence of `Any (First Match)`
+    t =   151.23s         Capturing element debug description
+    t =   152.18s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   152.18s         Checking existence of `Any (First Match)`
+    t =   152.41s         Capturing element debug description
+    t =   153.13s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   153.13s         Checking existence of `Any (First Match)`
+    t =   153.29s         Capturing element debug description
+    t =   154.11s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   154.12s         Checking existence of `Any (First Match)`
+    t =   154.27s         Capturing element debug description
+    t =   155.10s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   155.10s         Checking existence of `Any (First Match)`
+    t =   155.20s         Capturing element debug description
+    t =   156.14s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   156.14s         Checking existence of `Any (First Match)`
+    t =   156.25s         Capturing element debug description
+    t =   157.11s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   157.11s         Checking existence of `Any (First Match)`
+    t =   157.24s         Capturing element debug description
+    t =   158.16s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   158.16s         Checking existence of `Any (First Match)`
+    t =   158.27s         Capturing element debug description
+    t =   159.11s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   159.11s         Checking existence of `Any (First Match)`
+    t =   159.23s         Capturing element debug description
+    t =   160.09s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   160.09s         Checking existence of `Any (First Match)`
+    t =   160.22s         Capturing element debug description
+    t =   161.16s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   161.16s         Checking existence of `Any (First Match)`
+    t =   161.26s         Capturing element debug description
+    t =   162.09s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   162.10s         Checking existence of `Any (First Match)`
+    t =   162.24s         Capturing element debug description
+    t =   163.09s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   163.09s         Checking existence of `Any (First Match)`
+    t =   163.24s         Capturing element debug description
+    t =   164.18s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   164.18s         Checking existence of `Any (First Match)`
+    t =   164.28s         Capturing element debug description
+    t =   165.11s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   165.11s         Checking existence of `Any (First Match)`
+    t =   165.28s         Capturing element debug description
+    t =   166.13s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   166.13s         Checking existence of `Any (First Match)`
+    t =   166.24s         Capturing element debug description
+    t =   167.09s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   167.09s         Checking existence of `Any (First Match)`
+    t =   167.19s         Capturing element debug description
+    t =   168.17s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   168.18s         Checking existence of `Any (First Match)`
+    t =   175.43s Checking existence of `"COMPLETE" StaticText`
+    t =   175.85s Press Application 'com.apple.springboard'[0.30, 0.00] for 0.1 seconds, then drag to Application 'com.apple.springboard'[0.30, 0.80] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =   175.85s     Wait for com.apple.springboard to idle
+    t =   176.53s     Find the Application 'com.apple.springboard'
+    t =   176.64s     Check for interrupting elements affecting " " Application
+    t =   176.68s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =   176.80s     Synthesize event
+    t =   176.80s         Find the Application 'com.apple.springboard'
+    t =   176.89s         Find the Application 'com.apple.springboard'
+    t =   177.03s         Find the Application 'com.apple.springboard'
+    t =   177.10s         Find the Application 'com.apple.springboard'
+    t =   177.17s         Find the Application 'com.apple.springboard'
+    t =   181.19s     Wait for com.apple.springboard to idle
+    t =   181.90s Waiting 8.0s for "COMPLETE" StaticText to exist
+    t =   182.92s     Checking `Expect predicate `existsNoRetry == 1` for object "COMPLETE" StaticText`
+    t =   182.92s         Checking existence of `"COMPLETE" StaticText`
+    t =   183.24s Checking existence of `"COMPLETE" StaticText`
+    t =   183.43s Checking existence of `"COMPLETE" StaticText`
+    t =   183.57s Checking existence of `"COMPLETE" StaticText`
+    t =   184.34s Added attachment named 'card-complete'
+    t =   184.34s Requesting snapshot of accessibility hierarchy for app with pid 1327
+    t =   185.27s Requesting snapshot of accessibility hierarchy for app with pid 1327
+    t =   185.43s Added attachment named 'card-complete-tree'
+    t =   185.43s Checking existence of `"COMPLETE" StaticText`
+    t =   185.58s Checking existence of `"1:10" StaticText`
+    t =   185.71s Checking existence of `"Allow" Button`
+    t =   185.86s Tap "Allow" Button
+    t =   185.86s     Wait for com.apple.springboard to idle
+    t =   185.86s     Find the "Allow" Button
+    t =   185.96s     Check for interrupting elements affecting "swipe-action-button-identifier" Button
+    t =   185.97s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =   186.06s     Synthesize event
+    t =   186.38s     Wait for com.apple.springboard to idle
+    t =   190.53s Waiting 5.0s for "15 more minutes" Button to exist
+    t =   191.58s     Checking `Expect predicate `existsNoRetry == 1` for object "15 more minutes" Button`
+    t =   191.58s         Checking existence of `"15 more minutes" Button`
+    t =   191.76s Tap "15 more minutes" Button
+    t =   191.76s     Wait for com.apple.springboard to idle
+    t =   191.80s     Find the "15 more minutes" Button
+    t =   192.12s     Check for interrupting elements affecting "15 more minutes" Button
+    t =   192.15s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =   192.54s     Synthesize event
+    t =   192.99s     Wait for com.apple.springboard to idle
+    t =   193.00s Waiting 25.0s for StaticText (First Match) to exist
+    t =   194.04s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =   194.04s         Checking existence of `StaticText (First Match)`
+    t =   194.23s         Capturing element debug description
+    t =   195.03s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =   195.03s         Checking existence of `StaticText (First Match)`
+    t =   195.23s         Capturing element debug description
+    t =   196.04s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =   196.05s         Checking existence of `StaticText (First Match)`
+    t =   196.21s         Capturing element debug description
+    t =   197.03s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =   197.03s         Checking existence of `StaticText (First Match)`
+    t =   197.38s         Capturing element debug description
+    t =   198.00s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =   198.01s         Checking existence of `StaticText (First Match)`
+    t =   199.05s Added attachment named 'card-more'
+    t =   199.06s Checking existence of `"COMPLETE" StaticText`
+    t =   199.45s Open io.github.mohammedalsaifm4.slidepace
+    t =   199.45s     Activate io.github.mohammedalsaifm4.slidepace
+    t =   200.30s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   201.80s Checking `Expect predicate `label == "no"` for object "isComplete" Any`
+    t =   201.80s     Find the "isComplete" Any
+    t =   203.12s Tear Down
+Test Case '-[SlidePaceUITests.OutsideUITests testTheCardWhenTheTimeIsUp]' passed (203.328 seconds).
+Test Suite 'OutsideUITests' passed at 2026-12-26 06:07:11.023.
+	 Executed 1 test, with 0 failures (0 unexpected) in 203.328 (203.331) seconds
+Test Suite 'SlidePaceUITests.xctest' passed at 2026-12-26 06:07:11.023.
+	 Executed 1 test, with 0 failures (0 unexpected) in 203.328 (203.332) seconds
+Test Suite 'Selected tests' passed at 2026-12-26 06:07:11.024.
+	 Executed 1 test, with 0 failures (0 unexpected) in 203.328 (203.334) seconds
+2026-12-26 06:07:55.310 xcodebuild[11814:37616] [MT] IDETestOperationsObserverDebug: 310.592 elapsed -- Testing started completed.
+2026-12-26 06:07:55.310 xcodebuild[11814:37616] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-26 06:07:55.310 xcodebuild[11814:37616] [MT] IDETestOperationsObserverDebug: 310.592 sec, +310.592 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
