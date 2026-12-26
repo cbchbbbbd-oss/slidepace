@@ -113,7 +113,8 @@ extension RelaySync {
         journalSaid = size
         twin.passedOn(said)
         quickSent = now
-        nextSay = now.addingTimeInterval(4)
+        // in the kingdom he does one thing after the other: they go over together
+        nextSay = now.addingTimeInterval(RealmBell.shared.inside ? 20 : 4)
         // he is at it: the laptop may answer soon
         nextLook = min(nextLook, now.addingTimeInterval(8))
     }
