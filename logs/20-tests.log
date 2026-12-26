@@ -1,0 +1,1117 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project SlidePace.xcodeproj -scheme SlidePace -destination id=270F912B-65F2-4EB5-875C-75FC31759C76 -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:SlidePaceUITests/LibraryUITests" -test-timeouts-enabled YES -default-test-execution-time-allowance 2400 -maximum-test-execution-time-allowance 2700 -resultBundlePath /Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+Writing result bundle at path:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:270F912B-65F2-4EB5-875C-75FC31759C76, OS:26.5, name:SlidePaceTest }
+{ platform:iOS Simulator, arch:x86_64, id:270F912B-65F2-4EB5-875C-75FC31759C76, OS:26.5, name:SlidePaceTest }
+2026-12-26 04:11:50.119780+0000 SlidePaceUITests-Runner[14420:44913] [Default] Running tests...
+2026-12-26 04:11:50.287927+0000 SlidePaceUITests-Runner[14420:44913] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+objc[14420]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x10603c310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x1060d0398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-26 04:12:01.460.
+Test Suite 'SlidePaceUITests.xctest' started at 2026-12-26 04:12:01.461.
+Test Suite 'LibraryUITests' started at 2026-12-26 04:12:01.461.
+Test Case '-[SlidePaceUITests.LibraryUITests testABookFromTheShelfAndBack]' started.
+    t =     0.00s Start Test at 2026-12-26 04:12:01.463
+    t =     0.01s Set Up
+    t =     0.01s     Setting device orientation to Portrait
+    t =     0.03s         Device orientation changed to Portrait
+    t =     0.09s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     0.15s         Wait for com.apple.springboard to idle
+    t =     0.26s     Setting device orientation to Landscape Left
+    t =     0.26s         Device orientation changed to Landscape Left
+    t =     0.54s         Interface orientation changed to Landscape Right
+    t =     0.83s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     0.84s         Wait for com.apple.springboard to idle
+    t =     0.99s Open io.github.mohammedalsaifm4.slidepace
+    t =     0.99s     Launch io.github.mohammedalsaifm4.slidepace
+2026-12-26 04:12:05.407 xcodebuild[12524:39741] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-26 04:12:05.416 xcodebuild[12524:39741] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    12.23s         Setting up automation session
+    t =    14.53s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    21.14s Added attachment named 'home-with-library'
+    t =    21.15s Waiting 6.0s for "libraryButton" Any to exist
+    t =    22.23s     Checking `Expect predicate `existsNoRetry == 1` for object "libraryButton" Any`
+    t =    22.23s         Checking existence of `"libraryButton" Any`
+    t =    23.97s Waiting 5.0s for "libraryButton" Any to exist
+    t =    24.97s     Checking `Expect predicate `existsNoRetry == 1` for object "libraryButton" Any`
+    t =    24.97s         Checking existence of `"libraryButton" Any`
+    t =    25.15s Find the "libraryButton" Any
+    t =    25.38s Tap "libraryButton" Button
+    t =    25.38s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    25.38s     Find the "libraryButton" Button
+    t =    25.65s     Check for interrupting elements affecting "libraryButton" Button
+    t =    25.86s         Wait for com.apple.springboard to idle
+    t =    26.06s     Synthesize event
+    t =    26.50s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    28.79s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =    28.79s     Find the "libraryState" Any
+    t =    28.88s     Capturing element debug description
+    t =    29.43s         Requesting snapshot of accessibility hierarchy for app with pid 15022
+    t =    29.76s         Requesting snapshot of accessibility hierarchy for app with pid 15022
+    t =    29.99s         Find: Descendants matching type Any
+    t =    30.00s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =    30.01s         Requesting snapshot of accessibility hierarchy for app with pid 15022
+    t =    30.22s         Find: Descendants matching type Any
+    t =    30.24s         Requesting snapshot of accessibility hierarchy for app with pid 15022
+    t =    38.81s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =    38.81s     Find the "libraryState" StaticText
+    t =    38.87s     Capturing element debug description
+    t =    38.98s         Requesting snapshot of accessibility hierarchy for app with pid 15022
+    t =    39.22s         Requesting snapshot of accessibility hierarchy for app with pid 15022
+    t =    39.41s         Find: Descendants matching type Any
+    t =    39.41s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =    39.42s         Requesting snapshot of accessibility hierarchy for app with pid 15022
+    t =    39.71s         Find: Descendants matching type Any
+    t =    39.72s         Requesting snapshot of accessibility hierarchy for app with pid 15022
+    t =    42.77s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =    42.77s     Find the "libraryState" StaticText
+    t =    44.21s     Capturing element debug description
+    t =    45.15s         Requesting snapshot of accessibility hierarchy for app with pid 15022
+    t =    49.70s         Requesting snapshot of accessibility hierarchy for app with pid 15022
+    t =    55.18s         Find: Descendants matching type Any
+    t =    55.18s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =    55.21s         Requesting snapshot of accessibility hierarchy for app with pid 15022
+    t =    55.45s         Find: Descendants matching type Any
+    t =    55.46s         Requesting snapshot of accessibility hierarchy for app with pid 15022
+    t =    90.75s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =    90.76s     Find the "libraryState" StaticText
+    t =    93.88s Added attachment named 'library-shelf'
+    t =    93.89s Find the "libraryBook" Any
+    t =    93.95s Tap Target Application 'io.github.mohammedalsaifm4.slidepace'[0.38, 0.56]
+    t =    93.95s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    93.95s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    94.30s     Check for interrupting elements affecting "SlidePace" Application
+    t =    94.81s         Wait for com.apple.springboard to idle
+    t =    95.14s     Synthesize event
+    t =    95.15s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    95.24s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    95.40s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    95.87s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   103.45s Checking `Expect predicate `label CONTAINS[c] "closed 2026-12"` for object "libraryState" Any`
+    t =   103.45s     Find the "libraryState" Any
+    t =   105.42s     Capturing element debug description
+    t =   113.19s         Requesting snapshot of accessibility hierarchy for app with pid 15022
+    t =   113.63s         Requesting snapshot of accessibility hierarchy for app with pid 15022
+    t =   114.29s         Find: Descendants matching type Any
+    t =   114.30s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =   114.37s         Requesting snapshot of accessibility hierarchy for app with pid 15022
+    t =   114.68s         Find: Descendants matching type Any
+    t =   114.69s         Requesting snapshot of accessibility hierarchy for app with pid 15022
+    t =   237.69s Checking existence of `"libraryState" StaticText`
+    t =   267.27s Find the "libraryState" StaticText
+    t =   268.68s Checking `Expect predicate `label == "pull"` for object "librarySound" Any`
+    t =   268.68s     Find the "librarySound" Any
+    t =   271.15s Added attachment named 'library-closed'
+    t =   271.18s Press Target Application 'io.github.mohammedalsaifm4.slidepace'[0.68, 0.50] for 0.1 seconds, then drag to Target Application 'io.github.mohammedalsaifm4.slidepace'[0.30, 0.50] with velocity of 700.00 pixels per second, and then hold for 0.0 seconds 
+    t =   271.18s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   271.20s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   274.60s     Check for interrupting elements affecting "SlidePace" Application
+    t =   306.40s         Wait for com.apple.springboard to idle
+    t =   310.68s     Synthesize event
+    t =   342.53s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   376.27s             Find the Target Application 'io.github.mohammedalsaifm4.slidepace' (retry 1)
+    t =   408.45s             Find the Target Application 'io.github.mohammedalsaifm4.slidepace' (retry 2)
+    t =   425.64s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   429.03s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   430.67s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   434.82s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   436.41s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   437.50s Checking `Expect predicate `label CONTAINS[c] "open 2026-12 0"` for object "libraryState" Any`
+    t =   437.50s     Find the "libraryState" Any
+    t =   440.36s Added attachment named 'library-open'
+    t =   440.36s Press Target Application 'io.github.mohammedalsaifm4.slidepace'[0.90, 0.60] for 0.1 seconds, then drag to Target Application 'io.github.mohammedalsaifm4.slidepace'[0.25, 0.55] with velocity of 900.00 pixels per second, and then hold for 0.0 seconds 
+    t =   440.36s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   440.37s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   440.46s     Check for interrupting elements affecting "SlidePace" Application
+    t =   440.67s         Wait for com.apple.springboard to idle
+    t =   440.77s     Synthesize event
+    t =   440.77s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   440.86s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   440.99s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   441.13s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   441.26s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   442.75s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   443.82s Checking `Expect predicate `label CONTAINS[c] "open 2026-12 1"` for object "libraryState" Any`
+    t =   443.82s     Find the "libraryState" Any
+    t =   446.28s Added attachment named 'library-title'
+    t =   446.28s Tap Target Application 'io.github.mohammedalsaifm4.slidepace'[0.94, 0.50]
+    t =   446.28s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   446.28s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   446.37s     Check for interrupting elements affecting "SlidePace" Application
+    t =   446.48s         Wait for com.apple.springboard to idle
+    t =   446.51s     Synthesize event
+    t =   446.52s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   446.61s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   446.73s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   447.13s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   448.22s Checking `Expect predicate `label CONTAINS[c] "open 2026-12 2"` for object "libraryState" Any`
+    t =   448.22s     Find the "libraryState" Any
+    t =   452.00s Added attachment named 'library-contents'
+    t =   452.00s Tap Target Application 'io.github.mohammedalsaifm4.slidepace'[0.94, 0.50]
+    t =   452.01s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   452.01s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   452.16s     Check for interrupting elements affecting "SlidePace" Application
+    t =   452.29s         Wait for com.apple.springboard to idle
+    t =   452.33s     Synthesize event
+    t =   452.34s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   452.45s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   452.61s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   453.06s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   454.13s Checking `Expect predicate `label CONTAINS[c] "open 2026-12 3"` for object "libraryState" Any`
+    t =   454.13s     Find the "libraryState" Any
+    t =   457.93s Added attachment named 'library-sky'
+    t =   457.93s Tap Target Application 'io.github.mohammedalsaifm4.slidepace'[0.06, 0.50]
+    t =   457.93s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   457.94s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   458.10s     Check for interrupting elements affecting "SlidePace" Application
+    t =   458.24s         Wait for com.apple.springboard to idle
+    t =   458.28s     Synthesize event
+    t =   458.29s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   458.38s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   458.49s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   458.88s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   459.96s Checking `Expect predicate `label CONTAINS[c] "open 2026-12 2"` for object "libraryState" Any`
+    t =   459.96s     Find the "libraryState" Any
+    t =   460.12s Waiting 20.0s for "Chapter Three" Button to exist
+    t =   461.17s     Checking `Expect predicate `existsNoRetry == 1` for object "Chapter Three" Button`
+    t =   461.20s         Checking existence of `"Chapter Three" Button`
+    t =   461.73s Tap "Chapter Three" Button
+    t =   461.73s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   461.73s     Find the "Chapter Three" Button
+    t =   462.09s     Check for interrupting elements affecting "Chapter Three" Button
+    t =   462.23s         Wait for com.apple.springboard to idle
+    t =   462.27s     Synthesize event
+    t =   462.84s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   463.97s Checking `Expect predicate `label CONTAINS[c] "open 2026-12 "` for object "libraryState" Any`
+    t =   463.97s     Find the "libraryState" Any
+    t =   470.65s Added attachment named 'library-chapter'
+    t =   470.65s Tap Target Application 'io.github.mohammedalsaifm4.slidepace'[0.94, 0.50]
+    t =   470.65s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   470.66s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   470.79s     Check for interrupting elements affecting "SlidePace" Application
+    t =   470.98s         Wait for com.apple.springboard to idle
+    t =   471.01s     Synthesize event
+    t =   471.01s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   471.17s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   471.46s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   471.93s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   480.50s Added attachment named 'library-mountains'
+    t =   480.50s Waiting 20.0s for "Share" Button to exist
+    t =   481.53s     Checking `Expect predicate `existsNoRetry == 1` for object "Share" Button`
+    t =   481.53s         Checking existence of `"Share" Button`
+    t =   482.35s Tap "Share" Button
+    t =   482.35s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   482.36s     Find the "Share" Button
+    t =   483.07s     Check for interrupting elements affecting "Share" Button
+    t =   483.32s         Wait for com.apple.springboard to idle
+    t =   483.38s     Synthesize event
+    t =   483.73s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   485.32s Added attachment named 'library-share'
+    t =   485.32s Waiting 20.0s for "These two pages" Button to exist
+    t =   486.34s     Checking `Expect predicate `existsNoRetry == 1` for object "These two pages" Button`
+    t =   486.34s         Checking existence of `"These two pages" Button`
+    t =   486.94s Tap "These two pages" Button
+    t =   486.94s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   486.95s     Find the "These two pages" Button
+    t =   487.26s     Check for interrupting elements affecting "These two pages" Button
+    t =   487.38s         Wait for com.apple.springboard to idle
+    t =   487.41s     Synthesize event
+    t =   487.73s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   488.84s Checking `Expect predicate `label CONTAINS[c] ".jpg"` for object "libraryShared" Any`
+    t =   488.84s     Find the "libraryShared" Any
+    t =   489.02s     Capturing element debug description
+    t =   489.11s         Requesting snapshot of accessibility hierarchy for app with pid 15022
+    t =   489.41s         Requesting snapshot of accessibility hierarchy for app with pid 15022
+    t =   489.57s         Find: Descendants matching type Any
+    t =   489.57s         Find: Elements matching predicate '"libraryShared" IN identifiers'
+    t =   489.58s         Requesting snapshot of accessibility hierarchy for app with pid 15022
+    t =   489.73s         Find: Descendants matching type Any
+    t =   489.74s         Requesting snapshot of accessibility hierarchy for app with pid 15022
+    t =   496.84s Checking `Expect predicate `label CONTAINS[c] ".jpg"` for object "libraryShared" Any`
+    t =   496.84s     Find the "libraryShared" StaticText
+    t =   496.99s Find the "librarySaid" Any
+    t =   500.61s Added attachment named 'library-share-sheet'
+    t =   500.62s Tap Target Application 'io.github.mohammedalsaifm4.slidepace'[0.50, 0.03]
+    t =   500.62s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   500.62s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   500.93s     Check for interrupting elements affecting "SlidePace" Application
+    t =   501.14s         Wait for com.apple.springboard to idle
+    t =   501.18s     Synthesize event
+    t =   501.18s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   501.35s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   501.51s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   501.95s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   503.98s Waiting 20.0s for "Close the book" Button to exist
+    t =   505.03s     Checking `Expect predicate `existsNoRetry == 1` for object "Close the book" Button`
+    t =   505.03s         Checking existence of `"Close the book" Button`
+    t =   505.49s Tap "Close the book" Button
+    t =   505.49s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   505.49s     Find the "Close the book" Button
+    t =   505.90s     Check for interrupting elements affecting "Close the book" Button
+    t =   506.04s         Wait for com.apple.springboard to idle
+    t =   506.08s     Synthesize event
+    t =   506.38s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   507.47s Checking `Expect predicate `label CONTAINS[c] "closed 2026-12"` for object "libraryState" Any`
+    t =   507.47s     Find the "libraryState" Any
+    t =   507.68s     Capturing element debug description
+    t =   507.83s         Requesting snapshot of accessibility hierarchy for app with pid 15022
+    t =   508.17s         Requesting snapshot of accessibility hierarchy for app with pid 15022
+    t =   508.50s         Find: Descendants matching type Any
+    t =   508.50s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =   508.52s         Requesting snapshot of accessibility hierarchy for app with pid 15022
+    t =   508.89s         Find: Descendants matching type Any
+    t =   508.92s         Requesting snapshot of accessibility hierarchy for app with pid 15022
+    t =   573.69s Checking existence of `"libraryState" StaticText`
+    t =   605.05s Checking existence of `"libraryState" StaticText` (retry 1)
+    t =   631.65s Find the "libraryState" StaticText
+    t =   632.10s Waiting 20.0s for "Back on the shelf" Button to exist
+    t =   633.18s     Checking `Expect predicate `existsNoRetry == 1` for object "Back on the shelf" Button`
+    t =   633.24s         Checking existence of `"Back on the shelf" Button`
+    t =   637.20s Tap "Back on the shelf" Button
+    t =   637.20s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   637.23s     Find the "Back on the shelf" Button
+    t =   640.35s     Check for interrupting elements affecting "Back on the shelf" Button
+    t =   642.40s         Wait for com.apple.springboard to idle
+    t =   642.84s     Synthesize event
+    t =   643.58s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   644.67s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =   644.68s     Find the "libraryState" Any
+    t =   644.82s     Capturing element debug description
+    t =   645.00s         Requesting snapshot of accessibility hierarchy for app with pid 15022
+    t =   645.70s         Requesting snapshot of accessibility hierarchy for app with pid 15022
+    t =   646.01s         Find: Descendants matching type Any
+    t =   646.02s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =   646.08s         Requesting snapshot of accessibility hierarchy for app with pid 15022
+    t =   646.44s         Find: Descendants matching type Any
+    t =   646.49s         Requesting snapshot of accessibility hierarchy for app with pid 15022
+    t =   678.65s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =   678.66s     Find the "libraryState" StaticText
+    t =   680.02s Tap Target Application 'io.github.mohammedalsaifm4.slidepace'[0.50, 0.56]
+    t =   680.02s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   680.02s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   680.40s     Check for interrupting elements affecting "SlidePace" Application
+    t =   680.78s         Wait for com.apple.springboard to idle
+    t =   681.11s     Synthesize event
+    t =   681.12s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   681.22s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   681.35s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   681.86s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   682.91s Checking `Expect predicate `label CONTAINS[c] "later 2027-"` for object "libraryState" Any`
+    t =   682.93s     Find the "libraryState" Any
+    t =   683.03s Waiting 20.0s for "Leave the library" Button to exist
+    t =   684.08s     Checking `Expect predicate `existsNoRetry == 1` for object "Leave the library" Button`
+    t =   684.10s         Checking existence of `"Leave the library" Button`
+    t =   684.69s Tap "Leave the library" Button
+    t =   684.70s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   684.73s     Find the "Leave the library" Button
+    t =   685.27s     Check for interrupting elements affecting "Leave the library" Button
+    t =   685.42s         Wait for com.apple.springboard to idle
+    t =   685.45s     Synthesize event
+    t =   685.78s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   686.00s Waiting 6.0s for "dayStart" Any to exist
+    t =   687.04s     Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =   687.04s         Checking existence of `"dayStart" Any`
+    t =   687.60s Waiting 9.0s for "dayStart" Any to exist
+    t =   688.66s     Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =   688.66s         Checking existence of `"dayStart" Any`
+    t =   688.95s Tear Down
+Test Case '-[SlidePaceUITests.LibraryUITests testABookFromTheShelfAndBack]' passed (689.194 seconds).
+Test Case '-[SlidePaceUITests.LibraryUITests testABookHeReads]' started.
+    t =     0.00s Start Test at 2026-12-26 04:23:30.663
+    t =     0.00s Set Up
+    t =     0.00s     Setting device orientation to Portrait
+    t =     0.02s         Device orientation changed to Portrait
+    t =     0.36s         Interface orientation changed to Portrait
+    t =     1.02s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     2.11s         Wait for com.apple.springboard to idle
+    t =     2.12s     Setting device orientation to Landscape Left
+    t =     2.13s         Device orientation changed to Landscape Left
+    t =     2.27s         Interface orientation changed to Landscape Right
+    t =     2.36s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     2.47s         Wait for com.apple.springboard to idle
+    t =     2.48s Open io.github.mohammedalsaifm4.slidepace
+    t =     2.48s     Launch io.github.mohammedalsaifm4.slidepace
+    t =     2.48s         Terminate io.github.mohammedalsaifm4.slidepace:15022
+2026-12-26 04:23:38.591 xcodebuild[12524:39741] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-26 04:23:38.595 xcodebuild[12524:39741] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     9.44s         Setting up automation session
+    t =    12.97s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    18.93s Find the "homeAddBook" Any
+    t =    19.74s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    19.74s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    19.74s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    19.86s     Check for interrupting elements affecting "SlidePace" Application
+    t =    19.98s         Wait for com.apple.springboard to idle
+    t =    20.03s     Synthesize event
+    t =    20.45s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    20.46s Find the "homeAddBook" Button
+    t =    20.70s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    20.70s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    20.70s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    20.79s     Check for interrupting elements affecting "SlidePace" Application
+    t =    20.93s         Wait for com.apple.springboard to idle
+    t =    20.97s     Synthesize event
+    t =    21.40s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    21.41s Find the "homeAddBook" Button
+    t =    21.69s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    21.69s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    21.70s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    21.83s     Check for interrupting elements affecting "SlidePace" Application
+    t =    21.98s         Wait for com.apple.springboard to idle
+    t =    22.02s     Synthesize event
+    t =    22.46s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    22.47s Find the "homeAddBook" Button
+    t =    22.74s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    22.74s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    22.75s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    22.87s     Check for interrupting elements affecting "SlidePace" Application
+    t =    23.01s         Wait for com.apple.springboard to idle
+    t =    23.05s     Synthesize event
+    t =    23.48s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    23.49s Find the "homeAddBook" Button
+    t =    24.09s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    24.09s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    24.11s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    24.23s     Check for interrupting elements affecting "SlidePace" Application
+    t =    24.44s         Wait for com.apple.springboard to idle
+    t =    24.48s     Synthesize event
+    t =    24.95s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    24.95s Find the "homeAddBook" Button
+    t =    25.93s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    25.93s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    26.01s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    26.24s     Check for interrupting elements affecting "SlidePace" Application
+    t =    26.45s         Wait for com.apple.springboard to idle
+    t =    26.52s     Synthesize event
+    t =    26.97s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    26.98s Find the "homeAddBook" Button
+    t =    27.71s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    27.72s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    27.72s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    27.92s     Check for interrupting elements affecting "SlidePace" Application
+    t =    28.13s         Wait for com.apple.springboard to idle
+    t =    28.19s     Synthesize event
+    t =    28.65s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    28.65s Find the "homeAddBook" Button
+    t =    29.98s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    29.98s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    29.99s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    30.34s     Check for interrupting elements affecting "SlidePace" Application
+    t =    30.96s         Wait for com.apple.springboard to idle
+    t =    31.04s     Synthesize event
+    t =    31.57s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    31.57s Find the "homeAddBook" Button
+    t =    32.37s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    32.37s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    32.43s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    32.61s     Check for interrupting elements affecting "SlidePace" Application
+    t =    32.86s         Wait for com.apple.springboard to idle
+    t =    32.92s     Synthesize event
+    t =    33.39s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    33.40s Find the "homeAddBook" Button
+    t =    34.38s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    34.38s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    34.39s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    34.55s     Check for interrupting elements affecting "SlidePace" Application
+    t =    34.77s         Wait for com.apple.springboard to idle
+    t =    34.85s     Synthesize event
+    t =    35.30s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    35.30s Find the "homeAddBook" Button
+    t =    35.65s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    35.65s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    35.66s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    35.87s     Check for interrupting elements affecting "SlidePace" Application
+    t =    36.14s         Wait for com.apple.springboard to idle
+    t =    36.21s     Synthesize event
+    t =    36.65s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    36.66s Find the "homeAddBook" Button
+    t =    37.04s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    37.04s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    37.06s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    37.20s     Check for interrupting elements affecting "SlidePace" Application
+    t =    37.35s         Wait for com.apple.springboard to idle
+    t =    37.40s     Synthesize event
+    t =    37.86s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    38.55s Added attachment named 'home-reading-empty'
+    t =    38.57s Tap "homeAddBook" Button
+    t =    38.57s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    38.57s     Find the "homeAddBook" Button
+    t =    38.86s     Check for interrupting elements affecting "homeAddBook" Button
+    t =    39.06s         Wait for com.apple.springboard to idle
+    t =    39.16s     Synthesize event
+    t =    39.18s         Scroll element to visible
+    t =    39.19s         Find the "homeAddBook" Button
+    t =    39.78s         Computed hit point {163, 688} after scrolling to visible
+    t =    40.08s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    41.67s Checking `Expect predicate `label CONTAINS[c] "craft"` for object "libraryState" Any`
+    t =    41.67s     Find the "libraryState" Any
+    t =    41.77s     Capturing element debug description
+    t =    41.96s         Requesting snapshot of accessibility hierarchy for app with pid 21552
+    t =    42.32s         Requesting snapshot of accessibility hierarchy for app with pid 21552
+    t =    42.78s         Find: Descendants matching type Any
+    t =    42.78s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =    42.80s         Requesting snapshot of accessibility hierarchy for app with pid 21552
+    t =    43.13s         Find: Descendants matching type Any
+    t =    43.14s         Requesting snapshot of accessibility hierarchy for app with pid 21552
+    t =    53.71s Checking `Expect predicate `label CONTAINS[c] "craft"` for object "libraryState" Any`
+    t =    53.71s     Find the "libraryState" StaticText
+    t =    57.07s Added attachment named 'book-card'
+    t =    57.08s Waiting 20.0s for "Title" TextField to exist
+    t =    58.13s     Checking `Expect predicate `existsNoRetry == 1` for object "Title" TextField`
+    t =    58.21s         Checking existence of `"Title" TextField`
+    t =    60.30s Waiting 20.0s for "Put it on the shelf" Button to exist
+    t =    61.36s     Checking `Expect predicate `existsNoRetry == 1` for object "Put it on the shelf" Button`
+    t =    61.36s         Checking existence of `"Put it on the shelf" Button`
+    t =    63.34s Tap "Put it on the shelf" Button
+    t =    63.34s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    63.37s     Find the "Put it on the shelf" Button
+    t =    65.28s     Check for interrupting elements affecting "Put it on the shelf" Button
+    t =    66.59s         Wait for com.apple.springboard to idle
+    t =    67.05s     Synthesize event
+    t =    67.86s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    75.64s Checking `Expect predicate `label CONTAINS[c] "craft"` for object "libraryState" Any`
+    t =    75.64s     Find the "libraryState" Any
+    t =    75.90s Tap "Title" TextField
+    t =    75.90s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    75.93s     Find the "Title" TextField
+    t =    78.01s     Check for interrupting elements affecting "Title" TextField
+    t =    78.54s         Wait for com.apple.springboard to idle
+    t =    78.70s     Synthesize event
+    t =    79.13s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    79.18s Type 'The Old Man
+' into "Title" TextField
+    t =    79.18s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    79.24s     Find the "Title" TextField
+    t =    80.74s     Check for interrupting elements affecting "Title" TextField
+    t =    81.56s         Wait for com.apple.springboard to idle
+    t =    81.65s     Synthesize event
+    t =    82.08s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    82.30s Type 'Hemingway
+' into Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    82.32s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    82.76s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    83.68s     Check for interrupting elements affecting "SlidePace" Application
+    t =    85.26s         Wait for com.apple.springboard to idle
+    t =    85.34s     Synthesize event
+    t =    85.84s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    85.90s Type '127
+' into Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    85.90s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    85.97s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    87.30s     Check for interrupting elements affecting "SlidePace" Application
+    t =    88.09s         Wait for com.apple.springboard to idle
+    t =    88.17s     Synthesize event
+    t =    88.57s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    89.94s Waiting 20.0s for "Copy the text for ChatGPT" Button to exist
+    t =    91.01s     Checking `Expect predicate `existsNoRetry == 1` for object "Copy the text for ChatGPT" Button`
+    t =    91.02s         Checking existence of `"Copy the text for ChatGPT" Button`
+    t =    92.30s         Capturing element debug description
+    t =    92.94s     Checking `Expect predicate `existsNoRetry == 1` for object "Copy the text for ChatGPT" Button`
+    t =    92.94s         Checking existence of `"Copy the text for ChatGPT" Button`
+    t =    94.02s         Capturing element debug description
+    t =    94.98s     Checking `Expect predicate `existsNoRetry == 1` for object "Copy the text for ChatGPT" Button`
+    t =    94.98s         Checking existence of `"Copy the text for ChatGPT" Button`
+    t =    96.50s         Capturing element debug description
+    t =    96.97s     Checking `Expect predicate `existsNoRetry == 1` for object "Copy the text for ChatGPT" Button`
+    t =    96.97s         Checking existence of `"Copy the text for ChatGPT" Button`
+    t =    98.12s         Capturing element debug description
+    t =    98.95s     Checking `Expect predicate `existsNoRetry == 1` for object "Copy the text for ChatGPT" Button`
+    t =    98.95s         Checking existence of `"Copy the text for ChatGPT" Button`
+    t =   100.02s         Capturing element debug description
+    t =   100.98s     Checking `Expect predicate `existsNoRetry == 1` for object "Copy the text for ChatGPT" Button`
+    t =   100.99s         Checking existence of `"Copy the text for ChatGPT" Button`
+    t =   102.43s         Capturing element debug description
+    t =   102.98s     Checking `Expect predicate `existsNoRetry == 1` for object "Copy the text for ChatGPT" Button`
+    t =   102.99s         Checking existence of `"Copy the text for ChatGPT" Button`
+    t =   104.22s         Capturing element debug description
+    t =   104.95s     Checking `Expect predicate `existsNoRetry == 1` for object "Copy the text for ChatGPT" Button`
+    t =   104.95s         Checking existence of `"Copy the text for ChatGPT" Button`
+    t =   105.85s         Capturing element debug description
+    t =   105.95s     Checking `Expect predicate `existsNoRetry == 1` for object "Copy the text for ChatGPT" Button`
+    t =   105.95s         Checking existence of `"Copy the text for ChatGPT" Button`
+    t =   107.42s         Capturing element debug description
+    t =   107.94s     Checking `Expect predicate `existsNoRetry == 1` for object "Copy the text for ChatGPT" Button`
+    t =   107.94s         Checking existence of `"Copy the text for ChatGPT" Button`
+    t =   108.82s         Capturing element debug description
+    t =   108.97s     Checking `Expect predicate `existsNoRetry == 1` for object "Copy the text for ChatGPT" Button`
+    t =   108.98s         Checking existence of `"Copy the text for ChatGPT" Button`
+    t =   109.90s         Capturing element debug description
+    t =   109.94s     Checking `Expect predicate `existsNoRetry == 1` for object "Copy the text for ChatGPT" Button`
+    t =   109.94s         Checking existence of `"Copy the text for ChatGPT" Button`
+    t =   110.27s         Capturing element debug description
+    t =   110.27s     Checking existence of `"Copy the text for ChatGPT" Button`
+    t =   111.58s Collecting debug information to assist test failure triage
+    t =   111.58s     Requesting snapshot of accessibility hierarchy for app with pid 21552
+/Users/runner/work/slidepace/slidepace/SlidePaceUITests/LibraryUITests.swift:114: error: -[SlidePaceUITests.LibraryUITests testABookHeReads] : XCTAssertTrue failed - no button 'Copy the text for ChatGPT'
+    t =   115.95s Tear Down
+Test Case '-[SlidePaceUITests.LibraryUITests testABookHeReads]' failed (116.242 seconds).
+Test Case '-[SlidePaceUITests.LibraryUITests testAFingerArrangesTheShelves]' started.
+    t =     0.01s Start Test at 2026-12-26 04:25:26.958
+    t =     0.01s Set Up
+    t =     0.06s     Setting device orientation to Portrait
+    t =     0.27s         Device orientation changed to Portrait
+    t =     1.53s         Interface orientation changed to Portrait
+    t =     3.21s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     5.00s         Wait for com.apple.springboard to idle
+    t =     5.01s     Setting device orientation to Landscape Left
+    t =     5.01s         Device orientation changed to Landscape Left
+    t =     5.13s         Interface orientation changed to Landscape Right
+    t =     5.26s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     5.59s         Wait for com.apple.springboard to idle
+    t =     6.07s Open io.github.mohammedalsaifm4.slidepace
+    t =     6.07s     Launch io.github.mohammedalsaifm4.slidepace
+    t =     6.07s         Terminate io.github.mohammedalsaifm4.slidepace:21552
+2026-12-26 04:25:42.544 xcodebuild[12524:39741] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-26 04:25:42.544 xcodebuild[12524:39741] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    17.35s         Setting up automation session
+    t =    20.23s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    26.62s Waiting 6.0s for "libraryButton" Any to exist
+    t =    27.65s     Checking `Expect predicate `existsNoRetry == 1` for object "libraryButton" Any`
+    t =    27.65s         Checking existence of `"libraryButton" Any`
+    t =    27.97s Waiting 5.0s for "libraryButton" Any to exist
+    t =    28.99s     Checking `Expect predicate `existsNoRetry == 1` for object "libraryButton" Any`
+    t =    28.99s         Checking existence of `"libraryButton" Any`
+    t =    29.14s Find the "libraryButton" Any
+    t =    29.38s Tap "libraryButton" Button
+    t =    29.38s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    29.39s     Find the "libraryButton" Button
+    t =    29.61s     Check for interrupting elements affecting "libraryButton" Button
+    t =    29.91s         Wait for com.apple.springboard to idle
+    t =    30.04s     Synthesize event
+    t =    30.38s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    32.22s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =    32.22s     Find the "libraryState" Any
+    t =    32.37s     Capturing element debug description
+    t =    32.54s         Requesting snapshot of accessibility hierarchy for app with pid 24616
+    t =    32.96s         Requesting snapshot of accessibility hierarchy for app with pid 24616
+    t =    33.33s         Find: Descendants matching type Any
+    t =    33.34s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =    33.37s         Requesting snapshot of accessibility hierarchy for app with pid 24616
+    t =    33.63s         Find: Descendants matching type Any
+    t =    33.64s         Requesting snapshot of accessibility hierarchy for app with pid 24616
+    t =    44.21s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =    44.22s     Find the "libraryState" StaticText
+    t =    46.75s Find the "libraryBook" Any
+    t =    46.94s Press Target Application 'io.github.mohammedalsaifm4.slidepace'[0.38, 0.56] for 1.1 seconds, then drag to Target Application 'io.github.mohammedalsaifm4.slidepace'[0.60, 0.56] with velocity of 260.00 pixels per second, and then hold for 0.6 seconds 
+    t =    46.94s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    46.94s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    47.33s     Check for interrupting elements affecting "SlidePace" Application
+    t =    47.78s         Wait for com.apple.springboard to idle
+    t =    47.86s     Synthesize event
+    t =    47.90s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    48.11s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    48.45s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    48.71s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    49.04s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    53.31s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    54.37s Checking `Expect predicate `label CONTAINS[c] "places"` for object "librarySaid" Any`
+    t =    54.38s     Find the "librarySaid" Any
+    t =    55.10s Waiting 8.0s for "Done" Button to exist
+    t =    56.17s     Checking `Expect predicate `existsNoRetry == 1` for object "Done" Button`
+    t =    56.17s         Checking existence of `"Done" Button`
+    t =    59.80s Added attachment named 'arranging'
+    t =    59.82s Waiting 5.0s for Button (First Match) to exist
+    t =    60.85s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    60.86s         Checking existence of `Button (First Match)`
+    t =    62.03s         Capturing element debug description
+    t =    62.87s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    62.88s         Checking existence of `Button (First Match)`
+    t =    64.09s         Capturing element debug description
+    t =    64.83s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    64.83s         Checking existence of `Button (First Match)`
+    t =    65.10s         Capturing element debug description
+    t =    65.11s     Checking existence of `Button (First Match)`
+    t =    66.08s Collecting debug information to assist test failure triage
+    t =    66.08s     Requesting snapshot of accessibility hierarchy for app with pid 24616
+    t =    66.43s Waiting 20.0s for "Done" Button to exist
+    t =    67.47s     Checking `Expect predicate `existsNoRetry == 1` for object "Done" Button`
+    t =    67.47s         Checking existence of `"Done" Button`
+    t =    68.06s Tap "Done" Button
+    t =    68.06s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    68.07s     Find the "Done" Button
+    t =    68.68s     Check for interrupting elements affecting "Done" Button
+    t =    69.13s         Wait for com.apple.springboard to idle
+    t =    69.25s     Synthesize event
+    t =    69.67s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    73.08s Added attachment named 'arranged'
+    t =    73.09s Waiting 20.0s for "Leave the library" Button to exist
+    t =    74.12s     Checking `Expect predicate `existsNoRetry == 1` for object "Leave the library" Button`
+    t =    74.12s         Checking existence of `"Leave the library" Button`
+    t =    75.08s Tap "Leave the library" Button
+    t =    75.08s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    75.10s     Find the "Leave the library" Button
+    t =    76.54s     Check for interrupting elements affecting "Leave the library" Button
+    t =    77.30s         Wait for com.apple.springboard to idle
+    t =    77.39s     Synthesize event
+    t =    77.80s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    78.27s Waiting 6.0s for "dayStart" Any to exist
+    t =    79.30s     Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =    79.31s         Checking existence of `"dayStart" Any`
+    t =    80.89s Waiting 9.0s for "dayStart" Any to exist
+    t =    81.94s     Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =    81.94s         Checking existence of `"dayStart" Any`
+    t =    83.65s Waiting 6.0s for "libraryButton" Any to exist
+    t =    84.69s     Checking `Expect predicate `existsNoRetry == 1` for object "libraryButton" Any`
+    t =    84.69s         Checking existence of `"libraryButton" Any`
+    t =    85.19s Waiting 5.0s for "libraryButton" Any to exist
+    t =    86.24s     Checking `Expect predicate `existsNoRetry == 1` for object "libraryButton" Any`
+    t =    86.24s         Checking existence of `"libraryButton" Any`
+    t =    86.96s Find the "libraryButton" Any
+    t =    87.61s Tap "libraryButton" Button
+    t =    87.61s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    87.62s     Find the "libraryButton" Button
+    t =    88.26s     Check for interrupting elements affecting "libraryButton" Button
+    t =    88.55s         Wait for com.apple.springboard to idle
+    t =    88.75s     Synthesize event
+    t =    89.11s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    90.37s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =    90.37s     Find the "libraryState" Any
+    t =    90.74s     Capturing element debug description
+    t =    91.47s         Requesting snapshot of accessibility hierarchy for app with pid 24616
+    t =    91.98s         Requesting snapshot of accessibility hierarchy for app with pid 24616
+    t =    94.15s         Find: Descendants matching type Any
+    t =    94.15s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =    94.21s         Requesting snapshot of accessibility hierarchy for app with pid 24616
+    t =    94.69s         Find: Descendants matching type Any
+    t =    94.73s         Requesting snapshot of accessibility hierarchy for app with pid 24616
+    t =   131.44s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =   131.45s     Find the "libraryState" StaticText
+    t =   133.98s Find the "libraryBook" Any
+    t =   134.97s Added attachment named 'arranged-again'
+    t =   134.98s Waiting 20.0s for "Leave the library" Button to exist
+    t =   136.04s     Checking `Expect predicate `existsNoRetry == 1` for object "Leave the library" Button`
+    t =   136.06s         Checking existence of `"Leave the library" Button`
+    t =   137.00s Tap "Leave the library" Button
+    t =   137.00s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   137.00s     Find the "Leave the library" Button
+    t =   137.55s     Check for interrupting elements affecting "Leave the library" Button
+    t =   137.88s         Wait for com.apple.springboard to idle
+    t =   138.13s     Synthesize event
+    t =   138.80s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   140.03s Waiting 6.0s for "dayStart" Any to exist
+    t =   141.05s     Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =   141.05s         Checking existence of `"dayStart" Any`
+    t =   141.73s Waiting 9.0s for "dayStart" Any to exist
+    t =   142.75s     Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =   142.75s         Checking existence of `"dayStart" Any`
+    t =   143.75s Tear Down
+Test Case '-[SlidePaceUITests.LibraryUITests testAFingerArrangesTheShelves]' passed (143.962 seconds).
+Test Case '-[SlidePaceUITests.LibraryUITests testTheCoversAndTheSwitchesInSettings]' started.
+    t =     0.00s Start Test at 2026-12-26 04:27:50.916
+    t =     0.00s Set Up
+    t =     0.01s     Setting device orientation to Portrait
+    t =     0.02s         Device orientation changed to Portrait
+    t =     0.17s         Interface orientation changed to Portrait
+    t =     0.47s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     1.99s         Wait for com.apple.springboard to idle
+    t =     2.00s     Setting device orientation to Landscape Left
+    t =     2.00s         Device orientation changed to Landscape Left
+    t =     2.12s         Interface orientation changed to Landscape Right
+    t =     2.25s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     2.38s         Wait for com.apple.springboard to idle
+    t =     2.39s Open io.github.mohammedalsaifm4.slidepace
+    t =     2.39s     Launch io.github.mohammedalsaifm4.slidepace
+    t =     2.39s         Terminate io.github.mohammedalsaifm4.slidepace:24616
+2026-12-26 04:27:58.247 xcodebuild[12524:39741] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-26 04:27:58.247 xcodebuild[12524:39741] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     8.87s         Setting up automation session
+    t =    11.64s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    16.32s Waiting 6.0s for "settingsButton" Any to exist
+    t =    17.34s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsButton" Any`
+    t =    17.34s         Checking existence of `"settingsButton" Any`
+    t =    17.83s Waiting 5.0s for "settingsButton" Any to exist
+    t =    18.85s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsButton" Any`
+    t =    18.86s         Checking existence of `"settingsButton" Any`
+    t =    19.01s Find the "settingsButton" Any
+    t =    19.26s Tap "settingsButton" Button
+    t =    19.26s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    19.27s     Find the "settingsButton" Button
+    t =    19.37s     Check for interrupting elements affecting "settingsButton" Button
+    t =    19.54s         Wait for com.apple.springboard to idle
+    t =    19.66s     Synthesize event
+    t =    19.98s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    21.69s Waiting 6.0s for "reviewToggle" Any to exist
+    t =    22.73s     Checking `Expect predicate `existsNoRetry == 1` for object "reviewToggle" Any`
+    t =    22.73s         Checking existence of `"reviewToggle" Any`
+    t =    24.00s         Capturing element debug description
+    t =    24.72s     Checking `Expect predicate `existsNoRetry == 1` for object "reviewToggle" Any`
+    t =    24.73s         Checking existence of `"reviewToggle" Any`
+    t =    27.50s         Capturing element debug description
+    t =    27.70s     Checking `Expect predicate `existsNoRetry == 1` for object "reviewToggle" Any`
+    t =    27.70s         Checking existence of `"reviewToggle" Any`
+    t =    28.01s         Capturing element debug description
+    t =    28.01s     Checking existence of `"reviewToggle" Any`
+    t =    29.96s Collecting debug information to assist test failure triage
+    t =    29.96s     Requesting snapshot of accessibility hierarchy for app with pid 27137
+    t =    30.19s Checking existence of `CollectionView (First Match)`
+    t =    30.28s Checking existence of `CollectionView (First Match)`
+    t =    30.37s Checking existence of `"reviewToggle" Any`
+    t =    31.74s Swipe up CollectionView (First Match)
+    t =    31.74s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    31.75s     Find the CollectionView (First Match)
+    t =    31.84s     Check for interrupting elements affecting CollectionView
+    t =    31.97s         Wait for com.apple.springboard to idle
+    t =    32.02s     Synthesize event
+    t =    32.60s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    35.05s Checking existence of `"reviewToggle" Any`
+    t =    36.53s Swipe up CollectionView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =    36.54s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    36.77s     Find the CollectionView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =    36.84s     Check for interrupting elements affecting CollectionView
+    t =    36.96s         Wait for com.apple.springboard to idle
+    t =    37.01s     Synthesize event
+    t =    37.52s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    39.77s Checking existence of `"reviewToggle" Any`
+    t =    41.46s Swipe up CollectionView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =    41.46s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    41.97s     Find the CollectionView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =    42.02s     Check for interrupting elements affecting CollectionView
+    t =    42.15s         Wait for com.apple.springboard to idle
+    t =    42.20s     Synthesize event
+    t =    42.66s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    45.07s Checking existence of `"reviewToggle" Any`
+    t =    46.55s Checking existence of `"reviewToggle" Any`
+    t =    48.40s Checking existence of `"reviewToggle" Any`
+    t =    50.08s Checking existence of `"reviewToggle" Any`
+    t =    51.57s Checking existence of `"reviewToggle" Any`
+    t =    53.11s Checking existence of `"reviewToggle" Any`
+    t =    55.91s Checking existence of `"reviewToggle" Any`
+    t =    59.50s Checking existence of `"reviewToggle" Any`
+    t =    61.41s Checking existence of `"reviewToggle" Any`
+    t =    63.50s Checking existence of `"reviewToggle" Any`
+    t =    66.18s Checking existence of `"reviewToggle" Any`
+    t =    67.89s Checking existence of `"reviewToggle" Any`
+    t =    70.76s Checking existence of `"reviewToggle" Any`
+    t =    75.46s Checking existence of `"reviewToggle" Any`
+    t =    78.48s Checking existence of `"reviewToggle" Any`
+    t =    79.98s Checking existence of `"reviewToggle" Any`
+    t =    81.41s Checking existence of `"reviewToggle" Any`
+    t =    82.83s Waiting 5.0s for "reviewToggle" Any to exist
+    t =    83.86s     Checking `Expect predicate `existsNoRetry == 1` for object "reviewToggle" Any`
+    t =    83.87s         Checking existence of `"reviewToggle" Any`
+    t =    84.94s Waiting 6.0s for "reviewToggle" Any to exist
+    t =    86.01s     Checking `Expect predicate `existsNoRetry == 1` for object "reviewToggle" Any`
+    t =    86.01s         Checking existence of `"reviewToggle" Any`
+    t =    88.35s Waiting 5.0s for "reviewToggle" Any to exist
+    t =    89.41s     Checking `Expect predicate `existsNoRetry == 1` for object "reviewToggle" Any`
+    t =    89.41s         Checking existence of `"reviewToggle" Any`
+    t =    90.18s Checking existence of `"reviewToggle" Switch`
+    t =    90.64s Find the "reviewToggle" Switch
+    t =    91.13s Tap "reviewToggle" Switch[0.95, 0.50]
+    t =    91.13s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    91.14s     Find the "reviewToggle" Switch
+    t =    91.60s     Check for interrupting elements affecting "reviewToggle" Switch
+    t =    91.75s         Wait for com.apple.springboard to idle
+    t =    91.81s     Synthesize event
+    t =    91.82s         Find the "reviewToggle" Switch
+    t =    92.21s         Find the "reviewToggle" Switch
+    t =    92.63s         Find the "reviewToggle" Switch
+    t =    98.05s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   100.47s Checking `Expect predicate `value != "1"` for object "reviewToggle" Switch`
+    t =   100.47s     Find the "reviewToggle" Switch
+    t =   101.10s Find the "reviewToggle" Switch
+    t =   103.14s Checking `Expect predicate `exists == 0` for object "reviewHour" Any`
+    t =   103.16s     Checking existence of `"reviewHour" Any`
+    t =   105.27s Waiting 6.0s for "reviewToggle" Any to exist
+    t =   106.34s     Checking `Expect predicate `existsNoRetry == 1` for object "reviewToggle" Any`
+    t =   106.34s         Checking existence of `"reviewToggle" Any`
+    t =   107.14s Waiting 5.0s for "reviewToggle" Any to exist
+    t =   108.20s     Checking `Expect predicate `existsNoRetry == 1` for object "reviewToggle" Any`
+    t =   108.20s         Checking existence of `"reviewToggle" Any`
+    t =   109.11s Checking existence of `"reviewToggle" Switch`
+    t =   109.47s Find the "reviewToggle" Switch
+    t =   109.89s Tap "reviewToggle" Switch[0.95, 0.50]
+    t =   109.89s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   109.90s     Find the "reviewToggle" Switch
+    t =   110.36s     Check for interrupting elements affecting "reviewToggle" Switch
+    t =   110.54s         Wait for com.apple.springboard to idle
+    t =   110.60s     Synthesize event
+    t =   110.61s         Find the "reviewToggle" Switch
+    t =   110.94s         Find the "reviewToggle" Switch
+    t =   111.34s         Find the "reviewToggle" Switch
+    t =   112.00s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   114.65s Checking `Expect predicate `value != "0"` for object "reviewToggle" Switch`
+    t =   114.66s     Find the "reviewToggle" Switch
+    t =   115.05s Find the "reviewToggle" Switch
+    t =   115.47s Waiting 6.0s for "reviewHour" Any to exist
+    t =   116.52s     Checking `Expect predicate `existsNoRetry == 1` for object "reviewHour" Any`
+    t =   116.52s         Checking existence of `"reviewHour" Any`
+    t =   117.52s Waiting 5.0s for "reviewHour" Any to exist
+    t =   118.59s     Checking `Expect predicate `existsNoRetry == 1` for object "reviewHour" Any`
+    t =   118.59s         Checking existence of `"reviewHour" Any`
+    t =   119.82s Waiting 6.0s for "ownerName" Any to exist
+    t =   120.86s     Checking `Expect predicate `existsNoRetry == 1` for object "ownerName" Any`
+    t =   120.86s         Checking existence of `"ownerName" Any`
+    t =   121.53s Waiting 5.0s for "ownerName" Any to exist
+    t =   122.55s     Checking `Expect predicate `existsNoRetry == 1` for object "ownerName" Any`
+    t =   122.55s         Checking existence of `"ownerName" Any`
+    t =   123.18s Tap "ownerName" Any
+    t =   123.18s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   123.18s     Find the "ownerName" Any
+    t =   124.03s     Check for interrupting elements affecting "ownerName" TextField
+    t =   124.20s         Wait for com.apple.springboard to idle
+    t =   124.31s     Synthesize event
+    t =   124.63s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   126.47s Find the "ownerName" TextField
+    t =   129.04s Find the "ownerName" TextField
+    t =   130.52s Find the "ownerName" TextField
+    t =   132.34s Find the "ownerName" TextField
+    t =   134.04s Type 'Sara
+' into "ownerName" TextField
+    t =   134.04s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   134.05s     Find the "ownerName" TextField
+    t =   135.51s     Check for interrupting elements affecting "ownerName" TextField
+    t =   135.70s         Wait for com.apple.springboard to idle
+    t =   135.88s     Synthesize event
+    t =   136.18s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   136.21s Waiting 6.0s for "settingsCovers" Any to exist
+    t =   137.27s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsCovers" Any`
+    t =   137.27s         Checking existence of `"settingsCovers" Any`
+    t =   140.64s Waiting 5.0s for "settingsCovers" Any to exist
+    t =   141.68s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsCovers" Any`
+    t =   141.68s         Checking existence of `"settingsCovers" Any`
+    t =   143.09s Find the "settingsCovers" Any
+    t =   144.22s Tap "settingsCovers" Button
+    t =   144.22s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   144.22s     Find the "settingsCovers" Button
+    t =   145.33s     Check for interrupting elements affecting "settingsCovers" Button
+    t =   145.44s         Wait for com.apple.springboard to idle
+    t =   145.56s     Synthesize event
+    t =   145.87s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   146.39s Waiting 6.0s for "cover-2026-12" Any to exist
+    t =   147.45s     Checking `Expect predicate `existsNoRetry == 1` for object "cover-2026-12" Any`
+    t =   147.45s         Checking existence of `"cover-2026-12" Any`
+    t =   147.67s Waiting 5.0s for "cover-2026-12" Any to exist
+    t =   148.74s     Checking `Expect predicate `existsNoRetry == 1` for object "cover-2026-12" Any`
+    t =   148.74s         Checking existence of `"cover-2026-12" Any`
+    t =   148.83s Waiting 6.0s for "cover-2027-01" Any to exist
+    t =   149.88s     Checking `Expect predicate `existsNoRetry == 1` for object "cover-2027-01" Any`
+    t =   149.88s         Checking existence of `"cover-2027-01" Any`
+    t =   149.99s Waiting 5.0s for "cover-2027-01" Any to exist
+    t =   151.01s     Checking `Expect predicate `existsNoRetry == 1` for object "cover-2027-01" Any`
+    t =   151.01s         Checking existence of `"cover-2027-01" Any`
+    t =   152.61s Added attachment named 'library-covers'
+    t =   152.61s Waiting 6.0s for "cover-2026-12" Any to exist
+    t =   153.67s     Checking `Expect predicate `existsNoRetry == 1` for object "cover-2026-12" Any`
+    t =   153.67s         Checking existence of `"cover-2026-12" Any`
+    t =   153.80s Waiting 5.0s for "cover-2026-12" Any to exist
+    t =   154.81s     Checking `Expect predicate `existsNoRetry == 1` for object "cover-2026-12" Any`
+    t =   154.81s         Checking existence of `"cover-2026-12" Any`
+    t =   154.93s Find the "cover-2026-12" Any
+    t =   155.11s Tap "cover-2026-12" Button
+    t =   155.11s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   155.11s     Find the "cover-2026-12" Button
+    t =   155.29s     Check for interrupting elements affecting "cover-2026-12" Button
+    t =   155.37s         Wait for com.apple.springboard to idle
+    t =   155.44s     Synthesize event
+    t =   155.74s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   157.29s Waiting 5.0s for "Choose a picture" Button to exist
+    t =   158.34s     Checking `Expect predicate `existsNoRetry == 1` for object "Choose a picture" Button`
+    t =   158.34s         Checking existence of `"Choose a picture" Button`
+    t =   158.45s Get all elements bound by index for: Elements matching predicate 'label == "Cancel"'
+    t =   158.55s Tap Target Application 'io.github.mohammedalsaifm4.slidepace'[0.03, 0.03]
+    t =   158.55s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   158.55s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   158.63s     Check for interrupting elements affecting "SlidePace" Application
+    t =   158.70s         Wait for com.apple.springboard to idle
+    t =   158.74s     Synthesize event
+    t =   158.76s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   158.82s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   158.89s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   159.25s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   160.26s Find the NavigationBar (First Match)
+    t =   160.31s Checking existence of `"Covers" NavigationBar`
+    t =   160.34s Checking existence of `"BackButton" Button`
+    t =   160.39s Tap "BackButton" Button
+    t =   160.39s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   160.39s     Find the "BackButton" Button
+    t =   160.44s     Check for interrupting elements affecting "BackButton" Button
+    t =   160.51s         Wait for com.apple.springboard to idle
+    t =   160.56s     Synthesize event
+    t =   160.59s         Scroll element to visible
+    t =   160.60s         Find the "BackButton" Button
+    t =   160.68s         Computed hit point {-1, -1} after scrolling to visible
+    t =   161.04s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   163.14s Checking `Expect predicate `exists == 0` for object "Covers" NavigationBar`
+    t =   163.14s     Checking existence of `"Covers" NavigationBar`
+    t =   163.18s     Capturing element debug description
+    t =   164.12s Checking `Expect predicate `exists == 0` for object "Covers" NavigationBar`
+    t =   164.12s     Checking existence of `"Covers" NavigationBar`
+    t =   164.14s     Capturing element debug description
+    t =   165.11s Checking `Expect predicate `exists == 0` for object "Covers" NavigationBar`
+    t =   165.11s     Checking existence of `"Covers" NavigationBar`
+    t =   165.19s     Capturing element debug description
+    t =   165.19s Checking existence of `"Covers" NavigationBar`
+    t =   165.21s Checking existence of `"BackButton" Button`
+    t =   165.24s Tap "BackButton" Button
+    t =   165.24s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   165.26s     Find the "BackButton" Button
+    t =   165.29s     Check for interrupting elements affecting "BackButton" Button
+    t =   165.36s         Wait for com.apple.springboard to idle
+    t =   165.39s     Synthesize event
+    t =   165.73s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   167.79s Checking `Expect predicate `exists == 0` for object "Covers" NavigationBar`
+    t =   167.79s     Checking existence of `"Covers" NavigationBar`
+    t =   168.59s Waiting 6.0s for "settingsLibrary" Any to exist
+    t =   169.62s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsLibrary" Any`
+    t =   169.63s         Checking existence of `"settingsLibrary" Any`
+    t =   170.45s Waiting 5.0s for "settingsLibrary" Any to exist
+    t =   171.45s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsLibrary" Any`
+    t =   171.46s         Checking existence of `"settingsLibrary" Any`
+    t =   172.35s Find the "settingsLibrary" Any
+    t =   173.39s Tap "settingsLibrary" Button
+    t =   173.39s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   173.40s     Find the "settingsLibrary" Button
+    t =   174.26s     Check for interrupting elements affecting "settingsLibrary" Button
+    t =   174.42s         Wait for com.apple.springboard to idle
+    t =   174.57s     Synthesize event
+    t =   174.90s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   176.55s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =   176.55s     Find the "libraryState" Any
+    t =   176.74s     Capturing element debug description
+    t =   176.99s         Requesting snapshot of accessibility hierarchy for app with pid 27137
+    t =   177.20s         Requesting snapshot of accessibility hierarchy for app with pid 27137
+    t =   177.43s         Find: Descendants matching type Any
+    t =   177.43s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =   177.44s         Requesting snapshot of accessibility hierarchy for app with pid 27137
+    t =   177.65s         Find: Descendants matching type Any
+    t =   177.65s         Requesting snapshot of accessibility hierarchy for app with pid 27137
+    t =   216.59s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =   216.59s     Find the "libraryState" StaticText
+    t =   216.98s Waiting 20.0s for "Leave the library" Button to exist
+    t =   217.99s     Checking `Expect predicate `existsNoRetry == 1` for object "Leave the library" Button`
+    t =   218.00s         Checking existence of `"Leave the library" Button`
+    t =   219.71s Tap "Leave the library" Button
+    t =   219.72s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   219.72s     Find the "Leave the library" Button
+    t =   220.25s     Check for interrupting elements affecting "Leave the library" Button
+    t =   220.66s         Wait for com.apple.springboard to idle
+    t =   220.91s     Synthesize event
+    t =   221.33s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   222.43s Waiting 6.0s for "settingsLibrary" Any to exist
+    t =   223.52s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsLibrary" Any`
+    t =   223.52s         Checking existence of `"settingsLibrary" Any`
+    t =   224.74s Waiting 9.0s for "settingsLibrary" Any to exist
+    t =   225.79s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsLibrary" Any`
+    t =   225.79s         Checking existence of `"settingsLibrary" Any`
+    t =   226.43s Tear Down
+Test Case '-[SlidePaceUITests.LibraryUITests testTheCoversAndTheSwitchesInSettings]' passed (226.640 seconds).
+Test Case '-[SlidePaceUITests.LibraryUITests testTheDoors]' started.
+    t =     0.00s Start Test at 2026-12-26 04:31:37.560
+    t =     0.00s Set Up
+    t =     0.00s     Setting device orientation to Portrait
+    t =     0.01s         Device orientation changed to Portrait
+    t =     0.28s         Interface orientation changed to Portrait
+    t =     0.64s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     1.85s         Wait for com.apple.springboard to idle
+    t =     1.87s     Setting device orientation to Landscape Left
+    t =     1.88s         Device orientation changed to Landscape Left
+    t =     2.00s         Interface orientation changed to Landscape Right
+    t =     2.08s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     3.30s         Wait for com.apple.springboard to idle
+    t =     3.33s Open io.github.mohammedalsaifm4.slidepace
+    t =     3.33s     Launch io.github.mohammedalsaifm4.slidepace
+    t =     3.33s         Terminate io.github.mohammedalsaifm4.slidepace:27137
+2026-12-26 04:31:43.621 xcodebuild[12524:39741] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-26 04:31:43.622 xcodebuild[12524:39741] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     7.52s         Setting up automation session
+    t =    10.36s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    15.46s Waiting 6.0s for "libraryButton" Any to exist
+    t =    16.50s     Checking `Expect predicate `existsNoRetry == 1` for object "libraryButton" Any`
+    t =    16.50s         Checking existence of `"libraryButton" Any`
+    t =    17.64s Waiting 5.0s for "libraryButton" Any to exist
+    t =    18.68s     Checking `Expect predicate `existsNoRetry == 1` for object "libraryButton" Any`
+    t =    18.68s         Checking existence of `"libraryButton" Any`
+    t =    19.29s Find the "libraryButton" Any
+    t =    19.61s Tap "libraryButton" Button
+    t =    19.61s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    19.61s     Find the "libraryButton" Button
+    t =    19.85s     Check for interrupting elements affecting "libraryButton" Button
+    t =    20.03s         Wait for com.apple.springboard to idle
+    t =    20.17s     Synthesize event
+    t =    20.49s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    23.46s Added attachment named 'doors-0'
+    t =    28.24s Added attachment named 'doors-1'
+    t =    30.89s Added attachment named 'doors-2'
+    t =    33.19s Added attachment named 'doors-3'
+    t =    35.59s Added attachment named 'doors-4'
+    t =    36.66s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =    36.66s     Find the "libraryState" Any
+    t =    36.77s     Capturing element debug description
+    t =    36.88s         Requesting snapshot of accessibility hierarchy for app with pid 33882
+    t =    38.86s         Requesting snapshot of accessibility hierarchy for app with pid 33882
+    t =    39.53s         Find: Descendants matching type Any
+    t =    39.53s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =    39.54s         Requesting snapshot of accessibility hierarchy for app with pid 33882
+    t =    39.91s         Find: Descendants matching type Any
+    t =    39.93s         Requesting snapshot of accessibility hierarchy for app with pid 33882
+    t =    78.63s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =    78.64s     Find the "libraryState" StaticText
+    t =    79.92s Checking `Expect predicate `label == "door"` for object "librarySound" Any`
+    t =    79.92s     Find the "librarySound" Any
+    t =    80.01s Waiting 20.0s for "Books I read" Button to exist
+    t =    81.05s     Checking `Expect predicate `existsNoRetry == 1` for object "Books I read" Button`
+    t =    81.07s         Checking existence of `"Books I read" Button`
+    t =    83.50s Tap "Books I read" Button
+    t =    83.50s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    83.51s     Find the "Books I read" Button
+    t =    85.01s     Check for interrupting elements affecting "Books I read" Button
+    t =    85.31s         Wait for com.apple.springboard to idle
+    t =    85.51s     Synthesize event
+    t =    86.01s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    92.96s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =    92.96s     Find the "libraryState" Any
+    t =    93.73s Added attachment named 'books-shelf-empty'
+    t =    93.73s Waiting 20.0s for "The months" Button to exist
+    t =    94.75s     Checking `Expect predicate `existsNoRetry == 1` for object "The months" Button`
+    t =    94.76s         Checking existence of `"The months" Button`
+    t =    95.35s Tap "The months" Button
+    t =    95.35s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    95.35s     Find the "The months" Button
+    t =    97.56s     Check for interrupting elements affecting "The months" Button
+    t =    97.79s         Wait for com.apple.springboard to idle
+    t =    97.84s     Synthesize event
+    t =    98.15s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   103.23s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =   103.23s     Find the "libraryState" Any
+    t =   103.38s Waiting 20.0s for "Leave the library" Button to exist
+    t =   104.41s     Checking `Expect predicate `existsNoRetry == 1` for object "Leave the library" Button`
+    t =   104.42s         Checking existence of `"Leave the library" Button`
+    t =   105.38s Tap "Leave the library" Button
+    t =   105.38s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   105.38s     Find the "Leave the library" Button
+    t =   106.44s     Check for interrupting elements affecting "Leave the library" Button
+    t =   106.76s         Wait for com.apple.springboard to idle
+    t =   106.94s     Synthesize event
+    t =   107.27s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   107.29s Waiting 6.0s for "dayStart" Any to exist
+    t =   108.31s     Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =   108.31s         Checking existence of `"dayStart" Any`
+    t =   108.69s Waiting 9.0s for "dayStart" Any to exist
+    t =   109.71s     Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =   109.71s         Checking existence of `"dayStart" Any`
+    t =   110.23s Tear Down
+Test Case '-[SlidePaceUITests.LibraryUITests testTheDoors]' passed (110.433 seconds).
+Test Suite 'LibraryUITests' failed at 2026-12-26 04:33:27.998.
+	 Executed 5 tests, with 1 failure (0 unexpected) in 1286.472 (1286.537) seconds
+Test Suite 'SlidePaceUITests.xctest' failed at 2026-12-26 04:33:28.009.
+	 Executed 5 tests, with 1 failure (0 unexpected) in 1286.472 (1286.549) seconds
+Test Suite 'Selected tests' failed at 2026-12-26 04:33:28.012.
+	 Executed 5 tests, with 1 failure (0 unexpected) in 1286.472 (1286.552) seconds
+2026-12-26 04:34:06.198 xcodebuild[12524:39741] [MT] IDETestOperationsObserverDebug: 1370.889 elapsed -- Testing started completed.
+2026-12-26 04:34:06.198 xcodebuild[12524:39741] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-26 04:34:06.198 xcodebuild[12524:39741] [MT] IDETestOperationsObserverDebug: 1370.889 sec, +1370.889 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+Failing tests:
+	LibraryUITests.testABookHeReads()
+
+** TEST EXECUTE FAILED **
+
+Testing started
