@@ -55,7 +55,15 @@ final class OutsideUITests: SlidePaceUITestCase {
             shot("\(name)-center"); tree("\(name)-center-tree")
         }
         XCTAssertTrue(word.waitForExistence(timeout: 5), "the word that the time is up")
-        word.tap()
+        if alarms {
+            // held for a moment it shows its two buttons
+            word.press(forDuration: 1.3)
+            let save = springboard.buttons["Save it"].firstMatch
+            XCTAssertTrue(save.waitForExistence(timeout: 8), "its buttons")
+            shot("\(name)-buttons")
+            XCTAssertTrue(springboard.buttons["15 more minutes"].firstMatch.exists)
+            if save.exists { save.tap() } else { word.tap() }
+        } else { word.tap() }
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15), "a tap opens the app")
         wait("saveSession", timeout: 15)
         shot("\(name)-opened")
