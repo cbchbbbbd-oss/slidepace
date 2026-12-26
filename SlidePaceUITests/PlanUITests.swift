@@ -208,13 +208,23 @@ final class PlanUITests: SlidePaceUITestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: saved, object: el("relayLastSaved"))], timeout: 20), .completed)
         shot("relay-saved")
 
+        // the laptop: a square for its camera, and away again
+        tap("relayLaptop")
+        wait("laptopSquare")
+        XCTAssertTrue(app.images["The square for your laptop"].firstMatch.waitForExistence(timeout: 10))
+        shot("relay-laptop")
+        tap("laptopDone")
+        waitGone("laptopSquare")
+
         // delete the app's data: a fresh start with the same link brings everything back
         launch(extra: [])
         tap("settingsButton")
         type(into: "relayURLField", "http://127.0.0.1:8765/relay", clear: true)
         type(into: "relayTokenField", "relay-test-token")
         tap("relaySaveTest")
-        waitLabel("relayStatus", contains: "Google Drive", timeout: 15)
+        // on a slow machine everything is back by itself before anybody has pressed "Restore"
+        let there = NSPredicate(format: "label CONTAINS 'Google Drive' OR label CONTAINS 'sessions'")
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: there, object: el("relayStatus"))], timeout: 30), .completed)
         tap("relayRestore")
         waitLabel("relayStatus", contains: "sessions", timeout: 30)
         XCTAssertFalse(label("relayStatus").contains(": 0 sessions"), "sessions came back: \(label("relayStatus"))")
