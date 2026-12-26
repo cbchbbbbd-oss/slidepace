@@ -109,6 +109,7 @@ final class RealmDesk: NSObject, ObservableObject, WKScriptMessageHandler, WKNav
         case "event":
             guard let e = m["e"] as? [String: Any], let id = (e["eid"] ?? e["id"]) as? String, let v = m["v"] as? String else { return }
             if store?.addDeed(RealmEvent(id: id, v: v)) == true { deeds += 1; lastSaid = e["k"] as? String ?? "" }
+        case "echo", "touched": PageTouch.note(m)
         case "haptic": UIImpactFeedbackGenerator(style: .light).impactOccurred()
         case "study": onStudy()
         case "close": onClose()
@@ -198,6 +199,7 @@ private struct RealmPage: UIViewRepresentable {
         let c = WKWebViewConfiguration()
         c.setURLSchemeHandler(RealmFiles(), forURLScheme: RealmFiles.scheme)
         c.userContentController.add(desk, name: "realm")
+        PageTouch.follow(c.userContentController, handler: "realm")
         c.websiteDataStore = .default()
         c.allowsInlineMediaPlayback = true
         c.mediaTypesRequiringUserActionForPlayback = []
