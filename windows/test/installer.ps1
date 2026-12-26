@@ -40,6 +40,7 @@ must (@(Get-Process SlidePace -ErrorAction SilentlyContinue).Count -eq 0) 'the r
 Remove-Item "$([Environment]::GetFolderPath('Desktop'))\SlidePace.lnk"; $p = Start-Process $setup '/S' -PassThru; $p.WaitForExit(240000) | Out-Null; must (-not (Test-Path "$([Environment]::GetFolderPath('Desktop'))\SlidePace.lnk")) 'the picture he took off the desktop does not come back'
 
 # 3: the installed program goes through the same tests
+Remove-Item "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Electron.lnk" -ErrorAction SilentlyContinue; Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Filter *.lnk | ForEach-Object { say "       start menu: $($_.Name)" }; Remove-Item 'HKCU:\Software\Classes\AppUserModelId\io.github.slidepace.windows' -Recurse -ErrorAction SilentlyContinue
 $env:SP_EXE = $exe; node test/all.mjs quick Pomodoro reading library 'real desktop' 2>&1 | Tee-Object -FilePath "$env:OUT/logs/installed.log"; must ($LASTEXITCODE -eq 0) 'the installed program works'
 
 # 4: away again
