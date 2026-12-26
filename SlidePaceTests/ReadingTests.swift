@@ -55,7 +55,7 @@ final class ReadingTests: XCTestCase {
         t.advance(1800); c.tick()
         XCTAssertTrue(c.engine.isComplete)
         let w = SessionController.words(for: Pomodoro.Bell(date: t.now(), kind: .end, round: 1), plan: nil, length: 1800, reading: true)
-        XCTAssertEqual(w.title, "30m. Done."); XCTAssertFalse(w.body.contains("studied"))
+        XCTAssertEqual(w.title, "30m complete"); XCTAssertFalse(w.body.contains("studied"))
         c.endReading(page: 200, finished: true, rating: 5, words: " Follow your legend. ", syncAfter: false)
         let done = try XCTUnwrap(store.book(b.id))
         XCTAssertNotNil(done.done); XCTAssertEqual(done.rating, 5); XCTAssertEqual(done.words, "Follow your legend.")

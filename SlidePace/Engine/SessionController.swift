@@ -144,10 +144,12 @@ final class SessionController: ObservableObject, Identifiable {
         saveLive()
         if startTimer { ticking = true; tickLater() }
         card.begin(self, enabled: settings.sessionCard)
-        if !LaunchOptions.isUITest && !LaunchOptions.isUnitTest {
+        if (!LaunchOptions.isUITest || LaunchOptions.realNotices) && !LaunchOptions.isUnitTest {
             let asksForAlarm = engine.isCountdown && settings.bellBreaksThrough
-            Task {
+            Task { [weak self] in
                 _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
+                await NoticePermission.shared.look()
+                self?.tellOutside()
                 if asksForAlarm { await BellAlarm.ask() }
             }
         }
@@ -645,15 +647,18 @@ final class SessionController: ObservableObject, Identifiable {
         switch phase {
         case .background:
             inBackground = true
+            askedToEnd = false
             saveLive()
             tellOutside()
         case .active:
             inBackground = false
             cancelReminder()
+            UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: Self.reminderIDs)
             card.removeQuiet()
             if rest == nil { engine.tick() }
             advance()
             seen = time.now()
+            tellOutside()
             tickLater()
             if card.isShowing { card.update(self) }
             floating.refresh(force: true)
@@ -663,10 +668,12 @@ final class SessionController: ObservableObject, Identifiable {
     }
 
     /// Everything that speaks for the session while the app sleeps: the sound at the right moment, and where you stand.
+    /// The word that your time is up waits in the system from the first second on, so that it comes whatever happens to the app.
     private func tellOutside() {
-        guard inBackground else { return }
+        guard !LaunchOptions.isUnitTest else { return }
         cancelReminder()
-        if engine.isCountdown { scheduleBell() } else { scheduleSlideReminder() }
+        if engine.isCountdown { scheduleBell() } else if inBackground { scheduleSlideReminder() }
+        guard inBackground else { return }
         if settings.sessionCard && card.needsNotification { card.postQuietly(self) }
         CallBack.set(self, limit: settings.callBackMinutes, sessions: store.sessions, now: time.now())
     }
@@ -687,21 +694,24 @@ final class SessionController: ObservableObject, Identifiable {
         }
     }
 
-    /// The bells while the app is asleep: real alarms where the iPad allows them, otherwise notifications.
-    /// While the floating window keeps the app awake it rings by itself; the others then wait two seconds longer and are taken back.
+    /// What drops down at a bell.
+    private func notice(_ b: Pomodoro.Bell, sound: Bool) -> UNMutableNotificationContent {
+        let text = Self.words(for: b, plan: pomodoro, length: engine.target, reading: book != nil)
+        return BellNotice.content(title: text.title, body: text.body, stage: stage, ends: b.kind == .end || b.kind == .past, sound: sound)
+    }
+
+    /// The bells while you are not looking: a notification for each, and where the iPad allows it a real alarm that does the ringing.
+    /// While the app is awake (in front, or in the floating window) it rings by itself; the others then wait two seconds longer and are taken back.
     private func scheduleBell() {
-        let now = time.now(), late = floating.isActive ? 2.0 : 0
+        let now = time.now(), late = floating.isActive || !inBackground ? 2.0 : 0
         let ahead = engine.isFinished ? [] : bells.map { (bell: $0, wait: $0.date.timeIntervalSince(now) + late) }.filter { $0.wait > 1 }
         guard !ahead.isEmpty else { return }
+        BellNotice.know()
         let loud = !muted && settings.sound != .none
         for (id, b) in zip(Self.reminderIDs, ahead) {
-            let content = UNMutableNotificationContent(), text = Self.words(for: b.bell, plan: pomodoro, length: engine.target, reading: book != nil)
-            content.title = text.title
-            content.body = text.body
-            if loud { content.sound = UNNotificationSound(named: UNNotificationSoundName(SoundPlayer.bellFile)) }
-            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: UNTimeIntervalNotificationTrigger(timeInterval: b.wait, repeats: false)))
+            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: notice(b.bell, sound: loud), trigger: UNTimeIntervalNotificationTrigger(timeInterval: b.wait, repeats: false)))
         }
-        guard loud, settings.bellBreaksThrough, BellAlarm.isPossible else { return }
+        guard inBackground, loud, settings.bellBreaksThrough, BellAlarm.isPossible else { return }
         // setting an alarm takes a moment; the iPad waits for it before the app goes to sleep
         var token = UIBackgroundTaskIdentifier.invalid
         token = UIApplication.shared.beginBackgroundTask { UIApplication.shared.endBackgroundTask(token); token = .invalid }
@@ -713,7 +723,13 @@ final class SessionController: ObservableObject, Identifiable {
                 // paused or opened again meanwhile
             } else {
                 let set = await BellAlarm.set(list, tint: tint)
-                if let self, self.inBackground, !Task.isCancelled { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: Array(Self.reminderIDs.prefix(set))) } else { BellAlarm.cancel() }
+                if let self, self.inBackground, !Task.isCancelled {
+                    // the alarm does the ringing; the notification still drops down, only without a second bell
+                    for (id, b) in zip(Self.reminderIDs, ahead).prefix(set) {
+                        let wait = b.bell.date.timeIntervalSince(self.time.now()) + late
+                        if wait > 1 { try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: self.notice(b.bell, sound: false), trigger: UNTimeIntervalNotificationTrigger(timeInterval: wait, repeats: false))) }
+                    }
+                } else { BellAlarm.cancel() }
             }
             if token != .invalid { UIApplication.shared.endBackgroundTask(token); token = .invalid }
         }
@@ -721,12 +737,12 @@ final class SessionController: ObservableObject, Identifiable {
 
     /// What a bell says.
     static func words(for b: Pomodoro.Bell, plan: Pomodoro?, length: Double, reading: Bool = false) -> (title: String, body: String) {
-        if reading { return (Lang.f("%@. Done.", Fmt.duration(length)), Lang.t("Your reading time is over. Which page did you get to?")) }
+        if reading { return (Lang.f("%@ complete", Fmt.duration(length)), Lang.t("Your reading time is over. Which page did you get to?")) }
         switch b.kind {
         case .end:
-            return (Lang.f("%@. Done.", Fmt.duration(plan.map { $0.rounds > 1 ? $0.focus * Double($0.rounds) : length } ?? length)), Lang.t("You studied to the bell. Come back and save it."))
+            return (Lang.f("%@ complete", Fmt.duration(plan.map { $0.rounds > 1 ? $0.focus * Double($0.rounds) : length } ?? length)), Lang.t("Your time is up. Tap to save it."))
         case .past:
-            return (Lang.f("%@ are over", Fmt.duration(length)), Lang.t("Finished? Save it. If not, the clock goes on until you stop."))
+            return (Lang.f("%@ complete", Fmt.duration(length)), Lang.t("Finished? Save it. If not, the clock goes on until you stop."))
         case .rest:
             return (Lang.f("Round %@ is done", Fmt.num(b.round)), Lang.f("Rest for %@.", Fmt.duration(plan?.rest ?? 0)))
         case .study:
@@ -764,7 +780,15 @@ final class SessionController: ObservableObject, Identifiable {
         SessionActions.next = { await fromOutside { if $0.engine.hasSlides { $0.nextSlide() } else { $0.togglePause() } } }
         SessionActions.pause = { await fromOutside { $0.togglePause() } }
         SessionActions.longer = { await fromOutside { if $0.rest != nil { $0.extendRest(minutes: 5) } else { $0.extendCountdown(minutes: 5) } } }
+        BellNotice.know()
         UNUserNotificationCenter.current().delegate = NotificationHandler.shared
+    }
+
+    /// The word that your time is up was tapped, or the card after it: the app opens with the saving sheet.
+    @Published var askedToEnd = false
+    static func openToSave() {
+        guard let c = current ?? resume(store: .shared, settings: .shared), c.engine.isComplete || c.engine.isPast || c.engine.ringsAt.map({ $0 <= c.time.now() }) ?? false else { return }
+        c.askedToEnd = true
     }
 
     /// The session that was running when the app was closed, if there is one. Kept until a screen shows it.
@@ -791,6 +815,10 @@ final class SessionController: ObservableObject, Identifiable {
             let late = (engine.sinceCompletion ?? 0) > 5
             if !late {
                 cancelReminder()
+                // awake, but you are looking at something else (the floating window, another window in front): it drops down all the same
+                if !LaunchOptions.isUnitTest, inBackground || UIApplication.shared.applicationState != .active {
+                    UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: Self.reminderID, content: notice(Pomodoro.Bell(date: time.now(), kind: engine.isPast ? .past : .end, round: round), sound: false), trigger: nil))
+                }
                 if !muted, settings.sound != .none { sound.ring() }
             }
             return

@@ -200,12 +200,18 @@ final class NotificationHandler: NSObject, UNUserNotificationCenterDelegate {
         switch response.actionIdentifier {
         case "next": await SessionActions.next?()
         case "pause": await SessionActions.pause?()
+        case "longer": await SessionController.fromOutside { if $0.engine.canExtend { $0.extendCountdown(minutes: 15) } }
+        case let a where response.notification.request.content.categoryIdentifier == BellNotice.category && (a == "save" || a == UNNotificationDefaultActionIdentifier): await SessionController.openToSave()
         case let a where a.hasPrefix(CallBack.answer): await CallBack.answered(String(a.dropFirst(CallBack.answer.count)))
         default: await LibraryBell.opened(response)
         }
     }
 
-    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions { [] }
+    /// The study screen says everything itself, as long as it is what you are looking at.
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        let away = await MainActor.run { UIApplication.shared.applicationState != .active }
+        return away ? [.banner, .list, .sound] : []
+    }
 }
 
 // MARK: The bell as a real alarm
@@ -223,7 +229,13 @@ struct OpenSessionIntent: LiveActivityIntent {
 /// until it is stopped. Before that (or if you don't allow it) the bell is the sound of a notification.
 @MainActor
 enum BellAlarm {
-    static let ids = (0..<Pomodoro.mostBells).map { UUID(uuidString: String(format: "5C1DE9AC-0000-4000-8000-0000000%05X", 0xBE + $0))! }
+    /// The alarms that are set at this moment. Every bell gets a new name: one that was just taken back is not mixed up with the next.
+    private static let key = "bellAlarms"
+    private static var ringing: [UUID] {
+        get { (UserDefaults.standard.stringArray(forKey: key) ?? []).compactMap(UUID.init(uuidString:)) }
+        set { UserDefaults.standard.set(newValue.map(\.uuidString), forKey: key) }
+    }
+    private static var allowed: Bool { (!LaunchOptions.isUITest || (LaunchOptions.realNotices && !LaunchOptions.arguments.contains("-noAlarms"))) && !LaunchOptions.isUnitTest }
 
     static var isPossible: Bool { if #available(iOS 26.0, *) { return true } else { return false } }
 
@@ -234,17 +246,19 @@ enum BellAlarm {
 
     static func ask() async {
         #if canImport(AlarmKit)
-        guard #available(iOS 26.0, *), !LaunchOptions.isUITest, !LaunchOptions.isUnitTest else { return }
+        guard #available(iOS 26.0, *), allowed else { return }
         if AlarmManager.shared.authorizationState == .notDetermined { _ = try? await AlarmManager.shared.requestAuthorization() }
         #endif
     }
 
-    /// Sets one alarm after the other. Returns how many the system took (the notifications for those are then not needed).
+    /// Sets one alarm after the other. Returns how many the system took.
     static func set(_ list: [(date: Date, title: String)], tint: Color) async -> Int {
         cancel()
         var n = 0
-        for (id, bell) in zip(ids, list) {
+        for bell in list {
+            let id = UUID()
             guard !Task.isCancelled, await set(id, at: bell.date, title: bell.title, tint: tint) else { break }
+            ringing.append(id)
             n += 1
         }
         return n
@@ -252,7 +266,7 @@ enum BellAlarm {
 
     private static func set(_ id: UUID, at date: Date, title: String, tint: Color) async -> Bool {
         #if canImport(AlarmKit)
-        guard #available(iOS 26.0, *), !LaunchOptions.isUITest, !LaunchOptions.isUnitTest else { return false }
+        guard #available(iOS 26.0, *), allowed else { return false }
         guard AlarmManager.shared.authorizationState == .authorized, date > Date() else { return false }
         let alert = AlarmPresentation.Alert(title: LocalizedStringResource(stringLiteral: title),
                                             stopButton: AlarmButton(text: LocalizedStringResource(stringLiteral: Lang.t("Stop")), textColor: .white, systemImageName: "stop.fill"),
@@ -268,13 +282,13 @@ enum BellAlarm {
 
     static func cancel() {
         #if canImport(AlarmKit)
-        guard #available(iOS 26.0, *), !LaunchOptions.isUITest, !LaunchOptions.isUnitTest else { return }
-        // only the ones that are there
-        let there = Set(((try? AlarmManager.shared.alarms) ?? []).map(\.id))
-        for id in ids where there.contains(id) {
+        guard #available(iOS 26.0, *), allowed else { return }
+        // SlidePace sets no other alarms than these
+        for id in Set(((try? AlarmManager.shared.alarms) ?? []).map(\.id)).union(ringing) {
             try? AlarmManager.shared.stop(id: id)
             try? AlarmManager.shared.cancel(id: id)
         }
+        if !ringing.isEmpty { ringing = [] }
         #endif
     }
 }

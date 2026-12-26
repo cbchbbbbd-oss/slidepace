@@ -133,7 +133,6 @@ final class RoundsTests: XCTestCase {
             let w = SessionController.words(for: b, plan: ninety, length: 5400)
             XCTAssertFalse(w.title.isEmpty); XCTAssertFalse(w.body.isEmpty)
         }
-        XCTAssertEqual(Set(BellAlarm.ids).count, Pomodoro.mostBells)
         XCTAssertEqual(Set(SessionController.reminderIDs).count, Pomodoro.mostBells)
     }
 

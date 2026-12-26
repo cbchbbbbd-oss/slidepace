@@ -108,6 +108,8 @@ struct SessionScreen: View {
             .padding(.vertical, compact ? 10 : 18)
             .frame(width: geo.size.width, height: geo.size.height)
         }
+        .onChange(of: controller.askedToEnd, initial: true) { _, _ in endAsAsked() }
+        .onChange(of: engine.isComplete) { _, _ in endAsAsked() }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in writing = controller.rest != nil && !confirmEnd }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in writing = false }
         .background(background.ignoresSafeArea())
@@ -345,6 +347,17 @@ struct SessionScreen: View {
         confirmEnd = true
     }
 
+    /// The notification that your time is up was tapped: straight to saving. What is open closes first.
+    private func endAsAsked() {
+        guard controller.askedToEnd, engine.isComplete || engine.isPast, controller.rest == nil else { return }
+        controller.askedToEnd = false
+        guard !confirmEnd else { return }
+        let open = next != nil || parking
+        next = nil
+        parking = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + (open ? 0.8 : 0.2)) { if !confirmEnd { end() } }
+    }
+
     /// The file that is on is done: the next one that waits begins, or you choose.
     private func finishFile() {
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
@@ -392,6 +405,7 @@ struct SessionScreen: View {
                 }
                 .padding(.leading, 18).padding(.trailing, engine.canExtend ? 8 : 18).padding(.vertical, 8)
                 .background(CardBackground(radius: min(26, theme.radius)))
+                NoticesOffRow()
                 if controller.book == nil {
                     Text(engine.reachedTarget != nil ? "Your awards are already safe. Stop whenever you like." : "Reach the bell and it counts for your awards")
                         .font(.footnote).foregroundStyle(.secondary)

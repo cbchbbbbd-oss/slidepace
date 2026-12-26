@@ -112,6 +112,8 @@ export function pageGrids(words, image, pageHeight, firstID = 0) {
     const texts = new Map(); for (const w of words) { if (!(cy(w) > ys[0] && cy(w) < ys[nR] && cx(w) > edges[0] && cx(w) < edges[N])) continue; let r = 0, c = 0; while (r < nR && cy(w) >= ys[r + 1]) r++; while (c < N && cx(w) >= edges[c + 1]) c++; if (r >= nR || c >= N) continue; const k = ids[r][c]; if (!texts.has(k)) texts.set(k, []); texts.get(k).push(w); }
     const rows = [[NONE, ...Array.from({ length: N }, (_, c) => ({ text: h.items.filter(w => cx(w) > edges[c] && cx(w) < edges[c + 1]).sort((a, b) => cy(a) - cy(b)).map(w => w.text).join('\n'), id: ++id }))]];
     for (let r = 0; r < nR; r++) rows.push([{ text: hours.filter(t => cy(t) > ys[r] && cy(t) < ys[r + 1]).map(t => t.text).join(' '), id: ++id }, ...Array.from({ length: N }, (_, c) => ({ text: linesOfWords(texts.get(ids[r][c]) ?? []), id: ids[r][c] }))]);
-    out.push({ rows, before: all.filter(w => w.y1 <= h.y0 + 1 && (n === 0 || w.y0 > heads[n - 1].y1)).map(w => w.text).join('\n') });
+    // where each cell lies on the page, for a second look at a photo
+    const boxes = new Map(); for (let r = 0; r < nR; r++) for (let c = 0; c < N; c++) { const k = ids[r][c], b = boxes.get(k); if (b) b.y1 = ys[r + 1]; else boxes.set(k, { x0: edges[c], y0: ys[r], x1: edges[c + 1], y1: ys[r + 1] }); }
+    out.push({ rows, boxes, before: all.filter(w => w.y1 <= h.y0 + 1 && (n === 0 || w.y0 > heads[n - 1].y1)).map(w => w.text).join('\n') });
   }); return out;
 }

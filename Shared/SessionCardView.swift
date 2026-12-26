@@ -131,8 +131,8 @@ struct SessionCardView: View {
                 Circle().inset(by: 2).trim(from: 0, to: share)
                     .stroke(ink.opacity(phase == .watch ? 0.7 : 1), style: StrokeStyle(lineWidth: 4, lineCap: .round)).rotationEffect(.degrees(-90))
             }
-            if let i = ArtFiles.image(phase == .rest || phase == .ready ? "coffee" : s.icon.isEmpty ? "books" : s.icon, pixel: s.pixel) {
-                Image(uiImage: i).resizable().interpolation(s.pixel && i.size.width * i.scale < 84 ? .none : .high).scaledToFit().frame(width: 42, height: 42)
+            if let i = ArtFiles.small(phase == .rest || phase == .ready ? "coffee" : s.icon.isEmpty ? "books" : s.icon, pixel: s.pixel, points: 42) {
+                Image(uiImage: i).resizable().interpolation(s.pixel && i.size.width < 84 ? .none : .high).scaledToFit().frame(width: 42, height: 42)
             }
         }
         .frame(width: 70, height: 70)

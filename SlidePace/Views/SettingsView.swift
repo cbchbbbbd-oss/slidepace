@@ -280,6 +280,7 @@ struct SettingsView: View {
                 .accessibilityIdentifier("bellAlarmToggle")
                 .onChange(of: settings.bellBreaksThrough) { _, on in if on { Task { await BellAlarm.ask() } } }
             }
+            NoticesOffRow()
             Button { sound.ring() } label: { Label("Hear the bell", systemImage: "bell.and.waves.left.and.right") }
                 .accessibilityIdentifier("previewBell")
             Toggle(isOn: $settings.keepAwake) {

@@ -29,6 +29,8 @@ enum LaunchOptions {
     static var resetData: Bool { arguments.contains("-resetData") }
     static var seedDemo: Bool { arguments.contains("-seedDemo") }
     static var driveTestFolder: Bool { arguments.contains("-driveTestFolder") }
+    /// The system's own notifications and alarms are used in a test too, and it answers the questions about them.
+    static var realNotices: Bool { arguments.contains("-realNotices") }
     /// Makes every countdown this short, so a test can wait for the bell.
     static var countdownSeconds: Int? { value(after: "-countdownSeconds").flatMap(Int.init) }
     /// The same for the breaks of a Pomodoro.

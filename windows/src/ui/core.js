@@ -1,6 +1,6 @@
 // What the whole app stands on: the records, the settings, the session that is on, and the way to the iPad.
 import { make, themeOf, cardOf } from './myworld.js';
-import { Store } from '../model/store.js'; import '../model/planning.js'; import { Session } from '../model/session.js'; import { clock, calendar, stamp, dayOf, ms, iso, DAY, MIN } from '../model/time.js';
+import { Store } from '../model/store.js'; import '../model/planning.js'; import '../model/timetable/plan.js'; import { Session } from '../model/session.js'; import { clock, calendar, stamp, dayOf, ms, iso, DAY, MIN } from '../model/time.js';
 import { lang, t, f, line, Fmt, isArabic } from '../model/lang.js'; import { GENERAL, ways as allWays, color, has } from '../model/records.js'; import { en, forms, themes as THEMES, faces, lines as LINES } from '../shared.js'; import arAll from '../ar-all.json';
 import { sound } from './sound.js'; import { libraryData, freshBook, ringsToday } from './books.js'; import { Pair } from './pair.js';
 

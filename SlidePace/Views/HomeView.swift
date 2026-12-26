@@ -91,6 +91,7 @@ struct RootView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 WidgetSync.collect(store: store)
+                Task { await NoticePermission.shared.look() }
                 Task { await syncEverything() }
             }
             if phase == .background {
@@ -104,7 +105,7 @@ struct RootView: View {
             if url.isFileURL { openFile(url) } else if url.host == "start" {
                 let m = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "minutes" }?.value.flatMap(Int.init)
                 quick.countdown(minutes: m ?? settings.countdownMinutes)
-            } else { WidgetSync.handle(url, store: store) }
+            } else if url.host == "session" { SessionController.openToSave() } else { WidgetSync.handle(url, store: store) }
         }
         .onReceive(quick.$request) { r in if let r { beginNow(r) } }
         .onReceive(store.objectWillChange.debounce(for: .seconds(1.5), scheduler: RunLoop.main)) { _ in
@@ -122,6 +123,7 @@ struct RootView: View {
             // a session that was running when the iPad closed the app opens again by itself
             if activeSession == nil, let c = SessionController.takeWaiting(store: store, settings: settings) { activeSession = c }
             if activeSession == nil { SessionCardCenter.shared.end() }
+            await NoticePermission.shared.look()
             WidgetSync.collect(store: store)
             WidgetSync.publish(store: store, settings: settings)
             if LaunchOptions.driveTestFolder { await DriveSync.shared.sync(store: store) }
