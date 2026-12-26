@@ -78,21 +78,30 @@ final class OutsideUITests: SlidePaceUITestCase {
         XCTAssertTrue(title.exists, "the card is there")
         // the ring stands left of the title: what is inside it must be a picture with many colours
         let picture = XCUIScreen.main.screenshot().image, f = title.frame, k = picture.size.width / springboard.frame.width
-        let box = CGRect(x: (f.minX - 14 - 35 - 17) * k, y: (f.midY - 27 - 17) * k, width: 34 * k, height: 34 * k)
+        let left: CGFloat = f.minX - 66, up: CGFloat = f.midY - 44
+        let box = CGRect(x: left * k, y: up * k, width: 34 * k, height: 34 * k)
         XCTAssertGreaterThan(colours(in: picture, box), 40, "a picture, not a grey square")
     }
 
+    /// How many different colours a part of the picture has.
     private func colours(in image: UIImage, _ box: CGRect) -> Int {
-        let w = 34, f = UIGraphicsImageRendererFormat()
-        f.scale = 1
-        let small = UIGraphicsImageRenderer(size: CGSize(width: w, height: w), format: f).image { _ in
-            image.draw(in: CGRect(x: -box.minX * Double(w) / box.width, y: -box.minY * Double(w) / box.height, width: image.size.width * Double(w) / box.width, height: image.size.height * Double(w) / box.height))
-        }
-        let a = XCTAttachment(image: small); a.name = "inside-the-ring"; a.lifetime = .keepAlways; add(a)
+        let w = 34, side = CGFloat(w), format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let kx: CGFloat = side / box.width, ky: CGFloat = side / box.height
+        let whole = CGRect(x: -box.minX * kx, y: -box.minY * ky, width: image.size.width * kx, height: image.size.height * ky)
+        let small = UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { _ in image.draw(in: whole) }
+        let a = XCTAttachment(image: small)
+        a.name = "inside-the-ring"; a.lifetime = .keepAlways
+        add(a)
         guard let cg = small.cgImage else { return 0 }
         var px = [UInt8](repeating: 0, count: w * w * 4)
         let ctx = CGContext(data: &px, width: w, height: w, bitsPerComponent: 8, bytesPerRow: w * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
-        ctx?.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: w))
-        return Set((0..<w * w).map { Int(px[$0 * 4] >> 4) << 8 | Int(px[$0 * 4 + 1] >> 4) << 4 | Int(px[$0 * 4 + 2] >> 4) }).count
+        ctx?.draw(cg, in: CGRect(x: 0, y: 0, width: side, height: side))
+        var seen = Set<Int>()
+        for i in 0..<(w * w) {
+            let r = Int(px[i * 4]) / 16, g = Int(px[i * 4 + 1]) / 16, b = Int(px[i * 4 + 2]) / 16
+            seen.insert(r * 256 + g * 16 + b)
+        }
+        return seen.count
     }
 }

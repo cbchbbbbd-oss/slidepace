@@ -29,7 +29,7 @@ export function Settings() {
 /** Whose pictures, letters and tools these are. */
 export function CreditsSheet() {
   const app = useApp(), row = ([title, by, terms]) => <div class="line"><div class="grow"><div style="font-weight:500">{title.split(' · ').map(x => t(x)).join(' · ')}</div><div class="s sec" dir="auto">{by}</div></div><span class="xs ter">{terms}</span></div>;
-  return <Sheet title={t('Pictures and thanks')} onClose={() => app.close()} w={680} id="creditsSheet"><h3 class="h">{t('The worlds')}</h3>{credits.worlds.map(row)}<p class="s sec" style="margin:10px 0 22px">{t('Every picture was changed for SlidePace: cut, coloured, and set in motion. Pictures under CC BY-SA 4.0 stay under it in their new form.')}</p><h3 class="h">{t('Icons, lettering, sound')}</h3>{credits.rest.map(row)}{row([t('This laptop'), 'Electron, Chromium, Preact, Lucide, PDF.js, fflate, jsQR', 'MIT, BSD, ISC, Apache 2.0'])}</Sheet>;
+  return <Sheet title={t('Pictures and thanks')} onClose={() => app.close()} w={680} id="creditsSheet"><h3 class="h">{t('The worlds')}</h3>{credits.worlds.map(row)}<p class="s sec" style="margin:10px 0 22px">{t('Every picture was changed for SlidePace: cut, coloured, and set in motion. Pictures under CC BY-SA 4.0 stay under it in their new form.')}</p><h3 class="h">{t('Icons, lettering, sound')}</h3>{credits.rest.map(row)}{row([t('This laptop'), 'Electron, Chromium, Preact, Lucide, PDF.js, Tesseract, fflate, jsQR', 'MIT, BSD, ISC, Apache 2.0'])}</Sheet>;
 }
 /** His own background: its name, its colour, and how it lives. */
 function OwnWorld({ app, w }) {
