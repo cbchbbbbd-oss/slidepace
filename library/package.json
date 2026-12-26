@@ -1,0 +1,16 @@
+{
+  "name": "slidepace-library",
+  "private": true,
+  "description": "The library of SlidePace: a wall of books, one for each month. The same files run in the iPad app and in the Windows app.",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=safari17 --outfile=../SlidePace/Resources/Library/library.js"
+  },
+  "dependencies": {
+    "three": "^0.170.0",
+    "hyphen": "^1.10.6"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0"
+  },
+  "type": "module"
+}

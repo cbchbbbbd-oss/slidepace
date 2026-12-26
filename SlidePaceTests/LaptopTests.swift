@@ -1,0 +1,165 @@
+import XCTest
+@testable import SlidePace
+
+/// The laptop app counts by itself. What it makes of a term of made-up studying (written down by `windows/test/golden.mjs`)
+/// must be exactly what this app makes of the same records: hours, forecasts, stops, achievements and the day's challenges.
+@MainActor
+final class LaptopTests: XCTestCase {
+    private var dir: URL!
+
+    override func setUp() async throws {
+        dir = FileManager.default.temporaryDirectory.appendingPathComponent("laptop-\(UUID().uuidString)")
+        AppCalendar.weekStart = 2
+        AppSettings.shared.dailyGoalHours = 6
+        AppSettings.shared.weeklyGoalHours = 30
+    }
+    override func tearDown() async throws { try? FileManager.default.removeItem(at: dir) }
+
+    func testTheLaptopCountsTheSame() throws {
+        try XCTSkipIf(TimeZone.current.secondsFromGMT() != 0, "the numbers were written down in London's time")
+        let all = try fixture(), want = try XCTUnwrap(all["expect"] as? [String: Any])
+        let now = try XCTUnwrap(ISO8601DateFormatter().date(from: try XCTUnwrap(all["now"] as? String))), today = AppSettings.dayStamp(now)
+        let store = Store(directory: dir)
+        store.merge(try Store.decodeBackup(JSONSerialization.data(withJSONObject: try XCTUnwrap(all["backup"]))))
+        let c = try XCTUnwrap(store.committee(store.currentCommitteeID))
+
+        var seen = Set<String>()
+        /// Compares one value: numbers to a thousandth, words exactly, lists one by one.
+        func same(_ key: String, _ mine: Any?, line: UInt = #line) {
+            seen.insert(key)
+            guard let w = want[key] else { return XCTFail("the laptop says nothing about \(key)", line: line) }
+            XCTAssertTrue(Self.equal(mine, w), "\(key): the iPad says \(mine ?? "nothing"), the laptop \(w)", line: line)
+        }
+
+        same("today", store.todaySeconds(now: now)); same("week", store.weekSeconds(now: now)); same("all", store.seconds(in: nil)); same("streak", store.streak(now: now))
+        same("longest", store.longestStreak(days: store.daySeconds())); same("cups", store.coffeeCount(on: now)); same("daysToExam", c.daysToExam(from: now)); same("best", store.bestHours().map(\.hour))
+        same("awardToday", store.todayAwardSeconds(now: now)); same("awardWeek", store.weekAwardSeconds(now: now)); same("miss", store.forecastMiss()?.share)
+
+        let model = PaceModel(sessions: store.sessions, now: now)
+        for s in store.subjects {
+            let k = s.name + ".", f = store.forecast(subjectID: s.id, committeeID: c.id, defaultHours: 2, now: now), cal = store.calibration(for: s.id)
+            same(k + "seconds", store.seconds(in: nil, subjectID: s.id)); same(k + "today", store.todaySeconds(subjectID: s.id, now: now)); same(k + "perPage", store.secondsPerPage(subjectID: s.id))
+            same(k + "pace", store.dailyPace(subjectID: s.id, now: now)); same(k + "committee", store.seconds(subjectID: s.id, committeeID: c.id))
+            same(k + "left", f.lessonsLeft); same(k + "done", f.lessonsDone); same(k + "remaining", f.remaining); same(k + "needed", f.neededPerDay); same(k + "finish", f.finishDate?.timeIntervalSince1970)
+            same(k + "calibration", cal.map { [$0.median, Double($0.suggested), Double($0.sampleSize)] })
+            same(k + "files", store.files(for: s.id).sorted { $0.name < $1.name }.flatMap { [$0.name, $0.seconds, $0.slides] as [Any] }); same(k + "recent", store.recentFiles(for: s.id))
+            for (n, parts, ways) in [("one", [StudyPart(name: "Cell injury", pages: 40)], []), ("two", [StudyPart(name: "Neoplasia", pages: 25), StudyPart(name: "New lecture", pages: 33)], [StudyWay(.questions)])] as [(String, [StudyPart], [StudyWay])] {
+                same(k + "expects." + n, model.forecast(subject: s.id, parts: parts, ways: ways, fallback: Double(s.secondsPerSlide)).map { [$0.seconds, $0.low, $0.high, Double($0.slides), $0.learned, Double($0.seen)] })
+            }
+        }
+        for p in store.lessons {
+            let e = store.estimate(for: p, defaultHours: 2), cost = store.cost(of: p), k = p.name + "."
+            same(k + "studied", e.studied); same(k + "total", e.total); same(k + "remaining", e.remaining); same(k + "basis", e.basis.rawValue); same(k + "cost", [cost.seconds, Double(cost.pages ?? -1), Double(cost.sessions)])
+        }
+
+        let r = store.revisionPlan(committeeID: c.id, speed: nil, defaultHours: 2)
+        same("revision", [Double(r.lessons), Double(r.pages), r.first, r.again, r.spent, Double(r.guessed)]); same("revision.rows", r.rows.flatMap { [$0.name, $0.again, $0.measured] as [Any] })
+        same("piles", store.piles(before: today).flatMap { [store.subject($0.id)?.name ?? "?", $0.lessons.count] as [Any] }); same("nextLecture", store.nextLectureDay(after: today))
+
+        let i = StopInsight(sessions: store.sessions)
+        same("stops", [i.studied, i.stopped, Double(i.count), i.lost, i.needed, i.longestRun, i.usualRun ?? -1, Double(i.goodRound ?? -1)]); same("stops.worst", i.worstHours.map { [Double($0.from), $0.share] })
+        same("stops.reasons", i.groups.flatMap { [$0.id, $0.seconds, $0.count] as [Any] }); same("stops.hours", i.hours)
+        same("left.a", PaceModel.left(expected: 240, done: 5, of: 20, after: 1500)); same("left.b", PaceModel.left(expected: 300, done: 0, of: 20, after: 0)); same("left.c", PaceModel.left(expected: 180, done: 30, of: 45, after: 9000))
+
+        for f in store.feats(now: now) { same("feat." + f.info.key, f.value) }
+        store.evaluateAchievements(announce: false, now: now)
+        same("awards", Set(store.achievements.map(\.key)).filter { k in !["quest", "daily", "weekly"].contains { k.hasPrefix($0) } }.sorted())
+        let ch = store.makeDailyChallenge(hours: 6, defaultHours: 2, now: now), quests = ch.quests ?? []
+        same("challenge.lectures", ch.lessonIDs.map { store.lesson($0)?.name ?? "?" }); same("challenge.quests", quests.flatMap { [$0.kind.rawValue, $0.target] as [Any] }); same("challenge.progress", quests.map { store.progress($0, in: ch, now: now) })
+
+        XCTAssertEqual(Set(want.keys).subtracting(seen).sorted(), [], "never compared")
+        XCTAssertGreaterThan(seen.count, 200)
+    }
+
+    /// The very file the laptop writes in Google Drive, after an evening on which everything was done there that can be done.
+    /// This app understands every word of it, and takes all of it over.
+    func testTheFileOfTheLaptopIsUnderstood() async throws {
+        let all = try fixture(), file = try XCTUnwrap(all["laptop"] as? [String: Any]), data = try JSONSerialization.data(withJSONObject: file), b = try Store.decodeBackup(data)
+        // written down again it still says everything it said before
+        let again = try XCTUnwrap(JSONSerialization.jsonObject(with: Store.makeEncoder().encode(b)) as? [String: Any])
+        XCTAssertEqual(Self.lost(file.filter { $0.key != "changes" }, again), [])
+
+        let store = Store(directory: dir)
+        store.merge(try Store.decodeBackup(JSONSerialization.data(withJSONObject: try XCTUnwrap(all["backup"]))))
+        let studied = store.seconds(in: nil), known = Set(store.lessons.map(\.id)), subjects = Set(store.subjects.map(\.id))
+        StubProtocol.requests = []
+        StubProtocol.responder = { _, _ in (200, try! JSONSerialization.data(withJSONObject: ["ok": true, "content": String(decoding: data, as: UTF8.self)])) }
+        defer { StubProtocol.responder = nil }
+        let relay = RelaySync(defaults: UserDefaults(suiteName: "relay-\(UUID().uuidString)")!, keychainPrefix: "test-\(UUID().uuidString)-")
+        relay.session = StubProtocol.session()
+        relay.configure(url: "https://script.example/exec", token: "t")
+        defer { relay.forget() }
+        let came = await relay.collectLaptop(store: store, force: true), r = try XCTUnwrap(came)
+        XCTAssertGreaterThan(b.sessions.count, 6)
+        XCTAssertEqual(r.sessions, b.sessions.count); XCTAssertEqual(r.notes, b.notes.count); XCTAssertEqual(r.coffee, b.coffee.count); XCTAssertEqual(r.committees, 1); XCTAssertEqual(r.books, 1); XCTAssertEqual(r.readings, 2); XCTAssertEqual(r.realm, 2); XCTAssertEqual(store.realm.map(\.id), ["gold-f", "gold-h"])
+        XCTAssertEqual(r.lessons, b.lessons.filter { !known.contains($0.id) }.count); XCTAssertEqual(r.subjects, b.subjects.filter { !subjects.contains($0.id) }.count)
+        XCTAssertEqual(store.seconds(in: nil), studied + b.sessions.reduce(0) { $0 + $1.activeSeconds }, accuracy: 0.5)
+        // what was changed there is changed here, field by field
+        let changes = try XCTUnwrap(file["changes"] as? [[String: Any]])
+        XCTAssertGreaterThan(changes.count, 4)
+        func here(_ kind: String, _ id: UUID) throws -> [String: Any] {
+            let e = Store.makeEncoder(), d: Data
+            switch kind {
+            case "lesson": d = try e.encode(try XCTUnwrap(store.lesson(id)))
+            case "subject": d = try e.encode(try XCTUnwrap(store.subject(id)))
+            default: d = try e.encode(try XCTUnwrap(store.committee(id)))
+            }
+            return try XCTUnwrap(JSONSerialization.jsonObject(with: d) as? [String: Any])
+        }
+        for c in changes {
+            let fields = c["fields"] as? [String] ?? []
+            for kind in ["lesson", "subject", "committee"] {
+                guard let there = c[kind] as? [String: Any], let id = (there["id"] as? String).flatMap({ UUID(uuidString: $0) }) else { continue }
+                XCTAssertEqual(Self.lost(there.filter { fields.contains($0.key) }, try here(kind, id)), [], "\(kind) \(there["name"] ?? "?")")
+            }
+            if let id = c["current"] as? String { XCTAssertEqual(store.currentCommitteeID?.uuidString, id) }
+        }
+        // the other way round: a backup of this app, for a test of the laptop (windows/test/files/ipad.json)
+        let mine = XCTAttachment(data: try store.backupData(settings: AppSettings.shared.backupValues()), uniformTypeIdentifier: "public.json")
+        mine.name = "ipad-backup"; mine.lifetime = .keepAlways; add(mine)
+    }
+
+    private func fixture() throws -> [String: Any] {
+        let b = Bundle(for: Self.self), url = try XCTUnwrap(b.url(forResource: "laptop", withExtension: "json") ?? b.url(forResource: "laptop", withExtension: "json", subdirectory: "Fixtures"))
+        return try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+    }
+
+    /// The square on the iPad holds the link and the token, and a camera can read it.
+    func testTheSquareForTheLaptop() throws {
+        let id = String(repeating: "aB3_-xY9", count: 9), token = String(repeating: "made-up.", count: 5)
+        XCTAssertEqual(LaptopLink.line(url: "https://script.google.com/macros/s/" + id + "/exec", token: token), "SP1|\(id)|\(token)")
+        XCTAssertEqual(LaptopLink.line(url: "http://127.0.0.1:8765/relay", token: "t"), "SP1|http://127.0.0.1:8765/relay|t", "any other link goes over whole")
+        let line = LaptopLink.line(url: "https://script.google.com/macros/s/" + id + "/exec", token: token), square = try XCTUnwrap(LaptopLink.square(line))
+        let f = UIGraphicsImageRendererFormat()
+        f.scale = 1
+        let seen = UIGraphicsImageRenderer(size: CGSize(width: 900, height: 700), format: f).image { c in
+            UIColor.gray.setFill(); c.fill(CGRect(x: 0, y: 0, width: 900, height: 700))
+            UIColor.white.setFill(); c.fill(CGRect(x: 200, y: 100, width: 500, height: 500))
+            square.draw(in: CGRect(x: 236, y: 136, width: 428, height: 428))
+        }
+        let eye = try XCTUnwrap(CIDetector(ofType: CIDetectorTypeQRCode, context: nil, options: [CIDetectorAccuracy: CIDetectorAccuracyHigh]))
+        XCTAssertEqual(eye.features(in: try XCTUnwrap(CIImage(image: seen))).compactMap { ($0 as? CIQRCodeFeature)?.messageString }, [line])
+    }
+
+    /// What `b` leaves out of `a`, or says differently. No, nothing, none and "" may be left out.
+    private static func lost(_ a: Any, _ b: Any?, at path: String = "") -> [String] {
+        if let x = a as? [String: Any] {
+            guard let y = b as? [String: Any] else { return x.isEmpty ? [] : ["\(path): all of it"] }
+            return x.flatMap { lost($0.value, y[$0.key], at: path + "." + $0.key) }
+        }
+        if let x = a as? [Any] {
+            guard let y = b as? [Any], x.count == y.count else { return x.isEmpty && b == nil ? [] : ["\(path): \(x.count) became \((b as? [Any])?.count ?? 0)"] }
+            return zip(x, y).enumerated().flatMap { lost($0.element.0, $0.element.1, at: "\(path)[\($0.offset)]") }
+        }
+        if b == nil, a is NSNull || a as? String == "" || (a as? NSNumber)?.doubleValue == 0 { return [] }
+        return equal(b, a) ? [] : ["\(path): \(a) became \(b ?? "nothing")"]
+    }
+
+    private static func equal(_ a: Any?, _ b: Any) -> Bool {
+        guard let a else { return b is NSNull }
+        if let x = a as? [Any], let y = b as? [Any] { return x.count == y.count && zip(x, y).allSatisfy { equal($0, $1) } }
+        if let x = a as? String { return x == b as? String }
+        guard let x = (a as? NSNumber)?.doubleValue, let y = (b as? NSNumber)?.doubleValue else { return false }
+        return abs(x - y) <= max(0.002, abs(y) * 1e-7)
+    }
+}
