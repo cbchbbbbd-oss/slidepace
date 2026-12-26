@@ -1,0 +1,1907 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project SlidePace.xcodeproj -scheme SlidePace -destination id=C7CAC67C-4291-4E78-9DAB-B011AA25727A -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:SlidePaceUITests/LibraryUITests" -test-timeouts-enabled YES -default-test-execution-time-allowance 2400 -maximum-test-execution-time-allowance 2700 -resultBundlePath /Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+Writing result bundle at path:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:C7CAC67C-4291-4E78-9DAB-B011AA25727A, OS:26.5, name:SlidePaceTest }
+{ platform:iOS Simulator, arch:x86_64, id:C7CAC67C-4291-4E78-9DAB-B011AA25727A, OS:26.5, name:SlidePaceTest }
+2026-12-26 21:24:27.466525+0000 SlidePaceUITests-Runner[15761:48423] [Default] Running tests...
+2026-12-26 21:24:27.575683+0000 SlidePaceUITests-Runner[15761:48423] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+2026-12-26 21:24:27.582853+0000 SlidePaceUITests-Runner[15761:48584] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-26 21:24:27.628416+0000 SlidePaceUITests-Runner[15761:48584] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+objc[15761]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x109bc0310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x109a5c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-26 21:24:36.589.
+Test Suite 'SlidePaceUITests.xctest' started at 2026-12-26 21:24:36.590.
+Test Suite 'LibraryUITests' started at 2026-12-26 21:24:36.590.
+Test Case '-[SlidePaceUITests.LibraryUITests testABookAtRest]' started.
+    t =     0.00s Start Test at 2026-12-26 21:24:36.592
+    t =     0.00s Set Up
+    t =     0.00s     Setting device orientation to Portrait
+    t =     0.02s         Device orientation changed to Portrait
+    t =     0.06s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     0.13s         Wait for com.apple.springboard to idle
+    t =     0.23s     Setting device orientation to Landscape Left
+    t =     0.24s         Device orientation changed to Landscape Left
+    t =     0.70s         Interface orientation changed to Landscape Right
+    t =     0.84s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     0.84s         Wait for com.apple.springboard to idle
+    t =     0.85s Open io.github.mohammedalsaifm4.slidepace
+    t =     0.85s     Launch io.github.mohammedalsaifm4.slidepace
+2026-12-26 21:24:41.160 xcodebuild[13303:41151] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-26 21:24:41.160 xcodebuild[13303:41151] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    12.28s         Setting up automation session
+    t =    14.27s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    21.27s Waiting 6.0s for "libraryButton" Any to exist
+    t =    22.29s     Checking `Expect predicate `existsNoRetry == 1` for object "libraryButton" Any`
+    t =    22.29s         Checking existence of `"libraryButton" Any`
+    t =    23.77s Waiting 5.0s for "libraryButton" Any to exist
+    t =    24.83s     Checking `Expect predicate `existsNoRetry == 1` for object "libraryButton" Any`
+    t =    24.83s         Checking existence of `"libraryButton" Any`
+    t =    25.01s Find the "libraryButton" Any
+    t =    25.21s Tap "libraryButton" Button
+    t =    25.21s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    25.22s     Find the "libraryButton" Button
+    t =    25.35s     Check for interrupting elements affecting "libraryButton" Button
+    t =    25.61s         Wait for com.apple.springboard to idle
+    t =    25.84s     Synthesize event
+    t =    31.26s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    43.11s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =    43.11s     Find the "libraryState" Any
+    t =    44.43s     Capturing element debug description
+    t =    47.61s         Requesting snapshot of accessibility hierarchy for app with pid 16401
+    t =    47.89s         Requesting snapshot of accessibility hierarchy for app with pid 16401
+    t =    48.04s         Find: Descendants matching type Any
+    t =    48.05s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =    48.06s         Requesting snapshot of accessibility hierarchy for app with pid 16401
+    t =    48.25s         Find: Descendants matching type Any
+    t =    48.26s         Requesting snapshot of accessibility hierarchy for app with pid 16401
+    t =    54.10s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =    54.10s     Find the "libraryState" StaticText
+    t =    54.20s     Capturing element debug description
+    t =    54.47s         Requesting snapshot of accessibility hierarchy for app with pid 16401
+    t =    56.80s         Requesting snapshot of accessibility hierarchy for app with pid 16401
+    t =    61.97s         Find: Descendants matching type Any
+    t =    61.97s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =    61.99s         Requesting snapshot of accessibility hierarchy for app with pid 16401
+    t =    64.91s         Find: Descendants matching type Any
+    t =    64.93s         Requesting snapshot of accessibility hierarchy for app with pid 16401
+    t =    85.13s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =    85.14s     Find the "libraryState" StaticText
+    t =    85.28s Find the "libraryBook" Any
+    t =    85.40s Tap Target Application 'io.github.mohammedalsaifm4.slidepace'[0.38, 0.56]
+    t =    85.40s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    85.40s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    85.61s     Check for interrupting elements affecting "SlidePace" Application
+    t =    86.06s         Wait for com.apple.springboard to idle
+    t =    86.28s     Synthesize event
+    t =    86.30s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    86.45s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    86.67s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    87.38s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    92.55s Checking `Expect predicate `label CONTAINS[c] "closed 2026-12"` for object "libraryState" Any`
+    t =    92.56s     Find the "libraryState" Any
+    t =    93.71s     Capturing element debug description
+    t =    94.90s         Requesting snapshot of accessibility hierarchy for app with pid 16401
+    t =    95.38s         Requesting snapshot of accessibility hierarchy for app with pid 16401
+    t =    95.75s         Find: Descendants matching type Any
+    t =    95.77s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =    95.86s         Requesting snapshot of accessibility hierarchy for app with pid 16401
+    t =    96.60s         Find: Descendants matching type Any
+    t =    96.65s         Requesting snapshot of accessibility hierarchy for app with pid 16401
+    t =   109.53s Checking `Expect predicate `label CONTAINS[c] "closed 2026-12"` for object "libraryState" Any`
+    t =   109.54s     Find the "libraryState" StaticText
+    t =   210.51s Added attachment named 'library-at-rest'
+    t =   210.51s Waiting 20.0s for "Back on the shelf" Button to exist
+    t =   211.57s     Checking `Expect predicate `existsNoRetry == 1` for object "Back on the shelf" Button`
+    t =   211.58s         Checking existence of `"Back on the shelf" Button`
+    t =   211.97s Tap "Back on the shelf" Button
+    t =   211.97s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   211.97s     Find the "Back on the shelf" Button
+    t =   212.26s     Check for interrupting elements affecting "Back on the shelf" Button
+    t =   212.42s         Wait for com.apple.springboard to idle
+    t =   212.55s     Synthesize event
+    t =   213.16s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   214.26s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =   214.26s     Find the "libraryState" Any
+    t =   214.33s     Capturing element debug description
+    t =   214.57s         Requesting snapshot of accessibility hierarchy for app with pid 16401
+    t =   215.08s         Requesting snapshot of accessibility hierarchy for app with pid 16401
+    t =   215.34s         Find: Descendants matching type Any
+    t =   215.35s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =   215.44s         Requesting snapshot of accessibility hierarchy for app with pid 16401
+    t =   215.78s         Find: Descendants matching type Any
+    t =   215.80s         Requesting snapshot of accessibility hierarchy for app with pid 16401
+    t =   225.23s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =   225.23s     Find the "libraryState" StaticText
+    t =   225.47s Tear Down
+Test Case '-[SlidePaceUITests.LibraryUITests testABookAtRest]' passed (225.688 seconds).
+Test Case '-[SlidePaceUITests.LibraryUITests testABookFromTheShelfAndBack]' started.
+    t =     0.00s Start Test at 2026-12-26 21:28:22.292
+    t =     0.00s Set Up
+    t =     0.00s     Setting device orientation to Portrait
+    t =     0.06s         Device orientation changed to Portrait
+    t =     0.71s         Interface orientation changed to Portrait
+    t =     0.79s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     1.64s         Wait for com.apple.springboard to idle
+    t =     2.16s     Setting device orientation to Landscape Left
+    t =     2.39s         Device orientation changed to Landscape Left
+    t =     2.45s         Interface orientation changed to Landscape Right
+    t =     2.96s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     3.24s         Wait for com.apple.springboard to idle
+    t =     3.57s Terminate io.github.mohammedalsaifm4.slidepace:16401
+    t =    11.64s Wait for io.github.mohammedalsaifm4.slidepace to become Not Running
+    t =    11.64s Open io.github.mohammedalsaifm4.slidepace
+    t =    11.64s     Launch io.github.mohammedalsaifm4.slidepace
+2026-12-26 21:28:33.959 xcodebuild[13303:41151] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-26 21:28:33.959 xcodebuild[13303:41151] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    14.62s         Setting up automation session
+    t =    17.61s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    23.23s Added attachment named 'home-with-library'
+    t =    23.23s Waiting 6.0s for "libraryButton" Any to exist
+    t =    24.25s     Checking `Expect predicate `existsNoRetry == 1` for object "libraryButton" Any`
+    t =    24.25s         Checking existence of `"libraryButton" Any`
+    t =    24.56s Waiting 5.0s for "libraryButton" Any to exist
+    t =    25.56s     Checking `Expect predicate `existsNoRetry == 1` for object "libraryButton" Any`
+    t =    25.56s         Checking existence of `"libraryButton" Any`
+    t =    25.71s Find the "libraryButton" Any
+    t =    25.85s Tap "libraryButton" Button
+    t =    25.86s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    25.86s     Find the "libraryButton" Button
+    t =    25.94s     Check for interrupting elements affecting "libraryButton" Button
+    t =    26.06s         Wait for com.apple.springboard to idle
+    t =    26.26s     Synthesize event
+    t =    26.60s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    28.28s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =    28.28s     Find the "libraryState" Any
+    t =    28.40s     Capturing element debug description
+    t =    28.72s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =    28.93s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =    29.07s         Find: Descendants matching type Any
+    t =    29.07s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =    29.08s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =    29.23s         Find: Descendants matching type Any
+    t =    29.24s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =    36.32s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =    36.33s     Find the "libraryState" StaticText
+    t =    48.14s Added attachment named 'library-shelf'
+    t =    48.15s Find the "libraryBook" Any
+    t =    48.37s Tap Target Application 'io.github.mohammedalsaifm4.slidepace'[0.38, 0.56]
+    t =    48.38s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    48.39s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    48.89s     Check for interrupting elements affecting "SlidePace" Application
+    t =    49.92s         Wait for com.apple.springboard to idle
+    t =    50.28s     Synthesize event
+    t =    50.30s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    50.59s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    50.99s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    52.40s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    57.36s Checking `Expect predicate `label CONTAINS[c] "closed 2026-12"` for object "libraryState" Any`
+    t =    57.36s     Find the "libraryState" Any
+    t =    59.17s     Capturing element debug description
+    t =    69.89s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =    70.58s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =    71.00s         Find: Descendants matching type Any
+    t =    71.00s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =    71.03s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =    71.40s         Find: Descendants matching type Any
+    t =    71.44s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   101.36s Checking `Expect predicate `label CONTAINS[c] "closed 2026-12"` for object "libraryState" Any`
+    t =   101.37s     Find the "libraryState" StaticText
+    t =   102.73s Checking `Expect predicate `label == "pull"` for object "librarySound" Any`
+    t =   102.73s     Find the "librarySound" Any
+    t =   105.53s Added attachment named 'library-closed'
+    t =   105.54s Press Target Application 'io.github.mohammedalsaifm4.slidepace'[0.68, 0.50] for 0.1 seconds, then drag to Target Application 'io.github.mohammedalsaifm4.slidepace'[0.30, 0.50] with velocity of 700.00 pixels per second, and then hold for 0.0 seconds 
+    t =   105.54s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   105.54s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   105.78s     Check for interrupting elements affecting "SlidePace" Application
+    t =   106.10s         Wait for com.apple.springboard to idle
+    t =   106.37s     Synthesize event
+    t =   106.37s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   106.51s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   106.62s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   106.73s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   106.88s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   108.12s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   109.18s Checking `Expect predicate `label CONTAINS[c] "open 2026-12 0"` for object "libraryState" Any`
+    t =   109.18s     Find the "libraryState" Any
+    t =   109.88s     Capturing element debug description
+    t =   112.10s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   112.48s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   112.79s         Find: Descendants matching type Any
+    t =   112.80s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =   112.84s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   113.10s         Find: Descendants matching type Any
+    t =   113.12s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   134.16s Checking `Expect predicate `label CONTAINS[c] "open 2026-12 0"` for object "libraryState" Any`
+    t =   134.16s     Find the "libraryState" StaticText
+    t =   134.34s     Capturing element debug description
+    t =   134.40s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   134.75s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   135.10s         Find: Descendants matching type Any
+    t =   135.10s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =   135.11s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   135.26s         Find: Descendants matching type Any
+    t =   135.27s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   138.20s Checking `Expect predicate `label CONTAINS[c] "open 2026-12 0"` for object "libraryState" Any`
+    t =   138.20s     Find the "libraryState" StaticText
+    t =   138.24s     Capturing element debug description
+    t =   138.30s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   138.47s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   138.65s         Find: Descendants matching type Any
+    t =   138.66s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =   138.67s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   138.84s         Find: Descendants matching type Any
+    t =   138.85s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   143.16s Checking `Expect predicate `label CONTAINS[c] "open 2026-12 0"` for object "libraryState" Any`
+    t =   143.16s     Find the "libraryState" StaticText
+    t =   143.21s     Capturing element debug description
+    t =   143.28s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   143.53s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   143.75s         Find: Descendants matching type Any
+    t =   143.76s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =   143.77s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   144.00s         Find: Descendants matching type Any
+    t =   144.01s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   148.16s Checking `Expect predicate `label CONTAINS[c] "open 2026-12 0"` for object "libraryState" Any`
+    t =   148.16s     Find the "libraryState" StaticText
+    t =   148.23s     Capturing element debug description
+    t =   148.30s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   148.54s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   148.77s         Find: Descendants matching type Any
+    t =   148.77s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =   148.79s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   149.04s         Find: Descendants matching type Any
+    t =   149.06s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   153.15s Checking `Expect predicate `label CONTAINS[c] "open 2026-12 0"` for object "libraryState" Any`
+    t =   153.15s     Find the "libraryState" StaticText
+    t =   153.23s     Capturing element debug description
+    t =   153.33s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   153.64s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   153.86s         Find: Descendants matching type Any
+    t =   153.86s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =   153.88s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   154.13s         Find: Descendants matching type Any
+    t =   154.14s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   158.16s Checking `Expect predicate `label CONTAINS[c] "open 2026-12 0"` for object "libraryState" Any`
+    t =   158.16s     Find the "libraryState" StaticText
+    t =   158.20s     Capturing element debug description
+    t =   158.29s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   158.62s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   158.98s         Find: Descendants matching type Any
+    t =   158.98s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =   159.00s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   159.29s         Find: Descendants matching type Any
+    t =   159.30s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   164.19s Checking `Expect predicate `label CONTAINS[c] "open 2026-12 0"` for object "libraryState" Any`
+    t =   164.19s     Find the "libraryState" StaticText
+    t =   164.25s     Capturing element debug description
+    t =   164.36s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   164.66s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   164.98s         Find: Descendants matching type Any
+    t =   164.99s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =   165.01s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   165.29s         Find: Descendants matching type Any
+    t =   165.31s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   171.19s Checking `Expect predicate `label CONTAINS[c] "open 2026-12 0"` for object "libraryState" Any`
+    t =   171.19s     Find the "libraryState" StaticText
+    t =   171.24s     Capturing element debug description
+    t =   171.42s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   171.74s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   172.03s         Find: Descendants matching type Any
+    t =   172.04s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =   172.05s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   172.30s         Find: Descendants matching type Any
+    t =   172.31s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   178.20s Checking `Expect predicate `label CONTAINS[c] "open 2026-12 0"` for object "libraryState" Any`
+    t =   178.20s     Find the "libraryState" StaticText
+    t =   178.28s     Capturing element debug description
+    t =   178.37s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   178.70s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   178.96s         Find: Descendants matching type Any
+    t =   178.96s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =   178.98s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   179.23s         Find: Descendants matching type Any
+    t =   179.24s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   185.16s Checking `Expect predicate `label CONTAINS[c] "open 2026-12 0"` for object "libraryState" Any`
+    t =   185.16s     Find the "libraryState" StaticText
+    t =   185.23s     Capturing element debug description
+    t =   185.32s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   185.56s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   185.82s         Find: Descendants matching type Any
+    t =   185.82s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =   185.84s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   186.09s         Find: Descendants matching type Any
+    t =   186.10s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   189.20s Checking `Expect predicate `label CONTAINS[c] "open 2026-12 0"` for object "libraryState" Any`
+    t =   189.20s     Find the "libraryState" StaticText
+    t =   189.27s     Capturing element debug description
+    t =   189.35s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   189.62s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   189.91s         Find: Descendants matching type Any
+    t =   189.91s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =   189.93s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   190.23s         Find: Descendants matching type Any
+    t =   190.25s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   193.20s Checking `Expect predicate `label CONTAINS[c] "open 2026-12 0"` for object "libraryState" Any`
+    t =   193.20s     Find the "libraryState" StaticText
+    t =   193.24s     Capturing element debug description
+    t =   193.32s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   193.57s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   193.83s         Find: Descendants matching type Any
+    t =   193.84s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =   193.85s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   194.10s         Find: Descendants matching type Any
+    t =   194.11s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   197.16s Checking `Expect predicate `label CONTAINS[c] "open 2026-12 0"` for object "libraryState" Any`
+    t =   197.16s     Find the "libraryState" StaticText
+    t =   197.22s     Capturing element debug description
+    t =   197.30s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   197.56s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   197.91s         Find: Descendants matching type Any
+    t =   197.92s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =   197.94s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   198.14s         Find: Descendants matching type Any
+    t =   198.16s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   201.17s Checking `Expect predicate `label CONTAINS[c] "open 2026-12 0"` for object "libraryState" Any`
+    t =   201.17s     Find the "libraryState" StaticText
+    t =   201.23s     Capturing element debug description
+    t =   201.30s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   201.51s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   201.75s         Find: Descendants matching type Any
+    t =   201.75s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =   201.77s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   201.97s         Find: Descendants matching type Any
+    t =   201.98s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   205.14s Checking `Expect predicate `label CONTAINS[c] "open 2026-12 0"` for object "libraryState" Any`
+    t =   205.14s     Find the "libraryState" StaticText
+    t =   205.18s     Capturing element debug description
+    t =   205.25s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   205.47s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   205.69s         Find: Descendants matching type Any
+    t =   205.70s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =   205.71s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   205.88s         Find: Descendants matching type Any
+    t =   205.89s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   209.20s Checking `Expect predicate `label CONTAINS[c] "open 2026-12 0"` for object "libraryState" Any`
+    t =   209.20s     Find the "libraryState" StaticText
+    t =   209.25s     Capturing element debug description
+    t =   209.33s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   209.53s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   209.71s         Find: Descendants matching type Any
+    t =   209.71s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =   209.73s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   209.89s         Find: Descendants matching type Any
+    t =   209.90s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   213.20s Checking `Expect predicate `label CONTAINS[c] "open 2026-12 0"` for object "libraryState" Any`
+    t =   213.20s     Find the "libraryState" StaticText
+    t =   213.26s     Capturing element debug description
+    t =   213.34s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   213.52s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   213.71s         Find: Descendants matching type Any
+    t =   213.71s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =   213.73s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   213.95s         Find: Descendants matching type Any
+    t =   213.97s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   219.16s Checking `Expect predicate `label CONTAINS[c] "open 2026-12 0"` for object "libraryState" Any`
+    t =   219.16s     Find the "libraryState" StaticText
+    t =   219.23s     Capturing element debug description
+    t =   219.31s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   219.61s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   219.81s         Find: Descendants matching type Any
+    t =   219.81s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =   219.82s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   220.03s         Find: Descendants matching type Any
+    t =   220.04s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   225.21s Checking `Expect predicate `label CONTAINS[c] "open 2026-12 0"` for object "libraryState" Any`
+    t =   225.21s     Find the "libraryState" StaticText
+    t =   225.33s     Capturing element debug description
+    t =   225.54s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   225.81s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   226.01s         Find: Descendants matching type Any
+    t =   226.01s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =   226.03s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   226.22s         Find: Descendants matching type Any
+    t =   226.23s         Requesting snapshot of accessibility hierarchy for app with pid 24333
+    t =   228.91s Checking existence of `"libraryState" StaticText`
+    t =   229.49s Find the "libraryState" StaticText
+    t =   230.17s Added attachment named 'wrong-libraryState'
+    t =   231.32s Checking existence of `"libraryState" StaticText`
+    t =   231.41s Find the "libraryState" StaticText
+/Users/runner/work/slidepace/slidepace/SlidePaceUITests/LibraryUITests.swift:53: error: -[SlidePaceUITests.LibraryUITests testABookFromTheShelfAndBack] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - libraryState is 'closed 2026-12', expected to contain 'open 2026-12 0'
+    t =   232.17s Tear Down
+Test Case '-[SlidePaceUITests.LibraryUITests testABookFromTheShelfAndBack]' failed (232.372 seconds).
+Test Case '-[SlidePaceUITests.LibraryUITests testABookHeReads]' started.
+    t =     0.00s Start Test at 2026-12-26 21:32:14.664
+    t =     0.00s Set Up
+    t =     0.00s     Setting device orientation to Portrait
+    t =     0.04s         Device orientation changed to Portrait
+    t =     1.31s         Interface orientation changed to Portrait
+    t =     1.34s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     3.21s         Wait for com.apple.springboard to idle
+    t =     3.38s     Setting device orientation to Landscape Left
+    t =     3.83s         Device orientation changed to Landscape Left
+    t =     3.91s         Interface orientation changed to Landscape Right
+    t =     3.94s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     4.63s         Wait for com.apple.springboard to idle
+    t =     5.01s Terminate io.github.mohammedalsaifm4.slidepace:24333
+    t =     7.06s Wait for io.github.mohammedalsaifm4.slidepace to become Not Running
+    t =     7.07s Open io.github.mohammedalsaifm4.slidepace
+    t =     7.07s     Launch io.github.mohammedalsaifm4.slidepace
+2026-12-26 21:32:22.146 xcodebuild[13303:41151] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-26 21:32:22.146 xcodebuild[13303:41151] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     8.88s         Setting up automation session
+    t =    11.56s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    16.90s Find the "homeAddBook" Any
+    t =    19.20s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    19.20s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    19.23s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    19.47s     Check for interrupting elements affecting "SlidePace" Application
+    t =    19.88s         Wait for com.apple.springboard to idle
+    t =    19.95s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    19.95s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    19.97s     Synthesize event
+    t =    20.47s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    20.48s Find the "homeAddBook" Button
+    t =    22.40s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    22.40s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    22.43s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    22.65s     Check for interrupting elements affecting "SlidePace" Application
+    t =    22.90s         Wait for com.apple.springboard to idle
+    t =    22.94s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    22.94s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    22.95s     Synthesize event
+    t =    23.56s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    23.56s Find the "homeAddBook" Button
+    t =    25.61s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    25.61s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    25.61s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    25.81s     Check for interrupting elements affecting "SlidePace" Application
+    t =    26.03s         Wait for com.apple.springboard to idle
+    t =    26.07s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    26.07s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    26.07s     Synthesize event
+    t =    26.57s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    26.57s Find the "homeAddBook" Button
+    t =    27.45s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    27.45s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    27.47s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    27.58s     Check for interrupting elements affecting "SlidePace" Application
+    t =    27.77s         Wait for com.apple.springboard to idle
+    t =    27.80s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    27.81s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    27.81s     Synthesize event
+    t =    28.24s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    28.25s Find the "homeAddBook" Button
+    t =    29.36s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    29.36s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    29.37s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    29.53s     Check for interrupting elements affecting "SlidePace" Application
+    t =    29.69s         Wait for com.apple.springboard to idle
+    t =    29.72s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    29.72s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    29.73s     Synthesize event
+    t =    30.24s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    30.24s Find the "homeAddBook" Button
+    t =    30.82s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    30.82s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    30.83s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    30.97s     Check for interrupting elements affecting "SlidePace" Application
+    t =    31.10s         Wait for com.apple.springboard to idle
+    t =    31.13s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    31.14s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    31.14s     Synthesize event
+    t =    31.59s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    31.59s Find the "homeAddBook" Button
+    t =    32.07s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    32.07s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    32.07s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    32.17s     Check for interrupting elements affecting "SlidePace" Application
+    t =    32.30s         Wait for com.apple.springboard to idle
+    t =    32.34s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    32.35s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    32.35s     Synthesize event
+    t =    32.80s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    32.81s Find the "homeAddBook" Button
+    t =    33.19s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    33.19s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    33.19s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    33.28s     Check for interrupting elements affecting "SlidePace" Application
+    t =    33.42s         Wait for com.apple.springboard to idle
+    t =    33.45s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    33.45s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    33.46s     Synthesize event
+    t =    33.89s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    33.89s Find the "homeAddBook" Button
+    t =    34.32s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    34.32s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    34.32s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    34.45s     Check for interrupting elements affecting "SlidePace" Application
+    t =    34.57s         Wait for com.apple.springboard to idle
+    t =    34.61s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    34.61s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    34.61s     Synthesize event
+    t =    35.06s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    35.06s Find the "homeAddBook" Button
+    t =    35.32s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    35.32s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    35.33s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    35.42s     Check for interrupting elements affecting "SlidePace" Application
+    t =    35.56s         Wait for com.apple.springboard to idle
+    t =    35.60s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    35.60s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    35.60s     Synthesize event
+    t =    36.06s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    36.06s Find the "homeAddBook" Button
+    t =    36.33s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    36.33s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    36.33s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    36.42s     Check for interrupting elements affecting "SlidePace" Application
+    t =    36.52s         Wait for com.apple.springboard to idle
+    t =    36.55s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    36.55s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    36.56s     Synthesize event
+    t =    36.99s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    37.00s Find the "homeAddBook" Button
+    t =    37.18s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    37.18s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    37.18s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    37.27s     Check for interrupting elements affecting "SlidePace" Application
+    t =    37.39s         Wait for com.apple.springboard to idle
+    t =    37.42s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    37.43s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    37.43s     Synthesize event
+    t =    37.90s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    38.53s Added attachment named 'home-reading-empty'
+    t =    38.53s Tap "homeAddBook" Button
+    t =    38.53s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    38.54s     Find the "homeAddBook" Button
+    t =    38.75s     Check for interrupting elements affecting "homeAddBook" Button
+    t =    38.86s         Wait for com.apple.springboard to idle
+    t =    38.90s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    38.91s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    38.95s     Synthesize event
+    t =    38.97s         Scroll element to visible
+    t =    38.97s         Find the "homeAddBook" Button
+    t =    39.52s         Computed hit point {163, 688} after scrolling to visible
+    t =    39.82s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    41.43s Checking `Expect predicate `label CONTAINS[c] "craft"` for object "libraryState" Any`
+    t =    41.43s     Find the "libraryState" Any
+    t =    41.58s     Capturing element debug description
+    t =    41.88s         Requesting snapshot of accessibility hierarchy for app with pid 30084
+    t =    42.21s         Requesting snapshot of accessibility hierarchy for app with pid 30084
+    t =    42.43s         Find: Descendants matching type Any
+    t =    42.43s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =    42.45s         Requesting snapshot of accessibility hierarchy for app with pid 30084
+    t =    42.64s         Find: Descendants matching type Any
+    t =    42.65s         Requesting snapshot of accessibility hierarchy for app with pid 30084
+    t =    54.43s Checking `Expect predicate `label CONTAINS[c] "craft"` for object "libraryState" Any`
+    t =    54.44s     Find the "libraryState" StaticText
+    t =    57.70s Added attachment named 'book-card'
+    t =    57.71s Waiting 20.0s for "Title" TextField to exist
+    t =    58.75s     Checking `Expect predicate `existsNoRetry == 1` for object "Title" TextField`
+    t =    58.76s         Checking existence of `"Title" TextField`
+    t =    59.97s Waiting 20.0s for "Put it on the shelf" Button to exist
+    t =    61.00s     Checking `Expect predicate `existsNoRetry == 1` for object "Put it on the shelf" Button`
+    t =    61.00s         Checking existence of `"Put it on the shelf" Button`
+    t =    61.54s Tap "Put it on the shelf" Button
+    t =    61.54s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    61.55s     Find the "Put it on the shelf" Button
+    t =    62.16s     Check for interrupting elements affecting "Put it on the shelf" Button
+    t =    62.54s         Wait for com.apple.springboard to idle
+    t =    62.71s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    62.71s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    62.73s     Synthesize event
+    t =    63.17s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    68.20s Checking `Expect predicate `label CONTAINS[c] "craft"` for object "libraryState" Any`
+    t =    68.20s     Find the "libraryState" Any
+    t =    68.25s Tap "Title" TextField
+    t =    68.25s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    68.26s     Find the "Title" TextField
+    t =    68.70s     Check for interrupting elements affecting "Title" TextField
+    t =    68.96s         Wait for com.apple.springboard to idle
+    t =    69.09s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    69.09s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    69.11s     Synthesize event
+    t =    69.45s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    69.50s Type 'The Old Man
+' into "Title" TextField
+    t =    69.50s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    69.77s     Find the "Title" TextField
+    t =    70.68s     Check for interrupting elements affecting "Title" TextField
+    t =    71.15s         Wait for com.apple.springboard to idle
+    t =    71.25s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    71.26s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    71.28s     Synthesize event
+    t =    71.75s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    71.83s Type 'Hemingway
+' into Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    71.83s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    71.90s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    72.35s     Check for interrupting elements affecting "SlidePace" Application
+    t =    72.89s         Wait for com.apple.springboard to idle
+    t =    72.95s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    72.95s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    72.96s     Synthesize event
+    t =    74.46s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    74.49s Type '127
+' into Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    74.49s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    74.56s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    75.87s     Check for interrupting elements affecting "SlidePace" Application
+    t =    76.10s         Wait for com.apple.springboard to idle
+    t =    76.20s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    76.20s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    76.22s     Synthesize event
+    t =    76.94s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    78.23s Waiting 20.0s for "One picture" Button to exist
+    t =    79.25s     Checking `Expect predicate `existsNoRetry == 1` for object "One picture" Button`
+    t =    79.25s         Checking existence of `"One picture" Button`
+    t =    80.26s Tap "One picture" Button
+    t =    80.26s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    80.27s     Find the "One picture" Button
+    t =    81.06s     Check for interrupting elements affecting "One picture" Button
+    t =    81.23s         Wait for com.apple.springboard to idle
+    t =    81.27s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    81.28s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    81.29s     Synthesize event
+    t =    81.62s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    82.63s Checking `Expect predicate `label == "copied"` for object "librarySaid" Any`
+    t =    82.63s     Find the "librarySaid" Any
+    t =    82.77s Waiting 20.0s for "Paste" Button to exist
+    t =    83.79s     Checking `Expect predicate `existsNoRetry == 1` for object "Paste" Button`
+    t =    83.79s         Checking existence of `"Paste" Button`
+    t =    84.65s Tap "Paste" Button
+    t =    84.65s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    84.65s     Find the "Paste" Button
+    t =    85.91s     Check for interrupting elements affecting "Paste" Button
+    t =    86.11s         Wait for com.apple.springboard to idle
+    t =    86.15s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    86.15s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    86.16s     Synthesize event
+    t =    86.47s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    86.48s Waiting 60.0s for "Front, spine and back are on the book. Pull a corner if a frame does not fit." StaticText to exist
+    t =    87.51s     Checking `Expect predicate `existsNoRetry == 1` for object "Front, spine and back are on the book. Pull a corner if a frame does not fit." StaticText`
+    t =    87.51s         Checking existence of `"Front, spine and back are on the book. Pull a corner if a frame does not fit." StaticText`
+    t =    91.06s Added attachment named 'book-card-picture'
+    t =    91.06s Waiting 20.0s for "Back" Button to exist
+    t =    92.11s     Checking `Expect predicate `existsNoRetry == 1` for object "Back" Button`
+    t =    92.12s         Checking existence of `"Back" Button`
+    t =    92.79s Tap "Back" Button
+    t =    92.79s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    92.79s     Find the "Back" Button
+    t =    93.45s     Check for interrupting elements affecting "Back" Button
+    t =    93.82s         Wait for com.apple.springboard to idle
+    t =    93.88s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    93.88s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    93.90s     Synthesize event
+    t =    94.29s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    96.78s Added attachment named 'book-card-back'
+    t =    96.79s Waiting 20.0s for "Spine" Button to exist
+    t =    97.85s     Checking `Expect predicate `existsNoRetry == 1` for object "Spine" Button`
+    t =    97.85s         Checking existence of `"Spine" Button`
+    t =    98.75s Tap "Spine" Button
+    t =    98.75s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    98.76s     Find the "Spine" Button
+    t =    99.45s     Check for interrupting elements affecting "Spine" Button
+    t =    99.85s         Wait for com.apple.springboard to idle
+    t =    99.91s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    99.91s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    99.93s     Synthesize event
+    t =   100.29s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   102.81s Added attachment named 'book-card-spine'
+    t =   102.83s Waiting 20.0s for "Front" Button to exist
+    t =   103.90s     Checking `Expect predicate `existsNoRetry == 1` for object "Front" Button`
+    t =   103.90s         Checking existence of `"Front" Button`
+    t =   104.94s Tap "Front" Button
+    t =   104.94s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   104.95s     Find the "Front" Button
+    t =   106.06s     Check for interrupting elements affecting "Front" Button
+    t =   108.24s         Wait for com.apple.springboard to idle
+    t =   108.38s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   108.40s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   108.44s     Synthesize event
+    t =   108.86s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   110.94s Waiting 20.0s for "Put it on the shelf" Button to exist
+    t =   112.00s     Checking `Expect predicate `existsNoRetry == 1` for object "Put it on the shelf" Button`
+    t =   112.04s         Checking existence of `"Put it on the shelf" Button`
+    t =   113.24s Tap "Put it on the shelf" Button
+    t =   113.24s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   113.26s     Find the "Put it on the shelf" Button
+    t =   114.17s     Check for interrupting elements affecting "Put it on the shelf" Button
+    t =   114.58s         Wait for com.apple.springboard to idle
+    t =   114.64s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   114.64s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   114.66s     Synthesize event
+    t =   115.07s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   117.37s Checking `Expect predicate `label == "book The Old Man"` for object "librarySaid" Any`
+    t =   117.37s     Find the "librarySaid" Any
+    t =   118.72s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =   118.72s     Find the "libraryState" Any
+    t =   121.54s Added attachment named 'books-shelf'
+    t =   121.56s Find the "libraryBook" Any
+    t =   121.98s Tap Target Application 'io.github.mohammedalsaifm4.slidepace'[0.50, 0.56]
+    t =   121.98s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   121.98s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   122.27s     Check for interrupting elements affecting "SlidePace" Application
+    t =   122.61s         Wait for com.apple.springboard to idle
+    t =   122.70s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   122.70s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   122.70s     Synthesize event
+    t =   122.72s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   122.97s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   123.20s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   123.70s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   124.75s Checking `Expect predicate `label CONTAINS[c] "closed"` for object "libraryState" Any`
+    t =   124.75s     Find the "libraryState" Any
+    t =   124.87s     Capturing element debug description
+    t =   125.09s         Requesting snapshot of accessibility hierarchy for app with pid 30084
+    t =   125.49s         Requesting snapshot of accessibility hierarchy for app with pid 30084
+    t =   125.75s         Find: Descendants matching type Any
+    t =   125.75s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =   125.78s         Requesting snapshot of accessibility hierarchy for app with pid 30084
+    t =   126.04s         Find: Descendants matching type Any
+    t =   126.05s         Requesting snapshot of accessibility hierarchy for app with pid 30084
+    t =   135.75s Checking `Expect predicate `label CONTAINS[c] "closed"` for object "libraryState" Any`
+    t =   135.75s     Find the "libraryState" StaticText
+    t =   138.36s Added attachment named 'book-in-hand'
+    t =   138.37s Waiting 20.0s for "Read now" Button to exist
+    t =   139.38s     Checking `Expect predicate `existsNoRetry == 1` for object "Read now" Button`
+    t =   139.39s         Checking existence of `"Read now" Button`
+    t =   140.01s Tap "Read now" Button
+    t =   140.01s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   140.03s     Find the "Read now" Button
+    t =   140.84s     Check for interrupting elements affecting "Read now" Button
+    t =   141.22s         Wait for com.apple.springboard to idle
+    t =   141.30s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   141.32s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   141.38s     Synthesize event
+    t =   141.77s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   145.42s Added attachment named 'reading-start-first'
+    t =   145.43s Waiting 6.0s for "readingTitle" Any to exist
+    t =   146.45s     Checking `Expect predicate `existsNoRetry == 1` for object "readingTitle" Any`
+    t =   146.46s         Checking existence of `"readingTitle" Any`
+    t =   147.74s Waiting 17.0s for "readingTitle" Any to exist
+    t =   148.77s     Checking `Expect predicate `existsNoRetry == 1` for object "readingTitle" Any`
+    t =   148.78s         Checking existence of `"readingTitle" Any`
+    t =   150.95s Checking `Expect predicate `label == "The Old Man"` for object "readingTitle" Any`
+    t =   150.95s     Find the "readingTitle" Any
+    t =   152.64s Added attachment named 'reading-start'
+    t =   152.64s Waiting 6.0s for "The clock counts up until you close the book." StaticText to exist
+    t =   153.68s     Checking `Expect predicate `existsNoRetry == 1` for object "The clock counts up until you close the book." StaticText`
+    t =   153.68s         Checking existence of `"The clock counts up until you close the book." StaticText`
+    t =   154.42s Tap "Count down" Button
+    t =   154.42s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   154.42s     Find the "Count down" Button
+    t =   154.87s     Check for interrupting elements affecting "Count down" Button
+    t =   155.07s         Wait for com.apple.springboard to idle
+    t =   155.11s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   155.12s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   155.13s     Synthesize event
+    t =   155.45s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   156.62s Waiting 8.0s for "The clock counts up until you close the book." StaticText to not exist
+    t =   157.64s     Checking `Expect predicate `existsNoRetry == 0` for object "The clock counts up until you close the book." StaticText`
+    t =   157.64s         Checking existence of `"The clock counts up until you close the book." StaticText`
+    t =   158.32s Waiting 6.0s for "length-25" Any to exist
+    t =   159.33s     Checking `Expect predicate `existsNoRetry == 1` for object "length-25" Any`
+    t =   159.33s         Checking existence of `"length-25" Any`
+    t =   159.71s Waiting 5.0s for "length-25" Any to exist
+    t =   160.71s     Checking `Expect predicate `existsNoRetry == 1` for object "length-25" Any`
+    t =   160.71s         Checking existence of `"length-25" Any`
+    t =   161.41s Find the "length-25" Any
+    t =   161.89s Get all elements bound by index for: Elements matching predicate '"length-25" IN identifiers'
+    t =   162.21s Find the "length-25" Any
+    t =   162.55s Tap "length-25" Button
+    t =   162.55s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   162.55s     Find the "length-25" Button
+    t =   162.82s     Check for interrupting elements affecting "length-25" Button
+    t =   163.07s         Wait for com.apple.springboard to idle
+    t =   163.17s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   163.18s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   163.19s     Synthesize event
+    t =   163.52s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   164.21s Added attachment named 'reading-start-down'
+    t =   164.21s Tap "Count up" Button
+    t =   164.21s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   164.22s     Find the "Count up" Button
+    t =   165.18s     Check for interrupting elements affecting "Count up" Button
+    t =   165.38s         Wait for com.apple.springboard to idle
+    t =   165.43s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   165.43s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   165.44s     Synthesize event
+    t =   165.79s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   166.92s Waiting 8.0s for "The clock counts up until you close the book." StaticText to exist
+    t =   167.97s     Checking `Expect predicate `existsNoRetry == 1` for object "The clock counts up until you close the book." StaticText`
+    t =   167.98s         Checking existence of `"The clock counts up until you close the book." StaticText`
+    t =   169.47s Waiting 6.0s for "readingFrom" Any to exist
+    t =   170.50s     Checking `Expect predicate `existsNoRetry == 1` for object "readingFrom" Any`
+    t =   170.50s         Checking existence of `"readingFrom" Any`
+    t =   172.77s Waiting 5.0s for "readingFrom" Any to exist
+    t =   173.81s     Checking `Expect predicate `existsNoRetry == 1` for object "readingFrom" Any`
+    t =   173.81s         Checking existence of `"readingFrom" Any`
+    t =   175.38s Tap "readingFrom" Any
+    t =   175.38s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   175.40s     Find the "readingFrom" Any
+    t =   177.01s     Check for interrupting elements affecting "readingFrom" TextField
+    t =   177.19s         Wait for com.apple.springboard to idle
+    t =   177.24s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   177.24s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   177.33s     Synthesize event
+    t =   177.64s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   179.15s Find the "readingFrom" TextField
+    t =   181.86s Find the "readingFrom" TextField
+    t =   185.24s Find the "readingFrom" TextField
+    t =   188.10s Find the "readingFrom" TextField
+    t =   191.79s Find the "readingFrom" TextField
+    t =   196.90s Type '5' into "readingFrom" TextField
+    t =   196.90s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   196.91s     Find the "readingFrom" TextField
+    t =   200.61s     Check for interrupting elements affecting "readingFrom" TextField
+    t =   200.86s         Wait for com.apple.springboard to idle
+    t =   200.93s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   200.94s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   201.10s     Synthesize event
+    t =   201.35s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   201.35s Waiting 6.0s for "readingStart" Any to exist
+    t =   202.38s     Checking `Expect predicate `existsNoRetry == 1` for object "readingStart" Any`
+    t =   202.38s         Checking existence of `"readingStart" Any`
+    t =   204.80s Waiting 5.0s for "readingStart" Any to exist
+    t =   205.82s     Checking `Expect predicate `existsNoRetry == 1` for object "readingStart" Any`
+    t =   205.82s         Checking existence of `"readingStart" Any`
+    t =   207.91s Find the "readingStart" Any
+    t =   210.55s Tap "readingStart" Button
+    t =   210.55s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   210.56s     Find the "readingStart" Button
+    t =   212.48s     Check for interrupting elements affecting "readingStart" Button
+    t =   212.68s         Wait for com.apple.springboard to idle
+    t =   212.74s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   212.74s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   212.90s     Synthesize event
+    t =   213.22s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   213.56s Waiting 6.0s for "timerLabel" Any to exist
+    t =   214.61s     Checking `Expect predicate `existsNoRetry == 1` for object "timerLabel" Any`
+    t =   214.61s         Checking existence of `"timerLabel" Any`
+    t =   218.90s         Capturing element debug description
+    t =   219.56s     Checking `Expect predicate `existsNoRetry == 1` for object "timerLabel" Any`
+    t =   219.56s         Checking existence of `"timerLabel" Any`
+    t =   219.89s         Capturing element debug description
+    t =   219.89s     Checking existence of `"timerLabel" Any`
+    t =   225.27s Checking `Expect predicate `label == "The Old Man"` for object "sessionSubject" Any`
+    t =   225.27s     Find the "sessionSubject" Any
+    t =   226.50s Checking `Expect predicate `label CONTAINS[c] "eading"` for object "dialStatus" Any`
+    t =   226.50s     Find the "dialStatus" Any
+    t =   227.88s Checking `Expect predicate `label CONTAINS[c] "5"` for object "readingWhere" Any`
+    t =   227.88s     Find the "readingWhere" Any
+    t =   228.22s Checking existence of `"nowBar" Any`
+    t =   230.52s Checking existence of `"sessionMethod" Any`
+    t =   232.76s Added attachment named 'reading'
+    t =   232.77s Waiting 6.0s for "pauseButton" Any to exist
+    t =   233.81s     Checking `Expect predicate `existsNoRetry == 1` for object "pauseButton" Any`
+    t =   233.82s         Checking existence of `"pauseButton" Any`
+    t =   234.00s Waiting 5.0s for "pauseButton" Any to exist
+    t =   235.07s     Checking `Expect predicate `existsNoRetry == 1` for object "pauseButton" Any`
+    t =   235.07s         Checking existence of `"pauseButton" Any`
+    t =   235.19s Find the "pauseButton" Any
+    t =   235.36s Tap "pauseButton" Button
+    t =   235.36s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   235.38s     Find the "pauseButton" Button
+    t =   235.51s     Check for interrupting elements affecting "pauseButton" Button
+    t =   235.67s         Wait for com.apple.springboard to idle
+    t =   235.72s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   235.72s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   235.77s     Synthesize event
+    t =   236.14s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   237.16s Waiting 6.0s for "pausePanel" Any to exist
+    t =   238.23s     Checking `Expect predicate `existsNoRetry == 1` for object "pausePanel" Any`
+    t =   238.23s         Checking existence of `"pausePanel" Any`
+    t =   238.36s Waiting 5.0s for "pausePanel" Any to exist
+    t =   239.41s     Checking `Expect predicate `existsNoRetry == 1` for object "pausePanel" Any`
+    t =   239.41s         Checking existence of `"pausePanel" Any`
+    t =   239.52s Waiting 6.0s for "pauseButton" Any to exist
+    t =   240.58s     Checking `Expect predicate `existsNoRetry == 1` for object "pauseButton" Any`
+    t =   240.58s         Checking existence of `"pauseButton" Any`
+    t =   240.83s Waiting 5.0s for "pauseButton" Any to exist
+    t =   241.89s     Checking `Expect predicate `existsNoRetry == 1` for object "pauseButton" Any`
+    t =   241.89s         Checking existence of `"pauseButton" Any`
+    t =   242.08s Find the "pauseButton" Any
+    t =   242.33s Tap "pauseButton" Button
+    t =   242.33s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   242.33s     Find the "pauseButton" Button
+    t =   242.65s     Check for interrupting elements affecting "pauseButton" Button
+    t =   242.93s         Wait for com.apple.springboard to idle
+    t =   242.97s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   242.97s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   243.02s     Synthesize event
+    t =   243.36s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   244.43s Checking `Expect predicate `exists == 0` for object "pausePanel" Any`
+    t =   244.43s     Checking existence of `"pausePanel" Any`
+    t =   249.05s Waiting 6.0s for "endButton" Any to exist
+    t =   250.12s     Checking `Expect predicate `existsNoRetry == 1` for object "endButton" Any`
+    t =   250.12s         Checking existence of `"endButton" Any`
+    t =   250.44s Waiting 5.0s for "endButton" Any to exist
+    t =   251.50s     Checking `Expect predicate `existsNoRetry == 1` for object "endButton" Any`
+    t =   251.51s         Checking existence of `"endButton" Any`
+    t =   251.74s Find the "endButton" Any
+    t =   251.96s Tap "endButton" Button
+    t =   251.96s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   251.97s     Find the "endButton" Button
+    t =   252.20s     Check for interrupting elements affecting "endButton" Button
+    t =   252.47s         Wait for com.apple.springboard to idle
+    t =   252.55s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   252.55s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   252.60s     Synthesize event
+    t =   252.93s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   254.05s Waiting 6.0s for "readingTime" Any to exist
+    t =   255.17s     Checking `Expect predicate `existsNoRetry == 1` for object "readingTime" Any`
+    t =   255.17s         Checking existence of `"readingTime" Any`
+    t =   257.09s Waiting 7.0s for "readingTime" Any to exist
+    t =   258.17s     Checking `Expect predicate `existsNoRetry == 1` for object "readingTime" Any`
+    t =   258.17s         Checking existence of `"readingTime" Any`
+    t =   259.52s Waiting 6.0s for "pageSlider" Any to exist
+    t =   260.58s     Checking `Expect predicate `existsNoRetry == 1` for object "pageSlider" Any`
+    t =   260.58s         Checking existence of `"pageSlider" Any`
+    t =   262.10s Waiting 5.0s for "pageSlider" Any to exist
+    t =   263.16s     Checking `Expect predicate `existsNoRetry == 1` for object "pageSlider" Any`
+    t =   263.16s         Checking existence of `"pageSlider" Any`
+    t =   265.83s Waiting 6.0s for "pagePlus" Any to exist
+    t =   266.87s     Checking `Expect predicate `existsNoRetry == 1` for object "pagePlus" Any`
+    t =   266.87s         Checking existence of `"pagePlus" Any`
+    t =   268.78s Waiting 5.0s for "pagePlus" Any to exist
+    t =   269.81s     Checking `Expect predicate `existsNoRetry == 1` for object "pagePlus" Any`
+    t =   269.81s         Checking existence of `"pagePlus" Any`
+    t =   272.59s Find the "pagePlus" Any
+    t =   275.99s Tap "pagePlus" Button
+    t =   275.99s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   276.00s     Find the "pagePlus" Button
+    t =   278.42s     Check for interrupting elements affecting "pagePlus" Button
+    t =   278.65s         Wait for com.apple.springboard to idle
+    t =   278.72s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   278.72s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   278.79s     Synthesize event
+    t =   279.10s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   279.12s Waiting 6.0s for "pagePlus" Any to exist
+    t =   280.13s     Checking `Expect predicate `existsNoRetry == 1` for object "pagePlus" Any`
+    t =   280.14s         Checking existence of `"pagePlus" Any`
+    t =   282.68s Waiting 5.0s for "pagePlus" Any to exist
+    t =   283.71s     Checking `Expect predicate `existsNoRetry == 1` for object "pagePlus" Any`
+    t =   283.72s         Checking existence of `"pagePlus" Any`
+    t =   285.93s Find the "pagePlus" Any
+    t =   288.89s Tap "pagePlus" Button
+    t =   288.89s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   288.91s     Find the "pagePlus" Button
+    t =   290.86s     Check for interrupting elements affecting "pagePlus" Button
+    t =   291.14s         Wait for com.apple.springboard to idle
+    t =   291.22s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   291.22s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   291.32s     Synthesize event
+    t =   291.66s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   291.67s Find the "pageField" Any
+    t =   293.66s Waiting 6.0s for "pageMinus" Any to exist
+    t =   294.71s     Checking `Expect predicate `existsNoRetry == 1` for object "pageMinus" Any`
+    t =   294.71s         Checking existence of `"pageMinus" Any`
+    t =   297.19s Waiting 5.0s for "pageMinus" Any to exist
+    t =   298.22s     Checking `Expect predicate `existsNoRetry == 1` for object "pageMinus" Any`
+    t =   298.22s         Checking existence of `"pageMinus" Any`
+    t =   299.60s Find the "pageMinus" Any
+    t =   301.01s Tap "pageMinus" Button
+    t =   301.01s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   301.01s     Find the "pageMinus" Button
+    t =   302.29s     Check for interrupting elements affecting "pageMinus" Button
+    t =   302.49s         Wait for com.apple.springboard to idle
+    t =   302.56s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   302.56s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   302.68s     Synthesize event
+    t =   302.99s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   302.99s Find the "pageField" Any
+    t =   305.11s Added attachment named 'reading-end'
+    t =   305.12s Waiting 6.0s for "readingFinished" Any to exist
+    t =   306.17s     Checking `Expect predicate `existsNoRetry == 1` for object "readingFinished" Any`
+    t =   306.17s         Checking existence of `"readingFinished" Any`
+    t =   308.16s Waiting 5.0s for "readingFinished" Any to exist
+    t =   309.19s     Checking `Expect predicate `existsNoRetry == 1` for object "readingFinished" Any`
+    t =   309.19s         Checking existence of `"readingFinished" Any`
+    t =   311.42s Checking existence of `"readingFinished" Switch`
+    t =   312.19s Find the "readingFinished" Switch
+    t =   312.82s Tap "readingFinished" Switch[0.95, 0.50]
+    t =   312.82s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   312.84s     Find the "readingFinished" Switch
+    t =   313.56s     Check for interrupting elements affecting "readingFinished" Switch
+    t =   313.76s         Wait for com.apple.springboard to idle
+    t =   313.80s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   313.81s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   313.81s     Synthesize event
+    t =   313.82s         Find the "readingFinished" Switch
+    t =   314.41s         Find the "readingFinished" Switch
+    t =   315.20s         Find the "readingFinished" Switch
+    t =   316.23s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   318.73s Checking `Expect predicate `value != "0"` for object "readingFinished" Switch`
+    t =   318.73s     Find the "readingFinished" Switch
+    t =   319.55s Find the "readingFinished" Switch
+    t =   320.13s Waiting 6.0s for "star-4" Any to exist
+    t =   321.21s     Checking `Expect predicate `existsNoRetry == 1` for object "star-4" Any`
+    t =   321.21s         Checking existence of `"star-4" Any`
+    t =   323.02s Waiting 5.0s for "star-4" Any to exist
+    t =   324.08s     Checking `Expect predicate `existsNoRetry == 1` for object "star-4" Any`
+    t =   324.08s         Checking existence of `"star-4" Any`
+    t =   325.70s Waiting 6.0s for "star-4" Any to exist
+    t =   326.71s     Checking `Expect predicate `existsNoRetry == 1` for object "star-4" Any`
+    t =   326.71s         Checking existence of `"star-4" Any`
+    t =   328.22s Waiting 5.0s for "star-4" Any to exist
+    t =   329.27s     Checking `Expect predicate `existsNoRetry == 1` for object "star-4" Any`
+    t =   329.27s         Checking existence of `"star-4" Any`
+    t =   330.86s Find the "star-4" Any
+    t =   332.49s Tap "star-4" Button
+    t =   332.49s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   332.50s     Find the "star-4" Button
+    t =   334.06s     Check for interrupting elements affecting "star-4" Button
+    t =   334.28s         Wait for com.apple.springboard to idle
+    t =   334.33s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   334.34s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   334.42s     Synthesize event
+    t =   334.74s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   335.43s Added attachment named 'reading-finished'
+    t =   335.43s Waiting 6.0s for "readingFinished" Any to exist
+    t =   336.46s     Checking `Expect predicate `existsNoRetry == 1` for object "readingFinished" Any`
+    t =   336.46s         Checking existence of `"readingFinished" Any`
+    t =   338.31s Waiting 5.0s for "readingFinished" Any to exist
+    t =   339.35s     Checking `Expect predicate `existsNoRetry == 1` for object "readingFinished" Any`
+    t =   339.36s         Checking existence of `"readingFinished" Any`
+    t =   341.04s Checking existence of `"readingFinished" Switch`
+    t =   341.66s Find the "readingFinished" Switch
+    t =   342.37s Tap "readingFinished" Switch[0.95, 0.50]
+    t =   342.37s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   342.38s     Find the "readingFinished" Switch
+    t =   342.95s     Check for interrupting elements affecting "readingFinished" Switch
+    t =   343.13s         Wait for com.apple.springboard to idle
+    t =   343.18s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   343.18s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   343.19s     Synthesize event
+    t =   343.19s         Find the "readingFinished" Switch
+    t =   343.72s         Find the "readingFinished" Switch
+    t =   344.27s         Find the "readingFinished" Switch
+    t =   345.25s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   347.62s Checking `Expect predicate `value != "1"` for object "readingFinished" Switch`
+    t =   347.62s     Find the "readingFinished" Switch
+    t =   348.61s Find the "readingFinished" Switch
+    t =   350.44s Checking `Expect predicate `exists == 0` for object "star-4" Any`
+    t =   350.45s     Checking existence of `"star-4" Any`
+    t =   353.54s Waiting 6.0s for "readingNote" Any to exist
+    t =   354.59s     Checking `Expect predicate `existsNoRetry == 1` for object "readingNote" Any`
+    t =   354.59s         Checking existence of `"readingNote" Any`
+    t =   357.94s Waiting 5.0s for "readingNote" Any to exist
+    t =   358.96s     Checking `Expect predicate `existsNoRetry == 1` for object "readingNote" Any`
+    t =   358.97s         Checking existence of `"readingNote" Any`
+    t =   360.64s Tap "readingNote" Any
+    t =   360.64s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   360.65s     Find the "readingNote" Any
+    t =   362.12s     Check for interrupting elements affecting "readingNote" TextField
+    t =   362.33s         Wait for com.apple.springboard to idle
+    t =   362.38s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   362.38s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   362.43s     Synthesize event
+    t =   362.76s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   363.75s Find the "readingNote" TextField
+    t =   366.34s Find the "readingNote" TextField
+    t =   368.57s Find the "readingNote" TextField
+    t =   370.89s Find the "readingNote" TextField
+    t =   373.09s Type 'He was an old man ...' into "readingNote" TextField
+    t =   373.09s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   373.09s     Find the "readingNote" TextField
+    t =   375.07s     Check for interrupting elements affecting "readingNote" TextField
+    t =   375.33s         Wait for com.apple.springboard to idle
+    t =   375.38s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   375.38s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   375.49s     Synthesize event
+    t =   376.29s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   376.71s Waiting 6.0s for "keepReading" Any to exist
+    t =   377.78s     Checking `Expect predicate `existsNoRetry == 1` for object "keepReading" Any`
+    t =   377.78s         Checking existence of `"keepReading" Any`
+    t =   379.10s Waiting 5.0s for "keepReading" Any to exist
+    t =   380.16s     Checking `Expect predicate `existsNoRetry == 1` for object "keepReading" Any`
+    t =   380.16s         Checking existence of `"keepReading" Any`
+    t =   381.47s Find the "keepReading" Any
+    t =   382.61s Tap "keepReading" Other
+    t =   382.61s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   382.64s     Find the "keepReading" Other
+    t =   383.43s     Check for interrupting elements affecting "keepReading" Other
+    t =   383.66s         Wait for com.apple.springboard to idle
+    t =   383.72s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   383.73s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   383.76s     Synthesize event
+    t =   384.08s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   386.77s Checking `Expect predicate `exists == 0` for object "readingTime" Any`
+    t =   386.77s     Checking existence of `"readingTime" Any`
+    t =   387.95s Waiting 6.0s for "timerLabel" Any to exist
+    t =   389.01s     Checking `Expect predicate `existsNoRetry == 1` for object "timerLabel" Any`
+    t =   389.02s         Checking existence of `"timerLabel" Any`
+    t =   389.20s Waiting 5.0s for "timerLabel" Any to exist
+    t =   390.27s     Checking `Expect predicate `existsNoRetry == 1` for object "timerLabel" Any`
+    t =   390.27s         Checking existence of `"timerLabel" Any`
+    t =   390.55s Waiting 6.0s for "endButton" Any to exist
+    t =   391.62s     Checking `Expect predicate `existsNoRetry == 1` for object "endButton" Any`
+    t =   391.62s         Checking existence of `"endButton" Any`
+    t =   391.71s Waiting 5.0s for "endButton" Any to exist
+    t =   392.75s     Checking `Expect predicate `existsNoRetry == 1` for object "endButton" Any`
+    t =   392.75s         Checking existence of `"endButton" Any`
+    t =   392.84s Find the "endButton" Any
+    t =   392.98s Tap "endButton" Button
+    t =   392.98s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   392.99s     Find the "endButton" Button
+    t =   393.07s     Check for interrupting elements affecting "endButton" Button
+    t =   393.28s         Wait for com.apple.springboard to idle
+    t =   393.32s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   393.32s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   393.34s     Synthesize event
+    t =   393.65s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   394.02s Waiting 6.0s for "readingTime" Any to exist
+    t =   395.11s     Checking `Expect predicate `existsNoRetry == 1` for object "readingTime" Any`
+    t =   395.11s         Checking existence of `"readingTime" Any`
+    t =   398.16s Waiting 7.0s for "readingTime" Any to exist
+    t =   399.21s     Checking `Expect predicate `existsNoRetry == 1` for object "readingTime" Any`
+    t =   399.22s         Checking existence of `"readingTime" Any`
+    t =   401.95s Waiting 6.0s for "pagePlus" Any to exist
+    t =   402.99s     Checking `Expect predicate `existsNoRetry == 1` for object "pagePlus" Any`
+    t =   403.00s         Checking existence of `"pagePlus" Any`
+    t =   405.96s Waiting 5.0s for "pagePlus" Any to exist
+    t =   407.01s     Checking `Expect predicate `existsNoRetry == 1` for object "pagePlus" Any`
+    t =   407.01s         Checking existence of `"pagePlus" Any`
+    t =   409.56s Find the "pagePlus" Any
+    t =   411.88s Tap "pagePlus" Button
+    t =   411.88s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   411.88s     Find the "pagePlus" Button
+    t =   413.85s     Check for interrupting elements affecting "pagePlus" Button
+    t =   414.07s         Wait for com.apple.springboard to idle
+    t =   414.11s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   414.12s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   414.27s     Synthesize event
+    t =   414.61s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   414.66s Waiting 6.0s for "saveReading" Any to exist
+    t =   415.70s     Checking `Expect predicate `existsNoRetry == 1` for object "saveReading" Any`
+    t =   415.71s         Checking existence of `"saveReading" Any`
+    t =   417.07s Waiting 5.0s for "saveReading" Any to exist
+    t =   418.10s     Checking `Expect predicate `existsNoRetry == 1` for object "saveReading" Any`
+    t =   418.10s         Checking existence of `"saveReading" Any`
+    t =   420.63s Find the "saveReading" Any
+    t =   424.40s Tap "saveReading" Button
+    t =   424.40s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   424.41s     Find the "saveReading" Button
+    t =   428.35s     Check for interrupting elements affecting "saveReading" Button
+    t =   428.71s         Wait for com.apple.springboard to idle
+    t =   428.77s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   428.77s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   428.96s     Synthesize event
+    t =   429.34s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   429.86s Waiting 6.0s for "dayStart" Any to exist
+    t =   430.93s     Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =   430.94s         Checking existence of `"dayStart" Any`
+    t =   432.34s Waiting 12.0s for "dayStart" Any to exist
+    t =   433.40s     Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =   433.40s         Checking existence of `"dayStart" Any`
+    t =   434.59s Find the "homeReadNow" Any
+    t =   435.40s Find the "homeReadNow" Button
+    t =   436.40s Find the "homeReadNow" Button
+    t =   437.34s Find the "homeReadNow" Button
+    t =   438.07s Find the "homeReadNow" Button
+    t =   438.83s Find the "homeReadNow" Button
+    t =   439.16s Find the "homeReadNow" Button
+    t =   439.70s Find the "homeReadNow" Button
+    t =   440.33s Find the "homeReadNow" Button
+    t =   440.83s Find the "homeReadNow" Button
+    t =   441.15s Find the "homeReadNow" Button
+    t =   441.45s Find the "homeReadNow" Button
+    t =   442.83s Checking `Expect predicate `label CONTAINS[c] "Go on reading"` for object "homeReadNow" Any`
+    t =   442.83s     Find the "homeReadNow" Any
+    t =   443.76s Added attachment named 'home-reading'
+    t =   443.76s Waiting 6.0s for "homeBook" Any to exist
+    t =   444.79s     Checking `Expect predicate `existsNoRetry == 1` for object "homeBook" Any`
+    t =   444.79s         Checking existence of `"homeBook" Any`
+    t =   445.10s Waiting 5.0s for "homeBook" Any to exist
+    t =   446.15s     Checking `Expect predicate `existsNoRetry == 1` for object "homeBook" Any`
+    t =   446.15s         Checking existence of `"homeBook" Any`
+    t =   446.45s Find the "homeBook" Any
+    t =   446.81s Tap "homeBook" Button
+    t =   446.81s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   446.81s     Find the "homeBook" Button
+    t =   447.16s     Check for interrupting elements affecting "homeBook" Button
+    t =   447.37s         Wait for com.apple.springboard to idle
+    t =   447.43s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   447.43s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   447.50s     Synthesize event
+    t =   447.83s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   449.01s Checking `Expect predicate `label CONTAINS[c] "closed"` for object "libraryState" Any`
+    t =   449.01s     Find the "libraryState" Any
+    t =   449.15s     Capturing element debug description
+    t =   449.58s         Requesting snapshot of accessibility hierarchy for app with pid 30084
+    t =   449.89s         Requesting snapshot of accessibility hierarchy for app with pid 30084
+    t =   450.11s         Find: Descendants matching type Any
+    t =   450.12s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =   450.15s         Requesting snapshot of accessibility hierarchy for app with pid 30084
+    t =   450.40s         Find: Descendants matching type Any
+    t =   450.41s         Requesting snapshot of accessibility hierarchy for app with pid 30084
+    t =   482.00s Checking `Expect predicate `label CONTAINS[c] "closed"` for object "libraryState" Any`
+    t =   482.01s     Find the "libraryState" StaticText
+    t =   485.39s Added attachment named 'book-again'
+    t =   485.40s Waiting 20.0s for "Change this book" Button to exist
+    t =   486.41s     Checking `Expect predicate `existsNoRetry == 1` for object "Change this book" Button`
+    t =   486.45s         Checking existence of `"Change this book" Button`
+    t =   489.27s Tap "Change this book" Button
+    t =   489.27s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   489.28s     Find the "Change this book" Button
+    t =   490.69s     Check for interrupting elements affecting "Change this book" Button
+    t =   491.36s         Wait for com.apple.springboard to idle
+    t =   491.72s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   491.73s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   491.76s     Synthesize event
+    t =   492.35s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   495.21s Checking `Expect predicate `label CONTAINS[c] "craft"` for object "libraryState" Any`
+    t =   495.21s     Find the "libraryState" Any
+    t =   497.37s Waiting 20.0s for "Take it off the shelf" Button to exist
+    t =   498.41s     Checking `Expect predicate `existsNoRetry == 1` for object "Take it off the shelf" Button`
+    t =   498.42s         Checking existence of `"Take it off the shelf" Button`
+    t =   499.24s Tap "Take it off the shelf" Button
+    t =   499.24s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   499.27s     Find the "Take it off the shelf" Button
+    t =   500.29s     Check for interrupting elements affecting "Take it off the shelf" Button
+    t =   500.67s         Wait for com.apple.springboard to idle
+    t =   500.73s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   500.74s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   500.75s     Synthesize event
+    t =   501.08s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   501.08s Waiting 20.0s for "Press once more to take it off" Button to exist
+    t =   502.12s     Checking `Expect predicate `existsNoRetry == 1` for object "Press once more to take it off" Button`
+    t =   502.12s         Checking existence of `"Press once more to take it off" Button`
+    t =   504.92s Tap "Press once more to take it off" Button
+    t =   504.92s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   504.94s     Find the "Press once more to take it off" Button
+    t =   507.91s     Check for interrupting elements affecting "Press once more to take it off" Button
+    t =   508.43s         Wait for com.apple.springboard to idle
+    t =   508.53s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   508.53s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   508.55s     Synthesize event
+    t =   508.90s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   509.96s Checking `Expect predicate `label == "away"` for object "librarySaid" Any`
+    t =   509.96s     Find the "librarySaid" Any
+    t =   510.47s     Capturing element debug description
+    t =   512.14s         Requesting snapshot of accessibility hierarchy for app with pid 30084
+    t =   512.48s         Requesting snapshot of accessibility hierarchy for app with pid 30084
+    t =   512.79s         Find: Descendants matching type Any
+    t =   512.81s         Find: Elements matching predicate '"librarySaid" IN identifiers'
+    t =   512.83s         Requesting snapshot of accessibility hierarchy for app with pid 30084
+    t =   513.10s         Find: Descendants matching type Any
+    t =   513.13s         Requesting snapshot of accessibility hierarchy for app with pid 30084
+    t =   532.92s Checking `Expect predicate `label == "away"` for object "librarySaid" Any`
+    t =   532.92s     Find the "librarySaid" StaticText
+    t =   534.08s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =   534.08s     Find the "libraryState" Any
+    t =   534.19s Waiting 20.0s for "Leave the library" Button to exist
+    t =   535.21s     Checking `Expect predicate `existsNoRetry == 1` for object "Leave the library" Button`
+    t =   535.21s         Checking existence of `"Leave the library" Button`
+    t =   536.16s Tap "Leave the library" Button
+    t =   536.16s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   536.16s     Find the "Leave the library" Button
+    t =   536.95s     Check for interrupting elements affecting "Leave the library" Button
+    t =   537.11s         Wait for com.apple.springboard to idle
+    t =   537.15s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   537.15s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   537.16s     Synthesize event
+    t =   537.53s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   537.56s Waiting 6.0s for "dayStart" Any to exist
+    t =   538.61s     Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =   538.61s         Checking existence of `"dayStart" Any`
+    t =   539.15s Waiting 9.0s for "dayStart" Any to exist
+    t =   540.18s     Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =   540.18s         Checking existence of `"dayStart" Any`
+    t =   540.56s Tear Down
+Test Case '-[SlidePaceUITests.LibraryUITests testABookHeReads]' passed (540.768 seconds).
+Test Case '-[SlidePaceUITests.LibraryUITests testAFingerArrangesTheShelves]' started.
+    t =     0.00s Start Test at 2026-12-26 21:41:15.436
+    t =     0.00s Set Up
+    t =     0.01s     Setting device orientation to Portrait
+    t =     0.02s         Device orientation changed to Portrait
+    t =     0.47s         Interface orientation changed to Portrait
+    t =     0.50s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     1.70s         Wait for com.apple.springboard to idle
+    t =     2.15s     Setting device orientation to Landscape Left
+    t =     2.16s         Device orientation changed to Landscape Left
+    t =     2.38s         Interface orientation changed to Landscape Right
+    t =     2.39s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     2.47s         Wait for com.apple.springboard to idle
+    t =     2.95s Terminate io.github.mohammedalsaifm4.slidepace:30084
+    t =     6.05s Wait for io.github.mohammedalsaifm4.slidepace to become Not Running
+    t =     6.05s Open io.github.mohammedalsaifm4.slidepace
+    t =     6.05s     Launch io.github.mohammedalsaifm4.slidepace
+2026-12-26 21:41:21.690 xcodebuild[13303:41151] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-26 21:41:21.690 xcodebuild[13303:41151] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     7.77s         Setting up automation session
+    t =    10.84s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    16.03s Waiting 6.0s for "libraryButton" Any to exist
+    t =    17.04s     Checking `Expect predicate `existsNoRetry == 1` for object "libraryButton" Any`
+    t =    17.05s         Checking existence of `"libraryButton" Any`
+    t =    17.31s Waiting 5.0s for "libraryButton" Any to exist
+    t =    18.33s     Checking `Expect predicate `existsNoRetry == 1` for object "libraryButton" Any`
+    t =    18.33s         Checking existence of `"libraryButton" Any`
+    t =    18.45s Find the "libraryButton" Any
+    t =    18.64s Tap "libraryButton" Button
+    t =    18.64s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    18.65s     Find the "libraryButton" Button
+    t =    18.78s     Check for interrupting elements affecting "libraryButton" Button
+    t =    19.07s         Wait for com.apple.springboard to idle
+    t =    19.24s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    19.24s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    19.30s     Synthesize event
+    t =    19.64s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    21.20s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =    21.20s     Find the "libraryState" Any
+    t =    21.33s     Capturing element debug description
+    t =    21.60s         Requesting snapshot of accessibility hierarchy for app with pid 46655
+    t =    21.83s         Requesting snapshot of accessibility hierarchy for app with pid 46655
+    t =    22.02s         Find: Descendants matching type Any
+    t =    22.02s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =    22.04s         Requesting snapshot of accessibility hierarchy for app with pid 46655
+    t =    22.25s         Find: Descendants matching type Any
+    t =    22.28s         Requesting snapshot of accessibility hierarchy for app with pid 46655
+    t =    39.14s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =    39.15s     Find the "libraryState" StaticText
+    t =    41.88s Find the "libraryBook" Any
+    t =    42.04s Press Target Application 'io.github.mohammedalsaifm4.slidepace'[0.38, 0.56] for 1.1 seconds, then drag to Target Application 'io.github.mohammedalsaifm4.slidepace'[0.60, 0.56] with velocity of 260.00 pixels per second, and then hold for 0.6 seconds 
+    t =    42.04s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    42.06s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    42.72s     Check for interrupting elements affecting "SlidePace" Application
+    t =    43.43s         Wait for com.apple.springboard to idle
+    t =    44.38s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    44.38s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    44.43s     Synthesize event
+    t =    44.44s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    44.99s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    46.08s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    46.43s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    46.70s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    50.12s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    51.15s Checking `Expect predicate `label CONTAINS[c] "places"` for object "librarySaid" Any`
+    t =    51.15s     Find the "librarySaid" Any
+    t =    52.49s Waiting 8.0s for "Done" Button to exist
+    t =    53.53s     Checking `Expect predicate `existsNoRetry == 1` for object "Done" Button`
+    t =    53.55s         Checking existence of `"Done" Button`
+    t =    58.87s Added attachment named 'arranging'
+    t =    58.89s Waiting 5.0s for Button (First Match) to exist
+    t =    59.91s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    59.92s         Checking existence of `Button (First Match)`
+    t =    62.14s         Capturing element debug description
+    t =    62.96s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    62.96s         Checking existence of `Button (First Match)`
+    t =    64.18s         Capturing element debug description
+    t =    64.18s     Checking existence of `Button (First Match)`
+    t =    66.96s Collecting debug information to assist test failure triage
+    t =    66.97s     Requesting snapshot of accessibility hierarchy for app with pid 46655
+    t =    67.30s Waiting 20.0s for "Done" Button to exist
+    t =    68.31s     Checking `Expect predicate `existsNoRetry == 1` for object "Done" Button`
+    t =    68.31s         Checking existence of `"Done" Button`
+    t =    69.88s Tap "Done" Button
+    t =    69.88s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    69.89s     Find the "Done" Button
+    t =    71.30s     Check for interrupting elements affecting "Done" Button
+    t =    71.77s         Wait for com.apple.springboard to idle
+    t =    71.85s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    71.86s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    71.87s     Synthesize event
+    t =    72.29s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    76.12s Added attachment named 'arranged'
+    t =    76.13s Waiting 20.0s for "Leave the library" Button to exist
+    t =    77.17s     Checking `Expect predicate `existsNoRetry == 1` for object "Leave the library" Button`
+    t =    77.18s         Checking existence of `"Leave the library" Button`
+    t =    80.43s Tap "Leave the library" Button
+    t =    80.44s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    80.45s     Find the "Leave the library" Button
+    t =    82.64s     Check for interrupting elements affecting "Leave the library" Button
+    t =    83.10s         Wait for com.apple.springboard to idle
+    t =    83.27s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    83.28s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    83.29s     Synthesize event
+    t =    83.67s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    84.19s Waiting 6.0s for "dayStart" Any to exist
+    t =    85.22s     Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =    85.22s         Checking existence of `"dayStart" Any`
+    t =    86.19s Waiting 9.0s for "dayStart" Any to exist
+    t =    87.22s     Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =    87.22s         Checking existence of `"dayStart" Any`
+    t =    88.09s Waiting 6.0s for "libraryButton" Any to exist
+    t =    89.13s     Checking `Expect predicate `existsNoRetry == 1` for object "libraryButton" Any`
+    t =    89.13s         Checking existence of `"libraryButton" Any`
+    t =    89.44s Waiting 5.0s for "libraryButton" Any to exist
+    t =    90.48s     Checking `Expect predicate `existsNoRetry == 1` for object "libraryButton" Any`
+    t =    90.48s         Checking existence of `"libraryButton" Any`
+    t =    90.81s Find the "libraryButton" Any
+    t =    91.19s Tap "libraryButton" Button
+    t =    91.19s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    91.21s     Find the "libraryButton" Button
+    t =    91.44s     Check for interrupting elements affecting "libraryButton" Button
+    t =    91.59s         Wait for com.apple.springboard to idle
+    t =    91.64s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    91.64s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    91.77s     Synthesize event
+    t =    92.11s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    93.26s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =    93.26s     Find the "libraryState" Any
+    t =    93.32s     Capturing element debug description
+    t =    93.66s         Requesting snapshot of accessibility hierarchy for app with pid 46655
+    t =    93.98s         Requesting snapshot of accessibility hierarchy for app with pid 46655
+    t =    96.06s         Find: Descendants matching type Any
+    t =    96.07s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =    96.11s         Requesting snapshot of accessibility hierarchy for app with pid 46655
+    t =    96.59s         Find: Descendants matching type Any
+    t =    96.63s         Requesting snapshot of accessibility hierarchy for app with pid 46655
+    t =   114.34s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =   114.36s     Find the "libraryState" StaticText
+    t =   116.74s Find the "libraryBook" Any
+    t =   117.76s Added attachment named 'arranged-again'
+    t =   117.78s Waiting 20.0s for "Leave the library" Button to exist
+    t =   118.87s     Checking `Expect predicate `existsNoRetry == 1` for object "Leave the library" Button`
+    t =   118.87s         Checking existence of `"Leave the library" Button`
+    t =   120.52s Tap "Leave the library" Button
+    t =   120.52s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   120.53s     Find the "Leave the library" Button
+    t =   122.94s     Check for interrupting elements affecting "Leave the library" Button
+    t =   123.89s         Wait for com.apple.springboard to idle
+    t =   124.47s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   124.48s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   124.52s     Synthesize event
+    t =   125.06s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   125.36s Waiting 6.0s for "dayStart" Any to exist
+    t =   126.37s     Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =   126.38s         Checking existence of `"dayStart" Any`
+    t =   126.77s Waiting 9.0s for "dayStart" Any to exist
+    t =   127.81s     Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =   127.81s         Checking existence of `"dayStart" Any`
+    t =   128.39s Tear Down
+Test Case '-[SlidePaceUITests.LibraryUITests testAFingerArrangesTheShelves]' passed (128.592 seconds).
+Test Case '-[SlidePaceUITests.LibraryUITests testTheCoversAndTheSwitchesInSettings]' started.
+    t =     0.01s Start Test at 2026-12-26 21:43:24.036
+    t =     0.01s Set Up
+    t =     0.01s     Setting device orientation to Portrait
+    t =     0.02s         Device orientation changed to Portrait
+    t =     0.43s         Interface orientation changed to Portrait
+    t =     0.44s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     1.03s         Wait for com.apple.springboard to idle
+    t =     1.45s     Setting device orientation to Landscape Left
+    t =     1.48s         Device orientation changed to Landscape Left
+    t =     1.65s         Interface orientation changed to Landscape Right
+    t =     1.65s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     1.75s         Wait for com.apple.springboard to idle
+    t =     2.61s Terminate io.github.mohammedalsaifm4.slidepace:46655
+    t =     3.65s Wait for io.github.mohammedalsaifm4.slidepace to become Not Running
+    t =     3.65s Open io.github.mohammedalsaifm4.slidepace
+    t =     3.65s     Launch io.github.mohammedalsaifm4.slidepace
+2026-12-26 21:43:28.656 xcodebuild[13303:41151] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-26 21:43:28.656 xcodebuild[13303:41151] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     5.71s         Setting up automation session
+    t =     8.23s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    13.58s Waiting 6.0s for "settingsButton" Any to exist
+    t =    14.58s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsButton" Any`
+    t =    14.58s         Checking existence of `"settingsButton" Any`
+    t =    14.88s Waiting 5.0s for "settingsButton" Any to exist
+    t =    15.89s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsButton" Any`
+    t =    15.89s         Checking existence of `"settingsButton" Any`
+    t =    16.03s Find the "settingsButton" Any
+    t =    16.22s Tap "settingsButton" Button
+    t =    16.22s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    16.23s     Find the "settingsButton" Button
+    t =    16.46s     Check for interrupting elements affecting "settingsButton" Button
+    t =    16.70s         Wait for com.apple.springboard to idle
+    t =    16.77s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    16.77s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    16.84s     Synthesize event
+    t =    17.17s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    18.74s Waiting 6.0s for "reviewToggle" Any to exist
+    t =    19.79s     Checking `Expect predicate `existsNoRetry == 1` for object "reviewToggle" Any`
+    t =    19.79s         Checking existence of `"reviewToggle" Any`
+    t =    25.03s         Capturing element debug description
+    t =    25.03s     Checking existence of `"reviewToggle" Any`
+    t =    29.79s Collecting debug information to assist test failure triage
+    t =    29.79s     Requesting snapshot of accessibility hierarchy for app with pid 49867
+    t =    29.98s Checking existence of `CollectionView (First Match)`
+    t =    30.09s Checking existence of `CollectionView (First Match)`
+    t =    30.29s Checking existence of `"reviewToggle" Any`
+    t =    32.46s Swipe up CollectionView (First Match)
+    t =    32.46s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    32.46s     Find the CollectionView (First Match)
+    t =    32.58s     Check for interrupting elements affecting CollectionView
+    t =    32.69s         Wait for com.apple.springboard to idle
+    t =    32.75s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    32.75s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    32.76s     Synthesize event
+    t =    33.36s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    36.04s Checking existence of `"reviewToggle" Any`
+    t =    37.85s Swipe up CollectionView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =    37.85s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    38.10s     Find the CollectionView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =    38.21s     Check for interrupting elements affecting CollectionView
+    t =    38.37s         Wait for com.apple.springboard to idle
+    t =    38.41s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    38.41s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    38.42s     Synthesize event
+    t =    38.98s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    41.24s Checking existence of `"reviewToggle" Any`
+    t =    43.10s Swipe up CollectionView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =    43.10s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    43.37s     Find the CollectionView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =    43.49s     Check for interrupting elements affecting CollectionView
+    t =    43.64s         Wait for com.apple.springboard to idle
+    t =    43.71s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    43.72s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    43.72s     Synthesize event
+    t =    44.20s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    46.51s Checking existence of `"reviewToggle" Any`
+    t =    47.65s Checking existence of `"reviewToggle" Any`
+    t =    48.55s Checking existence of `"reviewToggle" Any`
+    t =    49.41s Checking existence of `"reviewToggle" Any`
+    t =    50.27s Checking existence of `"reviewToggle" Any`
+    t =    51.17s Checking existence of `"reviewToggle" Any`
+    t =    52.42s Checking existence of `"reviewToggle" Any`
+    t =    53.68s Checking existence of `"reviewToggle" Any`
+    t =    54.86s Checking existence of `"reviewToggle" Any`
+    t =    56.37s Checking existence of `"reviewToggle" Any`
+    t =    57.69s Checking existence of `"reviewToggle" Any`
+    t =    58.98s Checking existence of `"reviewToggle" Any`
+    t =    60.07s Checking existence of `"reviewToggle" Any`
+    t =    61.25s Checking existence of `"reviewToggle" Any`
+    t =    62.39s Checking existence of `"reviewToggle" Any`
+    t =    63.61s Checking existence of `"reviewToggle" Any`
+    t =    64.86s Checking existence of `"reviewToggle" Any`
+    t =    66.17s Waiting 5.0s for "reviewToggle" Any to exist
+    t =    67.20s     Checking `Expect predicate `existsNoRetry == 1` for object "reviewToggle" Any`
+    t =    67.20s         Checking existence of `"reviewToggle" Any`
+    t =    68.13s Waiting 6.0s for "reviewToggle" Any to exist
+    t =    69.14s     Checking `Expect predicate `existsNoRetry == 1` for object "reviewToggle" Any`
+    t =    69.14s         Checking existence of `"reviewToggle" Any`
+    t =    69.85s Waiting 5.0s for "reviewToggle" Any to exist
+    t =    70.88s     Checking `Expect predicate `existsNoRetry == 1` for object "reviewToggle" Any`
+    t =    70.89s         Checking existence of `"reviewToggle" Any`
+    t =    71.87s Checking existence of `"reviewToggle" Switch`
+    t =    72.33s Find the "reviewToggle" Switch
+    t =    72.70s Tap "reviewToggle" Switch[0.95, 0.50]
+    t =    72.70s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    72.70s     Find the "reviewToggle" Switch
+    t =    73.16s     Check for interrupting elements affecting "reviewToggle" Switch
+    t =    73.32s         Wait for com.apple.springboard to idle
+    t =    73.38s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    73.38s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    73.39s     Synthesize event
+    t =    73.40s         Find the "reviewToggle" Switch
+    t =    73.95s         Find the "reviewToggle" Switch
+    t =    74.44s         Find the "reviewToggle" Switch
+    t =    75.18s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    77.94s Checking `Expect predicate `value != "1"` for object "reviewToggle" Switch`
+    t =    77.94s     Find the "reviewToggle" Switch
+    t =    78.72s Find the "reviewToggle" Switch
+    t =    80.38s Checking `Expect predicate `exists == 0` for object "reviewHour" Any`
+    t =    80.38s     Checking existence of `"reviewHour" Any`
+    t =    81.87s Waiting 6.0s for "reviewToggle" Any to exist
+    t =    82.88s     Checking `Expect predicate `existsNoRetry == 1` for object "reviewToggle" Any`
+    t =    82.88s         Checking existence of `"reviewToggle" Any`
+    t =    84.26s Waiting 5.0s for "reviewToggle" Any to exist
+    t =    85.27s     Checking `Expect predicate `existsNoRetry == 1` for object "reviewToggle" Any`
+    t =    85.27s         Checking existence of `"reviewToggle" Any`
+    t =    86.51s Checking existence of `"reviewToggle" Switch`
+    t =    87.09s Find the "reviewToggle" Switch
+    t =    87.79s Tap "reviewToggle" Switch[0.95, 0.50]
+    t =    87.79s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    87.80s     Find the "reviewToggle" Switch
+    t =    88.35s     Check for interrupting elements affecting "reviewToggle" Switch
+    t =    88.47s         Wait for com.apple.springboard to idle
+    t =    88.52s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    88.52s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    88.52s     Synthesize event
+    t =    88.53s         Find the "reviewToggle" Switch
+    t =    89.00s         Find the "reviewToggle" Switch
+    t =    89.36s         Find the "reviewToggle" Switch
+    t =    89.92s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    92.48s Checking `Expect predicate `value != "0"` for object "reviewToggle" Switch`
+    t =    92.48s     Find the "reviewToggle" Switch
+    t =    92.94s Find the "reviewToggle" Switch
+    t =    93.32s Waiting 6.0s for "reviewHour" Any to exist
+    t =    94.38s     Checking `Expect predicate `existsNoRetry == 1` for object "reviewHour" Any`
+    t =    94.38s         Checking existence of `"reviewHour" Any`
+    t =    95.40s Waiting 5.0s for "reviewHour" Any to exist
+    t =    96.47s     Checking `Expect predicate `existsNoRetry == 1` for object "reviewHour" Any`
+    t =    96.47s         Checking existence of `"reviewHour" Any`
+    t =    97.44s Waiting 6.0s for "ownerName" Any to exist
+    t =    98.49s     Checking `Expect predicate `existsNoRetry == 1` for object "ownerName" Any`
+    t =    98.49s         Checking existence of `"ownerName" Any`
+    t =   100.45s Waiting 5.0s for "ownerName" Any to exist
+    t =   101.46s     Checking `Expect predicate `existsNoRetry == 1` for object "ownerName" Any`
+    t =   101.47s         Checking existence of `"ownerName" Any`
+    t =   103.83s Tap "ownerName" Any
+    t =   103.83s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   103.86s     Find the "ownerName" Any
+    t =   106.46s     Check for interrupting elements affecting "ownerName" TextField
+    t =   106.65s         Wait for com.apple.springboard to idle
+    t =   106.70s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   106.71s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   106.87s     Synthesize event
+    t =   107.23s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   109.30s Find the "ownerName" TextField
+    t =   113.89s Find the "ownerName" TextField
+    t =   115.64s Find the "ownerName" TextField
+    t =   116.75s Find the "ownerName" TextField
+    t =   118.21s Type 'Sara
+' into "ownerName" TextField
+    t =   118.22s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   118.22s     Find the "ownerName" TextField
+    t =   119.38s     Check for interrupting elements affecting "ownerName" TextField
+    t =   119.63s         Wait for com.apple.springboard to idle
+    t =   119.72s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   119.73s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   119.78s     Synthesize event
+    t =   120.08s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   120.28s Waiting 6.0s for "settingsCovers" Any to exist
+    t =   121.30s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsCovers" Any`
+    t =   121.30s         Checking existence of `"settingsCovers" Any`
+    t =   122.62s Waiting 5.0s for "settingsCovers" Any to exist
+    t =   123.65s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsCovers" Any`
+    t =   123.65s         Checking existence of `"settingsCovers" Any`
+    t =   124.34s Find the "settingsCovers" Any
+    t =   125.01s Tap "settingsCovers" Button
+    t =   125.01s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   125.01s     Find the "settingsCovers" Button
+    t =   125.72s     Check for interrupting elements affecting "settingsCovers" Button
+    t =   125.86s         Wait for com.apple.springboard to idle
+    t =   125.92s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   125.93s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   125.99s     Synthesize event
+    t =   126.32s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   126.88s Waiting 6.0s for "cover-2026-12" Any to exist
+    t =   127.92s     Checking `Expect predicate `existsNoRetry == 1` for object "cover-2026-12" Any`
+    t =   127.92s         Checking existence of `"cover-2026-12" Any`
+    t =   128.21s Waiting 5.0s for "cover-2026-12" Any to exist
+    t =   129.25s     Checking `Expect predicate `existsNoRetry == 1` for object "cover-2026-12" Any`
+    t =   129.25s         Checking existence of `"cover-2026-12" Any`
+    t =   129.34s Waiting 6.0s for "cover-2027-01" Any to exist
+    t =   130.39s     Checking `Expect predicate `existsNoRetry == 1` for object "cover-2027-01" Any`
+    t =   130.39s         Checking existence of `"cover-2027-01" Any`
+    t =   130.52s Waiting 5.0s for "cover-2027-01" Any to exist
+    t =   131.53s     Checking `Expect predicate `existsNoRetry == 1` for object "cover-2027-01" Any`
+    t =   131.54s         Checking existence of `"cover-2027-01" Any`
+    t =   133.14s Added attachment named 'library-covers'
+    t =   133.14s Waiting 6.0s for "cover-2026-12" Any to exist
+    t =   134.19s     Checking `Expect predicate `existsNoRetry == 1` for object "cover-2026-12" Any`
+    t =   134.19s         Checking existence of `"cover-2026-12" Any`
+    t =   134.27s Waiting 5.0s for "cover-2026-12" Any to exist
+    t =   135.31s     Checking `Expect predicate `existsNoRetry == 1` for object "cover-2026-12" Any`
+    t =   135.31s         Checking existence of `"cover-2026-12" Any`
+    t =   135.45s Find the "cover-2026-12" Any
+    t =   135.67s Tap "cover-2026-12" Button
+    t =   135.67s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   135.67s     Find the "cover-2026-12" Button
+    t =   135.81s     Check for interrupting elements affecting "cover-2026-12" Button
+    t =   135.91s         Wait for com.apple.springboard to idle
+    t =   135.98s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   135.98s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   136.06s     Synthesize event
+    t =   136.39s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   137.93s Waiting 5.0s for "Choose a picture" Button to exist
+    t =   138.93s     Checking `Expect predicate `existsNoRetry == 1` for object "Choose a picture" Button`
+    t =   138.93s         Checking existence of `"Choose a picture" Button`
+    t =   139.16s Get all elements bound by index for: Elements matching predicate 'label == "Cancel"'
+    t =   139.25s Tap Target Application 'io.github.mohammedalsaifm4.slidepace'[0.03, 0.03]
+    t =   139.25s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   139.25s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   139.35s     Check for interrupting elements affecting "SlidePace" Application
+    t =   139.50s         Wait for com.apple.springboard to idle
+    t =   139.56s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   139.56s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   139.56s     Synthesize event
+    t =   139.57s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   139.68s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   139.77s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   140.09s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   141.11s Find the NavigationBar (First Match)
+    t =   141.19s Checking existence of `"Covers" NavigationBar`
+    t =   141.25s Checking existence of `"BackButton" Button`
+    t =   141.32s Tap "BackButton" Button
+    t =   141.32s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   141.32s     Find the "BackButton" Button
+    t =   141.38s     Check for interrupting elements affecting "BackButton" Button
+    t =   141.47s         Wait for com.apple.springboard to idle
+    t =   141.51s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   141.51s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   141.52s     Synthesize event
+    t =   141.54s         Scroll element to visible
+    t =   141.54s         Find the "BackButton" Button
+    t =   141.62s         Computed hit point {-1, -1} after scrolling to visible
+    t =   142.00s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   144.07s Checking `Expect predicate `exists == 0` for object "Covers" NavigationBar`
+    t =   144.07s     Checking existence of `"Covers" NavigationBar`
+    t =   144.15s     Capturing element debug description
+    t =   145.05s Checking `Expect predicate `exists == 0` for object "Covers" NavigationBar`
+    t =   145.05s     Checking existence of `"Covers" NavigationBar`
+    t =   145.09s     Capturing element debug description
+    t =   146.05s Checking `Expect predicate `exists == 0` for object "Covers" NavigationBar`
+    t =   146.05s     Checking existence of `"Covers" NavigationBar`
+    t =   146.08s     Capturing element debug description
+    t =   146.08s Checking existence of `"Covers" NavigationBar`
+    t =   146.12s Checking existence of `"BackButton" Button`
+    t =   146.19s Tap "BackButton" Button
+    t =   146.19s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   146.19s     Find the "BackButton" Button
+    t =   146.27s     Check for interrupting elements affecting "BackButton" Button
+    t =   146.35s         Wait for com.apple.springboard to idle
+    t =   146.39s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   146.39s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   146.40s     Synthesize event
+    t =   146.73s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   148.58s Checking `Expect predicate `exists == 0` for object "Covers" NavigationBar`
+    t =   148.58s     Checking existence of `"Covers" NavigationBar`
+    t =   149.51s Waiting 6.0s for "settingsLibrary" Any to exist
+    t =   150.51s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsLibrary" Any`
+    t =   150.52s         Checking existence of `"settingsLibrary" Any`
+    t =   151.82s Waiting 5.0s for "settingsLibrary" Any to exist
+    t =   152.87s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsLibrary" Any`
+    t =   152.87s         Checking existence of `"settingsLibrary" Any`
+    t =   153.93s Find the "settingsLibrary" Any
+    t =   154.82s Tap "settingsLibrary" Button
+    t =   154.83s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   154.84s     Find the "settingsLibrary" Button
+    t =   155.84s     Check for interrupting elements affecting "settingsLibrary" Button
+    t =   156.08s         Wait for com.apple.springboard to idle
+    t =   156.21s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   156.22s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   156.30s     Synthesize event
+    t =   156.63s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   158.18s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =   158.18s     Find the "libraryState" Any
+    t =   158.60s     Capturing element debug description
+    t =   159.41s         Requesting snapshot of accessibility hierarchy for app with pid 49867
+    t =   159.70s         Requesting snapshot of accessibility hierarchy for app with pid 49867
+    t =   162.49s         Find: Descendants matching type Any
+    t =   162.50s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =   162.72s         Requesting snapshot of accessibility hierarchy for app with pid 49867
+    t =   165.02s         Find: Descendants matching type Any
+    t =   165.03s         Requesting snapshot of accessibility hierarchy for app with pid 49867
+    t =   183.22s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =   183.23s     Find the "libraryState" StaticText
+    t =   183.55s Waiting 20.0s for "Leave the library" Button to exist
+    t =   184.61s     Checking `Expect predicate `existsNoRetry == 1` for object "Leave the library" Button`
+    t =   184.62s         Checking existence of `"Leave the library" Button`
+    t =   186.58s Tap "Leave the library" Button
+    t =   186.58s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   186.59s     Find the "Leave the library" Button
+    t =   188.73s     Check for interrupting elements affecting "Leave the library" Button
+    t =   189.48s         Wait for com.apple.springboard to idle
+    t =   189.93s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   189.94s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =   189.98s     Synthesize event
+    t =   190.59s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   191.22s Waiting 6.0s for "settingsLibrary" Any to exist
+    t =   192.38s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsLibrary" Any`
+    t =   192.38s         Checking existence of `"settingsLibrary" Any`
+    t =   196.45s Waiting 9.0s for "settingsLibrary" Any to exist
+    t =   197.47s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsLibrary" Any`
+    t =   197.47s         Checking existence of `"settingsLibrary" Any`
+    t =   199.56s Tear Down
+Test Case '-[SlidePaceUITests.LibraryUITests testTheCoversAndTheSwitchesInSettings]' passed (199.762 seconds).
+Test Case '-[SlidePaceUITests.LibraryUITests testTheDoors]' started.
+    t =     0.00s Start Test at 2026-12-26 21:46:43.798
+    t =     0.01s Set Up
+    t =     0.01s     Setting device orientation to Portrait
+    t =     0.03s         Device orientation changed to Portrait
+    t =     0.44s         Interface orientation changed to Portrait
+    t =     0.45s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     0.91s         Wait for com.apple.springboard to idle
+    t =     1.39s     Setting device orientation to Landscape Left
+    t =     1.44s         Device orientation changed to Landscape Left
+    t =     1.68s         Interface orientation changed to Landscape Right
+    t =     1.69s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     2.89s         Wait for com.apple.springboard to idle
+    t =     3.02s Terminate io.github.mohammedalsaifm4.slidepace:49867
+    t =     4.10s Wait for io.github.mohammedalsaifm4.slidepace to become Not Running
+    t =     4.13s Open io.github.mohammedalsaifm4.slidepace
+    t =     4.13s     Launch io.github.mohammedalsaifm4.slidepace
+2026-12-26 21:46:49.182 xcodebuild[13303:41151] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-26 21:46:49.182 xcodebuild[13303:41151] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     9.82s         Setting up automation session
+    t =    12.00s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    17.45s Waiting 6.0s for "libraryButton" Any to exist
+    t =    18.50s     Checking `Expect predicate `existsNoRetry == 1` for object "libraryButton" Any`
+    t =    18.50s         Checking existence of `"libraryButton" Any`
+    t =    19.15s Waiting 5.0s for "libraryButton" Any to exist
+    t =    20.17s     Checking `Expect predicate `existsNoRetry == 1` for object "libraryButton" Any`
+    t =    20.17s         Checking existence of `"libraryButton" Any`
+    t =    20.42s Find the "libraryButton" Any
+    t =    21.31s Tap "libraryButton" Button
+    t =    21.31s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    21.31s     Find the "libraryButton" Button
+    t =    21.62s     Check for interrupting elements affecting "libraryButton" Button
+    t =    21.81s         Wait for com.apple.springboard to idle
+    t =    21.87s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    21.87s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    22.02s     Synthesize event
+    t =    22.35s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    26.44s Added attachment named 'doors-0'
+    t =    28.85s Added attachment named 'doors-1'
+    t =    31.11s Added attachment named 'doors-2'
+    t =    33.46s Added attachment named 'doors-3'
+    t =    35.90s Added attachment named 'doors-4'
+    t =    36.92s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =    36.92s     Find the "libraryState" Any
+    t =    37.13s     Capturing element debug description
+    t =    37.41s         Requesting snapshot of accessibility hierarchy for app with pid 56636
+    t =    37.99s         Requesting snapshot of accessibility hierarchy for app with pid 56636
+    t =    38.27s         Find: Descendants matching type Any
+    t =    38.28s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =    38.30s         Requesting snapshot of accessibility hierarchy for app with pid 56636
+    t =    38.61s         Find: Descendants matching type Any
+    t =    38.62s         Requesting snapshot of accessibility hierarchy for app with pid 56636
+    t =    59.98s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =    60.03s     Find the "libraryState" StaticText
+    t =    61.45s Checking `Expect predicate `label == "door"` for object "librarySound" Any`
+    t =    61.45s     Find the "librarySound" Any
+    t =    61.53s Waiting 20.0s for "Books I read" Button to exist
+    t =    62.57s     Checking `Expect predicate `existsNoRetry == 1` for object "Books I read" Button`
+    t =    62.61s         Checking existence of `"Books I read" Button`
+    t =    66.79s Tap "Books I read" Button
+    t =    66.79s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    66.80s     Find the "Books I read" Button
+    t =    67.63s     Check for interrupting elements affecting "Books I read" Button
+    t =    68.18s         Wait for com.apple.springboard to idle
+    t =    68.60s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    68.60s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    68.62s     Synthesize event
+    t =    69.16s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    75.90s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =    75.90s     Find the "libraryState" Any
+    t =    76.65s Added attachment named 'books-shelf-empty'
+    t =    76.66s Waiting 20.0s for "The months" Button to exist
+    t =    77.68s     Checking `Expect predicate `existsNoRetry == 1` for object "The months" Button`
+    t =    77.68s         Checking existence of `"The months" Button`
+    t =    79.89s Tap "The months" Button
+    t =    79.89s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    79.89s     Find the "The months" Button
+    t =    83.08s     Check for interrupting elements affecting "The months" Button
+    t =    83.31s         Wait for com.apple.springboard to idle
+    t =    83.36s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    83.36s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    83.37s     Synthesize event
+    t =    83.68s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    88.74s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =    88.74s     Find the "libraryState" Any
+    t =    89.02s Waiting 20.0s for "Leave the library" Button to exist
+    t =    90.06s     Checking `Expect predicate `existsNoRetry == 1` for object "Leave the library" Button`
+    t =    90.06s         Checking existence of `"Leave the library" Button`
+    t =    90.97s Tap "Leave the library" Button
+    t =    90.97s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    90.98s     Find the "Leave the library" Button
+    t =    91.75s     Check for interrupting elements affecting "Leave the library" Button
+    t =    91.96s         Wait for com.apple.springboard to idle
+    t =    92.01s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    92.01s Ignoring failure to get hierarchy for remote element in process 26084 (Error getting main window kAXErrorServerNotFound)
+    t =    92.01s     Synthesize event
+    t =    92.34s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    92.48s Waiting 6.0s for "dayStart" Any to exist
+    t =    93.57s     Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =    93.57s         Checking existence of `"dayStart" Any`
+    t =    94.26s Waiting 9.0s for "dayStart" Any to exist
+    t =    95.31s     Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =    95.31s         Checking existence of `"dayStart" Any`
+    t =    95.80s Tear Down
+Test Case '-[SlidePaceUITests.LibraryUITests testTheDoors]' passed (96.045 seconds).
+Test Suite 'LibraryUITests' failed at 2026-12-26 21:48:19.840.
+	 Executed 6 tests, with 1 failure (0 unexpected) in 1423.228 (1423.250) seconds
+Test Suite 'SlidePaceUITests.xctest' failed at 2026-12-26 21:48:19.844.
+	 Executed 6 tests, with 1 failure (0 unexpected) in 1423.228 (1423.254) seconds
+Test Suite 'Selected tests' failed at 2026-12-26 21:48:19.846.
+	 Executed 6 tests, with 1 failure (0 unexpected) in 1423.228 (1423.257) seconds
+2026-12-26 21:49:06.871 xcodebuild[13303:41151] [MT] IDETestOperationsObserverDebug: 1521.930 elapsed -- Testing started completed.
+2026-12-26 21:49:06.872 xcodebuild[13303:41151] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-26 21:49:06.872 xcodebuild[13303:41151] [MT] IDETestOperationsObserverDebug: 1521.930 sec, +1521.930 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+Failing tests:
+	LibraryUITests.testABookFromTheShelfAndBack()
+
+** TEST EXECUTE FAILED **
+
+Testing started
