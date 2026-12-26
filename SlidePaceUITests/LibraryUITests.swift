@@ -17,6 +17,21 @@ final class LibraryUITests: SlidePaceUITestCase {
         b.tap()
     }
 
+    /// A closed book in his hand comes to rest after a while. The page must hear the finger then as well as before.
+    func testABookAtRest() {
+        launch(extra: ["-seedDemo", "-demoStops"])
+        tap("libraryButton")
+        waitState("shelf", timeout: 300)
+        let p = label("libraryBook").split(separator: " ").compactMap { Double($0) }
+        guard p.count == 2 else { XCTFail(label("libraryBook")); return }
+        at(p[0], p[1]).tap()
+        waitState("closed 2026-12")
+        sleep(100)
+        shot("library-at-rest")
+        press("Back on the shelf")
+        waitState("shelf", timeout: 90)
+    }
+
     func testABookFromTheShelfAndBack() {
         launch(extra: ["-seedDemo", "-demoStops"])
         shot("home-with-library")
