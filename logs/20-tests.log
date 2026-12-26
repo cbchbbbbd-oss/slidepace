@@ -1,0 +1,829 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project SlidePace.xcodeproj -scheme SlidePace -destination id=6F14B2B3-F659-4241-8E83-7729AB850C82 -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:SlidePaceTests" -test-timeouts-enabled YES -default-test-execution-time-allowance 2400 -maximum-test-execution-time-allowance 2700 -resultBundlePath /Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+Writing result bundle at path:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:6F14B2B3-F659-4241-8E83-7729AB850C82, OS:26.5, name:SlidePaceTest }
+{ platform:iOS Simulator, arch:x86_64, id:6F14B2B3-F659-4241-8E83-7729AB850C82, OS:26.5, name:SlidePaceTest }
+2026-12-26 20:36:16.283502+0000 SlidePace[11955:38852] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-26 20:36:16.285060+0000 SlidePace[11955:38852] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-26 20:36:16.632346+0000 SlidePace[11955:38852] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-26 20:36:16.633034+0000 SlidePace[11955:38852] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-26 20:36:16.693961+0000 SlidePace[11955:38852] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-26 20:36:16.694613+0000 SlidePace[11955:38852] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-26 20:36:16.813924+0000 SlidePace[11955:38852] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-26 20:36:16.814472+0000 SlidePace[11955:38852] [SwiftUI] Invalid frame dimension (negative or non-finite).
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+2026-12-26 20:36:17.093267+0000 SlidePace[11955:38852] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-26 20:36:17.510745+0000 SlidePace[11955:38852] fopen failed for data file: errno = 2 (No such file or directory)
+Test Suite 'All tests' started at 2026-12-26 20:36:20.016.
+Test Suite 'SlidePaceTests.xctest' started at 2026-12-26 20:36:20.017.
+Test Suite 'CardPictureTests' started at 2026-12-26 20:36:20.017.
+Test Case '-[SlidePaceTests.CardPictureTests testEveryPictureFitsOnTheCard]' started.
+Test Case '-[SlidePaceTests.CardPictureTests testEveryPictureFitsOnTheCard]' passed (0.695 seconds).
+Test Case '-[SlidePaceTests.CardPictureTests testEveryWorldBehindTheCardFits]' started.
+Test Case '-[SlidePaceTests.CardPictureTests testEveryWorldBehindTheCardFits]' passed (0.053 seconds).
+Test Suite 'CardPictureTests' passed at 2026-12-26 20:36:20.769.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.748 (0.752) seconds
+Test Suite 'CountdownTests' started at 2026-12-26 20:36:20.770.
+Test Case '-[SlidePaceTests.CountdownTests testAFullThreeHourCountdownIsAMarathonAndAShortOneIsNot]' started.
+Test Case '-[SlidePaceTests.CountdownTests testAFullThreeHourCountdownIsAMarathonAndAShortOneIsNot]' passed (0.024 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testASessionGoesOnAfterTheAppWasClosed]' started.
+2026-12-26 20:36:24.978783+0000 SlidePace[11955:38852] [plugin] AddInstanceForFactory: No factory registered for id <CFUUID 0x117eff2a0> F8BB1C28-BAE8-11D6-9C31-00039315CD46
+2026-12-26 20:36:25.102632+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.CountdownTests testASessionGoesOnAfterTheAppWasClosed]' passed (5.398 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testAStopwatchAsksAboutTheTimeItWasClosed]' started.
+Test Case '-[SlidePaceTests.CountdownTests testAStopwatchAsksAboutTheTimeItWasClosed]' passed (0.016 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testButtonsOutsideTheAppReachTheSession]' started.
+2026-12-26 20:36:26.245617+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.CountdownTests testButtonsOutsideTheAppReachTheSession]' passed (0.069 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testCountdownRunsToZeroRingsOnceAndStandsStill]' started.
+Test Case '-[SlidePaceTests.CountdownTests testCountdownRunsToZeroRingsOnceAndStandsStill]' passed (0.007 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testCountdownsSurviveTheLogTheBackupAndSanad]' started.
+Test Case '-[SlidePaceTests.CountdownTests testCountdownsSurviveTheLogTheBackupAndSanad]' passed (0.018 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testEveryChallengeCanBeWonAndHasWordsAndAPicture]' started.
+Test Case '-[SlidePaceTests.CountdownTests testEveryChallengeCanBeWonAndHasWordsAndAPicture]' passed (0.021 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testFifteenMoreMinutesFromTheCard]' started.
+2026-12-26 20:36:26.345092+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:36:26.617732+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1755  ReadPListFile: unable to open stream for LoudnessManager plist
+2026-12-26 20:36:26.618087+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1261  GetHardwarePlatformKey: cannot get acoustic ID
+2026-12-26 20:36:26.618779+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:36:26.619117+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.CountdownTests testFifteenMoreMinutesFromTheCard]' passed (0.407 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testLengthsStayBetweenFiveMinutesAndThreeHours]' started.
+Test Case '-[SlidePaceTests.CountdownTests testLengthsStayBetweenFiveMinutesAndThreeHours]' passed (0.006 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testMakingItLongerKeepsWhatWasReached]' started.
+Test Case '-[SlidePaceTests.CountdownTests testMakingItLongerKeepsWhatWasReached]' passed (0.006 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testPausingMovesTheBellAndStoppingEarlyIsRemembered]' started.
+Test Case '-[SlidePaceTests.CountdownTests testPausingMovesTheBellAndStoppingEarlyIsRemembered]' passed (0.008 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testStoppingEarlyCountsAsTimeButEarnsNothing]' started.
+Test Case '-[SlidePaceTests.CountdownTests testStoppingEarlyCountsAsTimeButEarnsNothing]' passed (0.015 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testStudyWithoutASubjectAndChoosingOneAtTheEnd]' started.
+2026-12-26 20:36:26.930267+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:36:26.954388+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:36:26.954506+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:36:26.989672+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:36:27.026078+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.CountdownTests testStudyWithoutASubjectAndChoosingOneAtTheEnd]' passed (0.196 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testTheBellRingsUnlessMutedOrLate]' started.
+2026-12-26 20:36:27.139585+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:36:27.151503+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:36:27.151689+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:36:27.179087+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:36:27.203768+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:36:27.240170+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.CountdownTests testTheBellRingsUnlessMutedOrLate]' passed (0.210 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testTheCardFitsInEveryState]' started.
+2026-12-26 20:36:29.075444+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<CircularUIKitProgressView>.
+2026-12-26 20:36:29.828411+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<CircularUIKitProgressView>.
+2026-12-26 20:36:30.093168+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<CircularUIKitProgressView>.
+2026-12-26 20:36:30.472950+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<CircularUIKitProgressView>.
+2026-12-26 20:36:30.532953+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<CircularUIKitProgressView>.
+2026-12-26 20:36:30.581152+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<CircularUIKitProgressView>.
+2026-12-26 20:36:31.017833+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<CircularUIKitProgressView>.
+2026-12-26 20:36:31.070882+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<CircularUIKitProgressView>.
+2026-12-26 20:36:31.120035+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<CircularUIKitProgressView>.
+Test Case '-[SlidePaceTests.CountdownTests testTheCardFitsInEveryState]' passed (3.899 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testTheCardSaysWhereYouStand]' started.
+Test Case '-[SlidePaceTests.CountdownTests testTheCardSaysWhereYouStand]' passed (0.007 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testTheDayIsSharedBetweenSubjectsAndSplitAtMidnight]' started.
+Test Case '-[SlidePaceTests.CountdownTests testTheDayIsSharedBetweenSubjectsAndSplitAtMidnight]' passed (0.010 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testTheFloatingWindowKnowsTheCountdown]' started.
+Test Case '-[SlidePaceTests.CountdownTests testTheFloatingWindowKnowsTheCountdown]' passed (0.035 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testTheFloatingWindowStaysOffUntilAskedFor]' started.
+Test Case '-[SlidePaceTests.CountdownTests testTheFloatingWindowStaysOffUntilAskedFor]' passed (0.022 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testTheMinuteClockMovesByItself]' started.
+2026-12-26 20:36:31.404014+0000 SlidePace[11955:40728] [Common] -[PGPictureInPictureProxy (0x1191f6400) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x117df46e0> connection to service with pid 1722 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process.}
+2026-12-26 20:36:31.420284+0000 SlidePace[11955:40724] [Common] -[PGPictureInPictureProxy (0x11d44c000) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x117df5cc0> connection to service with pid 1722 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain C2026-12-26 20:36:31.431484+0000 SlidePace[11955:40904] [Common] -[PGPictureInPictureProxy (0x11d44cd80) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x117df73e0> connection to service with pid 1722 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process.}
+2026-12-26 20:36:31.434080+0000 SlidePace[11955:40728] [Common] -[PGPictureInPictureProxy (0x11d44d200) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x117df7840> connection to service with pid 1722 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service wiode=4099 "The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process.}
+2026-12-26 20:36:31.424446+0000 SlidePace[11955:39742] [Common] -[PGPictureInPictureProxy (0x11d44c480) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x117df6f80> connection to service with pid 1722 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process.}
+th pid 1722 named com.apple.pegasus was invalidated from this process.}
+2026-12-26 20:36:31.438604+0000 SlidePace[11955:39749] [Common] -[PGPictureInPictureProxy (0x11d44d680) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x117df7a20> connection to service with pid 1722 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process.}
+Test Case '-[SlidePaceTests.CountdownTests testTheMinuteClockMovesByItself]' passed (0.698 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testTheMinuteClockMovesOnlyWhenTheMinuteIsAnotherOne]' started.
+Test Case '-[SlidePaceTests.CountdownTests testTheMinuteClockMovesOnlyWhenTheMinuteIsAnotherOne]' passed (0.005 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testTheNewPanelsInNarrowWindows]' started.
+2026-12-26 20:36:32.195013+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of UIButton.
+2026-12-26 20:36:32.195530+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of UIButton.
+2026-12-26 20:36:32.766689+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of UIButton.
+2026-12-26 20:36:32.767168+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of UIButton.
+2026-12-26 20:36:32.982694+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of UIButton.
+2026-12-26 20:36:32.983180+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of UIButton.
+2026-12-26 20:36:33.101275+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of UIButton.
+2026-12-26 20:36:33.101734+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of UIButton.
+Test Case '-[SlidePaceTests.CountdownTests testTheNewPanelsInNarrowWindows]' passed (1.252 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testTheSameDayAlwaysGivesTheSameChallenges]' started.
+Test Case '-[SlidePaceTests.CountdownTests testTheSameDayAlwaysGivesTheSameChallenges]' passed (0.006 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testWinningEveryChallengeGivesTheCrown]' started.
+Test Case '-[SlidePaceTests.CountdownTests testWinningEveryChallengeGivesTheCrown]' passed (0.033 seconds).
+Test Suite 'CountdownTests' passed at 2026-12-26 20:36:33.258.
+	 Executed 24 tests, with 0 failures (0 unexpected) in 12.370 (12.488) seconds
+Test Suite 'EngineTests' started at 2026-12-26 20:36:33.259.
+Test Case '-[SlidePaceTests.EngineTests testAccidentalDoubleTapIsIgnored]' started.
+Test Case '-[SlidePaceTests.EngineTests testAccidentalDoubleTapIsIgnored]' passed (0.002 seconds).
+Test Case '-[SlidePaceTests.EngineTests testAlertFiresExactlyOnceWhenSlideTimeIsUp]' started.
+Test Case '-[SlidePaceTests.EngineTests testAlertFiresExactlyOnceWhenSlideTimeIsUp]' passed (0.002 seconds).
+Test Case '-[SlidePaceTests.EngineTests testCountdownStartsAtTargetAndCountsDown]' started.
+Test Case '-[SlidePaceTests.EngineTests testCountdownStartsAtTargetAndCountsDown]' passed (0.002 seconds).
+Test Case '-[SlidePaceTests.EngineTests testFinishKeepsLastSlideOnlyIfItWasReallyStudied]' started.
+Test Case '-[SlidePaceTests.EngineTests testFinishKeepsLastSlideOnlyIfItWasReallyStudied]' passed (0.001 seconds).
+Test Case '-[SlidePaceTests.EngineTests testFormatting]' started.
+Test Case '-[SlidePaceTests.EngineTests testFormatting]' passed (0.001 seconds).
+Test Case '-[SlidePaceTests.EngineTests testLoweringTargetBelowElapsedDoesNotBeepButShowsOvertime]' started.
+Test Case '-[SlidePaceTests.EngineTests testLoweringTargetBelowElapsedDoesNotBeepButShowsOvertime]' passed (0.000 seconds).
+Test Case '-[SlidePaceTests.EngineTests testPausedSessionNeverAlerts]' started.
+Test Case '-[SlidePaceTests.EngineTests testPausedSessionNeverAlerts]' passed (0.001 seconds).
+Test Case '-[SlidePaceTests.EngineTests testPauseStopsTheClockAndTapResumes]' started.
+Test Case '-[SlidePaceTests.EngineTests testPauseStopsTheClockAndTapResumes]' passed (0.004 seconds).
+Test Case '-[SlidePaceTests.EngineTests testRepeatReminderWhileOver]' started.
+Test Case '-[SlidePaceTests.EngineTests testRepeatReminderWhileOver]' passed (0.001 seconds).
+Test Case '-[SlidePaceTests.EngineTests testSnapshotTurnsIntoRecoveredSession]' started.
+Test Case '-[SlidePaceTests.EngineTests testSnapshotTurnsIntoRecoveredSession]' passed (0.002 seconds).
+Test Case '-[SlidePaceTests.EngineTests testTapRecordsSlideAndRestartsTimer]' started.
+Test Case '-[SlidePaceTests.EngineTests testTapRecordsSlideAndRestartsTimer]' passed (0.001 seconds).
+Test Case '-[SlidePaceTests.EngineTests testTargetIsClampedToQuarterMinutes]' started.
+Test Case '-[SlidePaceTests.EngineTests testTargetIsClampedToQuarterMinutes]' passed (0.000 seconds).
+Test Case '-[SlidePaceTests.EngineTests testUndoRestoresPreviousSlideWithoutBeepingAgain]' started.
+Test Case '-[SlidePaceTests.EngineTests testUndoRestoresPreviousSlideWithoutBeepingAgain]' passed (0.001 seconds).
+Test Case '-[SlidePaceTests.EngineTests testUndoToASlideThatRanOverWithoutBeepingBeepsOnce]' started.
+Test Case '-[SlidePaceTests.EngineTests testUndoToASlideThatRanOverWithoutBeepingBeepsOnce]' passed (0.001 seconds).
+Test Suite 'EngineTests' passed at 2026-12-26 20:36:33.351.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.018 (0.092) seconds
+Test Suite 'FeatTests' started at 2026-12-26 20:36:33.351.
+Test Case '-[SlidePaceTests.FeatTests testBothSetsHoldEveryPicture]' started.
+Test Case '-[SlidePaceTests.FeatTests testBothSetsHoldEveryPicture]' passed (0.120 seconds).
+Test Case '-[SlidePaceTests.FeatTests testEachOneCanBeWon]' started.
+Test Case '-[SlidePaceTests.FeatTests testEachOneCanBeWon]' passed (0.099 seconds).
+Test Case '-[SlidePaceTests.FeatTests testLecturesExamsAndThePile]' started.
+Test Case '-[SlidePaceTests.FeatTests testLecturesExamsAndThePile]' passed (0.093 seconds).
+Test Case '-[SlidePaceTests.FeatTests testOneSettingChangesEveryPicture]' started.
+Test Case '-[SlidePaceTests.FeatTests testOneSettingChangesEveryPicture]' passed (0.030 seconds).
+Test Case '-[SlidePaceTests.FeatTests testYearsFromForestWinNothing]' started.
+Test Case '-[SlidePaceTests.FeatTests testYearsFromForestWinNothing]' passed (0.046 seconds).
+Test Suite 'FeatTests' passed at 2026-12-26 20:36:33.741.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.387 (0.390) seconds
+Test Suite 'FloatingTests' started at 2026-12-26 20:36:33.741.
+Test Case '-[SlidePaceTests.FloatingTests testFrameRendersAtFloatingSizeWithVisibleContent]' started.
+Test Case '-[SlidePaceTests.FloatingTests testFrameRendersAtFloatingSizeWithVisibleContent]' passed (0.125 seconds).
+Test Case '-[SlidePaceTests.FloatingTests testPlaybackDelegateAnswers]' started.
+Test Case '-[SlidePaceTests.FloatingTests testPlaybackDelegateAnswers]' passed (0.017 seconds).
+Test Case '-[SlidePaceTests.FloatingTests testWindowPlayPauseButtonMeansNextSlideOrResume]' started.
+Test Case '-[SlidePaceTests.FloatingTests testWindowPlayPauseButtonMeansNextSlideOrResume]' passed (0.021 seconds).
+Test Suite 'FloatingTests' passed at 2026-12-26 20:36:33.950.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.164 (0.209) seconds
+Test Suite 'ForestTests' started at 2026-12-26 20:36:33.950.
+Test Case '-[SlidePaceTests.ForestTests testAnAnswerCutShortIsCompletedPieceByPiece]' started.
+2026-12-26 20:36:34.000033+0000 SlidePace[11955:40728] [Common] -[PGPictureInPictureProxy (0x11d44c180) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x11d6a5040> connection to service with pid 1722 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process.}
+Test Case '-[SlidePaceTests.ForestTests testAnAnswerCutShortIsCompletedPieceByPiece]' passed (1.382 seconds).
+Test Case '-[SlidePaceTests.ForestTests testARealGapIsSaidPlainly]' started.
+Test Case '-[SlidePaceTests.ForestTests testARealGapIsSaidPlainly]' passed (0.156 seconds).
+Test Case '-[SlidePaceTests.ForestTests testATreeSentBeforeTheConnectionDroppedIsNotSentAgain]' started.
+Test Case '-[SlidePaceTests.ForestTests testATreeSentBeforeTheConnectionDroppedIsNotSentAgain]' passed (0.037 seconds).
+Test Case '-[SlidePaceTests.ForestTests testForestPageAnswers]' started.
+Test Case '-[SlidePaceTests.ForestTests testForestPageAnswers]' passed (0.012 seconds).
+Test Case '-[SlidePaceTests.ForestTests testLongSessionsGrowSeveralTreesAndNothingIsMissing]' started.
+Test Case '-[SlidePaceTests.ForestTests testLongSessionsGrowSeveralTreesAndNothingIsMissing]' passed (0.030 seconds).
+Test Case '-[SlidePaceTests.ForestTests testNewSessionsArePlantedWithTagAndSplitIntoTwoHourTrees]' started.
+Test Case '-[SlidePaceTests.ForestTests testNewSessionsArePlantedWithTagAndSplitIntoTwoHourTrees]' passed (0.036 seconds).
+Test Case '-[SlidePaceTests.ForestTests testSameHourInBothAppsCountsOnce]' started.
+Test Case '-[SlidePaceTests.ForestTests testSameHourInBothAppsCountsOnce]' passed (0.041 seconds).
+Test Case '-[SlidePaceTests.ForestTests testShortSessionsOfADayBecomeOneTree]' started.
+Test Case '-[SlidePaceTests.ForestTests testShortSessionsOfADayBecomeOneTree]' passed (0.040 seconds).
+Test Case '-[SlidePaceTests.ForestTests testSignInImportsHistoryOnceAndMapsTags]' started.
+Test Case '-[SlidePaceTests.ForestTests testSignInImportsHistoryOnceAndMapsTags]' passed (0.042 seconds).
+Test Case '-[SlidePaceTests.ForestTests testSignInOnForestsPageRenewsItsPass]' started.
+Test Case '-[SlidePaceTests.ForestTests testSignInOnForestsPageRenewsItsPass]' passed (0.067 seconds).
+Test Case '-[SlidePaceTests.ForestTests testTokenParsing]' started.
+Test Case '-[SlidePaceTests.ForestTests testTokenParsing]' passed (0.009 seconds).
+Test Case '-[SlidePaceTests.ForestTests testWrongPasswordIsRefused]' started.
+Test Case '-[SlidePaceTests.ForestTests testWrongPasswordIsRefused]' passed (0.007 seconds).
+Test Suite 'ForestTests' passed at 2026-12-26 20:36:35.815.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 1.859 (1.864) seconds
+Test Suite 'LaptopTests' started at 2026-12-26 20:36:35.815.
+Test Case '-[SlidePaceTests.LaptopTests testTheFileOfTheLaptopIsUnderstood]' started.
+Test Case '-[SlidePaceTests.LaptopTests testTheFileOfTheLaptopIsUnderstood]' passed (0.301 seconds).
+Test Case '-[SlidePaceTests.LaptopTests testTheLaptopCountsTheSame]' started.
+Test Case '-[SlidePaceTests.LaptopTests testTheLaptopCountsTheSame]' passed (0.198 seconds).
+Test Case '-[SlidePaceTests.LaptopTests testTheSquareForTheLaptop]' started.
+2026-12-26 20:36:36.497409+0000 SlidePace[11955:38852] The filter 'CIPortraitEffectSpillCorrection' is not implemented in the bundle at /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreImage/PortraitFilters.cifilter.
+Test Case '-[SlidePaceTests.LaptopTests testTheSquareForTheLaptop]' passed (12.786 seconds).
+Test Suite 'LaptopTests' passed at 2026-12-26 20:36:49.103.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 13.286 (13.287) seconds
+Test Suite 'LayoutRenderTests' started at 2026-12-26 20:36:49.103.
+Test Case '-[SlidePaceTests.LayoutRenderTests testFullScreen]' started.
+2026-12-26 20:36:49.226307+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:36:49.574205+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<LiveWorld>.
+2026-12-26 20:36:49.581551+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<FloatingPreview>.
+Test Case '-[SlidePaceTests.LayoutRenderTests testFullScreen]' passed (1.019 seconds).
+Test Case '-[SlidePaceTests.LayoutRenderTests testFullScreenLandscape]' started.
+2026-12-26 20:36:50.300838+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:36:50.363027+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<LiveWorld>.
+2026-12-26 20:36:50.363546+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<FloatingPreview>.
+Test Case '-[SlidePaceTests.LayoutRenderTests testFullScreenLandscape]' passed (0.512 seconds).
+Test Case '-[SlidePaceTests.LayoutRenderTests testNarrowWindow]' started.
+2026-12-26 20:36:50.646197+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:36:50.692866+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<LiveWorld>.
+2026-12-26 20:36:50.693411+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<FloatingPreview>.
+Test Case '-[SlidePaceTests.LayoutRenderTests testNarrowWindow]' passed (0.432 seconds).
+Test Case '-[SlidePaceTests.LayoutRenderTests testSlideOverWidth]' started.
+2026-12-26 20:36:51.080766+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:36:51.126345+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<LiveWorld>.
+2026-12-26 20:36:51.127130+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<FloatingPreview>.
+Test Case '-[SlidePaceTests.LayoutRenderTests testSlideOverWidth]' passed (0.170 seconds).
+Test Suite 'LayoutRenderTests' passed at 2026-12-26 20:36:51.239.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 2.134 (2.136) seconds
+Test Suite 'LibraryTests' started at 2026-12-26 20:36:51.362.
+Test Case '-[SlidePaceTests.LibraryTests testACoverOfYourOwn]' started.
+Test Case '-[SlidePaceTests.LibraryTests testACoverOfYourOwn]' passed (0.121 seconds).
+Test Case '-[SlidePaceTests.LibraryTests testANewChapterIsShownUntilItIsRead]' started.
+Test Case '-[SlidePaceTests.LibraryTests testANewChapterIsShownUntilItIsRead]' passed (0.017 seconds).
+Test Case '-[SlidePaceTests.LibraryTests testEveryBookHasANameOfItsOwn]' started.
+Test Case '-[SlidePaceTests.LibraryTests testEveryBookHasANameOfItsOwn]' passed (0.029 seconds).
+Test Case '-[SlidePaceTests.LibraryTests testItRingsOnMondayAndOnTheFirst]' started.
+Test Case '-[SlidePaceTests.LibraryTests testItRingsOnMondayAndOnTheFirst]' passed (0.026 seconds).
+Test Case '-[SlidePaceTests.LibraryTests testOnlyWhatWasStudiedSinceDecemberGoesIn]' started.
+Test Case '-[SlidePaceTests.LibraryTests testOnlyWhatWasStudiedSinceDecemberGoesIn]' passed (0.026 seconds).
+Test Case '-[SlidePaceTests.LibraryTests testTheFirstBookIsDecember2026AndEveryWeekIsAChapter]' started.
+Test Case '-[SlidePaceTests.LibraryTests testTheFirstBookIsDecember2026AndEveryWeekIsAChapter]' passed (0.006 seconds).
+Test Case '-[SlidePaceTests.LibraryTests testThePagesGetTheirFilesAndNothingElse]' started.
+Test Case '-[SlidePaceTests.LibraryTests testThePagesGetTheirFilesAndNothingElse]' passed (0.015 seconds).
+Test Case '-[SlidePaceTests.LibraryTests testTheSmallCovers]' started.
+Test Case '-[SlidePaceTests.LibraryTests testTheSmallCovers]' passed (2.892 seconds).
+Test Case '-[SlidePaceTests.LibraryTests testTheWholeLibraryRuns]' started.
+2026-12-26 20:36:55.152786+0000 SlidePace[11955:40728] [default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: 811BBD53-4814-43BE-BBF6-856714BEF36A])
+2026-12-26 20:36:57.528200+0000 SlidePace[11955:38852] [ResourceLoadStatistics] Failed to request storage access quirks from WebPrivacy.
+2026-12-26 20:36:57.528352+0000 SlidePace[11955:38852] [ResourceLoadStatistics] Failed to request storage access user agent string quirks from WebPrivacy.
+2026-12-26 20:36:57.528529+0000 SlidePace[11955:38852] [ResourceLoadStatistics] Failed to request query parameters from WebPrivacy.
+2026-12-26 20:36:57.529851+0000 SlidePace[11955:38852] [ResourceLoadStatistics] Failed to request known fingerprinting scripts from WebPrivacy: Error Domain=WebPrivacyErrorDomain Code=1001 "List data not found" UserInfo={NSLocalizedDescription=List data not found}
+2026-12-26 20:36:57.539322+0000 SlidePace[11955:44174] [ResourceLoadStatistics] WebContent[13826] Unable to filter tracking query parameters (missing data)
+2026-12-26 20:37:01.554345+0000 SlidePace[11955:44174] [ResourceLoadStatistics] WebContent[13826] Unable to hide query parameters from script (missing data)
+2026-12-26 20:37:01.565866+0000 SlidePace[11955:38852] [ResourceLoadStatistics] Failed to request allowed query parameters from WebPrivacy.
+2026-12-26 20:37:01.783397+0000 SlidePace[11955:38852] [ResourceLoadStatistics] Failed to request restricted opener domains from WebPrivacy
+2026-12-26 20:37:01.911726+0000 SlidePace[11955:44174] [com.apple.WebKit.WebContent] WebContent[13826] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-26 20:37:01.913920+0000 SlidePace[11955:44174] [com.apple.WebKit.WebContent] WebContent[13826] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-26 20:37:01.914513+0000 SlidePace[11955:44174] [com.apple.WebKit.WebContent] WebContent[13826] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-26 20:37:01.914944+0000 SlidePace[11955:44174] [com.apple.WebKit.WebContent] WebContent[13826] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-26 20:37:02.044546+0000 SlidePace[11955:44174] [com.apple.WebKit.WebContent] WebContent[13826] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-26 20:37:02.044674+0000 SlidePace[11955:44174] [com.apple.WebKit.WebContent] WebContent[13826] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-26 20:37:02.044810+0000 SlidePace[11955:44174] [com.apple.WebKit.WebContent] WebContent[13826] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-26 20:37:02.044889+0000 SlidePace[11955:44174] [com.apple.WebKit.WebContent] WebContent[13826] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-26 20:37:02.045003+0000 SlidePace[11955:44174] [com.apple.WebKit.WebContent] WebContent[13826] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-26 20:37:02.045191+0000 SlidePace[11955:44174] [com.apple.WebKit.WebContent] WebContent[13826] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-26 20:37:02.059843+0000 SlidePace[11955:44174] [com.apple.WebKit.WebContent] WebContent[13826] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-26 20:37:02.060005+0000 SlidePace[11955:44174] [com.apple.WebKit.WebContent] WebContent[13826] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-26 20:37:07.175130+0000 SlidePace[11955:44174] [com.apple.WebKit.WebContent] WebContent[13826] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-26 20:37:17.077633+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:17.077897+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:17.526990+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:17.527337+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:17.535006+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:17.535231+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:17.535407+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:17.535496+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:17.886393+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:17.886534+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:17.891091+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:17.891221+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:17.894096+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:17.894208+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:17.894356+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:17.894426+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:18.285968+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:18.286132+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:18.286300+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:18.286383+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:18.668423+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:18.668700+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:18.673401+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:18.673574+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:18.678225+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:18.678497+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:18.678719+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:18.678817+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+library: WebGL 2.0 | 13
+2026-12-26 20:37:23.797959+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:23.798276+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:23.804852+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:23.805252+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:23.810421+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:23.810794+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:23.811525+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:23.842438+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:25.634698+0000 SlidePace[11955:44174] [com.apple.WebKit.WebContent] WebContent[13826] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-26 20:37:25.635264+0000 SlidePace[11955:44174] [com.apple.WebKit.WebContent] WebContent[13826] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-26 20:37:25.635824+0000 SlidePace[11955:44174] [com.apple.WebKit.WebContent] WebContent[13826] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-26 20:37:25.636069+0000 SlidePace[11955:44174] [com.apple.WebKit.WebContent] WebContent[13826] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-26 20:37:25.636340+0000 SlidePace[11955:44174] [com.apple.WebKit.WebContent] WebContent[13826] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-26 20:37:25.636595+0000 SlidePace[11955:44174] [com.apple.WebKit.WebContent] WebContent[13826] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-26 20:37:26.021966+0000 SlidePace[11955:44174] [com.apple.WebKit.WebContent] WebContent[13826] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-26 20:37:26.022312+0000 SlidePace[11955:44174] [com.apple.WebKit.WebContent] WebContent[13826] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-26 20:37:26.023016+0000 SlidePace[11955:44174] [com.apple.WebKit.WebContent] WebContent[13826] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-26 20:37:26.023480+0000 SlidePace[11955:44174] [com.apple.WebKit.WebContent] WebContent[13826] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-26 20:37:29.737908+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:29.738433+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:29.746024+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:29.746195+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:29.751532+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:29.751649+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:29.751798+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:29.751869+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:32.171355+0000 SlidePace[11955:44174] [com.apple.WebKit.WebContent] WebContent[13826] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-26 20:37:35.952049+0000 SlidePace[11955:44174] [com.apple.WebKit.WebContent] WebContent[13826] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-26 20:37:36.106559+0000 SlidePace[11955:44174] [com.apple.WebKit.WebContent] WebContent[13826] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-26 20:37:36.236143+0000 SlidePace[11955:44174] [com.apple.WebKit.WebContent] WebContent[13826] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-26 20:37:41.577457+0000 SlidePace[11955:44174] [com.apple.WebKit.WebContent] WebContent[13826] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-26 20:37:41.697807+0000 SlidePace[11955:44174] [com.apple.WebKit.WebContent] WebContent[13826] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-26 20:37:45.368385+0000 SlidePace[11955:44174] [com.apple.WebKit.WebContent] WebContent[13826] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-26 20:37:47.037995+0000 SlidePace[11955:44174] [com.apple.WebKit.WebContent] WebContent[13826] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+library pages: {"bad":[],"pages":60,"chapters":4}
+2026-12-26 20:37:47.771918+0000 SlidePace[11955:44174] [ProcessSuspension] WebContent[13826] 0x10d05c100 - [sessionID=1] WebProcess::updateFreezerStatus: isFreezable=1, error=-1
+Test Case '-[SlidePaceTests.LibraryTests testTheWholeLibraryRuns]' passed (53.354 seconds).
+Test Case '-[SlidePaceTests.LibraryTests testWhatWasStudiedOnTheLaptopComesIn]' started.
+Test Case '-[SlidePaceTests.LibraryTests testWhatWasStudiedOnTheLaptopComesIn]' passed (0.220 seconds).
+Test Suite 'LibraryTests' passed at 2026-12-26 20:37:48.073.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 56.706 (56.712) seconds
+Test Suite 'OwnPicturesTests' started at 2026-12-26 20:37:48.074.
+Test Case '-[SlidePaceTests.OwnPicturesTests testOnlyPicturesGetIn]' started.
+Test Case '-[SlidePaceTests.OwnPicturesTests testOnlyPicturesGetIn]' passed (0.178 seconds).
+Test Case '-[SlidePaceTests.OwnPicturesTests testTheCardsFollowTheWords]' started.
+Test Case '-[SlidePaceTests.OwnPicturesTests testTheCardsFollowTheWords]' passed (1.204 seconds).
+Test Case '-[SlidePaceTests.OwnPicturesTests testTheyComeBackAfterInstallingAnew]' started.
+Test Case '-[SlidePaceTests.OwnPicturesTests testTheyComeBackAfterInstallingAnew]' passed (0.811 seconds).
+Test Suite 'OwnPicturesTests' passed at 2026-12-26 20:37:50.269.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 2.194 (2.195) seconds
+Test Suite 'PlanningTests' started at 2026-12-26 20:37:50.270.
+Test Case '-[SlidePaceTests.PlanningTests testAchievementsUnlockOnceAndOldHistoryIsQuiet]' started.
+Test Case '-[SlidePaceTests.PlanningTests testAchievementsUnlockOnceAndOldHistoryIsQuiet]' passed (0.018 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testAnUnreadableBackupIsNeverOverwritten]' started.
+Test Case '-[SlidePaceTests.PlanningTests testAnUnreadableBackupIsNeverOverwritten]' passed (0.298 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testBackupFromTwoIPadsIsMergedNotReplaced]' started.
+Test Case '-[SlidePaceTests.PlanningTests testBackupFromTwoIPadsIsMergedNotReplaced]' passed (0.093 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testChallengeWithoutPlanIsAboutHours]' started.
+Test Case '-[SlidePaceTests.PlanningTests testChallengeWithoutPlanIsAboutHours]' passed (0.007 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testCoffeeCountsAndCorrections]' started.
+Test Case '-[SlidePaceTests.PlanningTests testCoffeeCountsAndCorrections]' passed (0.011 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testCoffeeInsightComparesWithDaysWithoutCoffee]' started.
+Test Case '-[SlidePaceTests.PlanningTests testCoffeeInsightComparesWithDaysWithoutCoffee]' passed (0.066 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testCommitteeBreakdownPerSubject]' started.
+Test Case '-[SlidePaceTests.PlanningTests testCommitteeBreakdownPerSubject]' passed (0.011 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testCommitteesAreSharedAndSessionsCountTowardTheCurrentOne]' started.
+2026-12-26 20:37:50.931549+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:37:51.061878+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.PlanningTests testCommitteesAreSharedAndSessionsCountTowardTheCurrentOne]' passed (0.317 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testContentPackAddsAchievementsChallengesQuotesAndPictures]' started.
+2026-12-26 20:37:51.100126+0000 SlidePace[11955:43881] [Common] -[PGPictureInPictureProxy (0x11d720f00) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x117df5400> connection to service with pid 1722 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process.}
+2026-12-26 20:37:51.100842+0000 SlidePace[11955:43881] [Common] -[PGPictureInPictureProxy (0x11d723900) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x117df4e60> connection to service with pid 1722 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process.}
+Test Case '-[SlidePaceTests.PlanningTests testContentPackAddsAchievementsChallengesQuotesAndPictures]' passed (0.143 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testContentPackIsReadFromTheBackupFolder]' started.
+Test Case '-[SlidePaceTests.PlanningTests testContentPackIsReadFromTheBackupFolder]' passed (0.079 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testDailyChallengePicksLessonsThatFitTheHours]' started.
+Test Case '-[SlidePaceTests.PlanningTests testDailyChallengePicksLessonsThatFitTheHours]' passed (0.017 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testDeepLinksFromWidgetsWithoutAppGroup]' started.
+Test Case '-[SlidePaceTests.PlanningTests testDeepLinksFromWidgetsWithoutAppGroup]' passed (0.033 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testForecastSaysWhetherYouAreOnTrack]' started.
+Test Case '-[SlidePaceTests.PlanningTests testForecastSaysWhetherYouAreOnTrack]' passed (0.022 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testFullBackupBringsEverythingBackAfterReinstall]' started.
+Test Case '-[SlidePaceTests.PlanningTests testFullBackupBringsEverythingBackAfterReinstall]' passed (0.134 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testLessonEstimatesUseTheBestDataAvailable]' started.
+Test Case '-[SlidePaceTests.PlanningTests testLessonEstimatesUseTheBestDataAvailable]' passed (0.020 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testNewSessionsQueueABanner]' started.
+Test Case '-[SlidePaceTests.PlanningTests testNewSessionsQueueABanner]' passed (0.008 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testOneTapActionsDriveTheRunningSession]' started.
+2026-12-26 20:37:51.615707+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.PlanningTests testOneTapActionsDriveTheRunningSession]' passed (0.121 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testPlansCoffeeAndAchievementsPersistEvenWithoutTheDataFile]' started.
+Test Case '-[SlidePaceTests.PlanningTests testPlansCoffeeAndAchievementsPersistEvenWithoutTheDataFile]' passed (0.021 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testPromptCalendarBlocksAndDriveLog]' started.
+Test Case '-[SlidePaceTests.PlanningTests testPromptCalendarBlocksAndDriveLog]' passed (0.017 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testShortcutBackupActionAndContentInsideTheBackup]' started.
+Test Case '-[SlidePaceTests.PlanningTests testShortcutBackupActionAndContentInsideTheBackup]' passed (0.049 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testThemesAndMotivation]' started.
+Test Case '-[SlidePaceTests.PlanningTests testThemesAndMotivation]' passed (0.013 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testThemeSettingMigratesAndSetsHeatColour]' started.
+Test Case '-[SlidePaceTests.PlanningTests testThemeSettingMigratesAndSetsHeatColour]' passed (0.010 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testWidgetTapsAreRecordedOnceAndDataIsPublished]' started.
+Test Case '-[SlidePaceTests.PlanningTests testWidgetTapsAreRecordedOnceAndDataIsPublished]' passed (0.053 seconds).
+Test Suite 'PlanningTests' passed at 2026-12-26 20:37:51.841.
+	 Executed 23 tests, with 0 failures (0 unexpected) in 1.560 (1.571) seconds
+Test Suite 'ReadingTests' started at 2026-12-26 20:37:51.842.
+Test Case '-[SlidePaceTests.ReadingTests testAWrongTapIsNotWrittenDown]' started.
+2026-12-26 20:37:51.901935+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:37:51.920821+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.ReadingTests testAWrongTapIsNotWrittenDown]' passed (0.099 seconds).
+2026-12-26 20:37:51.941096+0000 SlidePace[11955:44129] [Common] -[PGPictureInPictureProxy (0x11d722a00) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x117df5040> connection to service with pid 1722 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process.}
+2026-12-26 20:37:51.941219+0000 SlidePace[11955:43881] [Common] -[PGPictureInPictureProxy (0x11d720f00) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x117df5400> connection to service with pid 1722 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process.}
+Test Case '-[SlidePaceTests.ReadingTests testCoversAreDrawnSmallToo]' started.
+Test Case '-[SlidePaceTests.ReadingTests testCoversAreDrawnSmallToo]' passed (0.758 seconds).
+Test Case '-[SlidePaceTests.ReadingTests testDownToTheBellAndToTheLastPage]' started.
+2026-12-26 20:37:52.715639+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:37:52.729257+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:52.729402+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:52.755191+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.ReadingTests testDownToTheBellAndToTheLastPage]' passed (0.082 seconds).
+Test Case '-[SlidePaceTests.ReadingTests testItGoesOnAfterTheAppWasClosed]' started.
+2026-12-26 20:37:52.798385+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:37:52.825821+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.ReadingTests testItGoesOnAfterTheAppWasClosed]' passed (0.065 seconds).
+Test Case '-[SlidePaceTests.ReadingTests testNothingOfItIsEverLost]' started.
+2026-12-26 20:37:52.876153+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:37:52.901909+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:37:52.927841+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:37:52.950426+0000 SlidePace[11955:44129] [Common] -[PGPictureInPictureProxy (0x11d721200) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x117df5860> connection to service with pid 1722 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process.}
+2026-12-26 20:37:52.951847+0000 SlidePace[11955:43881] [Common] -[PGPictureInPictureProxy (0x11d722b80) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x117df7160> connection to service with pid 1722 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service wiTest Case '-[SlidePaceTests.ReadingTests testNothingOfItIsEverLost]' passed (0.104 seconds).
+2026-12-26 20:37:52.953545+0000 SlidePace[11955:44129] [Common] -[PGPictureInPictureProxy (0x11d720000) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x117df40a0> connection to service with pid 1722 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process.}
+th pid 1722 named com.apple.pegasus was invalidated from this process.}
+Test Case '-[SlidePaceTests.ReadingTests testPicturesGoToDriveAndComeBack]' started.
+Test Case '-[SlidePaceTests.ReadingTests testPicturesGoToDriveAndComeBack]' passed (0.155 seconds).
+Test Case '-[SlidePaceTests.ReadingTests testTheBackupBringsThemBack]' started.
+2026-12-26 20:37:53.128628+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:37:53.170817+0000 SlidePace[11955:43882] [Common] -[PGPictureInPictureProxy (0x11d723c00) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x117df5540> connection to service with pid 1722 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process.}
+Test Case '-[SlidePaceTests.ReadingTests testTheBackupBringsThemBack]' passed (0.058 seconds).
+Test Case '-[SlidePaceTests.ReadingTests testTheCardFromTheLibrary]' started.
+Test Case '-[SlidePaceTests.ReadingTests testTheCardFromTheLibrary]' passed (0.031 seconds).
+Test Case '-[SlidePaceTests.ReadingTests testTheHoursGoToTheBookAndNowhereElse]' started.
+2026-12-26 20:37:53.212427+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:37:53.253581+0000 SlidePace[11955:44129] [Common] -[PGPictureInPictureProxy (0x11d723c00) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x117df7160> connection to service with pid 1722 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process.}
+Test Case '-[SlidePaceTests.ReadingTests testTheHoursGoToTheBookAndNowhereElse]' passed (0.051 seconds).
+Test Case '-[SlidePaceTests.ReadingTests testTimeIsSharedAcrossMidnight]' started.
+Test Case '-[SlidePaceTests.ReadingTests testTimeIsSharedAcrossMidnight]' passed (0.009 seconds).
+Test Case '-[SlidePaceTests.ReadingTests testWhatThePagesAreToldAboutHisBooks]' started.
+2026-12-26 20:37:53.276897+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.ReadingTests testWhatThePagesAreToldAboutHisBooks]' passed (0.053 seconds).
+Test Suite 'ReadingTests' passed at 2026-12-26 20:37:53.319.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 1.467 (1.478) seconds
+Test Suite 'RealmTests' started at 2026-12-26 20:37:53.320.
+Test Case '-[SlidePaceTests.RealmTests testBothDevicesTellItTheSame]' started.
+2026-12-26 20:37:53.448838+0000 SlidePace[11955:38852] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x109683800>.
+Test Case '-[SlidePaceTests.RealmTests testBothDevicesTellItTheSame]' passed (0.131 seconds).
+Test Case '-[SlidePaceTests.RealmTests testNothingHeDoesThereIsEverLost]' started.
+Test Case '-[SlidePaceTests.RealmTests testNothingHeDoesThereIsEverLost]' passed (0.039 seconds).
+Test Case '-[SlidePaceTests.RealmTests testThePagesOnlySeeTheirOwnFolder]' started.
+Test Case '-[SlidePaceTests.RealmTests testThePagesOnlySeeTheirOwnFolder]' passed (0.034 seconds).
+Test Case '-[SlidePaceTests.RealmTests testTheSameKingdomComesOutOfIt]' started.
+realm: SyntaxError: JSON Parse error: Unexpected identifier "nonsense"
+Test Case '-[SlidePaceTests.RealmTests testTheSameKingdomComesOutOfIt]' passed (0.105 seconds).
+Test Suite 'RealmTests' passed at 2026-12-26 20:37:53.632.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.308 (0.312) seconds
+Test Suite 'RoundsTests' started at 2026-12-26 20:37:53.632.
+Test Case '-[SlidePaceTests.RoundsTests testABreakCanWaitForYouBeLongerOrEndSooner]' started.
+2026-12-26 20:37:53.695917+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:37:53.710184+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:53.710511+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.RoundsTests testABreakCanWaitForYouBeLongerOrEndSooner]' passed (0.204 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testAFinishedFileStaysBehindInTheNextRound]' started.
+2026-12-26 20:37:53.853552+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:37:53.865727+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:53.865841+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.RoundsTests testAFinishedFileStaysBehindInTheNextRound]' passed (0.107 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testEverySubjectHasItsPicture]' started.
+Test Case '-[SlidePaceTests.RoundsTests testEverySubjectHasItsPicture]' passed (0.014 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testEverythingAboutTheFilesCanBeSkipped]' started.
+2026-12-26 20:37:53.967351+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:37:53.998954+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.RoundsTests testEverythingAboutTheFilesCanBeSkipped]' passed (0.067 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testItFollowsYouAndForgivesOneOddEvening]' started.
+Test Case '-[SlidePaceTests.RoundsTests testItFollowsYouAndForgivesOneOddEvening]' passed (0.102 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testItLearnsHowLongASlideTakesYou]' started.
+Test Case '-[SlidePaceTests.RoundsTests testItLearnsHowLongASlideTakesYou]' passed (0.066 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testOldSessionsAndSnapshotsStillOpen]' started.
+Test Case '-[SlidePaceTests.RoundsTests testOldSessionsAndSnapshotsStillOpen]' passed (0.005 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testPausingARoundMovesItsBell]' started.
+2026-12-26 20:37:54.216442+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:37:54.244346+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:54.244767+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.RoundsTests testPausingARoundMovesItsBell]' passed (0.079 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testRoundsDoNotGoOnForEver]' started.
+2026-12-26 20:37:54.289580+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.RoundsTests testRoundsDoNotGoOnForEver]' passed (0.120 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testRoundsGoOnWhileTheIPadSleeps]' started.
+2026-12-26 20:37:54.411100+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:37:54.462145+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.RoundsTests testRoundsGoOnWhileTheIPadSleeps]' passed (0.100 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testSeveralFilesShareTheTimeByTheirSlides]' started.
+2026-12-26 20:37:54.517833+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.RoundsTests testSeveralFilesShareTheTimeByTheirSlides]' passed (0.052 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testTheBellsAheadAreKnownInAdvance]' started.
+Test Case '-[SlidePaceTests.RoundsTests testTheBellsAheadAreKnownInAdvance]' passed (0.004 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testTheBreakIsCountedNowhere]' started.
+2026-12-26 20:37:54.569038+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:37:54.583090+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:54.583205+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.RoundsTests testTheBreakIsCountedNowhere]' passed (0.167 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testTheCardKnowsBreaksAndExtraTime]' started.
+2026-12-26 20:37:54.737536+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:37:54.754151+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:54.754268+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:54.791186+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.RoundsTests testTheCardKnowsBreaksAndExtraTime]' passed (0.082 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testTheClockGoesOnAfterTheBell]' started.
+2026-12-26 20:37:54.825466+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:37:54.841130+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:54.841235+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.RoundsTests testTheClockGoesOnAfterTheBell]' passed (0.075 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testTheEndMovesWithTheSlidesYouCount]' started.
+2026-12-26 20:37:54.894602+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:37:54.958738+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:54.958870+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:55.026429+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:37:55.056909+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.RoundsTests testTheEndMovesWithTheSlidesYouCount]' passed (0.198 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testTheFloatingWindowInEveryState]' started.
+2026-12-26 20:37:55.095670+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:37:55.162441+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:55.162819+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:55.358046+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:37:55.761543+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:37:55.825399+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:55.825664+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:37:55.981926+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.RoundsTests testTheFloatingWindowInEveryState]' passed (1.096 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testTheNewSheetsAreDrawn]' started.
+2026-12-26 20:37:56.264931+0000 SlidePace[11955:38852] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-26 20:37:56.426705+0000 SlidePace[11955:38852] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-26 20:37:56.456448+0000 SlidePace[11955:38852] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-26 20:37:56.458647+0000 SlidePace[11955:38852] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-26 20:37:56.470220+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<PlatformTextFieldAdaptor>.
+2026-12-26 20:37:56.471680+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<PlatformTextFieldAdaptor>.
+2026-12-26 20:37:56.472178+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<PlatformTextFieldAdaptor>.
+2026-12-26 20:37:57.181838+0000 SlidePace[11955:38852] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-26 20:37:57.185421+0000 SlidePace[11955:38852] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-26 20:37:57.192165+0000 SlidePace[11955:38852] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-26 20:37:57.195229+0000 SlidePace[11955:38852] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-26 20:37:57.198490+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<PlatformTextFieldAdaptor>.
+2026-12-26 20:37:57.199431+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<PlatformTextFieldAdaptor>.
+2026-12-26 20:37:57.200430+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<PlatformTextFieldAdaptor>.
+2026-12-26 20:37:57.340147+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<Switch>.
+2026-12-26 20:37:57.366090+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<Switch>.
+2026-12-26 20:37:57.427832+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<Switch>.
+2026-12-26 20:37:57.496244+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<Switch>.
+2026-12-26 20:37:57.556855+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<Switch>.
+2026-12-26 20:37:57.584579+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<Switch>.
+2026-12-26 20:37:57.631958+0000 SlidePace[11955:38852] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-26 20:37:57.639006+0000 SlidePace[11955:38852] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-26 20:37:57.644751+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<PlatformTextFieldAdaptor>.
+2026-12-26 20:37:57.671828+0000 SlidePace[11955:38852] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-26 20:37:57.677003+0000 SlidePace[11955:38852] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-26 20:37:57.679944+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<PlatformTextFieldAdaptor>.
+Test Case '-[SlidePaceTests.RoundsTests testTheNewSheetsAreDrawn]' passed (1.652 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testTheTimeAfterTheBellCanBeLeftOut]' started.
+2026-12-26 20:37:57.851117+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:37:57.896753+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.RoundsTests testTheTimeAfterTheBellCanBeLeftOut]' passed (0.086 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testWhatIsLeftIsBlendedFromBeforeAndToday]' started.
+Test Case '-[SlidePaceTests.RoundsTests testWhatIsLeftIsBlendedFromBeforeAndToday]' passed (0.011 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testYourOwnWaysOfStudying]' started.
+Test Case '-[SlidePaceTests.RoundsTests testYourOwnWaysOfStudying]' passed (0.169 seconds).
+Test Suite 'RoundsTests' passed at 2026-12-26 20:37:58.099.
+	 Executed 21 tests, with 0 failures (0 unexpected) in 4.455 (4.467) seconds
+Test Suite 'SanadTests' started at 2026-12-26 20:37:58.100.
+Test Case '-[SlidePaceTests.SanadTests testFailedSendKeepsSessionsPending]' started.
+20262026-12-26 20:37:58.109761+0000 SlidePace[11955:48714] [Common] -[PGPictureInPictureProxy (0x11d720f00) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x117df7980> connection to service with pid 1722 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process.}
+2026-12-26 20:37:58.114559+0000 SlidePace[11955:43896] [Common] -[PGPictureInPictureProxy (0x11d721380) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x117df6800> connection to service with pid 1722 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service wi2026-12-26 20:37:58.118103+0000 SlidePace[11955:48715] [Common] -[PGPictureInPictureProxy (0x11d44fc00) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x11d77c280> connection to service with pid 1722 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process.}
+2026-12-26 20:37:58.118665+0000 SlidePace[11955:49371] [Common] -[PGPictureInPictureProxy (0x11d44ca80) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x11d77c780> connection to service with pid 1722 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process.}
+2026-12-26 20:37:58.138030+0000 SlidePace[11955:49373] [Common] -[PGPictureInPictureProxy (0x129708c00) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x11755f020> connection to service with pid 1722 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process.}
+th pid 1722 named com.apple.pegasus was invalidated from this process.}
+2026-12-26 20:37:58.108048+0000 SlidePace[11955:43881] [Common] -[PGPictureInPictureProxy (0x11d721e00) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x117df5540> connection to service with pid 1722 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process.}
+Test Case '-[SlidePaceTests.SanadTests testFailedSendKeepsSessionsPending]' passed (0.079 seconds).
+-12-26 20:37:58.106834+0000 SlidePace[11955:44150] [Common] -[PGPictureInPictureProxy (0x11d721080) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x117df7200> connection to service with pid 1722 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process.}
+Test Case '-[SlidePaceTests.SanadTests testForestSessionsAreNotSentToTheWebhook]' started.
+Test Case '-[SlidePaceTests.SanadTests testForestSessionsAreNotSentToTheWebhook]' passed (0.007 seconds).
+Test Case '-[SlidePaceTests.SanadTests testPayloadContents]' started.
+Test Case '-[SlidePaceTests.SanadTests testPayloadContents]' passed (0.008 seconds).
+Test Case '-[SlidePaceTests.SanadTests testSendPendingPostsJSONWithSecretAndRemembersIt]' started.
+Test Case '-[SlidePaceTests.SanadTests testSendPendingPostsJSONWithSecretAndRemembersIt]' passed (0.029 seconds).
+Test Suite 'SanadTests' passed at 2026-12-26 20:37:58.347.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.122 (0.247) seconds
+Test Suite 'ScheduleTests' started at 2026-12-26 20:37:58.347.
+Test Case '-[SlidePaceTests.ScheduleTests testANewDayOpensItself]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testANewDayOpensItself]' passed (0.010 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testArabicMessages]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testArabicMessages]' passed (0.183 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testChangesApplyAndUndo]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testChangesApplyAndUndo]' passed (0.086 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testEnglishAndTurkishMessages]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testEnglishAndTurkishMessages]' passed (0.119 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testEveryThemeHasItsWorldPostcardAndFont]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testEveryThemeHasItsWorldPostcardAndFont]' passed (0.026 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testExcelFileUsesKnownLecturersForSubjects]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testExcelFileUsesKnownLecturersForSubjects]' passed (0.128 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testImportUsesYourSubjectsAndNeverDoubles]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testImportUsesYourSubjectsAndNeverDoubles]' passed (0.069 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testLecturesPileUpUntilStudiedAndCostIsCounted]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testLecturesPileUpUntilStudiedAndCostIsCounted]' passed (0.053 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testPastedTextAndUnreadableFiles]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testPastedTextAndUnreadableFiles]' passed (0.014 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testPDFTimetablesAreReadCompletely]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testPDFTimetablesAreReadCompletely]' passed (1.178 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testPhotoOfOneWeek]' started.
+2026-12-26 20:38:04.430115+0000 SlidePace[11955:48715] [Query] Error for queryMetaDataSync: 2
+Test Case '-[SlidePaceTests.ScheduleTests testPhotoOfOneWeek]' passed (6.143 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testRevisionCost]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testRevisionCost]' passed (0.109 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testTallTextBoxesArePulledIn]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testTallTextBoxesArePulledIn]' passed (0.003 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testWordFileIsReadCompletely]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testWordFileIsReadCompletely]' passed (0.156 seconds).
+Test Suite 'ScheduleTests' passed at 2026-12-26 20:38:06.630.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 8.276 (8.283) seconds
+Test Suite 'SessionControllerTests' started at 2026-12-26 20:38:06.630.
+Test Case '-[SlidePaceTests.SessionControllerTests testAlertPlaysChosenSoundAndMuteSilencesIt]' started.
+2026-12-26 20:38:06.651204+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:38:06.666251+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:38:06.666529+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.SessionControllerTests testAlertPlaysChosenSoundAndMuteSilencesIt]' passed (0.079 seconds).
+Test Case '-[SlidePaceTests.SessionControllerTests testEndAndSaveStoresSessionAndClearsSafetyCopy]' started.
+2026-12-26 20:38:06.719280+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.SessionControllerTests testEndAndSaveStoresSessionAndClearsSafetyCopy]' passed (0.052 seconds).
+Test Case '-[SlidePaceTests.SessionControllerTests testEverySessionIsKeptEvenAShortOne]' started.
+2026-12-26 20:38:06.772400+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.SessionControllerTests testEverySessionIsKeptEvenAShortOne]' passed (0.039 seconds).
+Test Case '-[SlidePaceTests.SessionControllerTests testNoSoundOptionStaysSilent]' started.
+2026-12-26 20:38:06.818528+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.SessionControllerTests testNoSoundOptionStaysSilent]' passed (0.042 seconds).
+Test Case '-[SlidePaceTests.SessionControllerTests testRepeatSettingIsLive]' started.
+2026-12-26 20:38:06.853270+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:38:06.863746+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:38:06.863868+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.SessionControllerTests testRepeatSettingIsLive]' passed (0.073 seconds).
+Test Case '-[SlidePaceTests.SessionControllerTests testRunningSessionLeavesSafetyCopy]' started.
+2026-12-26 20:38:06.928754+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.SessionControllerTests testRunningSessionLeavesSafetyCopy]' passed (0.031 seconds).
+Test Case '-[SlidePaceTests.SessionControllerTests testStopwatchSessionWindowButtonPauses]' started.
+2026-12-26 20:38:07.004052+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.SessionControllerTests testStopwatchSessionWindowButtonPauses]' passed (0.104 seconds).
+Test Suite 'SessionControllerTests' passed at 2026-12-26 20:38:07.054.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.420 (0.423) seconds
+Test Suite 'SittingTests' started at 2026-12-26 20:38:07.054.
+Test Case '-[SlidePaceTests.SittingTests testAnotherSubjectOnTheSameClock]' started.
+2026-12-26 20:38:07.109500+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:38:07.171907+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:38:07.172028+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.SittingTests testAnotherSubjectOnTheSameClock]' passed (0.161 seconds).
+Test Case '-[SlidePaceTests.SittingTests testARoundGoesOnWithTheFileThatWasOn]' started.
+2026-12-26 20:38:07.278355+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:38:07.360895+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:38:07.361195+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.SittingTests testARoundGoesOnWithTheFileThatWasOn]' passed (0.220 seconds).
+Test Case '-[SlidePaceTests.SittingTests testAWrongTapLeavesNoTrace]' started.
+2026-12-26 20:38:07.489130+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.SittingTests testAWrongTapLeavesNoTrace]' passed (0.292 seconds).
+Test Case '-[SlidePaceTests.SittingTests testByYourPaceTheNextFileBeginsAndTheEndMoves]' started.
+2026-12-26 20:38:07.740886+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:38:07.779725+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:38:07.779996+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.SittingTests testByYourPaceTheNextFileBeginsAndTheEndMoves]' passed (0.167 seconds).
+Test Case '-[SlidePaceTests.SittingTests testEveryStopIsCounted]' started.
+2026-12-26 20:38:07.978577+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:38:08.085208+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.SittingTests testEveryStopIsCounted]' passed (0.209 seconds).
+Test Case '-[SlidePaceTests.SittingTests testFilesThatWaitFollowByThemselves]' started.
+2026-12-26 20:38:08.121009+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.SittingTests testFilesThatWaitFollowByThemselves]' passed (0.092 seconds).
+Test Case '-[SlidePaceTests.SittingTests testGoingBackAndForthMakesOneRecordForEachStretch]' started.
+2026-12-26 20:38:08.212492+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.SittingTests testGoingBackAndForthMakesOneRecordForEachStretch]' passed (0.183 seconds).
+Test Case '-[SlidePaceTests.SittingTests testItCallsYouBack]' started.
+Test Case '-[SlidePaceTests.SittingTests testItCallsYouBack]' passed (0.008 seconds).
+Test Case '-[SlidePaceTests.SittingTests testReasonsAreOfferedByWhatYouUsuallyDo]' started.
+Test Case '-[SlidePaceTests.SittingTests testReasonsAreOfferedByWhatYouUsuallyDo]' passed (0.140 seconds).
+Test Case '-[SlidePaceTests.SittingTests testStopsAreSharedOutBetweenTheSubjectsAndSurviveEverything]' started.
+2026-12-26 20:38:08.542766+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:38:08.648734+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.SittingTests testStopsAreSharedOutBetweenTheSubjectsAndSurviveEverything]' passed (0.145 seconds).
+Test Case '-[SlidePaceTests.SittingTests testTheHoursOfTheDayLeaveTheStopsOut]' started.
+2026-12-26 20:38:08.730344+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.SittingTests testTheHoursOfTheDayLeaveTheStopsOut]' passed (0.084 seconds).
+Test Case '-[SlidePaceTests.SittingTests testTheNewPanelsAreDrawn]' started.
+2026-12-26 20:38:08.784678+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:38:08.820928+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+2026-12-26 20:38:09.180288+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of UIButton.
+2026-12-26 20:38:09.214714+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of UIButton.
+2026-12-26 20:38:09.278334+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of UIButton.
+2026-12-26 20:38:09.314590+0000 SlidePace[11955:38852] [Invalid Configuration] Unable to render flattened version of UIButton.
+Test Case '-[SlidePaceTests.SittingTests testTheNewPanelsAreDrawn]' passed (0.572 seconds).
+Test Case '-[SlidePaceTests.SittingTests testThoughtsLandWhereTheyCame]' started.
+2026-12-26 20:38:09.345766+0000 SlidePace[11955:38852] [] <<<< FigVideoQueue >>>> signalled err=-12080 at <>:2637
+Test Case '-[SlidePaceTests.SittingTests testThoughtsLandWhereTheyCame]' passed (0.118 seconds).
+Test Case '-[SlidePaceTests.SittingTests testWhereTheTimeGoes]' started.
+Test Case '-[SlidePaceTests.SittingTests testWhereTheTimeGoes]' passed (0.012 seconds).
+Test Suite 'SittingTests' passed at 2026-12-26 20:38:09.466.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 2.403 (2.412) seconds
+Test Suite 'SoundTests' started at 2026-12-26 20:38:09.466.
+Test Case '-[SlidePaceTests.SoundTests testArabicTranslationsAreComplete]' started.
+Test Case '-[SlidePaceTests.SoundTests testArabicTranslationsAreComplete]' passed (0.003 seconds).
+Test Case '-[SlidePaceTests.SoundTests testCountsAgreeWithTheirNumber]' started.
+Test Case '-[SlidePaceTests.SoundTests testCountsAgreeWithTheirNumber]' passed (0.001 seconds).
+Test Case '-[SlidePaceTests.SoundTests testDatesOnScreenAreGregorian]' started.
+Test Case '-[SlidePaceTests.SoundTests testDatesOnScreenAreGregorian]' passed (0.055 seconds).
+Test Case '-[SlidePaceTests.SoundTests testEverySoundShipsAndLoads]' started.
+Test Case '-[SlidePaceTests.SoundTests testEverySoundShipsAndLoads]' passed (0.006 seconds).
+Test Case '-[SlidePaceTests.SoundTests testPlayCountsRealSoundsOnly]' started.
+2026-12-26 20:38:09.534901+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-26 20:38:09.535175+0000 SlidePace[11955:38852] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.SoundTests testPlayCountsRealSoundsOnly]' passed (0.027 seconds).
+Test Case '-[SlidePaceTests.SoundTests testSettingsPersist]' started.
+Test Case '-[SlidePaceTests.SoundTests testSettingsPersist]' passed (0.011 seconds).
+Test Suite 'SoundTests' passed at 2026-12-26 20:38:09.571.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.102 (0.105) seconds
+Test Suite 'StopwatchTests' started at 2026-12-26 20:38:09.598.
+Test Case '-[SlidePaceTests.StopwatchTests testExpectedFinishFollowsPace]' started.
+Test Case '-[SlidePaceTests.StopwatchTests testExpectedFinishFollowsPace]' passed (0.003 seconds).
+Test Case '-[SlidePaceTests.StopwatchTests testStopwatchCountsUpAndNeverAlerts]' started.
+Test Case '-[SlidePaceTests.StopwatchTests testStopwatchCountsUpAndNeverAlerts]' passed (0.002 seconds).
+Test Suite 'StopwatchTests' passed at 2026-12-26 20:38:09.604.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.004 (0.006) seconds
+Test Suite 'StoreTests' started at 2026-12-26 20:38:09.605.
+Test Case '-[SlidePaceTests.StoreTests testAnEmptyOrDamagedIPadNeverEmptiesTheBackup]' started.
+2026-12-26 20:38:09.637675+0000 SlidePace[11955:48715] [Common] -[PGPictureInPictureProxy (0x117f1ca80) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x132976760> connection to service with pid 1722 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process.}
+2026-12-26 20:38:09.638419+0000 SlidePace[11955:44129] [Common] -[PGPictureInPictureProxy (0x129715680) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x132977020> connection to service with pid 1722 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection2026-12-26 20:38:09.641953+0000 SlidePace[11955:49336] [Common] -[PGPictureInPictureProxy (0x129715800) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x1329775c0> connection to service with pid 1722 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process.}
+2026-12-26 20:38:09.643447+0000 SlidePace[11955:48715] [Common] -[PGPictureInPictureProxy (0x129715980) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x132977de0> connection to service with pid 1722 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service wi2026-12-26 20:38:09.677462+0000 SlidePace[11955:48714] [Common] -[PGPictureInPictureProxy (0x11d612880) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x11755db80> connection to service with pid 1722 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process.}
+2026-12-26 20:38:09.689333+0000 SlidePace[11955:43881] [Common] -[PGPictureInPictureProxy (0x17423a280) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x132824640> connection to service with pid 1722 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service wi to service with pid 1722 named com.apple.pegasus was invalidated from this process.}
+2026-12-26 20:38:09.669320+0000 SlidePace[11955:43882] [Common] -[PGPictureInPictureProxy (0x129708900) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x11d77c640> connection to service with pid 1722 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 1722 named com.apple.pegasus was invalidated from this process.}
+Test Case '-[SlidePaceTests.StoreTests testAnEmptyOrDamagedIPadNeverEmptiesTheBackup]' passed (0.370 seconds).
+th pid 1722 named com.apple.pegasus was invalidated from this process.}
+th pid 1722 named com.apple.pegasus was invalidated from this process.}
+Test Case '-[SlidePaceTests.StoreTests testCalibrationSuggestsLimitCoveringThreeQuartersOfSlides]' started.
+Test Case '-[SlidePaceTests.StoreTests testCalibrationSuggestsLimitCoveringThreeQuartersOfSlides]' passed (0.012 seconds).
+Test Case '-[SlidePaceTests.StoreTests testDemoSeedIsDeterministic]' started.
+Test Case '-[SlidePaceTests.StoreTests testDemoSeedIsDeterministic]' passed (0.126 seconds).
+Test Case '-[SlidePaceTests.StoreTests testDriveSyncWritesLogAndRestoresAfterReinstall]' started.
+Test Case '-[SlidePaceTests.StoreTests testDriveSyncWritesLogAndRestoresAfterReinstall]' passed (0.129 seconds).
+Test Case '-[SlidePaceTests.StoreTests testHeatBucketsSplitSessionsAcrossHoursAndDays]' started.
+Test Case '-[SlidePaceTests.StoreTests testHeatBucketsSplitSessionsAcrossHoursAndDays]' passed (0.020 seconds).
+Test Case '-[SlidePaceTests.StoreTests testSessionsAreAppendOnlyAndSurviveALostDataFile]' started.
+Test Case '-[SlidePaceTests.StoreTests testSessionsAreAppendOnlyAndSurviveALostDataFile]' passed (0.056 seconds).
+Test Case '-[SlidePaceTests.StoreTests testStreak]' started.
+Test Case '-[SlidePaceTests.StoreTests testStreak]' passed (0.045 seconds).
+Test Case '-[SlidePaceTests.StoreTests testStudyLogRoundTripRestoresEverything]' started.
+Test Case '-[SlidePaceTests.StoreTests testStudyLogRoundTripRestoresEverything]' passed (0.022 seconds).
+Test Case '-[SlidePaceTests.StoreTests testSubjectsPersistAndArchiveKeepsHistory]' started.
+Test Case '-[SlidePaceTests.StoreTests testSubjectsPersistAndArchiveKeepsHistory]' passed (0.027 seconds).
+Test Case '-[SlidePaceTests.StoreTests testTotalsFilesPagesAndEstimates]' started.
+Test Case '-[SlidePaceTests.StoreTests testTotalsFilesPagesAndEstimates]' passed (0.015 seconds).
+Test Case '-[SlidePaceTests.StoreTests testUnfinishedSessionIsRecoveredOnNextLaunch]' started.
+Test Case '-[SlidePaceTests.StoreTests testUnfinishedSessionIsRecoveredOnNextLaunch]' passed (0.008 seconds).
+Test Case '-[SlidePaceTests.StoreTests testUpgradeFromVersion1Data]' started.
+Test Case '-[SlidePaceTests.StoreTests testUpgradeFromVersion1Data]' passed (0.016 seconds).
+Test Suite 'StoreTests' passed at 2026-12-26 20:38:10.471.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.846 (0.867) seconds
+Test Suite 'TwinTests' started at 2026-12-26 20:38:10.472.
+Test Case '-[SlidePaceTests.TwinTests testACompleteCopyDoesNotWinOverWhatWasSaidLater]' started.
+Test Case '-[SlidePaceTests.TwinTests testACompleteCopyDoesNotWinOverWhatWasSaidLater]' passed (0.135 seconds).
+Test Case '-[SlidePaceTests.TwinTests testAThemeWaitsForItsPicture]' started.
+Test Case '-[SlidePaceTests.TwinTests testAThemeWaitsForItsPicture]' passed (0.012 seconds).
+Test Case '-[SlidePaceTests.TwinTests testEverythingThatCanChangeGoesOverAndNothingElse]' started.
+Test Case '-[SlidePaceTests.TwinTests testEverythingThatCanChangeGoesOverAndNothingElse]' passed (0.109 seconds).
+Test Case '-[SlidePaceTests.TwinTests testManyRandomHistories]' started.
+2026-12-26 20:38:11.940905+0000 SlidePace[11955:40583] [AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+Test Case '-[SlidePaceTests.TwinTests testManyRandomHistories]' passed (3.292 seconds).
+Test Case '-[SlidePaceTests.TwinTests testThePlacesOnTheShelves]' started.
+Test Case '-[SlidePaceTests.TwinTests testThePlacesOnTheShelves]' passed (0.006 seconds).
+Test Case '-[SlidePaceTests.TwinTests testTheStoryOfTwoDevices]' started.
+Test Case '-[SlidePaceTests.TwinTests testTheStoryOfTwoDevices]' passed (0.008 seconds).
+Test Case '-[SlidePaceTests.TwinTests testWhatTheLaptopReallySays]' started.
+Test Case '-[SlidePaceTests.TwinTests testWhatTheLaptopReallySays]' passed (0.131 seconds).
+Test Case '-[SlidePaceTests.TwinTests testWhatWasChangedIsOwedUntilItHasArrived]' started.
+Test Case '-[SlidePaceTests.TwinTests testWhatWasChangedIsOwedUntilItHasArrived]' passed (0.002 seconds).
+Test Case '-[SlidePaceTests.TwinTests testWordsAreWrittenShortly]' started.
+Test Case '-[SlidePaceTests.TwinTests testWordsAreWrittenShortly]' passed (0.004 seconds).
+Test Suite 'TwinTests' passed at 2026-12-26 20:38:14.174.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 3.697 (3.702) seconds
+Test Suite 'WorldTests' started at 2026-12-26 20:38:14.174.
+Test Case '-[SlidePaceTests.WorldTests testAGifBecomesASilentFilm]' started.
+2026-12-26 20:38:14.284585+0000 SlidePace[11955:43881] [] (Fig) signalled err=0 at <>:85
+2026-12-26 20:38:16.436936+0000 SlidePace[11955:51678] [] (Fig) signalled err=-12900 at <>:1242
+2026-12-26 20:38:16.551624+0000 SlidePace[11955:51693] [] (Fig) signalled err=-12900 at <>:1242
+2026-12-26 20:38:16.580197+0000 SlidePace[11955:51676] [] <<<< FigFile >>>> signalled err=-17913 at <>:745
+Test Case '-[SlidePaceTests.WorldTests testAGifBecomesASilentFilm]' passed (2.419 seconds).
+Test Case '-[SlidePaceTests.WorldTests testAPhotoBecomesABackground]' started.
+Test Case '-[SlidePaceTests.WorldTests testAPhotoBecomesABackground]' passed (0.930 seconds).
+Test Case '-[SlidePaceTests.WorldTests testAWorldPackBesideTheAppAddsAndReplaces]' started.
+Test Case '-[SlidePaceTests.WorldTests testAWorldPackBesideTheAppAddsAndReplaces]' passed (0.005 seconds).
+Test Case '-[SlidePaceTests.WorldTests testEveryWorldDrawsAPictureThatMoves]' started.
+2026-12-26 20:38:17.827782+0000 SlidePace[11955:38852] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x11d710180 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+Test Case '-[SlidePaceTests.WorldTests testEveryWorldDrawsAPictureThatMoves]' passed (11.844 seconds).
+Test Case '-[SlidePaceTests.WorldTests testLightPhotosGetDarkWordsAndReadableAccents]' started.
+2026-12-26 20:38:29.833875+0000 SlidePace[11955:40583] [AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-26 20:38:29.921084+0000 SlidePace[11955:40583] [AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-26 20:38:29.955203+0000 SlidePace[11955:40583] [AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+Test Case '-[SlidePaceTests.WorldTests testLightPhotosGetDarkWordsAndReadableAccents]' passed (0.804 seconds).
+Test Case '-[SlidePaceTests.WorldTests testTheValuesLieWhereTheShaderLooksForThem]' started.
+Test Case '-[SlidePaceTests.WorldTests testTheValuesLieWhereTheShaderLooksForThem]' passed (0.434 seconds).
+Test Suite 'WorldTests' passed at 2026-12-26 20:38:30.614.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 16.435 (16.439) seconds
+Test Suite 'SlidePaceTests.xctest' passed at 2026-12-26 20:38:30.614.
+	 Executed 213 tests, with 0 failures (0 unexpected) in 129.961 (130.598) seconds
+Test Suite 'All tests' passed at 2026-12-26 20:38:30.616.
+	 Executed 213 tests, with 0 failures (0 unexpected) in 129.961 (130.600) seconds
+2026-12-26 20:39:10.754 xcodebuild[10279:33812] [MT] IDETestOperationsObserverDebug: 208.391 elapsed -- Testing started completed.
+2026-12-26 20:39:10.754 xcodebuild[10279:33812] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-26 20:39:10.754 xcodebuild[10279:33812] [MT] IDETestOperationsObserverDebug: 208.391 sec, +208.391 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
