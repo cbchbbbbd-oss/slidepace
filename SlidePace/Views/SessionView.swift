@@ -113,7 +113,7 @@ struct SessionScreen: View {
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in writing = controller.rest != nil && !confirmEnd }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in writing = false }
         .background(background.ignoresSafeArea())
-        .overlay { if engine.isComplete && controller.pomodoro.map({ $0.isLast(controller.round) }) ?? true { Burst(colors: [accent, ChallengesPanel.gold, theme.accent, .white, .pink]).ignoresSafeArea() } }
+        .overlay { if engine.isComplete && controller.pomodoro.map({ $0.isLast(controller.round) }) ?? true { Burst(colors: [accent]).ignoresSafeArea() } }
         .overlay(alignment: .bottomLeading) { probes }
         .sheet(isPresented: $confirmEnd) {
             if let book = controller.book {

@@ -105,7 +105,7 @@ struct AchievementOverlay: ViewModifier {
         content
             .overlay(alignment: .top) {
                 if let a = showing, AchievementOverlay.great(a.key) {
-                    Burst(colors: [ChallengesPanel.gold, .orange, .pink, .cyan, .white]).ignoresSafeArea()
+                    Burst(colors: [ChallengesPanel.gold]).ignoresSafeArea()
                 }
             }
             .overlay(alignment: .top) {

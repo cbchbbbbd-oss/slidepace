@@ -23,7 +23,7 @@ export class App {
     this.sync = { ...this.sync, ...(await pc.relay.has()) }; await this.pairUp(d.twin); this.wire(); if (this.store.resumable) this.take(new Session({ store: this.store, settings: this.settings, outside: this.outside() }, { live: this.store.resumable })); this.heart = setInterval(() => this.beat(), 1000); this.beat(); if (!pc.testing) pc.login(this.settings.login); this.keys(); this.tell(); if (this.sync.token) this.look(true); const l = await pc.firstFiles(); if (l.length) this.files(l); return this;
   }
   trouble(why) { if (this.troubled) return; this.troubled = true; this.toast({ plain: true, icon: 'alert', title: t("This could not be written to the laptop's disk"), text: String(why).slice(0, 160), stay: true }); }
-  changed() { while (this.store.celebrations.length) { const a = this.store.award(this.store.celebrations.shift().key); if (a) this.toast({ art: a.image, of: a.of, title: a.key?.startsWith('quest') ? t('Challenge complete!') : t('Achievement unlocked!'), text: a.title, more: a.detail, sound: true }); } this.tell(); }
+  changed() { while (this.store.celebrations.length) { const a = this.store.award(this.store.celebrations.shift().key); if (a) this.toast({ art: a.image, of: a.of, title: a.key?.startsWith('quest') ? t('Challenge complete!') : t('Achievement unlocked!'), text: a.title, more: a.detail, sound: true, great: ['quest-day', 'quest-7', 'day-12', 'goal-month', 'run-60', 'pile-0', 'eve'].includes(a.key) || !!a.key?.startsWith('home-') }); } this.tell(); }
 
   // MARK: settings
 
