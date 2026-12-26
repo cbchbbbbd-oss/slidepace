@@ -22,20 +22,23 @@ extension RelaySync {
     }
 
     /// Before this installation writes anything for the first time, everything that already lies in Drive comes in. So a fresh installation can never empty the backup.
+    /// The same when there is less here than the last backup held. What was studied never becomes less: something was lost here, and what lies in Drive is the better one of the two.
     func own(store: Store, settings: AppSettings) async throws {
-        guard let relay, !defaults.bool(forKey: RelaySync.ownedKey) else { return }
-        if lastSaved == nil {
-            let fresh = store.sessions.isEmpty && store.coffee.isEmpty
+        guard let relay else { return }
+        let lost = !lookedBack && (store.sessions.isEmpty || store.sessions.count < defaults.integer(forKey: RelaySync.mostKey))
+        guard lost || !defaults.bool(forKey: RelaySync.ownedKey) else { return }
+        if lost || lastSaved == nil {
             for name in [RelaySync.backupName, RelaySync.quickName] {
                 let text: String
                 do { text = try await relay.get(folder: RelaySync.folder, name: name) } catch let f as DriveRelay.Failure where f.message == "not found" { continue }
                 guard let b = try? Store.decodeBackup(Data(text.utf8)) else { continue }
-                store.merge(b)
-                if fresh, name == RelaySync.backupName { settings.apply(backup: b.settings) }
-                if let e = b.edits { twin.absorb(e, home(store, settings).side) }
+                returned = returned + bringBack(b, store: store, settings: settings)
                 await fetchPictures(OwnPictures.listed(b.settings[OwnPictures.key]))
             }
             await fetchBooks(store: store)
+            lookedBack = true
+            // he sees that they are there again, wherever he is
+            if returned.sessions > 0 { status = returned.words; store.notice = returned.words }
         }
         defaults.set(true, forKey: RelaySync.ownedKey)
     }

@@ -222,7 +222,9 @@ final class PlanUITests: SlidePaceUITestCase {
         type(into: "relayURLField", "http://127.0.0.1:8765/relay", clear: true)
         type(into: "relayTokenField", "relay-test-token")
         tap("relaySaveTest")
-        waitLabel("relayStatus", contains: "Google Drive", timeout: 15)
+        // on a slow machine everything is back by itself before anybody has pressed "Restore"
+        let there = NSPredicate(format: "label CONTAINS 'Google Drive' OR label CONTAINS 'sessions'")
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: there, object: el("relayStatus"))], timeout: 30), .completed)
         tap("relayRestore")
         waitLabel("relayStatus", contains: "sessions", timeout: 30)
         XCTAssertFalse(label("relayStatus").contains(": 0 sessions"), "sessions came back: \(label("relayStatus"))")

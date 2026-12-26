@@ -35,6 +35,15 @@ struct Backup: Codable {
     struct Result: Equatable {
         var sessions = 0, notes = 0, subjects = 0, committees = 0, lessons = 0, coffee = 0, achievements = 0, books = 0, readings = 0, realm = 0
         var total: Int { sessions + notes + subjects + committees + lessons + coffee + achievements + books + readings + realm }
+
+        static func + (a: Result, b: Result) -> Result {
+            Result(sessions: a.sessions + b.sessions, notes: a.notes + b.notes, subjects: a.subjects + b.subjects, committees: a.committees + b.committees, lessons: a.lessons + b.lessons,
+                   coffee: a.coffee + b.coffee, achievements: a.achievements + b.achievements, books: a.books + b.books, readings: a.readings + b.readings, realm: a.realm + b.realm)
+        }
+        /// In words, for whoever has been waiting for it.
+        var words: String {
+            Lang.f("Brought back: %@ sessions, %@ lessons, %@ coffees, %@ achievements", Fmt.num(sessions), Fmt.num(lessons), Fmt.num(coffee), Fmt.num(achievements))
+        }
     }
 }
 

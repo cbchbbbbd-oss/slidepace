@@ -110,6 +110,10 @@ final class RelaySync: ObservableObject {
     var nextLook = Date.distantPast
     var failures = 0
     var seenFiles: [String: String] = [:]
+    /// What came back from Drive by itself in this run, before anything was written there.
+    var returned = Backup.Result()
+    /// It was looked at in this run whether Drive holds something that is missing here.
+    var lookedBack = false
     /// When the laptop's words came in last.
     @Published var lastHeard: Date?
 
@@ -192,6 +196,7 @@ final class RelaySync: ObservableObject {
             await sendPictures()
             lastSaved = Date()
             defaults.set(lastSaved, forKey: RelaySync.lastKey)
+            defaults.set(store.sessions.count, forKey: RelaySync.mostKey)
             defaults.set(false, forKey: RelaySync.pendingKey)
             error = nil
             return true
@@ -213,13 +218,15 @@ final class RelaySync: ObservableObject {
                 error = Lang.t("This is not a SlidePace backup file.")
                 return nil
             }
-            let r = bringBack(b, store: store, settings: settings)
+            // what had come back by itself a moment ago counts too: he asked for his hours, and there they are
+            let r = bringBack(b, store: store, settings: settings) + returned
+            returned = Backup.Result()
+            lookedBack = true
             defaults.set(true, forKey: RelaySync.ownedKey)
             await fetchBooks(store: store)
             await fetchPictures(OwnPictures.listed(b.settings[OwnPictures.key]))
             error = nil
-            status = Lang.f("Brought back: %@ sessions, %@ lessons, %@ coffees, %@ achievements",
-                            Fmt.num(r.sessions), Fmt.num(r.lessons), Fmt.num(r.coffee), Fmt.num(r.achievements))
+            status = r.words
             return r
         } catch {
             self.error = error.localizedDescription
@@ -263,6 +270,8 @@ final class RelaySync: ObservableObject {
     // MARK: Your own pictures
 
     static let ownedKey = "relayOwned", fullKey = "relayJournalSent"
+    /// How many sittings the last full backup held.
+    static let mostKey = "relaySessionsSent"
     private static let picturesKey = "relayPicturesSent"
     var sentPictures: [String: String] {
         get { defaults.dictionary(forKey: RelaySync.picturesKey) as? [String: String] ?? [:] }
