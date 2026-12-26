@@ -208,6 +208,14 @@ final class PlanUITests: SlidePaceUITestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: saved, object: el("relayLastSaved"))], timeout: 20), .completed)
         shot("relay-saved")
 
+        // the laptop: a square for its camera, and away again
+        tap("relayLaptop")
+        wait("laptopSquare")
+        XCTAssertTrue(app.images["The square for your laptop"].firstMatch.waitForExistence(timeout: 10))
+        shot("relay-laptop")
+        tap("laptopDone")
+        waitGone("laptopSquare")
+
         // delete the app's data: a fresh start with the same link brings everything back
         launch(extra: [])
         tap("settingsButton")
