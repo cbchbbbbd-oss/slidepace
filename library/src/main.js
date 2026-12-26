@@ -48,6 +48,8 @@ class App {
     addEventListener('keydown', e => { if (this.card.open) { if (e.key === 'Escape') this.card.cancel(); return; } if (this.menu.classList.contains('on')) { if (e.key === 'Escape') this.menu.classList.remove('on'); return; } const busy = this.L.arranging; this.L.key(e.key); if (e.key === 'Escape' && this.L.state === 'shelf' && !busy) this.tell({ t: 'close' }); });
     document.addEventListener('paste', e => { if (!this.card.open) return; const l = [...(e.clipboardData?.files || [])].filter(f => /^image\//.test(f.type)); if (l.length) { e.preventDefault(); this.card.take(l); } });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) this.L.stage.wake(1); });
+    // a page at rest stirs as soon as a finger touches it, whatever it touches
+    addEventListener('pointerdown', () => this.L.stage.wake(1), { capture: true, passive: true });
   }
 
   // MARK: what stands around the books
