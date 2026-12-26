@@ -235,8 +235,7 @@ final class DriveSync: ObservableObject {
         switch oldBackup {
         case .data(let d):
             if let b = try? Store.decodeBackup(d) {
-                result = store.merge(b)
-                if freshInstall { settings.apply(backup: b.settings) }
+                result = RelaySync.shared.bringBack(b, store: store, settings: settings)
             } else {
                 problem = Lang.t("The backup file could not be read, so it was left as it is.")
             }
@@ -260,7 +259,7 @@ final class DriveSync: ObservableObject {
             return
         }
         let text = StudyLog.csv(sessions: store.sessions, notes: store.notes, committees: store.committeeNames)
-        let backup = (try? store.backupData(settings: settings.backupValues())) ?? Data()
+        let backup = (try? BackupOutbox.data(store: store, settings: settings)) ?? Data()
         let count = store.sessions.count + store.notes.count
         let writeError = await Task.detached { () -> String? in
             if let e = DriveSync.write(Data(text.utf8), to: logFile, scope: folder) { return e }

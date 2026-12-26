@@ -37,12 +37,24 @@ final class OutsideUITests: SlidePaceUITestCase {
         let word = springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] '1m complete' AND label CONTAINS[c] 'Internal Medicine'")).firstMatch
         let alarm = springboard.descendants(matching: .any).matching(NSPredicate(format: "label == 'Open' OR label == 'Stop'")).firstMatch
         let end = Date().addingTimeInterval(105)
+        let save = springboard.buttons["Save it"].firstMatch
         var seen = false
         while Date() < end, !seen {
-            if word.exists || alarm.exists { shot("\(name)-dropped"); seen = true; sleep(1); shot("\(name)-dropped-2") } else { usleep(300_000) }
+            guard word.exists || alarm.exists else { usleep(300_000); continue }
+            seen = true
+            shot("\(name)-dropped")
+            // held for a moment it shows its two buttons, and it goes up again after a few seconds: so at once
+            if alarms, word.exists, word.isHittable { word.press(forDuration: 1.3); if !save.waitForExistence(timeout: 4) { shot("\(name)-held") } }
+            else { sleep(1); shot("\(name)-dropped-2") }
         }
         tree("\(name)-tree")
         XCTAssertTrue(seen, "nothing dropped down")
+        if save.exists {
+            shot("\(name)-buttons")
+            XCTAssertTrue(springboard.buttons["15 more minutes"].firstMatch.exists)
+            save.tap()
+            return itIsSaved(name)
+        }
         if alarms, alarm.exists {
             // the alarm is stopped; the word that the time is up is still there
             let stop = springboard.buttons.matching(NSPredicate(format: "label == 'Stop'")).firstMatch
@@ -56,14 +68,16 @@ final class OutsideUITests: SlidePaceUITestCase {
         }
         XCTAssertTrue(word.waitForExistence(timeout: 5), "the word that the time is up")
         if alarms {
-            // held for a moment it shows its two buttons
-            word.press(forDuration: 1.3)
-            let save = springboard.buttons["Save it"].firstMatch
-            XCTAssertTrue(save.waitForExistence(timeout: 8), "its buttons")
-            shot("\(name)-buttons")
+            for i in 0..<2 where !save.exists { if i == 0 { word.press(forDuration: 1.6) } else { word.swipeDown() }; _ = save.waitForExistence(timeout: 6); shot("\(name)-held-\(i)") }
+            XCTAssertTrue(save.exists, "its buttons")
+            shot("\(name)-buttons"); tree("\(name)-buttons-tree")
             XCTAssertTrue(springboard.buttons["15 more minutes"].firstMatch.exists)
             if save.exists { save.tap() } else { word.tap() }
         } else { word.tap() }
+        itIsSaved(name)
+    }
+
+    private func itIsSaved(_ name: String) {
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15), "a tap opens the app")
         wait("saveSession", timeout: 15)
         shot("\(name)-opened")

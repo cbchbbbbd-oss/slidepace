@@ -40,6 +40,27 @@ extension RelaySync {
         defaults.set(true, forKey: RelaySync.ownedKey)
     }
 
+    /// Every word about what can change, as it is at this moment. It belongs into every complete copy, whichever door it leaves through.
+    func words(store: Store, settings: AppSettings) -> TwinWords {
+        twin.scan(home(store, settings).side)
+        return twin.words
+    }
+
+    /// The one door for every complete copy that comes in: from Drive, from Files, from a shortcut. It only adds. What can change comes back too, each field with the hour it was said.
+    @discardableResult
+    func bringBack(_ b: Backup, store: Store, settings: AppSettings) -> Backup.Result {
+        let fresh = store.sessions.isEmpty && store.coffee.isEmpty
+        let r = store.merge(b)
+        if fresh { settings.apply(backup: b.settings) }
+        if let e = b.edits {
+            let quiet = store.quiet
+            store.quiet = true
+            twin.absorb(e, home(store, settings).side)
+            store.quiet = quiet
+        }
+        return r
+    }
+
     /// The small file: every record since the last full backup, and every word that was ever said about what can change.
     func quickData(store: Store) -> Data? {
         guard let full = fullSize, var b = store.journal(since: full) else { return nil }
@@ -57,9 +78,11 @@ extension RelaySync {
         if let t = touched, now.timeIntervalSince(t) >= 1 {
             touched = nil
             let size = store.journalSize
-            if twin.scan(home(store, settings).side, now: now.timeIntervalSince1970 * 1000) { owed = true }
+            twin.scan(home(store, settings).side, now: now.timeIntervalSince1970 * 1000)
             if size != journalSaid { owed = true }
         }
+        // whoever noticed it: as long as it has not arrived over there it is still to be said
+        if twin.owes { owed = true }
         do {
             if owed, now >= nextSay { try await say(store: store, settings: settings, now: now) }
             if now >= nextLook { try await look(store: store, settings: settings, calm: calm, now: now) }
@@ -79,15 +102,16 @@ extension RelaySync {
         // pictures first: a word about a picture is only said when the picture is there
         await sendBooks(store: store)
         await sendPictures()
-        let size = store.journalSize
+        let size = store.journalSize, said = twin.said
         guard let d = quickData(store: store) else {
             // there is no full backup yet that this could be an addition to
-            if await send(store: store, settings: settings, force: true) { owed = false; journalSaid = size }
+            if await send(store: store, settings: settings, force: true) { owed = false; journalSaid = size; twin.passedOn(said) }
             return
         }
         try await relay.save(folder: RelaySync.folder, name: RelaySync.quickName, text: String(decoding: d, as: UTF8.self), keepDaily: false)
         owed = false
         journalSaid = size
+        twin.passedOn(said)
         quickSent = now
         nextSay = now.addingTimeInterval(4)
         // he is at it: the laptop may answer soon

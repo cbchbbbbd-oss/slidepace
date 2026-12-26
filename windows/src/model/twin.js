@@ -14,8 +14,12 @@ export class Twin {
    * @param first on first sight: which device is believed. The iPad says 2.
    * A side is { state(): { what: { field: small value } }, apply(what, fields): a list of the fields that have to wait }
    */
-  constructor(saved = null, first = 1) { let f = null; try { f = saved ? JSON.parse(saved) : null; } catch { /* it begins anew */ } this.known = f?.known ?? {}; this.here = new Set(f?.here ?? []); this.waiting = new Map(Object.entries(f?.waiting ?? {})); this.begun = !!f?.begun; this.first = first; this.keep = null; }
-  text() { return JSON.stringify({ known: this.known, here: [...this.here].sort(), waiting: Object.fromEntries(this.waiting), begun: this.begun }); }
+  constructor(saved = null, first = 1) { let f = null; try { f = saved ? JSON.parse(saved) : null; } catch { /* it begins anew */ } this.known = f?.known ?? {}; this.here = new Set(f?.here ?? []); this.waiting = new Map(Object.entries(f?.waiting ?? {})); this.begun = !!f?.begun; this.first = first; this.keep = null; this.said = f?.said ?? 0; this.told = f?.told ?? 0; }
+  text() { return JSON.stringify({ known: this.known, here: [...this.here].sort(), waiting: Object.fromEntries(this.waiting), begun: this.begun, said: this.said, told: this.told }); }
+  /** Something was changed here that the other device cannot know yet. It stays like that until it has really been passed on, whatever happens in between. */
+  get owes() { return this.said !== this.told; }
+  /** `n`: what `said` was when the words were read that have arrived now. */
+  passedOn(n) { if (this.told === n) return; this.told = n; this.keep?.(this); }
 
   /** Looks what he has changed since the last time. True if there is something new to say. */
   scan(side, now = Date.now()) {
@@ -35,19 +39,26 @@ export class Twin {
     }
     // a picture he has thrown away
     for (const what of [...this.here]) if (!state[what] && what.startsWith('picture:')) { this.here.delete(what); for (const [f, w] of Object.entries(this.known[what] ?? {})) if (w[1] !== null) { this.known[what][f] = [Math.max(moment, w[0] + 1), null]; said = true; } changed = true; }
-    if (!this.begun) { this.begun = true; changed = true; } if (late.length) { this.take(late, side); changed = true; } if (changed) this.keep?.(this); return said;
+    if (!this.begun) { this.begun = true; changed = true; } if (late.length) { this.take(late, side); changed = true; } if (said) this.said++; if (changed) this.keep?.(this); return said;
+  }
+
+  /** A complete copy brings records, plans and settings with it before its words are heard. What stands here because of that was said over there, at that hour: it is not a new word of this device. Otherwise an old copy would win over everything the other device has said since. */
+  recognize(words, side, now) {
+    const state = side.state(); let some = false;
+    for (const [what, fields] of Object.entries(words ?? {})) { const mine = state[what]; if (!mine || what.length >= 200 || !fields || typeof fields !== 'object') continue; for (const [f, w] of Object.entries(fields)) { if (!Array.isArray(w) || !(w[0] < now + DAY) || !(f in mine) || !same(mine[f], w[1])) continue; const k = this.known[what]?.[f]; if (k && (same(k[1], w[1]) || k[0] >= w[0])) continue; (this.known[what] ??= {})[f] = [w[0], w[1] ?? null]; this.waiting.delete(path(what, f)); some = true; } }
+    return some;
   }
 
   /** Takes over what the other device has said since, and tells whether anything changed here. */
   absorb(words, side, now = Date.now()) {
-    this.scan(side, now); const news = [];
+    const some = this.recognize(words, side, now); this.scan(side, now); const news = [];
     for (const [what, fields] of Object.entries(words ?? {})) {
       if (what.length >= 200 || !fields || typeof fields !== 'object') continue; const fresh = {};
       // a clock that runs a day ahead would win for ever
       for (const [f, w] of Object.entries(fields)) { if (!Array.isArray(w) || !(w[0] > (this.known[what]?.[f]?.[0] ?? -1)) || !(w[0] < now + DAY)) continue; (this.known[what] ??= {})[f] = [w[0], w[1] ?? null]; this.waiting.delete(path(what, f)); fresh[f] = w[1] ?? null; }
       if (Object.keys(fresh).length) news.push([what, fresh]);
     }
-    if (!news.length) return false; this.take(news, side); this.keep?.(this); return true;
+    if (!news.length) { if (some) this.keep?.(this); return false; } this.take(news, side); this.keep?.(this); return true;
   }
 
   take(list, side) {

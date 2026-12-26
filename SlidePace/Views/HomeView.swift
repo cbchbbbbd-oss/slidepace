@@ -137,9 +137,7 @@ struct RootView: View {
         defer { if ok { url.stopAccessingSecurityScopedResource() } }
         guard let d = try? Data(contentsOf: url) else { return }
         if let b = try? Store.decodeBackup(d) {
-            let fresh = store.sessions.isEmpty && store.coffee.isEmpty
-            let r = store.merge(b)
-            if fresh { settings.apply(backup: b.settings) }
+            let r = RelaySync.shared.bringBack(b, store: store, settings: settings)
             store.notice = Lang.f("Brought back: %@ sessions, %@ lessons, %@ coffees, %@ achievements",
                                   Fmt.num(r.sessions), Fmt.num(r.lessons), Fmt.num(r.coffee), Fmt.num(r.achievements))
         } else if ContentStore.shared.install(json: d, images: [:]) || ContentStore.shared.status != nil {

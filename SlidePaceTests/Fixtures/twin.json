@@ -71,6 +71,15 @@
   {"expect":"settings","field":"goal","b":"6","why":"a clock that runs far ahead does not win for ever"},
   {"on":"a","set":"lesson:1","fields":{"revisedAt":"json:[\"2026-12-26T08:00:00Z\"]"},"now":13000},
   {"sync":true,"now":13100},
-  {"expect":"lesson:1","field":"revisedAt","both":"json:[\"2026-12-26T08:00:00Z\"]","why":"lists travel too"}
+  {"expect":"lesson:1","field":"revisedAt","both":"json:[\"2026-12-26T08:00:00Z\"]","why":"lists travel too"},
+  {"on":"a","set":"settings","fields":{"theme":"dune"},"now":14000},
+  {"on":"a","set":"place:book:1","fields":{"v":"{\"c\":1}"},"now":14010},
+  {"on":"b","set":"settings","fields":{"theme":"dune"},"record":true},
+  {"on":"b","set":"place:book:1","fields":{"v":"{\"c\":1}"},"record":true},
+  {"sync":true,"now":14500},
+  {"said":"settings","field":"theme","at":14000,"why":"a complete copy brought it with it: that is the other's word, at the other's hour"},
+  {"said":"place:book:1","field":"v","at":14010,"why":"the same for something this device had never heard of"},
+  {"sync":true,"now":14600},
+  {"quiet":true}
  ]
 }

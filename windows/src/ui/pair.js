@@ -52,19 +52,24 @@ export const Pair = {
   /** Once a second. */
   pulse(now = Date.now()) {
     if (!this.twin) return; if (this.touchedAt && now - this.touchedAt > 900) { this.touchedAt = 0; if (this.twin.scan(this.side)) this.sendSoon(); } if (!this.sync.token || this.sync.busy) return;
-    if (now >= (this.nextLook ?? 0)) this.look();
+    // whoever noticed it: as long as it has not arrived over there it is still to be said
+    if (this.twin.owes && !this.sending) this.sendSoon(); if (now >= (this.nextLook ?? 0)) this.look();
   },
-  sendSoon() { if (!this.sync.token || this.muteSend) return; clearTimeout(this.sending); this.sending = setTimeout(() => this.send(), 2500); },
+  sendSoon(after = 2500) { if (!this.sync.token || this.muteSend) return; clearTimeout(this.sending); this.sending = setTimeout(() => { this.sending = 0; this.send(); }, after); },
   quiet(f) { const was = this.store.quietly; this.muteSend = true; this.store.quietly = true; try { return f(); } finally { this.muteSend = false; this.store.quietly = was; } },
   /** Everything a file of the iPad or of this laptop holds: records first, then the words about what can change. */
   takeIn(b, { mine = false } = {}) { this.twin.scan(this.side); const r = this.quiet(() => { const x = this.store.merge(b, { mine, twin: !!b.twin }); if (!mine) b.twin ? this.twin.follow(plans(b), this.side) : this.twin.calm(this.side); return x; }); if (b.edits) r.moved += this.quiet(() => this.twin.absorb(b.edits, this.side)) ? 1 : 0; if (r.moved || r.total) { this.dress(); this.tell(); } return r; },
+  /** A complete copy as a file: everything that is here, and every word about what can change. */
+  wholeFile() { this.twin.scan(this.side); return { ...this.store.backup({}), twin: 1, edits: this.twin.words() }; },
+  /** And a complete copy he picks himself. It only adds, and counts as this laptop's own, so that the iPad gets whatever it does not have yet. What can change comes back too, each field with the hour it was said. */
+  bringBack(b) { if (!b.twin) this.adopt(b); const r = this.takeIn(b, { mine: true }); if (b.settings?.ownPictures && this.sync.token) this.fetchPictures(b.settings.ownPictures); this.refreshLibrary(); this.sendSoon(); return r; },
   /** Once in every run what is already in the laptop's file comes in first, so that a new installation can never empty it. */
   async own() { if (this.owned) return true; const r = await pc.relay.call('get', LAPTOP); if (r.ok) { try { this.takeIn(JSON.parse(r.content), { mine: true }); } catch { return false; } } else if (r.error !== 'not found') { this.sync.error = r.error; return false; } this.owned = true; return true; },
   async send() {
     if (!this.sync.token) return; if (this.sync.busy) return this.sendSoon(); this.sync.busy = true; this.tell();
     try {
-      if (!(await this.own())) return; await this.sendBooks(); await this.sendPictures(); this.twin.scan(this.side); const edits = this.twin.words(), text = JSON.stringify({ ...this.store.laptopFile(), settings: {}, twin: 1, edits }), mark = hash(text.replace(/"savedAt":"[^"]*"/, ''));
-      if (mark !== this.sent) { const r = await pc.relay.call('save', LAPTOP, text); if (!r.ok) { this.sync.error = r.error; clearTimeout(this.sending); this.sending = setTimeout(() => this.send(), this.later()); return; } this.sent = mark; this.nextLook = Math.min(this.nextLook ?? 0, Date.now() + 8000); this.spoke = Date.now(); } this.sync.error = null; this.sync.last = Date.now(); this.failed = 0;
+      if (!(await this.own())) return this.sendSoon(this.later()); await this.sendBooks(); await this.sendPictures(); this.twin.scan(this.side); const said = this.twin.said, edits = this.twin.words(), text = JSON.stringify({ ...this.store.laptopFile(), settings: {}, twin: 1, edits }), mark = hash(text.replace(/"savedAt":"[^"]*"/, ''));
+      if (mark !== this.sent) { const r = await pc.relay.call('save', LAPTOP, text); if (!r.ok) { this.sync.error = r.error; this.sendSoon(this.later()); return; } this.sent = mark; this.nextLook = Math.min(this.nextLook ?? 0, Date.now() + 8000); this.spoke = Date.now(); } this.twin.passedOn(said); this.sync.error = null; this.sync.last = Date.now(); this.failed = 0;
     } finally { this.sync.busy = false; this.tell(); }
   },
   later() { this.failed = (this.failed ?? 0) + 1; return Math.min(10 * MIN, 20e3 * 2 ** Math.min(this.failed, 5)); },

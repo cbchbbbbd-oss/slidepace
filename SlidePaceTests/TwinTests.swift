@@ -46,6 +46,7 @@ final class TwinTests: XCTestCase {
                 a.twin.absorb(try over(b.twin.words), a.side, now: now + 2)
                 quiet = before == [a.twin.words, b.twin.words]
             } else if x["quiet"] != nil { XCTAssertTrue(quiet, at) }
+            else if let w = x["said"] as? String { for (k, me) in all { XCTAssertEqual(me.twin.known[w]?[field]?.at, x["at"] as? Double, "\(k) \(at)"); asked += 1 } }
             else if let w = x["expect"] as? String {
                 for (k, me) in all {
                     guard let want = x["both"] ?? x[k] else { continue }
@@ -119,6 +120,59 @@ final class TwinTests: XCTestCase {
         // and it survives being closed
         let again = Twin(url: s1.directory.appendingPathComponent("twin.json"))
         XCTAssertEqual(again.words, t1.words); XCTAssertFalse(again.scan(h1.side))
+    }
+
+    /// What was changed here stays to be said until it has arrived, whoever noticed it and whatever happens in between.
+    func testWhatWasChangedIsOwedUntilItHasArrived() {
+        let d = Device(2), url = FileManager.default.temporaryDirectory.appendingPathComponent("twin-\(UUID().uuidString).json")
+        d.s["settings"] = ["goal": .text("5")]
+        d.twin.scan(d.side, now: 10); XCTAssertTrue(d.twin.owes)
+        d.twin.passedOn(d.twin.said); XCTAssertFalse(d.twin.owes)
+        d.s["settings"]?["goal"] = .text("6")
+        d.twin.absorb(["settings": ["theme": TwinWord(20, .text("x"))]], d.side, now: 30); XCTAssertTrue(d.twin.owes, "noticed while something came in")
+        let on = d.twin.said
+        d.s["settings"]?["goal"] = .text("7"); d.twin.scan(d.side, now: 40); d.twin.passedOn(on); XCTAssertTrue(d.twin.owes, "changed while it was on its way")
+        d.twin.passedOn(d.twin.said); XCTAssertFalse(d.twin.owes)
+        d.twin.absorb(["settings": ["theme": TwinWord(50, .text("y"))]], d.side, now: 60); XCTAssertFalse(d.twin.owes, "what came from there is not said back")
+        let kept = Twin(url: url); kept.scan(d.side, now: 70); XCTAssertTrue(Twin(url: url).owes, "and after a restart")
+        kept.passedOn(kept.said); XCTAssertFalse(Twin(url: url).owes)
+    }
+
+    /// An iPad that gets everything back from a complete copy repeats what was said, at the hour it was said. What the laptop has changed since then stays.
+    func testACompleteCopyDoesNotWinOverWhatWasSaidLater() throws {
+        let (s1, set1, t1) = device("ipad"), (s2, set2, t2) = device("laptop"), (s3, set3, t3) = device("ipad"), now = (Date().timeIntervalSince1970 * 1000).rounded()
+        func relay(_ s: Store, _ t: Twin) -> RelaySync {
+            let r = RelaySync(defaults: UserDefaults(suiteName: "relay-\(UUID().uuidString)")!, keychainPrefix: "test-\(UUID().uuidString)-")
+            r.twin = t; r.pictures = OwnPictures(worlds: WorldLibrary(directory: s.directory.appendingPathComponent("w")), covers: s.directory.appendingPathComponent("c"))
+            return r
+        }
+        let r1 = relay(s1, t1), r2 = relay(s2, t2), r3 = relay(s3, t3), h1 = r1.home(s1, set1), h2 = r2.home(s2, set2), h3 = r3.home(s3, set3)
+        let k = s1.addSubject(name: "Pathology", colorIndex: 2, secondsPerSlide: 300), c = s1.addCommittee(name: "304"), l = try XCTUnwrap(s1.addLesson(subjectID: k.id, committeeID: c.id, name: "Glomerular diseases", pages: 60))
+        s1.addSession(StudySession(subjectID: k.id, subjectName: "Pathology", fileName: l.name, startedAt: Date(timeIntervalSince1970: 1_798_200_000), endedAt: Date(timeIntervalSince1970: 1_798_203_600), activeSeconds: 3600, laps: [], targetSeconds: 300, mode: .stopwatch))
+        t1.scan(h1.side, now: now - 90_000)
+        set1.dailyGoalHours = 9; set1.themeID = "dune"; set1.weeklyGoalHours = 44; set1.place(["thing:owl": ["c": 1, "r": 0, "x": 1.25, "at": 5.0]])
+        var l1 = l; l1.pages = 72; s1.updateLesson(l1)
+        t1.scan(h1.side, now: now - 80_000)
+        let copy = try Store.decodeBackup(s1.backupData(settings: set1.backupValues(), edits: t1.words))
+        // the laptop knows all that, and changes something afterwards
+        r2.bringBack(copy, store: s2, settings: set2)
+        XCTAssertEqual(set2.dailyGoalHours, 9); XCTAssertEqual(set2.shelf["thing:owl"]?.x, 1.25); XCTAssertEqual(s2.lesson(l.id)?.pages, 72)
+        t2.scan(h2.side, now: now - 41_000)
+        set2.dailyGoalHours = 4; var l2 = try XCTUnwrap(s2.lesson(l.id)); l2.pages = 75; s2.updateLesson(l2)
+        t2.scan(h2.side, now: now - 40_000)
+        // the app was deleted. A new one has looked at itself before the copy comes in
+        t3.scan(h3.side, now: now - 20_000); XCTAssertNotEqual(set3.dailyGoalHours, 9)
+        let r = r3.bringBack(copy, store: s3, settings: set3)
+        XCTAssertEqual(r.sessions, 1); XCTAssertEqual(s3.sessions, s1.sessions); XCTAssertEqual(set3.dailyGoalHours, 9); XCTAssertEqual(set3.themeID, "dune"); XCTAssertEqual(set3.weeklyGoalHours, 44)
+        XCTAssertEqual(set3.shelf["thing:owl"]?.x, 1.25, "the shelves come back too"); XCTAssertEqual(s3.lesson(l.id)?.pages, 72); XCTAssertEqual(s3.currentCommitteeID, c.id)
+        XCTAssertEqual(t3.known["settings"]?["dailyGoalHours"], t1.known["settings"]?["dailyGoalHours"], "at the hour he said it")
+        // and the word of the laptop is the later one
+        t3.absorb(try over(t2.words), h3.side)
+        XCTAssertEqual(set3.dailyGoalHours, 4); XCTAssertEqual(s3.lesson(l.id)?.pages, 75); XCTAssertEqual(set3.weeklyGoalHours, 44)
+        t2.absorb(try over(t3.words), h2.side)
+        XCTAssertEqual(set2.dailyGoalHours, 4); XCTAssertEqual(s2.lesson(l.id)?.pages, 75)
+        // the old copy once more: it only adds, and there is nothing to add
+        XCTAssertEqual(r3.bringBack(copy, store: s3, settings: set3).total, 0); XCTAssertEqual(set3.dailyGoalHours, 4); XCTAssertEqual(s3.lesson(l.id)?.pages, 75); XCTAssertEqual(s3.sessions.count, 1)
     }
 
     /// The very file the laptop leaves in Google Drive after everything was changed there that both have in common (windows/test/pairfile.mjs writes it).

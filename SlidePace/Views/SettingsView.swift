@@ -92,10 +92,7 @@ struct SettingsView: View {
                 let ok = url.startAccessingSecurityScopedResource()
                 defer { if ok { url.stopAccessingSecurityScopedResource() } }
                 if let data = try? Data(contentsOf: url), let b = try? Store.decodeBackup(data) {
-                    let fresh = store.sessions.isEmpty && store.coffee.isEmpty
-                    let r = store.merge(b)
-                    if fresh { settings.apply(backup: b.settings) }
-                    restoreMessage = restoreSummary(r)
+                    restoreMessage = restoreSummary(RelaySync.shared.bringBack(b, store: store, settings: settings))
                 } else {
                     restoreMessage = Lang.t("This is not a SlidePace backup file.")
                 }
@@ -622,7 +619,7 @@ struct SettingsView: View {
         exports = Exporter.writeFiles(store: store)
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("export", isDirectory: true)
             .appendingPathComponent(Backup.fileName)
-        if let d = try? store.backupData(settings: settings.backupValues()), (try? d.write(to: url, options: .atomic)) != nil {
+        if let d = try? BackupOutbox.data(store: store, settings: settings), (try? d.write(to: url, options: .atomic)) != nil {
             backupFile = url
         }
     }

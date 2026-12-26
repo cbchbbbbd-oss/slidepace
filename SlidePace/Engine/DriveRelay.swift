@@ -213,10 +213,7 @@ final class RelaySync: ObservableObject {
                 error = Lang.t("This is not a SlidePace backup file.")
                 return nil
             }
-            let fresh = store.sessions.isEmpty && store.coffee.isEmpty
-            let r = store.merge(b)
-            if fresh { settings.apply(backup: b.settings) }
-            if let e = b.edits { twin.absorb(e, home(store, settings).side) }
+            let r = bringBack(b, store: store, settings: settings)
             defaults.set(true, forKey: RelaySync.ownedKey)
             await fetchBooks(store: store)
             await fetchPictures(OwnPictures.listed(b.settings[OwnPictures.key]))

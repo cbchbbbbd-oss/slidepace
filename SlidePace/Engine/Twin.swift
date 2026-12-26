@@ -64,13 +64,18 @@ final class Twin {
         /// Takes over these fields. Returns those that cannot be taken over yet: the background isn't here, or the lecture.
         var apply: (_ what: String, _ fields: [String: TwinValue]) -> Set<String>
     }
-    private struct File: Codable { var known: TwinWords = [:]; var here: [String] = []; var waiting: [String: TwinValue] = [:]; var begun = false }
+    private struct File: Codable { var known: TwinWords = [:]; var here: [String] = []; var waiting: [String: TwinValue] = [:]; var begun = false; var said: Int?; var told: Int? }
 
     private(set) var known: TwinWords = [:]
     private var here = Set<String>()
     /// Said by the other device and not possible here yet; and how it was here at that time.
     private(set) var waiting: [String: TwinValue] = [:]
     private var begun = false
+    /// How often this device had something new to say, and how much of that has been passed on.
+    private(set) var said = 0
+    private var told = 0
+    /// Something was changed here that the other device cannot know yet. It stays like that until it has really been passed on, whatever happens in between.
+    var owes: Bool { said != told }
     private let url: URL?
     /// On first sight: which device is believed. The laptop says 1.
     private let first: Double
@@ -78,13 +83,19 @@ final class Twin {
     init(url: URL?, first: Double = 2) {
         self.url = url
         self.first = first
-        if let url, let d = try? Data(contentsOf: url), let f = try? JSONDecoder().decode(File.self, from: d) { known = f.known; here = Set(f.here); waiting = f.waiting; begun = f.begun }
+        if let url, let d = try? Data(contentsOf: url), let f = try? JSONDecoder().decode(File.self, from: d) { known = f.known; here = Set(f.here); waiting = f.waiting; begun = f.begun; said = f.said ?? 0; told = f.told ?? 0 }
+    }
+    /// `n`: what `said` was when the words were read that have arrived now.
+    func passedOn(_ n: Int) {
+        guard told != n else { return }
+        told = n
+        save()
     }
     private func save() {
         guard let url else { return }
         let e = JSONEncoder()
         e.outputFormatting = .sortedKeys
-        try? e.encode(File(known: known, here: here.sorted(), waiting: waiting, begun: begun)).write(to: url, options: .atomic)
+        try? e.encode(File(known: known, here: here.sorted(), waiting: waiting, begun: begun, said: said, told: told)).write(to: url, options: .atomic)
     }
 
     /// Subjects, committees and lectures come over as records first; everything else exists only by being said.
@@ -94,7 +105,7 @@ final class Twin {
     /// Looks what he has changed since the last time. True if there is something new to say.
     @discardableResult
     func scan(_ side: Side, now: Double = Date().timeIntervalSince1970 * 1000) -> Bool {
-        var said = false, late: [(String, [String: TwinValue])] = [], changed = false
+        var new = false, late: [(String, [String: TwinValue])] = [], changed = false
         let state = side.state(), moment = now.rounded()
         for (what, fields) in state {
             var k = known[what] ?? [:]
@@ -106,11 +117,11 @@ final class Twin {
                     // it came in only now, and the other device had already said something about it
                     if isNew, w.at > 0 { owed[f] = w.value; continue }
                     if let then = waiting[Self.path(what, f)] { if then == v { owed[f] = w.value; continue }; waiting[Self.path(what, f)] = nil }
-                    k[f] = TwinWord(max(moment, w.at + 1), v); said = true; changed = true
+                    k[f] = TwinWord(max(moment, w.at + 1), v); new = true; changed = true
                 } else {
                     let at = !Self.carried(what) ? 0 : begun ? moment : first
                     k[f] = TwinWord(at, v); changed = true
-                    if at > 0 { said = true }
+                    if at > 0 { new = true }
                 }
             }
             known[what] = k
@@ -119,18 +130,37 @@ final class Twin {
         // a picture he has thrown away
         for what in here where state[what] == nil && what.hasPrefix("picture:") {
             here.remove(what)
-            for (f, w) in known[what] ?? [:] where w.value != .none { known[what]?[f] = TwinWord(max(moment, w.at + 1), .none); said = true }
+            for (f, w) in known[what] ?? [:] where w.value != .none { known[what]?[f] = TwinWord(max(moment, w.at + 1), .none); new = true }
             changed = true
         }
         if !begun { begun = true; changed = true }
         if !late.isEmpty { take(late, side); changed = true }
+        if new { said += 1 }
         if changed { save() }
-        return said
+        return new
+    }
+
+    /// A complete copy brings records, plans and settings with it before its words are heard. What stands here because of that was said over there, at that hour: it is not a new word of this device.
+    /// Otherwise an old copy would win over everything the other device has said since.
+    private func recognize(_ words: TwinWords, _ side: Side, now: Double) -> Bool {
+        let state = side.state()
+        var some = false
+        for (what, fields) in words where what.count < 200 {
+            guard let mine = state[what] else { continue }
+            for (f, w) in fields where w.at < now + 86_400_000 && mine[f] == w.value {
+                if let k = known[what]?[f], k.value == w.value || k.at >= w.at { continue }
+                known[what, default: [:]][f] = w
+                waiting[Self.path(what, f)] = nil
+                some = true
+            }
+        }
+        return some
     }
 
     /// Takes over what the other device has said since, and tells whether anything changed here.
     @discardableResult
     func absorb(_ words: TwinWords, _ side: Side, now: Double = Date().timeIntervalSince1970 * 1000) -> Bool {
+        let some = recognize(words, side, now: now)
         scan(side, now: now)
         var news: [(String, [String: TwinValue])] = []
         for (what, fields) in words where what.count < 200 {
@@ -143,7 +173,7 @@ final class Twin {
             }
             if !fresh.isEmpty { news.append((what, fresh)) }
         }
-        guard !news.isEmpty else { return false }
+        guard !news.isEmpty else { if some { save() }; return false }
         take(news, side)
         save()
         return true
