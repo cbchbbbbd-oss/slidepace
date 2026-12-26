@@ -38,7 +38,7 @@ jobs:
 
       - name: The model agrees with the iPad
         id: golden
-        run: '[ ! -f test/golden.mjs ] || node test/golden.mjs 2>&1 | tee "$OUT/logs/golden.log"; exit ${PIPESTATUS[0]}'
+        run: '{ node test/golden.mjs && node test/twin.mjs && node test/pairdice.mjs; } 2>&1 | tee "$OUT/logs/golden.log"; exit ${PIPESTATUS[0]}'
 
       - name: The program from its source
         id: source

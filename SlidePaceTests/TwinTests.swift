@@ -175,6 +175,65 @@ final class TwinTests: XCTestCase {
         XCTAssertEqual(r3.bringBack(copy, store: s3, settings: set3).total, 0); XCTAssertEqual(set3.dailyGoalHours, 4); XCTAssertEqual(s3.lesson(l.id)?.pages, 75); XCTAssertEqual(s3.sessions.count, 1)
     }
 
+    /// Random histories of two devices: changes, files that cross each other, everything deleted and brought back from an old copy, clocks that differ, restarts.
+    /// In the end both agree, and for every field the hour counts at which he changed it himself. The laptop's half does the same in windows/test/pairdice.mjs.
+    func testManyRandomHistories() throws {
+        struct Dice { var s: UInt64; mutating func next(_ n: Int) -> Int { s = s &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407; return Int((s >> 33) % UInt64(n)) } }
+        struct Sent { var state: TwinState; var words: TwinWords }
+        let fields = ["settings": ["theme", "goal", "week"], "lesson:1": ["name", "pages", "done"], "lesson:2": ["name", "pages", "done"], "place:owl": ["v"], "place:book": ["v"], "current": ["committee"]], names = fields.keys.sorted()
+        var restores = 0, checked = 0
+        for seed in 1...600 {
+            var d = Dice(s: UInt64(seed) &* 7919), now = 1_000_000.0, id = 0
+            let first = [2.0, 1.0], skew = [Double(d.next(4000) - 2000), Double(d.next(4000) - 2000)]
+            var dev = [Device(2), Device(1)], file: [Sent?] = [nil, nil], copies: [[Sent]] = [[], []], when: [String: [String: [String: Double]]] = [:]
+            func clock(_ i: Int) -> Double { now + skew[i] }
+            func fresh(_ i: Int) -> Device { let x = Device(first[i]); x.s["settings"] = ["theme": .text("system"), "goal": .text("6"), "week": .text("30")]; return x }
+            for i in 0..<2 { dev[i] = fresh(i); for l in ["lesson:1", "lesson:2"] { dev[i].s[l] = ["name": .text("L"), "pages": .number(10), "done": TwinValue.none] } }
+            dev[0].s["current"] = ["committee": .text("x")]
+            for i in 0..<2 { dev[i].twin.scan(dev[i].side, now: clock(i)) }
+            func send(_ i: Int) throws {
+                dev[i].twin.scan(dev[i].side, now: clock(i))
+                let f = Sent(state: dev[i].s, words: try over(dev[i].twin.words))
+                file[i] = f
+                if d.next(10) < 3 { copies[i].append(f) }
+                for (w, l) in f.words { for (k, x) in l { let v = "\(x.value)"; when[w, default: [:]][k, default: [:]][v] = min(x.at, when[w]?[k]?[v] ?? .infinity) } }
+            }
+            func hear(_ i: Int) { if let f = file[1 - i] { dev[i].twin.absorb(f.words, dev[i].side, now: clock(i)) } }
+            for _ in 0..<(20 + d.next(60)) {
+                now += Double(200 + d.next(20_000))
+                let i = d.next(2), x = d.next(100)
+                if x < 45 {
+                    let w = names[d.next(names.count)], f = fields[w]!
+                    id += 1
+                    dev[i].s[w, default: [:]][f[d.next(f.count)]] = .text("v\(id)")
+                    if d.next(10) < 7 { now += 1000; dev[i].twin.scan(dev[i].side, now: clock(i)) }
+                } else if x < 70 { try send(i) } else if x < 93 { hear(i) }
+                else if x < 97, !copies[i].isEmpty {
+                    // everything deleted; it comes back from a copy of its own, perhaps an old one, and then from what lies in Drive
+                    restores += 1
+                    let n = fresh(i), f = copies[i][d.next(copies[i].count)]
+                    if d.next(10) < 6 { n.twin.scan(n.side, now: clock(i)) }
+                    for (w, v) in f.state { n.s[w] = v }
+                    n.twin.absorb(f.words, n.side, now: clock(i))
+                    if let own = file[i] { n.twin.absorb(own.words, n.side, now: clock(i)) }
+                    dev[i] = n
+                } else if !copies[i].isEmpty { dev[i].twin.absorb(copies[i][d.next(copies[i].count)].words, dev[i].side, now: clock(i)) }
+            }
+            for _ in 0..<3 { now += 5000; try send(0); hear(1); now += 5000; try send(1); hear(0) }
+            func clean(_ s: TwinState) -> TwinState { s.mapValues { $0.filter { $0.value != TwinValue.none } } }
+            XCTAssertEqual(clean(dev[0].s), clean(dev[1].s), "history \(seed): they do not agree")
+            for (w, l) in when { for (k, m) in l {
+                checked += 1
+                let last = m.max { $0.value < $1.value }!.key, is_ = "\(dev[0].s[w]?[k] ?? TwinValue.none)"
+                XCTAssertEqual(is_, last, "history \(seed): \(w) \(k)")
+            } }
+            let words = [dev[0].twin.words, dev[1].twin.words]
+            now += 5000; try send(0); hear(1); try send(1); hear(0)
+            XCTAssertEqual(words, [dev[0].twin.words, dev[1].twin.words], "history \(seed): it never becomes quiet")
+        }
+        XCTAssertGreaterThan(restores, 200); XCTAssertGreaterThan(checked, 3000)
+    }
+
     /// The very file the laptop leaves in Google Drive after everything was changed there that both have in common (windows/test/pairfile.mjs writes it).
     func testWhatTheLaptopReallySays() async throws {
         let bundle = Bundle(for: Self.self), url = try XCTUnwrap(bundle.url(forResource: "laptop-pair", withExtension: "json") ?? bundle.url(forResource: "laptop-pair", withExtension: "json", subdirectory: "Fixtures"))
