@@ -87,6 +87,11 @@ export function lack(S, kind) { const b = BUILD[kind]; if (b.s && !knows(S, b.s)
 /** A trade nobody here has learned yet. */
 export const lackTrade = (S, k) => TRADES[k].s && !knows(S, TRADES[k].s) ? ['skill', TRADES[k].s] : null;
 export function lackTroop(S, t) { const T = totals(S), w = TROOPS[t]; if (w.s && !knows(S, w.s)) return ['skill', w.s]; if (S.men >= T.menRoom) return ['menRoom']; if (S.people.size >= T.beds) return ['beds']; if (w.tower && [...S.people.values()].filter(p => p.trade === t).length >= T.posts) return ['posts']; if (w.ride && T.ride >= T.horses) return ['horse']; return null; }
+/** A soldier can learn something harder. What he could become, what stands in the way, how many there is room for, and what it costs: the new gear, and the difference. */
+export const rises = k => { const v = q => TROOPS[q].p[0] + TROOPS[q].p[1]; return Object.keys(TROOPS).filter(q => q !== 'catapult' && k !== 'catapult' && v(q) > v(k)); };
+export const riseRoom = (S, k, to) => { const T = totals(S), w = TROOPS[to]; return w.tower ? Math.max(0, T.posts - [...S.people.values()].filter(p => p.trade === to).length) : w.ride && !TROOPS[k].ride ? Math.max(0, T.horses - T.ride) : 1e9; };
+export const lackRise = (S, k, to) => { const w = TROOPS[to]; return w.s && !knows(S, w.s) ? ['skill', w.s] : riseRoom(S, k, to) < 1 ? [w.tower ? 'posts' : 'horse'] : null; };
+export const risePrice = (S, k, to, n = 1) => ({ coins: Math.max(1, Math.round(TROOPS[to].c - TROOPS[k].c * 0.6)) * n, goods: Object.fromEntries(Object.entries(TROOPS[to].g).map(([g, v]) => [g, v * n])) });
 export function lackBeast(S, b) { const c = BEASTS[b], T = totals(S); if (c.from && !S.flags[c.from]) return ['region', c.from]; if (c.in && (T.pens[c.in]?.length ?? 0) >= T.rooms[c.in]) return ['pen', c.in]; return null; }
 export const coins = (S, W) => Math.floor(W.total + S.purse);
 /** Is there enough? null or [what, how much is missing]. */
@@ -129,6 +134,8 @@ const ACT = {
   down(S, e) { const t = S.things.get(e.id); if (!t) return; const back = Math.round(t.paid * (e.at - t.at < HOUR ? 1 : 0.6)); S.purse += back; S.spent -= back; S.things.delete(e.id); for (const p of S.people.values()) { if (p.work === e.id) p.work = null; if (p.home === e.id) p.home = null; } recount(S); for (const p of S.people.values()) { if (!p.home) p.home = homeFor(S, null); if (!p.work && !TROOPS[p.trade]) { p.work = placeFor(S, p.trade); S.sum = null; } } },
   hire(S, e) { if (S.people.has(e.id)) return; spend(S, e); const p = settle(S, e.id, e.trade, e.at, e.c ?? 0); if (e.work && S.things.has(e.work)) { p.work = e.work; S.sum = null; } }, enlist(S, e) { if (S.people.has(e.id)) return; spend(S, e); const p = settle(S, e.id, e.trade, e.at, e.c ?? 0); if (knows(S, 'guard')) { p.xp = 1; S.sum = null; } },
   /** Another trade, another place of work, another home. */
+  /** Soldiers who have learned something harder: they keep their names and their stars. */
+  rise(S, e) { if (!TROOPS[e.trade]) return; spend(S, e); let n = 0; for (const id of e.ids ?? []) { const p = S.people.get(id); if (p && TROOPS[p.trade] && !p.trip) { p.trade = e.trade; n++; } } recount(S); if (n) note(S, 'rise', e.trade, n); },
   job(S, e) { const p = S.people.get(e.id); if (!p) return; spend(S, e); if (e.trade) p.trade = e.trade; if ('work' in e) p.work = e.work; else if (e.trade) p.work = placeFor(S, p.trade); if (e.home) p.home = e.home; recount(S); },
   beast(S, e) { if (S.beasts.has(e.id)) return; spend(S, e); S.beasts.set(e.id, { id: e.id, kind: e.kind, at: e.at, paid: e.c ?? 0, x: e.x, z: e.z, pen: e.pen ?? null }); recount(S); }, pen(S, e) { const b = S.beasts.get(e.id); if (b) { b.pen = e.pen ?? null; b.x = e.x; b.z = e.z; } },
   sell(S, e) { const n = Math.min(e.n, stock(S, e.good)); S.goods[e.good] = stock(S, e.good) - n; S.purse += e.c; S.sold[e.good] = (S.sold[e.good] ?? 0) + n; note(S, 'sold', e.good, n, e.c); }, buy(S, e) { spend(S, { c: e.c }); S.goods[e.good] = stock(S, e.good) + e.n; S.had[e.good] = (S.had[e.good] ?? 0) + e.n; if (e.offer) S.marks.add(e.offer); note(S, 'bought', e.good, e.n, e.c); },
