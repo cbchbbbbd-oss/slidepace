@@ -70,7 +70,7 @@ struct SubjectEditor: View {
                 } header: {
                     Text("Pace")
                 } footer: {
-                    Text("When the time is up you hear a sound — flip the slide. If you need longer, the extra time keeps counting so you learn your real pace.")
+                    Text("When the time is up you hear a sound: flip the slide. If you need longer, the extra time keeps counting so you learn your real pace.")
                 }
             }
             .navigationTitle(isNew ? Text("New subject") : Text("Edit subject"))

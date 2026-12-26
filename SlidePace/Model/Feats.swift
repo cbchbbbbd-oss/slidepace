@@ -72,8 +72,8 @@ extension Store {
         t.streak = longestStreak(days: days)
         t.goalRun = longestStreak(days: days, minimum: AppSettings.shared.dailyGoalSeconds)
         let bells = mine.filter(\.finishedCountdown)
-        t.bells = bells.count
-        t.longestBell = Double(bells.map(\.targetSeconds).max() ?? 0) / 3600
+        t.bells = Set(bells.map { $0.sitting?.id ?? $0.id }).count
+        t.longestBell = Double(bells.compactMap(\.finishedLength).max() ?? 0) / 3600
         t.slides = mine.reduce(0) { $0 + $1.slides }
         t.bestSlides = Dictionary(grouping: mine) { cal.startOfDay(for: $0.startedAt) }.values.map { $0.reduce(0) { $0 + $1.slides } }.max() ?? 0
         for s in mine where s.subjectID != Subject.generalID { t.bySubject[s.subjectID, default: 0] += s.activeSeconds / 3600 }

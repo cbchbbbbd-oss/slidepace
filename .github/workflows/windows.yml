@@ -1,0 +1,74 @@
+name: Windows
+
+# The laptop app on a real Windows: its tests from the source, then the installer: put on, started, worked, removed.
+on:
+  push:
+    branches: ['win-*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+        working-directory: windows
+    env:
+      OUT: ${{ github.workspace }}/out
+      SP_SHOTS: ${{ github.workspace }}/out/shots
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+
+      - name: Parts
+        run: |
+          mkdir -p "$OUT/logs" "$SP_SHOTS"
+          npm ci --no-audit --no-fund 2>&1 | tail -5
+          node node_modules/electron/install.js
+          python -m pip install -q pillow
+          node tools/build.mjs | tee "$OUT/logs/build.log"
+
+      - name: The model agrees with the iPad
+        id: golden
+        run: '{ node test/golden.mjs && node test/twin.mjs && node test/pairdice.mjs && node test/realmfile.mjs; } 2>&1 | tee "$OUT/logs/golden.log"; exit ${PIPESTATUS[0]}'
+
+      - name: The program from its source
+        id: source
+        run: node test/all.mjs 2>&1 | tee "$OUT/logs/source.log"; exit ${PIPESTATUS[0]}
+
+      - name: The installer
+        id: pack
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/nsis" && cd "$RUNNER_TEMP/nsis"
+          B=https://github.com/electron-userland/electron-builder-binaries/releases/download
+          curl -sSfL -o a.7z $B/nsis-3.0.4.1/nsis-3.0.4.1.7z && curl -sSfL -o b.7z $B/nsis-resources-3.4.1/nsis-resources-3.4.1.7z
+          7z x -y -onsis a.7z >/dev/null && 7z x -y -oresources b.7z >/dev/null && cd -
+          export ELECTRON_BUILDER_CACHE="$(cygpath -m "$RUNNER_TEMP/nsis")"
+          node tools/pack.mjs 2>&1 | tee "$OUT/logs/pack.log"; exit ${PIPESTATUS[0]}
+
+      - name: Put on, look, work, remove
+        id: installed
+        if: ${{ !cancelled() && steps.pack.outcome == 'success' }}
+        shell: pwsh
+        run: ./test/installer.ps1
+
+      - name: Publish results to a branch
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BR="ci-logs/windows-${GITHUB_RUN_NUMBER}"
+          T=$(mktemp -d); cp -R "$OUT/logs" "$OUT/shots" "$T/" 2>/dev/null || true
+          printf 'commit: %s\ngolden: %s\nsource: %s\npack: %s\ninstalled: %s\n' "$GITHUB_SHA" "${{ steps.golden.outcome }}" "${{ steps.source.outcome }}" "${{ steps.pack.outcome }}" "${{ steps.installed.outcome }}" > "$T/RUN.md"
+          cd "$T"; git init -q -b "$BR"; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Windows run ${GITHUB_RUN_ID}"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$BR"
