@@ -39,6 +39,8 @@ enum LaunchOptions {
     static var askAfterSeconds: Double? { value(after: "-askAfterSeconds").flatMap(Double.init) }
     /// The demo history has nothing in it for today.
     static var idleToday: Bool { arguments.contains("-idleToday") }
+    /// The demo history has more than three hours for today, so the gates of the kingdom are open.
+    static var busyToday: Bool { arguments.contains("-busyToday") }
     /// The demo history has stops in it.
     static var demoStops: Bool { arguments.contains("-demoStops") }
     /// A kingdom that is there already, as the test wrote it down.

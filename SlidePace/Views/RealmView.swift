@@ -30,7 +30,7 @@ struct RealmScreen: View {
                 .padding(30)
             }
             if LaunchOptions.isUITest {
-                VStack { TestProbe(id: "realmState", value: desk.state); TestProbe(id: "realmDeeds", value: String(desk.deeds)); TestProbe(id: "realmSaid", value: desk.lastSaid) }.allowsHitTesting(false)
+                VStack { TestProbe(id: "realmState", value: desk.state); TestProbe(id: "realmDeeds", value: String(desk.deeds)); TestProbe(id: "realmShade", value: desk.shadows); TestProbe(id: "realmSaid", value: desk.lastSaid) }.allowsHitTesting(false)
             }
         }
         .environment(\.colorScheme, .dark)
@@ -67,6 +67,8 @@ final class RealmDesk: NSObject, ObservableObject, WKScriptMessageHandler, WKNav
     /// How many things he has done, and the last thing that was said: for the tests.
     @Published private(set) var deeds = 0
     @Published private(set) var lastSaid = ""
+    /// How this device draws shadows: "hard", "soft", or not at all.
+    @Published private(set) var shadows = ""
     weak var store: Store?
     weak var page: WKWebView?
     var onClose: () -> Void = {}
@@ -112,6 +114,7 @@ final class RealmDesk: NSObject, ObservableObject, WKScriptMessageHandler, WKNav
         case "close": onClose()
         // the system has taken the pictures away from the page: it is made anew
         case "lost": reload()
+        case "say": shadows = m["why"] as? String ?? ""
         case "trouble":
             print("realm:", m["why"] as? String ?? "")
             lastSaid = "trouble \(m["why"] as? String ?? "")"

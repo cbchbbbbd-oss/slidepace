@@ -14,11 +14,15 @@ let main = null, mini = null, tray = null, quitting = false, blocker = null, lib
 
 // MARK: files. Everything he studied is written to the ledger first, and nothing in it is ever changed.
 
+/** Another program may hold a file for a moment: a virus scanner, a backup. That is waited for. */
+const nap = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms), busy = e => ['EBUSY', 'EPERM', 'EACCES', 'EMFILE', 'ENFILE', 'UNKNOWN'].includes(e.code), patient = (f, tries, ms) => { for (let i = 1; ; i++) try { return f(); } catch (e) { if (!busy(e) || i >= tries) throw e; nap(ms); } };
 /** A whole file is written beside the old one and then takes its place, so a power cut never leaves half of it. */
-function replace(f, data) { fs.mkdirSync(path.dirname(f), { recursive: true }); const t = f + '.new', d = fs.openSync(t, 'w'); try { fs.writeFileSync(d, data); fs.fsyncSync(d); } finally { fs.closeSync(d); } if (fs.existsSync(f)) try { fs.copyFileSync(f, f + '.before'); } catch { /* the old copy is only a spare */ } fs.renameSync(t, f); }
-const read = f => { try { return fs.readFileSync(f, 'utf8'); } catch { return null; } }, whole = t => { try { JSON.parse(t); return true; } catch { return false; } };
+function replace(f, data) { fs.mkdirSync(path.dirname(f), { recursive: true }); const t = f + '.new', d = fs.openSync(t, 'w'); try { fs.writeFileSync(d, data); fs.fsyncSync(d); } finally { fs.closeSync(d); } if (fs.existsSync(f)) try { fs.copyFileSync(f, f + '.before'); } catch { /* the old copy is only a spare */ } patient(() => fs.renameSync(t, f), 40, 25); }
+/** null: there is no such file. A file that is there but cannot be read just now is never taken for nothing: the program would begin empty, and write that down. */
+const held = f => { if (testing && fs.existsSync(file('held'))) throw Object.assign(new Error('somebody holds ' + path.basename(f)), { code: 'EBUSY' }); }, read = f => patient(() => { held(f); try { return fs.readFileSync(f, 'utf8'); } catch (e) { if (e.code === 'ENOENT' || e.code === 'ENOTDIR') return null; throw e; } }, 80, 75), whole = t => { try { JSON.parse(t); return true; } catch { return false; } };
 function readData() { const t = read(file('data.json')); if (t && whole(t)) return t; const old = read(file('data.json.before')); return old && whole(old) ? old : null; }
-ipcMain.handle('disk:load', () => ({ data: readData(), ledger: read(file('ledger.jsonl')), live: read(file('live.json')), settings: read(file('settings.json')), places: read(file('places.json')), twin: read(file('twin.json')) }));
+const everything = () => ({ data: readData(), ledger: read(file('ledger.jsonl')), live: read(file('live.json')), settings: read(file('settings.json')), places: read(file('places.json')), twin: read(file('twin.json')) });
+ipcMain.handle('disk:load', () => { for (;;) try { return everything(); } catch (e) { if (testing || dialog.showMessageBoxSync({ type: 'warning', title: 'SlidePace', message: 'Your study data cannot be read right now.\nما أقدر أقرأ بيانات مذاكرتك الحين.', detail: 'Another program is holding the files. Close it and try again. Nothing is lost.\nفي برنامج ثاني ماسك الملفات. سكّره وجرّب مرة ثانية. ما ضاع شي.\n\n' + e.message, buttons: ['Try again · جرّب', 'Quit · خروج'], defaultId: 0, cancelId: 1, noLink: true }) === 1) { app.exit(); throw e; } } });
 ipcMain.on('disk:append', (e, text) => { try { fs.mkdirSync(home, { recursive: true }); const d = fs.openSync(file('ledger.jsonl'), 'a'); try { fs.writeSync(d, text); fs.fsyncSync(d); } finally { fs.closeSync(d); } e.returnValue = true; } catch (x) { e.returnValue = x.message; } });
 ipcMain.on('disk:save', (e, text) => { try { replace(file('data.json'), text); e.returnValue = true; } catch (x) { e.returnValue = x.message; } });
 ipcMain.on('disk:live', (e, text) => { try { if (text) replace(file('live.json'), text); else fs.rmSync(file('live.json'), { force: true }); e.returnValue = true; } catch (x) { e.returnValue = x.message; } });
@@ -41,7 +45,7 @@ ipcMain.handle('picture:list', (_, folder) => { try { return fs.readdirSync(file
 
 // MARK: the secret of the relay. Windows locks it to his account; it is never shown again and never leaves this process.
 
-const secrets = () => { try { const o = JSON.parse(safeStorage.decryptString(fs.readFileSync(file('relay.bin')))); return o && o.url ? o : null; } catch { return null; } };
+const secrets = () => { try { const o = JSON.parse(safeStorage.decryptString(patient(() => fs.readFileSync(file('relay.bin')), 40, 50))); return o && o.url ? o : null; } catch { return null; } };
 ipcMain.handle('relay:has', () => { const s = secrets(); return { url: s?.url ?? '', token: !!s?.token }; });
 ipcMain.handle('relay:forget', () => { fs.rmSync(file('relay.bin'), { force: true }); fs.rmSync(file('relay.bin.before'), { force: true }); });
 const FOLDER = 'SlidePace', MAY_WRITE = /^SlidePace-(laptop|book-[0-9A-Fa-f-]{36}|picture-cover-\d{4}-\d\d|picture-my-[a-z0-9]{4,12})\.json$/, MAY_READ = /^SlidePace-(laptop|backup|ipad|content|book-[0-9A-Fa-f-]{36}|picture-cover-\d{4}-\d\d|picture-my-[a-z0-9]{4,12})\.json$/;
@@ -63,7 +67,7 @@ ipcMain.handle('relay:call', (_, action, name, content) => ask(secrets(), action
 
 // MARK: windows
 
-const web = { preload: path.join(here, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required', additionalArguments: testing ? ['--sp-test'] : [] };
+const web = { preload: path.join(here, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required', additionalArguments: testing ? ['--sp-test', `--sp-dir=${home}`] : [] };
 function guard(w) { w.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; }); w.webContents.on('will-navigate', (e, url) => { if (!url.startsWith(ORIGIN)) { e.preventDefault(); if (/^https:\/\//.test(url)) shell.openExternal(url); } }); }
 const bounds = k => { try { const b = JSON.parse(read(file('windows.json')))[k], d = screen.getDisplayMatching(b).workArea; return b.x + b.width > d.x + 40 && b.y > d.y - 10 && b.x < d.x + d.width - 40 && b.y < d.y + d.height - 40 ? b : null; } catch { return null; } };
 const remember = (k, w) => { if (!w || w.isDestroyed() || w.isMinimized()) return; let o = {}; try { o = JSON.parse(read(file('windows.json'))) ?? {}; } catch { /* first time */ } o[k] = { ...w.getNormalBounds(), full: w.isMaximized() }; try { replace(file('windows.json'), JSON.stringify(o)); } catch { /* only a comfort */ } };

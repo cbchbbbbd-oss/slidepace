@@ -29,16 +29,25 @@ final class RealmUITests: SlidePaceUITestCase {
         for _ in 0..<3 where !el("kingdom").exists { tap("achievementsButton"); if el("kingdom").waitForExistence(timeout: 10) { break } }
         wait("kingdom")
     }
-    /// The made-up town, founded so many days ago (0: this morning, so the gates are open).
-    private func town(days: Int) throws {
+    /// The made-up town, founded so many days ago (0: this morning, so the gates are open). `more`: what he has done since, so many hours ago; "men" are all his soldiers.
+    private func town(days: Int, more: [(Double, [String: Any])] = []) throws {
         let u = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "town", withExtension: "json")), l = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(contentsOf: u)) as? [[Any]])
         let now = Date(), day = Calendar.current.startOfDay(for: now), start = days == 0 ? max(day.addingTimeInterval(20), now.addingTimeInterval(-4000)) : now.addingTimeInterval(-86400 * Double(days))
-        let out: [[String: String]] = try l.map { x in
+        var all: [[String: Any]] = try l.map { x in
             var e = try XCTUnwrap(x[1] as? [String: Any])
             e["at"] = Int(start.timeIntervalSince1970 * 1000) + Int(try XCTUnwrap(x[0] as? Double))
             if e["k"] as? String == "found" { e["tz"] = TimeZone.current.secondsFromGMT() / 60 }
-            return ["id": (e["eid"] ?? e["id"]) as? String ?? "", "v": String(decoding: try JSONSerialization.data(withJSONObject: e), as: UTF8.self)]
+            return e
         }
+        let men = all.filter { $0["k"] as? String == "enlist" }.compactMap { $0["id"] as? String }
+        for (i, m) in more.enumerated() {
+            var e = m.1
+            e["at"] = Int((now.timeIntervalSince1970 - m.0 * 3600) * 1000)
+            e["id"] = "more\(i)"
+            if e["men"] != nil { e["men"] = men }
+            all.append(e)
+        }
+        let out: [[String: String]] = try all.map { ["id": ($0["eid"] ?? $0["id"]) as? String ?? "", "v": String(decoding: try JSONSerialization.data(withJSONObject: $0), as: UTF8.self)] }
         app.launchEnvironment["SP_REALM"] = String(decoding: try JSONSerialization.data(withJSONObject: out), as: UTF8.self)
     }
 
@@ -64,7 +73,7 @@ final class RealmUITests: SlidePaceUITestCase {
         name.typeText("\n")
         // the key for "done" puts the keyboard away, and the whole sheet is there again
         let gone = Date().addingTimeInterval(10)
-        while Date() < gone, app.keyboards.count > 0, app.keyboards.firstMatch.frame.height > 120 { usleep(300_000) }
+        while Date() < gone, ((try? app.keyboards.firstMatch.snapshot())?.frame.height ?? 0) > 120 { usleep(300_000) }
         sleep(1)
         shot("realm-name")
         XCTAssertTrue(button("Next").isHittable, "the way on is hidden")
@@ -131,7 +140,51 @@ final class RealmUITests: SlidePaceUITestCase {
         page.pinch(withScale: 0.3, velocity: -1.2); sleep(3); shot("town-far")
         for (b, n) in [("Build", "build"), ("People", "people"), ("Army", "army"), ("Market", "market")] { press(b); sleep(3); shot("town-\(n)"); press("Close"); sleep(1) }
         press("Royal book"); sleep(3); shot("town-book"); press("Close"); sleep(1)
+        // what the kingdom learns: he chooses, and it begins to count
+        let before = deeds
+        press("Learn"); sleep(3); shot("town-learn"); press("Fishing"); sleep(2); shot("town-fishing"); press("Begin"); waitDeeds(before + 1); XCTAssertEqual(label("realmSaid"), "learn"); sleep(1); shot("town-learns"); press("Close"); sleep(1)
+        print("shadows on this iPad: \(label("realmShade"))")
         press("Map"); sleep(7); shot("town-map")
+        press("Leave")
+        wait("kingdomEnter", timeout: 20)
+    }
+
+    /// The scouts have found a village, the army stands before it, and he gives his word.
+    func testAVillageIsTaken() throws {
+        try town(days: 9, more: [(200, ["k": "learn", "skill": "scouts", "st": 0]), (70, ["k": "scout", "region": "westwood", "c": 3, "st": 0]), (30, ["k": "march", "region": "westwood", "men": [String](), "st": 0])])
+        launch(extra: ["-seedDemo", "-busyToday"])
+        openAchievements()
+        waitLabel("kingdomName", equals: "Al Nahda", timeout: 20)
+        tap("kingdomEnter")
+        waitState("open", timeout: 420)
+        sleep(6)
+        for _ in 0..<6 { let b = ["All right", "Close", "Go on"].map(button).first { $0.exists && $0.isHittable }; if let b { b.tap(); sleep(2) } else { break } }
+        shot("village-waits")
+        let waits = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Pine Hill")).firstMatch
+        XCTAssertTrue(waits.waitForExistence(timeout: 20), "the army does not wait")
+        waits.tap()
+        sleep(3)
+        shot("village-sheet")
+        press("Go to them")
+        sleep(6)
+        shot("village-rows")
+        press("Attack!")
+        sleep(5)
+        shot("village-battle")
+        let won = button("Now it is yours")
+        XCTAssertTrue(won.waitForExistence(timeout: 60), "it is his")
+        sleep(1)
+        shot("village-won")
+        XCTAssertEqual(label("realmSaid"), "fight")
+        won.tap()
+        sleep(2)
+        shot("village-mine")
+        press("Visit")
+        sleep(6)
+        shot("village-seen")
+        press("Map")
+        sleep(7)
+        shot("village-map")
         press("Leave")
         wait("kingdomEnter", timeout: 20)
     }

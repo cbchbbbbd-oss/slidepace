@@ -1,5 +1,5 @@
 // The library: the very pages of the iPad, in a frame of their own. What they ask for is done here.
-import { useApp, useEffect, useRef, Sheet, Btn } from './kit.jsx'; import { t, iso } from './core.js'; import { readTo, book, nameOf, monthOf } from './books.js'; import { Mini } from './home.jsx'; import { Head } from './pages.jsx'; import { stamp } from '../model/time.js';
+import { useApp, useLayoutEffect, useRef, Sheet, Btn } from './kit.jsx'; import { t, iso } from './core.js'; import { readTo, book, nameOf, monthOf } from './books.js'; import { Mini } from './home.jsx'; import { Head } from './pages.jsx'; import { stamp } from '../model/time.js';
 const bytes = u => { const s = atob(u.slice(u.indexOf(',') + 1)), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }, isPicture = u => typeof u === 'string' && u.startsWith('data:image/'), clean = n => String(n).replace(/[^\p{L}\p{N} -]+/gu, '').trim() || 'Book';
 /** Width and height, from the picture itself. */
 function sizeOf(b) { for (let i = 2; i < b.length - 9;) { if (b[i] !== 0xff) return [1200, 1600]; const m = b[i + 1], n = b[i + 2] << 8 | b[i + 3]; if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return [b[i + 7] << 8 | b[i + 8], b[i + 5] << 8 | b[i + 6]]; i += 2 + n; } return [1200, 1600]; }
@@ -19,7 +19,8 @@ export function CoverSheet({ month }) { const app = useApp(), name = nameOf(book
 export function Covers() { const app = useApp(), l = []; let b = book(+new Date(2026, 11, 1)); while (l.length < 13 || b.start <= app.now) { l.push(b); b = book(b.end + 864e5); } return <div class="page" id="covers"><div class="wide" style="max-width:1120px"><Head title={t('Covers')} sub={t('Every month is a book and every week a chapter in it.')} /><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:30px 22px">{l.map(b => <button type="button" class="mid" id={'cover-' + b.id} onClick={() => app.open('cover', { month: b.id })} style="display:grid;gap:11px;justify-items:center"><Mini book={b} w={146} /><span class="s sec" style="font-weight:600">{monthOf(b)}</span></button>)}</div></div></div>; }
 export function LibraryPage() {
   const app = useApp(), at = useRef(null), S = app.store, line = useRef(Promise.resolve()), page = () => at.current?.contentWindow?.SPLibrary;
-  useEffect(() => {
+  // before the frame begins to load: it asks for whoever listens the moment it is there
+  useLayoutEffect(() => {
     let printing = null; const save = async (name, ext, b) => { const to = await window.pc.saveFile(`${clean(name)}.${ext}`, b); if (to) { window.libraryShared = to; app.toast({ plain: true, icon: 'check', title: t('Saved'), text: to.split(/[\\/]/).pop() }); } }, state = s => { window.libraryState = s; };
     const hear = {
       ready: () => state('ready'), state: m => { state([m.state, m.key].filter(Boolean).join(' ')); if (m.at) window.libraryPlace = m.at; }, page: m => { state(`open ${m.key} ${m.spread ?? 0}`); if (m.chapter && /^\d{4}-\d\d$/.test(m.key)) readTo(app, m.key, m.chapter); }, later: m => state('later ' + m.key), error: m => { console.warn('library:', m.text); window.libraryTrouble = m.text; },

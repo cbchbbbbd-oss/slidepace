@@ -749,6 +749,10 @@ final class Store: ObservableObject {
                 if let t = cal.date(bySettingHour: 8 + c * 3, minute: 15, second: 0, of: day), t < now { coffee.append(CoffeeEntry(date: t)) }
             }
         }
+        if LaunchOptions.busyToday, let s = subjects.first {
+            let start = cal.startOfDay(for: now).addingTimeInterval(5)
+            made.append(StudySession(subjectID: s.id, subjectName: s.name, fileName: "", startedAt: start, endedAt: start.addingTimeInterval(11_900), activeSeconds: 11_880, laps: [], targetSeconds: 300, mode: .stopwatch, pagesPlanned: nil, pagesDone: nil, source: .app))
+        }
         sync.webhookSent = Set(made.map(\.id))
         addSessions(made)
     }

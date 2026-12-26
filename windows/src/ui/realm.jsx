@@ -1,5 +1,5 @@
 // The kingdom: the very pages of the iPad, in a frame of their own. What he does there is written into the journal here; what he studies is told to the page.
-import { useApp, useEffect, useRef, useState, Bar, Btn } from './kit.jsx'; import { t, f, Fmt } from './core.js'; import { isArabic } from '../model/lang.js'; import { standing } from './standing.js'; import { realmDays } from '../model/realm.js'; import { clock } from '../model/time.js';
+import { useApp, useLayoutEffect, useRef, useState, Bar, Btn } from './kit.jsx'; import { t, f, Fmt } from './core.js'; import { isArabic } from '../model/lang.js'; import { standing } from './standing.js'; import { realmDays } from '../model/realm.js'; import { clock } from '../model/time.js';
 const parse = x => { try { return JSON.parse(x.v); } catch { return null; } };
 /** The way into it, on the page of the achievements. */
 export function KingdomCard() {
@@ -11,7 +11,8 @@ export function KingdomCard() {
 }
 export function RealmPage() {
   const app = useApp(), at = useRef(null), S = app.store, [round, again] = useState(1), page = () => at.current?.contentWindow?.SPRealm;
-  useEffect(() => {
+  // before the frame begins to load: it asks for whoever listens the moment it is there
+  useLayoutEffect(() => {
     let on = false, said = '', timer = 0; const learn = () => { clearTimeout(timer); timer = setTimeout(() => { if (!on) return; const d = realmDays(S, clock.now()), x = JSON.stringify(d); if (x === said) return; said = x; page()?.learn(d); }, 500); };
     const hear = {
       ready: () => { const d = realmDays(S, clock.now()); said = JSON.stringify(d); on = true; window.realmState = 'ready'; return page()?.start({ days: d, events: S.deeds, lang: app.settings.language === 'ar' ? 'ar' : 'en', art: './art/', now: clock.now() }); },

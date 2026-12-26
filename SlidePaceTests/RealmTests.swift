@@ -64,7 +64,7 @@ final class RealmTests: XCTestCase {
         defer { Lang.code = was }
         Lang.code = "en"
         let n = try XCTUnwrap(RealmBell.news(from: now, to: later))
-        XCTAssertEqual(n.title, "Your kingdom: +\(later.total - now.total) coins"); XCTAssertTrue(n.text.contains("The gates are open"), n.text)
+        XCTAssertEqual(n.title, "Your kingdom: +\(later.total - now.total) coins"); XCTAssertTrue(n.text.contains("The gates are open"), n.text); XCTAssertTrue(n.text.contains("Opened: Scouts"), n.text)
         Lang.code = "ar"
         XCTAssertTrue(try XCTUnwrap(RealmBell.news(from: now, to: later)).title.hasPrefix("مملكتك كسبت"))
         XCTAssertNil(RealmBell.news(from: now, to: now), "nothing new: nothing is said")

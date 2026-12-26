@@ -22,6 +22,8 @@ struct RealmBrief: Decodable, Equatable {
     var sites: Int?
     var builders: Int?
     var done: [Done]?
+    /// What the kingdom has learned, and villages that have become friends, allies or his own.
+    var opened: [Done]?
 }
 
 /// The rules of the kingdom without its picture (`Realm/brain.js`): the very same that count in the kingdom itself and on the laptop. They work away from the main thread.
@@ -98,6 +100,8 @@ final class RealmBell: ObservableObject {
         if b.founded {
             let old = Set((a.done ?? []).map { "\($0.h) \($0.id)" }), fresh = (b.done ?? []).filter { !old.contains("\($0.h) \($0.id)") }
             if fresh.count > 2 { l.append(Lang.f("%@ buildings are finished", Fmt.num(fresh.count))) } else if !fresh.isEmpty { l.append(Lang.f("Finished: %@", fresh.map { $0.n.count > at ? $0.n[at] : $0.n.first ?? "" }.joined(separator: Lang.isArabic ? "، " : ", "))) }
+            let knew = Set((a.opened ?? []).map { "\($0.h) \($0.id)" }), learned = (b.opened ?? []).filter { !knew.contains("\($0.h) \($0.id)") }
+            if learned.count > 2 { l.append(Lang.f("%@ new things opened in the kingdom", Fmt.num(learned.count))) } else if !learned.isEmpty { l.append(Lang.f("Opened: %@", learned.map { $0.n.count > at ? $0.n[at] : $0.n.first ?? "" }.joined(separator: Lang.isArabic ? "، " : ", "))) }
             if !a.gate.open && b.gate.open { l.append(Lang.t("The gates are open")) }
         }
         guard coins > 0 || !l.isEmpty else { return nil }
