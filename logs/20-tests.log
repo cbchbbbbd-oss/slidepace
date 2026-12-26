@@ -1,0 +1,969 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project SlidePace.xcodeproj -scheme SlidePace -destination id=B6541E52-9999-4AF0-9EDB-BE2E228819F7 -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:SlidePaceUITests/LibraryUITests/testABookAtRest" "-only-testing:SlidePaceUITests/LibraryUITests/testABookHeReads" -test-timeouts-enabled YES -default-test-execution-time-allowance 2400 -maximum-test-execution-time-allowance 2700 -resultBundlePath /Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+Writing result bundle at path:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:B6541E52-9999-4AF0-9EDB-BE2E228819F7, OS:26.5, name:SlidePaceTest }
+{ platform:iOS Simulator, arch:x86_64, id:B6541E52-9999-4AF0-9EDB-BE2E228819F7, OS:26.5, name:SlidePaceTest }
+2026-12-26 20:06:43.563843+0000 SlidePaceUITests-Runner[13505:43857] [Default] Running tests...
+2026-12-26 20:06:43.671447+0000 SlidePaceUITests-Runner[13505:43857] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+objc[13505]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x106928310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x107198398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-26 20:06:55.375.
+Test Suite 'SlidePaceUITests.xctest' started at 2026-12-26 20:06:55.377.
+Test Suite 'LibraryUITests' started at 2026-12-26 20:06:55.377.
+Test Case '-[SlidePaceUITests.LibraryUITests testABookAtRest]' started.
+    t =     0.00s Start Test at 2026-12-26 20:06:55.379
+    t =     0.00s Set Up
+    t =     0.01s     Setting device orientation to Portrait
+    t =     0.02s         Device orientation changed to Portrait
+    t =     0.16s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     0.24s         Wait for com.apple.springboard to idle
+    t =     0.38s     Setting device orientation to Landscape Left
+    t =     0.38s         Device orientation changed to Landscape Left
+    t =     1.15s         Interface orientation changed to Landscape Right
+    t =     1.52s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     1.78s         Wait for com.apple.springboard to idle
+    t =     1.79s Open io.github.mohammedalsaifm4.slidepace
+    t =     1.79s     Launch io.github.mohammedalsaifm4.slidepace
+2026-12-26 20:07:03.306 xcodebuild[11456:38151] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-26 20:07:03.307 xcodebuild[11456:38151] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    27.79s         Setting up automation session
+    t =    29.99s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    67.77s Waiting 6.0s for "libraryButton" Any to exist
+    t =    68.81s     Checking `Expect predicate `existsNoRetry == 1` for object "libraryButton" Any`
+    t =    68.81s         Checking existence of `"libraryButton" Any`
+    t =    69.89s Waiting 5.0s for "libraryButton" Any to exist
+    t =    70.92s     Checking `Expect predicate `existsNoRetry == 1` for object "libraryButton" Any`
+    t =    70.93s         Checking existence of `"libraryButton" Any`
+    t =    71.10s Find the "libraryButton" Any
+    t =    71.85s Tap "libraryButton" Button
+    t =    71.85s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    71.86s     Find the "libraryButton" Button
+    t =    72.28s     Check for interrupting elements affecting "libraryButton" Button
+    t =    73.35s         Wait for com.apple.springboard to idle
+    t =    73.49s     Synthesize event
+    t =    73.92s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    79.39s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =    79.39s     Find the "libraryState" Any
+    t =    79.54s     Capturing element debug description
+    t =    79.87s         Requesting snapshot of accessibility hierarchy for app with pid 14223
+    t =    80.12s         Requesting snapshot of accessibility hierarchy for app with pid 14223
+    t =    80.34s         Find: Descendants matching type Any
+    t =    80.34s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =    80.36s         Requesting snapshot of accessibility hierarchy for app with pid 14223
+    t =    80.54s         Find: Descendants matching type Any
+    t =    80.55s         Requesting snapshot of accessibility hierarchy for app with pid 14223
+    t =    85.42s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =    85.43s     Find the "libraryState" StaticText
+    t =    85.72s     Capturing element debug description
+    t =    85.85s         Requesting snapshot of accessibility hierarchy for app with pid 14223
+    t =    87.56s         Requesting snapshot of accessibility hierarchy for app with pid 14223
+    t =    93.04s         Find: Descendants matching type Any
+    t =    93.06s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =    93.11s         Requesting snapshot of accessibility hierarchy for app with pid 14223
+    t =    93.72s         Find: Descendants matching type Any
+    t =    93.74s         Requesting snapshot of accessibility hierarchy for app with pid 14223
+    t =   112.40s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =   112.41s     Find the "libraryState" StaticText
+    t =   113.18s Find the "libraryBook" Any
+    t =   113.51s Tap Target Application 'io.github.mohammedalsaifm4.slidepace'[0.38, 0.56]
+    t =   113.51s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   113.52s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   113.88s     Check for interrupting elements affecting "SlidePace" Application
+    t =   114.93s         Wait for com.apple.springboard to idle
+    t =   115.37s     Synthesize event
+    t =   115.37s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   115.57s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   115.76s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   116.42s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   130.26s Checking `Expect predicate `label CONTAINS[c] "closed 2026-12"` for object "libraryState" Any`
+    t =   130.26s     Find the "libraryState" Any
+    t =   132.72s     Capturing element debug description
+    t =   137.92s         Requesting snapshot of accessibility hierarchy for app with pid 14223
+    t =   138.55s         Requesting snapshot of accessibility hierarchy for app with pid 14223
+    t =   138.86s         Find: Descendants matching type Any
+    t =   138.87s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =   138.93s         Requesting snapshot of accessibility hierarchy for app with pid 14223
+    t =   139.19s         Find: Descendants matching type Any
+    t =   139.21s         Requesting snapshot of accessibility hierarchy for app with pid 14223
+    t =   167.27s Checking `Expect predicate `label CONTAINS[c] "closed 2026-12"` for object "libraryState" Any`
+    t =   167.28s     Find the "libraryState" StaticText
+    t =   270.56s Added attachment named 'library-at-rest'
+    t =   270.56s Waiting 20.0s for "Back on the shelf" Button to exist
+    t =   271.62s     Checking `Expect predicate `existsNoRetry == 1` for object "Back on the shelf" Button`
+    t =   271.64s         Checking existence of `"Back on the shelf" Button`
+    t =   272.15s Tap "Back on the shelf" Button
+    t =   272.15s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   272.16s     Find the "Back on the shelf" Button
+    t =   272.45s     Check for interrupting elements affecting "Back on the shelf" Button
+    t =   272.60s         Wait for com.apple.springboard to idle
+    t =   272.70s     Synthesize event
+    t =   273.09s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   274.20s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =   274.20s     Find the "libraryState" Any
+    t =   274.30s     Capturing element debug description
+    t =   274.57s         Requesting snapshot of accessibility hierarchy for app with pid 14223
+    t =   274.91s         Requesting snapshot of accessibility hierarchy for app with pid 14223
+    t =   275.26s         Find: Descendants matching type Any
+    t =   275.27s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =   275.29s         Requesting snapshot of accessibility hierarchy for app with pid 14223
+    t =   275.56s         Find: Descendants matching type Any
+    t =   275.58s         Requesting snapshot of accessibility hierarchy for app with pid 14223
+    t =   286.24s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =   286.25s     Find the "libraryState" StaticText
+    t =   286.39s Tear Down
+Test Case '-[SlidePaceUITests.LibraryUITests testABookAtRest]' passed (286.609 seconds).
+Test Case '-[SlidePaceUITests.LibraryUITests testABookHeReads]' started.
+    t =     0.00s Start Test at 2026-12-26 20:11:41.990
+    t =     0.00s Set Up
+    t =     0.00s     Setting device orientation to Portrait
+    t =     0.04s         Device orientation changed to Portrait
+    t =     2.69s         Interface orientation changed to Portrait
+    t =     2.78s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     4.47s         Wait for com.apple.springboard to idle
+    t =     5.06s     Setting device orientation to Landscape Left
+    t =     5.30s         Device orientation changed to Landscape Left
+    t =     5.30s         Interface orientation changed to Landscape Right
+    t =     5.73s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     5.92s         Wait for com.apple.springboard to idle
+    t =     6.38s Terminate io.github.mohammedalsaifm4.slidepace:14223
+    t =    10.46s Wait for io.github.mohammedalsaifm4.slidepace to become Not Running
+    t =    10.46s Open io.github.mohammedalsaifm4.slidepace
+    t =    10.46s     Launch io.github.mohammedalsaifm4.slidepace
+2026-12-26 20:11:53.326 xcodebuild[11456:38151] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-26 20:11:53.327 xcodebuild[11456:38151] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    12.79s         Setting up automation session
+    t =    16.97s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    22.19s Find the "homeAddBook" Any
+    t =    22.90s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    22.90s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    22.90s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    23.10s     Check for interrupting elements affecting "SlidePace" Application
+    t =    23.20s         Wait for com.apple.springboard to idle
+    t =    23.25s     Synthesize event
+    t =    23.69s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    23.70s Find the "homeAddBook" Button
+    t =    23.88s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    23.88s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    23.89s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    24.02s     Check for interrupting elements affecting "SlidePace" Application
+    t =    24.13s         Wait for com.apple.springboard to idle
+    t =    24.17s     Synthesize event
+    t =    24.60s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    24.60s Find the "homeAddBook" Button
+    t =    24.83s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    24.83s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    24.84s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    24.93s     Check for interrupting elements affecting "SlidePace" Application
+    t =    25.04s         Wait for com.apple.springboard to idle
+    t =    25.09s     Synthesize event
+    t =    25.52s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    25.53s Find the "homeAddBook" Button
+    t =    26.25s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    26.25s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    26.26s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    26.39s     Check for interrupting elements affecting "SlidePace" Application
+    t =    26.59s         Wait for com.apple.springboard to idle
+    t =    26.64s     Synthesize event
+    t =    27.11s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    27.12s Find the "homeAddBook" Button
+    t =    28.11s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    28.11s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    28.12s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    28.26s     Check for interrupting elements affecting "SlidePace" Application
+    t =    28.50s         Wait for com.apple.springboard to idle
+    t =    28.53s     Synthesize event
+    t =    28.97s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    28.97s Find the "homeAddBook" Button
+    t =    29.24s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    29.24s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    29.24s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    29.33s     Check for interrupting elements affecting "SlidePace" Application
+    t =    29.45s         Wait for com.apple.springboard to idle
+    t =    29.49s     Synthesize event
+    t =    29.91s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    29.92s Find the "homeAddBook" Button
+    t =    30.15s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    30.15s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    30.15s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    30.24s     Check for interrupting elements affecting "SlidePace" Application
+    t =    30.34s         Wait for com.apple.springboard to idle
+    t =    30.37s     Synthesize event
+    t =    30.80s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    30.81s Find the "homeAddBook" Button
+    t =    31.06s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    31.06s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    31.07s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    31.14s     Check for interrupting elements affecting "SlidePace" Application
+    t =    31.28s         Wait for com.apple.springboard to idle
+    t =    31.31s     Synthesize event
+    t =    31.76s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    31.77s Find the "homeAddBook" Button
+    t =    31.98s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    31.98s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    31.98s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    32.08s     Check for interrupting elements affecting "SlidePace" Application
+    t =    32.21s         Wait for com.apple.springboard to idle
+    t =    32.25s     Synthesize event
+    t =    32.68s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    32.69s Find the "homeAddBook" Button
+    t =    32.95s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    32.95s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    32.96s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    33.07s     Check for interrupting elements affecting "SlidePace" Application
+    t =    33.19s         Wait for com.apple.springboard to idle
+    t =    33.22s     Synthesize event
+    t =    33.66s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    33.66s Find the "homeAddBook" Button
+    t =    33.89s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    33.89s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    33.89s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    33.99s     Check for interrupting elements affecting "SlidePace" Application
+    t =    34.10s         Wait for com.apple.springboard to idle
+    t =    34.14s     Synthesize event
+    t =    34.57s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    34.58s Find the "homeAddBook" Button
+    t =    34.77s Swipe up Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    34.77s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    34.77s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    34.84s     Check for interrupting elements affecting "SlidePace" Application
+    t =    34.93s         Wait for com.apple.springboard to idle
+    t =    34.96s     Synthesize event
+    t =    35.40s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    35.90s Added attachment named 'home-reading-empty'
+    t =    35.90s Tap "homeAddBook" Button
+    t =    35.90s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    35.91s     Find the "homeAddBook" Button
+    t =    36.07s     Check for interrupting elements affecting "homeAddBook" Button
+    t =    36.18s         Wait for com.apple.springboard to idle
+    t =    36.25s     Synthesize event
+    t =    36.26s         Scroll element to visible
+    t =    36.26s         Find the "homeAddBook" Button
+    t =    36.65s         Computed hit point {163, 688} after scrolling to visible
+    t =    36.96s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    38.60s Checking `Expect predicate `label CONTAINS[c] "craft"` for object "libraryState" Any`
+    t =    38.61s     Find the "libraryState" Any
+    t =    38.68s     Capturing element debug description
+    t =    38.78s         Requesting snapshot of accessibility hierarchy for app with pid 23216
+    t =    39.14s         Requesting snapshot of accessibility hierarchy for app with pid 23216
+    t =    39.45s         Find: Descendants matching type Any
+    t =    39.45s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =    39.47s         Requesting snapshot of accessibility hierarchy for app with pid 23216
+    t =    39.68s         Find: Descendants matching type Any
+    t =    39.69s         Requesting snapshot of accessibility hierarchy for app with pid 23216
+    t =    59.59s Checking `Expect predicate `label CONTAINS[c] "craft"` for object "libraryState" Any`
+    t =    59.62s     Find the "libraryState" StaticText
+    t =    65.46s Added attachment named 'book-card'
+    t =    65.48s Waiting 20.0s for "Title" TextField to exist
+    t =    66.53s     Checking `Expect predicate `existsNoRetry == 1` for object "Title" TextField`
+    t =    66.56s         Checking existence of `"Title" TextField`
+    t =    68.34s Waiting 20.0s for "Put it on the shelf" Button to exist
+    t =    69.38s     Checking `Expect predicate `existsNoRetry == 1` for object "Put it on the shelf" Button`
+    t =    69.38s         Checking existence of `"Put it on the shelf" Button`
+    t =    70.19s Tap "Put it on the shelf" Button
+    t =    70.19s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    70.20s     Find the "Put it on the shelf" Button
+    t =    70.85s     Check for interrupting elements affecting "Put it on the shelf" Button
+    t =    71.20s         Wait for com.apple.springboard to idle
+    t =    71.45s     Synthesize event
+    t =    71.89s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    78.54s Checking `Expect predicate `label CONTAINS[c] "craft"` for object "libraryState" Any`
+    t =    78.54s     Find the "libraryState" Any
+    t =    78.71s Tap "Title" TextField
+    t =    78.72s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    78.74s     Find the "Title" TextField
+    t =    79.65s     Check for interrupting elements affecting "Title" TextField
+    t =    79.87s         Wait for com.apple.springboard to idle
+    t =    79.95s     Synthesize event
+    t =    80.26s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    80.39s Type 'The Old Man
+' into "Title" TextField
+    t =    80.39s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    80.45s     Find the "Title" TextField
+    t =    81.55s     Check for interrupting elements affecting "Title" TextField
+    t =    82.07s         Wait for com.apple.springboard to idle
+    t =    82.13s     Synthesize event
+    t =    82.54s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    83.02s Type 'Hemingway
+' into Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    83.02s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    83.08s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    84.21s     Check for interrupting elements affecting "SlidePace" Application
+    t =    84.72s         Wait for com.apple.springboard to idle
+    t =    84.77s     Synthesize event
+    t =    85.23s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    85.37s Type '127
+' into Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    85.38s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    85.45s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    86.70s     Check for interrupting elements affecting "SlidePace" Application
+    t =    87.15s         Wait for com.apple.springboard to idle
+    t =    87.20s     Synthesize event
+    t =    87.55s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    88.58s Waiting 20.0s for "One picture" Button to exist
+    t =    89.63s     Checking `Expect predicate `existsNoRetry == 1` for object "One picture" Button`
+    t =    89.63s         Checking existence of `"One picture" Button`
+    t =    90.04s Tap "One picture" Button
+    t =    90.04s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    90.04s     Find the "One picture" Button
+    t =    90.63s     Check for interrupting elements affecting "One picture" Button
+    t =    90.85s         Wait for com.apple.springboard to idle
+    t =    90.90s     Synthesize event
+    t =    91.23s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    92.34s Checking `Expect predicate `label == "copied"` for object "librarySaid" Any`
+    t =    92.34s     Find the "librarySaid" Any
+    t =    92.42s Waiting 20.0s for "Paste" Button to exist
+    t =    93.44s     Checking `Expect predicate `existsNoRetry == 1` for object "Paste" Button`
+    t =    93.44s         Checking existence of `"Paste" Button`
+    t =    94.16s Tap "Paste" Button
+    t =    94.16s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    94.17s     Find the "Paste" Button
+    t =    95.56s     Check for interrupting elements affecting "Paste" Button
+    t =    95.75s         Wait for com.apple.springboard to idle
+    t =    95.79s     Synthesize event
+    t =    96.10s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    96.11s Waiting 60.0s for "Front, spine and back are on the book. Pull a corner if a frame does not fit." StaticText to exist
+    t =    97.15s     Checking `Expect predicate `existsNoRetry == 1` for object "Front, spine and back are on the book. Pull a corner if a frame does not fit." StaticText`
+    t =    97.16s         Checking existence of `"Front, spine and back are on the book. Pull a corner if a frame does not fit." StaticText`
+    t =   101.74s Added attachment named 'book-card-picture'
+    t =   101.75s Waiting 20.0s for "Back" Button to exist
+    t =   102.82s     Checking `Expect predicate `existsNoRetry == 1` for object "Back" Button`
+    t =   102.82s         Checking existence of `"Back" Button`
+    t =   103.92s Tap "Back" Button
+    t =   103.92s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   103.92s     Find the "Back" Button
+    t =   104.69s     Check for interrupting elements affecting "Back" Button
+    t =   118.92s         Wait for com.apple.springboard to idle
+    t =   119.65s     Synthesize event
+    t =   120.82s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   123.74s Added attachment named 'book-card-back'
+    t =   123.76s Waiting 20.0s for "Spine" Button to exist
+    t =   124.81s     Checking `Expect predicate `existsNoRetry == 1` for object "Spine" Button`
+    t =   124.85s         Checking existence of `"Spine" Button`
+    t =   126.57s Tap "Spine" Button
+    t =   126.57s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   126.59s     Find the "Spine" Button
+    t =   127.38s     Check for interrupting elements affecting "Spine" Button
+    t =   127.97s         Wait for com.apple.springboard to idle
+    t =   128.02s     Synthesize event
+    t =   128.35s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   130.89s Added attachment named 'book-card-spine'
+    t =   130.90s Waiting 20.0s for "Front" Button to exist
+    t =   131.96s     Checking `Expect predicate `existsNoRetry == 1` for object "Front" Button`
+    t =   131.97s         Checking existence of `"Front" Button`
+    t =   132.65s Tap "Front" Button
+    t =   132.65s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   132.65s     Find the "Front" Button
+    t =   133.32s     Check for interrupting elements affecting "Front" Button
+    t =   133.68s         Wait for com.apple.springboard to idle
+    t =   133.73s     Synthesize event
+    t =   134.08s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   136.09s Waiting 20.0s for "Put it on the shelf" Button to exist
+    t =   137.14s     Checking `Expect predicate `existsNoRetry == 1` for object "Put it on the shelf" Button`
+    t =   137.14s         Checking existence of `"Put it on the shelf" Button`
+    t =   138.25s Tap "Put it on the shelf" Button
+    t =   138.25s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   138.26s     Find the "Put it on the shelf" Button
+    t =   139.15s     Check for interrupting elements affecting "Put it on the shelf" Button
+    t =   139.52s         Wait for com.apple.springboard to idle
+    t =   139.59s     Synthesize event
+    t =   139.98s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   142.30s Checking `Expect predicate `label == "book The Old Man"` for object "librarySaid" Any`
+    t =   142.30s     Find the "librarySaid" Any
+    t =   143.53s Checking `Expect predicate `label CONTAINS[c] "shelf"` for object "libraryState" Any`
+    t =   143.53s     Find the "libraryState" Any
+    t =   146.32s Added attachment named 'books-shelf'
+    t =   146.34s Find the "libraryBook" Any
+    t =   146.70s Tap Target Application 'io.github.mohammedalsaifm4.slidepace'[0.50, 0.55]
+    t =   146.70s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   146.72s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   147.08s     Check for interrupting elements affecting "SlidePace" Application
+    t =   147.81s         Wait for com.apple.springboard to idle
+    t =   147.88s     Synthesize event
+    t =   147.89s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   148.05s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   148.30s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   148.77s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   149.85s Checking `Expect predicate `label CONTAINS[c] "closed"` for object "libraryState" Any`
+    t =   149.86s     Find the "libraryState" Any
+    t =   150.05s     Capturing element debug description
+    t =   150.43s         Requesting snapshot of accessibility hierarchy for app with pid 23216
+    t =   150.83s         Requesting snapshot of accessibility hierarchy for app with pid 23216
+    t =   151.10s         Find: Descendants matching type Any
+    t =   151.11s         Find: Elements matching predicate '"libraryState" IN identifiers'
+    t =   151.14s         Requesting snapshot of accessibility hierarchy for app with pid 23216
+    t =   151.38s         Find: Descendants matching type Any
+    t =   151.41s         Requesting snapshot of accessibility hierarchy for app with pid 23216
+    t =   173.82s Checking `Expect predicate `label CONTAINS[c] "closed"` for object "libraryState" Any`
+    t =   173.83s     Find the "libraryState" StaticText
+    t =   176.87s Added attachment named 'book-in-hand'
+    t =   176.87s Waiting 20.0s for "Read now" Button to exist
+    t =   177.89s     Checking `Expect predicate `existsNoRetry == 1` for object "Read now" Button`
+    t =   177.91s         Checking existence of `"Read now" Button`
+    t =   178.87s Tap "Read now" Button
+    t =   178.87s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   178.88s     Find the "Read now" Button
+    t =   179.43s     Check for interrupting elements affecting "Read now" Button
+    t =   179.77s         Wait for com.apple.springboard to idle
+    t =   179.99s     Synthesize event
+    t =   180.38s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   183.79s Added attachment named 'reading-start-first'
+    t =   183.79s Waiting 6.0s for "readingTitle" Any to exist
+    t =   184.80s     Checking `Expect predicate `existsNoRetry == 1` for object "readingTitle" Any`
+    t =   184.80s         Checking existence of `"readingTitle" Any`
+    t =   187.24s         Capturing element debug description
+    t =   187.85s     Checking `Expect predicate `existsNoRetry == 1` for object "readingTitle" Any`
+    t =   187.85s         Checking existence of `"readingTitle" Any`
+    t =   190.11s         Capturing element debug description
+    t =   190.11s     Checking existence of `"readingTitle" Any`
+    t =   198.43s Collecting debug information to assist test failure triage
+    t =   198.43s     Requesting snapshot of accessibility hierarchy for app with pid 23216
+    t =   198.78s Checking existence of `CollectionView (First Match)`
+    t =   200.82s Checking existence of `ScrollView (First Match)`
+    t =   200.99s Checking existence of `"readingTitle" Any`
+    t =   203.37s Swipe up ScrollView (First Match)
+    t =   203.37s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   203.43s     Find the ScrollView (First Match)
+    t =   203.59s     Check for interrupting elements affecting ScrollView
+    t =   203.79s         Wait for com.apple.springboard to idle
+    t =   203.83s     Synthesize event
+    t =   204.32s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   204.33s Checking existence of `"readingTitle" Any`
+    t =   206.80s Swipe up ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   206.80s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   206.81s     Find the ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   207.03s     Check for interrupting elements affecting ScrollView
+    t =   207.83s         Wait for com.apple.springboard to idle
+    t =   207.90s     Synthesize event
+    t =   208.82s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   208.83s Checking existence of `"readingTitle" Any`
+    t =   210.49s Swipe up ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   210.49s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   210.50s     Find the ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   210.95s     Check for interrupting elements affecting ScrollView
+    t =   211.31s         Wait for com.apple.springboard to idle
+    t =   211.38s     Synthesize event
+    t =   212.29s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   212.29s Checking existence of `"readingTitle" Any`
+    t =   214.05s Swipe up ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   214.05s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   214.06s     Find the ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   214.30s     Check for interrupting elements affecting ScrollView
+    t =   214.58s         Wait for com.apple.springboard to idle
+    t =   214.64s     Synthesize event
+    t =   215.34s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   215.34s Checking existence of `"readingTitle" Any`
+    t =   217.00s Swipe up ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   217.00s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   217.01s     Find the ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   217.19s     Check for interrupting elements affecting ScrollView
+    t =   217.50s         Wait for com.apple.springboard to idle
+    t =   217.55s     Synthesize event
+    t =   218.23s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   218.24s Checking existence of `"readingTitle" Any`
+    t =   220.11s Swipe up ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   220.11s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   220.12s     Find the ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   220.42s     Check for interrupting elements affecting ScrollView
+    t =   220.63s         Wait for com.apple.springboard to idle
+    t =   220.67s     Synthesize event
+    t =   221.33s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   221.34s Checking existence of `"readingTitle" Any`
+    t =   222.96s Swipe up ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   222.96s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   222.99s     Find the ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   223.18s     Check for interrupting elements affecting ScrollView
+    t =   223.81s         Wait for com.apple.springboard to idle
+    t =   223.88s     Synthesize event
+    t =   224.96s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   224.97s Checking existence of `"readingTitle" Any`
+    t =   226.62s Swipe up ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   226.62s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   226.62s     Find the ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   226.87s     Check for interrupting elements affecting ScrollView
+    t =   227.21s         Wait for com.apple.springboard to idle
+    t =   227.27s     Synthesize event
+    t =   228.32s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   228.33s Checking existence of `"readingTitle" Any`
+    t =   232.50s Swipe down ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   232.50s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   232.53s     Find the ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   233.57s     Check for interrupting elements affecting ScrollView
+    t =   234.18s         Wait for com.apple.springboard to idle
+    t =   234.27s     Synthesize event
+    t =   235.32s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   235.32s Checking existence of `"readingTitle" Any`
+    t =   237.07s Swipe down ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   237.07s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   237.11s     Find the ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   237.84s     Check for interrupting elements affecting ScrollView
+    t =   238.42s         Wait for com.apple.springboard to idle
+    t =   238.47s     Synthesize event
+    t =   239.45s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   239.64s Checking existence of `"readingTitle" Any`
+    t =   241.19s Swipe down ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   241.19s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   241.20s     Find the ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   241.33s     Check for interrupting elements affecting ScrollView
+    t =   241.64s         Wait for com.apple.springboard to idle
+    t =   241.69s     Synthesize event
+    t =   242.32s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   242.33s Checking existence of `"readingTitle" Any`
+    t =   243.50s Swipe down ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   243.50s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   243.54s     Find the ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   243.72s     Check for interrupting elements affecting ScrollView
+    t =   244.02s         Wait for com.apple.springboard to idle
+    t =   244.09s     Synthesize event
+    t =   245.35s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   245.37s Checking existence of `"readingTitle" Any`
+    t =   246.84s Swipe down ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   246.84s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   246.85s     Find the ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   247.02s     Check for interrupting elements affecting ScrollView
+    t =   247.34s         Wait for com.apple.springboard to idle
+    t =   247.38s     Synthesize event
+    t =   247.93s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   247.94s Checking existence of `"readingTitle" Any`
+    t =   249.43s Swipe down ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   249.43s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   249.43s     Find the ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   249.61s     Check for interrupting elements affecting ScrollView
+    t =   249.88s         Wait for com.apple.springboard to idle
+    t =   249.93s     Synthesize event
+    t =   250.68s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   250.70s Checking existence of `"readingTitle" Any`
+    t =   252.36s Swipe down ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   252.37s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   252.39s     Find the ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   252.52s     Check for interrupting elements affecting ScrollView
+    t =   252.72s         Wait for com.apple.springboard to idle
+    t =   252.78s     Synthesize event
+    t =   253.49s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   253.50s Checking existence of `"readingTitle" Any`
+    t =   255.62s Swipe down ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   255.62s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   255.63s     Find the ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   255.83s     Check for interrupting elements affecting ScrollView
+    t =   256.01s         Wait for com.apple.springboard to idle
+    t =   256.07s     Synthesize event
+    t =   256.67s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   256.68s Checking existence of `"readingTitle" Any`
+    t =   258.26s Swipe down ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   258.26s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   258.27s     Find the ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   258.41s     Check for interrupting elements affecting ScrollView
+    t =   258.68s         Wait for com.apple.springboard to idle
+    t =   258.74s     Synthesize event
+    t =   259.32s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   259.33s Checking existence of `"readingTitle" Any`
+    t =   260.52s Swipe down ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   260.52s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   260.53s     Find the ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   260.65s     Check for interrupting elements affecting ScrollView
+    t =   260.82s         Wait for com.apple.springboard to idle
+    t =   260.88s     Synthesize event
+    t =   261.87s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   261.90s Checking existence of `"readingTitle" Any`
+    t =   263.25s Swipe down ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   263.25s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   263.29s     Find the ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   263.51s     Check for interrupting elements affecting ScrollView
+    t =   263.73s         Wait for com.apple.springboard to idle
+    t =   263.78s     Synthesize event
+    t =   264.41s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   264.42s Checking existence of `"readingTitle" Any`
+    t =   265.96s Swipe down ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   265.96s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   265.96s     Find the ScrollView at {{0.0, 0.0}, {1376.0, 1032.0}}
+    t =   266.13s     Check for interrupting elements affecting ScrollView
+    t =   266.39s         Wait for com.apple.springboard to idle
+    t =   266.45s     Synthesize event
+    t =   267.08s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   267.09s Waiting 17.0s for "readingTitle" Any to exist
+    t =   268.14s     Checking `Expect predicate `existsNoRetry == 1` for object "readingTitle" Any`
+    t =   268.17s         Checking existence of `"readingTitle" Any`
+    t =   269.26s         Capturing element debug description
+    t =   270.11s     Checking `Expect predicate `existsNoRetry == 1` for object "readingTitle" Any`
+    t =   270.11s         Checking existence of `"readingTitle" Any`
+    t =   271.27s         Capturing element debug description
+    t =   272.09s     Checking `Expect predicate `existsNoRetry == 1` for object "readingTitle" Any`
+    t =   272.10s         Checking existence of `"readingTitle" Any`
+    t =   273.44s         Capturing element debug description
+    t =   274.16s     Checking `Expect predicate `existsNoRetry == 1` for object "readingTitle" Any`
+    t =   274.16s         Checking existence of `"readingTitle" Any`
+    t =   275.28s         Capturing element debug description
+    t =   276.10s     Checking `Expect predicate `existsNoRetry == 1` for object "readingTitle" Any`
+    t =   276.10s         Checking existence of `"readingTitle" Any`
+    t =   278.11s         Capturing element debug description
+    t =   279.16s     Checking `Expect predicate `existsNoRetry == 1` for object "readingTitle" Any`
+    t =   279.16s         Checking existence of `"readingTitle" Any`
+    t =   281.19s         Capturing element debug description
+    t =   282.14s     Checking `Expect predicate `existsNoRetry == 1` for object "readingTitle" Any`
+    t =   282.14s         Checking existence of `"readingTitle" Any`
+    t =   283.93s         Capturing element debug description
+    t =   284.11s     Checking `Expect predicate `existsNoRetry == 1` for object "readingTitle" Any`
+    t =   284.11s         Checking existence of `"readingTitle" Any`
+    t =   284.43s         Capturing element debug description
+    t =   284.43s     Checking existence of `"readingTitle" Any`
+    t =   287.74s Collecting debug information to assist test failure triage
+    t =   287.74s     Requesting snapshot of accessibility hierarchy for app with pid 23216
+    t =   288.60s Added attachment named 'missing-readingTitle'
+    t =   289.47s Requesting snapshot of accessibility hierarchy for app with pid 23216
+    t =   291.24s Requesting snapshot of accessibility hierarchy for app with pid 23216
+nothing called readingTitle in:
+Optional(Attributes: Application, 0x11615a6c0, pid: 23216, label: 'SlidePace'
+Element subtree:
+ →Application, 0x11615a6c0, pid: 23216, label: 'SlidePace'
+    Window (Main), 0x11615a800, {{0.0, 0.0}, {1376.0, 1032.0}}
+      Other, 0x11615a940, {{0.0, 0.0}, {1376.0, 1032.0}}
+        Other, 0x11615aa80, {{0.0, 0.0}, {1376.0, 1032.0}}
+          Other, 0x11615abc0, {{0.0, 0.0}, {1376.0, 1032.0}}
+            Other, 0x11615ad00, {{0.0, 0.0}, {1376.0, 1032.0}}
+              Other, 0x11615ae40, {{0.0, 0.0}, {1376.0, 1032.0}}
+                Other, 0x11615af80, {{0.0, 0.0}, {1376.0, 1032.0}}
+                  Other, 0x11615b0c0, {{0.0, 0.0}, {1376.0, 1032.0}}
+                    Other, 0x11615b200, {{0.0, 0.0}, {1376.0, 1032.0}}
+                      Other, 0x11615b340, {{0.0, 0.0}, {1376.0, 1032.0}}
+                        Other, 0x11615b480, {{0.0, 0.0}, {1376.0, 1032.0}}
+                          Image, 0x11615b5c0, {{0.0, 0.0}, {1376.0, 1032.0}}
+                          Other, 0x11615b700, {{0.0, 0.0}, {1376.0, 1032.0}}
+                            Other, 0x11615b840, {{0.0, 0.0}, {1376.0, 1032.0}}
+                              Other, 0x11615b980, {{0.0, 0.0}, {1376.0, 1032.0}}
+                          ScrollView, 0x11615bac0, {{0.0, 0.0}, {1376.0, 1032.0}}
+                            Other, 0x11615bc00, {{0.0, -1003.5}, {1376.0, 2076.0}}
+                              Button, 0x11615bd40, {{28.0, -991.0}, {192.5, 43.0}}, identifier: 'committeeBar', label: 'Committee 304, Exam in 12 days'
+                                Image, 0x11615be80, {{30.0, -986.5}, {30.0, 34.0}}
+                                StaticText, 0x1140b0f00, {{74.0, -991.0}, {146.5, 24.0}}, identifier: 'currentCommittee', label: 'Committee 304'
+                                StaticText, 0x1140b1040, {{74.0, -966.0}, {113.5, 18.0}}, identifier: 'examCountdown', label: 'Exam in 12 days'
+                              Button, 0x1140b1180, {{998.0, -990.5}, {44.0, 42.0}}, identifier: 'planButton', label: 'Plan'
+                              Button, 0x1140b0dc0, {{1048.0, -990.5}, {44.0, 42.0}}, identifier: 'achievementsButton', label: 'Achievements'
+                              Button, 0x1140b0c80, {{1098.0, -990.5}, {44.0, 42.0}}, identifier: 'heatmapButton', label: 'Heatmap'
+                              Button, 0x1140b0b40, {{1148.0, -990.5}, {44.0, 42.0}}, identifier: 'statsButton', label: 'Statistics'
+                              Button, 0x1140b0a00, {{1198.0, -990.5}, {44.0, 42.0}}, identifier: 'libraryButton', label: 'Library'
+                              Button, 0x1140b08c0, {{1248.0, -990.5}, {44.0, 42.0}}, identifier: 'worldsButton', label: 'Worlds'
+                              Button, 0x1140b0640, {{1298.0, -990.5}, {44.0, 42.0}}, identifier: 'settingsButton', label: 'Settings'
+                              Button, 0x1140b0780, {{28.0, -925.5}, {1320.0, 60.5}}, identifier: 'backupWarning', label: 'Your study data is only on this iPad, Set up the Google Drive backup in Settings so deleting the app never loses it.'
+                                Image, 0x1140b03c0, {{48.0, -904.5}, {27.5, 19.0}}, identifier: 'exclamationmark.icloud.fill', label: 'Icloud Upload Error'
+                                StaticText, 0x1140b0500, {{91.5, -912.5}, {249.0, 18.0}}, label: 'Your study data is only on this iPad'
+                                StaticText, 0x1140b0140, {{91.5, -892.5}, {437.5, 14.5}}, label: 'Set up the Google Drive backup in Settings so deleting the app never loses it.'
+                                Image, 0x1140b0280, {{1322.0, -901.0}, {7.0, 11.5}}, identifier: 'chevron.forward', label: 'Forward'
+                              StaticText, 0x1140b0000, {{28.0, -845.0}, {187.5, 20.5}}, label: 'Saturday, December 26'
+                              Other, 0x114031680, {{28.0, -818.5}, {449.5, 53.0}}, identifier: 'motivationCard'
+                                StaticText, 0x1140312c0, {{28.0, -818.5}, {401.5, 53.0}}, identifier: 'motivationText', label: 'Nobody remembers the hours you rested. They remember results.'
+                                Button, 0x114031540, {{441.5, -817.0}, {36.0, 30.0}}, identifier: 'motivationNext', label: 'Another one'
+                              StaticText, 0x114031180, {{569.8, -808.0}, {81.5, 25.5}}, identifier: 'weekTotal', label: '22h 19m'
+                              StaticText, 0x114031400, {{675.3, -808.0}, {25.5, 25.5}}, identifier: 'slidesToday', label: '42'
+                              StaticText, 0x116111900, {{569.8, -781.5}, {61.0, 16.0}}, label: 'This week'
+                              StaticText, 0x116115f40, {{675.3, -781.5}, {74.5, 16.0}}, label: 'Slides today'
+                              StaticText, 0x116114dc0, {{826.0, -808.0}, {72.0, 25.5}}, identifier: 'streak', label: '31 days'
+                              StaticText, 0x116114b40, {{826.0, -781.5}, {39.0, 16.0}}, label: 'Streak'
+                              Other, 0x116114c80, {{27.0, -745.5}, {871.0, 447.5}}, identifier: 'dayClock'
+                                Button, 0x116114f00, {{432.0, -719.5}, {144.0, 38.0}}, identifier: 'dayMode-countdown', label: 'Countdown', Selected
+                                  Image, 0x116115040, {{456.0, -706.5}, {8.0, 12.5}}, identifier: 'hourglass', label: 'Duration'
+                                  StaticText, 0x116115900, {{471.3, -709.5}, {82.5, 18.0}}, label: 'Countdown'
+                                Button, 0x116116300, {{580.0, -719.5}, {144.0, 38.0}}, identifier: 'dayMode-pomodoro', label: 'Pomodoro'
+                                  Image, 0x116115e00, {{604.0, -707.0}, {16.0, 13.5}}, identifier: 'arrow.triangle.2.circlepath', label: 'Syncing'
+                                  StaticText, 0x116115a40, {{626.0, -709.5}, {74.0, 18.0}}, label: 'Pomodoro'
+                                Button, 0x116115b80, {{728.0, -719.5}, {144.0, 38.0}}, identifier: 'dayMode-stopwatch', label: 'Stopwatch'
+                                  Image, 0x1161161c0, {{752.0, -708.0}, {13.5, 15.0}}, identifier: 'stopwatch', label: 'Stopwatch'
+                                  StaticText, 0x116116580, {{772.5, -709.5}, {76.5, 18.0}}, label: 'Stopwatch'
+                                Button, 0x116116800, {{428.0, -649.5}, {42.0, 42.0}}, identifier: 'lengthMinus', label: 'Less time'
+                                StaticText, 0x116116440, {{638.8, -665.5}, {26.5, 55.5}}, identifier: 'lengthValue', label: '1h'
+                                StaticText, 0x1161166c0, {{604.3, -610.0}, {95.5, 18.0}}, identifier: 'homeRingsAt', label: 'Rings at 21:16'
+                                Button, 0x116116bc0, {{834.0, -649.5}, {42.0, 42.0}}, identifier: 'lengthPlus', label: 'More time'
+                                Other, 0x116116940, {{428.0, -586.0}, {448.0, 54.0}}, identifier: 'lengthRuler', label: 'Length', value: 1h
+                                Button, 0x116116a80, {{428.0, -526.0}, {69.0, 34.0}}, identifier: 'length-25', label: '25m'
+                                Button, 0x116117200, {{504.0, -526.0}, {68.5, 34.0}}, identifier: 'length-45', label: '45m'
+                                Button, 0x1161170c0, {{579.5, -526.0}, {69.0, 34.0}}, identifier: 'length-60', label: '1h', Selected
+                                Button, 0x116116f80, {{655.5, -526.0}, {69.0, 34.0}}, identifier: 'length-90', label: '1h 30m'
+                                Button, 0x116116e40, {{731.5, -526.0}, {68.5, 34.0}}, identifier: 'length-120', label: '2h'
+                                Button, 0x116117480, {{807.0, -526.0}, {69.0, 34.0}}, identifier: 'length-180', label: '3h'
+                                Button, 0x116117340, {{428.0, -480.0}, {219.0, 42.0}}, identifier: 'daySubject', label: 'No subject'
+                                  Button, 0x116116d00, {{428.0, -480.0}, {219.0, 42.0}}
+                                    Image, 0x116117c00, {{441.5, -466.0}, {17.0, 14.5}}, identifier: 'books.vertical', label: 'books.vertical'
+                                    StaticText, 0x116117840, {{468.1, -468.0}, {76.0, 18.0}}, label: 'No subject'
+                                    Image, 0x116117700, {{625.0, -465.0}, {8.5, 12.0}}, identifier: 'chevron.up.chevron.down', label: 'Up And Down Chevrons'
+                                Button, 0x116117980, {{657.0, -480.0}, {219.0, 42.0}}, identifier: 'dayMethod', label: 'Any method'
+                                  Button, 0x1161175c0, {{657.0, -480.0}, {219.0, 42.0}}
+                                    Image, 0x116115680, {{670.5, -465.5}, {13.0, 13.0}}, identifier: 'sparkle.magnifyingglass', label: 'sparkle.magnifyingglass'
+                                    StaticText, 0x1161157c0, {{693.0, -468.0}, {85.0, 18.0}}, label: 'Any method'
+                                    Image, 0x116117ac0, {{854.0, -465.0}, {8.5, 12.0}}, identifier: 'chevron.up.chevron.down', label: 'Up And Down Chevrons'
+                                Button, 0x116117d40, {{428.0, -426.0}, {448.0, 60.0}}, identifier: 'dayStart', label: 'Start studying'
+                                  Image, 0x116116080, {{568.5, -405.0}, {16.5, 18.0}}, identifier: 'play.fill', label: 'Play'
+                                  StaticText, 0x116117e80, {{595.5, -408.8}, {142.5, 25.5}}, label: 'Start studying'
+                                Other, 0x116115cc0, {{27.0, -732.8}, {376.0, 376.0}}
+                                  StaticText, 0x116114000, {{192.5, -607.7}, {45.0, 19.0}}, label: 'Today'
+                                  StaticText, 0x116114280, {{130.0, -587.2}, {170.0, 83.5}}, identifier: 'todayTotal', label: '5h 32m'
+                                  StaticText, 0x1161143c0, {{194.5, -502.3}, {41.0, 20.5}}, identifier: 'goalProgress', label: 'of 6h'
+                                StaticText, 0x116114140, {{28.0, -330.0}, {168.5, 32.0}}, identifier: 'share-Physiology', label: 'Physiology, 1h 31m'
+                                  StaticText, 0x116114500, {{56.0, -323.0}, {76.5, 18.0}}, label: 'Physiology'
+                                  StaticText, 0x116114640, {{139.5, -323.0}, {45.0, 18.0}}, label: '1h 31m'
+                                StaticText, 0x116114780, {{204.5, -330.0}, {197.0, 32.0}}, identifier: 'share-Pharmacology', label: 'Pharmacology, 1h 22m'
+                                  StaticText, 0x1161148c0, {{232.5, -323.0}, {101.0, 18.0}}, label: 'Pharmacology'
+                                  StaticText, 0x116114a00, {{340.5, -323.0}, {49.0, 18.0}}, label: '1h 22m'
+                                StaticText, 0x10365b980, {{409.5, -330.0}, {167.0, 32.0}}, identifier: 'share-Pathology', label: 'Pathology, 1h 20m'
+                                  StaticText, 0x10365b840, {{437.5, -323.0}, {70.5, 18.0}}, label: 'Pathology'
+                                  StaticText, 0x10365bc00, {{515.0, -323.0}, {49.5, 18.0}}, label: '1h 20m'
+                                StaticText, 0x10365b700, {{584.5, -330.0}, {181.5, 32.0}}, identifier: 'share-Microbiology', label: 'Microbiology, 1h 17m'
+                                  StaticText, 0x10365b480, {{612.5, -323.0}, {91.0, 18.0}}, label: 'Microbiology'
+                                  StaticText, 0x1140a7980, {{710.5, -323.0}, {43.5, 18.0}}, label: '1h 17m'
+                              Other, 0x1140a7c00, {{28.0, -278.0}, {870.0, 132.0}}, identifier: 'dayLectures'
+                                Image, 0x1140a7d40, {{53.0, -236.0}, {38.0, 48.0}}
+                                StaticText, 0x1140a7e80, {{112.0, -258.0}, {317.0, 24.0}}, label: 'Put your committee's timetable in'
+                                StaticText, 0x1140a7ac0, {{112.0, -230.0}, {676.5, 18.0}}, label: 'Choose the Word, PDF, Excel or a photo of it. Every day's lectures then appear here by themselves.'
+                                Button, 0x1140a7840, {{112.0, -202.0}, {187.0, 36.0}}, identifier: 'importSchedule', label: 'Insert timetable'
+                                  Image, 0x114024a00, {{132.0, -194.0}, {20.0, 19.5}}, identifier: 'tray.and.arrow.down', label: 'Inbox'
+                                  StaticText, 0x1140248c0, {{112.0, -202.0}, {187.0, 36.0}}, label: 'Insert timetable'
+                              Other, 0x114025540, {{918.0, -845.0}, {430.0, 714.0}}, identifier: 'dailyChallenge'
+                                StaticText, 0x114025b80, {{938.0, -827.0}, {168.0, 26.5}}, label: 'Daily challenges'
+                                StaticText, 0x114025cc0, {{938.0, -798.5}, {207.5, 18.0}}, label: 'Win them all for today's crown'
+                                StaticText, 0x114025900, {{1297.0, -825.5}, {31.0, 43.5}}, identifier: 'questCount', label: '1/4'
+                                Other, 0x114025a40, {{938.0, -768.5}, {390.0, 7.0}}
+                                Other, 0x114025400, {{918.0, -747.0}, {430.0, 77.5}}, identifier: 'quest-lessons'
+                                  Image, 0x1140257c0, {{942.5, -728.0}, {31.0, 40.0}}
+                                  StaticText, 0x114025680, {{992.0, -735.0}, {132.0, 20.5}}, label: 'Finish 4 lectures'
+                                  StaticText, 0x1140252c0, {{1256.0, -733.5}, {24.0, 18.0}}, label: '0/4'
+                                  StaticText, 0x114024c80, {{992.0, -709.5}, {215.5, 18.0}}, label: 'Picked to fit the hours you have'
+                                  Other, 0x114025180, {{992.0, -686.5}, {288.0, 5.0}}
+                                  Button, 0x114025040, {{1294.0, -727.0}, {38.0, 38.0}}, identifier: 'questLessons', label: 'Hide the lectures'
+                                Button, 0x114024f00, {{944.0, -667.5}, {32.0, 34.0}}, identifier: 'challengeCheck-Cell injury.pdf', label: 'Mark done'
+                                StaticText, 0x114024dc0, {{988.0, -667.2}, {99.5, 18.0}}, label: 'Cell injury.pdf'
+                                StaticText, 0x114025e00, {{988.0, -648.2}, {256.5, 14.5}}, label: 'Pathology · almost done, tick it when finished'
+                                Button, 0x114026080, {{1298.0, -667.5}, {34.0, 34.0}}, identifier: 'challengeStart-Cell injury.pdf', label: 'Start'
+                                Button, 0x114024000, {{944.0, -623.5}, {32.0, 34.0}}, identifier: 'challengeCheck-Neoplasia I.pdf', label: 'Mark done'
+                                StaticText, 0x114025f40, {{988.0, -623.2}, {108.0, 18.0}}, label: 'Neoplasia I.pdf'
+                                StaticText, 0x114024140, {{988.0, -604.2}, {256.5, 14.5}}, label: 'Pathology · almost done, tick it when finished'
+                                Button, 0x114024280, {{1298.0, -623.5}, {34.0, 34.0}}, identifier: 'challengeStart-Neoplasia I.pdf', label: 'Start'
+                                Button, 0x1140243c0, {{944.0, -579.5}, {32.0, 34.0}}, identifier: 'challengeCheck-Antibiotics I.pdf', label: 'Mark done'
+                                StaticText, 0x114024b40, {{988.0, -579.2}, {114.0, 18.0}}, label: 'Antibiotics I.pdf'
+                                StaticText, 0x114024500, {{988.0, -560.2}, {281.0, 14.5}}, label: 'Pharmacology · almost done, tick it when finished'
+                                Button, 0x114024640, {{1298.0, -579.5}, {34.0, 34.0}}, identifier: 'challengeStart-Antibiotics I.pdf', label: 'Start'
+                                Button, 0x114024780, {{944.0, -535.5}, {32.0, 34.0}}, identifier: 'challengeCheck-Virology master table.pdf', label: 'Mark done'
+                                StaticText, 0x116124140, {{988.0, -535.2}, {182.0, 18.0}}, label: 'Virology master table.pdf'
+                                StaticText, 0x116124780, {{988.0, -516.2}, {273.0, 14.5}}, label: 'Microbiology · almost done, tick it when finished'
+                                Button, 0x116124000, {{1298.0, -535.5}, {34.0, 34.0}}, identifier: 'challengeStart-Virology master table.pdf', label: 'Start'
+                                Other, 0x116124640, {{918.0, -487.0}, {430.0, 77.5}}, identifier: 'quest-hours'
+                                  Image, 0x1161243c0, {{944.0, -468.0}, {28.0, 40.0}}
+                                  StaticText, 0x116124500, {{992.0, -475.0}, {72.5, 20.5}}, label: 'Study 6h'
+                                  StaticText, 0x1161248c0, {{1232.0, -473.5}, {86.0, 18.0}}, label: '5h 32m / 6h'
+                                  StaticText, 0x116124a00, {{992.0, -449.5}, {141.5, 18.0}}, label: 'All subjects together'
+                                  Other, 0x116124b40, {{992.0, -426.5}, {326.0, 5.0}}
+                                Other, 0x116124280, {{918.0, -409.0}, {430.0, 77.5}}, identifier: 'quest-countdown'
+                                  Image, 0x116118000, {{940.5, -390.0}, {35.0, 40.0}}
+                                  StaticText, 0x116118140, {{992.0, -397.0}, {207.0, 20.5}}, label: 'One countdown of 1h 30m'
+                                  StaticText, 0x116118280, {{992.0, -371.5}, {186.5, 18.0}}, label: 'No stopping before the bell'
+                                  Other, 0x1161183c0, {{992.0, -348.5}, {288.0, 5.0}}
+                                  Button, 0x116118500, {{1294.0, -389.0}, {38.0, 38.0}}, identifier: 'questStart-countdown', label: 'Start'
+                                Other, 0x116118640, {{918.0, -331.0}, {430.0, 67.5}}, identifier: 'quest-slides'
+                                  Image, 0x116118780, {{940.5, -317.0}, {35.0, 40.0}}
+                                  StaticText, 0x1161188c0, {{992.0, -319.0}, {105.0, 20.5}}, label: 'Flip 40 slides'
+                                  StaticText, 0x116118a00, {{992.0, -293.5}, {37.5, 18.0}}, label: 'Done'
+                                  Image, 0x116118b40, {{1298.0, -312.5}, {30.5, 30.5}}, identifier: 'questDone-slides', label: 'Done', Selected
+                                StaticText, 0x116118c80, {{938.0, -245.0}, {127.5, 18.0}}, label: 'Hours I have today'
+                                Button, 0x116118dc0, {{1184.0, -253.0}, {34.0, 34.0}}, identifier: 'hoursMinus', label: 'Fewer hours'
+                                StaticText, 0x116118f00, {{1236.0, -247.5}, {40.0, 23.0}}, identifier: 'hoursToday', label: '6.0h'
+                                Button, 0x116119040, {{1294.0, -253.0}, {34.0, 34.0}}, identifier: 'hoursPlus', label: 'More hours'
+                                Other, 0x116119180, {{943.8, -196.2}, {378.5, 51.2}}, identifier: 'questWeek', label: '0 crowns in the last 7 days'
+                                  StaticText, 0x1161192c0, {{949.7, -159.5}, {22.0, 14.5}}, label: 'Sun'
+                                  StaticText, 0x116119400, {{1005.6, -159.5}, {25.0, 14.5}}, label: 'Mon'
+                                  StaticText, 0x116119540, {{1065.1, -159.5}, {21.0, 14.5}}, label: 'Tue'
+                                  StaticText, 0x116119680, {{1120.2, -159.5}, {25.5, 14.5}}, label: 'Wed'
+                                  StaticText, 0x1161197c0, {{1179.4, -159.5}, {22.0, 14.5}}, label: 'Thu'
+                                  StaticText, 0x116119900, {{1240.6, -159.5}, {14.5, 14.5}}, label: 'Fri'
+                                  StaticText, 0x116119a40, {{1295.0, -159.5}, {20.5, 14.5}}, label: 'Sat'
+                              Button, 0x116119b80, {{28.0, -126.0}, {870.0, 183.5}}, identifier: 'homeHeatmap', label: 'Heatmap, Heatmap'
+                                StaticText, 0x116119cc0, {{48.0, -106.0}, {90.5, 25.5}}, label: 'Heatmap'
+                                Image, 0x116119e00, {{870.0, -99.0}, {7.0, 11.5}}, identifier: 'chevron.forward', label: 'Forward'
+                                Other, 0x116119f40, {{48.0, -66.5}, {830.0, 104.0}}, label: 'Heatmap'
+                              StaticText, 0x11611a080, {{938.0, -93.0}, {87.0, 25.5}}, label: 'Subjects'
+                              Button, 0x11611a1c0, {{1218.0, -89.0}, {110.0, 18.0}}, identifier: 'addSubjectButton', label: 'Add subject'
+                                Image, 0x11611a300, {{1220.0, -86.5}, {12.5, 12.5}}, identifier: 'plus', label: 'Add'
+                                StaticText, 0x11611a440, {{1218.0, -89.0}, {110.0, 18.0}}, label: 'Add subject'
+                              Button, 0x11611a580, {{938.0, -57.0}, {370.0, 95.0}}, identifier: 'subject-Pathology', label: 'Pathology, 5:00 per slide, Committee 304, 39h 24m · 1/4, 1h 20m, 213h in total'
+                                Image, 0x11611a6c0, {{944.0, -26.5}, {34.0, 34.0}}
+                                StaticText, 0x11611a800, {{997.0, -46.0}, {86.0, 22.0}}, label: 'Pathology'
+                                StaticText, 0x11611a940, {{997.0, -21.0}, {94.5, 18.0}}, label: '5:00 per slide'
+                                StaticText, 0x11611aa80, {{997.0, 0.0}, {88.5, 14.5}}, label: 'Committee 304'
+                                StaticText, 0x11611abc0, {{997.0, 15.5}, {64.0, 11.5}}, label: '39h 24m · 1/4'
+                                StaticText, 0x11611ad00, {{1201.0, -28.0}, {56.0, 20.5}}, label: '1h 20m'
+                                StaticText, 0x11611ae40, {{1187.5, -5.5}, {69.5, 14.5}}, label: '213h in total'
+                                Image, 0x11611af80, {{1270.0, -28.5}, {38.0, 38.0}}, identifier: 'play.fill', label: 'Play'
+                              Button, 0x11611b0c0, {{1308.0, -33.5}, {34.0, 48.0}}, identifier: 'subjectMenu-Pathology', label: 'More'
+                                Button, 0x11611b200, {{1308.0, -33.5}, {34.0, 48.0}}
+                                  Image, 0x11611b340, {{1308.0, -33.5}, {34.0, 48.0}}, identifier: 'ellipsis', label: 'More'
+                              Button, 0x11611b480, {{938.0, 41.5}, {370.0, 95.0}}, identifier: 'subject-Pharmacology', label: 'Pharmacology, 4:00 per slide, Committee 304, 23h 26m · 1/3, 1h 22m, 177h 55m in total'
+                                Image, 0x11611b5c0, {{944.0, 72.0}, {34.0, 34.0}}
+                                StaticText, 0x11611b700, {{997.0, 52.5}, {123.5, 22.0}}, label: 'Pharmacology'
+                                StaticText, 0x11611b840, {{997.0, 77.5}, {95.0, 18.0}}, label: '4:00 per slide'
+                                StaticText, 0x11611b980, {{997.0, 98.5}, {88.5, 14.5}}, label: 'Committee 304'
+                                StaticText, 0x11611bac0, {{997.0, 114.0}, {63.5, 11.5}}, label: '23h 26m · 1/3'
+                                StaticText, 0x11611bc00, {{1202.0, 70.5}, {55.0, 20.5}}, label: '1h 22m'
+                                StaticText, 0x11611bd40, {{1159.5, 93.0}, {97.5, 14.5}}, label: '177h 55m in total'
+                                Image, 0x11611be80, {{1270.0, 70.0}, {38.0, 38.0}}, identifier: 'play.fill', label: 'Play'
+                              Button, 0x11611c000, {{1308.0, 65.0}, {34.0, 48.0}}, identifier: 'subjectMenu-Pharmacology', label: 'More'
+                                Button, 0x11611c140, {{1308.0, 65.0}, {34.0, 48.0}}
+                                  Image, 0x11611c280, {{1308.0, 65.0}, {34.0, 48.0}}, identifier: 'ellipsis', label: 'More'
+                              Button, 0x11611c3c0, {{938.0, 140.0}, {370.0, 95.0}}, identifier: 'subject-Microbiology', label: 'Microbiology, 3:30 per slide, Committee 304, 31h 30m · 0/3, 1h 17m, 178h 47m in total'
+                                Image, 0x11611c500, {{944.0, 171.0}, {34.0, 33.0}}
+                                StaticText, 0x11611c640, {{997.0, 151.0}, {111.5, 22.0}}, label: 'Microbiology'
+                                StaticText, 0x11611c780, {{997.0, 176.0}, {94.5, 18.0}}, label: '3:30 per slide'
+                                StaticText, 0x11611c8c0, {{997.0, 197.0}, {88.5, 14.5}}, label: 'Committee 304'
+                                StaticText, 0x11611ca00, {{997.0, 212.5}, {64.0, 11.5}}, label: '31h 30m · 0/3'
+                                StaticText, 0x11611cb40, {{1207.5, 169.0}, {49.5, 20.5}}, label: '1h 17m'
+                                StaticText, 0x11611cc80, {{1159.5, 191.5}, {97.5, 14.5}}, label: '178h 47m in total'
+                                Image, 0x11611cdc0, {{1270.0, 168.5}, {38.0, 38.0}}, identifier: 'play.fill', label: 'Play'
+                              Button, 0x11611cf00, {{1308.0, 163.5}, {34.0, 48.0}}, identifier: 'subjectMenu-Microbiology', label: 'More'
+                                Button, 0x11611d040, {{1308.0, 163.5}, {34.0, 48.0}}
+                                  Image, 0x11611d180, {{1308.0, 163.5}, {34.0, 48.0}}, identifier: 'ellipsis', label: 'More'
+                              Button, 0x11611d2c0, {{938.0, 238.5}, {370.0, 95.0}}, identifier: 'subject-Physiology', label: 'Physiology, Stopwatch, Committee 304, 32h 51m · 0/2, 1h 31m, 263h 10m in total'
+                                Image, 0x11611d400, {{945.5, 269.0}, {31.0, 34.0}}
+                                StaticText, 0x11611d540, {{997.0, 249.5}, {93.5, 22.0}}, label: 'Physiology'
+                                StaticText, 0x11611d680, {{997.0, 274.5}, {73.0, 18.0}}, label: 'Stopwatch'
+                                StaticText, 0x11611d7c0, {{997.0, 295.5}, {88.5, 14.5}}, label: 'Committee 304'
+                                StaticText, 0x11611d900, {{997.0, 311.0}, {63.5, 11.5}}, label: '32h 51m · 0/2'
+                                StaticText, 0x11611da40, {{1206.0, 267.5}, {51.0, 20.5}}, label: '1h 31m'
+                                StaticText, 0x11611db80, {{1158.0, 290.0}, {99.0, 14.5}}, label: '263h 10m in total'
+                                Image, 0x11611dcc0, {{1270.0, 267.0}, {38.0, 38.0}}, identifier: 'play.fill', label: 'Play'
+                              Button, 0x11611de00, {{1308.0, 262.0}, {34.0, 48.0}}, identifier: 'subjectMenu-Physiology', label: 'More'
+                                Button, 0x11611df40, {{1308.0, 262.0}, {34.0, 48.0}}
+                                  Image, 0x11611e080, {{1308.0, 262.0}, {34.0, 48.0}}, identifier: 'ellipsis', label: 'More'
+                              Other, 0x11611e1c0, {{918.0, 362.5}, {430.0, 145.5}}, identifier: 'weeklyChallenge'
+                                Image, 0x11611e300, {{961.0, 416.0}, {38.0, 38.5}}
+                                StaticText, 0x11611e440, {{1040.0, 382.5}, {156.5, 23.0}}, label: 'Weekly challenge'
+                                StaticText, 0x11611e580, {{1292.0, 383.0}, {36.0, 22.0}}, identifier: 'weekPercent', label: '74%'
+                                StaticText, 0x11611e6c0, {{1040.0, 411.5}, {176.5, 18.0}}, identifier: 'weekProgress', label: '22h 19m of 30h this week'
+                                StaticText, 0x11611e800, {{1040.0, 435.5}, {136.0, 14.5}}, label: '3h 50m a day to make it'
+                                StaticText, 0x11611e940, {{1040.0, 464.8}, {57.0, 14.5}}, label: 'Goal: 30h'
+                                Stepper, 0x11611ea80, {{1040.0, 456.0}, {288.0, 32.0}}, identifier: 'weeklyGoalStepper', label: 'Goal: 30h', value: 30
+                                  Button, 0x11611ebc0, {{1234.0, 456.0}, {47.0, 32.0}}, identifier: 'weeklyGoalStepper-Decrement', label: 'Goal: 30h, Decrement', value: 30
+                                  Button, 0x11611ed00, {{1281.0, 456.0}, {47.0, 32.0}}, identifier: 'weeklyGoalStepper-Increment', label: 'Goal: 30h, Increment', value: 30
+                              StaticText, 0x11611ee40, {{1002.0, 548.0}, {88.5, 18.0}}, label: 'Coffee today'
+                              StaticText, 0x11611ef80, {{1002.0, 568.0}, {18.0, 36.0}}, identifier: 'coffeeToday', label: '3'
+                              Button, 0x11611f0c0, {{1236.0, 558.0}, {36.0, 36.0}}, identifier: 'coffeeMinus', label: 'Remove a cup'
+                              Button, 0x11611f200, {{1284.0, 554.0}, {44.0, 44.0}}, identifier: 'coffeePlus', label: 'Add a cup'
+                              Button, 0x11611f340, {{48.0, 664.0}, {1280.0, 113.0}}, identifier: 'homeLibrary', label: 'Library, The Longest Night, Chapter four is being written · 88h 50m'
+                                Image, 0x11611f480, {{48.0, 664.0}, {84.0, 113.0}}
+                                StaticText, 0x11611f5c0, {{152.0, 684.1}, {51.0, 18.0}}, label: 'Library'
+                                StaticText, 0x11611f700, {{152.0, 706.1}, {203.0, 29.0}}, label: 'The Longest Night'
+                                StaticText, 0x11611f840, {{152.0, 739.1}, {270.0, 18.0}}, label: 'Chapter four is being written · 88h 50m'
+                                Image, 0x11611f980, {{1320.0, 715.0}, {7.0, 11.5}}, identifier: 'chevron.forward', label: 'Forward'
+                              Button, 0x11611fac0, {{48.0, 814.0}, {1142.5, 87.5}}, identifier: 'homeBook', label: 'Reading now, The Old Man'
+                                Image, 0x11611fc00, {{61.0, 814.0}, {58.0, 87.5}}
+                                StaticText, 0x11611fd40, {{152.0, 825.8}, {91.5, 18.0}}, label: 'Reading now'
+                                StaticText, 0x11611fe80, {{152.0, 847.8}, {116.0, 24.0}}, label: 'The Old Man'
+                                StaticText, 0x116120000, {{0.0, 0.0}, {0.0, 0.0}}
+                              Button, 0x116120140, {{1210.5, 836.0}, {117.5, 44.0}}, identifier: 'homeReadNow', label: 'Read now'
+                              Other, 0x116120280, {{28.0, 941.5}, {1320.0, 103.0}}
+                                Button, 0x1161203c0, {{28.0, 941.5}, {316.5, 103.0}}, identifier: 'homeStops', label: 'Where the time goes, Your stops, and what they were for'
+                                  Image, 0x116120500, {{54.5, 971.0}, {31.0, 44.0}}
+                                  StaticText, 0x116120640, {{106.0, 961.7}, {174.5, 22.0}}, label: 'Where the time goes'
+                                  StaticText, 0x116120780, {{106.0, 986.7}, {180.0, 38.0}}, label: 'Your stops, and what they were for'
+                                  Image, 0x1161208c0, {{316.5, 987.5}, {7.0, 11.5}}, identifier: 'chevron.forward', label: 'Forward'
+                                Button, 0x116120a00, {{362.5, 941.5}, {316.5, 103.0}}, identifier: 'homeInsights', label: 'Forecast, About 5h 58m left this committee'
+                                  Image, 0x116120b40, {{382.5, 973.5}, {44.0, 39.5}}
+                                  StaticText, 0x116120c80, {{440.5, 961.7}, {75.0, 22.0}}, label: 'Forecast'
+                                  StaticText, 0x116120dc0, {{440.5, 986.7}, {128.5, 38.0}}, label: 'About 5h 58m left this committee'
+                                  Image, 0x116120f00, {{651.0, 987.5}, {7.0, 11.5}}, identifier: 'chevron.forward', label: 'Forward'
+                                Button, 0x116121040, {{697.0, 941.5}, {316.5, 103.0}}, identifier: 'homeRevision', label: 'Revise it all, What it cost, and what it will cost again'
+                                  Image, 0x116121180, {{722.0, 971.0}, {34.0, 44.0}}
+                                  StaticText, 0x1161212c0, {{775.0, 961.7}, {95.0, 22.0}}, label: 'Revise it all'
+                                  StaticText, 0x116121400, {{775.0, 986.7}, {170.0, 38.0}}, label: 'What it cost, and what it will cost again'
+                                  Image, 0x116121540, {{985.5, 987.5}, {7.0, 11.5}}, identifier: 'chevron.forward', label: 'Forward'
+                                Button, 0x116121680, {{1031.5, 941.5}, {316.5, 102.0}}, identifier: 'homeAchievements', label: 'Achievements, 12 of 26 unlocked'
+                                  Image, 0x1161217c0, {{1051.5, 973.0}, {44.0, 39.5}}
+                                  StaticText, 0x116121900, {{1109.5, 971.2}, {121.5, 22.0}}, label: 'Achievements'
+                                  StaticText, 0x116121a40, {{1109.5, 996.2}, {122.0, 18.0}}, label: '12 of 26 unlocked'
+                                  Image, 0x116121b80, {{1320.0, 987.0}, {7.0, 11.5}}, identifier: 'chevron.forward', label: 'Forward'
+                            Other, 0x116121cc0, {{1343.0, 30.0}, {30.0, 972.0}}, label: 'Vertical scroll bar, 3 pages', value: 94%
+                              Other, 0x116121e00, {{1370.0, 505.0}, {3.0, 485.0}}
+                            Other, 0x116121f40, {{1343.0, 30.0}, {30.0, 972.0}}, label: 'Vertical scroll bar, 3 pages', value: 94%
+                              Other, 0x116122080, {{1370.0, 505.0}, {3.0, 485.0}}
+                          Other, 0x1161221c0, {{0.0, 0.0}, {1376.0, 14.0}}
+                  Other, 0x116122300, {{0.0, 0.0}, {1376.0, 1032.0}}
+                    Other, 0x116122440, {{0.0, 0.0}, {1376.0, 1032.0}}
+      Other, 0x116122580, {{0.0, 0.0}, {1376.0, 1032.0}}
+        Other, 0x1161226c0, {{0.0, 0.0}, {1376.0, 1032.0}}
+          Other, 0x116122800, {{0.0, 0.0}, {1376.0, 1032.0}}
+            WebView, 0x116122940, {{0.0, 0.0}, {1376.0, 1032.0}}, identifier: 'libraryPage'
+              WebView, 0x116122a80, {{0.0, 0.0}, {1376.0, 1032.0}}
+                WebView, 0x116122bc0, {{0.0, 0.0}, {1376.0, 1032.0}}
+                  Other, 0x116122d00, {{0.0, 0.0}, {1376.0, 1032.0}}
+                    Other, 0x116122e40, {{0.0, 0.0}, {1376.0, 1032.0}}
+                      Other, 0x116122f80, {{0.0, 0.0}, {1376.0, 1032.0}}
+                        Other, 0x1161230c0, {{0.0, 0.0}, {1376.0, 1032.0}}, label: 'Library', Focused
+                          Other, 0x116123200, {{30.0, 16.0}, {221.0, 51.0}}, label: 'Books I read', value: 1, Focused
+                            StaticText, 0x116123340, {{30.0, 16.0}, {222.0, 51.0}}, label: 'Books I read', value: Books I read, Focused
+                          Other, 0x116123480, {{30.0, 67.0}, {221.0, 23.0}}, Focused
+                            StaticText, 0x1161235c0, {{30.0, 67.0}, {76.0, 22.0}}, label: 'One book', value: One book, Focused
+                          Button, 0x116123700, {{22.0, 18.0}, {48.0, 48.0}}, label: 'Back on the shelf', Focused
+                          Button, 0x116123840, {{1306.0, 18.0}, {48.0, 48.0}}, label: 'Change this book', Focused
+                          Other, 0x116123980, {{0.0, 0.0}, {1376.0, 10.0}}, label: 'navigation', Focused
+                          Other, 0x116123ac0, {{137.0, 871.0}, {1102.0, 31.0}}, label: 'The Old Man', value: 2, Focused
+                            StaticText, 0x116123c00, {{615.0, 870.0}, {146.0, 32.0}}, label: 'The Old Man', value: The Old Man, Focused
+                          Other, 0x116123d40, {{0.0, 902.0}, {1376.0, 24.0}}, Focused
+                            StaticText, 0x116123e80, {{636.0, 902.0}, {104.0, 23.0}}, label: 'Hemingway', value: Hemingway, Focused
+                          Other, 0x115bb0000, {{0.0, 926.0}, {1376.0, 24.0}}, Focused
+                            StaticText, 0x115bb0140, {{634.0, 927.0}, {108.0, 21.0}}, label: 'Not begun yet', value: Not begun yet, Focused
+                          Button, 0x115bb0280, {{612.0, 960.0}, {152.0, 50.0}}, label: 'Read now', Focused
+                          Other, 0x115bb03c0, {{0.0, 968.0}, {1376.0, 48.0}}, label: 'navigation', Focused
+                            Button, 0x115bb0500, {{531.0, 968.0}, {155.0, 48.0}}, label: 'The months', Focused
+                            Button, 0x115bb0640, {{685.0, 968.0}, {160.0, 48.0}}, label: 'Books I read', Focused
+                          Button, 0x115bb0780, {{14.0, 13.0}, {51.0, 46.0}}, label: 'Its back to you', Focused
+                          Button, 0x115bb08c0, {{66.0, 13.0}, {52.0, 46.0}}, label: 'Its cover to you', Focused
+                          Button, 0x115bb0a00, {{119.0, 13.0}, {52.0, 46.0}}, label: 'Lying down', Focused
+                          Button, 0x115bb0b40, {{171.0, 13.0}, {52.0, 46.0}}, label: 'Smaller', Focused
+                          Button, 0x115bb0c80, {{224.0, 13.0}, {52.0, 46.0}}, label: 'Larger', Focused
+                          Button, 0x115bb0dc0, {{277.0, 13.0}, {51.0, 46.0}}, label: 'Into the drawer', Focused
+                          Button, 0x115bb0f00, {{1072.0, 68.0}, {282.0, 51.0}}, label: 'These two pages', Focused
+                          Button, 0x115bb1040, {{1072.0, 118.0}, {282.0, 51.0}}, label: 'For a story', Focused
+                          Button, 0x115bb1180, {{1072.0, 168.0}, {282.0, 52.0}}, label: 'The whole book, as a PDF', Focused
+                Other, 0x115bb12c0, {{1343.0, 30.0}, {30.0, 972.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                  Other, 0x115bb1400, {{1370.0, 33.0}, {3.0, 966.0}}
+                Other, 0x115bb1540, {{30.0, 999.0}, {1316.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                  Other, 0x115bb1680, {{33.0, 1026.0}, {1310.0, 3.0}}
+                Other, 0x115bb17c0, {{1343.0, 30.0}, {30.0, 972.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                  Other, 0x115bb1900, {{1370.0, 33.0}, {3.0, 966.0}}
+                Other, 0x115bb1a40, {{30.0, 999.0}, {1316.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                  Other, 0x115bb1b80, {{33.0, 1026.0}, {1310.0, 3.0}}
+            StaticText, 0x115bb1cc0, {{687.0, 484.0}, {2.0, 4.0}}, identifier: 'libraryState', label: 'closed 3eac1d20-73c7-4e70-8ae7-37671a99da44'
+            StaticText, 0x115bb1e00, {{687.0, 494.0}, {2.0, 4.0}}, identifier: 'libraryBook', label: '0.5000 0.5520'
+            StaticText, 0x115bb1f40, {{687.0, 504.0}, {2.0, 4.0}}, identifier: 'librarySound', label: 'flip3'
+            StaticText, 0x115bb2080, {{687.0, 515.0}, {2.0, 2.0}}, identifier: 'libraryShared'
+            StaticText, 0x115bb21c0, {{687.0, 524.0}, {2.0, 4.0}}, identifier: 'librarySaid', label: 'book The Old Man'
+    Window, 0x115bb2300, {{0.0, 0.0}, {1376.0, 1032.0}}
+      Other, 0x115bb2440, {{0.0, 0.0}, {1376.0, 1032.0}}
+        Other, 0x115bb2580, {{0.0, 0.0}, {1376.0, 1032.0}}
+Path to element:
+ →Application, 0x11615a6c0, pid: 23216, label: 'SlidePace'
+Query chain:
+ →Find: Target Application 'io.github.mohammedalsaifm4.slidepace'
+  Output: {
+    Application, 0x115bb26c0, pid: 23216, label: 'SlidePace'
+  }
+)
+/Users/runner/work/slidepace/slidepace/SlidePaceUITests/LibraryUITests.swift:156: error: -[SlidePaceUITests.LibraryUITests testABookHeReads] : XCTAssertTrue failed - missing element readingTitle
+    t =   293.34s Tear Down
+Test Case '-[SlidePaceUITests.LibraryUITests testABookHeReads]' failed (293.578 seconds).
+Test Suite 'LibraryUITests' failed at 2026-12-26 20:16:35.574.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 580.187 (580.196) seconds
+Test Suite 'SlidePaceUITests.xctest' failed at 2026-12-26 20:16:35.589.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 580.187 (580.212) seconds
+Test Suite 'Selected tests' failed at 2026-12-26 20:16:35.594.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 580.187 (580.219) seconds
+2026-12-26 20:17:25.804 xcodebuild[11456:38151] [MT] IDETestOperationsObserverDebug: 676.710 elapsed -- Testing started completed.
+2026-12-26 20:17:25.804 xcodebuild[11456:38151] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-26 20:17:25.804 xcodebuild[11456:38151] [MT] IDETestOperationsObserverDebug: 676.710 sec, +676.710 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+Failing tests:
+	LibraryUITests.testABookHeReads()
+
+** TEST EXECUTE FAILED **
+
+Testing started
