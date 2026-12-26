@@ -1,0 +1,60 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project SlidePace.xcodeproj -scheme SlidePace -destination id=6B125682-120F-47F5-8C5B-16D5A3A70E43 -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:SlidePaceTests/TwinTests" -test-timeouts-enabled YES -default-test-execution-time-allowance 2400 -maximum-test-execution-time-allowance 2700 -resultBundlePath /Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+Writing result bundle at path:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:6B125682-120F-47F5-8C5B-16D5A3A70E43, OS:26.5, name:SlidePaceTest }
+{ platform:iOS Simulator, arch:x86_64, id:6B125682-120F-47F5-8C5B-16D5A3A70E43, OS:26.5, name:SlidePaceTest }
+2026-12-26 05:30:16.325038+0000 SlidePace[13019:42322] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-26 05:30:16.326253+0000 SlidePace[13019:42322] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-26 05:30:16.782862+0000 SlidePace[13019:42322] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-26 05:30:16.784346+0000 SlidePace[13019:42322] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-26 05:30:16.881159+0000 SlidePace[13019:42322] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-26 05:30:16.883202+0000 SlidePace[13019:42322] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-26 05:30:17.009748+0000 SlidePace[13019:42322] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-26 05:30:17.010848+0000 SlidePace[13019:42322] [SwiftUI] Invalid frame dimension (negative or non-finite).
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+2026-12-26 05:30:17.378314+0000 SlidePace[13019:42322] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-26 05:30:17.861165+0000 SlidePace[13019:42322] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-26 05:30:17.925919+0000 SlidePace[13019:42322] [error] building pipeline primitive_color-faba5ca8feba4 took 0.548068 seconds
+2026-12-26 05:30:18.249404+0000 SlidePace[13019:43030] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-26 05:30:18.837874+0000 SlidePace[13019:43033] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+Test Suite 'Selected tests' started at 2026-12-26 05:30:20.166.
+Test Suite 'SlidePaceTests.xctest' started at 2026-12-26 05:30:20.167.
+Test Suite 'TwinTests' started at 2026-12-26 05:30:20.167.
+Test Case '-[SlidePaceTests.TwinTests testACompleteCopyDoesNotWinOverWhatWasSaidLater]' started.
+Test Case '-[SlidePaceTests.TwinTests testACompleteCopyDoesNotWinOverWhatWasSaidLater]' passed (0.185 seconds).
+Test Case '-[SlidePaceTests.TwinTests testAThemeWaitsForItsPicture]' started.
+Test Case '-[SlidePaceTests.TwinTests testAThemeWaitsForItsPicture]' passed (0.015 seconds).
+Test Case '-[SlidePaceTests.TwinTests testEverythingThatCanChangeGoesOverAndNothingElse]' started.
+Test Case '-[SlidePaceTests.TwinTests testEverythingThatCanChangeGoesOverAndNothingElse]' passed (0.130 seconds).
+Test Case '-[SlidePaceTests.TwinTests testManyRandomHistories]' started.
+Test Case '-[SlidePaceTests.TwinTests testManyRandomHistories]' passed (3.288 seconds).
+Test Case '-[SlidePaceTests.TwinTests testThePlacesOnTheShelves]' started.
+Test Case '-[SlidePaceTests.TwinTests testThePlacesOnTheShelves]' passed (0.011 seconds).
+Test Case '-[SlidePaceTests.TwinTests testTheStoryOfTwoDevices]' started.
+Test Case '-[SlidePaceTests.TwinTests testTheStoryOfTwoDevices]' passed (0.010 seconds).
+Test Case '-[SlidePaceTests.TwinTests testWhatTheLaptopReallySays]' started.
+Test Case '-[SlidePaceTests.TwinTests testWhatTheLaptopReallySays]' passed (0.232 seconds).
+Test Case '-[SlidePaceTests.TwinTests testWhatWasChangedIsOwedUntilItHasArrived]' started.
+Test Case '-[SlidePaceTests.TwinTests testWhatWasChangedIsOwedUntilItHasArrived]' passed (0.005 seconds).
+Test Case '-[SlidePaceTests.TwinTests testWordsAreWrittenShortly]' started.
+Test Case '-[SlidePaceTests.TwinTests testWordsAreWrittenShortly]' passed (0.012 seconds).
+Test Suite 'TwinTests' passed at 2026-12-26 05:30:24.062.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 3.888 (3.895) seconds
+Test Suite 'SlidePaceTests.xctest' passed at 2026-12-26 05:30:24.063.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 3.888 (3.896) seconds
+Test Suite 'Selected tests' passed at 2026-12-26 05:30:24.063.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 3.888 (3.897) seconds
+2026-12-26 05:30:26.051 xcodebuild[11722:37503] [MT] IDETestOperationsObserverDebug: 77.509 elapsed -- Testing started completed.
+2026-12-26 05:30:26.051 xcodebuild[11722:37503] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-26 05:30:26.051 xcodebuild[11722:37503] [MT] IDETestOperationsObserverDebug: 77.509 sec, +77.509 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
