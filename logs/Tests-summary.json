@@ -1,0 +1,73 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "5278DFF2-DC00-4874-B7EF-32FC57626A95",
+        "deviceName" : "SlidePaceTest",
+        "modelName" : "iPad Pro 13-inch (M4) (16GB)",
+        "osBuildNumber" : "23F77",
+        "osVersion" : "26.5",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 4,
+      "passedTests" : 6,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "SlidePace · Built with macOS 26.7.3",
+  "expectedFailures" : 0,
+  "failedTests" : 4,
+  "finishTime" : 1798318089.112,
+  "passedTests" : 6,
+  "result" : "Failed",
+  "skippedTests" : 0,
+  "startTime" : 1798315951.813,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "XCTAssertEqual failed: (\"XCTWaiterResult(rawValue: 2)\") is not equal to (\"XCTWaiterResult(rawValue: 1)\") - libraryState is 'loading', expected to contain 'shelf'",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 1,
+      "testIdentifierString" : "LibraryUITests/testABookAtRest()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/LibraryUITests/testABookAtRest",
+      "testName" : "testABookAtRest()"
+    },
+    {
+      "failureText" : "XCTAssertEqual failed: (\"XCTWaiterResult(rawValue: 2)\") is not equal to (\"XCTWaiterResult(rawValue: 1)\") - libraryState is 'closed 2026-12', expected to contain 'shelf'",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 2,
+      "testIdentifierString" : "LibraryUITests/testABookFromTheShelfAndBack()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/LibraryUITests/testABookFromTheShelfAndBack",
+      "testName" : "testABookFromTheShelfAndBack()"
+    },
+    {
+      "failureText" : "XCTAssertTrue failed - missing element readingTitle",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 3,
+      "testIdentifierString" : "LibraryUITests/testABookHeReads()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/LibraryUITests/testABookHeReads",
+      "testName" : "testABookHeReads()"
+    },
+    {
+      "failureText" : "XCTAssertTrue failed - no button 'Hut'",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 9,
+      "testIdentifierString" : "RealmUITests/testFromTheFirstTent()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/RealmUITests/testFromTheFirstTent",
+      "testName" : "testFromTheFirstTent()"
+    }
+  ],
+  "title" : "Test - SlidePace",
+  "topInsights" : [
+
+  ],
+  "totalTestCount" : 10
+}
