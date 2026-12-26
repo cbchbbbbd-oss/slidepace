@@ -121,6 +121,56 @@ final class TwinTests: XCTestCase {
         XCTAssertEqual(again.words, t1.words); XCTAssertFalse(again.scan(h1.side))
     }
 
+    /// The very file the laptop leaves in Google Drive after everything was changed there that both have in common (windows/test/pairfile.mjs writes it).
+    func testWhatTheLaptopReallySays() async throws {
+        let bundle = Bundle(for: Self.self), url = try XCTUnwrap(bundle.url(forResource: "laptop-pair", withExtension: "json") ?? bundle.url(forResource: "laptop-pair", withExtension: "json", subdirectory: "Fixtures"))
+        let all = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any]), want = try XCTUnwrap(all["expect"] as? [String: Any])
+        func id(_ k: String) throws -> UUID { try XCTUnwrap(((want[k] ?? (want["ids"] as? [String: Any])?[k]) as? String).flatMap { UUID(uuidString: $0) }, k) }
+        let (store, settings, twin) = device("ipad"), before = try Store.decodeBackup(JSONSerialization.data(withJSONObject: XCTUnwrap(all["backup"])))
+        store.merge(before)
+        settings.apply(backup: before.settings)
+        let cups = store.coffee.count, text = String(decoding: try JSONSerialization.data(withJSONObject: XCTUnwrap(all["laptop"])), as: UTF8.self)
+        StubProtocol.requests = []
+        StubProtocol.responder = { _, _ in (200, try! JSONSerialization.data(withJSONObject: ["ok": true, "content": text])) }
+        defer { StubProtocol.responder = nil }
+        let relay = RelaySync(defaults: UserDefaults(suiteName: "relay-\(UUID().uuidString)")!, keychainPrefix: "test-\(UUID().uuidString)-")
+        relay.session = StubProtocol.session(); relay.twin = twin
+        relay.pictures = OwnPictures(worlds: WorldLibrary(directory: store.directory.appendingPathComponent("w")), covers: store.directory.appendingPathComponent("c"))
+        relay.configure(url: "https://script.example/exec", token: "t")
+        defer { relay.forget() }
+        let came = await relay.collectLaptop(store: store, settings: settings, force: true)
+        XCTAssertNotNil(came)
+
+        XCTAssertEqual(settings.themeID, "dune"); XCTAssertEqual(settings.heatColorHex.uppercased(), "#E5484D"); XCTAssertEqual(settings.artStyle, .pixel); XCTAssertEqual(settings.worldMotion, .epic)
+        XCTAssertFalse(settings.worldInSession); XCTAssertFalse(settings.worldGrows); XCTAssertFalse(settings.worldRests); XCTAssertTrue(settings.worldOn)
+        XCTAssertEqual(settings.dailyGoalHours, 9); XCTAssertEqual(settings.weeklyGoalHours, 44); XCTAssertEqual(settings.defaultLessonHours, 2.5); XCTAssertEqual(settings.weekStart, 1); XCTAssertEqual(settings.ownerName, "Somebody")
+        XCTAssertEqual(settings.countdownMinutes, 95); XCTAssertTrue(settings.pomodoroOn); XCTAssertEqual(settings.restMinutes, 15); XCTAssertEqual(settings.rounds, 4); XCTAssertFalse(settings.roundsGoOn); XCTAssertFalse(settings.paceGoesPast)
+        XCTAssertEqual(settings.askAfterMinutes, 5); XCTAssertEqual(settings.callBackMinutes, 20); XCTAssertFalse(settings.reviewOn); XCTAssertEqual(settings.reviewHour, 7); XCTAssertEqual(settings.readBooks, ["2026-12/1", "2026-12/2"])
+        XCTAssertEqual(settings.revisionSpeed, 0.4, accuracy: 0.001); XCTAssertFalse(settings.scheduleOn)
+        XCTAssertEqual(settings.ownWays.map(\.name), ["Teaching my cat"]); XCTAssertEqual(settings.ownReasons.map(\.name), ["Gym", "A call"]); XCTAssertEqual(settings.ownReasons.map(\.lost), [false, true])
+        XCTAssertEqual(settings.shelf["thing:owl"]?.c, 1); XCTAssertEqual(settings.shelf["thing:owl"]?.r, 2); XCTAssertEqual(settings.shelf["thing:owl"]?.x, 1.25); XCTAssertEqual(settings.shelf["month:2026-12"]?.x, -0.9); XCTAssertEqual(settings.shelf["month:2026-12"]?.p, "face")
+
+        let done = try XCTUnwrap(store.lesson(id("done"))); XCTAssertEqual(done.doneAt, (want["doneAt"] as? String).flatMap { Fmt.iso.date(from: $0) }); XCTAssertNotNil(done.doneAt)
+        let l = try XCTUnwrap(store.lesson(id("renamed"))); XCTAssertEqual(l.name, "Renamed, with \u{201C}quotes\u{201D} and a / slash"); XCTAssertEqual(l.pages, 77); XCTAssertEqual(l.day, "2027-01-04")
+        XCTAssertEqual(l.start, "10:15"); XCTAssertEqual(l.end, "11:00"); XCTAssertEqual(l.lecturer, "Prof. Muster"); XCTAssertTrue(l.online); XCTAssertNil(l.doneAt)
+        XCTAssertEqual(store.lesson(try id("cancelled"))?.cancelled, true); XCTAssertEqual(store.lesson(try id("dropped"))?.dropped, true)
+        let s = try XCTUnwrap(store.subject(id("subject"))); XCTAssertEqual(s.name, "Pathology II"); XCTAssertEqual(s.icon, "lungs"); XCTAssertEqual(s.colorIndex, 4); XCTAssertEqual(s.secondsPerSlide, 285); XCTAssertFalse(s.archived)
+        XCTAssertEqual(store.subject(try id("archived"))?.archived, true)
+        let k = try XCTUnwrap(store.committee(id("committee"))); XCTAssertEqual(k.name, "Committee 305"); XCTAssertEqual(k.examDate, Fmt.iso.date(from: "2027-01-20T09:00:00Z")); XCTAssertEqual(k.revisionStartedAt, (want["revision"] as? String).flatMap { Fmt.iso.date(from: $0) })
+        XCTAssertEqual(store.lessons.first { $0.name == "Chest X-ray" }?.pages, 33); XCTAssertEqual(store.subjects.first { $0.name == "Radiology" }?.colorIndex, 3); XCTAssertEqual(store.coffee.count, cups + 1)
+
+        // it is all as the laptop said it: there is nothing to answer, however often one looks
+        let side = relay.home(store, settings).side
+        for _ in 0..<5 { XCTAssertFalse(twin.scan(side)) }
+        // the other way round, for a test of the laptop: what this app writes after some changes here
+        settings.themeID = "sakura"; settings.dailyGoalHours = 5; settings.ownWays = []
+        var l2 = l; l2.pages = 78; store.updateLesson(l2)
+        settings.place(["thing:owl": ["c": 0, "r": 1, "x": -2.0, "at": Date().timeIntervalSince1970 * 1000]])
+        XCTAssertTrue(twin.scan(side))
+        let mine = XCTAttachment(data: try store.backupData(settings: settings.backupValues(), edits: twin.words), uniformTypeIdentifier: "public.json")
+        mine.name = "ipad-pair"; mine.lifetime = .keepAlways; add(mine)
+    }
+
     func testAThemeWaitsForItsPicture() throws {
         let (s1, set1, t1) = device("ipad"), dir = s1.directory.appendingPathComponent("w"), h = TwinHome(store: s1, settings: set1, pictures: OwnPictures(worlds: WorldLibrary(directory: dir), covers: s1.directory.appendingPathComponent("c")))
         t1.scan(h.side)
