@@ -32,11 +32,11 @@ final class OutsideUITests: SlidePaceUITestCase {
 
     /// Another app is in front, the time runs out: something drops down, says what was reached, and a tap leads to saving it.
     private func theTimeIsUp(alarms: Bool, name: String) {
-        study(40, alarms: alarms)
+        study(70, alarms: alarms)
         XCUIDevice.shared.press(.home)
-        let word = springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'complete' AND label CONTAINS[c] 'Internal Medicine'")).firstMatch
+        let word = springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] '1m complete' AND label CONTAINS[c] 'Internal Medicine'")).firstMatch
         let alarm = springboard.descendants(matching: .any).matching(NSPredicate(format: "label == 'Open' OR label == 'Stop'")).firstMatch
-        let end = Date().addingTimeInterval(75)
+        let end = Date().addingTimeInterval(105)
         var seen = false
         while Date() < end, !seen {
             if word.exists || alarm.exists { shot("\(name)-dropped"); seen = true; sleep(1); shot("\(name)-dropped-2") } else { usleep(300_000) }
@@ -75,6 +75,17 @@ final class OutsideUITests: SlidePaceUITestCase {
         for _ in 0..<4 where !title.exists { top.press(forDuration: 0.15, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8))); _ = title.waitForExistence(timeout: 6) }
         sleep(2)
         shot("card-picture"); tree("card-picture-tree")
+        if !title.exists {
+            // the real Lock Screen: off, and on again
+            for i in 0..<2 {
+                let lock = NSSelectorFromString("pressLockButton")
+                guard XCUIDevice.shared.responds(to: lock) else { break }
+                XCUIDevice.shared.perform(lock); sleep(3)
+                XCUIDevice.shared.perform(lock); sleep(6)
+                shot("card-locked-\(i)"); tree("card-locked-tree-\(i)")
+                if title.exists { break }
+            }
+        }
         XCTAssertTrue(title.exists, "the card is there")
         // the ring stands left of the title: what is inside it must be a picture with many colours
         let picture = XCUIScreen.main.screenshot().image, f = title.frame, k = picture.size.width / springboard.frame.width
