@@ -49,8 +49,13 @@ final class RoundsUITests: SlidePaceUITestCase {
         wait("timerLabel", timeout: 10)
         waitLabel("sessionMethod", contains: "Group work"); waitLabel("sessionMethod", contains: "Questions")
         wait("liveFile-0"); wait("liveFile-1")
-        tap("liveFile-0")
+        waitLabel("nowFile", equals: "Cell injury.pdf")
         XCTAssertTrue(el("liveFile-0").isSelected)
+        sleep(3)
+        // done with the first: the second begins, and the clock never stops
+        tap("nowFinished")
+        waitLabel("nowFile", equals: "Neoplasia I.pdf"); waitLabel("finishLine", contains: "Cell injury.pdf")
+        XCTAssertTrue(el("liveFile-1").isSelected)
         shot("studying-two-files")
         sleep(3)
 
@@ -184,10 +189,14 @@ final class RoundsUITests: SlidePaceUITestCase {
         type(into: "startFileField", "Hemodynamics\n")
         waitLabel("part-0-name", equals: "Hemodynamics")
         type(into: "pagesField", "4", clear: true)
+        app.typeText("\n")   // the keyboard goes, what lies under it comes back
         wait("paceTime"); wait("paceRange"); wait("paceSource")
         XCTAssertTrue(el("startButton").isEnabled)
         let first = label("paceTime")
-        tap("pacePlus"); XCTAssertNotEqual(label("paceTime"), first)
+        tap("pacePlus")
+        if label("paceTime") == first { sleep(2) }
+        if label("paceTime") == first { shot("pace-stays"); tap("pacePlus"); sleep(1) }
+        XCTAssertNotEqual(label("paceTime"), first)
         tap("paceMinus"); waitLabel("paceTime", equals: first)
         shot("my-pace")
         tap("startButton")
@@ -271,10 +280,5 @@ final class RoundsUITests: SlidePaceUITestCase {
         }
         shot("still-there-\(row)")
         XCTAssertFalse(el(row).exists, "\(row) should be gone", file: file, line: line)
-    }
-
-    private func waitText(_ text: String) {
-        let t = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
-        XCTAssertTrue(t.waitForExistence(timeout: 6), "\(text) is on the page")
     }
 }

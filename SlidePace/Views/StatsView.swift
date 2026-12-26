@@ -33,6 +33,22 @@ struct StatsView: View {
                 .padding(.vertical, 6)
             }
 
+            Section {
+                let stops = StopInsight(sessions: sessions)
+                NavigationLink { StopsScreen(range: range) } label: {
+                    HStack(spacing: 14) {
+                        ArtIcon(name: "hourglass", size: 36)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Where the time goes").font(.body.weight(.semibold))
+                            Text(stops.count == 0 ? Lang.t("No stops in this period.") : Lang.f("%@ stops, %@ for each hour studied", Fmt.num(stops.count), Fmt.duration(max(60, stops.perHour * 60)))).font(.subheadline).foregroundStyle(.secondary)
+                        }
+                        Spacer(minLength: 8)
+                        if stops.count > 0 { Text(Fmt.duration(max(60, stops.stopped))).font(.body.weight(.semibold).monospacedDigit()) }
+                    }
+                }
+                .accessibilityIdentifier("statsStops")
+            }
+
             if let interval, range != .today, !sessions.isEmpty {
                 Section {
                     DayChart(bars: store.dayBars(in: interval), interval: interval)
@@ -312,6 +328,14 @@ struct SessionDetailView: View {
                     if let p = s.pagesDone { LabeledContent("Pages done", value: Fmt.num(p)) }
                     if s.slides > 0 { LabeledContent("Slides", value: Fmt.num(s.slides)) }
                     if let p = s.pagesForPace, p > 0 { LabeledContent("Per page", value: Fmt.clock(s.activeSeconds / Double(p))) }
+                    if let sitting = s.sitting { LabeledContent("Part of one sitting of", value: Fmt.duration(sitting.seconds)) }
+                    if let stops = s.pauses, !stops.isEmpty {
+                        LabeledContent("Stops", value: Lang.line([Fmt.num(stops.count), Fmt.duration(max(60, s.pausedSeconds))]))
+                        ForEach(stops) { p in
+                            let r = PauseReason.read(p.reason)
+                            Label { HStack { Text(r?.title ?? Lang.t("Not said")); Spacer(); Text(verbatim: "\(Fmt.time(p.start))   \(p.seconds < 60 ? Fmt.clock(p.seconds) : Fmt.duration(p.seconds))").monospacedDigit().foregroundStyle(.secondary) }.font(.subheadline) } icon: { Image(systemName: r?.symbol ?? "questionmark").foregroundStyle(.secondary) }
+                        }
+                    }
                     if s.source == .forest { Label(s.withered ? "From Forest (tree withered)" : "From Forest", systemImage: "tree") }
                     if s.recovered { Label("Recovered after the app closed", systemImage: "arrow.counterclockwise") }
                     if !s.note.isEmpty { Text(s.note).foregroundStyle(.secondary) }

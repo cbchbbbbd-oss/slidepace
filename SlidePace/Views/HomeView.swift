@@ -37,10 +37,34 @@ struct RootView: View {
     @State private var activeSession: SessionController? = nil
     @State private var incoming: IncomingFile? = nil
     @ObservedObject private var quick = QuickStart.shared
+    @ObservedObject private var bell = LibraryBell.shared
+    /// The library is open: which book it takes from the shelf ("": none).
+    @State private var library: Door? = nil
+    /// A book you sit down with: its sheet, and what it was closed with.
+    @State private var opening: Book? = nil
+    @State private var wanted: Book? = nil
+    @State private var pendingReading: ReadingRequest? = nil
+    private struct Door: Identifiable { let id = UUID(); var book: String }
 
     var body: some View {
         NavigationStack {
-            HomeView(onStart: { startingSubject = $0 })
+            HomeView(onStart: { startingSubject = $0 }, onRead: { opening = $0 })
+        }
+        .background {
+            Color.clear.fullScreenCover(item: $library, onDismiss: { if let b = wanted { wanted = nil; opening = b } }) { d in
+                LibraryScreen(open: d.book.isEmpty ? nil : d.book, onClose: { library = nil }, onReadBook: { wanted = $0; library = nil })
+                    .environmentObject(store)
+                    .environmentObject(settings)
+                    .appEnvironment(settings)
+            }
+        }
+        .onReceive(bell.$open) { b in
+            guard let b else { return }
+            // a notification can arrive while you study: the book waits on the shelf then
+            Task { @MainActor in
+                bell.open = nil
+                if activeSession == nil, startingSubject == nil, library == nil { library = Door(book: b) }
+            }
         }
         .achievementBanners(store)
         .modifier(WorldDriver(store: store, settings: settings))
@@ -49,10 +73,15 @@ struct RootView: View {
                 .environmentObject(store)
                 .appEnvironment(settings)
         }
+        .sheet(item: $opening, onDismiss: beginReading) { b in
+            StartReadingSheet(book: b) { pendingReading = $0 }
+                .environmentObject(store)
+                .appEnvironment(settings)
+        }
         .sheet(item: $incoming) { f in
             ImportScheduleSheet(file: f).environmentObject(store).environmentObject(settings).appEnvironment(settings)
         }
-        .fullScreenCover(item: $activeSession) { controller in
+        .fullScreenCover(item: $activeSession, onDismiss: { if let a = bell.after { bell.after = nil; bell.open = a } }) { controller in
             SessionView(controller: controller) { activeSession = nil }
                 .environmentObject(store)
                 .environmentObject(settings)
@@ -62,9 +91,11 @@ struct RootView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 WidgetSync.collect(store: store)
+                Task { await NoticePermission.shared.look() }
                 Task { await syncEverything() }
             }
             if phase == .background {
+                LibraryBell.schedule(store: store, settings: settings)
                 RelaySync.shared.sendInBackground(store: store, settings: settings)
                 WidgetSync.publish(store: store, settings: settings)
                 BackupOutbox.writeToDocuments(store: store, settings: settings)
@@ -74,16 +105,25 @@ struct RootView: View {
             if url.isFileURL { openFile(url) } else if url.host == "start" {
                 let m = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "minutes" }?.value.flatMap(Int.init)
                 quick.countdown(minutes: m ?? settings.countdownMinutes)
-            } else { WidgetSync.handle(url, store: store) }
+            } else if url.host == "session" { SessionController.openToSave() } else { WidgetSync.handle(url, store: store) }
         }
         .onReceive(quick.$request) { r in if let r { beginNow(r) } }
         .onReceive(store.objectWillChange.debounce(for: .seconds(1.5), scheduler: RunLoop.main)) { _ in
             WidgetSync.publish(store: store, settings: settings)
         }
+        // while the app is in front the laptop and the iPad tell each other at once what was changed
+        .task(id: scenePhase == .active) {
+            guard scenePhase == .active else { return }
+            while !Task.isCancelled {
+                await RelaySync.shared.pulse(store: store, settings: settings, calm: activeSession != nil)
+                try? await Task.sleep(for: .seconds(2))
+            }
+        }
         .task {
             // a session that was running when the iPad closed the app opens again by itself
             if activeSession == nil, let c = SessionController.takeWaiting(store: store, settings: settings) { activeSession = c }
             if activeSession == nil { SessionCardCenter.shared.end() }
+            await NoticePermission.shared.look()
             WidgetSync.collect(store: store)
             WidgetSync.publish(store: store, settings: settings)
             if LaunchOptions.driveTestFolder { await DriveSync.shared.sync(store: store) }
@@ -97,9 +137,7 @@ struct RootView: View {
         defer { if ok { url.stopAccessingSecurityScopedResource() } }
         guard let d = try? Data(contentsOf: url) else { return }
         if let b = try? Store.decodeBackup(d) {
-            let fresh = store.sessions.isEmpty && store.coffee.isEmpty
-            let r = store.merge(b)
-            if fresh { settings.apply(backup: b.settings) }
+            let r = RelaySync.shared.bringBack(b, store: store, settings: settings)
             store.notice = Lang.f("Brought back: %@ sessions, %@ lessons, %@ coffees, %@ achievements",
                                   Fmt.num(r.sessions), Fmt.num(r.lessons), Fmt.num(r.coffee), Fmt.num(r.achievements))
         } else if ContentStore.shared.install(json: d, images: [:]) || ContentStore.shared.status != nil {
@@ -112,7 +150,10 @@ struct RootView: View {
 
     private func syncEverything() async {
         if RelaySync.shared.pending { await RelaySync.shared.send(store: store, settings: settings, force: true) }
+        // what was studied on the laptop comes in first, so that the next copy to Drive holds both
+        if await RelaySync.shared.collectLaptop(store: store, settings: settings) != nil { await RelaySync.shared.send(store: store, settings: settings, force: true) }
         await RelaySync.shared.fetchContent(store: store)
+        await RelaySync.shared.fetchBooks(store: store)
         if let url = URL(string: settings.contentURL.trimmed), !settings.contentURL.trimmed.isEmpty {
             await ContentStore.shared.update(from: url)
             store.evaluateAchievements(announce: true)
@@ -130,6 +171,13 @@ struct RootView: View {
             pendingStart = r
             if startingSubject != nil { startingSubject = nil } else { beginPendingSession() }
         }
+    }
+
+    private func beginReading() {
+        guard let p = pendingReading else { return }
+        pendingReading = nil
+        guard activeSession == nil else { return }
+        activeSession = SessionController(reading: store.book(p.book.id) ?? p.book, from: p.page, countdown: p.minutes.map { LaunchOptions.countdownSeconds ?? $0 * 60 }, store: store, settings: settings)
     }
 
     private func beginPendingSession() {
@@ -170,6 +218,7 @@ struct HomeView: View {
     @EnvironmentObject private var store: Store
     @EnvironmentObject private var settings: AppSettings
     let onStart: (StartTarget) -> Void
+    var onRead: (Book) -> Void = { _ in }
     @Environment(\.theme) private var theme
     @Environment(\.colorScheme) private var scheme
     @ObservedObject private var drive = DriveSync.shared
@@ -177,7 +226,6 @@ struct HomeView: View {
     @ObservedObject private var content = ContentStore.shared
 
     @State private var editor: EditorTarget? = nil
-    @State private var archiving: Subject? = nil
     @State private var scrolled = false
 
     var body: some View {
@@ -193,6 +241,7 @@ struct HomeView: View {
                         NoticeBanner(text: notice) { withAnimation { store.notice = nil } }
                     }
                     if needsBackup { backupWarning }
+                    if let f = LibraryBell.fresh(store: store, settings: settings) { FreshBookBanner(book: f.book, chapter: f.chapter, line: f.line) }
                     if wide {
                         HStack(alignment: .top, spacing: 20) {
                             VStack(alignment: .leading, spacing: 20) {
@@ -204,7 +253,7 @@ struct HomeView: View {
                             .frame(width: main)
                             VStack(spacing: 20) {
                                 challenges
-                                SubjectsPanel(onStart: onStart, editor: $editor, archiving: $archiving)
+                                SubjectsPanel(onStart: onStart, editor: $editor)
                                 WeeklyChallengeCard()
                                 CoffeeCard()
                             }
@@ -214,13 +263,14 @@ struct HomeView: View {
                         HomeHeader(wide: false)
                         DayClock(width: main)
                         challenges
-                        SubjectsPanel(onStart: onStart, editor: $editor, archiving: $archiving)
+                        SubjectsPanel(onStart: onStart, editor: $editor)
                         lectures
                         WeeklyChallengeCard()
                         CoffeeCard()
                         heatmap
                     }
-                    links(wide: wide)
+                    LibraryCard(onRead: onRead)
+                    links(wide: wide, width: geo.size.width - edge * 2)
                 }
                 .padding(.horizontal, edge)
                 .padding(.top, 10)
@@ -262,14 +312,6 @@ struct HomeView: View {
                 }
             }
             .appEnvironment(settings)
-        }
-        .confirmationDialog(Text("Archive subject?"), isPresented: Binding(get: { archiving != nil }, set: { if !$0 { archiving = nil } }),
-                            titleVisibility: .visible, presenting: archiving) { s in
-            Button("Archive") { store.setArchived(true, for: s.id); archiving = nil }
-                .accessibilityIdentifier("confirmArchiveSubject")
-            Button("Cancel", role: .cancel) { archiving = nil }
-        } message: { s in
-            Text("\(s.name) leaves the home screen. All its study history stays, and you can bring it back in Settings.")
         }
     }
 
@@ -333,15 +375,19 @@ struct HomeView: View {
         .accessibilityIdentifier("homeHeatmap")
     }
 
-    @ViewBuilder private func links(wide: Bool) -> some View {
-        let layout = wide ? AnyLayout(HStackLayout(spacing: 18)) : AnyLayout(VStackLayout(spacing: 14))
-        layout {
+    @ViewBuilder private func links(wide: Bool, width: CGFloat) -> some View {
+        // beside each other where they fit, otherwise two and two
+        let across = width >= 1080 ? 4 : width >= 560 ? 2 : 1
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 18, alignment: .top), count: across), spacing: 18) {
+            NavigationLink { StopsScreen() } label: { shortcut(image: "hourglass", title: "Where the time goes", detail: stopsLine) }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("homeStops")
             NavigationLink { InsightsScreen() } label: { shortcut(image: "brain", title: "Forecast", detail: forecastLine) }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("homeInsights")
             if store.currentCommittee != nil {
                 NavigationLink { RevisionScreen(onStart: startLesson) } label: {
-                    shortcut(image: "hourglass", title: "Revise it all", detail: Lang.t("What it cost, and what it will cost again"))
+                    shortcut(image: "notebook", title: "Revise it all", detail: Lang.t("What it cost, and what it will cost again"))
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("homeRevision")
@@ -354,6 +400,11 @@ struct HomeView: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("homeAchievements")
         }
+    }
+
+    private var stopsLine: String {
+        let s = StopInsight(sessions: store.sessions(in: StatsRange.week.interval()))
+        return s.count == 0 ? Lang.t("Your stops, and what they were for") : Lang.f("%@ of stops this week", Fmt.duration(max(60, s.stopped)))
     }
 
     private func startLesson(_ p: PlannedLesson) {
@@ -380,6 +431,7 @@ struct HomeView: View {
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
             }
+            .frame(minHeight: 62)
         }
     }
 }
@@ -403,6 +455,8 @@ struct HomeTopBar: View {
             link("trophy", "Achievements", "achievementsButton") { AchievementsScreen() }
             link("square.grid.3x3", "Heatmap", "heatmapButton") { HeatmapScreen() }
             link("chart.bar.xaxis", "Statistics", "statsButton") { StatsView() }
+            Button { LibraryBell.shared.open = "" } label: { face("books.vertical") }
+                .buttonStyle(.plain).accessibilityLabel(Text("Library")).accessibilityIdentifier("libraryButton")
             link("sparkles", "Worlds", "worldsButton") { WorldsScreen() }
             link("gearshape", "Settings", "settingsButton") { SettingsView() }
         }
@@ -411,15 +465,16 @@ struct HomeTopBar: View {
     }
 
     private func link<D: View>(_ symbol: String, _ title: LocalizedStringKey, _ id: String, @ViewBuilder to: @escaping () -> D) -> some View {
-        NavigationLink { to() } label: {
-            Image(systemName: symbol).font(.system(size: 18, weight: .semibold))
-                .frame(width: wide ? 44 : 38, height: 42)
-                .foregroundStyle(theme.accent)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text(title))
-        .accessibilityIdentifier(id)
+        NavigationLink { to() } label: { face(symbol) }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(title))
+            .accessibilityIdentifier(id)
+    }
+    private func face(_ symbol: String) -> some View {
+        Image(systemName: symbol).font(.system(size: 18, weight: .semibold))
+            .frame(width: wide ? 44 : 38, height: 42)
+            .foregroundStyle(theme.accent)
+            .contentShape(Rectangle())
     }
 }
 
@@ -477,7 +532,6 @@ struct SubjectsPanel: View {
     @Environment(\.theme) private var theme
     let onStart: (StartTarget) -> Void
     @Binding var editor: EditorTarget?
-    @Binding var archiving: Subject?
 
     var body: some View {
         Card(padding: 0) {
@@ -501,7 +555,7 @@ struct SubjectsPanel: View {
                                    committee: committeeTime(s),
                                    onStart: { onStart(StartTarget(subject: s)) },
                                    onEdit: { editor = .edit(s) },
-                                   onArchive: { archiving = s })
+                                   onArchive: { store.setArchived(true, for: s.id) })
                     }
                     Color.clear.frame(height: 6)
                 }
@@ -543,6 +597,7 @@ struct SubjectRow: View {
     let onEdit: () -> Void
     let onArchive: () -> Void
     @Environment(\.theme) private var theme
+    @State private var asking = false
 
     var body: some View {
         HStack(spacing: 0) {
@@ -580,12 +635,12 @@ struct SubjectRow: View {
             .accessibilityIdentifier("subject-\(subject.name)")
             .contextMenu {
                 Button(action: onEdit) { Label("Edit", systemImage: "pencil") }
-                Button(action: onArchive) { Label("Archive", systemImage: "archivebox") }
+                Button { asking = true } label: { Label("Archive", systemImage: "archivebox") }
             }
             Menu {
                 Button(action: onEdit) { Label("Edit", systemImage: "pencil") }
                     .accessibilityIdentifier("editSubject")
-                Button(action: onArchive) { Label("Archive", systemImage: "archivebox") }
+                Button { asking = true } label: { Label("Archive", systemImage: "archivebox") }
                     .accessibilityIdentifier("archiveSubject")
             } label: {
                 Image(systemName: "ellipsis").font(.system(size: 15, weight: .bold)).rotationEffect(.degrees(90))
@@ -593,6 +648,13 @@ struct SubjectRow: View {
             }
             .accessibilityLabel(Text("More"))
             .accessibilityIdentifier("subjectMenu-\(subject.name)")
+            // asked beside the subject it is about, not in the middle of the screen
+            .confirmationDialog(Text("Archive subject?"), isPresented: $asking, titleVisibility: .visible) {
+                Button("Archive", action: onArchive).accessibilityIdentifier("confirmArchiveSubject")
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("\(subject.name) leaves the home screen. All its study history stays, and you can bring it back in Settings.")
+            }
         }
         .padding(.leading, 20).padding(.trailing, 6)
         .fixedSize(horizontal: false, vertical: true)   // the colour bar must not stretch a short list

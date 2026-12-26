@@ -32,7 +32,9 @@ struct CreditsScreen: View {
     ]
     static let rest: [Work] = [
         .init(title: "Painted icons", by: "Fluent Emoji, Microsoft", terms: "MIT"),
-        .init(title: "Lettering", by: "Silkscreen, Bricolage Grotesque, Fraunces, Cinzel, Reem Kufi, Zen Maru Gothic, Alexandria, Instrument Serif, Chakra Petch", terms: "SIL OFL 1.1"),
+        .init(title: "Lettering", by: "Silkscreen, Bricolage Grotesque, Fraunces, Cinzel, Reem Kufi, Zen Maru Gothic, Alexandria, Instrument Serif, Chakra Petch, Libre Caslon, Playfair Display, UnifrakturCook, Amiri", terms: "SIL OFL 1.1"),
+        .init(title: "The sound of paper", by: "“RPG Audio”, Kenney", terms: "CC0"),
+        .init(title: "The library", by: "Drawn with three.js, its authors; words divided by hyphen, Yevhen Tiurin, with the patterns of Gerard D.C. Kuiken", terms: "MIT, ISC"),
     ]
 
     @Environment(\.theme) private var theme
@@ -45,7 +47,7 @@ struct CreditsScreen: View {
                 } header: { Text("The worlds") } footer: {
                     Text("Every picture was changed for SlidePace: cut, coloured, and set in motion. Pictures under CC BY-SA 4.0 stay under it in their new form.")
                 }
-                Section { ForEach(CreditsScreen.rest, content: row) } header: { Text("Icons and lettering") }
+                Section { ForEach(CreditsScreen.rest, content: row) } header: { Text("Icons, lettering, sound") }
             }
             .themedRows()
         }

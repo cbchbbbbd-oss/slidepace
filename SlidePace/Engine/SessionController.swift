@@ -12,8 +12,10 @@ final class SessionController: ObservableObject, Identifiable {
     let floating = FloatingTimer()
     @Published var muted = false
 
-    /// The files of this round, with what you have said about them so far.
+    /// The files of this round, with what you have said about them so far: the ones behind you, the one that is on, and the ones still to come.
     @Published var parts: [StudyPart]
+    /// What was studied when. The last one is on now.
+    @Published private(set) var legs: [StudyLeg]
     /// Chosen in a break, for the round after it.
     @Published var coming: [StudyPart] = []
     /// Study and rest by turns (nil: just one session).
@@ -23,9 +25,17 @@ final class SessionController: ObservableObject, Identifiable {
     @Published private(set) var rest: Rest?
     /// Moves with every second of a break.
     @Published private(set) var beat = 0
-    /// By your own pace: seconds a slide that were expected at the start (nil: another kind of session), and the slides done so far, as far as you said.
+    /// By your own pace: seconds a slide that were expected at the start (nil: another kind of session).
     private(set) var perSlide: Double?
-    @Published private(set) var count = 0
+    /// What each file added later is expected to take for a slide.
+    private var paces: [String: Double] = [:]
+    /// The book that is being read (nil: you are studying), and the page it was opened at.
+    let book: Book?
+    let fromPage: Int?
+    /// The last stop, while you haven't said yet what it was for.
+    @Published private(set) var question: StudyPause?
+    /// Thoughts you parked. They end up in the session's note.
+    @Published private(set) var jots: [Jot] = []
     /// Study time of the rounds saved so far.
     private(set) var earlier = 0.0
     private(set) var savedRounds = 0
@@ -33,7 +43,7 @@ final class SessionController: ObservableObject, Identifiable {
     private(set) var byItself = false
     /// The last time you were surely there. Rounds don't begin by themselves for ever after it.
     private var seen: Date
-    static let alone: Double = 8 * 3600
+    static let tooLongAlone: Double = 8 * 3600
 
     private let store: Store
     private let settings: AppSettings
@@ -60,10 +70,13 @@ final class SessionController: ObservableObject, Identifiable {
                      countdown: Int? = nil, method: StudyMethod? = nil, parts: [StudyPart] = [], ways: [StudyWay] = [], pomodoro: Pomodoro? = nil,
                      forecast: PaceModel.Forecast? = nil, goesPast: Bool = false,
                      store: Store, settings: AppSettings, sound: SoundPlayer = .shared, time: TimeSource = SystemTime(), startTimer: Bool = true) {
-        let files = parts.isEmpty && !fileName.isEmpty ? [StudyPart(name: fileName, pages: pagesPlanned)] : parts
+        var files = parts.isEmpty && !fileName.isEmpty ? [StudyPart(name: fileName, pages: pagesPlanned)] : parts
+        // slides without a file still have to be counted
+        if files.isEmpty, forecast != nil, let pagesPlanned { files = [StudyPart(name: "", pages: pagesPlanned)] }
+        for i in files.indices { files[i].subject = files[i].subject ?? subject.id; files[i].subjectName = files[i].subjectName ?? subject.name }
         let pages = StudyPart.pages(files) ?? pagesPlanned
         let estimate = files.count > 1 ? store.estimate(parts: files, subjectID: subject.id) : pages.flatMap { store.estimate(pages: $0, subjectID: subject.id, file: files.first?.name) }
-        let e = SessionEngine(subject: subject, fileName: StudyPart.title(files), mode: mode, pagesPlanned: pages,
+        let e = SessionEngine(subject: subject, fileName: files.first?.name ?? "", mode: mode, pagesPlanned: pages,
                               estimate: estimate, countdown: pomodoro?.focus ?? countdown.map(Double.init), time: time)
         e.committeeID = store.currentCommitteeID
         e.ways = ways.isEmpty ? method.map { [StudyWay($0)] } ?? [] : ways
@@ -72,34 +85,46 @@ final class SessionController: ObservableObject, Identifiable {
             e.goesPast = goesPast
         }
         self.init(engine: e, parts: files, pomodoro: mode == .countdown ? pomodoro : nil, store: store, settings: settings, sound: sound, time: time, startTimer: startTimer)
+        if let perSlide { for p in files { paces[p.id] = perSlide } }
+    }
+
+    /// Sits down with a book. The clock is the same; what it counts goes to the book and to nothing else.
+    convenience init(reading b: Book, from page: Int? = nil, countdown: Int? = nil, store: Store, settings: AppSettings,
+                     sound: SoundPlayer = .shared, time: TimeSource = SystemTime(), startTimer: Bool = true) {
+        let e = SessionEngine(subject: b.subject, fileName: "", mode: countdown == nil ? .stopwatch : .countdown, pagesPlanned: nil, estimate: nil, countdown: countdown.map(Double.init), time: time)
+        self.init(engine: e, parts: [], pomodoro: nil, book: b, fromPage: page, store: store, settings: settings, sound: sound, time: time, startTimer: startTimer)
     }
 
     /// Goes on with a session that was running when the app was closed.
     convenience init(resuming snap: LiveSnapshot, store: Store, settings: AppSettings,
                      sound: SoundPlayer = .shared, time: TimeSource = SystemTime(), startTimer: Bool = true) {
-        let subject = store.subject(snap.subjectID) ?? Subject(id: snap.subjectID, name: snap.subjectName, colorIndex: 0, secondsPerSlide: 300)
-        let files = snap.parts ?? (snap.fileName.isEmpty ? [] : [StudyPart(name: snap.fileName, pages: snap.pagesPlanned)])
-        self.init(engine: SessionEngine(resuming: snap, subject: subject, time: time), parts: files, pomodoro: snap.pomodoro, round: snap.round ?? 1, rest: snap.rest,
-                  seen: snap.savedAt, store: store, settings: settings, sound: sound, time: time, startTimer: startTimer)
+        let book = snap.book.map { id in store.book(id) ?? Book(id: id, title: snap.subjectName) }
+        let subject = book?.subject ?? store.subject(snap.subjectID) ?? Subject(id: snap.subjectID, name: snap.subjectName, colorIndex: 0, secondsPerSlide: 300)
+        let files = snap.parts ?? (snap.fileName.isEmpty ? [] : [StudyPart(name: snap.fileName, pages: snap.pagesPlanned, subject: subject.id, subjectName: subject.name)])
+        self.init(engine: SessionEngine(resuming: snap, subject: subject, time: time), parts: files, legs: snap.legs, pomodoro: snap.pomodoro, round: snap.round ?? 1, rest: snap.rest,
+                  seen: snap.savedAt, book: book, fromPage: snap.fromPage, store: store, settings: settings, sound: sound, time: time, startTimer: startTimer)
         byItself = snap.byItself ?? false
-        count = snap.count ?? 0
+        jots = snap.jots ?? []
         advance()
         seen = time.now()
     }
 
-    private init(engine: SessionEngine, parts: [StudyPart], pomodoro: Pomodoro?, round: Int = 1, rest: Rest? = nil, seen: Date? = nil,
-                 store: Store, settings: AppSettings, sound: SoundPlayer, time: TimeSource, startTimer: Bool) {
+    private init(engine: SessionEngine, parts: [StudyPart], legs: [StudyLeg]? = nil, pomodoro: Pomodoro?, round: Int = 1, rest: Rest? = nil, seen: Date? = nil,
+                 book: Book? = nil, fromPage: Int? = nil, store: Store, settings: AppSettings, sound: SoundPlayer, time: TimeSource, startTimer: Bool) {
         self.store = store
         self.settings = settings
         self.sound = sound
         self.time = time
         self.engine = engine
         self.parts = parts
+        self.legs = legs ?? [StudyLeg(subject: engine.subject.id, subjectName: engine.subject.name, file: parts.first?.name ?? "", from: 0, startedAt: engine.startedAt)]
         self.pomodoro = pomodoro
+        self.book = book
+        self.fromPage = fromPage
         self.seen = seen ?? time.now()
         savedRounds = round - 1
         perSlide = engine.expected.flatMap { e in (StudyPart.pages(parts) ?? engine.pagesPlanned).flatMap { $0 > 0 ? e / Double($0) : nil } }
-        todayBefore = store.todaySeconds()
+        todayBefore = book == nil ? store.todaySeconds() : store.readingToday()
         self.round = round
         self.rest = rest
         SessionController.current = self
@@ -115,18 +140,23 @@ final class SessionController: ObservableObject, Identifiable {
 
         AudioSessionManager.activate()
         floating.attach()
-        UIApplication.shared.isIdleTimerDisabled = settings.keepAwake
+        stayAwake()
         saveLive()
         if startTimer { ticking = true; tickLater() }
         card.begin(self, enabled: settings.sessionCard)
-        if !LaunchOptions.isUITest && !LaunchOptions.isUnitTest {
+        if (!LaunchOptions.isUITest || LaunchOptions.realNotices) && !LaunchOptions.isUnitTest {
             let asksForAlarm = engine.isCountdown && settings.bellBreaksThrough
-            Task {
+            Task { [weak self] in
                 _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
+                await NoticePermission.shared.look()
+                self?.tellOutside()
                 if asksForAlarm { await BellAlarm.ask() }
             }
         }
     }
+
+    /// The screen stays on while you study. While the clock stands still it may go dark like everywhere else.
+    private func stayAwake() { UIApplication.shared.isIdleTimerDisabled = settings.keepAwake && !engine.isFinished && (!engine.isPaused || engine.isComplete) }
 
     private func hook(_ e: SessionEngine) {
         e.repeatInterval = Double(settings.repeatSeconds)
@@ -162,40 +192,199 @@ final class SessionController: ObservableObject, Identifiable {
         if !engine.isPaused, Date().timeIntervalSince(lastLiveSave) > 30 { saveLive() }
     }
 
-    // MARK: By your own pace
+    // MARK: The file that is on
 
-    /// All the slides of this session.
-    var slides: Int { StudyPart.pages(parts) ?? engine.pagesPlanned ?? 0 }
+    private func at(_ l: StudyLeg) -> Int? { parts.firstIndex { ($0.subject ?? l.subject) == l.subject && $0.name.caseInsensitiveCompare(l.file) == .orderedSame } }
+    private var here: Int? { legs.last.flatMap(at) }
+    /// The file being studied now (nil: none).
+    var current: StudyPart? { here.map { parts[$0] } }
+    /// Files you chose and have not come to yet.
+    var queue: [StudyPart] { parts.enumerated().filter { i, p in i != here && !p.finished && !legs.contains { at($0) == i } }.map(\.element) }
 
-    /// Where you are now. The end of the clock moves with how it is really going, and with the last slide it is over.
-    func count(to n: Int) {
-        guard let perSlide, slides > 0, !engine.isFinished else { return }
+    /// Study time that went into a file so far.
+    func seconds(on p: StudyPart) -> Double {
+        var sum = 0.0
+        for (i, l) in legs.enumerated() where at(l).map({ parts[$0].id }) == p.id { sum += max(0, (i + 1 < legs.count ? legs[i + 1].from : engine.activeSeconds) - l.from) }
+        return sum
+    }
+    /// Study time of the file (or of the stretch without one) that is on now.
+    var secondsHere: Double { current.map(seconds(on:)) ?? max(0, engine.activeSeconds - (legs.last?.from ?? 0)) }
+    /// It went from one to the next, so the clock knows what each one took.
+    var measured: Bool { legs.count > 1 }
+    /// Study time that went into no file at all.
+    var alone: Double {
+        var sum = 0.0
+        for (i, l) in legs.enumerated() where at(l) == nil { sum += max(0, (i + 1 < legs.count ? legs[i + 1].from : engine.activeSeconds) - l.from) }
+        return sum
+    }
+    /// How many subjects this session has touched.
+    var subjects: Int { Set(legs.map(\.subject)).count }
+    /// The files to ask about at the end. Measured: the ones that were on. Otherwise you may have been in any of this subject.
+    var asked: [StudyPart] {
+        measured ? parts.enumerated().filter { i, p in p.finished || legs.contains { at($0) == i } }.map(\.element) : parts.filter { ($0.subject ?? engine.subject.id) == engine.subject.id }
+    }
+
+    /// Says how far the file that is on got: all of it, some slides, or nothing.
+    func say(done: Int?, finished: Bool) {
+        guard let i = here else { return }
+        parts[i].done = finished ? parts[i].pages ?? done : done
+        parts[i].finished = finished
+        if finished, !parts[i].name.isEmpty { justFinished = parts[i] }
+        changed()
+    }
+    /// The file that is on is done. With others waiting the next one begins at once; otherwise you are asked what comes next (true).
+    func finishFile() -> Bool {
+        guard let now = current else { return true }
         seen = time.now()
-        let before = count
-        count = min(slides, max(0, n))
-        guard count != before else { return }
-        // the files are done one after the other
-        var left = count
-        if parts.contains(where: { $0.pages != nil }) {
-            for i in parts.indices {
-                let has = parts[i].pages ?? 0, here = min(left, has)
-                left -= here
-                parts[i].done = here > 0 ? here : nil
-                parts[i].finished = has > 0 && here == has
+        if perSlide != nil, slides > 0 { count(to: slides); return false }
+        say(done: nil, finished: true)
+        guard let next = queue.first else { return true }
+        turn(to: next)
+        if now.name == justFinished?.name { UINotificationFeedbackGenerator().notificationOccurred(.success) }
+        return false
+    }
+
+    /// The slides of the file you just finished, if you write them down.
+    func hadSlides(_ n: Int) {
+        guard n > 0, let i = here else { return }
+        parts[i].pages = n
+        if parts[i].finished { parts[i].done = n; justFinished = parts[i] }
+        changed()
+    }
+
+    /// The file finished last, for the line that says how it went.
+    @Published private(set) var justFinished: StudyPart?
+
+    /// Goes over to another file, of the same subject or another one, or to none. The clock never stops for it.
+    func turn(to next: StudyPart?, of other: Subject? = nil) {
+        guard !engine.isFinished else { return }
+        seen = time.now()
+        let s = other ?? next?.subject.flatMap { store.subject($0) } ?? engine.subject
+        var file = ""
+        if var n = next, !n.name.trimmed.isEmpty {
+            n.name = n.name.trimmed
+            n.subject = s.id
+            n.subjectName = s.name
+            if let i = parts.firstIndex(where: { $0.id == n.id }) {
+                parts[i].finished = false          // back to it, so it isn't done after all
+                if let p = n.pages { parts[i].pages = p }
+                file = parts[i].name
+            } else {
+                parts.append(n)
+                file = n.name
             }
         }
-        let rest = PaceModel.left(expected: perSlide, done: count, of: slides, after: engine.activeSeconds)
-        if count == slides {
+        guard let l = legs.last, l.subject != s.id || l.file.caseInsensitiveCompare(file) != .orderedSame else { return }
+        let active = engine.activeSeconds
+        // nothing was studied since the last change: this one takes its place
+        if active - l.from < 1 {
+            legs[legs.count - 1] = StudyLeg(subject: s.id, subjectName: s.name, file: file, from: l.from, startedAt: l.startedAt)
+            // the same as before that? then it simply goes on
+            if legs.count > 1, legs[legs.count - 2].subject == s.id, legs[legs.count - 2].file.caseInsensitiveCompare(file) == .orderedSame { legs.removeLast() }
+        } else {
+            legs.append(StudyLeg(subject: s.id, subjectName: s.name, file: file, from: active, startedAt: time.now()))
+        }
+        // a file you only opened by mistake leaves no trace
+        parts.removeAll { p in !p.finished && p.done == nil && p.id != current?.id && !legs.contains { at($0).map { parts[$0].id } == p.id } && passed.contains(p.id) }
+        if let c = current { passed.insert(c.id) }
+        engine.change(subject: s, file: file, pages: StudyPart.pages(parts))
+        if engine.isStopwatch { engine.estimate = left.map { active + $0 } }
+        // by your own pace there is more to do now, so the clock goes on
+        if perSlide != nil, engine.isComplete, let left, left > 0 { sound.stopRinging(); engine.reopen(end: active + left) } else { moveEnd() }
+        changed()
+    }
+    /// Files that have been on.
+    private var passed = Set<String>()
+
+    /// Time the slides still to do will take, over all files that aren't finished (nil: no slides were given).
+    var left: Double? {
+        var sum = 0.0, any = false
+        for (i, p) in parts.enumerated() where !p.finished {
+            guard let n = p.pages, n > 0 else { continue }
+            any = true
+            let per = pace(of: p)
+            sum += i == here ? PaceModel.left(expected: per, done: p.done ?? 0, of: n, after: seconds(on: p)) : Double(max(0, n - (p.done ?? 0))) * per
+        }
+        return any ? sum : nil
+    }
+
+    /// Seconds a slide of this file will take.
+    func pace(of p: StudyPart) -> Double {
+        if let known = paces[p.id] { return known }
+        let subject = p.subject.flatMap { store.subject($0) } ?? engine.subject
+        let per = exp(store.paceModel.pace(subject: subject.id, file: p.name, ways: Set(engine.ways.map(\.name)), fallback: Double(subject.secondsPerSlide)).log)
+        paces[p.id] = per
+        return per
+    }
+
+    // MARK: By your own pace
+
+    /// The slides of the file that is on, and how many of them are done.
+    var slides: Int { current?.pages ?? 0 }
+    var count: Int { current?.done ?? 0 }
+
+    private func moveEnd() {
+        guard perSlide != nil, let left else { return }
+        engine.move(end: count == 0 && legs.count == 1 && !parts.contains(where: \.finished) ? engine.expected ?? engine.target : engine.activeSeconds + left)
+    }
+
+    /// Where you are now. The end of the clock moves with how it is really going. With the last slide of a file the next one begins; with the last file it is over.
+    func count(to n: Int) {
+        guard perSlide != nil, let i = here, slides > 0, !engine.isFinished else { return }
+        seen = time.now()
+        let to = min(slides, max(0, n))
+        guard to != count else { return }
+        parts[i].done = to > 0 ? to : nil
+        parts[i].finished = to == slides
+        if parts[i].finished, !parts[i].name.isEmpty { justFinished = parts[i] }
+        if to == slides, let next = queue.first {
+            turn(to: next)
+        } else if to == slides {
             engine.completeNow()
             if !muted, settings.sound != .none { sound.ring() }
         } else if engine.isComplete {
             sound.stopRinging()
-            engine.reopen(end: engine.activeSeconds + rest)
+            engine.reopen(end: engine.activeSeconds + (left ?? 0))
         } else {
-            engine.move(end: count == 0 ? engine.expected ?? engine.target : engine.activeSeconds + rest)
+            moveEnd()
         }
         changed()
     }
+
+    // MARK: Stops
+
+    /// What you are doing now, said before you leave or on the notification that calls you back. The same one again takes it back.
+    func stopFor(_ name: String) {
+        guard engine.pausedAt != nil else {
+            // already back at work: then it was the last stop
+            if let last = engine.pauses.last, last.reason == nil { question = nil; engine.say(name, for: last.start) }
+            return
+        }
+        engine.say(engine.pausedFor == name ? nil : name)
+    }
+
+    /// What the last stop was for. nil: you'd rather not say.
+    func answer(_ reason: PauseReason?) {
+        guard let q = question else { return }
+        question = nil
+        if let reason { engine.say(reason.name, for: q.start) }
+        changed()
+    }
+
+    /// Back at work. A longer stop is asked about, unless you said before you left what it was for.
+    private func resumed(after stops: Int) {
+        guard settings.askAfterMinutes > 0, engine.pauses.count > stops, let p = engine.pauses.last, p.reason == nil, p.seconds >= LaunchOptions.askAfterSeconds ?? Double(settings.askAfterMinutes) * 60 - 1 else { question = nil; return }
+        question = p
+    }
+
+    // MARK: Thoughts
+
+    func park(_ text: String) {
+        guard !text.trimmed.isEmpty else { return }
+        jots.append(Jot(text: text.trimmed, at: time.now()))
+        changed()
+    }
+    func drop(_ j: Jot) { jots.removeAll { $0.id == j.id }; changed() }
 
     // MARK: Study and rest by turns
 
@@ -207,7 +396,7 @@ final class SessionController: ObservableObject, Identifiable {
             let now = time.now()
             if let r = rest {
                 guard !r.over, now >= r.endsAt else { return }
-                if plan.goesOn, r.endsAt.timeIntervalSince(seen) < Self.alone {
+                if plan.goesOn, r.endsAt.timeIntervalSince(seen) < Self.tooLongAlone {
                     nextRound(at: r.endsAt, byItself: true)
                 } else {
                     rest?.over = true
@@ -227,19 +416,23 @@ final class SessionController: ObservableObject, Identifiable {
     /// Saves the round with what you said about it, and starts the next one from `date`.
     private func nextRound(at date: Date, byItself: Bool) {
         guard let plan = pomodoro else { return }
-        var s = engine.finish()
-        s.fill(with: parts)
-        store.addSession(s)
-        for p in parts where p.finished { store.completeLesson(named: p.name, subjectID: s.subjectID, pages: p.pages) }
+        let s = engine.finish()
+        keep(s, parts: parts)
         savedRounds += 1
         earlier += s.activeSeconds
-        // what is finished stays behind; the rest starts with a clean count
-        parts = parts.filter { !$0.finished }.map { StudyPart(name: $0.name, pages: $0.pages) }
-        parts += coming.filter { c in !parts.contains { $0.id == c.id } }
+        // the file that was on goes on, or the next one if it is finished; what is finished stays behind, and the rest starts with a clean count
+        let on = current.flatMap { $0.finished ? nil : $0.id }
+        parts = parts.filter { !$0.finished }.map { StudyPart(name: $0.name, pages: $0.pages, subject: $0.subject, subjectName: $0.subjectName) }
+        parts += coming.map { c in StudyPart(name: c.name, pages: c.pages, subject: c.subject ?? engine.subject.id, subjectName: c.subjectName ?? engine.subject.name) }.filter { c in !parts.contains { $0.id == c.id } }
         coming = []
-        let e = SessionEngine(subject: engine.subject, fileName: StudyPart.title(parts), mode: .countdown, pagesPlanned: StudyPart.pages(parts), countdown: plan.focus, time: time, from: date)
+        let next = parts.first { $0.id == on } ?? parts.first
+        let subject = next?.subject.flatMap { store.subject($0) } ?? engine.subject
+        let e = SessionEngine(subject: subject, fileName: next?.name ?? "", mode: .countdown, pagesPlanned: StudyPart.pages(parts), countdown: plan.focus, time: time, from: date)
         e.committeeID = engine.committeeID
         e.ways = engine.ways
+        legs = [StudyLeg(subject: subject.id, subjectName: subject.name, file: next?.name ?? "", from: 0, startedAt: date)]
+        passed = []
+        question = nil
         round += 1
         rest = nil
         self.byItself = byItself
@@ -255,6 +448,21 @@ final class SessionController: ObservableObject, Identifiable {
     /// The round that is on, or the one that comes after this break.
     var nextOne: Int { rest == nil ? round : round + 1 }
     var stage: SessionStage { SessionStage(engine: engine, rest: rest, restLeft: restLeft, round: round, rounds: pomodoro?.rounds ?? 0, plan: pomodoro) }
+
+    /// Writes a finished session down: one record for each subject that was studied in it.
+    @discardableResult
+    private func keep(_ s: StudySession, parts said: [StudyPart]) -> StudySession {
+        var records = s.split(legs: legs, parts: said)
+        // each thought goes to what was being studied when it came
+        for j in jots {
+            let i = records.lastIndex { $0.startedAt <= j.at } ?? 0
+            records[i].note = records[i].note.isEmpty ? j.line : records[i].note + "\n" + j.line
+        }
+        jots = []
+        for r in records { store.addSession(r) }
+        for p in said where p.finished && !p.name.isEmpty { store.completeLesson(named: p.name, subjectID: p.subject ?? s.subjectID, pages: p.pages) }
+        return records[0]
+    }
 
     /// Back to work before the break is over, or when it waits for you.
     func endRest() {
@@ -283,7 +491,7 @@ final class SessionController: ObservableObject, Identifiable {
     var bells: [Pomodoro.Bell] {
         let now = time.now()
         if let plan = pomodoro {
-            let alone = seen.addingTimeInterval(Self.alone)
+            let alone = seen.addingTimeInterval(Self.tooLongAlone)
             if let r = rest { return r.over ? [] : plan.bells(round: round, restEnds: r.endsAt, alone: alone).filter { $0.date > now } }
             return engine.isPaused || engine.isComplete ? [] : plan.bells(round: round, studyEnds: now.addingTimeInterval(max(0, engine.remaining)), alone: alone)
         }
@@ -297,13 +505,18 @@ final class SessionController: ObservableObject, Identifiable {
 
     func nextSlide() { engine.nextSlide() }
     func undo() { engine.undo() }
-    func togglePause() { if rest != nil { endRest() } else { engine.togglePause() } }
+    func togglePause() {
+        if rest != nil { endRest(); return }
+        let stops = engine.pauses.count
+        engine.togglePause()
+        if engine.isPaused { question = nil } else { resumed(after: stops) }
+    }
     func toggleFloating() { floating.toggle() }
 
     /// The one button of the floating window: go on, the next slide, or pause.
     private func windowPressed() {
         seen = time.now()
-        if rest != nil { endRest() } else if engine.isPaused { engine.resume() } else if engine.hasSlides { engine.nextSlide() } else { engine.pause() }
+        if rest != nil || engine.isPaused || !engine.hasSlides { togglePause() } else { engine.nextSlide() }
     }
 
     func extendCountdown(minutes: Int) { engine.extendCountdown(by: minutes * 60) }
@@ -317,7 +530,7 @@ final class SessionController: ObservableObject, Identifiable {
     /// Stops the clock for the end-of-session sheet (studying can still go on).
     func holdForEnding() {
         ending = true
-        if !engine.isPaused { engine.pause() }
+        if !engine.isPaused { engine.pause(counted: false) }
     }
 
     /// Back from the last step without ending.
@@ -333,33 +546,70 @@ final class SessionController: ObservableObject, Identifiable {
     @discardableResult
     func end(pagesDone: Int? = nil, note: String = "", finishedLesson: Bool = false, subject: Subject? = nil,
              lesson: String? = nil, method: StudyMethod? = nil, parts: [StudyPart]? = nil, ways: [StudyWay]? = nil,
-             leaveOutPast: Bool = false, syncAfter: Bool = true) -> StudySession {
+             leaveOutPast: Bool = false, reasons: [Date: String] = [:], syncAfter: Bool = true) -> StudySession {
         if leaveOutPast { engine.leaveOutPast() }
+        for (stop, reason) in reasons { engine.say(reason, for: stop) }
+        var said = parts ?? self.parts
+        // the only file, without a word about it from the last step
+        if said.count == 1, let pagesDone, said[0].done == nil { said[0].done = pagesDone }
+        if said.count == 1, finishedLesson { said[0].finished = true }
         // by your own pace, being done is what counts, not the clock
-        if perSlide != nil, slides > 0, (parts.map { !$0.isEmpty && $0.allSatisfy(\.finished) } ?? false) || (pagesDone ?? StudyPart.done(parts ?? []) ?? 0) >= slides { engine.completeNow() }
+        if perSlide != nil, !said.isEmpty, said.allSatisfy({ $0.finished || ($0.pages ?? 0) > 0 && ($0.done ?? 0) >= $0.pages! }) { engine.completeNow() }
         if let ways = ways ?? method.map({ [StudyWay($0)] }) { engine.ways = ways }
         var session = engine.finish()
         session.pagesDone = pagesDone
         session.note = note.trimmed
         if let subject {
+            // started without a subject: the time before the first one goes to it
+            let before = session.subjectID
             session.subjectID = subject.id
             session.subjectName = subject.name
+            for i in legs.indices where legs[i].subject == Subject.generalID || legs[i].subject == before { legs[i].subject = subject.id; legs[i].subjectName = subject.name }
+            for i in said.indices where said[i].subject == Subject.generalID || said[i].subject == before { said[i].subject = subject.id; said[i].subjectName = subject.name }
         }
-        if let lesson, !lesson.trimmed.isEmpty { session.fileName = lesson.trimmed }
-        let files = parts ?? (self.parts.count > 1 ? self.parts : [])
-        session.fill(with: files)
-        store.addSession(session)
-        if finishedLesson && files.isEmpty { store.completeLesson(named: session.fileName, subjectID: session.subjectID) }
-        for p in files where p.finished { store.completeLesson(named: p.name, subjectID: session.subjectID, pages: p.pages) }
+        if let lesson, !lesson.trimmed.isEmpty {
+            session.fileName = lesson.trimmed
+            if said.isEmpty { said = [StudyPart(name: lesson.trimmed, pages: session.pagesPlanned, done: pagesDone, finished: finishedLesson, subject: session.subjectID, subjectName: session.subjectName)] }
+        }
+        let first = keep(session, parts: said)
         shutDown()
         if syncAfter { sendOff() }
-        return session
+        return first
+    }
+
+    /// Closes the book: writes down how long you read, from which page to which, and what you want to keep of it.
+    /// Read to the end, its card says so, and it goes to the finished ones.
+    @discardableResult
+    func endReading(page: Int? = nil, note: String = "", finished: Bool = false, rating: Int = 0, words: String = "", reasons: [Date: String] = [:], syncAfter: Bool = true) -> Reading? {
+        guard let book else { return nil }
+        for (stop, reason) in reasons { engine.say(reason, for: stop) }
+        let s = engine.finish(), text = ([note.trimmed] + jots.map(\.line)).filter { !$0.isEmpty }.joined(separator: "\n")
+        jots = []
+        let to = finished ? store.book(book.id)?.pages ?? page : page
+        let r = Reading(book: book.id, title: book.title, startedAt: s.startedAt, endedAt: s.endedAt, seconds: s.activeSeconds, from: fromPage, to: to, note: text,
+                        mode: s.mode, target: s.mode == .countdown ? s.targetSeconds : nil, pauses: s.pauses)
+        store.addReading(r)
+        if finished, var b = store.book(book.id) {
+            if b.done == nil { b.done = s.endedAt }
+            if rating > 0 { b.rating = rating }
+            if !words.trimmed.isEmpty { b.words = words.trimmed }
+            b.changed = time.now()
+            store.save(b)
+        }
+        shutDown()
+        if syncAfter { sendOff() }
+        return r
     }
 
     /// Copies what was just saved to where you want it: Sanad, Google Drive, Forest.
     private func sendOff() {
         guard !LaunchOptions.isUnitTest else { return }
         let store = store, settings = settings
+        // what you read is nobody's business but yours: it only goes into your own copy
+        if book != nil {
+            Task { await RelaySync.shared.send(store: store, settings: settings, force: true); await DriveSync.shared.sync(store: store) }
+            return
+        }
         Task {
             if settings.autoSend && settings.hasWebhook { await SanadSync.shared.sendPending(store: store, settings: settings) }
             await RelaySync.shared.send(store: store, settings: settings, force: true)
@@ -397,15 +647,18 @@ final class SessionController: ObservableObject, Identifiable {
         switch phase {
         case .background:
             inBackground = true
+            askedToEnd = false
             saveLive()
             tellOutside()
         case .active:
             inBackground = false
             cancelReminder()
+            UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: Self.reminderIDs)
             card.removeQuiet()
             if rest == nil { engine.tick() }
             advance()
             seen = time.now()
+            tellOutside()
             tickLater()
             if card.isShowing { card.update(self) }
             floating.refresh(force: true)
@@ -415,18 +668,21 @@ final class SessionController: ObservableObject, Identifiable {
     }
 
     /// Everything that speaks for the session while the app sleeps: the sound at the right moment, and where you stand.
+    /// The word that your time is up waits in the system from the first second on, so that it comes whatever happens to the app.
     private func tellOutside() {
-        guard inBackground else { return }
+        guard !LaunchOptions.isUnitTest else { return }
         cancelReminder()
-        if engine.isCountdown { scheduleBell() } else { scheduleSlideReminder() }
+        if engine.isCountdown { scheduleBell() } else if inBackground { scheduleSlideReminder() }
+        guard inBackground else { return }
         if settings.sessionCard && card.needsNotification { card.postQuietly(self) }
+        CallBack.set(self, limit: settings.callBackMinutes, sessions: store.sessions, now: time.now())
     }
 
     private func scheduleSlideReminder() {
         guard !floating.isActive, engine.hasSlides, !engine.isPaused, !engine.isFinished, engine.remaining > 1 else { return }
         let content = UNMutableNotificationContent()
         content.title = engine.subject.name
-        content.body = Lang.t("Time's up for this slide — flip it.")
+        content.body = Lang.t("Time's up for this slide. Flip it.")
         if !muted, let file = settings.sound.fileName {
             content.sound = UNNotificationSound(named: UNNotificationSoundName(file))
         }
@@ -438,21 +694,24 @@ final class SessionController: ObservableObject, Identifiable {
         }
     }
 
-    /// The bells while the app is asleep: real alarms where the iPad allows them, otherwise notifications.
-    /// While the floating window keeps the app awake it rings by itself; the others then wait two seconds longer and are taken back.
+    /// What drops down at a bell.
+    private func notice(_ b: Pomodoro.Bell, sound: Bool) -> UNMutableNotificationContent {
+        let text = Self.words(for: b, plan: pomodoro, length: engine.target, reading: book != nil)
+        return BellNotice.content(title: text.title, body: text.body, stage: stage, category: b.kind == .end ? BellNotice.category : b.kind == .past ? BellNotice.past : nil, sound: sound)
+    }
+
+    /// The bells while you are not looking: a notification for each, and where the iPad allows it a real alarm that does the ringing.
+    /// While the app is awake (in front, or in the floating window) it rings by itself; the others then wait two seconds longer and are taken back.
     private func scheduleBell() {
-        let now = time.now(), late = floating.isActive ? 2.0 : 0
+        let now = time.now(), late = floating.isActive || !inBackground ? 2.0 : 0
         let ahead = engine.isFinished ? [] : bells.map { (bell: $0, wait: $0.date.timeIntervalSince(now) + late) }.filter { $0.wait > 1 }
         guard !ahead.isEmpty else { return }
+        BellNotice.know()
         let loud = !muted && settings.sound != .none
         for (id, b) in zip(Self.reminderIDs, ahead) {
-            let content = UNMutableNotificationContent(), text = Self.words(for: b.bell, plan: pomodoro, length: engine.target)
-            content.title = text.title
-            content.body = text.body
-            if loud { content.sound = UNNotificationSound(named: UNNotificationSoundName(SoundPlayer.bellFile)) }
-            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: UNTimeIntervalNotificationTrigger(timeInterval: b.wait, repeats: false)))
+            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: notice(b.bell, sound: loud), trigger: UNTimeIntervalNotificationTrigger(timeInterval: b.wait, repeats: false)))
         }
-        guard loud, settings.bellBreaksThrough, BellAlarm.isPossible else { return }
+        guard inBackground, loud, settings.bellBreaksThrough, BellAlarm.isPossible else { return }
         // setting an alarm takes a moment; the iPad waits for it before the app goes to sleep
         var token = UIBackgroundTaskIdentifier.invalid
         token = UIApplication.shared.beginBackgroundTask { UIApplication.shared.endBackgroundTask(token); token = .invalid }
@@ -464,19 +723,26 @@ final class SessionController: ObservableObject, Identifiable {
                 // paused or opened again meanwhile
             } else {
                 let set = await BellAlarm.set(list, tint: tint)
-                if let self, self.inBackground, !Task.isCancelled { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: Array(Self.reminderIDs.prefix(set))) } else { BellAlarm.cancel() }
+                if let self, self.inBackground, !Task.isCancelled {
+                    // the alarm does the ringing; the notification still drops down, only without a second bell
+                    for (id, b) in zip(Self.reminderIDs, ahead).prefix(set) {
+                        let wait = b.bell.date.timeIntervalSince(self.time.now()) + late
+                        if wait > 1 { try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: self.notice(b.bell, sound: false), trigger: UNTimeIntervalNotificationTrigger(timeInterval: wait, repeats: false))) }
+                    }
+                } else { BellAlarm.cancel() }
             }
             if token != .invalid { UIApplication.shared.endBackgroundTask(token); token = .invalid }
         }
     }
 
     /// What a bell says.
-    static func words(for b: Pomodoro.Bell, plan: Pomodoro?, length: Double) -> (title: String, body: String) {
+    static func words(for b: Pomodoro.Bell, plan: Pomodoro?, length: Double, reading: Bool = false) -> (title: String, body: String) {
+        if reading { return (Lang.f("%@ complete", Fmt.duration(length)), Lang.t("Your reading time is over. Which page did you get to?")) }
         switch b.kind {
         case .end:
-            return (Lang.f("%@. Done.", Fmt.duration(plan.map { $0.rounds > 1 ? $0.focus * Double($0.rounds) : length } ?? length)), Lang.t("You studied to the bell. Come back and save it."))
+            return (Lang.f("%@ complete", Fmt.duration(plan.map { $0.rounds > 1 ? $0.focus * Double($0.rounds) : length } ?? length)), Lang.t("Your time is up. Tap to save it."))
         case .past:
-            return (Lang.f("%@ are over", Fmt.duration(length)), Lang.t("Finished? Save it. If not, the clock goes on until you stop."))
+            return (Lang.f("%@ complete", Fmt.duration(length)), Lang.t("Finished? Save it. If not, the clock goes on until you stop."))
         case .rest:
             return (Lang.f("Round %@ is done", Fmt.num(b.round)), Lang.f("Rest for %@.", Fmt.duration(plan?.rest ?? 0)))
         case .study:
@@ -489,13 +755,14 @@ final class SessionController: ObservableObject, Identifiable {
     private func cancelReminder() {
         bellTask?.cancel()
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: Self.reminderIDs)
+        CallBack.cancel()
         if engine.isCountdown { BellAlarm.cancel() }
     }
 
     // MARK: Buttons outside the app (the card, the notification)
 
     /// Does something to the running session, picking it up first if the iPad had closed the app.
-    static func fromOutside(_ action: (SessionController) -> Void) async {
+    static func fromOutside(_ action: @MainActor (SessionController) -> Void) async {
         guard let c = current ?? resume(store: .shared, settings: .shared) else {
             SessionCardCenter.shared.end()
             SessionCardCenter.shared.removeQuiet()
@@ -512,8 +779,17 @@ final class SessionController: ObservableObject, Identifiable {
     static func connectOutside() {
         SessionActions.next = { await fromOutside { if $0.engine.hasSlides { $0.nextSlide() } else { $0.togglePause() } } }
         SessionActions.pause = { await fromOutside { $0.togglePause() } }
+        SessionActions.more = { await fromOutside { if $0.engine.canExtend { $0.extendCountdown(minutes: 15) } } }
         SessionActions.longer = { await fromOutside { if $0.rest != nil { $0.extendRest(minutes: 5) } else { $0.extendCountdown(minutes: 5) } } }
+        BellNotice.know()
         UNUserNotificationCenter.current().delegate = NotificationHandler.shared
+    }
+
+    /// The word that your time is up was tapped, or the card after it: the app opens with the saving sheet.
+    @Published var askedToEnd = false
+    static func openToSave() {
+        guard let c = current ?? resume(store: .shared, settings: .shared), c.engine.isComplete || c.engine.isPast || c.engine.ringsAt.map({ $0 <= c.time.now() }) ?? false else { return }
+        c.askedToEnd = true
     }
 
     /// The session that was running when the app was closed, if there is one. Kept until a screen shows it.
@@ -540,6 +816,10 @@ final class SessionController: ObservableObject, Identifiable {
             let late = (engine.sinceCompletion ?? 0) > 5
             if !late {
                 cancelReminder()
+                // awake, but you are looking at something else (the floating window, another window in front): it drops down all the same
+                if !LaunchOptions.isUnitTest, inBackground || UIApplication.shared.applicationState != .active {
+                    UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: Self.reminderID, content: notice(Pomodoro.Bell(date: time.now(), kind: engine.isPast ? .past : .end, round: round), sound: false), trigger: nil))
+                }
                 if !muted, settings.sound != .none { sound.ring() }
             }
             return
@@ -553,6 +833,7 @@ final class SessionController: ObservableObject, Identifiable {
         saveLive()
         floating.refresh(force: true)
         card.update(self)
+        stayAwake()
         tellOutside()   // changed from the card, the notification or the floating window
         tickLater()
     }
@@ -563,7 +844,10 @@ final class SessionController: ObservableObject, Identifiable {
         var s = engine.snapshot()
         s.parts = parts.isEmpty ? nil : parts
         if let pomodoro { s.pomodoro = pomodoro; s.round = round; s.rest = rest; s.byItself = byItself }
-        if count > 0 { s.count = count }
+        s.legs = legs
+        s.jots = jots.isEmpty ? nil : jots
+        s.book = book?.id
+        s.fromPage = fromPage
         store.saveLive(s)
     }
 }

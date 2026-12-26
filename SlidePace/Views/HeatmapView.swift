@@ -53,6 +53,11 @@ enum Heat {
         return f
     }
 
+    /// "Monday" (1 is Sunday).
+    static func weekday(_ n: Int) -> String {
+        let f = formatter("EEEE"), s = f.weekdaySymbols ?? []
+        return s.indices.contains(n - 1) ? s[n - 1] : ""
+    }
     /// 24 Dec 2026, 10:24, always in the Gregorian calendar.
     static func dateTime(_ d: Date) -> String { formatter("dMMMyyyyjmm").string(from: d) }
 }
