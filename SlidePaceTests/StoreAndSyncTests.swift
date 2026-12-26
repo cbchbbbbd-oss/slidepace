@@ -245,10 +245,14 @@ final class StoreTests: XCTestCase {
         XCTAssertTrue(sent); XCTAssertEqual(try held(), 13)
 
         // no connection: nothing is written, and nothing is taken for lost
-        let none = Store(directory: dir.appendingPathComponent("none"), exportURL: nil), fourth = run(), before = drive
-        StubProtocol.responder = { _, body in ((try? JSONSerialization.jsonObject(with: body)) as? [String: Any])?["action"] as? String == "get" ? (200, Data("{\"ok\":false,\"error\":\"busy\"}".utf8)) : (200, Data("{\"ok\":true}".utf8)) }
+        let none = Store(directory: dir.appendingPathComponent("none"), exportURL: nil), fourth = run()
+        var written = 0
+        StubProtocol.responder = { _, body in
+            if ((try? JSONSerialization.jsonObject(with: body)) as? [String: Any])?["action"] as? String == "save" { written += 1; return (200, Data("{\"ok\":true}".utf8)) }
+            return (200, Data("{\"ok\":false,\"error\":\"busy\"}".utf8))
+        }
         sent = await fourth.send(store: none, settings: settings, force: true)
-        XCTAssertFalse(sent); XCTAssertEqual(drive, before)
+        XCTAssertFalse(sent); XCTAssertEqual(written, 0)
     }
 
     func testDemoSeedIsDeterministic() {
