@@ -157,8 +157,22 @@ const more = {
   /** What an achievement is called, and what for. */
   award(key) {
     if (key.startsWith(QUEST)) { const k = questLook[key.slice(QUEST.length)]; return k ? { key, title: t(k[0]), detail: t("One of today's challenges"), image: k[1] } : null; } const a = AWARDS.find(x => x.key === key); if (a) return { ...a, title: t(a.title), detail: t(a.detail) };
-    const e = [...(this.content?.achievements ?? []), ...(this.content?.challenges ?? [])].find(x => 'pack:' + x.id === key); if (e) return { key, title: this.settings.language === 'ar' && e.titleAr ? e.titleAr : e.title, detail: (this.settings.language === 'ar' && e.detailAr ? e.detailAr : e.detail) ?? '', image: e.image };
+    const e = [...(this.content?.achievements ?? []), ...(this.content?.challenges ?? [])].find(x => 'pack:' + x.id === key); if (e) return { key, title: this.settings.language === 'ar' && e.title_ar ? e.title_ar : e.title, detail: (this.settings.language === 'ar' && e.detail_ar ? e.detail_ar : e.detail) ?? '', image: e.image };
     const x = this.feats().find(y => y.key === key); if (x) return x; const p = /^subject-(\d+)-(.+)$/.exec(key), s = p && this.subject(p[2]); return s ? { key, title: line([s.name, Fmt.duration(+p[1] * 3600)]), detail: '', of: s.id } : null;
+  },
+  // MARK: achievements and challenges that came in a content file, on the iPad
+
+  /** The timed ones that are running today. */
+  activeChallenges(now = clock.now()) { const d = stamp(now); return (this.content?.challenges ?? []).filter(g => (!g.from || g.from <= d) && (!g.to || d <= g.to)); },
+  /** Where he stands on one of them, in the unit of its target. */
+  goalProgress(g) {
+    const from = g.from ? fromStamp(g.from) : -Infinity, to = g.to ? addDays(fromStamp(g.to), 1) : Infinity, s0 = g.subject ? this.subjects.find(s => low(s.name) === low(g.subject)) : null; if (g.subject && !s0) return 0; const inside = x => x >= from && x < to, l = this.awardSessions.filter(s => inside(s._s) && (!s0 || s.subjectID === s0.id)), days = new Map(); for (const s of l) days.set(dayOf(s._s), (days.get(dayOf(s._s)) ?? 0) + s.activeSeconds); const cups = this.coffee.filter(c => inside(ms(c.date))), awards = k => this.achievements.filter(a => a.key === k && inside(ms(a.date))).length;
+    switch (g.metric) {
+      case 'totalHours': return sum(l, s => s.activeSeconds) / 3600; case 'dayHours': return max([...days.values()]) / 3600; case 'weekHours': { const w = new Map(); for (const s of l) { const k = week(s._s).start; w.set(k, (w.get(k) ?? 0) + s.activeSeconds); } return max([...w.values()]) / 3600; } case 'sessionHours': return max(l.map(s => s.activeSeconds)) / 3600;
+      case 'streakDays': return this.longestStreak(days); case 'daysStudied': return [...days.values()].filter(v => v >= 900).length; case 'slides': return sum(l, slides); case 'pages': return sum(l, s => s.pagesDone ?? 0); case 'coffeeTotal': return Math.max(0, sum(cups, c => c.delta ?? 1)); case 'coffeeDay': { const d = new Map(); for (const c of cups) d.set(dayOf(ms(c.date)), (d.get(dayOf(ms(c.date))) ?? 0) + (c.delta ?? 1)); return max([...d.values()]); }
+      case 'lessonsDone': return this.lessons.filter(p => p.doneAt && inside(ms(p.doneAt)) && (!s0 || p.subjectID === s0.id)).length; case 'committeesDone': return awards('committee-done'); case 'challengesDone': return awards('daily-challenge');
+      case 'startedBeforeHour': return l.some(s => s.activeSeconds >= 600 && hour(s._s) < g.target) ? g.target : 0; case 'startedAfterHour': return l.some(s => s.activeSeconds >= 600 && hour(s._s) >= g.target) ? g.target : 0; default: return 0;
+    }
   },
   /** Checks every rule and writes down what is new. A countdown stopped before the bell counts as time, but never here. */
   evaluate(announce, justDone = false, now = clock.now()) {
@@ -168,7 +182,7 @@ const more = {
     const bells = earned.filter(finishedCountdown); if (bells.length) unlock('bell-1'); if (bells.some(s => (finishedLength(s) ?? 0) >= 5400)) unlock('bell-90'); if (bells.length >= 25) unlock('bell-25'); if (earned.some(s => s.activeSeconds >= 10800)) unlock('marathon'); const cups = [...this.cupsByDay().values()]; if (sum(cups) > 0) unlock('coffee-first'); if (max(cups) >= 4) unlock('coffee-4');
     for (const p of this.lessons) if (isDone(p) && !p.dropped) unlock('lesson-done', p.id, announce && justDone); for (const c of this.committees) { const l = this.lessons.filter(p => p.committeeID === c.id && counts(p)); if (l.length >= 3 && l.every(isDone)) unlock('committee-done', c.id); }
     const ch = this.challenge(now); if (ch && this.challengeDone(ch, now)) unlock('daily-challenge', ch.day); if (ch?.quests?.length) { for (const q of ch.quests) if (this.questProgress(q, ch, now) >= q.target) unlock(QUEST + q.kind, ch.day, announce && !(q.kind === 'lessons' || (q.kind === 'hours' && !ch.lessonIDs.length))); if (ch.quests.every(q => this.hasAward(QUEST + q.kind, ch.day))) unlock('quest-day', ch.day); if (this.times('quest-day') >= 7) unlock('quest-7'); }
-    const goal = (this.settings.weeklyGoalHours ?? 30) * 3600; if (goal > 0 && this.awardWeek(now) >= goal) unlock('weekly-challenge', stamp(week(now).start)); for (const x of this.feats(now)) if (x.value >= x.target) unlock(x.key);
+    const goal = (this.settings.weeklyGoalHours ?? 30) * 3600; if (goal > 0 && this.awardWeek(now) >= goal) unlock('weekly-challenge', stamp(week(now).start)); for (const x of this.feats(now)) if (x.value >= x.target) unlock(x.key); for (const g of [...(this.content?.achievements ?? []), ...(this.content?.challenges ?? [])]) if (g.target > 0 && this.goalProgress(g) >= g.target) unlock('pack:' + g.id);
     if (!fresh.length) return; this.write(fresh.map(achievement => ({ achievement }))); this.save();
   },
 
