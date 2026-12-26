@@ -1,0 +1,17 @@
+// Shapes out of one file, each drawn as often as it is needed in a single go. All of them share the same corners in memory.
+import * as THREE from 'three';
+/** What stands in front of every painter that draws from a stock: where the thing stands, how it is turned, how big it is, its colour. */
+export const STOCK = /* glsl */`
+in vec4 iA,iB,iC; // x y z turn | size wide tilt-x tilt-z | colour, built
+mat3 stand(){ float c=cos(iA.w),s=sin(iA.w); mat3 m=mat3(c,0.,-s,0.,1.,0.,s,0.,c); if(abs(iB.z)+abs(iB.w)>.0005){ float a=cos(iB.z),b=sin(iB.z),d=cos(iB.w),e=sin(iB.w); m=m*mat3(1.,0.,0.,0.,a,b,0.,-b,a)*mat3(d,e,0.,-e,d,0.,0.,0.,1.); } return m; }
+vec3 placed(mat3 m,vec3 p){ return iA.xyz+m*(p*vec3(iB.x*iB.y,iB.x,iB.x)); }
+`;
+export class Stock {
+  constructor(attributes, index, shapes, material, depth, group) { this.at = attributes; this.index = index; this.sets = {}; this.material = material; this.depth = depth; this.group = group ?? new THREE.Group(); this.live = []; for (const [name, s] of Object.entries(shapes)) this.sets[name] = s.lod.map(([a, n]) => ({ a, n, m: null, b: null, k: 0, cap: 0 })); }
+  open(s) { const cap = s.cap = Math.max(16, s.cap * 2), was = s.b?.array; const b = s.b = new THREE.InstancedInterleavedBuffer(new Float32Array(cap * 12), 12, 1); b.setUsage(THREE.DynamicDrawUsage); if (was) b.array.set(was); const g = new THREE.InstancedBufferGeometry(); for (const [k, v] of Object.entries(this.at)) g.setAttribute(k, v); g.setIndex(this.index); g.setDrawRange(s.a, s.n); ['iA', 'iB', 'iC'].forEach((k, i) => g.setAttribute(k, new THREE.InterleavedBufferAttribute(b, 4, i * 4))); if (s.m) { s.m.geometry.dispose(); s.m.geometry = g; } else { s.m = new THREE.Mesh(g, this.material); s.m.frustumCulled = false; s.m.matrixAutoUpdate = false; s.m.userData.shade = this.depth; if (this.depth) s.m.layers.enable(1); this.group.add(s.m); this.live.push(s); } }
+  begin() { for (const s of this.live) s.k = 0; }
+  draw(name, lod, x, y, z, turn, size = 1, wide = 1, tx = 0, tz = 0, r = 1, g = 1, b = 1, a = 1) { const l = this.sets[name], s = l[lod < l.length ? lod : l.length - 1]; if (s.k >= s.cap) this.open(s); const v = s.b.array, i = s.k++ * 12; v[i] = x; v[i + 1] = y; v[i + 2] = z; v[i + 3] = turn; v[i + 4] = size; v[i + 5] = wide; v[i + 6] = tx; v[i + 7] = tz; v[i + 8] = r; v[i + 9] = g; v[i + 10] = b; v[i + 11] = a; }
+  end() { for (const s of this.live) { s.m.geometry.instanceCount = s.k; s.m.visible = s.k > 0; if (s.k) { s.b.clearUpdateRanges(); s.b.addUpdateRange(0, s.k * 12); s.b.needsUpdate = true; } } }
+}
+/** Reads corners of 24 bytes (place, normal, one byte, picture place, four bytes) into shared attributes. */
+export function corners(b, n, split) { const dv = new DataView(b), p = new Float32Array(n * 3), nn = new Int8Array(n * 4), u = new Float32Array(n * 2), k = new Uint8Array(n * 4), half = THREE.DataUtils.fromHalfFloat; for (let i = 0; i < n; i++) { const o = i * 24; for (let q = 0; q < 3; q++) { p[i * 3 + q] = dv.getFloat32(o + q * 4, true); nn[i * 4 + q] = dv.getInt8(o + 12 + q); } u[i * 2] = half(dv.getUint16(o + 16, true)); u[i * 2 + 1] = half(dv.getUint16(o + 18, true)); if (split) { k[i * 4] = dv.getUint8(o + 15); k[i * 4 + 1] = dv.getUint8(o + 20); k[i * 4 + 2] = dv.getUint8(o + 21); } else for (let q = 0; q < 4; q++) k[i * 4 + q] = dv.getUint8(o + 20 + q); } return { position: new THREE.BufferAttribute(p, 3), normal: new THREE.BufferAttribute(nn, 4, true), uvs: new THREE.BufferAttribute(u, 2), kind: new THREE.BufferAttribute(k, 4) }; }

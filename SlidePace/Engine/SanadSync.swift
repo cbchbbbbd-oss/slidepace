@@ -29,6 +29,16 @@ struct SanadSession: Codable, Equatable {
     var files: [File]? = nil
     /// How long the app expected it to take, when it ran by your own pace.
     var expected_minutes: Double? = nil
+    /// Every stop: when, how long, what for.
+    var pauses: [Pause]? = nil
+    /// Several subjects on one clock share this.
+    var sitting_id: String? = nil
+
+    struct Pause: Codable, Equatable {
+        var start: String
+        var minutes: Double
+        var reason: String?
+    }
 
     struct File: Codable, Equatable {
         var name: String
@@ -62,6 +72,8 @@ struct SanadSession: Codable, Equatable {
             completed = s.finishedCountdown
         }
         method = s.method
+        pauses = s.pauses.map { $0.map { Pause(start: Fmt.iso.string(from: $0.start), minutes: ($0.seconds / 6).rounded() / 10, reason: $0.reason) } }
+        sitting_id = s.sitting?.id.uuidString
         expected_minutes = s.expectedSeconds.map { (Double($0) / 6).rounded() / 10 }
         if let parts = s.parts {
             files = zip(parts, s.shares).map { p, share in File(name: p.name, slides_planned: p.pages, slides_done: p.done, finished: p.finished, active_minutes: (share.seconds / 6).rounded() / 10) }

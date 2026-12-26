@@ -100,6 +100,15 @@ jobs:
           grep -E "Test Case .*(passed|failed|skipped)|error:|\*\* " "$OUT/logs/20-tests.log" | tail -150 || true
           exit $rc
 
+      - name: What the system says about the card on the Lock Screen
+        if: ${{ !cancelled() && contains(fromJSON(inputs.shard).tests, 'OutsideUITests') }}
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          xcrun simctl spawn "$UDID" log show --last 20m --info --style compact --predicate '(process == "chronod" OR process == "liveactivitiesd" OR process BEGINSWITH "SlidePaceWidgets" OR subsystem CONTAINS[c] "activitykit" OR subsystem CONTAINS[c] "chrono" OR subsystem CONTAINS[c] "widgetkit") AND (eventMessage CONTAINS[c] "slidepace" OR eventMessage CONTAINS[c] "image" OR eventMessage CONTAINS[c] "archiv" OR eventMessage CONTAINS[c] "too large")' > /tmp/card.log 2>&1 || true
+          grep -i -E "error|fail|too large|image|archiv|budget|exceed" /tmp/card.log | tail -n 400 > "$OUT/logs/60-card.log" || true
+          tail -n 600 /tmp/card.log > "$OUT/logs/61-card-all.log" || true
+
       - name: Screenshots in Arabic
         id: arabic
         if: ${{ !cancelled() && fromJSON(inputs.shard).shots }}
