@@ -45,8 +45,12 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 !define MUI_HEADERIMAGE_UNBITMAP_STRETCH AspectFitHeight
 !define MUI_HEADERIMAGE_RIGHT
 
+; Whoever has SlidePace already has said yes before: the new version asks nothing, takes the place of the old one and opens.
+Var Again
+
 !define MUI_WELCOMEPAGE_TITLE "$(HELLO)"
 !define MUI_WELCOMEPAGE_TEXT "$(HELLOTEXT)"
+!define MUI_PAGE_CUSTOMFUNCTION_PRE NotAgain
 !define MUI_PAGE_CUSTOMFUNCTION_SHOW HelloShow
 !insertmacro MUI_PAGE_WELCOME
 !define MUI_PAGE_HEADER_TEXT "$(WORK)"
@@ -59,6 +63,7 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 !define MUI_FINISHPAGE_RUN
 !define MUI_FINISHPAGE_RUN_TEXT "$(OPENIT)"
 !define MUI_FINISHPAGE_RUN_FUNCTION OpenIt
+!define MUI_PAGE_CUSTOMFUNCTION_PRE NotAgain
 !insertmacro MUI_PAGE_FINISH
 
 !define MUI_WELCOMEPAGE_TITLE "$(BYE)"
@@ -105,6 +110,22 @@ Function .onInit
   ${OrIfNot} ${AtLeastWin10}
     MessageBox MB_OK|MB_ICONINFORMATION "$(TOOOLD)" /SD IDOK
     Abort
+  ${EndIf}
+  ReadRegStr $0 HKCU "Software\SlidePace" "InstallLocation"
+  ${If} $0 != ""
+  ${AndIf} ${FileExists} "$0\SlidePace.exe"
+    StrCpy $Again 1
+  ${EndIf}
+FunctionEnd
+Function NotAgain
+  ${If} $Again == 1
+    Abort
+  ${EndIf}
+FunctionEnd
+Function .onInstSuccess
+  ${If} $Again == 1
+  ${AndIfNot} ${Silent}
+    Call OpenIt
   ${EndIf}
 FunctionEnd
 Function HelloShow

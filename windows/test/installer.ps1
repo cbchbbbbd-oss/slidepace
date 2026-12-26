@@ -33,8 +33,13 @@ must (Test-Path "$data") 'it has a place for the records'
 function cpu { (Get-Process SlidePace -ErrorAction SilentlyContinue | Measure-Object -Property CPU -Sum).Sum }
 Start-Sleep 25; $c = cpu; Start-Sleep 20; $busy = ((cpu) - $c) / 20 * 100; $mem = (Get-Process SlidePace | Measure-Object -Property WorkingSet64 -Sum).Sum / 1MB; say ("at rest: {0:N1} % of one core, {1:N0} MB" -f $busy, $mem); must ($busy -lt 12) 'at rest it leaves the laptop alone'
 
-# 2: over the running program, without pages; what he studied stays
-$mark = "$data\ledger.jsonl"; if (-not (Test-Path $mark)) { Set-Content $mark '' }; $before = (Get-FileHash $mark).Hash
+# 2: a new version over the running program, opened like he opens it: it asks nothing and opens SlidePace again; what he studied stays
+$mark = "$data\ledger.jsonl"; if (-not (Test-Path $mark)) { Set-Content $mark '' }; $before = (Get-FileHash $mark).Hash; $was = @(Get-Process SlidePace).Id
+$p = Start-Process $setup -PassThru; $h = window 'SlidePace'; must ($h -ne [IntPtr]::Zero) 'the new version opens'; Start-Sleep 2; if ([W]::IsWindow($h)) { look 'installer-again' $h }
+for ($i = 0; $i -lt 480 -and -not $p.HasExited; $i++) { Start-Sleep -Milliseconds 500 }; must ($p.HasExited) 'it asks nothing'; must ($p.ExitCode -eq 0) 'and comes to a good end'
+for ($i = 0; $i -lt 60 -and @(Get-Process SlidePace -ErrorAction SilentlyContinue).Count -eq 0; $i++) { Start-Sleep -Milliseconds 500 }; Start-Sleep 6; $is = @(Get-Process SlidePace -ErrorAction SilentlyContinue).Id; must ($is.Count -gt 0) 'the new version opens by itself'; must (@($is | Where-Object { $was -contains $_ }).Count -eq 0) 'and it is the new one'; must ((Get-FileHash $mark).Hash -eq $before) 'the records did not change'; look 'installed-again' $null
+
+# and once more without any window
 $p = Start-Process $setup '/S' -PassThru; must ($p.WaitForExit(240000)) 'a second time over the running program'; must ($p.ExitCode -eq 0) 'without trouble'
 must (@(Get-Process SlidePace -ErrorAction SilentlyContinue).Count -eq 0) 'the running program closed by itself'; must ((Get-FileHash $mark).Hash -eq $before) 'the records did not change'
 Remove-Item "$([Environment]::GetFolderPath('Desktop'))\SlidePace.lnk"; $p = Start-Process $setup '/S' -PassThru; $p.WaitForExit(240000) | Out-Null; must (-not (Test-Path "$([Environment]::GetFolderPath('Desktop'))\SlidePace.lnk")) 'the picture he took off the desktop does not come back'
