@@ -110,6 +110,14 @@ struct RootView: View {
         .onReceive(store.objectWillChange.debounce(for: .seconds(1.5), scheduler: RunLoop.main)) { _ in
             WidgetSync.publish(store: store, settings: settings)
         }
+        // while the app is in front the laptop and the iPad tell each other at once what was changed
+        .task(id: scenePhase == .active) {
+            guard scenePhase == .active else { return }
+            while !Task.isCancelled {
+                await RelaySync.shared.pulse(store: store, settings: settings)
+                try? await Task.sleep(for: .seconds(2))
+            }
+        }
         .task {
             // a session that was running when the iPad closed the app opens again by itself
             if activeSession == nil, let c = SessionController.takeWaiting(store: store, settings: settings) { activeSession = c }
@@ -143,7 +151,7 @@ struct RootView: View {
     private func syncEverything() async {
         if RelaySync.shared.pending { await RelaySync.shared.send(store: store, settings: settings, force: true) }
         // what was studied on the laptop comes in first, so that the next copy to Drive holds both
-        if await RelaySync.shared.collectLaptop(store: store) != nil { await RelaySync.shared.send(store: store, settings: settings, force: true) }
+        if await RelaySync.shared.collectLaptop(store: store, settings: settings) != nil { await RelaySync.shared.send(store: store, settings: settings, force: true) }
         await RelaySync.shared.fetchContent(store: store)
         await RelaySync.shared.fetchBooks(store: store)
         if let url = URL(string: settings.contentURL.trimmed), !settings.contentURL.trimmed.isEmpty {

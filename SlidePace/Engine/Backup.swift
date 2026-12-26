@@ -23,6 +23,9 @@ struct Backup: Codable {
     /// The books you read, and every time you sat down with one. Their pictures lie beside this file, one file for each book.
     var books: [Book]? = nil
     var readings: [Reading]? = nil
+    /// Everything that can change, field by field, with the hour it was said (see `Twin`). 1: whoever wrote this knows about it.
+    var twin: Int? = nil
+    var edits: TwinWords? = nil
 
     static let fileName = "SlidePace-backup.json"
 
@@ -100,15 +103,15 @@ extension AppSettings {
 }
 
 extension Store {
-    func makeBackup(settings: [String: String]) -> Backup {
+    func makeBackup(settings: [String: String], edits: TwinWords? = nil) -> Backup {
         Backup(subjects: subjects, sessions: sessions, notes: notes, committees: committees, currentCommitteeID: currentCommitteeID,
                lessons: lessons, coffee: coffee, achievements: achievements, dailyChallenges: dailyChallenges, settings: settings,
-               content: ContentStore.shared.packWithImages(), books: books.isEmpty ? nil : books, readings: readings.isEmpty ? nil : readings)
+               content: ContentStore.shared.packWithImages(), books: books.isEmpty ? nil : books, readings: readings.isEmpty ? nil : readings, twin: edits == nil ? nil : 1, edits: edits)
     }
 
-    func backupData(settings: [String: String]) throws -> Data {
+    func backupData(settings: [String: String], edits: TwinWords? = nil) throws -> Data {
         let e = Store.makeEncoder(pretty: true)
-        return try e.encode(makeBackup(settings: settings))
+        return try e.encode(makeBackup(settings: settings, edits: edits))
     }
 
     nonisolated static func decodeBackup(_ data: Data) throws -> Backup {

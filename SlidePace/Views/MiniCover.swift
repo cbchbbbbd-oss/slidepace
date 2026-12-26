@@ -6,17 +6,15 @@ import UIKit
 enum MiniCover {
     /// What is printed on it, gathered before the drawing leaves the main thread.
     struct Words: Sendable {
-        var name: String, other: String, month: String, volume: String, cloth: String, arabic: Bool
+        var name: String, month: String, volume: String, cloth: String
+        private static let months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 
+        /// What is printed on the months is English, whatever language the app speaks.
         init(_ b: MonthBook) {
-            arabic = Lang.isArabic
-            let e = b.entry
-            name = e.map { Lang.isArabic ? $0.ar : $0.en } ?? b.title
-            other = e.map { Lang.isArabic ? $0.en : $0.ar } ?? ""
-            month = b.title
-            volume = Lang.isArabic ? "المجلد \(b.volume)" : "Volume \(Self.roman(b.volume))"
-            cloth = e?.cloth ?? "#1b2a50"
-            if !arabic { name = name.uppercased(); month = month.uppercased(); volume = volume.uppercased() }
+            month = "\(Self.months[max(0, min(11, b.month - 1))]) \(b.year)".uppercased()
+            name = b.entry?.en.uppercased() ?? month
+            volume = "VOLUME \(Self.roman(b.volume))"
+            cloth = b.entry?.cloth ?? "#1b2a50"
         }
         static func roman(_ n: Int) -> String {
             var n = max(1, n), out = ""
@@ -72,7 +70,7 @@ enum MiniCover {
                 l.sort(by: >)
                 rows.append(l.prefix(5).reduce(0, +) / 5)
             }
-            let usual = max(0.001, rows.sorted()[rows.count / 2])
+            let usual = max(0.05, rows.sorted()[rows.count / 2])
             var end = 1.0
             for y in Int((Double(h) * 0.05).rounded())..<max(1, rows.count - 2) where rows[y] > usual * 0.42 && rows[y + 1] > usual * 0.42 { end = Double(y) / Double(h); break }
             self.h = h; px = b; self.rows = rows; self.usual = usual; self.end = end
@@ -105,21 +103,21 @@ enum MiniCover {
             g.setFillColor(cloth.color())
             g.fill(CGRect(x: 0, y: 0, width: W, height: H))
             // the name, as large as it can be, in lines of nearly the same length
-            let face = t.arabic ? "SPReemKufi-SemiBold" : "SPCinzel-Bold"
+            let face = "SPCinzel-Bold", small = face
             func wide(_ s: String, _ font: String, _ z: Double) -> Double { Double((s as NSString).size(withAttributes: [.font: font_(font, z)]).width) }
             func wrap(_ max: Double, _ z: Double) -> [String] {
                 var out: [String] = [], line = ""
                 for w in t.name.split(separator: " ").map(String.init) { let next = line.isEmpty ? w : line + " " + w; if !line.isEmpty, wide(next, face, z) > max { out.append(line); line = w } else { line = next } }
                 return line.isEmpty ? out : out + [line]
             }
-            var s = 106.0, lines = wrap(690, s)
-            while s >= 40, lines.count > 3 || Double(lines.count) * s * 1.06 >= 246 || lines.contains(where: { wide($0, face, s) > 694 }) { s -= 2; lines = wrap(690, s) }
+            var s = 112.0, lines = wrap(690, s)
+            while s >= 40, lines.count > 3 || Double(lines.count) * s * 1.06 >= 270 || lines.contains(where: { wide($0, face, s) > 694 }) { s -= 2; lines = wrap(690, s) }
             if lines.count > 1 { for q in stride(from: 669.0, to: 276, by: -20.7) { let l = wrap(q, s); guard l.count == lines.count, !l.contains(where: { wide($0, face, s) > 690 }) else { break }; lines = l } }
-            let y0 = lines.count > 2 ? 100.0 : lines.count > 1 ? 108 : 124, y1 = y0 + s * (0.90 + Double(lines.count - 1) * 1.06), y2 = y1 + 60
+            let y0 = lines.count > 2 ? 102.0 : lines.count > 1 ? 114 : 132, y1 = y0 + s * (0.90 + Double(lines.count - 1) * 1.06), y2 = y1 + 40
             var bright = false, dark = deep
             if let picture, let sky = Sky(picture) {
                 let k = max(W / Double(picture.width), H / Double(picture.height)), w = Double(picture.width) * k, h = Double(picture.height) * k
-                let down = sky.end > 0.10 ? min(140, max(0, y2 + 34 - sky.end * h)) : 0, x = (W - w) / 2, image = UIImage(cgImage: picture)
+                let down = sky.end > 0.10 ? min(140, max(H - h, y2 + 34 - sky.end * h)) : 0, x = (W - w) / 2, image = UIImage(cgImage: picture)
                 if down > 0 { g.saveGState(); g.clip(to: CGRect(x: 0, y: 0, width: W, height: down + 2)); g.translateBy(x: 0, y: down); g.scaleBy(x: 1, y: -1); image.draw(in: CGRect(x: x, y: 0, width: w, height: h)); g.restoreGState() }
                 image.draw(in: CGRect(x: x, y: down, width: w, height: h))
                 let z = sky.part((y0 - down) / h, (y2 - down) / h), e = y2 / H
@@ -135,7 +133,7 @@ enum MiniCover {
                 }
             }
             // labels of cloth on the frame
-            let paint: [(CGFloat, Ink)] = Self.gold, small = t.arabic ? "SPAlexandria-SemiBold" : "SPCinzel-Bold"
+            let paint: [(CGFloat, Ink)] = Self.gold
             let monthWide: Double = wide(t.month, small, 25) + Double(t.month.count * 7) + 92
             let volumeWide: Double = wide(t.volume, small, 21) + Double(t.volume.count * 6) + 78
             typealias Label = (y: Double, w: Double, h: Double, says: String, size: Double, track: Double)
@@ -153,12 +151,21 @@ enum MiniCover {
                 fill(g, [(0, cloth.mix(Ink(255, 235, 200), 0.10)), (1, cloth.mix(Ink(0, 0, 0), 0.34))], from: y - l.h / 2, to: y + l.h / 2)
                 g.restoreGState()
                 stroke(g, p, 3.2 * fine, paint)
-                if width >= 110 { write(g, l.says, small, l.size, at: y + l.size * 0.36, track: t.arabic ? 0 : l.track, colors: paint, from: y - 20, to: y + 20, under: Ink(0, 0, 0).color(0.5), most: l.w - 40) }
+                if width >= 110 { write(g, l.says, small, l.size, at: y + l.size * 0.36, track: l.track, colors: paint, from: y - 20, to: y + 20, under: Ink(0, 0, 0).color(0.5), most: l.w - 40) }
             }
-            // the name, and below it the same in the other language
+            // the name, and a thin rule below it
             let ink: [(CGFloat, Ink)] = bright ? [(0, dark.mix(Ink(255, 255, 255), 0.13)), (1, dark)] : [(0, Ink("#fff6e0")), (0.5, Ink("#ecc98a")), (1, Ink("#cfa455"))], edge = bright ? Ink(255, 252, 244).color(0.62) : Ink(8, 4, 2).color(0.75)
             for (i, l) in lines.enumerated() { write(g, l, face, s, at: y0 + s * (0.90 + Double(i) * 1.06), colors: ink, from: y0 - 20, to: y2 + 10, under: edge, most: 694) }
-            if width >= 80, !t.other.isEmpty { write(g, t.other, t.arabic ? "SPFraunces-SemiBold" : "SPReemKufi-SemiBold", 34, at: y2, colors: ink, from: y0 - 20, to: y2 + 10, under: edge, most: 640) }
+if width >= 80 {
+                let y = y2 - 4, p = UIBezierPath(), t = fine * 1.4
+                for q in [-1.0, 1.0] { p.move(to: CGPoint(x: m + q * 15, y: y - t)); p.addLine(to: CGPoint(x: m + q * 125, y: y)); p.addLine(to: CGPoint(x: m + q * 15, y: y + t)); p.close() }
+                p.move(to: CGPoint(x: m, y: y - 7.1)); p.addLine(to: CGPoint(x: m + 7.1, y: y)); p.addLine(to: CGPoint(x: m, y: y + 7.1)); p.addLine(to: CGPoint(x: m - 7.1, y: y)); p.close()
+                g.saveGState()
+                g.addPath(p.cgPath)
+                g.clip()
+                fill(g, ink, from: y0 - 20, to: y2 + 10)
+                g.restoreGState()
+            }
         }
     }
 

@@ -125,17 +125,17 @@ enum LibraryData {
             if let e = b.emblem { d["emblem"] = e }
             if let r = b.ratio { d["ratio"] = r }
             if let t = b.done { d["done"] = ms(t) }
-            if let p = BookPictures.path(b, .front) { d["front"] = p }
-            if let p = BookPictures.path(b, .spine) { d["spine"] = p }
+            for s in BookPictures.Side.allCases { if let p = BookPictures.path(b, s) { d[s.rawValue] = p } }
             d["r"] = store.readings(of: b.id).filter { $0.startedAt < now }.map { r -> [Any] in [ms(r.startedAt), ms(max(r.endedAt, r.startedAt.addingTimeInterval(1))), Int(r.seconds.rounded()), r.from.map { $0 as Any } ?? NSNull(), r.to.map { $0 as Any } ?? NSNull(), r.note] }
             return d
         }
         // what he has won stands beside the months, also what he won before there were books
         data["things"] = store.achievements.compactMap { a -> [String: Any]? in
             guard a.date <= now, let i = AchievementInfo.info(a.key), let image = i.image, Art.has(image) else { return nil }
-            return ["title": Lang.t(i.title), "icon": image, "at": ms(a.date)]
+            return ["key": a.key, "title": Lang.t(i.title), "icon": image, "at": ms(a.date)]
         }
         all["data"] = data
+        all["places"] = settings.shelf.mapValues(\.json)
         if let gate { all["gate"] = gate }
         if open == LibraryBell.addBook { all["add"] = true; all["side"] = 1 } else if let open { all["open"] = open; if UUID(uuidString: open) != nil { all["side"] = 1 } }
         return (try? JSONSerialization.data(withJSONObject: all)) ?? Data("{}".utf8)

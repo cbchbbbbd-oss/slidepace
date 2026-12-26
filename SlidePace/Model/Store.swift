@@ -271,6 +271,34 @@ final class Store: ObservableObject {
         appendLines(lines)
     }
 
+    /// How long the journal is by now. It only ever grows.
+    var journalSize: UInt64 { ((try? FileManager.default.attributesOfItem(atPath: ledgerURL.path))?[.size] as? NSNumber)?.uint64Value ?? 0 }
+    /// Everything that was written into the journal after its first `size` bytes, the newest version of each. nil: the journal is not that long.
+    func journal(since size: UInt64) -> Backup? {
+        guard let h = try? FileHandle(forReadingFrom: ledgerURL), journalSize >= size else { return size == 0 ? Backup(subjects: subjects, sessions: [], notes: [], committees: [], lessons: [], coffee: [], achievements: [], dailyChallenges: [], settings: [:]) : nil }
+        defer { try? h.close() }
+        try? h.seek(toOffset: size)
+        let text = String(decoding: (try? h.readToEnd()) ?? Data(), as: UTF8.self), dec = Store.makeDecoder()
+        var b = Backup(subjects: subjects, sessions: [], notes: [], committees: [], lessons: [], coffee: [], achievements: [], dailyChallenges: [], settings: [:])
+        var committees: [UUID: Committee] = [:], lessons: [UUID: PlannedLesson] = [:], books: [UUID: Book] = [:], readings: [Reading] = []
+        for line in text.split(separator: "\n") {
+            guard let l = try? dec.decode(LedgerLine.self, from: Data(line.utf8)) else { continue }
+            if let s = l.session { b.sessions.append(s) }
+            if let n = l.note { b.notes.append(n) }
+            if let c = l.coffee { b.coffee.append(c) }
+            if let a = l.achievement { b.achievements.append(a) }
+            if let c = l.committee { committees[c.id] = c }
+            if let p = l.lesson { lessons[p.id] = p }
+            if let k = l.book { books[k.id] = k }
+            if let r = l.reading { readings.append(r) }
+        }
+        b.committees = committees.values.sorted { $0.createdAt < $1.createdAt }
+        b.lessons = lessons.values.sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
+        b.books = books.isEmpty ? nil : books.values.sorted { $0.added < $1.added }
+        b.readings = readings.isEmpty ? nil : readings
+        return b
+    }
+
     func appendLines(_ lines: [LedgerLine]) {
         let enc = Store.makeEncoder()
         var blob = Data()

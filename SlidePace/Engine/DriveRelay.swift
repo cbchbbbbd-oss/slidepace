@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import UIKit
 
@@ -13,7 +14,11 @@ struct DriveRelay {
         let error: String?
         let content: String?
         let size: Int?
+        let files: [Entry]?
+        let updated: String?
     }
+    /// A file in the folder, and when it was written last.
+    struct Entry: Decodable { let name: String; let updated: String }
 
     struct Failure: LocalizedError {
         let message: String
@@ -43,6 +48,11 @@ struct DriveRelay {
         _ = try await call(["action": "save", "folder": folder, "name": name, "content": text, "keepDaily": keepDaily])
     }
 
+    /// What lies in the folder, and when each file was written last: one small question instead of fetching everything to see whether it changed.
+    func list(folder: String) async throws -> [String: String] {
+        Dictionary((try await call(["action": "list", "folder": folder, "name": "x"]).files ?? []).map { ($0.name, $0.updated) }, uniquingKeysWith: { max($0, $1) })
+    }
+
     func get(folder: String, name: String) async throws -> String {
         try await call(["action": "get", "folder": folder, "name": name]).content ?? ""
     }
@@ -60,6 +70,8 @@ final class RelaySync: ObservableObject {
     static let contentName = "SlidePace-content.json"
     /// What was studied on the laptop. It writes a file of its own, so neither of the two ever writes over the other.
     static let laptopName = "SlidePace-laptop.json"
+    /// What is new since the last full backup, small and quick, for the laptop.
+    static let quickName = "SlidePace-ipad.json"
 
     private static let urlKey = "relayURL"
     private static let tokenKey = "relayToken"
@@ -73,13 +85,33 @@ final class RelaySync: ObservableObject {
     @Published var status: String?
     @Published var error: String?
 
-    private let defaults: UserDefaults
+    let defaults: UserDefaults
     private let keychainPrefix: String
     var session: URLSession = .shared
     var pictures = OwnPictures()
     private var lastAttempt = Date.distantPast
     private var lastLook = Date.distantPast
     private static let laptopSeenKey = "relayLaptopSeen"
+
+    // The pair (see RelayPulse.swift)
+    /// Knows field by field what was said last, here or on the laptop.
+    lazy var twin = Twin(url: twinURL)
+    var twinURL: URL? = LaunchOptions.isUnitTest ? nil : Store.defaultDirectory.appendingPathComponent("twin.json")
+    /// The library lies open: it is told at once when something was moved on the laptop, or when a book came from there.
+    var placed: ([String: ShelfPlace]) -> Void = { _ in }
+    var arrived: () -> Void = {}
+    var listening: Set<AnyCancellable> = []
+    /// He has changed something, and it was not looked at yet.
+    var touched: Date?
+    var owed = false
+    var quickBusy = false
+    var quickSent = Date.distantPast
+    var nextSay = Date.distantPast
+    var nextLook = Date.distantPast
+    var failures = 0
+    var seenFiles: [String: String] = [:]
+    /// When the laptop's words came in last.
+    @Published var lastHeard: Date?
 
     init(defaults: UserDefaults = .standard, keychainPrefix: String = "") {
         self.defaults = defaults
@@ -95,7 +127,7 @@ final class RelaySync: ObservableObject {
     /// The token, read from the Keychain only when it is needed.
     var secretToken: String? { Keychain.get(keychainPrefix + RelaySync.tokenKey) }
 
-    private var relay: DriveRelay? {
+    var relay: DriveRelay? {
         guard let token = secretToken, !token.isEmpty,
               let url = URL(string: urlText.trimmed), url.scheme == "https" || ((LaunchOptions.isUITest || LaunchOptions.isUnitTest) && url.scheme == "http")
         else { return nil }
@@ -116,6 +148,7 @@ final class RelaySync: ObservableObject {
     func forget() {
         Keychain.delete(keychainPrefix + RelaySync.urlKey)
         Keychain.delete(keychainPrefix + RelaySync.tokenKey)
+        defaults.removeObject(forKey: RelaySync.ownedKey)
         urlText = ""
         hasToken = false
         status = nil
@@ -148,8 +181,11 @@ final class RelaySync: ObservableObject {
         isBusy = true
         defer { isBusy = false }
         do {
-            let backup = try store.backupData(settings: settings.backupValues().merging(["laptopSeen": String(laptopSeen), OwnPictures.key: OwnPictures.text(pictures.marks)]) { $1 })
+            try await own(store: store, settings: settings)
+            twin.scan(home(store, settings).side)
+            let size = store.journalSize, backup = try store.backupData(settings: settings.backupValues().merging(["laptopSeen": String(laptopSeen), OwnPictures.key: OwnPictures.text(pictures.marks)]) { $1 }, edits: twin.words)
             try await relay.save(folder: RelaySync.folder, name: RelaySync.backupName, text: String(decoding: backup, as: UTF8.self))
+            fullSize = size
             let log = StudyLog.csv(sessions: store.sessions, notes: store.notes, committees: store.committeeNames)
             try await relay.save(folder: RelaySync.folder, name: RelaySync.logName, text: log, keepDaily: false)
             await sendBooks(store: store)
@@ -180,6 +216,8 @@ final class RelaySync: ObservableObject {
             let fresh = store.sessions.isEmpty && store.coffee.isEmpty
             let r = store.merge(b)
             if fresh { settings.apply(backup: b.settings) }
+            if let e = b.edits { twin.absorb(e, home(store, settings).side) }
+            defaults.set(true, forKey: RelaySync.ownedKey)
             await fetchBooks(store: store)
             await fetchPictures(OwnPictures.listed(b.settings[OwnPictures.key]))
             error = nil
@@ -200,9 +238,9 @@ final class RelaySync: ObservableObject {
     func sendBooks(store: Store) async {
         guard let relay else { return }
         var sent = defaults.dictionary(forKey: RelaySync.booksKey) as? [String: String] ?? [:]
-        for b in store.books where b.front != nil || b.spine != nil {
+        for b in store.books where b.hasPictures {
             let p = BookParcel(b)
-            guard sent[b.id.uuidString] != p.mark, p.front != nil || p.spine != nil, let d = try? Store.makeEncoder().encode(p) else { continue }
+            guard sent[b.id.uuidString] != p.mark, !p.pictures.isEmpty, let d = try? Store.makeEncoder().encode(p) else { continue }
             // no connection: the next backup tries again
             guard (try? await relay.save(folder: RelaySync.folder, name: BookParcel.name(b.id), text: String(decoding: d, as: UTF8.self), keepDaily: false)) != nil else { return }
             sent[b.id.uuidString] = p.mark
@@ -217,8 +255,7 @@ final class RelaySync: ObservableObject {
         var n = 0
         for b in store.books where b.onShelf && BookPictures.lacks(b) {
             guard let text = try? await relay.get(folder: RelaySync.folder, name: BookParcel.name(b.id)), let p = try? Store.makeDecoder().decode(BookParcel.self, from: Data(text.utf8)), p.book.id == b.id else { continue }
-            if let d = p.front, UIImage(data: d) != nil { BookPictures.write(d, b.id, .front) }
-            if let d = p.spine, UIImage(data: d) != nil { BookPictures.write(d, b.id, .spine) }
+            for (side, d) in p.pictures where UIImage(data: d) != nil { BookPictures.write(d, b.id, side) }
             // an older parcel than the card: it is looked for again next time
             if p.mark == BookPictures.mark(b) { BookPictures.keep(b); n += 1 }
         }
@@ -228,8 +265,9 @@ final class RelaySync: ObservableObject {
 
     // MARK: Your own pictures
 
+    static let ownedKey = "relayOwned", fullKey = "relayJournalSent"
     private static let picturesKey = "relayPicturesSent"
-    private var sentPictures: [String: String] {
+    var sentPictures: [String: String] {
         get { defaults.dictionary(forKey: RelaySync.picturesKey) as? [String: String] ?? [:] }
         set { defaults.set(newValue, forKey: RelaySync.picturesKey) }
     }
@@ -287,14 +325,28 @@ final class RelaySync: ObservableObject {
 
     /// Adds what the laptop has written since the last look. Like every restore it only adds; a lecture ticked off there is ticked off here.
     @discardableResult
-    func collectLaptop(store: Store, force: Bool = false, now: Date = Date()) async -> Backup.Result? {
+    func collectLaptop(store: Store, settings: AppSettings? = nil, force: Bool = false, now: Date = Date()) async -> Backup.Result? {
         guard let relay, force || now.timeIntervalSince(lastLook) >= 60 else { return nil }
         lastLook = now
         guard let text = try? await relay.get(folder: RelaySync.folder, name: RelaySync.laptopName), !text.isEmpty else { return nil }
         let data = Data(text.utf8), mark = "\(data.count)-\(data.reduce(UInt64(5381)) { ($0 &* 33) ^ UInt64($1) })"
         // nothing new: nothing is written
         guard defaults.string(forKey: RelaySync.laptopSeenKey) != mark, let b = try? Store.decodeBackup(data) else { return nil }
+        // his own changes get their hour before the laptop's are looked at
+        let side = settings.map { home(store, $0).side }
+        if let side, b.edits != nil { twin.scan(side) }
         let r = store.merge(b), seen = laptopSeen
+        lastHeard = now
+        if let e = b.edits, let side {
+            defaults.set(mark, forKey: RelaySync.laptopSeenKey)
+            let quiet = store.quiet
+            store.quiet = true
+            twin.absorb(e, side)
+            store.quiet = quiet
+            if r.total > 0 { store.evaluateAchievements(announce: true) }
+            return r
+        }
+        // a laptop that still runs 1.0
         let changes = ((try? Store.makeDecoder().decode(LaptopFile.self, from: data))?.changes ?? []).filter { $0.at > seen }.sorted { $0.at < $1.at }
         for c in changes {
             let fields = Set(c.fields ?? [])

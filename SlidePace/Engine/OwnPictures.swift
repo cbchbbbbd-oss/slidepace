@@ -7,6 +7,8 @@ struct PictureParcel: Codable {
     var name: String
     var world: MyWorld?
     var files: [String: Data]
+    /// Which version of the picture this is, as the device says it that sent it.
+    var mark: String?
 
     static func file(_ name: String) -> String { "SlidePace-picture-\(name).json" }
     /// The script in Google takes nine million letters at once, and a picture written as letters is a third longer. A longer film stays on this iPad.
@@ -46,12 +48,16 @@ struct OwnPictures {
 
     /// nil when it is not there any more, or too long for Drive.
     func parcel(_ name: String) -> PictureParcel? {
-        if let u = cover(name) { return (try? Data(contentsOf: u)).map { PictureParcel(name: name, files: ["cover.jpg": $0]) } }
+        let mark = marks[name]
+        if let u = cover(name) { return (try? Data(contentsOf: u)).map { PictureParcel(name: name, files: ["cover.jpg": $0], mark: mark) } }
         guard let w = worlds.my(name) else { return nil }
         let folder = w.folder(in: worlds.directory), files = Dictionary(uniqueKeysWithValues: Self.parts.compactMap { p in (try? Data(contentsOf: folder.appendingPathComponent(p))).map { (p, $0) } })
         guard !files.isEmpty, files.values.reduce(0, { $0 + $1.count }) <= PictureParcel.most else { return nil }
-        return PictureParcel(name: name, world: w, files: files)
+        return PictureParcel(name: name, world: w, files: files, mark: mark)
     }
+
+    /// Thrown away on the other device.
+    func drop(_ name: String) { if let u = cover(name) { try? FileManager.default.removeItem(at: u) } else if let w = worlds.my(name) { worlds.delete(w) } }
 
     /// Lays a picture where it belongs. Only what really is a picture or a film gets in.
     func put(_ p: PictureParcel) -> Bool {

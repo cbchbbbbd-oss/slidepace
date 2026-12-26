@@ -53,10 +53,11 @@ final class AppSettings: ObservableObject {
         static let artStyle = "artStyle"
         static let scheduleOn = "scheduleOn"
         static let revisionSpeed = "revisionSpeed"
+        static let shelf = "shelfPlaces"
         static let all = [sound, repeatSeconds, autoFloat, sessionCard, bellBreaksThrough, countdownMinutes, pomodoroOn, restMinutes, rounds, roundsGoOn, ownWays, sheetKind, paceGoesPast, askAfterMinutes, callBackMinutes, ownReasons, ownerName, reviewOn, reviewHour, readBooks, weekStart, quickMode, keepAwake, webhookURL, webhookSecret, autoSend,
                           appearance, language, heatColor, dailyGoalHours, forestPush, forestAutoImport,
                           theme, plannedHours, plannedHoursDay, weeklyGoalHours, lessonHours, contentURL,
-                          worldOn, worldMotion, worldInSession, worldGrows, worldRests, artStyle, scheduleOn, revisionSpeed]
+                          worldOn, worldMotion, worldInSession, worldGrows, worldRests, artStyle, scheduleOn, revisionSpeed, shelf]
     }
 
     private let defaults: UserDefaults
@@ -138,6 +139,8 @@ final class AppSettings: ObservableObject {
     @Published var revisionSpeed: Double { didSet { defaults.set(revisionSpeed, forKey: Key.revisionSpeed) } }
     /// Optional https link to a content.json with extra achievements, challenges and quotes.
     @Published var contentURL: String { didSet { defaults.set(contentURL, forKey: Key.contentURL) } }
+    /// Where he put things in the library.
+    @Published var shelf: [String: ShelfPlace] { didSet { defaults.set(try? JSONEncoder().encode(shelf), forKey: Key.shelf) } }
     /// Hours to study this week (the weekly challenge).
     @Published var weeklyGoalHours: Int { didSet { defaults.set(weeklyGoalHours, forKey: Key.weeklyGoalHours) } }
     /// Hours a lesson / PDF takes before the app has learned your pace.
@@ -202,6 +205,7 @@ final class AppSettings: ObservableObject {
         revisionSpeed = defaults.object(forKey: Key.revisionSpeed) as? Double ?? 0
         weeklyGoalHours = defaults.object(forKey: Key.weeklyGoalHours) as? Int ?? 30
         contentURL = defaults.string(forKey: Key.contentURL) ?? ""
+        shelf = defaults.data(forKey: Key.shelf).flatMap { try? JSONDecoder().decode([String: ShelfPlace].self, from: $0) } ?? [:]
         defaultLessonHours = defaults.object(forKey: Key.lessonHours) as? Double ?? 3
         let goal = Double(defaults.object(forKey: Key.dailyGoalHours) as? Int ?? 6)
         if defaults.string(forKey: Key.plannedHoursDay) == AppSettings.dayStamp() {

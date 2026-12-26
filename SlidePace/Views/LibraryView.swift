@@ -42,7 +42,12 @@ struct LibraryScreen: View {
         .environment(\.colorScheme, .dark)
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
-        .onAppear { desk.store = store; desk.onClose = onClose; desk.onReadBook = onReadBook; desk.onRead = { LibraryBell.read($0, chapter: $1, settings: settings) } }
+        .onDisappear { RelaySync.shared.placed = { _ in }; RelaySync.shared.arrived = {} }
+        .onAppear {
+            // what is moved or added on the laptop is seen here at once
+            RelaySync.shared.placed = { [weak desk] in desk?.placed($0) }
+            RelaySync.shared.arrived = { [weak desk] in desk?.arrived() }
+            desk.store = store; desk.settings = settings; desk.onClose = onClose; desk.onReadBook = onReadBook; desk.onRead = { LibraryBell.read($0, chapter: $1, settings: settings) } }
         .photosPicker(isPresented: Binding(get: { desk.cover != nil && picked == nil && desk.choosing }, set: { if !$0 { desk.choosing = false } }), selection: $picked, matching: .images)
         .onChange(of: picked) { _, item in
             guard let item, let book = desk.cover else { return }
@@ -80,6 +85,7 @@ final class LibraryDesk: NSObject, ObservableObject, WKScriptMessageHandler, WKN
     var onRead: (String, Int) -> Void = { _, _ in }
     var onReadBook: (Book) -> Void = { _ in }
     weak var store: Store?
+    weak var settings: AppSettings?
     /// The last thing about his books that was said, for the tests.
     @Published private(set) var lastSaid = ""
     weak var page: WKWebView?
@@ -132,6 +138,7 @@ final class LibraryDesk: NSObject, ObservableObject, WKScriptMessageHandler, WKN
             lastSaid = "read \(b.title)"
             onReadBook(b)
         case "book": if let b = keepBook(m) { lastSaid = "book \(b.title)" }
+        case "places": if let settings, let l = m["places"] as? [String: Any] { settings.place(l); lastSaid = "places \(l.count)" }
         case "bookAway":
             guard let id = UUID(uuidString: m["id"] as? String ?? "") else { return }
             store?.takeOff(id)
@@ -204,9 +211,10 @@ final class LibraryDesk: NSObject, ObservableObject, WKScriptMessageHandler, WKN
         b.done = day("done")
         b.rating = min(5, max(0, d["rating"] as? Int ?? 0))
         b.words = String((d["words"] as? String ?? "").trimmed.prefix(600))
-        if m["bare"] as? Bool == true { b.front = nil; b.spine = nil } else {
+        if m["bare"] as? Bool == true { b.front = nil; b.spine = nil; b.back = nil } else {
             if let p = (m["front"] as? String).flatMap(Self.picture), UIImage(data: p) != nil, BookPictures.write(p, id, .front) { b.front = (store.book(id)?.front ?? 0) + 1 }
             if m["spineless"] as? Bool == true { b.spine = nil } else if let p = (m["spine"] as? String).flatMap(Self.picture), UIImage(data: p) != nil, BookPictures.write(p, id, .spine) { b.spine = (store.book(id)?.spine ?? 0) + 1 }
+            if m["backless"] as? Bool ?? true { b.back = nil } else if let p = (m["back"] as? String).flatMap(Self.picture), UIImage(data: p) != nil, BookPictures.write(p, id, .back) { b.back = (store.book(id)?.back ?? 0) + 1 }
         }
         b.gone = nil
         b.changed = Date()
@@ -238,6 +246,24 @@ final class LibraryDesk: NSObject, ObservableObject, WKScriptMessageHandler, WKN
             }
         }
     }
+
+    // MARK: What comes from the laptop while the library lies open
+
+    private var moved: [String: ShelfPlace] = [:]
+    /// Things that were put somewhere else there. All that come at once go to the pages in one word.
+    func placed(_ l: [String: ShelfPlace]) {
+        if moved.isEmpty { DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            let all = self.moved.mapValues(\.json)
+            self.moved = [:]
+            guard let d = try? JSONSerialization.data(withJSONObject: all) else { return }
+            self.page?.evaluateJavaScript("SPLibrary.places(\(String(decoding: d, as: UTF8.self)))") { _, _ in }
+            self.lastSaid = "moved \(all.count)"
+        } }
+        moved.merge(l) { $1 }
+    }
+    /// New books, new pictures, new prizes: the pages read their data once more, without closing.
+    func arrived() { page?.evaluateJavaScript("SPLibrary.again()") { _, _ in } }
 
     // MARK: Covers
 

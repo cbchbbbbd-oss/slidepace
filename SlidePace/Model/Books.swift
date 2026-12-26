@@ -17,9 +17,10 @@ struct Book: Codable, Identifiable, Hashable {
     var rating = 0
     /// One sentence about it, once it is finished.
     var words = ""
-    /// Which picture of its front and of its spine is meant. A new one gets the next number. nil: none.
+    /// Which picture of its front, of its spine and of its back is meant. A new one gets the next number. nil: none.
     var front: Int? = nil
     var spine: Int? = nil
+    var back: Int? = nil
     /// Taken off the shelf. What was read in it stays written down.
     var gone: Bool? = nil
     /// When the card was filled in last: the newer card counts.
@@ -47,6 +48,7 @@ struct Book: Codable, Identifiable, Hashable {
         words = try c.decodeIfPresent(String.self, forKey: .words) ?? ""
         front = try c.decodeIfPresent(Int.self, forKey: .front)
         spine = try c.decodeIfPresent(Int.self, forKey: .spine)
+        back = try c.decodeIfPresent(Int.self, forKey: .back)
         gone = try c.decodeIfPresent(Bool.self, forKey: .gone)
         changed = try c.decodeIfPresent(Date.self, forKey: .changed) ?? added
     }
@@ -171,10 +173,16 @@ extension Store {
     }
 }
 
-/// The pictures of your books: front and spine, as you cut them out.
+extension Book {
+    /// The number of the picture on this side; nil: there is none.
+    func number(_ s: BookPictures.Side) -> Int? { switch s { case .front: return front; case .spine: return spine; case .back: return back } }
+    var hasPictures: Bool { BookPictures.Side.allCases.contains { number($0) != nil } }
+}
+
+/// The pictures of your books: front, spine and back, as you cut them out.
 enum BookPictures {
     static var folder: URL { URL.applicationSupportDirectory.appendingPathComponent("Books", isDirectory: true) }
-    enum Side: String, CaseIterable { case front, spine }
+    enum Side: String, CaseIterable { case front, spine, back }
 
     static func file(_ id: UUID, _ s: Side) -> URL { folder.appendingPathComponent("\(id.uuidString)-\(s.rawValue).jpg") }
     static func has(_ id: UUID, _ s: Side) -> Bool { FileManager.default.fileExists(atPath: file(id, s).path) }
@@ -184,7 +192,7 @@ enum BookPictures {
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         return (try? d.write(to: file(id, s), options: .atomic)) != nil
     }
-    static func mark(_ b: Book) -> String { "\(b.front ?? 0).\(b.spine ?? 0)" }
+    static func mark(_ b: Book) -> String { "\(b.front ?? 0).\(b.spine ?? 0)" + (b.back.map { ".\($0)" } ?? "") }
     private static let key = "bookPictures"
     /// The pictures of this card are here now.
     static func keep(_ b: Book, defaults: UserDefaults = .standard) {
@@ -194,12 +202,12 @@ enum BookPictures {
     }
     /// The card speaks of pictures that are not here, or of newer ones.
     static func lacks(_ b: Book, defaults: UserDefaults = .standard) -> Bool {
-        guard b.front != nil || b.spine != nil else { return false }
-        return (b.front != nil && !has(b.id, .front)) || (b.spine != nil && !has(b.id, .spine)) || (defaults.dictionary(forKey: key) as? [String: String])?[b.id.uuidString] != mark(b)
+        guard b.hasPictures else { return false }
+        return Side.allCases.contains { b.number($0) != nil && !has(b.id, $0) } || (defaults.dictionary(forKey: key) as? [String: String])?[b.id.uuidString] != mark(b)
     }
     /// Where the pages of the library find it. The number changes with the picture.
     static func path(_ b: Book, _ s: Side) -> String? {
-        guard let n = s == .front ? b.front : b.spine, has(b.id, s) else { return nil }
+        guard let n = b.number(s), has(b.id, s) else { return nil }
         return "books/\(b.id.uuidString)-\(s.rawValue).jpg?\(n)"
     }
 }
@@ -210,13 +218,16 @@ struct BookParcel: Codable {
     var book: Book
     var front: Data?
     var spine: Data?
+    var back: Data?
 
     static func name(_ id: UUID) -> String { "SlidePace-book-\(id.uuidString).json" }
     init(_ b: Book) {
         book = b
         front = b.front == nil ? nil : BookPictures.data(b.id, .front)
         spine = b.spine == nil ? nil : BookPictures.data(b.id, .spine)
+        back = b.back == nil ? nil : BookPictures.data(b.id, .back)
     }
+    var pictures: [(BookPictures.Side, Data)] { [(.front, front), (.spine, spine), (.back, back)].compactMap { s, d in d.map { (s, $0) } } }
     /// Which pictures it holds. Nothing is sent twice.
     var mark: String { BookPictures.mark(book) }
 }
