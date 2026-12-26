@@ -39,11 +39,12 @@ struct SessionCardView: View {
     private enum Phase { case slide, over, count, extra, watch, rest, ready, done }
     private var turned: Bool { stale && !s.paused }
     private var phase: Phase {
+        if s.finished, s.mode != "rest" { return .done }
         switch s.mode {
         case "slides": return !s.paused && (stale || now >= s.partEnd) ? .over : .slide
         case "stopwatch": return .watch
         case "rest": return s.finished || (turned && s.next <= 0) ? .ready : turned ? .count : .rest
-        default: return s.finished ? .done : s.goesPast && (s.past || turned) ? .extra : !turned ? .count : s.next > 0 ? .rest : .done
+        default: return s.goesPast && (s.past || turned) ? .extra : !turned ? .count : s.next > 0 ? .rest : .done
         }
     }
     /// The stretch of time the clock and the ring run through.
@@ -67,7 +68,7 @@ struct SessionCardView: View {
             HStack(spacing: 14) {
                 medallion
                 VStack(alignment: .leading, spacing: 0) {
-                    small(status).foregroundStyle(phase == .slide || phase == .count || phase == .watch ? Color.white.opacity(0.78) : ink).frame(height: 15)
+                    small(status).foregroundStyle(s.paused ? Color.cardGold : phase == .slide || phase == .count || phase == .watch ? Color.white.opacity(0.78) : ink).frame(height: 15)
                     HStack(spacing: 8) {
                         mainClock
                             .font(.system(size: 45, weight: .medium, design: .serif))
@@ -131,8 +132,8 @@ struct SessionCardView: View {
                 Circle().inset(by: 2).trim(from: 0, to: share)
                     .stroke(ink.opacity(phase == .watch ? 0.7 : 1), style: StrokeStyle(lineWidth: 4, lineCap: .round)).rotationEffect(.degrees(-90))
             }
-            if let i = ArtFiles.image(phase == .rest || phase == .ready ? "coffee" : s.icon.isEmpty ? "books" : s.icon, pixel: s.pixel) {
-                Image(uiImage: i).resizable().interpolation(s.pixel && i.size.width * i.scale < 84 ? .none : .high).scaledToFit().frame(width: 42, height: 42)
+            if let i = ArtFiles.small(phase == .rest || phase == .ready ? "coffee" : s.icon.isEmpty ? "books" : s.icon, pixel: s.pixel, points: 42) {
+                Image(uiImage: i).resizable().interpolation(s.pixel && i.size.width < 84 ? .none : .high).scaledToFit().frame(width: 42, height: 42)
             }
         }
         .frame(width: 70, height: 70)
@@ -140,20 +141,24 @@ struct SessionCardView: View {
         .accessibilityHidden(true)
     }
 
-    private var status: String {
-        if s.paused { return w("paused") }
+    private var status: Text {
+        if s.paused {
+            // the stop is counted too
+            let what = Text(verbatim: s.pausedFor.isEmpty ? w("paused") : s.pausedFor)
+            return s.pausedAt.map { what + Text(verbatim: "  ") + Text(timerInterval: cardSpan($0, $0.addingTimeInterval(24 * 3600)), countsDown: false) } ?? what
+        }
         switch phase {
-        case .over: return w("flip")
-        case .done: return w("done")
-        case .extra: return w("extra")
-        case .rest: return w("rest")
-        case .ready: return w("restOver")
-        default: return s.place
+        case .over: return Text(verbatim: w("flip"))
+        case .done: return Text(verbatim: w("done"))
+        case .extra: return Text(verbatim: w("extra"))
+        case .rest: return Text(verbatim: w("rest"))
+        case .ready: return Text(verbatim: w("restOver"))
+        default: return Text(verbatim: s.place)
         }
     }
 
-    private func small(_ t: String) -> some View {
-        Text(t).font(.system(size: isArabic ? 13 : 11, weight: .bold)).tracking(isArabic ? 0 : 1.2).textCase(isArabic ? nil : .uppercase).lineLimit(1).minimumScaleFactor(0.7)
+    private func small(_ t: Text) -> some View {
+        t.monospacedDigit().multilineTextAlignment(isArabic ? .trailing : .leading).font(.system(size: isArabic ? 13 : 11, weight: .bold)).tracking(isArabic ? 0 : 1.2).textCase(isArabic ? nil : .uppercase).lineLimit(1).minimumScaleFactor(0.7)
     }
 
     private var title: some View {
@@ -237,7 +242,10 @@ struct SessionCardView: View {
 
     @ViewBuilder private var buttons: some View {
         switch phase {
-        case .done: EmptyView()
+        case .done:
+            if s.mode == "countdown", s.partLength < Self.longest { disc("plus", CardMoreIntent(), label: w("more"), text: "+15") }
+            // like a tap on the card: the app opens with the saving sheet
+            if let u = URL(string: "slidepace://session") { Link(destination: u) { pill(w("save"), "checkmark") }.accessibilityLabel(Text(verbatim: w("save"))) }
         case .rest, .ready:
             disc("plus", CardLongerIntent(), label: w("longer"), text: "+5")
             capsule(phase == .ready ? w("start") : w("goOn"), "play.fill", CardPauseIntent())
@@ -266,19 +274,24 @@ struct SessionCardView: View {
     }
 
     private func capsule(_ title: String, _ symbol: String, _ intent: some AppIntent) -> some View {
-        Button(intent: intent) {
-            HStack(spacing: 7) {
-                Image(systemName: symbol).font(.system(size: 13, weight: .bold))
-                Text(verbatim: title).font(.system(size: 14.5, weight: .bold)).lineLimit(1)
-            }
-            .foregroundStyle(Color.cardInk)
-            .padding(.horizontal, 15).frame(height: 44)
-            .background(Capsule().fill(.white))
-            .fixedSize()
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text(verbatim: title))
+        Button(intent: intent) { pill(title, symbol) }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(verbatim: title))
     }
+
+    private func pill(_ title: String, _ symbol: String) -> some View {
+        HStack(spacing: 7) {
+            Image(systemName: symbol).font(.system(size: 13, weight: .bold))
+            Text(verbatim: title).font(.system(size: 14.5, weight: .bold)).lineLimit(1)
+        }
+        .foregroundStyle(Color.cardInk)
+        .padding(.horizontal, 15).frame(height: 44)
+        .background(Capsule().fill(phase == .done ? Color.cardGold : .white))
+        .fixedSize()
+    }
+
+    /// The longest countdown there is, in seconds: beyond it nothing can be added.
+    static let longest: Double = 180 * 60
 }
 
 private extension Color {
