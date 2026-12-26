@@ -29,6 +29,12 @@ final class WorldLibrary: ObservableObject {
             }
         }
         mine = WorldLibrary.readMine(directory)
+        // version 5.0 left the cards as they were when the other words were chosen
+        for (i, w) in mine.enumerated() where w.unreadable {
+            let f = w.folder(in: directory)
+            mine[i].wear(dark: w.dark, card: UIImage(contentsOfFile: f.appendingPathComponent("card.jpg").path)?.cgImage)
+            try? JSONEncoder().encode(mine[i]).write(to: f.appendingPathComponent("world.json"), options: .atomic)
+        }
     }
 
     /// A list of worlds: their pictures (beside the file), the numbers that move them, and sometimes a theme.
@@ -164,6 +170,20 @@ struct MyWorld: Codable, Identifiable, Equatable {
     }
 
     func folder(in directory: URL) -> URL { directory.appendingPathComponent(id, isDirectory: true) }
+
+    /// Light or dark words, and the background, the cards and the accent that can be read with them.
+    mutating func wear(dark v: Bool, card picture: CGImage?) {
+        dark = v
+        guard let picture else { return }
+        let c = MyWorldMaker.Colours(of: picture, dark: v)
+        background = c.background; card = c.card; accent = c.accents.first ?? accent
+    }
+    /// The cards are light and so are the words, or both are dark.
+    var unreadable: Bool {
+        guard card.count == 7, let n = UInt32(card.dropFirst(), radix: 16) else { return false }
+        let l = (0.299 * Double(n >> 16 & 255) + 0.587 * Double(n >> 8 & 255) + 0.114 * Double(n & 255)) / 255
+        return dark ? l > 0.5 : l < 0.5
+    }
 
     func scene(in directory: URL) -> WorldScene {
         let f = folder(in: directory), near = f.appendingPathComponent("near.png")

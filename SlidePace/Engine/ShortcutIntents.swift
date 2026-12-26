@@ -9,7 +9,7 @@ enum BackupOutbox {
 
     /// The full backup, also kept in On My iPad › SlidePace so any shortcut can pick it up.
     @MainActor static func data(store: Store = .shared, settings: AppSettings = .shared) throws -> Data {
-        try store.backupData(settings: settings.backupValues())
+        try store.backupData(settings: settings.backupValues(), edits: RelaySync.shared.words(store: store, settings: settings))
     }
 
     @MainActor static func writeToDocuments(store: Store = .shared, settings: AppSettings = .shared) {
@@ -45,9 +45,7 @@ struct RestoreBackupIntent: AppIntent {
         guard let b = try? Store.decodeBackup(file.data) else {
             return .result(dialog: IntentDialog(stringLiteral: Lang.t("This is not a SlidePace backup file.")))
         }
-        let fresh = Store.shared.sessions.isEmpty && Store.shared.coffee.isEmpty
-        let r = Store.shared.merge(b)
-        if fresh { AppSettings.shared.apply(backup: b.settings) }
+        let r = RelaySync.shared.bringBack(b, store: .shared, settings: .shared)
         return .result(dialog: IntentDialog(stringLiteral: Lang.f("Brought back: %@ sessions, %@ lessons, %@ coffees, %@ achievements",
                                                                   Fmt.num(r.sessions), Fmt.num(r.lessons), Fmt.num(r.coffee), Fmt.num(r.achievements))))
     }

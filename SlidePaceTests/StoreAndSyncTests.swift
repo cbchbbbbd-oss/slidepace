@@ -204,6 +204,57 @@ final class StoreTests: XCTestCase {
         XCTAssertEqual(drive.restored, 1)
     }
 
+    /// The hours in Google Drive are never written over by an iPad that has fewer of them, whatever has happened to it.
+    func testAnEmptyOrDamagedIPadNeverEmptiesTheBackup() async throws {
+        var drive: [String: String] = [:]
+        StubProtocol.responder = { _, body in
+            let b = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any] ?? [:], name = b["name"] as? String ?? ""
+            if b["action"] as? String == "save" { drive[name] = b["content"] as? String; return (200, Data("{\"ok\":true}".utf8)) }
+            guard let c = drive[name] else { return (200, Data("{\"ok\":false,\"error\":\"not found\"}".utf8)) }
+            return (200, try! JSONSerialization.data(withJSONObject: ["ok": true, "content": c]))
+        }
+        defer { StubProtocol.responder = nil }
+        let kept = try XCTUnwrap(UserDefaults(suiteName: "relay-\(UUID().uuidString)")), prefix = "test-\(UUID().uuidString)-", settings = AppSettings(defaults: try XCTUnwrap(UserDefaults(suiteName: "set-\(UUID().uuidString)")))
+        // the same installation, started once more: what it has noted down is still there
+        func run() -> RelaySync { let r = RelaySync(defaults: kept, keychainPrefix: prefix); r.session = StubProtocol.session(); r.configure(url: "https://script.example/exec", token: "t"); return r }
+        func held() throws -> Int { try Store.decodeBackup(Data(try XCTUnwrap(drive["SlidePace-backup.json"]).utf8)).sessions.count }
+        let st = makeStore(), p = st.addSubject(name: "Pathology", colorIndex: 2, secondsPerSlide: 300), first = run()
+        defer { first.forget() }
+        for k in 1...12 { st.addSession(session(p, laps: [100, 200], start: Date(timeIntervalSince1970: 1_796_000_000 + Double(k) * 9000))) }
+        var sent = await first.send(store: st, settings: settings, force: true)
+        XCTAssertTrue(sent, first.error ?? ""); XCTAssertEqual(try held(), 12)
+
+        // everything is gone here, and the first thing the app does is to save by itself
+        let empty = Store(directory: dir.appendingPathComponent("empty"), exportURL: nil), second = run()
+        sent = await second.send(store: empty, settings: settings, force: true)
+        XCTAssertTrue(sent, second.error ?? ""); XCTAssertEqual(empty.sessions.count, 12, "they are back before anything is written"); XCTAssertEqual(try held(), 12)
+        XCTAssertTrue(empty.notice?.contains("12") == true, "and he is told")
+        // he presses "Restore" after that: it does not say that nothing came
+        let r = await second.restore(store: empty, settings: settings)
+        XCTAssertEqual(r?.sessions, 12); XCTAssertTrue(second.status?.contains("12") == true, second.status ?? "")
+        let again = await second.restore(store: empty, settings: settings)
+        XCTAssertEqual(again?.sessions, 0, "the second time there is nothing left to bring")
+
+        // a part of them is gone, and one new hour was studied since: the quick file goes over first
+        let part = Store(directory: dir.appendingPathComponent("part"), exportURL: nil), third = run()
+        let q = part.addSubject(name: "Pharmacology", colorIndex: 1, secondsPerSlide: 300)
+        part.addSession(session(q, laps: [60], start: Date(timeIntervalSince1970: 1_796_500_000)))
+        try await third.say(store: part, settings: settings)
+        XCTAssertEqual(part.sessions.count, 13)
+        sent = await third.send(store: part, settings: settings, force: true)
+        XCTAssertTrue(sent); XCTAssertEqual(try held(), 13)
+
+        // no connection: nothing is written, and nothing is taken for lost
+        let none = Store(directory: dir.appendingPathComponent("none"), exportURL: nil), fourth = run()
+        var written = 0
+        StubProtocol.responder = { _, body in
+            if ((try? JSONSerialization.jsonObject(with: body)) as? [String: Any])?["action"] as? String == "save" { written += 1; return (200, Data("{\"ok\":true}".utf8)) }
+            return (200, Data("{\"ok\":false,\"error\":\"busy\"}".utf8))
+        }
+        sent = await fourth.send(store: none, settings: settings, force: true)
+        XCTAssertFalse(sent); XCTAssertEqual(written, 0)
+    }
+
     func testDemoSeedIsDeterministic() {
         let st = makeStore()
         st.seedDemo()

@@ -1,0 +1,37 @@
+{
+  "appId": "io.github.slidepace.windows",
+  "productName": "SlidePace",
+  "copyright": "SlidePace",
+  "directories": {
+    "app": "app",
+    "output": "dist",
+    "buildResources": "icons"
+  },
+  "electronVersion": "45.8.2",
+  "electronLanguages": [
+    "en-US",
+    "ar"
+  ],
+  "asar": true,
+  "npmRebuild": false,
+  "win": {
+    "target": [
+      {
+        "target": "dir",
+        "arch": [
+          "x64"
+        ]
+      }
+    ],
+    "icon": "icons/icon.ico",
+    "signExecutable": false
+  },
+  "electronFuses": {
+    "runAsNode": false,
+    "enableNodeOptionsEnvironmentVariable": false,
+    "enableNodeCliInspectArguments": false,
+    "enableEmbeddedAsarIntegrityValidation": true,
+    "onlyLoadAppFromAsar": true,
+    "grantFileProtocolExtraPrivileges": false
+  }
+}

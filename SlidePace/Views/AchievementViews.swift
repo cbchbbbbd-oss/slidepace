@@ -95,7 +95,10 @@ struct PixelCorners: Shape {
 /// Shows queued achievements one at a time over any screen.
 struct AchievementOverlay: ViewModifier {
     @ObservedObject var store: Store
+    @ObservedObject private var realm = RealmBell.shared
     @State private var showing: UnlockedAchievement?
+    /// What a sitting has brought the kingdom: after everything else that is to be told.
+    @State private var coins: RealmBell.News?
     @State private var hideTask: Task<Void, Never>?
 
     /// Won once in a long while: these get sparks.
@@ -105,7 +108,7 @@ struct AchievementOverlay: ViewModifier {
         content
             .overlay(alignment: .top) {
                 if let a = showing, AchievementOverlay.great(a.key) {
-                    Burst(colors: [ChallengesPanel.gold, .orange, .pink, .cyan, .white]).ignoresSafeArea()
+                    Burst(colors: [ChallengesPanel.gold]).ignoresSafeArea()
                 }
             }
             .overlay(alignment: .top) {
@@ -118,12 +121,34 @@ struct AchievementOverlay: ViewModifier {
                         .zIndex(10)
                 }
             }
+            .overlay(alignment: .top) {
+                if let n = coins {
+                    RealmToast(news: n)
+                        .padding(.top, 12)
+                        .padding(.horizontal, 20)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                        .allowsHitTesting(false)
+                        .zIndex(10)
+                }
+            }
             .onChange(of: store.celebrations) { _, _ in showNextIfIdle() }
+            .onChange(of: realm.news) { _, _ in showNextIfIdle() }
             .onAppear { showNextIfIdle() }
     }
 
     private func showNextIfIdle() {
-        guard showing == nil, let next = store.celebrations.first else { return }
+        guard showing == nil, coins == nil else { return }
+        if store.celebrations.isEmpty, let n = realm.news {
+            realm.news = nil
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.8)) { coins = n }
+            hideTask?.cancel()
+            hideTask = Task {
+                try? await Task.sleep(for: .seconds(5))
+                if !Task.isCancelled { dismiss() }
+            }
+            return
+        }
+        guard let next = store.celebrations.first else { return }
         store.celebrations.removeFirst()
         withAnimation(.spring(response: 0.45, dampingFraction: 0.8)) { showing = next }
         UINotificationFeedbackGenerator().notificationOccurred(.success)
@@ -136,7 +161,7 @@ struct AchievementOverlay: ViewModifier {
     }
 
     private func dismiss() {
-        withAnimation(.easeIn(duration: 0.25)) { showing = nil }
+        withAnimation(.easeIn(duration: 0.25)) { showing = nil; coins = nil }
         Task {
             try? await Task.sleep(for: .milliseconds(450))
             showNextIfIdle()
@@ -171,7 +196,8 @@ struct AchievementsScreen: View {
                         Text("Every one of these is earned by real study hours.").font(.subheadline).foregroundStyle(.secondary)
                     }
                 }
-                Kingdom(feats: feats.filter { $0.info.key.hasPrefix("home-") }, won: won) { open = $0 }
+                KingdomCard()
+                RoadOfHours(feats: feats.filter { $0.info.key.hasPrefix("home-") }, won: won) { open = $0 }
                 section("Season two", "These count from 25 December 2026, so the old Forest years can't win them for you.") {
                     ForEach(season) { f in tile(f.info, won[f.info.key] ?? [], feat: f) }
                 }
@@ -255,8 +281,8 @@ struct AchievementPicture: View {
     }
 }
 
-/// The place your hours build: a cottage first, a palace in the end.
-private struct Kingdom: View {
+/// The road of hours: a cottage first, a palace in the end.
+private struct RoadOfHours: View {
     let feats: [Feat]
     let won: [String: [UnlockedAchievement]]
     let open: (AchievementInfo) -> Void
@@ -264,36 +290,37 @@ private struct Kingdom: View {
 
     var body: some View {
         let next = feats.first { $0.share < 1 }
-        Card {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("Your kingdom").font(theme.titleFont(22))
-                    Spacer()
-                    Text(verbatim: next.map(\.progress) ?? Lang.t("Finished")).font(.subheadline.weight(.semibold).monospacedDigit()).foregroundStyle(.secondary).accessibilityIdentifier("kingdomProgress")
-                }
-                HStack(alignment: .bottom, spacing: 10) {
-                    ForEach(Array(feats.enumerated()), id: \.element.id) { i, f in
-                        let on = won[f.info.key] != nil, now = f.id == next?.id
-                        Button { open(f.info) } label: {
-                            VStack(spacing: 8) {
-                                ArtIcon(name: f.info.image ?? "castle", size: 74 + CGFloat(i) * 11)
-                                    .saturation(on ? 1 : now ? 0.35 : 0).opacity(on ? 1 : now ? 0.35 + 0.6 * f.share : 0.22)
-                                Text(verbatim: Lang.t(f.info.title)).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.6)
-                                Text(verbatim: Fmt.duration(f.target * 3600)).font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
+        Card(padding: 18) {
+            VStack(spacing: 12) {
+                HStack(alignment: .bottom, spacing: 18) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("The road of hours").font(.subheadline.weight(.semibold)).foregroundStyle(theme.accent)
+                        Text(verbatim: next.map(\.progress) ?? Lang.t("Finished")).font(.headline.monospacedDigit()).accessibilityIdentifier("kingdomProgress")
+                        Text("Every hour of this season lays a stone.").font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: 230, alignment: .leading)
+                    HStack(alignment: .bottom, spacing: 8) {
+                        ForEach(Array(feats.enumerated()), id: \.element.id) { i, f in
+                            let on = won[f.info.key] != nil, now = f.id == next?.id
+                            Button { open(f.info) } label: {
+                                VStack(spacing: 5) {
+                                    ArtIcon(name: f.info.image ?? "castle", size: 42 + CGFloat(i) * 4)
+                                        .saturation(on ? 1 : now ? 0.35 : 0).opacity(on ? 1 : now ? 0.4 + 0.6 * f.share : 0.28)
+                                    Text(verbatim: Fmt.duration(f.target * 3600)).font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
+                                }
+                                .frame(maxWidth: .infinity)
+                                .contentShape(Rectangle())
                             }
-                            .frame(maxWidth: .infinity)
+                            .buttonStyle(.plain)
+                            .accessibilityElement(children: .combine)
+                            .accessibilityLabel(Text(verbatim: Lang.t(f.info.title)))
+                            .accessibilityIdentifier("achievement-\(f.info.key)")
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityElement(children: .combine)
-                        .accessibilityIdentifier("achievement-\(f.info.key)")
                     }
                 }
                 ProgressView(value: next?.share ?? 1).tint(theme.accent)
-                Text("Every hour of this season lays a stone.").font(.footnote).foregroundStyle(.secondary)
             }
         }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("kingdom")
     }
 }
 
