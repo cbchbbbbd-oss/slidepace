@@ -50,6 +50,14 @@ class App {
     document.addEventListener('visibilitychange', () => { if (!document.hidden) this.L.stage.wake(1); });
     // a page at rest stirs as soon as a finger touches it, whatever it touches
     addEventListener('pointerdown', () => this.L.stage.wake(1), { capture: true, passive: true });
+    // when a button was pressed last; and one that was pressed from `tapped` is not pressed a second time by a click that comes late
+    addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'), q = this.echo; if (e.isTrusted && q && b === q.b && performance.now() < q.until) { this.echo = null; e.stopImmediatePropagation(); e.preventDefault(); return; } this.pressed = performance.now(); }, true);
+  }
+
+  /** The iPad saw a finger tap here. WebKit on iPadOS 26 does not always tell the page, so a button that has heard nothing a moment later is pressed from here. */
+  tapped(x, y) {
+    const at = performance.now(), e = document.elementFromPoint(x, y), b = e && e.closest('button'); if (!b || b.disabled) return;
+    setTimeout(() => { if (this.pressed > at - 250 || !b.isConnected) return; this.echo = { b, until: performance.now() + 1500 }; this.tell({ t: 'echo', id: b.id || b.textContent }); b.click(); }, 300);
   }
 
   // MARK: what stands around the books

@@ -109,6 +109,14 @@ jobs:
           grep -i -E "error|fail|too large|image|archiv|budget|exceed" /tmp/card.log | tail -n 400 > "$OUT/logs/60-card.log" || true
           tail -n 600 /tmp/card.log > "$OUT/logs/61-card-all.log" || true
 
+      - name: What the system says about the finger on the library
+        if: ${{ !cancelled() && contains(fromJSON(inputs.shard).tests, 'LibraryUITests') }}
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          xcrun simctl spawn "$UDID" log show --last 60m --info --style compact --predicate '(subsystem == "io.github.mohammedalsaifm4.slidepace") OR (subsystem == "com.apple.WebKit" AND (eventMessage CONTAINS[c] "tap" OR eventMessage CONTAINS[c] "touch" OR eventMessage CONTAINS[c] "gesture" OR eventMessage CONTAINS[c] "click" OR eventMessage CONTAINS[c] "responsive"))' > /tmp/finger.log 2>&1 || true
+          tail -n 4000 /tmp/finger.log > "$OUT/logs/62-finger.log" || true
+
       - name: Screenshots in Arabic
         id: arabic
         if: ${{ !cancelled() && fromJSON(inputs.shard).shots }}

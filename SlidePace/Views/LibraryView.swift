@@ -1,4 +1,5 @@
 import AVFoundation
+import os
 import PDFKit
 import PhotosUI
 import SwiftUI
@@ -89,6 +90,7 @@ final class LibraryDesk: NSObject, ObservableObject, WKScriptMessageHandler, WKN
     /// The last thing about his books that was said, for the tests.
     @Published private(set) var lastSaid = ""
     weak var page: WKWebView?
+    nonisolated static let touches = Logger(subsystem: "io.github.mohammedalsaifm4.slidepace", category: "touch")
     private var printing: (name: String, pdf: PDFDocument)?
     private var starts = 0
     /// A new number is a new page, drawn by a new process.
@@ -148,6 +150,8 @@ final class LibraryDesk: NSObject, ObservableObject, WKScriptMessageHandler, WKN
             UIPasteboard.general.string = String((m["text"] as? String ?? "").prefix(4000))
             lastSaid = "copied"
         case "paste": paste()
+        case "echo": Self.touches.notice("pressed for him: \(m["id"] as? String ?? "", privacy: .public)")
+        case "touched": Self.touches.notice("page: \(m["w"] as? String ?? "", privacy: .public)")
         case "error":
             print("library:", m["text"] as? String ?? "")
             if LaunchOptions.isUITest { lastSaid = "error \(m["text"] as? String ?? "")" }
@@ -357,6 +361,18 @@ private struct LibraryPage: UIViewRepresentable {
     let settings: AppSettings
     let open: String?
 
+    /// Every tap of the finger is told to the pages a second time: they press the button themselves if WebKit did not.
+    @MainActor final class Finger: NSObject, UIGestureRecognizerDelegate {
+        @objc func tapped(_ g: UITapGestureRecognizer) {
+            guard let v = g.view as? WKWebView else { return }
+            let p = g.location(in: v)
+            if LaunchOptions.isUITest { LibraryDesk.touches.notice("finger: \(Int(p.x)) \(Int(p.y))") }
+            v.evaluateJavaScript("window.SPLibrary && SPLibrary.tapped && SPLibrary.tapped(\(Int(p.x)), \(Int(p.y)))") { _, _ in }
+        }
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
+    }
+    func makeCoordinator() -> Finger { Finger() }
+
     func makeUIView(context: Context) -> WKWebView {
         let c = WKWebViewConfiguration()
         // the doors open once; if the system had to take the pages away, they come back without them
@@ -367,6 +383,9 @@ private struct LibraryPage: UIViewRepresentable {
         c.websiteDataStore = .default()
         c.allowsInlineMediaPlayback = true
         c.suppressesIncrementalRendering = true
+        if LaunchOptions.isUITest {
+            c.userContentController.addUserScript(WKUserScript(source: "for (const n of ['pointerdown', 'pointerup', 'pointercancel', 'mousemove', 'click']) addEventListener(n, e => webkit.messageHandlers.library.postMessage({ t: 'touched', w: n + ' ' + (e.target.id || e.target.localName || 'page') + ' ' + Math.round(performance.now() - e.timeStamp) + ' ms' }), { capture: true, passive: true })", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
         let v = WKWebView(frame: .zero, configuration: c)
         v.isOpaque = false
         v.backgroundColor = .clear
@@ -380,13 +399,18 @@ private struct LibraryPage: UIViewRepresentable {
         v.isInspectable = true
         #endif
         v.accessibilityIdentifier = "libraryPage"
+        let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Finger.tapped))
+        tap.cancelsTouchesInView = false
+        tap.delaysTouchesEnded = false
+        tap.delegate = context.coordinator
+        v.addGestureRecognizer(tap)
         desk.page = v
         v.load(URLRequest(url: LibraryFiles.home))
         desk.watch()
         return v
     }
     func updateUIView(_ v: WKWebView, context: Context) {}
-    static func dismantleUIView(_ v: WKWebView, coordinator: ()) {
+    static func dismantleUIView(_ v: WKWebView, coordinator: Finger) {
         v.stopLoading()
         v.configuration.userContentController.removeScriptMessageHandler(forName: "library")
         v.loadHTMLString("", baseURL: nil)
