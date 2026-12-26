@@ -1,7 +1,7 @@
 // Small tools for the page: elements, icons, pictures.
 import { AR } from './words.js'; import { luck } from './rules.js';
 /** A plus or a minus belongs in front of its number, also where the text runs from right to left. */
-export const signs = s => AR && typeof s === 'string' && /[+-]\d/.test(s) && !s.includes('\u2066') ? s.replace(/(^|[^\d\u2066])([+-]\d[\d,.]*)/g, '$1\u2066$2\u2069') : s;
+export const signs = s => AR && typeof s === 'string' && /[+-]\d/.test(s) && !s.includes('\u2066') ? s.replace(/(^|[^\d\u2066])([+-]\d[\d,.]*%?)/g, '$1\u2066$2\u2069') : s;
 const put = (e, l) => { for (const k of l) if (Array.isArray(k)) put(e, k); else if (k !== null && k !== undefined && k !== false && k !== '') e.append(k.nodeType ? k : document.createTextNode(signs(k))); return e; };
 export function h(sel, props, ...kids) { const [tag, ...cls] = sel.split('.'), e = document.createElement(tag || 'div'); if (cls.length) e.className = cls.join(' '); if (props === null || props === undefined || typeof props !== 'object' || props.nodeType || Array.isArray(props)) kids.unshift(props); else for (const [k, v] of Object.entries(props)) { if (v === null || v === undefined || v === false) continue; if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'style') e.style.cssText = v; else if (k === 'html') e.innerHTML = v; else if (k === 'cls') e.className += ' ' + v; else e.setAttribute(k, v === true ? '' : v); } return put(e, kids); }
 const P = {
