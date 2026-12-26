@@ -39,11 +39,12 @@ struct SessionCardView: View {
     private enum Phase { case slide, over, count, extra, watch, rest, ready, done }
     private var turned: Bool { stale && !s.paused }
     private var phase: Phase {
+        if s.finished, s.mode != "rest" { return .done }
         switch s.mode {
         case "slides": return !s.paused && (stale || now >= s.partEnd) ? .over : .slide
         case "stopwatch": return .watch
         case "rest": return s.finished || (turned && s.next <= 0) ? .ready : turned ? .count : .rest
-        default: return s.finished ? .done : s.goesPast && (s.past || turned) ? .extra : !turned ? .count : s.next > 0 ? .rest : .done
+        default: return s.goesPast && (s.past || turned) ? .extra : !turned ? .count : s.next > 0 ? .rest : .done
         }
     }
     /// The stretch of time the clock and the ring run through.
@@ -241,7 +242,10 @@ struct SessionCardView: View {
 
     @ViewBuilder private var buttons: some View {
         switch phase {
-        case .done: EmptyView()
+        case .done:
+            if s.mode == "countdown", s.partLength < Self.longest { disc("plus", CardMoreIntent(), label: w("more"), text: "+15") }
+            // like a tap on the card: the app opens with the saving sheet
+            if let u = URL(string: "slidepace://session") { Link(destination: u) { pill(w("save"), "checkmark") }.accessibilityLabel(Text(verbatim: w("save"))) }
         case .rest, .ready:
             disc("plus", CardLongerIntent(), label: w("longer"), text: "+5")
             capsule(phase == .ready ? w("start") : w("goOn"), "play.fill", CardPauseIntent())
@@ -270,19 +274,24 @@ struct SessionCardView: View {
     }
 
     private func capsule(_ title: String, _ symbol: String, _ intent: some AppIntent) -> some View {
-        Button(intent: intent) {
-            HStack(spacing: 7) {
-                Image(systemName: symbol).font(.system(size: 13, weight: .bold))
-                Text(verbatim: title).font(.system(size: 14.5, weight: .bold)).lineLimit(1)
-            }
-            .foregroundStyle(Color.cardInk)
-            .padding(.horizontal, 15).frame(height: 44)
-            .background(Capsule().fill(.white))
-            .fixedSize()
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text(verbatim: title))
+        Button(intent: intent) { pill(title, symbol) }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(verbatim: title))
     }
+
+    private func pill(_ title: String, _ symbol: String) -> some View {
+        HStack(spacing: 7) {
+            Image(systemName: symbol).font(.system(size: 13, weight: .bold))
+            Text(verbatim: title).font(.system(size: 14.5, weight: .bold)).lineLimit(1)
+        }
+        .foregroundStyle(Color.cardInk)
+        .padding(.horizontal, 15).frame(height: 44)
+        .background(Capsule().fill(phase == .done ? Color.cardGold : .white))
+        .fixedSize()
+    }
+
+    /// The longest countdown there is, in seconds: beyond it nothing can be added.
+    static let longest: Double = 180 * 60
 }
 
 private extension Color {

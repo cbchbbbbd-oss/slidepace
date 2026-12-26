@@ -43,7 +43,8 @@ final class SessionCardCenter: ObservableObject {
         s.world = settings.worldOn ? settings.theme.worldID(UITraitCollection.current.userInterfaceStyle == .dark ? .dark : .light) : ""
         s.colorHex = e.subject.color.hexString
         s.mode = e.mode.rawValue
-        s.paused = e.isPaused
+        // at zero the clock stands still too, but nobody has paused
+        s.paused = e.isPaused && !e.isComplete
         s.pausedAt = e.isComplete ? nil : e.pausedAt
         s.pausedFor = PauseReason.read(e.pausedFor)?.title ?? ""
         s.finished = e.isComplete
@@ -94,7 +95,7 @@ final class SessionCardCenter: ObservableObject {
 
     static var words: [String: String] { words(reading: false) }
     static func words(reading: Bool) -> [String: String] {
-        ["done": Lang.t("Done"), "paused": Lang.t("Paused"), "flip": Lang.t("Flip the slide"), "h": Lang.t("unit.hours"), "m": Lang.t("unit.minutes"),
+        ["done": Lang.t("Complete"), "save": Lang.t("Save it"), "more": Lang.t("15 more minutes"), "paused": Lang.t("Paused"), "flip": Lang.t("Flip the slide"), "h": Lang.t("unit.hours"), "m": Lang.t("unit.minutes"),
          "rest": Lang.t("Break"), "restOver": Lang.t("The break is over"), "restAt": Lang.t("Break at"), "backAt": Lang.t("Back at"), "goOn": Lang.t("Go on"), "start": Lang.t("Start"), "longer": Lang.t("5 more minutes"),
          "extra": Lang.t("Extra time"), "expected": Lang.t("Expected"), "studied": Lang.t(reading ? "Read so far" : "Studied"), "today": Lang.t("Today"), "slidesDone": Lang.t("Slides done"), "rings": Lang.t("Rings at"),
          "rang": Lang.t("Rang at"), "since": Lang.t("Since"), "doneAround": Lang.t("Done around"), "next": Lang.t("Next slide"), "pause": Lang.t("Pause"), "resume": Lang.t("Resume")]
@@ -178,7 +179,7 @@ final class SessionCardCenter: ObservableObject {
         let next = UNNotificationAction(identifier: "next", title: Lang.t("Next slide"), options: [])
         Notices.know(UNNotificationCategory(identifier: Self.category, actions: e.hasSlides ? [next, pause] : [pause], intentIdentifiers: []))
         let n = UNMutableNotificationContent()
-        n.title = Lang.line([stage.subject, c.rest != nil ? Lang.t("Break") : stage.plan != nil ? stage.place : e.isPaused ? Lang.t("Paused") : Lang.f("since %@", Fmt.time(e.startedAt))])
+        n.title = Lang.line([stage.subject, c.rest != nil ? Lang.t("Break") : stage.plan != nil ? stage.place : e.isComplete ? Lang.t("Complete") : e.isPaused ? Lang.t("Paused") : Lang.f("since %@", Fmt.time(e.startedAt))])
         n.body = Self.quietText(stage, today: c.todaySoFar)
         n.categoryIdentifier = Self.category
         n.interruptionLevel = .passive
@@ -229,13 +230,16 @@ final class NotificationHandler: NSObject, UNUserNotificationCenterDelegate {
 
 // MARK: The bell as a real alarm
 
-/// Opens the finished countdown from the alarm.
+/// Opens the finished countdown from the alarm, with the saving sheet.
 struct OpenSessionIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Open the session"
     static let openAppWhenRun = true
     static let isDiscoverable = false
     init() {}
-    func perform() async throws -> some IntentResult { .result() }
+    @MainActor func perform() async throws -> some IntentResult {
+        SessionController.openToSave()
+        return .result()
+    }
 }
 
 /// On iPadOS 26 and later the end of a countdown can ring like the Clock app's timer: through silent mode and Focus,

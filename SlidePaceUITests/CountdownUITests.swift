@@ -32,7 +32,8 @@ final class CountdownUITests: SlidePaceUITestCase {
         waitLabel("isComplete", equals: "yes", timeout: 40)
         waitLabel("lastSound", equals: "bell")
         waitLabel("playCount", equals: "1")
-        waitLabel("dialStatus", contains: "done")
+        waitLabel("dialStatus", contains: "complete")
+        XCTAssertNotEqual(label("timerLabel"), "0:00", "what was reached, not a zero")
         wait("countdownDone")
         shot("countdown-bell")
 

@@ -779,6 +779,7 @@ final class SessionController: ObservableObject, Identifiable {
     static func connectOutside() {
         SessionActions.next = { await fromOutside { if $0.engine.hasSlides { $0.nextSlide() } else { $0.togglePause() } } }
         SessionActions.pause = { await fromOutside { $0.togglePause() } }
+        SessionActions.more = { await fromOutside { if $0.engine.canExtend { $0.extendCountdown(minutes: 15) } } }
         SessionActions.longer = { await fromOutside { if $0.rest != nil { $0.extendRest(minutes: 5) } else { $0.extendCountdown(minutes: 5) } } }
         BellNotice.know()
         UNUserNotificationCenter.current().delegate = NotificationHandler.shared

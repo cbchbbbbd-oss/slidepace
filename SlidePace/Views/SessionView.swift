@@ -523,7 +523,7 @@ struct TimerDial: View {
     @Environment(\.colorScheme) private var scheme
 
     private var status: LocalizedStringKey {
-        if engine.isComplete { return "Done" }
+        if engine.isComplete { return "Complete" }
         if engine.isPaused { return "Paused" }
         if engine.isPast { return "Extra time" }
         if engine.isStopwatch { return engine.subject.isBook ? "Reading" : "Studying" }
@@ -543,6 +543,8 @@ struct TimerDial: View {
         let share = engine.isCountdown ? (done ? 1 : 1 - engine.progress) : engine.progress
         let color = done ? ChallengesPanel.gold : color
         let line = max(5, diameter * 0.016)
+        // the time is up: what was reached stands there, and not a zero
+        let figures = engine.isComplete ? Fmt.clock(engine.activeSeconds) : engine.displayTime, size = diameter * (figures.count > 5 ? 0.17 : 0.235)
         ZStack {
             Circle()
                 .fill(theme.cardColor.opacity(scheme == .dark ? 0.70 : 0.82))
@@ -562,12 +564,12 @@ struct TimerDial: View {
                     .textCase(.uppercase)
                     .foregroundStyle(done ? ChallengesPanel.gold : over && !engine.isPaused ? Palette.over : .secondary)
                     .accessibilityIdentifier("dialStatus")
-                SteadyClock(text: engine.displayTime, size: diameter * (engine.displayTime.count > 5 ? 0.17 : 0.235))
-                    .font(theme.numberFont(diameter * (engine.displayTime.count > 5 ? 0.17 : 0.235)))
+                SteadyClock(text: figures, size: size)
+                    .font(theme.numberFont(size))
                     .foregroundStyle(over ? Palette.over : (engine.isPaused && !done ? Color.secondary : Color.primary))
-                    .animation(WorldEngine.shared.lively ? .snappy(duration: 0.25) : nil, value: engine.displayTime)
+                    .animation(WorldEngine.shared.lively ? .snappy(duration: 0.25) : nil, value: figures)
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(Text(verbatim: engine.displayTime))
+                    .accessibilityLabel(Text(verbatim: figures))
                     .accessibilityIdentifier("timerLabel")
                 Text(verbatim: subtitle)
                     .font(theme.titleFont(max(15, diameter * 0.052)))

@@ -68,9 +68,12 @@ final class OutsideUITests: SlidePaceUITestCase {
         }
         XCTAssertTrue(word.waitForExistence(timeout: 5), "the word that the time is up")
         if alarms {
-            for i in 0..<2 where !save.exists { if i == 0 { word.press(forDuration: 1.6) } else { word.swipeDown() }; _ = save.waitForExistence(timeout: 6); shot("\(name)-held-\(i)") }
+            // the machines that run this are slow to draw the opened word: nothing else is asked of them meanwhile
+            word.press(forDuration: 1.2)
+            if !save.waitForExistence(timeout: 45) { word.press(forDuration: 2); _ = save.waitForExistence(timeout: 45) }
             XCTAssertTrue(save.exists, "its buttons")
-            shot("\(name)-buttons"); tree("\(name)-buttons-tree")
+            tree("\(name)-buttons-tree")
+            XCTExpectFailure("a picture may take too long", options: { let o = XCTExpectedFailure.Options(); o.isStrict = false; return o }()) { shot("\(name)-buttons") }
             XCTAssertTrue(springboard.buttons["15 more minutes"].firstMatch.exists)
             if save.exists { save.tap() } else { word.tap() }
         } else { word.tap() }
@@ -87,6 +90,46 @@ final class OutsideUITests: SlidePaceUITestCase {
 
     func testTheWordThatTheTimeIsUp() { theTimeIsUp(alarms: false, name: "word") }
     func testTheAlarmAndTheWord() { theTimeIsUp(alarms: true, name: "alarm") }
+
+    /// When the time is up the card says so, with what was reached and two buttons: fifteen more minutes without opening the app, and saving.
+    func testTheCardWhenTheTimeIsUp() {
+        study(70, alarms: false)
+        XCUIDevice.shared.press(.home)
+        let word = springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] '1m complete'")).firstMatch
+        XCTAssertTrue(word.waitForExistence(timeout: 105), "nothing dropped down")
+        sleep(7)
+        let top = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.001)), complete = springboard.staticTexts["COMPLETE"].firstMatch, more = springboard.buttons["15 more minutes"].firstMatch
+        for _ in 0..<4 where !complete.exists { top.press(forDuration: 0.15, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8))); _ = complete.waitForExistence(timeout: 8) }
+        shot("card-complete"); tree("card-complete-tree")
+        XCTAssertTrue(complete.exists, "the card says that the time is up")
+        XCTAssertTrue(springboard.staticTexts["1:10"].firstMatch.exists, "and what was reached")
+        let allow = springboard.buttons["Allow"].firstMatch
+        if allow.exists { allow.tap(); sleep(2) }
+        XCTAssertTrue(more.waitForExistence(timeout: 5))
+        more.tap()
+        let runs = springboard.staticTexts.matching(NSPredicate(format: "label MATCHES '1[45]:[0-5][0-9]'")).firstMatch
+        XCTAssertTrue(runs.waitForExistence(timeout: 25), "the clock runs again")
+        shot("card-more")
+        XCTAssertFalse(complete.exists)
+        app.activate()
+        waitLabel("isComplete", equals: "no", timeout: 15)
+    }
+
+    /// And its other button leads to saving.
+    func testSavingFromTheCard() {
+        study(70, alarms: false)
+        XCUIDevice.shared.press(.home)
+        let word = springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] '1m complete'")).firstMatch
+        XCTAssertTrue(word.waitForExistence(timeout: 105), "nothing dropped down")
+        sleep(7)
+        let top = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.001)), save = springboard.descendants(matching: .any)["Save it"].firstMatch
+        for _ in 0..<4 where !save.exists { top.press(forDuration: 0.15, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8))); _ = save.waitForExistence(timeout: 8) }
+        let allow = springboard.buttons["Allow"].firstMatch
+        if allow.exists { allow.tap(); sleep(2) }
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        save.tap()
+        itIsSaved("card")
+    }
 
     /// The subject's picture stands in the ring, as the system draws it: no grey square.
     func testTheCardHasItsPicture() {

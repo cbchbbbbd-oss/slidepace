@@ -57,6 +57,8 @@ enum SessionActions {
     @MainActor static var pause: (@MainActor () async -> Void)?
     /// Five more minutes.
     @MainActor static var longer: (@MainActor () async -> Void)?
+    /// The time is up, and he goes on for another quarter of an hour.
+    @MainActor static var more: (@MainActor () async -> Void)?
 }
 
 // These run inside the app without opening it.
@@ -87,6 +89,16 @@ struct CardLongerIntent: LiveActivityIntent {
     init() {}
     @MainActor func perform() async throws -> some IntentResult {
         await SessionActions.longer?()
+        return .result()
+    }
+}
+
+struct CardMoreIntent: LiveActivityIntent {
+    static var title: LocalizedStringResource = "15 more minutes"
+    static var isDiscoverable: Bool { false }
+    init() {}
+    @MainActor func perform() async throws -> some IntentResult {
+        await SessionActions.more?()
         return .result()
     }
 }

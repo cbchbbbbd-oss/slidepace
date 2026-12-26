@@ -15,7 +15,7 @@ struct FrameState: Equatable {
     var isOver: Bool
     var isPaused: Bool
     var isRest = false
-    /// Beyond what was expected: that is fine, and golden.
+    /// The time is up, or he is beyond what was expected: that is fine, and golden.
     var isPast = false
     var progress: Double
     var colorIndex: Int
@@ -32,7 +32,8 @@ struct FrameState: Equatable {
         let e = stage.engine
         subjectName = stage.subject
         slideText = stage.place
-        timeText = e.displayTime
+        // the time is up: what was reached stands there, in gold, and not a zero
+        timeText = e.isComplete ? Fmt.clock(e.activeSeconds) : e.displayTime
         isOver = e.isOver
         isPaused = e.isPaused
         progress = (e.progress * 100).rounded() / 100
@@ -40,7 +41,7 @@ struct FrameState: Equatable {
         tint = e.subject.tint
         icon = Art.subject(e.subject)
         pixel = Art.pixel(settings.artStyle, theme: settings.theme)
-        isPast = e.isPast && !e.isComplete
+        isPast = e.isPast || e.isComplete
         world = settings.worldOn ? settings.theme.worldID(UITraitCollection.current.userInterfaceStyle == .dark ? .dark : .light) : ""
         if let r = stage.rest {
             isRest = true
@@ -51,7 +52,7 @@ struct FrameState: Equatable {
             statusText = r.over ? Lang.t("Go on") : Lang.f("Back at %@", Fmt.time(r.endsAt))
             progress = r.length > 0 ? ((1 - stage.restLeft / r.length) * 100).rounded() / 100 : 1
         } else if e.isCountdown {
-            statusText = e.isComplete ? Lang.t("Done")
+            statusText = e.isComplete ? Lang.t("Complete")
                 : e.isPaused ? Self.paused(e)
                 : e.isPast ? Lang.f("%@ expected", Fmt.duration(e.target))
                 : e.ringsAt.map { Lang.f(stage.breakFollows ? "Break at %@" : "Rings at %@", Fmt.time($0)) } ?? Lang.t("Paused")
