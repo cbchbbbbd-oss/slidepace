@@ -39,6 +39,8 @@ final class SessionController: ObservableObject, Identifiable {
     /// Study time of the rounds saved so far.
     private(set) var earlier = 0.0
     private(set) var savedRounds = 0
+    /// How the kingdom stood before the first round was written down: at the end it is told what all of them have brought it.
+    private var realmBefore: RealmBrain.Stand?
     /// This round began without you doing anything. If you weren't there, you may leave it out.
     private(set) var byItself = false
     /// The last time you were surely there. Rounds don't begin by themselves for ever after it.
@@ -452,6 +454,7 @@ final class SessionController: ObservableObject, Identifiable {
     /// Writes a finished session down: one record for each subject that was studied in it.
     @discardableResult
     private func keep(_ s: StudySession, parts said: [StudyPart]) -> StudySession {
+        if realmBefore == nil, !LaunchOptions.isUnitTest { realmBefore = RealmBell.stand(store, now: time.now()) }
         var records = s.split(legs: legs, parts: said)
         // each thought goes to what was being studied when it came
         for j in jots {
@@ -573,6 +576,7 @@ final class SessionController: ObservableObject, Identifiable {
         }
         let first = keep(session, parts: said)
         shutDown()
+        RealmBell.shared.tell(since: realmBefore, store: store, now: time.now())
         if syncAfter { sendOff() }
         return first
     }

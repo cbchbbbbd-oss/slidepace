@@ -38,6 +38,10 @@ struct RootView: View {
     @State private var incoming: IncomingFile? = nil
     @ObservedObject private var quick = QuickStart.shared
     @ObservedObject private var bell = LibraryBell.shared
+    @ObservedObject private var realm = RealmBell.shared
+    /// He leaves the kingdom to study: a new number brings him back to the first page.
+    @State private var toStudy = false
+    @State private var walk = 0
     /// The library is open: which book it takes from the shelf ("": none).
     @State private var library: Door? = nil
     /// A book you sit down with: its sheet, and what it was closed with.
@@ -50,8 +54,20 @@ struct RootView: View {
         NavigationStack {
             HomeView(onStart: { startingSubject = $0 }, onRead: { opening = $0 })
         }
+        .id(walk)
         .background {
-            Color.clear.fullScreenCover(item: $library, onDismiss: { if let b = wanted { wanted = nil; opening = b } }) { d in
+            Color.clear.fullScreenCover(isPresented: $realm.open, onDismiss: {
+                if pendingStart != nil { beginPendingSession() }
+                if toStudy { toStudy = false; walk += 1 }
+            }) {
+                RealmScreen(onClose: { realm.open = false }, onStudy: { toStudy = true; realm.open = false })
+                    .environmentObject(store)
+                    .environmentObject(settings)
+                    .appEnvironment(settings)
+            }
+        }
+        .background {
+            Color.clear.fullScreenCover(item: $library, onDismiss: { if pendingStart != nil { beginPendingSession() } else if let b = wanted { wanted = nil; opening = b } }) { d in
                 LibraryScreen(open: d.book.isEmpty ? nil : d.book, onClose: { library = nil }, onReadBook: { wanted = $0; library = nil })
                     .environmentObject(store)
                     .environmentObject(settings)
@@ -63,7 +79,7 @@ struct RootView: View {
             // a notification can arrive while you study: the book waits on the shelf then
             Task { @MainActor in
                 bell.open = nil
-                if activeSession == nil, startingSubject == nil, library == nil { library = Door(book: b) }
+                if activeSession == nil, startingSubject == nil, library == nil, !realm.open { library = Door(book: b) }
             }
         }
         .achievementBanners(store)
@@ -169,7 +185,7 @@ struct RootView: View {
             quick.request = nil
             guard activeSession == nil else { return }
             pendingStart = r
-            if startingSubject != nil { startingSubject = nil } else { beginPendingSession() }
+            if startingSubject != nil { startingSubject = nil } else if realm.open { realm.open = false } else if library != nil { library = nil } else { beginPendingSession() }
         }
     }
 

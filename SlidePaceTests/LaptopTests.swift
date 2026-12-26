@@ -91,7 +91,7 @@ final class LaptopTests: XCTestCase {
         defer { relay.forget() }
         let came = await relay.collectLaptop(store: store, force: true), r = try XCTUnwrap(came)
         XCTAssertGreaterThan(b.sessions.count, 6)
-        XCTAssertEqual(r.sessions, b.sessions.count); XCTAssertEqual(r.notes, b.notes.count); XCTAssertEqual(r.coffee, b.coffee.count); XCTAssertEqual(r.committees, 1); XCTAssertEqual(r.books, 1); XCTAssertEqual(r.readings, 2)
+        XCTAssertEqual(r.sessions, b.sessions.count); XCTAssertEqual(r.notes, b.notes.count); XCTAssertEqual(r.coffee, b.coffee.count); XCTAssertEqual(r.committees, 1); XCTAssertEqual(r.books, 1); XCTAssertEqual(r.readings, 2); XCTAssertEqual(r.realm, 2); XCTAssertEqual(store.realm.map(\.id), ["gold-f", "gold-h"])
         XCTAssertEqual(r.lessons, b.lessons.filter { !known.contains($0.id) }.count); XCTAssertEqual(r.subjects, b.subjects.filter { !subjects.contains($0.id) }.count)
         XCTAssertEqual(store.seconds(in: nil), studied + b.sessions.reduce(0) { $0 + $1.activeSeconds }, accuracy: 0.5)
         // what was changed there is changed here, field by field

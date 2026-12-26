@@ -35,6 +35,7 @@ struct CreditsScreen: View {
         .init(title: "Lettering", by: "Silkscreen, Bricolage Grotesque, Fraunces, Cinzel, Reem Kufi, Zen Maru Gothic, Alexandria, Instrument Serif, Chakra Petch, Libre Caslon, Playfair Display, UnifrakturCook, Amiri", terms: "SIL OFL 1.1"),
         .init(title: "The sound of paper", by: "“RPG Audio”, Kenney", terms: "CC0"),
         .init(title: "The library", by: "Drawn with three.js, its authors; words divided by hyphen, Yevhen Tiurin, with the patterns of Gerard D.C. Kuiken", terms: "MIT, ISC"),
+        .init(title: "The kingdom", by: "Drawn with three.js, its authors; many of its houses, trees, animals and people began as free models by Quaternius; sounds by Kenney, rubberduck and the friends of OpenGameArt", terms: "MIT, CC0"),
     ]
 
     @Environment(\.theme) private var theme

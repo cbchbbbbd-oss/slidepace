@@ -81,6 +81,8 @@ final class Store: ObservableObject {
     /// The books you read beside your lectures, and every time you sat down with one. Kept apart from study time.
     @Published var books: [Book] = []
     @Published var readings: [Reading] = []
+    /// Everything he did in his kingdom (see Realm.swift). It is only ever added to.
+    @Published var realm: [RealmEvent] = []
     /// Achievements waiting to be shown as a banner.
     @Published var celebrations: [UnlockedAchievement] = []
     @Published var notice: String?
@@ -97,6 +99,11 @@ final class Store: ObservableObject {
     /// True while loading, so old history doesn't pop banners.
     var quiet = true
     private var bucketCache: (count: Int, hours: [Date: [UUID: Double]])?
+    var realmIDs = Set<String>()
+    var realmStretches: [UUID: RealmStretch] = [:]
+    var saveLater: Task<Void, Never>?
+    /// The kingdom lies open: it is told at once what was done in it on the laptop.
+    var newDeeds: (([RealmEvent]) -> Void)?
 
     struct SyncState: Codable, Equatable {
         var webhookSent: Set<UUID> = []
@@ -119,6 +126,7 @@ final class Store: ObservableObject {
         var dailyChallenges: [DailyChallenge]?
         var books: [Book]?
         var readings: [Reading]?
+        var realm: [RealmEvent]?
     }
 
     struct LedgerLine: Codable {
@@ -130,6 +138,7 @@ final class Store: ObservableObject {
         var lesson: PlannedLesson?
         var book: Book?
         var reading: Reading?
+        var realm: RealmEvent?
     }
 
     nonisolated static var defaultDirectory: URL {
@@ -152,6 +161,7 @@ final class Store: ObservableObject {
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         load()
         if seedIfEmpty && subjects.isEmpty { seedDemo() }
+        if seedIfEmpty { _ = adopt(deeds: LaunchOptions.realm) }
         recoverLiveSession()
         // history from before achievements existed counts, but quietly
         evaluateAchievements(announce: false)
@@ -191,6 +201,7 @@ final class Store: ObservableObject {
             dailyChallenges = snap.dailyChallenges ?? []
             books = snap.books ?? []
             readings = snap.readings ?? []
+            realm = snap.realm ?? []
             if snap.sync == nil, let v1 = try? Store.makeDecoder().decode(V1Snapshot.self, from: data) {
                 sync.webhookSent = Set(v1.sessions.filter { $0.syncedAt != nil }.map(\.id))
             }
@@ -200,7 +211,7 @@ final class Store: ObservableObject {
         var journalNotes: [SessionNote] = []
         var journalCoffee: [CoffeeEntry] = [], journalAch: [UnlockedAchievement] = []
         var journalCommittees: [UUID: Committee] = [:], journalLessons: [UUID: PlannedLesson] = [:]
-        var journalBooks: [UUID: Book] = [:], journalReadings: [Reading] = []
+        var journalBooks: [UUID: Book] = [:], journalReadings: [Reading] = [], journalRealm: [RealmEvent] = []
         if let text = try? String(contentsOf: ledgerURL, encoding: .utf8) {
             let dec = Store.makeDecoder()
             for line in text.split(separator: "\n") {
@@ -213,6 +224,7 @@ final class Store: ObservableObject {
                 if let p = l.lesson { journalLessons[p.id] = p }
                 if let b = l.book { journalBooks[b.id] = b }
                 if let r = l.reading { journalReadings.append(r) }
+                if let e = l.realm { journalRealm.append(e) }
             }
         }
         var seenCoffee = Set(coffee.map(\.id))
@@ -236,6 +248,7 @@ final class Store: ObservableObject {
         books.sort { $0.added < $1.added }
         var seenReadings = Set<UUID>()
         readings = (readings + journalReadings).filter { seenReadings.insert($0.id).inserted }.sorted { $0.startedAt < $1.startedAt }
+        realm = (realm + journalRealm).filter { realmIDs.insert($0.id).inserted }
         if currentCommitteeID == nil || !committees.contains(where: { $0.id == currentCommitteeID }) {
             currentCommitteeID = committees.last?.id
         }
@@ -255,7 +268,7 @@ final class Store: ObservableObject {
     func save() {
         let snap = Snapshot(subjects: subjects, sessions: sessions, notes: notes, sync: sync, committees: committees,
                             currentCommitteeID: currentCommitteeID, lessons: lessons, coffee: coffee,
-                            achievements: achievements, dailyChallenges: dailyChallenges, books: books, readings: readings)
+                            achievements: achievements, dailyChallenges: dailyChallenges, books: books, readings: readings, realm: realm)
         if let data = try? Store.makeEncoder().encode(snap) {
             try? data.write(to: dataURL, options: .atomic)
         }
@@ -280,7 +293,7 @@ final class Store: ObservableObject {
         try? h.seek(toOffset: size)
         let text = String(decoding: (try? h.readToEnd()) ?? Data(), as: UTF8.self), dec = Store.makeDecoder()
         var b = Backup(subjects: subjects, sessions: [], notes: [], committees: [], lessons: [], coffee: [], achievements: [], dailyChallenges: [], settings: [:])
-        var committees: [UUID: Committee] = [:], lessons: [UUID: PlannedLesson] = [:], books: [UUID: Book] = [:], readings: [Reading] = []
+        var committees: [UUID: Committee] = [:], lessons: [UUID: PlannedLesson] = [:], books: [UUID: Book] = [:], readings: [Reading] = [], realm: [RealmEvent] = []
         for line in text.split(separator: "\n") {
             guard let l = try? dec.decode(LedgerLine.self, from: Data(line.utf8)) else { continue }
             if let s = l.session { b.sessions.append(s) }
@@ -291,11 +304,13 @@ final class Store: ObservableObject {
             if let p = l.lesson { lessons[p.id] = p }
             if let k = l.book { books[k.id] = k }
             if let r = l.reading { readings.append(r) }
+            if let e = l.realm { realm.append(e) }
         }
         b.committees = committees.values.sorted { $0.createdAt < $1.createdAt }
         b.lessons = lessons.values.sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
         b.books = books.isEmpty ? nil : books.values.sorted { $0.added < $1.added }
         b.readings = readings.isEmpty ? nil : readings
+        b.realm = realm.isEmpty ? nil : realm
         return b
     }
 

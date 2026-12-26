@@ -329,8 +329,8 @@ final class RelaySync: ObservableObject {
         guard let relay, force || now.timeIntervalSince(lastLook) >= 60 else { return nil }
         lastLook = now
         guard let text = try? await relay.get(folder: RelaySync.folder, name: RelaySync.laptopName), !text.isEmpty else { return nil }
-        let data = Data(text.utf8), mark = "\(data.count)-\(data.reduce(UInt64(5381)) { ($0 &* 33) ^ UInt64($1) })"
-        // nothing new: nothing is written
+        let data = Data(text.utf8), mark = "2-\(data.count)-\(data.reduce(UInt64(5381)) { ($0 &* 33) ^ UInt64($1) })"
+        // nothing new: nothing is written. (The number in front goes up when this app has learned to read something more in it.)
         guard defaults.string(forKey: RelaySync.laptopSeenKey) != mark, let b = try? Store.decodeBackup(data) else { return nil }
         // his own changes get their hour before the laptop's are looked at
         let side = settings.map { home(store, $0).side }

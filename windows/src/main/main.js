@@ -130,6 +130,8 @@ function serve(request) {
   // the library is the same page as on the iPad. It is told whom to talk to, and gets his own covers and books first.
   if (p === '/library/data.json') return new Response(library, { headers: head('x.json') });
   if (p === '/library/index.html') return new Response(read(path.join(UI, 'library', 'index.html')).replace('<head>', '<head><script>window.SPHost=parent.SPHost</script>'), { headers: head('x.html') });
+  // so is the kingdom
+  if (p === '/realm/index.html') return new Response(read(path.join(UI, 'realm', 'index.html')).replace('<head>', '<head><script>window.SPHost=parent.RealmHost</script>'), { headers: head('x.html') });
   const tries = []; for (const [at, folder] of [['/library/covers/', 'covers'], ['/library/books/', 'books'], ['/mine/', 'mine']]) if (p.startsWith(at) && safe(p.slice(at.length))) tries.push(file(folder, p.slice(at.length))); if (p.startsWith('/library/fonts/')) tries.push(path.join(UI, 'library', 'fonts', path.basename(p)), path.join(UI, 'fonts', path.basename(p))); for (const k of ['art', 'worlds']) if (p.startsWith(`/library/${k}/`)) tries.push(path.join(UI, k, p.slice(`/library/${k}/`.length))); tries.push(path.join(UI, p));
   for (const f of tries) if (f.startsWith(UI) || f.startsWith(home)) try { return new Response(fs.readFileSync(f), { headers: head(f) }); } catch { /* the next one */ } return new Response('', { status: 404 });
 }

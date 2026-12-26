@@ -140,6 +140,7 @@ export class Session {
     const r = clean({ id: s.id, book: b.id, title: b.title, startedAt: s.startedAt, endedAt: s.endedAt, seconds: s.activeSeconds, from: this.fromPage, to, note: text, mode: s.mode, target: s.mode === 'countdown' ? s.targetSeconds : null, pauses: s.pauses.length ? s.pauses : null }); this.store.addReading(r); if (finished && now) this.store.saveBook({ ...now, done: now.done ?? s.endedAt, rating: rating > 0 ? rating : now.rating ?? 0, words: words.trim() || (now.words ?? ''), changed: iso(clock.now()) }); this.shut(); this.out.sent?.(); return r;
   }
   keep(s, said) {
+    this.out.before?.();
     const l = split(s, this.legs, said); for (const j of this.jots) { let i = l.findLastIndex(r => ms(r.startedAt) <= ms(j.at)); if (i < 0) i = 0; const x = `${hhmm(ms(j.at))} ${j.text}`; l[i].note = l[i].note ? l[i].note + '\n' + x : x; } this.jots = [];
     const out = l.map(r => wake(clean(r))); this.store.addSessions(out); for (const p of said) if (p.finished && p.name) this.store.completeLesson(p.name, p.subject ?? s.subjectID, p.pages); return out;
   }

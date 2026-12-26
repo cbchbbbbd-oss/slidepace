@@ -39,6 +39,11 @@ enum LaunchOptions {
     static var askAfterSeconds: Double? { value(after: "-askAfterSeconds").flatMap(Double.init) }
     /// The demo history has stops in it.
     static var demoStops: Bool { arguments.contains("-demoStops") }
+    /// A kingdom that is there already, as the test wrote it down.
+    static var realm: [RealmEvent] {
+        guard isUITest, let t = ProcessInfo.processInfo.environment["SP_REALM"] else { return [] }
+        return (try? JSONDecoder().decode([RealmEvent].self, from: Data(t.utf8))) ?? []
+    }
     static func value(after flag: String) -> String? {
         guard let i = arguments.firstIndex(of: flag), i + 1 < arguments.count else { return nil }
         return arguments[i + 1]

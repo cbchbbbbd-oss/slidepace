@@ -105,6 +105,11 @@ enum Lang {
         "Send %@ SlidePace sessions Forest doesn't have": "Send %@ SlidePace {session|sessions} Forest doesn't have",
         "Brought back: %@ sessions, %@ lessons, %@ coffees, %@ achievements":
             "Brought back: %@ {session|sessions}, %@ {lesson|lessons}, %@ {coffee|coffees}, %@ {achievement|achievements}",
+        "%@ people": "%@ {person|people}",
+        "%@ coins": "%@ {coin|coins}",
+        "%@ coins from your study since 1 December": "%@ {coin|coins} from your study since 1 December",
+        "%@ of %@ builders at work": "%@ of %@ {builder|builders} at work",
+        "Your kingdom: +%@ coins": "Your kingdom: +%@ {coin|coins}",
     ]
 
     /// Joins pieces into one line. In Arabic each piece keeps its own direction, so an English name can't shuffle the numbers after it.

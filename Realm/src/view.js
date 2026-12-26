@@ -1,0 +1,18 @@
+// Where he looks from: always from above. Near = steeper light on the people, far = the whole world like a map. Never down among them.
+import * as THREE from 'three';
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), D = Math.PI / 180;
+export const NEAR = 15, FAR = 8200;
+export class View {
+  constructor(el, land) { this.el = el; this.land = land; this.cam = new THREE.PerspectiveCamera(30, 1, 1, 60000); this.x = 0; this.z = 0; this.far = 90; this.yaw = 0.2; this.to = { x: 0, z: 0, far: 90, yaw: 0.2 }; this.vx = this.vz = 0; this.at = new THREE.Vector3(); this.w = this.h = 1; this.limit = 400; }
+  static pitch(far) { const k = clamp(Math.log(far / NEAR) / Math.log(FAR / NEAR), 0, 1); return (43 + 6 * k + 32 * Math.max(0, k - 0.62) / 0.38 * 0.95) * D; }
+  size(w, h) { this.w = w; this.h = h; this.cam.aspect = w / h; this.cam.fov = w < h ? 38 : 30; this.cam.updateProjectionMatrix(); }
+  /** points per metre at one metre distance */
+  get px() { return this.h / (2 * Math.tan(this.cam.fov * D / 2)); }
+  go(x, z, far = this.to.far, yaw = this.to.yaw) { this.vx = this.vz = 0; Object.assign(this.to, { x, z, far: clamp(far, NEAR, FAR), yaw }); }
+  jump(x, z, far = this.far, yaw = this.yaw) { this.go(x, z, far, yaw); this.x = x; this.z = z; this.far = this.to.far; this.yaw = yaw; this.step(0); }
+  step(dt) { const t = this.to, k = 1 - Math.exp(-dt * 11); if (this.vx || this.vz) { t.x += this.vx * dt; t.z += this.vz * dt; const f = Math.exp(-dt * 4.2); this.vx *= f; this.vz *= f; if (Math.hypot(this.vx, this.vz) < this.far * 0.004) this.vx = this.vz = 0; } const L = Math.max(this.limit, 0); t.x = clamp(t.x, -L, L); t.z = clamp(t.z, -L, L); this.x += (t.x - this.x) * k; this.z += (t.z - this.z) * k; this.far *= (t.far / this.far) ** k; let d = t.yaw - this.yaw; this.yaw += d * k; const p = View.pitch(this.far), y = Math.max(0, this.land.at(this.x, this.z)), c = this.cam; this.gy = this.gy === undefined || !dt ? y : this.gy + (y - this.gy) * (1 - Math.exp(-dt * 6)); this.at.set(this.x, this.gy, this.z); c.position.set(this.x + this.far * Math.sin(this.yaw) * Math.cos(p), this.gy + this.far * Math.sin(p), this.z + this.far * Math.cos(this.yaw) * Math.cos(p)); const floor = this.land.at(c.position.x, c.position.z) + 6; if (c.position.y < floor) c.position.y = floor; c.near = Math.max(1, this.far * 0.12); c.far = this.far * 5 + 700; c.updateProjectionMatrix(); c.lookAt(this.at); c.updateMatrixWorld(); return Math.abs(t.x - this.x) + Math.abs(t.z - this.z) > this.far * 1e-4 || Math.abs(d) > 1e-4 || Math.abs(t.far / this.far - 1) > 1e-4 || this.vx || this.vz; }
+  /** The place on the ground under a point of the screen. */
+  ground(px, py, y = null) { const v = new THREE.Vector3(px / this.w * 2 - 1, 1 - py / this.h * 2, 0.5).unproject(this.cam).sub(this.cam.position).normalize(), o = this.cam.position; if (y !== null) { const t = (y - o.y) / v.y; return [o.x + v.x * t, o.z + v.z * t]; } let a = Math.max(0, (o.y - 400) / -v.y), step = this.far * 0.02; for (let i = 0; i < 260; i++) { const x = o.x + v.x * a, z = o.z + v.z * a; if (o.y + v.y * a <= Math.max(0, this.land.at(x, z))) { let lo = a - step, hi = a; for (let k = 0; k < 12; k++) { const m = (lo + hi) / 2; if (o.y + v.y * m <= Math.max(0, this.land.at(o.x + v.x * m, o.z + v.z * m))) hi = m; else lo = m; } return [o.x + v.x * hi, o.z + v.z * hi]; } a += step; } const t = -o.y / v.y; return [o.x + v.x * t, o.z + v.z * t]; }
+  /** Where something in the world is on the screen: [x, y, distance], or null behind him. */
+  screen(x, y, z) { const v = new THREE.Vector3(x, y, z), d = v.distanceTo(this.cam.position); v.project(this.cam); return v.z > 1 ? null : [(v.x + 1) / 2 * this.w, (1 - v.y) / 2 * this.h, d]; }
+}

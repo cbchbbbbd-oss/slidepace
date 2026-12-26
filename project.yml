@@ -8,8 +8,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "5.2"
-    CURRENT_PROJECT_VERSION: "16"
+    MARKETING_VERSION: "5.3"
+    CURRENT_PROJECT_VERSION: "17"
     TARGETED_DEVICE_FAMILY: "2"
     DEVELOPMENT_TEAM: ""
     CODE_SIGN_STYLE: Manual
@@ -22,12 +22,15 @@ targets:
     platform: iOS
     sources:
       - path: SlidePace
-        excludes: [Resources/Worlds, Resources/Art, Resources/Library]
+        excludes: [Resources/Worlds, Resources/Art, Resources/Library, Resources/Realm]
       - path: Shared
       - path: SlidePace/Resources/Worlds   # kept as a folder: worlds.json names the files in it
         type: folder
         buildPhase: resources
       - path: SlidePace/Resources/Library  # kept as a folder: the shelf, the books and their pages (built from library/)
+        type: folder
+        buildPhase: resources
+      - path: SlidePace/Resources/Realm    # kept as a folder: the kingdom, its valley, its people and its rules (built from Realm/)
         type: folder
         buildPhase: resources
       - path: SlidePace/Resources/Art      # kept as a folder: painted/ and pixel/ hold the same names
