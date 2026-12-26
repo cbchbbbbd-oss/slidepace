@@ -4,7 +4,7 @@ import XCTest
 /// The iPad's half of the pair. The laptop's half hears the same story in windows/test/twin.mjs.
 @MainActor
 final class TwinTests: XCTestCase {
-    private final class Device {
+    @MainActor private final class Device {
         var s: TwinState = [:]
         var later = Set<String>()
         let twin: Twin

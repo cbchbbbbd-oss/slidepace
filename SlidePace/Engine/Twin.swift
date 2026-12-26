@@ -159,7 +159,7 @@ final class Twin {
             guard let mine = after[what] else { continue }
             here.insert(what)
             for f in fields.keys {
-                if stay[what]?.contains(f) == true { waiting[Self.path(what, f)] = before[what]?[f] ?? .none } else if let v = mine[f], let w = known[what]?[f] { known[what]?[f] = TwinWord(w.at, v); waiting[Self.path(what, f)] = nil }
+                if stay[what]?.contains(f) == true { waiting[Self.path(what, f)] = before[what]?[f] ?? TwinValue.none } else if let v = mine[f], let w = known[what]?[f] { known[what]?[f] = TwinWord(w.at, v); waiting[Self.path(what, f)] = nil }
             }
         }
     }
