@@ -1,0 +1,4 @@
+// Which sentences of the Windows app have no Arabic yet.
+import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
+const W = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), ar = JSON.parse(fs.readFileSync(path.join(W, 'src/ar-all.json'))), all = new Set(), walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.(js|jsx)$/.test(e.name) && e.name !== 'shared.js') { const s = fs.readFileSync(p, 'utf8'); for (const m of s.matchAll(/\b[tf]\(\s*(?:[\w.!&|()\s]+\?\s*)?(['"])((?:\\.|(?!\1).)+)\1(?:\s*:\s*(['"])((?:\\.|(?!\3).)+)\3)?/g)) for (const k of [m[2], m[4]]) if (k) all.add(k.replace(/\\(['"])/g, '$1')); } } }; walk(path.join(W, 'src'));
+const miss = [...all].filter(k => !(k in ar) && /[a-z]{2}/i.test(k)); console.log(miss.join('\n')); console.error(`${all.size} sentences, ${miss.length} without Arabic`);
