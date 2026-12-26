@@ -2,7 +2,7 @@
 export let AR = false; export const setLang = l => { AR = l === 'ar'; document.documentElement.lang = AR ? 'ar' : 'en'; document.documentElement.dir = AR ? 'rtl' : 'ltr'; };
 /** A name out of the catalogue: [English, Arabic]. */
 export const nm = l => l ? l[AR ? 1 : 0] : '';
-export const num = v => Math.round(v).toLocaleString('en-US'), one = v => (Math.round(v * 10) / 10).toLocaleString('en-US');
+export const num = v => Math.round(v).toLocaleString('en-US'), one = v => (Math.abs(v) >= 100 ? Math.round(v) : Math.round(v * 10) / 10).toLocaleString('en-US');
 /** Large numbers short: 12,430 · 128 K · 1.2 M */
 export const big = v => { const a = Math.abs(v); return a < 1e5 ? num(v) : a < 1e6 ? num(v / 1e3) + (AR ? ' ألف' : 'K') : one(v / 1e6) + (AR ? ' مليون' : 'M'); };
 /** Minutes in words: 1 h 30 m */

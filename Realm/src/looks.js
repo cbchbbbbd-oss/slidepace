@@ -62,6 +62,8 @@ export const LOOKS = {
 function grove(t, s, clip) { return [[3, 2], [4, 3], [6, 4]].map(([a, b], i) => ({ w: a * s + 1, d: b * s + 1, door: [0, b * s / 2 + 0.8], parts: i ? [['crates', a * s / 2 - 0.4, b * s / 2 - 0.4, 30], ...(i > 1 ? [['hives', -a * s / 2 + 1, b * s / 2 - 0.2, 20], ['cart', 0, b * s / 2 - 0.2, 90]] : [])] : [], plants: rows(t, a, b, s, s, 0.92), ground: [[3, 0, 0, a * s, b * s]], spots: inside(a * s - 2, b * s - 2, 4 + i * 2, 'use') })); }
 /** Eight sides of wall with towers at the corners; the gate stands in the front side. */
 function castle(R, front) { const l = [], c = [], k = front / (R * Math.cos(22.5 * D)); for (let i = 0; i < 8; i++) { const a = (22.5 + i * 45) * D; c.push([R * Math.sin(a), R * Math.cos(a) * k]); } for (let i = 0; i < 8; i++) { const [x0, z0] = c[i], [x1, z1] = c[(i + 1) % 8], L = Math.hypot(x1 - x0, z1 - z0), dx = (x1 - x0) / L, dz = (z1 - z0) / L, turn = Math.atan2(-dz, dx) / D + 180; l.push(['tower', x0, z0, Math.atan2(x0, z0) / D, { size: 0.92 }]); if (i === 7) { const s = L / 2 - 4.7 - 2.2; if (s > 0.6) for (const q of [-1, 1]) l.push(['wall', (x0 + x1) / 2 + q * (4.6 + s / 2), z0, 0, { wide: (s + 0.7) / 8 }]); } else { const n = Math.max(1, Math.round((L - 4.4) / 8)), s = (L - 4.4) / n; for (let j = 0; j < n; j++) { const d = 2.2 + s * (j + 0.5); l.push(['wall', x0 + dx * d, z0 + dz * d, turn, { wide: (s + 0.2) / 8 }]); } } } return l; }
+/** The palaces of his sons and of his guests look like his own when it was younger. */
+LOOKS.manor = LOOKS.palace.slice(1, 5);
 /** The look of a level; what is beyond the last one keeps its look and gets banners and lanterns. */
 export function look(kind, level) { const l = LOOKS[kind]; return l[Math.min(level, l.length) - 1]; }
 export { turnBy };

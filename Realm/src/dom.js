@@ -24,7 +24,7 @@ export const pic = n => OWN[n] && art.has('i-' + OWN[n]) ? base2 + 'i-' + OWN[n]
 export const im = (n, cls = '') => h('img' + (cls ? '.' + cls : ''), { src: pic(n), alt: '', draggable: 'false', loading: 'eager' });
 /** The face of somebody from the council, or of an enemy. */
 export const face = (who, cls = 'f') => h('img.' + cls, { src: art.has('f-' + who) ? base2 + 'f-' + who + '.webp' : base + 'pics/' + ({ idris: 'p-merchant', tariq: 'p-sword', maryam: 'p-herder', zahra: 'p-weaver', ilyas: 'p-scholar', layth: 'p-scout', nura: 'p-merchant', later: 'p-player', noise: 'p-knight', whisper: 'p-hunter', night: 'p-weaver', fog: 'p-healer' }[who] ?? 'p-villager') + '.webp', alt: '' });
-export const house = (kind, level, most) => `url("${base}pics/b-${kind}-${Math.min(level, most)}.webp")`;
+export const house = (kind, level, most) => kind === 'manor' ? house('palace', Math.min(level, most) + 1, 9) : `url("${base}pics/b-${kind}-${Math.min(level, most)}.webp")`;
 export const seal = (n, c, size) => h('div.seal', size ? { style: `width:${size}px;height:${size}px` } : null, h('i', { style: '--c:' + c }, emblem(n)));
 /** The seven colours of a kingdom. */
 export const COLOURS = ['#a3302b', '#1f5f7d', '#c08a2a', '#2f6b49', '#67407a', '#c25f2b', '#7c1f33']; void luck;
