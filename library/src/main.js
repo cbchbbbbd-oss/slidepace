@@ -7,6 +7,7 @@ import { goldInk } from './stuff.js';
 import { record } from './reads.js';
 import { Card } from './form.js';
 import { portrait } from './arrange.js';
+import { newer } from './places.js';
 
 // the iPad app answers here, the app for Windows there; without either the page helps itself
 const native = (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.library) || window.SPHost;
@@ -91,7 +92,12 @@ class App {
   /** Everything back to where it finds its place by itself; it is asked for twice. */
   tidy() { const b = document.getElementById('tidy').querySelector('span'), w = this.w; if (!this.sure) { this.sure = true; b.textContent = w.t('Press again to tidy up', 'اضغط مرة أخرى'); clearTimeout(this.sureT); this.sureT = setTimeout(() => { this.sure = false; b.textContent = w.t('Tidy up by itself', 'رتّبها وحدها'); }, 5000); return; } clearTimeout(this.sureT); this.sure = false; b.textContent = w.t('Tidy up by itself', 'رتّبها وحدها'); this.L.tidy(); }
   /** Something was moved on the other device. */
-  places(p) { return this.L ? this.L.moved(p) : false; }
+  places(p) { return this.L && this.L.map ? this.L.moved(p) : false; }
+  /** New books, new pictures or new prizes came from the other device: the data is read once more, and only what is different changes. While he is busy it waits. */
+  async again() {
+    const L = this.L; if (!L || !L.map || this.reading || L.state !== 'shelf' || L.hand || L.entering || this.card.open) { this.more = true; return; } this.reading = true; this.more = false;
+    try { const d = await fetch('data.json?' + Date.now()).then(r => r.json()), old = L.pictures; this.data = L.data = d.data || d; L.places = newer(L.places, d.places || {}); L.pictures = d.pictures || {}; L.won(); await L.arrange(); for (const k of Object.keys({ ...old, ...L.pictures })) if (old[k] !== L.pictures[k]) await L.recover(k); this.title(); if (L.arranging) this.lay(); } catch (e) { console.warn('again', e && e.message); } finally { this.reading = false; }
+  }
 
   /** What stands above the shelf: the months, or the books he reads. */
   title() {
@@ -111,7 +117,7 @@ class App {
     const w = this.w; if (m.t === 'sound') return sound(m.n);
     if (m.t === 'arranging') { this.u.dataset.arrange = m.on ? '1' : ''; this.L.under = this.drawerE.offsetHeight + 44; if (m.on) this.lay(); this.title(); return; }
     if (m.t === 'chosen') return this.chosen(m); if (m.t === 'drawer') { this.lay(); return; } if (m.t === 'over') { this.drawerE.classList.toggle('over', m.drawer); return; } if (m.t === 'carry') { this.u.classList.toggle('carry', m.on); if (!m.on) this.lay(); return; } if (m.t === 'nospace') return this.say(w.t('There is no room for it here', 'لا يوجد له مكان هنا'));
-    if (m.t === 'state') { this.u.dataset.state = m.state; this.menu.classList.remove('on'); this.u.dataset.kind = this.L && this.L.b && this.L.b.read ? 'read' : 'month'; if (m.state === 'closed') { if (this.L.b.read) this.about(this.L.b); else this.hint.textContent = w.t('Take the cover by its edge and open it', 'أمسك طرف الغلاف وافتحه'); } if (m.state === 'shelf' || m.state === 'walking') this.title(); }
+    if (m.t === 'state') { this.u.dataset.state = m.state; this.menu.classList.remove('on'); this.u.dataset.kind = this.L && this.L.b && this.L.b.read ? 'read' : 'month'; if (m.state === 'closed') { if (this.L.b.read) this.about(this.L.b); else this.hint.textContent = w.t('Take the cover by its edge and open it', 'أمسك طرف الغلاف وافتحه'); } if (m.state === 'shelf' || m.state === 'walking') this.title(); if (m.state === 'shelf' && this.more) setTimeout(() => this.again(), 60); }
     if (m.t === 'page') { this.u.dataset.state = 'open'; this.marks(m); try { localStorage.setItem('page:' + m.key, m.spread); } catch (e) { /* only a convenience */ } }
     if (m.t === 'later') this.say(w.t(`${w.monthName(m.start)} opens on ${w.dayMonth(m.start)}`, `يُفتح ${w.monthName(m.start)} يوم ${w.dayMonth(m.start)}`));
     if (m.t === 'thing') this.say(m.title + (m.at ? `  ·  ${w.dayMonth(new Date(m.at))}` : '')); if (m.t === 'add') { this.addBook(); return; }

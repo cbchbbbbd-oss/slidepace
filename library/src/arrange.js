@@ -34,8 +34,8 @@ export const Arranging = {
 
   /** What he has won, each once: the picture is painted when it is needed. */
   won() {
-    const seen = new Set(), ids = new Set(), l = (this.data.things || this.data.awards || []).filter(a => a.icon).sort((a, b) => b.at - a.at);
-    this.things = []; for (const a of l) { const id = 'thing:' + (a.key || a.icon); if (ids.has(id)) continue; ids.add(id); const h = hash(id), framed = FLAT.has(a.icon), size = framed ? 1.22 : [1.34, 1.18, 1.28, 1.12, 1.24, 1.16][h % 6]; this.things.push({ id, a, framed, size, spare: seen.has(a.icon), w: framed ? size * 0.80 : size * 0.94, h: size, z: framed ? -0.95 - (h >> 4) % 20 / 100 : -0.62 - (h >> 4) % 40 / 100, tilt: ((h >> 9) % 80) / 1000, o: null, sh: null }); seen.add(a.icon); }
+    const old = new Map((this.things || []).map(t => [t.id, t])), seen = new Set(), ids = new Set(), l = (this.data.things || this.data.awards || []).filter(a => a.icon).sort((a, b) => b.at - a.at);
+    this.things = []; for (const a of l) { const id = 'thing:' + (a.key || a.icon); if (ids.has(id)) continue; ids.add(id); if (old.has(id)) { const t = old.get(id); t.a = a; t.spare = seen.has(a.icon); this.things.push(t); seen.add(a.icon); continue; } const h = hash(id), framed = FLAT.has(a.icon), size = framed ? 1.22 : [1.34, 1.18, 1.28, 1.12, 1.24, 1.16][h % 6]; this.things.push({ id, a, framed, size, spare: seen.has(a.icon), w: framed ? size * 0.80 : size * 0.94, h: size, z: framed ? -0.95 - (h >> 4) % 20 / 100 : -0.62 - (h >> 4) % 40 / 100, tilt: ((h >> 9) % 80) / 1000, o: null, sh: null }); seen.add(a.icon); }
   },
   /** Gives it a body, so that it can stand on a shelf. */
   async embody(t) {
