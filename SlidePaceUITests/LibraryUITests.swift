@@ -111,7 +111,7 @@ final class LibraryUITests: SlidePaceUITestCase {
         title.tap(); title.typeText("The Old Man\n")
         app.typeText("Hemingway\n"); app.typeText("127\n")
         sleep(1)
-        press("Copy the text for ChatGPT"); waitLabel("librarySaid", equals: "copied", timeout: 10)
+        press("One picture"); waitLabel("librarySaid", equals: "copied", timeout: 10)
         press("Paste")
         // one picture with back, spine and front on it: they are found by themselves
         let cut = app.webViews.staticTexts["Front, spine and back are on the book. Pull a corner if a frame does not fit."].firstMatch
