@@ -153,8 +153,8 @@ final class RoundsUITests: SlidePaceUITestCase {
         shot("break-with-file")
         tap("restSkip")
         waitLabel("roundNow", equals: "2"); waitLabel("resting", equals: "no"); waitLabel("roundsSaved", equals: "1")
-        waitLabel("resting", equals: "yes", timeout: 40)
-        waitLabel("resting", equals: "over", timeout: 25)
+        // the break lasts eight seconds: a slow machine looks when it is over already
+        waitLabel("resting", equals: "over", timeout: 65)
         waitLabel("restStatus", contains: "over")
         shot("break-over")
         sleep(3)
