@@ -294,6 +294,9 @@ struct PartRow: View {
     @Binding var part: StudyPart
     let index: Int
     var tint: Color
+    /// The time it took, when the clock measured it, and its subject when there are several.
+    var seconds: Double? = nil
+    var subject: String? = nil
     @State private var some = false
 
     private enum Said { case skip, some, finished }
@@ -302,8 +305,12 @@ struct PartRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(verbatim: part.name).font(.system(size: 16, weight: .semibold)).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: part.name).font(.system(size: 16, weight: .semibold)).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                    if let subject { Text(verbatim: subject).font(.subheadline).foregroundStyle(tint) }
+                }
                 Spacer(minLength: 8)
+                if let seconds { Text(Fmt.duration(seconds)).font(.system(size: 16, weight: .semibold).monospacedDigit()).lineLimit(1).layoutPriority(1).accessibilityIdentifier("part-\(index)-time") }
                 if let p = part.pages { Text(Lang.f("%@ slides", Fmt.num(p))).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1).layoutPriority(1) }
             }
             FlowLayout(spacing: 8) {
