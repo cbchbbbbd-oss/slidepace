@@ -56,7 +56,7 @@ struct MonthBook: Identifiable, Hashable {
     // MARK: What it is called
 
     struct Entry: Decodable {
-        var key: String, en: String, ar: String, cloth: String, spot: String, seal: String
+        var key: String, en: String, cloth: String, spot: String, seal: String
         var line: [String: String]
     }
     static let entries: [String: Entry] = {
@@ -65,7 +65,8 @@ struct MonthBook: Identifiable, Hashable {
     }()
     /// Months beyond the list are named after an earlier one of the same month.
     var entry: Entry? { Self.entries[id] ?? stride(from: year, through: 2026, by: -1).lazy.compactMap { Self.entries[MonthBook(year: $0, month: month).id] }.first }
-    var name: String { entry.map { Lang.isArabic ? $0.ar : $0.en } ?? title }
+    /// The books carry English names only, whatever language the app speaks.
+    var name: String { entry?.en ?? title }
     /// "December 2026"
     var title: String { Lang.date("LLLL yyyy", start) }
 

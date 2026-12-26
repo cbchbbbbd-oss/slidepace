@@ -12,7 +12,7 @@ export const LAYOUT = { size: [1536, 1024], x: [104.5, 1430.5], rows: [[67, 349]
 export const GAP = 1.75;                                        // between one bookcase and the next
 
 const VS = 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }';
-const FS = `uniform sampler2D map; uniform vec2 size,a0,a1; uniform float eye,l0,l1,time,leaves,side,ghost; varying vec3 vP;
+const FS = `uniform sampler2D map; uniform vec2 size,a0,a1; uniform float eye,l0,l1,time,leaves,side,ghost,lift; varying vec3 vP;
 void main(){
   vec2 q=vP.xy*eye/(eye-vP.z), u=q/size+.5;
   // the ivy is never quite still
@@ -22,6 +22,8 @@ void main(){
   float L=l0*w+l1*(1.-w);
   vec3 night=dot(c,vec3(.25,.55,.2))*vec3(.44,.62,1.05)*.42+vec3(.0008,.0011,.0026);
   vec3 o=mix(night,c,clamp(L,0.,1.))*max(1.,L);
+  // a dark painting would lose its last light to the camera's film; what the film takes is added before
+  if(lift>0.){ o*=lift; float m=min(o.r,min(o.g,o.b)); o+=m<.04?sqrt(m/6.25)-m:.04; }
   if(ghost>0.){ float h=(vP.y+size.y*.5); o*=ghost*exp(-h*.62); }
   gl_FragColor=vec4(o,1.);
 }`;
@@ -37,11 +39,11 @@ export function moulding(points, length, scale = 0.16) {
 function faces(list) { const P = [], N = [], I = []; for (const [a, b, c, d] of list) { const k = P.length / 3, u = b.map((v, i) => v - a[i]), v = d.map((w, i) => w - a[i]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n) || 1; for (const p of [a, b, c, d]) { P.push(...p); N.push(n[0] / l, n[1] / l, n[2] / l); } I.push(k, k + 1, k + 2, k, k + 2, k + 3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I); return g; }
 
 export class Case {
-  constructor({ layout = LAYOUT, map, x = 0, flipped = false, soft, wood, brass }) {
+  constructor({ layout = LAYOUT, map, x = 0, flipped = false, soft, wood, crown: tint, brass }) {
     const [W, H] = layout.size, k = PX * W / 1536, X = p => (flipped ? W / 2 - p : p - W / 2) / k, Y = p => (H / 2 - p) / k; this.x = x; this.w = W / k; this.h = H / k; this.group = new THREE.Group(); this.group.position.x = x;
     const [x0, x1] = [X(layout.x[0]), X(layout.x[1])].sort((a, b) => a - b), w = this.w / 2, h = this.h / 2; this.rows = layout.rows.map(([t, b]) => ({ floor: Y(b), top: Y(t), left: x0, right: x1 }));
     this.lamps = layout.lamps.map(([a, b]) => new THREE.Vector3(X(a), Y(b), 0.42)).sort((a, b) => a.x - b.x);
-    const u = this.u = { map: { value: map }, size: { value: new THREE.Vector2(this.w, this.h) }, eye: { value: EYE }, l0: { value: 1 }, l1: { value: 1 }, a0: { value: new THREE.Vector2(this.lamps[0].x, this.lamps[0].y) }, a1: { value: new THREE.Vector2(this.lamps[1].x, this.lamps[1].y) }, time: { value: 0 }, leaves: { value: layout.leaves || 0 }, side: { value: 1 }, ghost: { value: 0 } };
+    const u = this.u = { map: { value: map }, size: { value: new THREE.Vector2(this.w, this.h) }, eye: { value: EYE }, l0: { value: 1 }, l1: { value: 1 }, a0: { value: new THREE.Vector2(this.lamps[0].x, this.lamps[0].y) }, a1: { value: new THREE.Vector2(this.lamps[1].x, this.lamps[1].y) }, time: { value: 0 }, leaves: { value: layout.leaves || 0 }, side: { value: 1 }, ghost: { value: 0 }, lift: { value: layout.lift || 0 } };
     const paint = this.paint = new THREE.ShaderMaterial({ uniforms: u, vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide, toneMapped: false });
     // what stands in front: the board above, the posts, the edges of the shelves, the foot
     const R = (a, b, c, d) => [[a, d, 0], [c, d, 0], [c, b, 0], [a, b, 0]], r = this.rows, front = [R(-w, h, w, r[0].top), R(-w, r[0].top, x0, -h), R(x1, r[0].top, w, -h)]; for (let i = 0; i < r.length; i++) front.push(R(x0, r[i].floor, x1, i + 1 < r.length ? r[i + 1].top : -h));
@@ -50,10 +52,12 @@ export class Case {
     const inner = []; for (const q of r) { const { floor: b, top: t } = q, z = -DEEP; inner.push([[x0, b, z], [x1, b, z], [x1, t, z], [x0, t, z]], [[x0, b, 0], [x1, b, 0], [x1, b, z], [x0, b, z]], [[x0, t, z], [x1, t, z], [x1, t, 0], [x0, t, 0]], [[x0, b, 0], [x0, b, z], [x0, t, z], [x0, t, 0]], [[x1, b, z], [x1, b, 0], [x1, t, 0], [x1, t, z]]); }
     const ig = faces(inner); this.group.add(new THREE.Mesh(ig, paint));
     // the shadows of the books fall on the painting
-    const sh = new THREE.Mesh(ig, new THREE.ShadowMaterial({ color: '#0a0402', opacity: 0.62, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })); sh.receiveShadow = true; this.group.add(sh);
+    const sh = new THREE.Mesh(ig, new THREE.ShadowMaterial({ color: layout.lift ? '#010302' : '#0a0402', opacity: 0.62, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })); sh.receiveShadow = true; this.group.add(sh);
+    // the boards stop the light: the shadow of a book never falls through its shelf
+    const stop = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); for (let i = 0; i < r.length; i++) { const under = i + 1 < r.length ? r[i + 1].top : -h, b = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, r[i].floor - under - 0.01, DEEP - 0.30), stop); b.position.set((x0 + x1) / 2, (r[i].floor + under) / 2 - 0.005, -DEEP / 2 - 0.15); b.castShadow = true; this.group.add(b); }
     // the sides and the crown, in the same wood
     const box = faces([[[-w, -h, -DEEP], [-w, -h, 0], [-w, h, 0], [-w, h, -DEEP]], [[w, -h, 0], [w, -h, -DEEP], [w, h, -DEEP], [w, h, 0]]]); box.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 0.3, 0, 0.3, 1.4, 0, 1.4, 0, 0, 0.3, 0, 0.3, 1.4, 0, 1.4], 2)); this.group.add(new THREE.Mesh(box, wood));
-    const cw = wood.clone(); cw.color.set('#8a6a58'); const crown = new THREE.Mesh(moulding([[0.00, h - 0.05], [0.07, h - 0.045], [0.09, h + 0.02], [0.15, h + 0.05], [0.17, h + 0.11], [0.27, h + 0.19], [0.33, h + 0.30], [0.43, h + 0.33], [0.45, h + 0.40], [-DEEP, h + 0.40]], this.w + 0.66), cw); crown.castShadow = false; this.group.add(crown);
+    const cw = wood.clone(); cw.color.set(tint); const crown = new THREE.Mesh(moulding([[0.00, h - 0.05], [0.07, h - 0.045], [0.09, h + 0.02], [0.15, h + 0.05], [0.17, h + 0.11], [0.27, h + 0.19], [0.33, h + 0.30], [0.43, h + 0.33], [0.45, h + 0.40], [-DEEP, h + 0.40]], this.w + 0.66), cw); crown.castShadow = false; this.group.add(crown);
     // the light around each lamp
     this.glow = this.lamps.map(l => { const m = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 3.3), new THREE.MeshBasicMaterial({ map: soft, color: '#ff9c3c', transparent: true, opacity: 0.30, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); m.position.copy(l); m.position.z = 0.05; this.group.add(m); return m; });
     // its image in the polished floor
@@ -78,11 +82,11 @@ export function plainCase(wood) {
   return c;
 }
 
-/** Everything that stands in the hall. pics: [{ map, layout, flipped }] */
-export function hall(scene, { pics, wood: woodMap, tile = false }) {
-  const soft = picture(softDot(), { srgb: false }); woodMap.wrapS = woodMap.wrapT = THREE.MirroredRepeatWrapping; const std = o => new THREE.MeshStandardMaterial({ map: woodMap, roughness: 0.52, metalness: 0, envMapIntensity: 0.55, ...o });
+/** Everything that stands in the hall. pics: [{ map, layout, flipped, wood }]; `wood`: a bookcase of another tree brings its own */
+export function hall(scene, { pics, wood: woodMap }) {
+  const soft = picture(softDot(), { srgb: false }), std = o => new THREE.MeshStandardMaterial({ map: woodMap, roughness: 0.52, metalness: 0, envMapIntensity: 0.55, ...o }); for (const m of [woodMap, ...pics.map(p => p.wood)]) if (m) m.wrapS = m.wrapT = THREE.MirroredRepeatWrapping;
   const wood = std({}), brass = new THREE.MeshStandardMaterial({ color: '#c99a4e', roughness: 0.30, metalness: 1, envMapIntensity: 1.2 }), g = new THREE.Group(); scene.add(g);
-  const cases = pics.map((p, i) => { const c = new Case({ ...p, x: i * (LAYOUT.size[0] / PX + GAP), soft, wood, brass }); g.add(c.group); return c; }), h = cases[0].h, mid = cases[cases.length - 1].x / 2;
+  const cases = pics.map((p, i) => { const c = new Case({ ...p, x: i * (LAYOUT.size[0] / PX + GAP), soft, wood: p.wood ? std({ map: p.wood }) : wood, crown: p.wood ? '#8f9384' : '#8a6a58', brass }); g.add(c.group); return c; }), h = cases[0].h, mid = cases[cases.length - 1].x / 2;
   const cut = (geo, along, a, b) => { const p = geo.attributes.position, uv = geo.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getComponent(i, along) * a, p.getComponent(i, along ? 0 : 1) * b); return geo; };
   const wall = new THREE.Mesh(cut(new THREE.PlaneGeometry(110, 44), 1, 0.07, 0.19), std({ color: '#6e5a50', roughness: 0.85, envMapIntensity: 0.16 })); wall.position.set(mid, 0, -DEEP - 0.04); g.add(wall);
   const floor = new THREE.Mesh(cut(new THREE.PlaneGeometry(110, 60), 0, 0.06, 0.17), std({ color: '#7d5a45', roughness: 0.26, envMapIntensity: 0.30, transparent: true, opacity: 0.86 })); floor.rotation.x = -Math.PI / 2; floor.position.set(mid, -h / 2 - 0.004, 28); g.add(floor);

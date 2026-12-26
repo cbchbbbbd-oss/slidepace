@@ -16,9 +16,9 @@ export function shelfOf(data, names) {
   });
 }
 /** Months beyond the list take the name of the same month, with its number. */
-function later(names, v) { const l = names.filter(x => x.key.endsWith(v.key.slice(4))), n = l[v.y % l.length] || names[0], k = v.y - 2027; return { ...n, key: v.key, en: `${n.en}, ${['', '', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][k] || k}`, ar: `${n.ar} (${k})` }; }
+function later(names, v) { const l = names.filter(x => x.key.endsWith(v.key.slice(4))), n = l[v.y % l.length] || names[0], k = v.y - 2027; return { ...n, key: v.key, en: `${n.en}, ${['', '', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][k] || k}` }; }
 function dress(n, w, v) {
-  return { name: w.ar ? n.ar : n.en, other: w.ar ? n.en : n.ar, en: n.en, arabic: n.ar, line: n.line[w.lang] || n.line.en, cloth: n.cloth, spot: n.spot, seal: n.seal, monthOnly: w.monthName(v.start), month: `${w.monthName(v.start)} ${v.y}` };
+  return { name: n.en, en: n.en, line: n.line[w.lang] || n.line.en, cloth: n.cloth, spot: n.spot, seal: n.seal, monthOnly: w.monthName(v.start), month: `${w.monthName(v.start)} ${v.y}` };
 }
 
 /** The whole book: its chapters and its pages. `load` fetches a picture by its path. */

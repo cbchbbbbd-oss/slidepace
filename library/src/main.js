@@ -26,8 +26,8 @@ function load(u) { if (!cache.has(u)) cache.set(u, new Promise((ok, no) => { con
 /** The bookcases as they were painted for him; without them the carpenter makes plain ones. */
 async function cases() {
   try {
-    const h = await fetch('hall/hall.json').then(r => r.ok ? r.json() : null); if (!h) return {}; const get = n => n ? load('hall/' + n).catch(() => null) : null, [first, second, wood] = await Promise.all([get(h.first), get(h.second), get(h.wood)]);
-    return first ? { first, second, layout: h.layout, layout2: h.layout2, ...(wood ? { wood } : {}) } : {};
+    const h = await fetch('hall/hall.json').then(r => r.ok ? r.json() : null); if (!h) return {}; const get = n => n ? load('hall/' + n).catch(() => null) : null, [first, second, wood, wood2] = await Promise.all([get(h.first), get(h.second), get(h.wood), get(h.wood2)]);
+    return first ? { first, second, layout: h.layout, layout2: h.layout2, ...(wood ? { wood } : {}), ...(second && wood2 ? { wood2 } : {}) } : {};
   } catch { return {}; }
 }
 

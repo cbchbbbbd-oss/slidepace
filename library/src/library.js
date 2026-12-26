@@ -76,8 +76,8 @@ export class Library {
   }
 
   async build() {
-    const s = this.stage, tile = this.tiles, wood = tile.wood || walnut().map, one = tile.first || plainCase(wood), two = tile.second || one, own = !!tile.second && !tile.mirrored;
-    const map = i => { const t = picture(i); t.anisotropy = Math.min(8, s.renderer.capabilities.getMaxAnisotropy()); return t; }; this.hall = hall(s.back, { pics: [{ map: map(one), layout: tile.layout }, { map: map(two), layout: own ? tile.layout2 || tile.layout : tile.layout }], wood: picture(wood) }); this.soft = this.hall.soft;
+    const s = this.stage, tile = this.tiles, wood = tile.wood || walnut().map, one = tile.first || plainCase(wood), two = tile.second || one, own = !!tile.second;
+    const map = i => { const t = picture(i); t.anisotropy = Math.min(8, s.renderer.capabilities.getMaxAnisotropy()); return t; }; this.hall = hall(s.back, { pics: [{ map: map(one), layout: tile.layout }, { map: map(two), layout: own ? tile.layout2 || tile.layout : tile.layout, wood: own && tile.wood2 ? picture(tile.wood2) : null }], wood: picture(wood) }); this.soft = this.hall.soft;
     const grain = picture(this.tiles.paper, { repeat: [1, 1] }), edge = picture(edges(), { repeat: [1, 1] }); this.grain = grain; this.weave = this.tiles.cloth || cloth(); this.edgeM = byHand(new THREE.MeshStandardMaterial({ map: edge, roughness: 0.92, envMapIntensity: 0.5 }));
     const vol = shelfOf(this.data, this.names), all = [...vol];
     // the months that are still to come: bound, but without a name
@@ -99,17 +99,17 @@ export class Library {
 
   metal(m) { return { metalnessMap: m, roughnessMap: m, metalness: 1, roughness: 1, envMapIntensity: 1.35 }; }
   async bindShelf(v, P) {
-    const w = this.words, col = new THREE.Color(v.cloth), std = o => new THREE.MeshStandardMaterial({ roughness: 0.86, envMapIntensity: 0.8, ...o });
+    const col = new THREE.Color(v.cloth), std = o => new THREE.MeshStandardMaterial({ roughness: 0.86, envMapIntensity: 0.8, ...o });
     const clothM = std({ color: col }), inside = std({ color: col, envMapIntensity: 0.4 }), seal = v.sealed ? null : await goldSeal(P, v.seal);
-    const sp = drawSpine(v, w, v.T + BOARD * 2, this.weave, { sealed: v.sealed, seal }), orm = c => picture(c, { srgb: false }), spineM = std({ map: picture(sp.map), ...(sp.gold ? this.metal(orm(sp.gold)) : {}) });
+    const sp = drawSpine(v, v.T + BOARD * 2, this.weave, { sealed: v.sealed, seal }), orm = c => picture(c, { srgb: false }), spineM = std({ map: picture(sp.map), ...(sp.gold ? this.metal(orm(sp.gold)) : {}) });
     const coverM = std({ color: col }), backM = std({ color: col }), body = new Book3D({ thick: v.T, rtl: this.rtl, materials: { cloth: clothM, inside }, cover: coverM, spine: spineM, back: backM, grain: this.grain, edge: this.edgeM }), b = { v, body, spineM, spread: 0, coverM, img: null, f: 1, k: 1, turn: { x: 0, y: 0, rest: 0 } };
     // front and back are only painted when he reaches for the book: a year of covers would fill the memory
     b.dress = v.sealed ? async () => {} : () => b.dressing = b.dressing || (async () => {
-      const pic = this.pictures[v.key]; b.img = pic ? await this.load(pic).catch(() => null) : null; v.picture = b.img ? pic : null; const f = drawFront(v, w, b.img), bk = drawBack(v, this.weave, seal);
+      const pic = this.pictures[v.key]; b.img = pic ? await this.load(pic).catch(() => null) : null; v.picture = b.img ? pic : null; const f = drawFront(v, b.img), bk = drawBack(v, this.weave, seal);
       this.lay(coverM, f); this.lay(backM, bk); this.stage.stale = true; this.stage.wake(0.5);
     })();
     b.undress = () => { if (!b.dressing) return; b.dressing = null; for (const m of [coverM, backM]) this.lay(m, null, col); };
-    if (!v.sealed) b.cover = () => drawFront(v, w, b.img).map.toDataURL('image/jpeg', 0.92); return b;
+    if (!v.sealed) b.cover = () => drawFront(v, b.img).map.toDataURL('image/jpeg', 0.92); return b;
   }
   /** Lays a picture with its gold on a board, or takes it off again. */
   lay(m, q, col) { const old = new Set([m.map, m.metalnessMap].filter(Boolean)); if (q) { const orm = q.gold ? picture(q.gold, { srgb: false }) : null; m.map = picture(q.map, { sharp: 16 }); m.metalnessMap = m.roughnessMap = orm; m.metalness = orm ? 1 : 0; m.roughness = orm ? 1 : 0.78; m.envMapIntensity = orm ? 1.35 : 0.8; m.color.set('#fff'); } else { m.map = m.metalnessMap = m.roughnessMap = null; m.metalness = 0; m.roughness = 0.86; m.envMapIntensity = 0.8; m.color.set(col || '#fff'); } m.needsUpdate = true; for (const t of old) t.dispose(); }

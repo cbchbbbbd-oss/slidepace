@@ -121,15 +121,12 @@ export const title = (P, B) => ({
     kicker(t, w.volumeNo(B.volume), m, 116, { a: 'center', c: P.spot, s: 13, track: 4 });
     const n = B.name.length, s = n > 22 ? 48 : n > 16 ? 55 : 64;
     const h = t.block(B.name, 0, 158, WIDE, { f: 'title', s, lead: 1.10, a: 'center', most: 3 });
-    t.line(B.other, m, 158 + h + 42, { f: t.rtl ? 'sub' : 'italic', s: 22, a: 'center', c: soft(0.72) });
-    if (!t.rtl) { /* the other language brings its own letters */ g.font = '27px SPNaskh'; g.fillStyle = soft(0.78); g.textAlign = 'center'; g.direction = 'rtl'; ground2(g, t, m, 158 + h + 6, 60); g.fillText(B.other, t.X(m), 158 + h + 44); }
-    flower(t, 158 + h + 82, P.spot, 180);
-    t.art(await P.engraving(B.seal, 170, { lines: 2.6 }), m, 512, 170);
+    flower(t, 158 + h + 52, P.spot, 180);
+    t.art(await P.engraving(B.seal, 190, { lines: 2.6 }), m, 496, 190);
     t.line(B.month, m, 660, { f: 'caps', s: 19, track: 5, a: 'center' });
     if (P.data.name) t.line(w.t('the days of ', 'أيام ') + P.data.name, m, 690, { f: 'italic', s: 17, a: 'center', c: soft(0.75) });
   },
 });
-function ground2(g, t, m, y, h) { const c = g.fillStyle; g.fillStyle = PAPER; g.fillRect(t.X(m) - 240, y, 480, h); g.fillStyle = c; }
 
 /** What the book holds, and what it does not hold yet. */
 export const contents = (P, B) => ({

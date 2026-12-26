@@ -1,6 +1,6 @@
 // The first page: today, what is waiting, and everything at a glance.
 import { useApp, Icon, Art, Btn, Round, Step, Menu, Tile, Bar, Big, useState, useMemo } from './kit.jsx'; import { t, f, Fmt, line } from './core.js'; import { StartPanel } from './start.jsx'; import { color, isDone, GENERAL } from '../model/records.js';
-import { stamp, fromStamp, dayOf, addDays, week, hour, DAY, ms } from '../model/time.js'; import { questTitle, questDetail, questLook } from '../model/planning.js'; import { book, nameOf, clothOf, otherOf, monthOf, chapterName, chapters, tale } from './books.js'; import { isArabic, locale } from '../model/lang.js';
+import { stamp, fromStamp, dayOf, addDays, week, hour, DAY, ms } from '../model/time.js'; import { questTitle, questDetail, questLook } from '../model/planning.js'; import { book, nameOf, clothOf, monthOf, chapterName, chapters, tale } from './books.js'; import { isArabic, locale } from '../model/lang.js';
 
 const P = (cx, cy, r, a) => [cx + r * Math.sin(a), cy - r * Math.cos(a)], arc = (r, a, b, w) => { const [x0, y0] = P(150, 150, r, a), [x1, y1] = P(150, 150, r, b), l = b - a > Math.PI ? 1 : 0, q = r - w, [x2, y2] = P(150, 150, q, b), [x3, y3] = P(150, 150, q, a); return `M${x0} ${y0}A${r} ${r} 0 ${l} 1 ${x1} ${y1}L${x2} ${y2}A${q} ${q} 0 ${l} 0 ${x3} ${y3}Z`; };
 /** The day as a clock: every subject a piece of the ring. */
@@ -69,4 +69,4 @@ export function Home() {
     <button type="button" class="card" onClick={() => app.go('stats')} id="heatmap"><div class="row" style="margin-bottom:12px"><h2 class="h grow">{t('Your year')}</h2><span class="s sec">{f('%@ in total', Fmt.duration(S.seconds()))}</span><Icon n="right" s={16} style={{ opacity: 0.5, marginInlineStart: 8 }} /></div><Heatmap app={app} /></button>
   </div><div class="col"><Challenges app={app} /><Subjects app={app} /><Weekly app={app} /><Cups app={app} /></div></div></div>;
 }
-export { GENERAL, ms, locale, otherOf, monthOf };
+export { GENERAL, ms, locale, monthOf };

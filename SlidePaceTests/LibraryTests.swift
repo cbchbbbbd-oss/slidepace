@@ -53,11 +53,12 @@ final class LibraryTests: XCTestCase {
     }
 
     func testEveryBookHasANameOfItsOwn() {
-        var b = MonthBook.first, en = Set<String>(), ar = Set<String>()
+        var b = MonthBook.first, en = Set<String>()
         for _ in 0..<25 {
             let e = MonthBook.entries[b.id]
             XCTAssertNotNil(e, b.id)
-            XCTAssertTrue(en.insert(e?.en ?? "").inserted); XCTAssertTrue(ar.insert(e?.ar ?? "").inserted)
+            XCTAssertTrue(en.insert(e?.en ?? "").inserted)
+            XCTAssertNil(b.name.range(of: "[\\u0600-\\u06FF]", options: .regularExpression), "the names of the months are English")
             XCTAssertNotNil(ArtFiles.file(e?.seal ?? "", pixel: false), "\(b.id) \(e?.seal ?? "")")
             XCTAssertFalse(e?.line["ar"]?.isEmpty ?? true)
             b = b.next

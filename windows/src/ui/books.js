@@ -5,7 +5,7 @@ import { shares, shownSubject, readReason, readWays, color, GENERAL, GENERAL_NAM
 const FIRST = +new Date(2026, 11, 1), two = n => String(n).padStart(2, '0');
 export const book = x => { const d = new Date(x); return { y: d.getFullYear(), m: d.getMonth() + 1, id: `${d.getFullYear()}-${two(d.getMonth() + 1)}`, start: +new Date(d.getFullYear(), d.getMonth(), 1), end: +new Date(d.getFullYear(), d.getMonth() + 1, 1), volume: (d.getFullYear() - 2026) * 12 + d.getMonth() - 10 }; };
 const entry = b => names.find(n => n.key === b.id) ?? [...names].reverse().find(n => +n.key.slice(5) === b.m && +n.key.slice(0, 4) < b.y) ?? names[0];
-export const nameOf = b => entry(b)[isArabic() ? 'ar' : 'en']; export const clothOf = b => entry(b).cloth; export const otherOf = b => entry(b)[isArabic() ? 'en' : 'ar']; export const monthOf = b => new Intl.DateTimeFormat(locale(), { month: 'long', year: 'numeric' }).format(b.start);
+export const nameOf = b => entry(b).en; export const clothOf = b => entry(b).cloth; export const monthOf = b => new Intl.DateTimeFormat(locale(), { month: 'long', year: 'numeric' }).format(b.start);
 /** The weeks of it, a chapter each. */
 export const chapters = b => { const out = []; let a = b.start; while (a < b.end) { const e = Math.min(week(a).end, b.end); out.push({ start: a, end: e }); a = e; } return out; };
 export const chapterName = n => t(['Chapter one', 'Chapter two', 'Chapter three', 'Chapter four', 'Chapter five', 'Chapter six'][Math.min(Math.max(n, 1), 6) - 1]);
