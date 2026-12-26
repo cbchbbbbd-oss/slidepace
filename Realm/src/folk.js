@@ -23,7 +23,7 @@ export class Folk {
   row(kind, clip, t, once = false) { const [r, n, len] = this.clips[kind][clip]; const k = once ? Math.min(0.999, t / len) : (t / len) % 1; return r + k * n; }
   begin() { for (const l of Object.values(this.sets)) for (const s of l) s.n = 0; }
   /** p: {kind, x,y,z, yaw, clip, t, from, ft, mix, size, dyes:[a,b,c], tone, hair, mask} */
-  draw(p, lod) { const s = this.sets[p.kind][lod], i = s.n++; s.A.array.set([p.x, p.y, p.z, p.yaw], i * 4); s.B.array.set([this.row(p.kind, p.clip, p.t, p.once), p.mix > 0 ? this.row(p.kind, p.from, p.ft) : 0, p.mix || 0, p.size ?? 1], i * 4); s.C.array.set([p.dyes[0], p.dyes[1], p.dyes[2], p.tone + 8 * p.hair], i * 4); s.M.array[i] = p.mask; }
+  draw(p, lod) { const s = this.sets[p.kind][lod], i = s.n++; if (i >= s.A.count) { s.n--; return; } s.A.array.set([p.x, p.y, p.z, p.yaw], i * 4); s.B.array.set([this.row(p.kind, p.clip, p.t, p.once), p.mix > 0 ? this.row(p.kind, p.from, p.ft) : 0, p.mix || 0, p.size ?? 1], i * 4); s.C.array.set([p.dyes[0], p.dyes[1], p.dyes[2], p.tone + 8 * p.hair], i * 4); s.M.array[i] = p.mask; }
   end() { for (const l of Object.values(this.sets)) for (const s of l) { s.m.geometry.instanceCount = s.n; s.m.visible = s.n > 0; if (s.n) for (const a of [s.A, s.B, s.C, s.M]) { a.clearUpdateRanges(); a.addUpdateRange(0, s.n * a.itemSize); a.needsUpdate = true; } } }
 }
 export const wear = (...l) => l.reduce((m, k) => (m | (1 << WEAR[k])) >>> 0, 0);

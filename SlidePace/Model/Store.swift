@@ -713,7 +713,7 @@ final class Store: ObservableObject {
         for (k, d) in defs.enumerated() {
             let s = Subject(name: d.0, colorIndex: d.1, secondsPerSlide: d.2, preferredMode: k == 3 ? .stopwatch : .slides)
             subjects.append(s)
-            for dayOffset in 0..<420 where rand() < (dayOffset < 30 ? 0.7 : 0.38) {
+            for dayOffset in (LaunchOptions.idleToday ? 1 : 0)..<420 where rand() < (dayOffset < 30 ? 0.7 : 0.38) {
                 let day = cal.date(byAdding: .day, value: -dayOffset, to: now)!
                 var start = cal.date(bySettingHour: 8 + Int(rand() * 12), minute: Int(rand() * 59), second: 0, of: day)!
                 if start > now { start = now.addingTimeInterval(-3600 * (1 + rand())) }

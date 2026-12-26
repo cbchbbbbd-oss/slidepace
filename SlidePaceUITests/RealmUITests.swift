@@ -58,9 +58,16 @@ final class RealmUITests: SlidePaceUITestCase {
         XCTAssertTrue(name.waitForExistence(timeout: 30))
         name.tap()
         for _ in 0..<4 where app.keyboards.count == 0 { sleep(1); if app.keyboards.count == 0 { name.tap() } }
-        name.typeText("Al Nahda\n")
+        shot("realm-keyboard")
+        name.typeText("Al Nahda")
+        XCTAssertTrue(name.isHittable, "the keyboard lies over what he writes")
+        name.typeText("\n")
+        // the key for "done" puts the keyboard away, and the whole sheet is there again
+        let gone = Date().addingTimeInterval(10)
+        while Date() < gone, app.keyboards.count > 0, app.keyboards.firstMatch.frame.height > 120 { usleep(300_000) }
         sleep(1)
         shot("realm-name")
+        XCTAssertTrue(button("Next").isHittable, "the way on is hidden")
         press("Next")
         sleep(8)
         shot("realm-december")
@@ -129,28 +136,27 @@ final class RealmUITests: SlidePaceUITestCase {
         wait("kingdomEnter", timeout: 20)
     }
 
-    /// An ordinary day on which he has not studied enough: the gates are closed, and it shows the way to studying.
+    /// An ordinary day on which he has not studied yet: the gates are closed, and they show the way to studying.
     func testTheGatesAreClosed() throws {
         try town(days: 5)
-        launch(extra: ["-seedDemo"], language: "ar")
+        launch(extra: ["-seedDemo", "-idleToday"], language: "ar")
         openAchievements()
         waitLabel("kingdomName", equals: "Al Nahda", timeout: 20)
+        wait("kingdomGate", timeout: 20)
         shot("gate-card-ar")
         tap("kingdomEnter")
-        // whether the made-up day already holds three hours is a matter of the hour the test runs at
-        waitState(el("kingdomGate").exists ? "" : "", timeout: 60)
-        let end = Date().addingTimeInterval(300)
-        while Date() < end, !["gate", "open"].contains(label("realmState")) { sleep(1) }
-        sleep(4)
+        waitState("gate")
+        sleep(3)
         shot("gate-ar")
-        if label("realmState") == "gate" {
-            press("ذاكر الحين")
-            wait("dayStart", timeout: 20)
-            shot("gate-to-study")
-        } else {
-            shot("town-ar")
-            press("اطلع")
-            wait("kingdomEnter", timeout: 20)
-        }
+        press("إغلاق")
+        wait("kingdomEnter", timeout: 20)
+        tap("kingdomEnter")
+        waitState("gate")
+        sleep(2)
+        press("ذاكر الحين")
+        // straight to the first page, where studying begins
+        wait("dayStart", timeout: 20)
+        XCTAssertFalse(el("kingdom").exists)
+        shot("gate-to-study")
     }
 }

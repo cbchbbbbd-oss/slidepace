@@ -52,12 +52,13 @@ struct RealmScreen: View {
         }
         .onChange(of: phase) { _, p in if p == .active { desk.wake() } else if p == .background { desk.rest() } }
         .onReceive(store.objectWillChange.debounce(for: .seconds(0.6), scheduler: RunLoop.main)) { _ in desk.learn() }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { desk.keyboard($0) }
     }
 }
 
 /// What the pages and the app say to each other.
 @MainActor
-final class RealmDesk: NSObject, ObservableObject, WKScriptMessageHandler, WKNavigationDelegate {
+final class RealmDesk: NSObject, ObservableObject, WKScriptMessageHandler, WKNavigationDelegate, UIScrollViewDelegate {
     /// "loading", "ready", and then "valley" (nothing founded yet), "gate" (closed) or "open"
     @Published private(set) var state = "loading"
     @Published var trouble = false
@@ -134,6 +135,14 @@ final class RealmDesk: NSObject, ObservableObject, WKScriptMessageHandler, WKNav
         run("SPRealm.merge([\(l.map(\.v).joined(separator: ","))])")
     }
     func rest() { if on { run("SPRealm.rest()") } }
+    /// The keyboard lies over the pages: what he writes in moves up until it stands above it. The small keyboard that floats about is left where he has put it.
+    func keyboard(_ n: Notification) {
+        guard on, let v = page, let w = v.window, let f = n.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
+        let r = v.convert(w.convert(f, from: w.screen.coordinateSpace), from: w)
+        run("SPRealm.keys(\(r.width > v.bounds.width * 0.9 ? Int(max(0, v.bounds.maxY - r.minY)) : 0))")
+    }
+    /// The pages fill the screen exactly and never move by themselves, not even for the keyboard.
+    func scrollViewDidScroll(_ s: UIScrollView) { if s.contentOffset != .zero { s.contentOffset = .zero } }
     func wake() { if on { run("SPRealm.wake()"); learn() } }
 
     func webView(_ v: WKWebView, decidePolicyFor a: WKNavigationAction) async -> WKNavigationActionPolicy { a.request.url?.scheme == RealmFiles.scheme ? .allow : .cancel }
@@ -197,6 +206,7 @@ private struct RealmPage: UIViewRepresentable {
         v.scrollView.bounces = false
         v.scrollView.contentInsetAdjustmentBehavior = .never
         v.scrollView.pinchGestureRecognizer?.isEnabled = false
+        v.scrollView.delegate = desk
         v.allowsLinkPreview = false
         v.navigationDelegate = desk
         #if DEBUG

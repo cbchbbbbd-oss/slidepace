@@ -37,6 +37,8 @@ enum LaunchOptions {
     static var restSeconds: Int? { value(after: "-restSeconds").flatMap(Int.init) }
     /// Stops this long are asked about, so a test needn't wait for a minute.
     static var askAfterSeconds: Double? { value(after: "-askAfterSeconds").flatMap(Double.init) }
+    /// The demo history has nothing in it for today.
+    static var idleToday: Bool { arguments.contains("-idleToday") }
     /// The demo history has stops in it.
     static var demoStops: Bool { arguments.contains("-demoStops") }
     /// A kingdom that is there already, as the test wrote it down.
