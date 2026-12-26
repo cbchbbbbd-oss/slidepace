@@ -22,5 +22,5 @@ export class Town {
     const index = new Uint32Array(b, j.vertices * 24, j.indices); for (const p of Object.values(j.list)) for (const [s, n] of p.lod) for (let i = s; i < s + n; i++) index[i] += p.v[0]; this.stock = new Stock(corners(b, j.vertices, true), new THREE.BufferAttribute(index, 1), j.list, this.material, this.depth); this.group = this.stock.group; return this;
   }
   /** How fine: by its size on the screen in points. */
-  static lod(px) { return px > 330 ? 0 : px > 130 ? 1 : px > 52 ? 2 : 3; }
+  static lod(px) { return px > 330 ? 0 : px > 96 ? 1 : px > 44 ? 2 : 3; }
 }
