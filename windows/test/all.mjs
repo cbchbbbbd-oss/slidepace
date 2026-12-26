@@ -262,6 +262,11 @@ await test('a world leaves nothing behind for the one that comes after it', asyn
     W.sleep(true); const l = window.worlds, A = await make(), B = await make(), a = {}, b = {}; for (const x of l) a[x.id] = await of(A, x); for (const x of [...l].reverse()) b[x.id] = await of(B, x); A.sleep(true); B.sleep(true); W.sleep(false);
     return { n: l.length, kinds: new Set(Object.values(a)).size, bad: l.filter(x => a[x.id] !== b[x.id]).map(x => x.id), knobs: A.knobs(A.pic).map(k => k.name), known: Object.keys({ ...A.w, time: 0, size: 0, growth: 0, beat: 0, beatGain: 0, drift: 0 }) };
   }); assert.ok(r.n >= 7); assert.equal(r.kinds, r.n, 'they are all different'); assert.deepEqual(r.bad, [], 'nothing of another world in them'); console.log(`      ${r.n} worlds, forwards and backwards: the same`);
+  // a bad moment draws them coarser and passes; a laptop that really is slow is asked again less and less often
+  assert.deepEqual(await s.eval(() => {
+    const W = Object.create(skyOf().constructor.prototype), run = (n, ms) => { for (let i = 0; i < n; i++) { W.pace(); W.since = performance.now() - ms; W.pace(); } return +W.level.toFixed(2); }; Object.assign(W, { level: 1, gl: { SIGNALED: 1, getSyncParameter: () => 1, fenceSync: () => ({}), deleteSync() {}, flush() {} } });
+    return [run(3, 200), run(1, 0), run(4, 200), run(480, 0), run(1, 0), run(4, 200), run(900, 0), run(61, 0), run(60, 200)];
+  }), [1, 1, 0.85, 0.85, 1, 0.85, 0.85, 1, 0.44]);
 });
 await test('a picture and a film of his own as the background', async s => {
   const here = path.join(s.dir, 'his files'); fs.mkdirSync(here); const photo = path.join(here, 'Our_mountain.jpg'), reel = path.join(here, 'Waves.mp4'); fs.copyFileSync(new URL('../app/ui/worlds/edge.jpg', import.meta.url), photo); fs.copyFileSync(new URL('files/film.mp4', import.meta.url), reel); fs.writeFileSync(path.join(here, 'broken.jpg'), 'not a picture');

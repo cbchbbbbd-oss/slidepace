@@ -69,6 +69,9 @@ void main(){ Part o; o.depth=a_.x;o.alpha=a_.y;o.seed=a_.z;o.turn=a_.w; o_=partC
   /** How long the graphics card really takes; when it is too long, the background is drawn a little coarser and the app stays quick. */
   pace() {
     const gl = this.gl; if (!this.fence) { this.fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); this.since = performance.now(); gl.flush(); return; } if (gl.getSyncParameter(this.fence, gl.SYNC_STATUS) !== gl.SIGNALED && performance.now() - this.since < 1000) return;
-    const took = performance.now() - this.since; gl.deleteSync(this.fence); this.fence = null; this.late = took > 75 ? (this.late ?? 0) + 1 : 0; if (this.late > 3 && this.level > 0.45) { this.level *= 0.85; this.late = 0; }
+    const took = performance.now() - this.since; gl.deleteSync(this.fence); this.fence = null; const slow = took > 75; this.late = slow ? (this.late ?? 0) + 1 : 0; this.good = slow ? 0 : (this.good ?? 0) + 1;
+    if (this.late > 3 && this.level > 0.45) { this.level *= 0.85; this.late = 0; this.trust = Math.min(20000, (this.trust ?? 240) * 2); }
+    // one bad moment (another program, a big file) does not make it a slow laptop: after half a minute that went well it is drawn finer again, and whenever that was too early it waits twice as long
+    else if (this.good > (this.trust ?? 240) && this.level < 1 && !this.weak) { this.level = Math.min(1, this.level / 0.85); this.good = 0; }
   }
 }
