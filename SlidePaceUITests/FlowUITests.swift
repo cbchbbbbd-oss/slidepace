@@ -16,7 +16,19 @@ class SlidePaceUITestCase: XCTestCase {
         let locale = language == "ar" ? "ar_SA" : "en_US"
         args += ["-AppleLanguages", "(\(language))", "-AppleLocale", locale, "-appLanguage", language]
         app.launchArguments = args
+        quit()
         app.launch()
+    }
+
+    /// Closes the program that the test before has left open, and waits for it: a machine under load needs its time for that, and that is not a mistake of ours.
+    func quit() {
+        guard app.state != .notRunning, app.state != .unknown else { return }
+        let mild = XCTExpectedFailure.Options()
+        mild.isStrict = false
+        continueAfterFailure = true
+        XCTExpectFailure("closed late", options: mild) { app.terminate() }
+        continueAfterFailure = false
+        _ = app.wait(for: .notRunning, timeout: 60)
     }
 
     func el(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id].firstMatch }

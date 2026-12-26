@@ -11,7 +11,7 @@ void main(){ if(vC.a<.999&&vL.y>vC.a*20.) discard;
   bool pool=vM>3.5; if(pool){ vec2 q=vW.xz*.35; float h0=texture(uCloud,q+uTime*.02).r,h1=texture(uCloud,q*1.7-uTime*.024).r; n=normalize(vec3((h0-.5)*.22,1.,(h1-.5)*.22)); c=vec3(.035,.23,.27); } else if(vM>2.5) c=vec3(.03,.30,.33)*(.35+2.6*c.r*1.2); else if(vM>.5){ c*=vM<1.5?uCoats[int(mod(vC.r+.5,8.))]:uCoats[7]; } else if(k==8.) c*=mix(vec3(1.),vC.rgb*.35+.65,0.);
   float glow=0.; if(k==14.&&!pool){ glow=uNight; }
   float g=smoothstep(.0,.9,vL.y); c*=mix(vec3(.72,.66,.58),vec3(1.),g);            // earth splashes against the foot of a wall
-  float up=smoothstep(.35,.8,normalize(vN).y); c=mix(c,vec3(.62,.68,.78),uSnow*up*.92); c*=mix(1.,.72,uWet*(.4+.6*up));
+  float up=smoothstep(.35,.8,normalize(vN).y); c=mix(c,vec3(.62,.68,.78),max(uSnow,cold(vW.xz)*.92)*up*.92); c*=mix(1.,.72,uWet*(.4+.6*up));
   float sh=sunlit(vW,normalize(vN))*cloudy(vW); vec3 r=lit(c,n,vW,ao,sh,0.); vec3 v=normalize(uEye-vW),h=normalize(v+uSun); float gl=(k==9.||k==13.||k==14.||k==19.)?1.:uWet*.6+(k==12.||k==7.?.5:0.); r+=uSunC*pow(max(dot(n,h),0.),48.)*gl*sh*.35; if(pool){ float fr=.10+.75*pow(1.-max(dot(n,v),0.),3.); r=mix(r,uSky*1.25,fr); r+=uSunC*pow(max(dot(n,h),0.),220.)*2.2*sh; } else if(k==14.) r+=vec3(1.,.62,.24)*glow*(.55+.45*t.g)*1.6; o=vec4(film(veil(r,vW)),1.); }`;
 const DEPTH = /* glsl */`precision highp float; flat in vec4 vC; in vec3 vL; out vec4 o; void main(){ if(vC.a<.999&&vL.y>vC.a*20.) discard; o=vec4(1.); }`;
 export const COATS = ['#ffffff', '#c23b34', '#2f6f8f', '#d9a441', '#3f7d5a', '#7a4a7e', '#d9723c', '#b3263a'].map(c => new THREE.Color(c));

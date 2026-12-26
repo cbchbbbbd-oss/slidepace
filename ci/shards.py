@@ -12,6 +12,7 @@ FULL = [
     {"name": "plans", "tests": UI + "ScheduleUITests " + UI + "PlanUITests", "shots": False, "ipa": False, "traffic": ""},
     {"name": "extras", "tests": UI + "FeatureUITests " + UI + "CountdownUITests " + UI + "RoundsUITests " + UI + "OutsideUITests", "shots": False, "ipa": False, "traffic": "forest"},
     {"name": "library", "tests": UI + "SittingUITests " + UI + "LibraryUITests", "shots": False, "ipa": False, "traffic": ""},
+    {"name": "kingdom", "tests": UI + "RealmUITests", "shots": False, "ipa": False, "traffic": ""},
 ]
 
 

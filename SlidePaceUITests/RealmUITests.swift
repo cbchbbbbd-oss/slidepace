@@ -8,6 +8,13 @@ final class RealmUITests: SlidePaceUITestCase {
         XCUIDevice.shared.orientation = .landscapeLeft
     }
 
+    /// The valley is put away before the next test, so that it finds a free machine.
+    override func tearDown() {
+        for t in ["Close", "Leave"] where app.state == .runningForeground && button(t).exists && button(t).isHittable { button(t).tap(); sleep(1) }
+        quit()
+        super.tearDown()
+    }
+
     private func waitState(_ s: String, timeout: TimeInterval = 300, line: UInt = #line) { waitLabel("realmState", contains: s, timeout: timeout, line: line) }
     private func at(_ x: Double, _ y: Double) -> XCUICoordinate { app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)) }
     private var deeds: Int { Int(label("realmDeeds")) ?? -1 }
