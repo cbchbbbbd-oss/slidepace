@@ -1,7 +1,9 @@
 // Starts the real program with made-up data, and works it like a hand would.
-import puppeteer from 'puppeteer-core'; import { spawn } from 'child_process'; import fs from 'fs'; import path from 'path'; import os from 'os'; import { fileURLToPath } from 'url'; import { demo } from './demo.mjs';
+import puppeteer from 'puppeteer-core'; import { spawn } from 'child_process'; import fs from 'fs'; import path from 'path'; import os from 'os'; import net from 'net'; import { fileURLToPath } from 'url'; import { demo } from './demo.mjs';
 const W = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), linux = process.platform === 'linux';
-export async function start({ data = demo(), size = '1440x900', dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sp-')), exe = process.env.SP_EXE, port = 9300 + Math.floor(Math.random() * 600), keep = false, flags = [] } = {}) {
+export async function start({ data = demo(), size = '1440x900', dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sp-')), exe = process.env.SP_EXE, port = 0, keep = false, flags = [] } = {}) {
+  // a door that nobody else uses: with one picked by chance the test sometimes talked to a program of the test before
+  port ||= await new Promise((ok, no) => { const s = net.createServer().once('error', no).listen(0, '127.0.0.1', () => { const n = s.address().port; s.close(() => ok(n)); }); });
   if (data) { fs.writeFileSync(path.join(dir, 'data.json'), JSON.stringify(data.data)); fs.writeFileSync(path.join(dir, 'settings.json'), JSON.stringify(data.settings)); }
   const bin = exe ?? process.env.SP_ELECTRON ?? path.join(W, 'node_modules/electron/dist', linux ? 'electron' : 'electron.exe'), a = [...(exe ? [] : [path.join(W, 'app')]), '--sp-test', `--data=${dir}`, `--size=${size}`, `--remote-debugging-port=${port}`, ...flags, ...(linux ? ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--password-store=basic'] : [])], p = spawn(bin, a, { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, ELECTRON_ENABLE_LOGGING: '1' } }), log = []; for (const s of [p.stdout, p.stderr]) s.on('data', x => { log.push(String(x)); if (process.env.SP_LOUD) process.stdout.write(x); });
   // what lay in its folder before it started, for when something is missing afterwards
