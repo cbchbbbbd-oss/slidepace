@@ -240,10 +240,14 @@ final class LibraryDesk: NSObject, ObservableObject, WKScriptMessageHandler, WKN
         f.scale = 1
         return UIGraphicsImageRenderer(size: CGSize(width: 1536, height: 1024), format: f).image { c in
             UIColor.white.setFill(); c.fill(CGRect(x: 0, y: 0, width: 1536, height: 1024))
-            for r in [CGRect(x: 180, y: 47, width: 620, height: 930), CGRect(x: 1020, y: 47, width: 112, height: 930)] {
+            // back, spine and front beside each other, as ChatGPT paints them
+            let gold = UIColor(red: 0.90, green: 0.70, blue: 0.30, alpha: 1), back = CGRect(x: 60, y: 47, width: 620, height: 930), spine = CGRect(x: 712, y: 47, width: 112, height: 930), front = CGRect(x: 856, y: 47, width: 620, height: 930)
+            for r in [back, spine, front] {
                 UIColor(red: 0.10, green: 0.24, blue: 0.36, alpha: 1).setFill(); c.fill(r)
-                UIColor(red: 0.90, green: 0.70, blue: 0.30, alpha: 1).setStroke(); c.cgContext.setLineWidth(6); c.cgContext.stroke(r.insetBy(dx: 16, dy: 16))
+                gold.setStroke(); c.cgContext.setLineWidth(6); c.cgContext.stroke(r.insetBy(dx: 16, dy: 16))
             }
+            gold.setFill(); c.cgContext.fillEllipse(in: CGRect(x: front.midX - 150, y: 260, width: 300, height: 300))
+            for i in 0..<7 { c.fill(CGRect(x: back.minX + 90, y: 240 + CGFloat(i) * 54, width: i == 6 ? 250 : 440, height: 14)) }
         }
     }
 

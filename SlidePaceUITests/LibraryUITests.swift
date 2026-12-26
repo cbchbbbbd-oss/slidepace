@@ -113,11 +113,15 @@ final class LibraryUITests: SlidePaceUITestCase {
         sleep(1)
         press("Copy the text for ChatGPT"); waitLabel("librarySaid", equals: "copied", timeout: 10)
         press("Paste")
-        // the picture is cut out by itself: two frames stand on it
-        let cut = app.webViews.staticTexts["Gold is the front, red the spine. Pull a corner if a frame does not fit."].firstMatch
+        // one picture with back, spine and front on it: they are found by themselves
+        let cut = app.webViews.staticTexts["Front, spine and back are on the book. Pull a corner if a frame does not fit."].firstMatch
         if !cut.waitForExistence(timeout: 60) { shot("book-card-without-picture"); XCTFail("the picture did not arrive: \(label("libraryState")), \(label("librarySaid"))") }
         sleep(2)
         shot("book-card-picture")
+        // looked at from behind, and from the side
+        press("Back"); sleep(2); shot("book-card-back")
+        press("Spine"); sleep(2); shot("book-card-spine")
+        press("Front"); sleep(2)
         press("Put it on the shelf")
         waitLabel("librarySaid", equals: "book The Old Man", timeout: 60)
         waitState("shelf", timeout: 60)
@@ -177,6 +181,34 @@ final class LibraryUITests: SlidePaceUITestCase {
         waitLabel("librarySaid", equals: "away", timeout: 30); waitState("shelf", timeout: 60)
         press("Leave the library")
         wait("dayStart", timeout: 12)
+    }
+
+    /// Everything on the shelves is his to arrange: a finger that rests on a book takes it, and it stays where it was put.
+    func testAFingerArrangesTheShelves() {
+        launch(extra: ["-seedDemo"])
+        tap("libraryButton")
+        waitState("shelf", timeout: 300); sleep(2)
+        let p = label("libraryBook").split(separator: " ").compactMap { Double($0) }
+        guard p.count == 2 else { XCTFail(label("libraryBook")); return }
+        at(p[0], p[1]).press(forDuration: 1.1, thenDragTo: at(p[0] + 0.22, p[1]), withVelocity: 260, thenHoldForDuration: 0.6)
+        waitLabel("librarySaid", contains: "places", timeout: 20)
+        XCTAssertTrue(app.webViews.buttons["Done"].firstMatch.waitForExistence(timeout: 8), "it goes on until he says so")
+        sleep(2); shot("arranging")
+        // what he has won lies in the drawer: one is pulled out onto a shelf
+        let won = app.webViews.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'thing-'")).firstMatch
+        if won.waitForExistence(timeout: 5), won.isHittable {
+            won.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)).press(forDuration: 0.1, thenDragTo: at(0.62, 0.42), withVelocity: 420, thenHoldForDuration: 0.5)
+            sleep(2); shot("arranging-won")
+        }
+        press("Done"); sleep(2); shot("arranged")
+        press("Leave the library"); wait("dayStart", timeout: 12)
+        // and there it still stands
+        tap("libraryButton"); waitState("shelf", timeout: 300); sleep(2)
+        let q = label("libraryBook").split(separator: " ").compactMap { Double($0) }
+        shot("arranged-again")
+        guard q.count == 2 else { XCTFail(label("libraryBook")); return }
+        XCTAssertGreaterThan(q[0] - p[0], 0.08, "it stays where it was put")
+        press("Leave the library"); wait("dayStart", timeout: 12)
     }
 
     /// The way in, once with doors and lamps.
