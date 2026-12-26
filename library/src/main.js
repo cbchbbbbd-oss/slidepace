@@ -6,16 +6,19 @@ import { hex, mix, css } from './paint.js';
 import { goldInk } from './stuff.js';
 import { record } from './reads.js';
 import { Card } from './form.js';
+import { portrait } from './arrange.js';
 
 // the iPad app answers here, the app for Windows there; without either the page helps itself
 const native = (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.library) || window.SPHost;
 const $ = (tag, cls, html = '') => { const e = document.createElement(tag); if (cls) e.className = cls; e.innerHTML = html; return e; };
 const icon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-const ICONS = { close: icon('<path d="M6 6l12 12M18 6L6 18"/>'), back: icon('<path d="M4 20V5M8.5 20V8M13 20V5M4 20h16M16.2 6.2l3.6 13"/>'), shut: icon('<path d="M5 4.5h12.5A1.5 1.5 0 0 1 19 6v13.5H6.8A1.8 1.8 0 0 1 5 17.7V4.500zM5 17.700A1.800 1.800 0 0 1 6.800 15.900H19M9 8.200h6"/>'), share: icon('<path d="M12 15V4M8 7.500L12 3.500l4 4M6 11.500H5.500v9h13v-9H18"/>'), add: icon('<path d="M12 5v14M5 12h14"/>'), edit: icon('<path d="M4.500 19.500l1-4.200L16.200 4.600a1.800 1.800 0 0 1 2.500 0l.7.7a1.800 1.800 0 0 1 0 2.500L8.700 18.500z"/><path d="M14.500 6.500l3 3"/>'), cover: icon('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 16l4.500-4.500 4 4L15.500 12.500 20 17"/><circle cx="15" cy="8.500" r="1.400"/>') };
+const ICONS = { close: icon('<path d="M6 6l12 12M18 6L6 18"/>'), back: icon('<path d="M4 20V5M8.5 20V8M13 20V5M4 20h16M16.2 6.2l3.6 13"/>'), shut: icon('<path d="M5 4.5h12.5A1.5 1.5 0 0 1 19 6v13.5H6.8A1.8 1.8 0 0 1 5 17.7V4.500zM5 17.700A1.800 1.800 0 0 1 6.800 15.900H19M9 8.200h6"/>'), share: icon('<path d="M12 15V4M8 7.500L12 3.500l4 4M6 11.500H5.500v9h13v-9H18"/>'), add: icon('<path d="M12 5v14M5 12h14"/>'), edit: icon('<path d="M4.500 19.500l1-4.200L16.200 4.600a1.800 1.800 0 0 1 2.500 0l.7.7a1.800 1.800 0 0 1 0 2.500L8.700 18.500z"/><path d="M14.500 6.500l3 3"/>'), arrange: icon('<path d="M12 3.200v17.600M3.200 12h17.600M9.300 5.900L12 3.200l2.700 2.700M9.300 18.100l2.700 2.700 2.700-2.700M5.900 9.300L3.200 12l2.700 2.700M18.100 9.300l2.700 2.700-2.700 2.700"/>'),
+  tidy: icon('<path d="M3.500 19.500h17M5 19.500V8h3v11.500M10.200 19.500V5h3.200v14.500M15.600 19.500V9.500h3.200v10"/>'), spine: icon('<path d="M8.500 3.500h7v17h-7zM8.500 7h7M8.500 17h7"/>'), face: icon('<path d="M5.500 3.500h11.300a1.700 1.700 0 0 1 1.700 1.700v15.300h-13zM8.600 3.500v17M13.600 8.300l1.500 2.200-1.500 2.200-1.500-2.200z"/>'), flat: icon('<path d="M3.500 11.500h17v6h-17zM7 11.500v6M17 11.500v6"/>'), less: icon('<path d="M6 12h12"/>'), more: icon('<path d="M12 6v12M6 12h12"/>'), away: icon('<path d="M4 13.500v5A1.500 1.500 0 0 0 5.500 20h13a1.500 1.500 0 0 0 1.500-1.500v-5M4 13.500h4.200l1.300 2.400h5l1.300-2.400H20M12 3.500v7M9.200 7.900L12 10.700l2.800-2.800"/>'),
+  cover: icon('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 16l4.500-4.500 4 4L15.500 12.500 20 17"/><circle cx="15" cy="8.500" r="1.400"/>') };
 
 let sounds = null;
 function sound(n) {
-  const l = { pull: ['pull'], open: ['open'], close: ['close'], flip: ['flip1', 'flip2'], lift: ['flip3'], riffle: ['riffle'], shelve: ['place1', 'place2'], tap: ['place2'], lock: ['lock'], lamp: ['lamp'], door: ['door'] }[n]; if (!l) return; const name = l[Math.floor(Math.random() * l.length)], loud = { lift: 0.35, tap: 0.30, flip: 0.8, lamp: 0.55, door: 0.85, lock: 0.8 }[n] || 0.9;
+  const l = { pull: ['pull'], open: ['open'], close: ['close'], flip: ['flip1', 'flip2'], lift: ['flip3'], riffle: ['riffle'], shelve: ['place1', 'place2'], tap: ['place2'], tick: ['place1'], lock: ['lock'], lamp: ['lamp'], door: ['door'] }[n]; if (!l) return; const name = l[Math.floor(Math.random() * l.length)], loud = { lift: 0.35, tap: 0.30, tick: 0.10, flip: 0.8, lamp: 0.55, door: 0.85, lock: 0.8 }[n] || 0.9;
   if (native) return native.postMessage({ t: 'sound', n: name, v: loud });
   if (window.SPLibrary.silent) return; sounds = sounds || new Map(); if (!sounds.has(name)) sounds.set(name, new Audio(`sounds/${name}.m4a`)); const a = sounds.get(name).cloneNode(); a.volume = loud; a.play().catch(() => {});
 }
@@ -38,10 +41,10 @@ class App {
     const [d, names] = await Promise.all([fetch('data.json').then(r => r.json()), fetch('names.json').then(r => r.json()), loadFonts()]); this.d = d; const data = d.data || d, w = this.w = words(data.lang);
     this.data = data; document.documentElement.dir = w.ar ? 'rtl' : 'ltr'; document.documentElement.lang = data.lang; this.ui();
     const quality = +(new URLSearchParams(location.search).get('q') || d.quality || 1);
-    this.L = new Library(document.getElementById('stage'), { data, names, load, pictures: d.pictures || {}, scenes: d.scenes || [], quality, calm: !!d.calm, tiles: { ...(await cases()), paper: await load('paper.jpg'), cloth: await load('cloth.jpg') }, tell: m => this.heard(m) });
-    this.L.pageScale = d.pageScale || 2; await this.L.build(); document.body.classList.add('lit'); this.title(); this.tell({ t: 'ready' });
+    this.L = new Library(document.getElementById('stage'), { data, names, load, pictures: d.pictures || {}, scenes: d.scenes || [], places: d.places || {}, quality, calm: !!d.calm, tiles: { ...(await cases()), paper: await load('paper.jpg'), cloth: await load('cloth.jpg') }, tell: m => this.heard(m) });
+    this.L.pageScale = d.pageScale || 2; this.L.onDrawer = p => this.L.arranging && p.y > innerHeight - this.drawerE.offsetHeight + 6; await this.L.build(); document.body.classList.add('lit'); this.title(); this.tell({ t: 'ready' });
     if (d.side) { this.L.side = Math.min(1, d.side); this.L.frame(true); this.title(); } await this.L.enter(d.gate || (d.quick ? 'ajar' : 'gate')); if (d.open) { const b = [...this.L.books, ...this.L.reads].find(b => b.v.key === d.open); if (b) this.L.take(b); } else if (d.add) this.addBook();
-    addEventListener('keydown', e => { if (this.card.open) { if (e.key === 'Escape') this.card.cancel(); return; } if (this.menu.classList.contains('on')) { if (e.key === 'Escape') this.menu.classList.remove('on'); return; } this.L.key(e.key); if (e.key === 'Escape' && this.L.state === 'shelf') this.tell({ t: 'close' }); });
+    addEventListener('keydown', e => { if (this.card.open) { if (e.key === 'Escape') this.card.cancel(); return; } if (this.menu.classList.contains('on')) { if (e.key === 'Escape') this.menu.classList.remove('on'); return; } const busy = this.L.arranging; this.L.key(e.key); if (e.key === 'Escape' && this.L.state === 'shelf' && !busy) this.tell({ t: 'close' }); });
     document.addEventListener('paste', e => { if (!this.card.open) return; const l = [...(e.clipboardData?.files || [])].filter(f => /^image\//.test(f.type)); if (l.length) { e.preventDefault(); this.card.take(l); } });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) this.L.stage.wake(1); });
   }
@@ -52,16 +55,47 @@ class App {
     const w = this.w, u = this.u = $('div', 'ui'), btn = (id, i, label, f) => { const b = $('button', 'b ' + id, ICONS[i]); b.setAttribute('aria-label', label); b.id = id; b.onclick = e => { e.stopPropagation(); f(); }; return b; };
     this.head = $('div', 'head', `<h1 id="libraryTitle"></h1><p id="librarySub"></p>`); const left = $('div', 'left'), right = $('div', 'right');
     left.append(btn('toShelf', 'back', w.t('Back on the shelf', 'أعده إلى الرف'), () => this.L.putBack()), btn('shutBook', 'shut', w.t('Close the book', 'أغلق الكتاب'), () => this.L.shut()));
-    const add = btn('addBook', 'add', w.t('Add a book', 'أضف كتابًا'), () => this.addBook()); add.classList.add('wide'); add.append($('span', '', w.t('Add a book', 'أضف كتابًا')));
-    right.append(add, btn('editBook', 'edit', w.t('Change this book', 'عدّل هذا الكتاب'), () => { const b = this.L.b; if (b && b.read && this.L.state === 'closed') this.card.show(b.read); }), btn('changeCover', 'cover', w.t('Change the cover', 'غيّر الغلاف'), () => this.tell({ t: 'cover', key: this.L.b.v.key })), btn('shareBook', 'share', w.t('Share', 'مشاركة'), () => this.menu.classList.toggle('on')), btn('leave', 'close', w.t('Leave the library', 'اخرج من المكتبة'), () => this.tell({ t: 'close' })));
+    const add = btn('addBook', 'add', w.t('Add a book', 'أضف كتابًا'), () => this.addBook()); add.classList.add('wide'); add.append($('span', '', w.t('Add a book', 'أضف كتابًا'))); const wide = (id, i, text, f) => { const b = btn(id, i, text, f); b.classList.add('wide'); b.append($('span', '', text)); return b; };
+    right.append(add, btn('editBook', 'edit', w.t('Change this book', 'عدّل هذا الكتاب'), () => { const b = this.L.b; if (b && b.read && this.L.state === 'closed') this.card.show(b.read); }), btn('changeCover', 'cover', w.t('Change the cover', 'غيّر الغلاف'), () => this.tell({ t: 'cover', key: this.L.b.v.key })), btn('shareBook', 'share', w.t('Share', 'مشاركة'), () => this.menu.classList.toggle('on')), wide('arrange', 'arrange', w.t('Arrange', 'رتّب'), () => this.L.begin(true)), wide('tidy', 'tidy', w.t('Tidy up by itself', 'رتّبها وحدها'), () => this.tidy()), this.doneB = $('button', 'gold', w.t('Done', 'تم')), btn('leave', 'close', w.t('Leave the library', 'اخرج من المكتبة'), () => this.tell({ t: 'close' }))); this.doneB.id = 'arranged'; this.doneB.onclick = e => { e.stopPropagation(); this.L.begin(false); };
     this.note = $('div', 'note'); this.note.id = 'note'; this.hint = $('div', 'hint'); this.hint.id = 'hint'; this.chapters = $('nav', 'chapters'); this.menu = $('div', 'menu'); this.word = $('div', 'word', '<h2></h2><p class="by"></p><p class="how"></p>'); this.word.id = 'aboutBook'; this.now = $('button', 'gold', ''); this.now.id = 'readNow'; this.now.onclick = e => { e.stopPropagation(); const b = this.L.b; if (b && b.read) this.tell({ t: 'read', id: b.v.key, title: b.v.name }); };
-    this.sides = $('nav', 'sides'); this.tabs = [w.t('The months', 'الأشهر'), w.t('Books I read', 'كتب أقرؤها')].map((n, i) => { const b = $('button', '', n); b.id = 'side-' + i; b.onclick = e => { e.stopPropagation(); this.L.go(i); }; this.sides.append(b); return b; }); this.card = new Card(this);
+    this.sides = $('nav', 'sides'); this.tabs = [w.t('The months', 'الأشهر'), w.t('Books I read', 'كتب أقرؤها')].map((n, i) => { const b = $('button', '', n); b.id = 'side-' + i; b.onclick = e => { e.stopPropagation(); this.L.go(i); }; this.sides.append(b); return b; }); this.card = new Card(this); this.drawer(); this.toolbox();
     for (const [id, a] of [['spread', w.t('These two pages', 'هاتان الصفحتان')], ['story', w.t('For a story', 'كقصة (ستوري)')], ['chapter', w.t('This chapter, as a PDF', 'هذا الفصل كملف PDF')], ['book', w.t('The whole book, as a PDF', 'الكتاب كله كملف PDF')]]) { const b = $('button', '', a); b.id = 'share-' + id; b.onclick = () => { this.menu.classList.remove('on'); this.share(id); }; this.menu.append(b); }
-    u.append(this.head, left, right, this.note, this.hint, this.chapters, this.word, this.now, this.sides, this.menu, this.card.el); document.body.append(u); u.dataset.state = 'busy';
+    u.append(this.head, left, right, this.note, this.hint, this.chapters, this.word, this.now, this.sides, this.drawerE, this.tools, this.menu, this.card.el); document.body.append(u); u.dataset.state = 'busy';
   }
+  // MARK: arranging
+
+  /** The drawer below the shelves: what he has won and has not put anywhere. */
+  drawer() {
+    const w = this.w, d = this.drawerE = $('div', 'drawer'), l = this.lying = $('div', 'things'); d.id = 'drawer'; d.append($('div', 'plate', `<b>${w.t('What you have won', 'ما فزت به')}</b><i></i>`), l);
+    l.onpointerdown = e => {
+      const el = e.target.closest('.thing'); if (!el || this.L.hand) return; const id = el.dataset.id, x0 = e.clientX, y0 = e.clientY; let out = false, gone = false, moved = false; if (e.pointerType === 'mouse') el.setPointerCapture(e.pointerId);
+      const take = async v => { out = true; el.classList.add('out'); const ok = await this.L.fetch(id, this.L.at(v)); if (!ok) el.classList.remove('out'); else if (gone) this.L.letGo(true); }, move = v => { if (v.pointerId !== e.pointerId) return; const dx = v.clientX - x0, dy = v.clientY - y0; if (Math.hypot(dx, dy) > 8) moved = true; if (!out && -dy > 12 && -dy > Math.abs(dx) * 0.6) take(v); else if (out) this.L.carry(this.L.at(v)); }, up = v => { if (v.pointerId !== e.pointerId) return; removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); gone = true; if (out) { if (this.L.hand) this.L.letGo(v.type === 'pointercancel'); } else if (!moved && v.type === 'pointerup') this.L.fetch(id); };
+      addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    };
+  }
+  /** Lays into the drawer what belongs there now. */
+  async lay() {
+    const w = this.w, L = this.L, l = L.drawer(), have = new Map([...this.lying.children].map(e => [e.dataset.id, e])), i = this.drawerE.querySelector('.plate i'); i.textContent = l.length ? w.t('Pull one out, onto a shelf', 'اسحب أي واحدة إلى الرف') : w.t('Everything stands on the shelves', 'كلها على الرفوف');
+    for (const [id, e] of have) if (!l.some(t => t.id === id)) e.remove();
+    for (const [n, t] of l.entries()) { let e = have.get(t.id); if (!e) { e = $('button', 'thing', `<span></span>`); e.type = 'button'; e.dataset.id = t.id; e.id = t.id.replace(/[^\w-]/g, '-'); e.setAttribute('aria-label', t.a.title); e.querySelector('span').textContent = t.a.title; L.P.art(t.a.icon).then(img => { if (img) e.prepend(portrait(img, t.framed, 176)); }); } e.classList.remove('out'); if (this.lying.children[n] !== e) this.lying.insertBefore(e, this.lying.children[n] || null); }
+  }
+  /** What can be done with the one that is chosen. */
+  toolbox() {
+    const w = this.w, d = this.tools = $('div', 'tools'), b = (id, i, label, f) => { const x = $('button', '', ICONS[i]); x.type = 'button'; x.id = id; x.setAttribute('aria-label', label); x.title = label; x.onclick = e => { e.stopPropagation(); f(); }; d.append(x); return x; }; d.id = 'tools'; this.poses = [['spine', w.t('Its back to you', 'كعبه إليك')], ['face', w.t('Its cover to you', 'غلافه إليك')], ['flat', w.t('Lying down', 'ممدد')]].map(([p, n]) => [p, b('pose-' + p, p, n, () => this.L.turnTo(p))]);
+    this.sizes = [b('smaller', 'less', w.t('Smaller', 'أصغر'), () => this.L.resize(1 / 1.1)), b('larger', 'more', w.t('Larger', 'أكبر'), () => this.L.resize(1.1)), b('putAway', 'away', w.t('Into the drawer', 'إلى الدرج'), () => this.L.chosen && this.L.stash(this.L.chosen))];
+  }
+  chosen(m) {
+    const d = this.tools; d.classList.toggle('on', !!m.id); if (!m.id) { this.note.classList.remove('on'); return; } for (const [p, b] of this.poses) { b.hidden = m.kind !== 'book'; b.classList.toggle('now', p === m.pose); } for (const b of this.sizes) b.hidden = m.kind !== 'thing';
+    const h = 56, wide = m.kind === 'book' ? 168 : 168, y = m.y - h - 12 > 62 ? m.y - h - 12 : Math.min(m.foot + 14, innerHeight - this.drawerE.offsetHeight - h - 8); d.style.left = Math.max(10, Math.min(innerWidth - wide - 10, m.x - wide / 2)) + 'px'; d.style.top = y + 'px';
+  }
+  /** Everything back to where it finds its place by itself; it is asked for twice. */
+  tidy() { const b = document.getElementById('tidy').querySelector('span'), w = this.w; if (!this.sure) { this.sure = true; b.textContent = w.t('Press again to tidy up', 'اضغط مرة أخرى'); clearTimeout(this.sureT); this.sureT = setTimeout(() => { this.sure = false; b.textContent = w.t('Tidy up by itself', 'رتّبها وحدها'); }, 5000); return; } clearTimeout(this.sureT); this.sure = false; b.textContent = w.t('Tidy up by itself', 'رتّبها وحدها'); this.L.tidy(); }
+  /** Something was moved on the other device. */
+  places(p) { return this.L ? this.L.moved(p) : false; }
+
   /** What stands above the shelf: the months, or the books he reads. */
   title() {
-    const w = this.w, L = this.L, side = L.side, h = document.getElementById('libraryTitle'), p = document.getElementById('librarySub'); this.tabs.forEach((b, i) => b.classList.toggle('now', i === side)); this.u.dataset.side = side;
+    const w = this.w, L = this.L, side = L.side, h = document.getElementById('libraryTitle'), p = document.getElementById('librarySub'); this.tabs.forEach((b, i) => b.classList.toggle('now', i === side)); this.u.dataset.side = side; if (L.arranging) { h.textContent = w.t('Arrange the shelves', 'رتّب الرفوف'); p.textContent = w.t('Hold anything and put it where you like', 'أمسك أي شيء وضعه حيث تحب'); return; }
     const count = n => w.ar ? (n === 1 ? 'كتاب واحد' : n === 2 ? 'كتابان' : n < 11 ? n + ' كتب' : n + ' كتابًا') : `${w.cap(w.say(n))} ${n === 1 ? 'book' : 'books'}`;
     if (!side) { const l = L.volumes.filter(v => !v.sealed), sec = l.reduce((n, v) => n + v.r.sec, 0); h.textContent = w.t('Library', 'المكتبة'); p.textContent = w.t(`${count(l.length)}, ${w.long(sec)} of study`, `${count(l.length)}، ${w.long(sec)} من الدراسة`); return; }
     const l = this.data.books || [], sec = l.reduce((n, q) => n + record(q, this.data.now).sec, 0), done = l.filter(q => q.done).length; h.textContent = w.t('Books I read', 'كتب أقرؤها'); p.textContent = !l.length ? w.t('An empty shelf is a promise', 'الرف الفارغ وعد') : [count(l.length), done ? w.t(`${w.say(done)} finished`, `أنهيت ${w.num(done)}`) : '', sec ? w.t(`${w.long(sec)} of reading`, `${w.long(sec)} من القراءة`) : ''].filter(Boolean).join(w.t(', ', '، '));
@@ -75,6 +109,8 @@ class App {
 
   heard(m) {
     const w = this.w; if (m.t === 'sound') return sound(m.n);
+    if (m.t === 'arranging') { this.u.dataset.arrange = m.on ? '1' : ''; this.L.under = this.drawerE.offsetHeight + 44; if (m.on) this.lay(); this.title(); return; }
+    if (m.t === 'chosen') return this.chosen(m); if (m.t === 'drawer') { this.lay(); return; } if (m.t === 'over') { this.drawerE.classList.toggle('over', m.drawer); return; } if (m.t === 'carry') { this.u.classList.toggle('carry', m.on); if (!m.on) this.lay(); return; } if (m.t === 'nospace') return this.say(w.t('There is no room for it here', 'لا يوجد له مكان هنا'));
     if (m.t === 'state') { this.u.dataset.state = m.state; this.menu.classList.remove('on'); this.u.dataset.kind = this.L && this.L.b && this.L.b.read ? 'read' : 'month'; if (m.state === 'closed') { if (this.L.b.read) this.about(this.L.b); else this.hint.textContent = w.t('Take the cover by its edge and open it', 'أمسك طرف الغلاف وافتحه'); } if (m.state === 'shelf' || m.state === 'walking') this.title(); }
     if (m.t === 'page') { this.u.dataset.state = 'open'; this.marks(m); try { localStorage.setItem('page:' + m.key, m.spread); } catch (e) { /* only a convenience */ } }
     if (m.t === 'later') this.say(w.t(`${w.monthName(m.start)} opens on ${w.dayMonth(m.start)}`, `يُفتح ${w.monthName(m.start)} يوم ${w.dayMonth(m.start)}`));

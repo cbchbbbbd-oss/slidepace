@@ -67,6 +67,19 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 #readNow{left:50%;bottom:calc(var(--b) + 2px);transform:translate(-50%,8px);height:50px;padding:0 34px;border:0;border-radius:25px;font:19px SPFraunces;color:#2b1606;background:linear-gradient(178deg,#f6e0a8,#d9ae5c 48%,#b9873a 52%,#dcb567);box-shadow:inset 0 1px 0 rgba(255,250,225,.8),inset 0 -1px 0 rgba(90,50,10,.5),0 8px 26px rgba(0,0,0,.5);opacity:0;pointer-events:none;cursor:pointer;text-shadow:0 1px 0 rgba(255,240,200,.55);white-space:nowrap}
 #readNow:active{filter:brightness(.92)}[lang=ar] #readNow{font:20px SPKufi}
 
+/* the drawer under the shelves, and the tools of the one that is chosen */
+.right .gold{height:48px;padding:0 26px;border:0;border-radius:24px;font:19px SPFraunces;color:#2b1606;background:linear-gradient(178deg,#f6e0a8,#d9ae5c 48%,#b9873a 52%,#dcb567);box-shadow:inset 0 1px 0 rgba(255,250,225,.8),inset 0 -1px 0 rgba(90,50,10,.5),0 6px 20px rgba(0,0,0,.45);cursor:pointer;text-shadow:0 1px 0 rgba(255,240,200,.55);display:none;pointer-events:auto}.right .gold:active{filter:brightness(.92)}[lang=ar] .right .gold{font:20px SPKufi}
+.drawer{left:0;right:0;bottom:0;height:calc(116px + var(--b));padding:0 var(--s) var(--b);display:flex;align-items:center;gap:22px;background:linear-gradient(180deg,rgba(38,22,12,.97),rgba(20,11,6,.985));box-shadow:inset 0 1px 0 rgba(255,226,170,.30),inset 0 14px 26px -10px rgba(0,0,0,.85),0 -16px 40px rgba(0,0,0,.55);transform:translateY(106%);transition:transform .55s cubic-bezier(.2,.9,.3,1)}
+.drawer:before{content:"";position:absolute;left:0;right:0;top:0;height:7px;background:linear-gradient(180deg,#5d3a20,#2c190d);box-shadow:0 1px 0 rgba(0,0,0,.7)}
+.drawer .plate{flex:none;width:182px;padding:12px 16px 11px;border-radius:5px;color:#2a1504;background:linear-gradient(165deg,#e9cd8c,#b98a3e 45%,#d7b262 55%,#9a6c2a);box-shadow:inset 0 1px 0 rgba(255,246,214,.75),inset 0 -1px 0 rgba(70,36,6,.6),0 3px 10px rgba(0,0,0,.6)}
+.drawer .plate b{display:block;font:400 17px/1.2 SPFraunces;text-shadow:0 1px 0 rgba(255,238,190,.6)}.drawer .plate i{display:block;font:14px/1.25 SPBookItalic;margin-top:3px;opacity:.86}[lang=ar] .drawer .plate b{font:400 17px/1.3 SPKufi}[lang=ar] .drawer .plate i{font:16px/1.3 SPNaskh}
+.drawer .things{flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:6px;overflow-x:auto;overscroll-behavior:contain;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-top:8px}.drawer .things::-webkit-scrollbar{display:none}
+.drawer .thing{flex:none;width:92px;height:102px;border:0;background:none;color:#ecd6a8;cursor:grab;touch-action:pan-x;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;transition:opacity .25s,transform .25s}.drawer .thing canvas{width:74px;height:74px;display:block;filter:drop-shadow(0 5px 5px rgba(0,0,0,.6));pointer-events:none}.drawer .thing span{max-width:92px;font:13px/1.35 SPBook;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.8;pointer-events:none;margin-top:3px}[lang=ar] .drawer .thing span{font:15px/1.3 SPNaskh}
+.drawer .thing:active{transform:translateY(-3px)}.drawer .thing.out{opacity:.15}
+.drawer.over{box-shadow:inset 0 0 0 2px rgba(246,214,140,.75),inset 0 14px 26px -10px rgba(0,0,0,.85),0 -16px 40px rgba(0,0,0,.55)}
+.tools{display:flex;gap:2px;padding:4px;height:56px;border-radius:28px;background:rgba(28,17,10,.90);box-shadow:inset 0 0 0 1px rgba(243,215,149,.34),0 12px 34px rgba(0,0,0,.6);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;transform:translateY(8px) scale(.94);transition:opacity .22s,transform .3s cubic-bezier(.2,.9,.3,1.2);pointer-events:none}
+.tools button{width:54px;height:48px;border:0;border-radius:24px;background:none;color:#ecd6a8;cursor:pointer}.tools svg{width:26px;height:26px;display:block;margin:auto}.tools button.now{background:linear-gradient(178deg,#f0d798,#c4954a);color:#2b1606}.tools button:active{background:rgba(243,215,149,.22)}.tools button.now:active{filter:brightness(.92)}
+
 /* the card of a book, as it stood in the drawers of old libraries */
 .card{--ink:#33241a;--red:#a5422f;top:calc(var(--t) + 2px);inset-inline-end:max(4vw,env(safe-area-inset-right));width:min(47vw,560px);max-height:calc(100% - var(--t) - max(var(--b),var(--kb,0px)) - 10px);display:flex;flex-direction:column;color:var(--ink);background:#f7edd6 url(paper.jpg);background-blend-mode:multiply;border-radius:7px;box-shadow:0 2px 0 #e3d3ad,0 4px 0 #cfbb8e,0 28px 70px rgba(0,0,0,.62);opacity:0;transform:translateX(46px) rotate(1.4deg);pointer-events:none;visibility:hidden;transition:opacity .4s,transform .55s cubic-bezier(.2,.9,.3,1),visibility 0s .5s}
 [dir=rtl] .card{transform:translateX(-46px) rotate(-1.4deg)}
@@ -113,6 +126,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 
 [data-state=shelf] .head{opacity:1;transform:none}
 [data-state=shelf] .sides,[data-state=walking] .sides{opacity:1}[data-state=shelf] .sides button{pointer-events:auto}
+[data-state=shelf]:not([data-arrange="1"]) #arrange{display:flex}
+[data-arrange="1"] #tidy{display:flex}[data-arrange="1"] #arranged{display:block}[data-arrange="1"] #leave,[data-arrange="1"] #addBook{display:none!important}
+[data-arrange="1"] .drawer{transform:none;pointer-events:auto}[data-arrange="1"] .sides{bottom:calc(116px + var(--b) - 2px)}[data-arrange="1"] .note{bottom:calc(168px + var(--b))}
+[data-arrange="1"] .tools.on{opacity:1;transform:none}[data-arrange="1"] .tools.on button{pointer-events:auto}.carry .tools.on{opacity:0!important}
 [data-state=shelf] #leave,[data-state=busy] #leave,[data-state=closed] #toShelf,[data-state=closed][data-kind=month] #changeCover,[data-state=closed][data-kind=read] #editBook,[data-state=open] #shutBook,[data-state=open] #shareBook{display:block}
 [data-state=shelf][data-side="1"] #addBook{display:flex}
 [data-state=closed][data-kind=month] .hint{opacity:.86}
@@ -120,7 +137,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 [data-state=closed][data-kind=read] #readNow{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 [data-kind=read] #share-chapter{display:none}
 [data-state=open] .chapters{opacity:1}[data-state=open] .chapters button:not(.later){pointer-events:auto}
-@media (max-width:560px){h1{font-size:31px}.hint,.note{font-size:16px}.b.wide span{display:none}.b.wide{padding:0 13px}}
+@media (max-width:560px){.drawer .plate{display:none}h1{font-size:31px}.hint,.note{font-size:16px}.b.wide span{display:none}.b.wide{padding:0 13px}}
 .near .chapters{opacity:0!important}.near .chapters button{pointer-events:none!important}
 </style>
 </head>
