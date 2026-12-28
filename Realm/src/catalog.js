@@ -1,6 +1,7 @@
 // Everything that can be had in the kingdom, with its price, what it needs and what it gives. All numbers of the game live here.
 // Coins: 10 = one hour of study, so one coin is six minutes of his life. m = minutes of study the builders need. Names: [English, Arabic].
 
+import { OVERSEAS } from './seas.js';
 /** What study is worth. Everything he does outside the game pays; what the kingdom earns by itself stays small. */
 export const PAY = { hour: 10, straight: [[120, 0.35], [90, 0.25], [60, 0.15], [45, 0.10]], bell: 1, file: 4, files3: 3, files5: 6, task: 5, tasks: 5, week: 20, read: 1.5, book: 10, award: 15, committee: 40, streak: 0.3 };
 export const FIRST = '2026-12-01';
@@ -29,7 +30,7 @@ export const TRADES = {
 /** Soldiers: price in coins, goods, [defence, attack], food a day. `ride` needs a horse. */
 export const TROOPS = {
   club: { n: ['Club bearer', 'حامل عصا'], c: 5, g: { wood: 2 }, p: [2, 2] }, spear: { n: ['Spearman', 'رمّاح'], c: 8, s: 'spear', g: { wood: 5, stone: 2 }, p: [4, 3] }, archer: { n: ['Archer', 'رامي سهام'], c: 9, s: 'bows', g: { bows: 1 }, p: [5, 3] }, sword: { n: ['Swordsman', 'سيّاف'], c: 14, s: 'iron', g: { arms: 1, leather: 1 }, p: [6, 6] }, marksman: { n: ['Tower marksman', 'قنّاص الأبراج'], c: 20, s: 'marksmen', g: { bows: 2, leather: 1 }, p: [10, 4], tower: 1 },
-  rider: { n: ['Horseman', 'فارس'], c: 32, s: 'horses', g: { arms: 1, saddles: 1 }, p: [8, 12], ride: 1 }, ridebow: { n: ['Horse archer', 'رامي على حصان'], c: 38, s: 'horses', g: { bows: 1, saddles: 1 }, p: [9, 13], ride: 1 }, knight: { n: ['Knight', 'فارس مدرّع'], c: 75, s: 'armour', g: { arms: 1, armour: 2, saddles: 1 }, p: [15, 20], ride: 1 }, catapult: { n: ['Catapult', 'منجنيق'], c: 90, s: 'siege', g: { planks: 20, iron: 8 }, p: [4, 34] },
+  rider: { n: ['Horseman', 'فارس'], c: 32, s: 'horses', g: { arms: 1, saddles: 1 }, p: [8, 12], ride: 1 }, ridebow: { n: ['Horse archer', 'رامي على حصان'], c: 38, s: 'horses', g: { bows: 1, saddles: 1 }, p: [9, 13], ride: 1 }, knight: { n: ['Knight', 'فارس مدرّع'], c: 75, s: 'armour', g: { arms: 1, armour: 2, saddles: 1 }, p: [15, 20], ride: 1 }, marine: { n: ['Marine', 'جندي بحر'], c: 18, s: 'marines', g: { arms: 1, cloth: 1 }, p: [6, 7], late: 1 }, catapult: { n: ['Catapult', 'منجنيق'], c: 90, s: 'siege', g: { planks: 20, iron: 8 }, p: [4, 34] },
 };
 /** Animals: names, price, where they live, what one gives a day when somebody looks after them. */
 export const BEASTS = {
@@ -86,6 +87,8 @@ export const BUILD = {
   wall: { cat: 'army', n: ['Stone wall', 'سور حجري'], rank: 0, s: 'walls', grow: 1.004, up: 1.004, line: 1, levels: [L(6, { stone: 10 }, 7, { def: 3 }), L(11, { stone: 16 }, 15, { def: 5, n: ['High stone wall', 'سور حجري عالي'] }), L(22, { stone: 26 }, 30, { def: 8, n: ['Great stone wall', 'سور حجري ضخم'] })] },
   gate: { cat: 'army', n: ['Stone gate', 'بوابة حجرية'], rank: 0, s: 'walls', grow: 1.08, up: 1.06, line: 1, levels: [L(34, { stone: 44, planks: 8 }, 35, { def: 12 }), L(105, { stone: 110, iron: 8 }, 105, { def: 24, n: ['Great gate', 'البوابة الكبيرة'] })] },
   ironwall: { cat: 'army', n: ['Iron-bound wall', 'سور مدعّم بالحديد'], rank: 0, s: 'ironwalls', grow: 1.004, up: 1.004, line: 1, had: { iron: 20 }, levels: [L(15, { stone: 18, iron: 2 }, 12, { def: 9 }), L(30, { stone: 28, iron: 4 }, 25, { def: 15, n: ['High iron-bound wall', 'سور حديدي عالي'] }), L(57, { stone: 40, iron: 7 }, 50, { def: 24, n: ['Great iron-bound wall', 'سور حديدي ضخم'] })] },
+  // the sea
+  shipyard: { cat: 'army', n: ['Shipyard', 'دار صناعة السفن'], rank: 0, s: 'boats', grow: 1.7, up: 1.15, shore: 1, levels: [L(70, { wood: 50, planks: 16 }, 90, { slips: 1, berths: 5, n: ['Boatyard', 'ورشة قوارب'] }), L(320, { planks: 70, stone: 60, iron: 10 }, 360, { slips: 2, berths: 10 }), L(1300, { planks: 200, stone: 260, iron: 50, cloth: 20 }, 1300, { slips: 3, berths: 15, n: ['Royal arsenal', 'دار الأسطول'] })] },
   // beauty and ways
   road: { cat: 'beauty', n: ['Paved square', 'ساحة مرصوفة'], rank: 1, grow: 1.02, up: 1, levels: [L(2, { stone: 3 }, 2, { joy: 0.6 })] }, bridge: { cat: 'beauty', n: ['Stone bridge', 'جسر حجري'], rank: 1, grow: 1.5, up: 1, water: 1, levels: [L(42, { stone: 40, wood: 10 }, 60, { joy: 8 })] },
   oak: { cat: 'beauty', n: ['Oak', 'بلوطة'], rank: 0, grow: 1.004, tree: 'oak', levels: [L(1, {}, 0, { joy: 0.7 })] }, cypress: { cat: 'beauty', n: ['Cypress', 'سرو'], rank: 0, grow: 1.004, tree: 'cypress', levels: [L(2, {}, 0, { joy: 0.8 })] }, palm: { cat: 'beauty', n: ['Palm', 'نخلة'], rank: 0, grow: 1.004, tree: 'palm', levels: [L(2, {}, 0, { joy: 1 })] }, almond: { cat: 'beauty', n: ['Almond in bloom', 'لوز مزهر'], rank: 0, grow: 1.004, tree: 'almond', levels: [L(2, {}, 0, { joy: 1.3 })] }, orange: { cat: 'beauty', n: ['Orange tree', 'شجرة برتقال'], rank: 0, grow: 1.004, tree: 'orange', levels: [L(2, {}, 0, { joy: 0.9 })] }, pine: { cat: 'beauty', n: ['Pine', 'صنوبر'], rank: 0, grow: 1.004, tree: 'pine', levels: [L(1, {}, 0, { joy: 0.7 })] },
@@ -93,7 +96,7 @@ export const BUILD = {
 };
 export const CATS = [['homes', 'Homes', 'بيوت'], ['food', 'Food', 'أكل'], ['craft', 'Crafts', 'حِرف'], ['town', 'Town', 'المدينة'], ['army', 'Defence', 'دفاع'], ['beauty', 'Beauty', 'تجميل']];
 /** A level that is not on the list any more: it goes on for ever. */
-export function levelOf(kind, n) { const b = BUILD[kind], l = b.levels, last = l.length; if (n <= last) return l[n - 1]; const x = n - last, a = l[last - 1], up = v => v === undefined ? undefined : +(v * (1 + 0.28 * x)).toFixed(1); return { ...a, c: Math.round(a.c * 1.9 ** x), g: Object.fromEntries(Object.entries(a.g).map(([k, v]) => [k, Math.ceil(v * 1.6 ** x)])), m: Math.round(a.m * 1.35 ** x), beds: up(a.beds) && Math.round(up(a.beds)), jobs: a.jobs && a.jobs + x, room: a.room && Math.round(up(a.room)), cap: up(a.cap), joy: up(a.joy), def: up(a.def), men: a.men && Math.round(up(a.men)), water: up(a.water), health: up(a.health), trade: up(a.trade), beyond: x }; }
+export function levelOf(kind, n) { const b = BUILD[kind], l = b.levels, last = l.length; if (n <= last) return l[n - 1]; const x = n - last, a = l[last - 1], up = v => v === undefined ? undefined : +(v * (1 + 0.28 * x)).toFixed(1); return { ...a, c: Math.round(a.c * 1.9 ** x), g: Object.fromEntries(Object.entries(a.g).map(([k, v]) => [k, Math.ceil(v * 1.6 ** x)])), m: Math.round(a.m * 1.35 ** x), beds: up(a.beds) && Math.round(up(a.beds)), jobs: a.jobs && a.jobs + x, room: a.room && Math.round(up(a.room)), cap: up(a.cap), joy: up(a.joy), def: up(a.def), men: a.men && Math.round(up(a.men)), water: up(a.water), health: up(a.health), trade: up(a.trade), slips: a.slips && a.slips + x, beyond: x }; }
 
 /** The lands around. key: the feature that opens the way there. site: where its village stands [x, z, how much even ground]. gift: what lies in their stores. more: what the land gives a day.
     v: who lives there: name of the place, who rules it [name, picture], level 1..6, soldiers' strength, coins in the chest, animals. foe: the castle of one of the four enemies. */
@@ -120,12 +123,14 @@ export const REGIONS = {
   farisles: { n: ['Far islands', 'الجزر البعيدة'], at: [430, 1500], r: 340, need: 6, key: 'fleet', kind: 'coast', site: [415, 1465, 78], gift: { pearls: 25, spice: 30 }, more: { pearls: 0.9 }, v: { n: ['The Pearl Isles', 'جزر اللؤلؤ'], who: [['Queen Lulua', 'الملكة لؤلؤة'], 'p-scholar'], lv: 5, p: 520, c: 600, herd: { goose: 8, hen3: 8 } } },
   lastoasis: { n: ['The last oasis', 'الواحة الأخيرة'], at: [1640, 1290], r: 340, need: 6, key: 'stars', kind: 'desert', site: [1515, 1375, 96], gift: { gold: 30, silk: 20 }, more: { gold: 0.75 }, v: { n: ['Al Maha', 'المها'], who: [['Sultan Faris', 'السلطان فارس'], 'p-ridebow'], lv: 6, p: 620, c: 700, herd: { horse2: 6, horse: 4, goat: 8 } } },
 };
+/** The lands on his own island, and those beyond the sea. */
+export const HOMELANDS = Object.keys(REGIONS); Object.assign(REGIONS, OVERSEAS);
 /** How many live in a village of level 1..6, and what a land brings in coins every six hours, by how far it is. */
-export const FOLK = [0, 9, 14, 22, 36, 54, 80, 110, 140], TITHE = [0, 0.25, 0.4, 0.6, 0.8, 1, 1.25];
+export const FOLK = [0, 9, 14, 22, 36, 54, 80, 110, 140], TITHE = [0, 0.25, 0.4, 0.6, 0.8, 1, 1.25, 1.4, 1.6, 1.9];
 /** Hours by the real clock: scouts, the army one way. And hours of study for friendship, alliance and union. All by how far a land is. */
-export const SCOUTING = [0, 12, 16, 24, 30, 36, 48], MARCHING = [0, 2, 4, 6, 9, 12, 16], BONDS = [null, [0, 12, 15, 20, 25, 30, 35], [0, 20, 25, 30, 35, 40, 50], [0, 30, 35, 45, 60, 70, 90]];
+export const SCOUTING = [0, 12, 16, 24, 30, 36, 48, 48, 48, 48], MARCHING = [0, 2, 4, 6, 9, 12, 16, 4, 6, 8], BONDS = [null, [0, 12, 15, 20, 25, 30, 35, 20, 25, 30], [0, 20, 25, 30, 35, 40, 50, 35, 40, 50], [0, 30, 35, 45, 60, 70, 90, 60, 75, 90]];
 /** What the ground does to soldiers on foot, with a bow, on a horse, and to catapults. */
-export const FIELD = { forest: [1.2, 1, 0.6, 0.7], steppe: [1, 1.1, 1.35, 1], coast: [1.1, 1.15, 0.9, 0.8], snow: [1.15, 0.9, 0.7, 0.9], desert: [0.85, 1, 1.25, 0.9], marsh: [1, 1.15, 0.5, 0.5], fire: [1, 0.9, 0.9, 1.25] }, ARM = { club: 0, spear: 0, sword: 0, archer: 1, marksman: 1, rider: 2, ridebow: 2, knight: 2, catapult: 3 };
+export const FIELD = { forest: [1.2, 1, 0.6, 0.7], steppe: [1, 1.1, 1.35, 1], coast: [1.1, 1.15, 0.9, 0.8], snow: [1.15, 0.9, 0.7, 0.9], desert: [0.85, 1, 1.25, 0.9], marsh: [1, 1.15, 0.5, 0.5], fire: [1, 0.9, 0.9, 1.25] }, ARM = { club: 0, spear: 0, sword: 0, marine: 0, archer: 1, marksman: 1, rider: 2, ridebow: 2, knight: 2, catapult: 3 };
 
 /** Where his own traders ride to: what is cheap there, how many hours the way takes: by the clock, and shorter when he studies. */
 export const CITIES = { Tunis: { g: ['salt', 'pottery', 'olives'], h: 8 }, Fas: { g: ['leather', 'saddles', 'books'], h: 12 }, Qurtuba: { g: ['oil', 'cloth', 'books'], h: 12 }, Damas: { g: ['silk', 'arms', 'medicine'], h: 18 }, Venezia: { g: ['armour', 'tools', 'cloth'], h: 18 }, Basra: { g: ['pearls', 'spice', 'salt'], h: 24 }, Zanzibar: { g: ['spice', 'gold', 'pearls'], h: 30 }, Samarqand: { g: ['silk', 'gold', 'books'], h: 30 } };

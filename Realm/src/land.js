@@ -1,8 +1,8 @@
 // The land: a whole world of 4 x 4 kilometres (a point every 2 m) and in its middle the valley of the kingdom (a point every metre, and it can be built on).
-import * as THREE from 'three'; import { U, LIGHT, layers } from './light.js'; import { REGIONS } from './catalog.js';
+import * as THREE from 'three'; import { U, LIGHT, layers } from './light.js'; import { REGIONS, HOMELANDS } from './catalog.js';
 export const SIZE = 640, N = 641, P = 1280, H0 = SIZE / 2, WORLD = 4096, W0 = WORLD / 2, WN = 2048, RN = 256; const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
 /** The places of the villages: every one has a sheet of its own in the picture of what people have painted on the ground (256 points, 0.8 m each, five of them side by side). */
-export const SITES = Object.entries(REGIONS).map(([id, r], i) => ({ id, nr: i + 1, x: r.site[0], z: r.site[1], R: r.site[2] })), QN = 256, QK = 1.25, QH = QN / 2 / QK;
+export const SITES = HOMELANDS.map(id => [id, REGIONS[id]]).map(([id, r], i) => ({ id, nr: i + 1, x: r.site[0], z: r.site[1], R: r.site[2] })), QN = 256, QK = 1.25, QH = QN / 2 / QK;
 const perm = (() => { const p = new Uint8Array(512); let s = 77; const a = [...Array(256).keys()]; for (let i = 255; i > 0; i--) { s = (s * 16807) % 2147483647; const j = s % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } for (let i = 0; i < 512; i++) p[i] = a[i & 255]; return p; })();
 export function noise(x, y) { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * f * (f * (f * 6 - 15) + 10), v = g * g * g * (g * (g * 6 - 15) + 10), h = (a, b) => perm[perm[a & 255] + (b & 255)] / 255; return mix(mix(h(i, j), h(i + 1, j), u), mix(h(i, j + 1), h(i + 1, j + 1), u), v); }
 /** A little grain before a value is rounded: without it flat land shows steps like the lines of a map. */
