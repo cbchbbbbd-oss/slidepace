@@ -71,7 +71,7 @@ final class StudyUITests: SlidePaceUITestCase {
 
     func testTheStreakHasHisOwnRule() {
         launch(extra: ["-seedDemo", "-busyToday"])
-        wait("streak", timeout: 10)
+        wait("openStreak", timeout: 10)
         tap("openStreak"); wait("streakNow")
         waitLabel("streakToday", contains: "counts")
         shot("54-streak")
@@ -87,7 +87,7 @@ final class StudyUITests: SlidePaceUITestCase {
         tap("streak-90"); tap("streakDone")
         // it stays that way
         launch(reset: false)
-        wait("streak", timeout: 10); tap("openStreak")
+        wait("openStreak", timeout: 10); tap("openStreak")
         waitLabel("streakMinutes", contains: "1h 30m")
     }
 
