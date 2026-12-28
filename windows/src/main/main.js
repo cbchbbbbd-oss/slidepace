@@ -43,6 +43,12 @@ function film(request, name) {
 }
 ipcMain.handle('picture:list', (_, folder) => { try { return fs.readdirSync(file(folder)).filter(safe); } catch { return []; } });
 
+// MARK: the times of prayer, from the one page of the religious affairs office in Lefkoşa. Nothing of his goes there.
+ipcMain.handle('prayers:page', async () => {
+  if (testing) try { return fs.readFileSync(file('saved', 'prayers.html'), 'utf8'); } catch { return null; }
+  try { const c = new AbortController(), t = setTimeout(() => c.abort(), 25e3), r = await net.fetch('https://www.kktcdinisleri.com/namaz-vakitleri', { signal: c.signal, credentials: 'omit', cache: 'no-store' }), x = r.ok ? await r.text() : null; clearTimeout(t); return x && x.length < 4e6 ? x : null; } catch { return null; }
+});
+
 // MARK: the secret of the relay. Windows locks it to his account; it is never shown again and never leaves this process.
 
 const secrets = () => { try { const o = JSON.parse(safeStorage.decryptString(patient(() => fs.readFileSync(file('relay.bin')), 40, 50))); return o && o.url ? o : null; } catch { return null; } };

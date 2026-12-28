@@ -1,10 +1,11 @@
 // What drops down at the edge of the screen when he is not looking at the app: how long it was, what it was, and a click that leads straight on.
-import { t, f, Fmt, line, artName } from './core.js'; import { GENERAL } from '../model/records.js';
+import { t, f, Fmt, line, artName, prayerName } from './core.js'; import { GENERAL } from '../model/records.js';
 const pc = window.pc;
 
 /** What a bell says, the same as on the iPad. */
 export function bellWords(kind, s) {
   const e = s.engine, plan = s.pomodoro, n = Fmt.num(s.round); if (s.reading) return [f('%@ complete', Fmt.duration(e.target)), t('Your reading time is over. Which page did you get to?')];
+  if (e.prayer && e.complete && kind === 'end') return [e.prayer.early ? f('%@ in %@ minutes', prayerName(e.prayer), Fmt.num(e.prayer.early)) : f('The adhan of %@', prayerName(e.prayer)), f('You studied %@. Click to save it.', Fmt.duration(Math.max(60, e.active)))];
   switch (kind) {
     case 'rest': return [f('Round %@ is done', n), f('Rest for %@.', Fmt.duration(plan?.rest ?? 0))]; case 'ready': return [t('The break is over'), f('Round %@ is waiting for you.', Fmt.num(s.nextOne ?? s.round))]; case 'study': return [t('The break is over'), f('Round %@ has begun.', n)];
     case 'past': return [f('%@ complete', Fmt.duration(e.reached ?? e.target)), t('Finished? Save it. If not, the clock goes on until you stop.')]; default: return [f('%@ complete', Fmt.duration(plan?.rounds > 1 ? plan.focus * plan.rounds : e.target)), t('Your time is up. Click to save it.')];

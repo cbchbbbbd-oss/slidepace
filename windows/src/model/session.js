@@ -16,6 +16,7 @@ export class Session {
     for (const p of files) { p.subject = p.subject ?? subject.id; p.subjectName = p.subjectName ?? subject.name; } const pages = partsPages(files) ?? o.pages ?? null;
     const e = new Engine({ subject, file: files[0]?.name ?? '', mode, pages, estimate: files.length > 1 ? store.estimateParts(files, subject.id) : pages ? store.estimatePages(pages, subject.id, files[0]?.name) : null, countdown: pomodoro?.focus ?? o.countdown ?? null });
     e.committeeID = store.currentCommitteeID; e.ways = ways; if (forecast && mode === 'countdown') { e.expected = forecast.seconds; e.goesPast = goesPast; }
+    if (o.until && mode === 'countdown') e.aim(o.until, o.prayer);
     this.begin(e, files, null, mode === 'countdown' ? pomodoro : null); if (this.perSlide) for (const p of files) this.paces.set(partID(p), this.perSlide);
   }
   /** Sitting down with a book: the same clock, up or down, but it never counts as study. */
