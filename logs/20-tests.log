@@ -1,0 +1,98 @@
+Command line invocation:
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project SlidePace.xcodeproj -scheme SlidePace -destination id=BEF8CAF6-7A05-49D8-AEC6-20854503889E -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:SlidePaceTests/RealmPaceTests" -test-timeouts-enabled YES -default-test-execution-time-allowance 2400 -maximum-test-execution-time-allowance 2700 -resultBundlePath /Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+Writing result bundle at path:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:BEF8CAF6-7A05-49D8-AEC6-20854503889E, OS:26.2, name:SlidePaceTest }
+{ platform:iOS Simulator, arch:x86_64, id:BEF8CAF6-7A05-49D8-AEC6-20854503889E, OS:26.2, name:SlidePaceTest }
+2026-12-28 06:18:08.219985+0000 SlidePace[15360:45545] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-28 06:18:08.221029+0000 SlidePace[15360:45545] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-28 06:18:08.653439+0000 SlidePace[15360:45545] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-28 06:18:08.654496+0000 SlidePace[15360:45545] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-28 06:18:08.800225+0000 SlidePace[15360:45545] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-28 06:18:08.801011+0000 SlidePace[15360:45545] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-28 06:18:08.920983+0000 SlidePace[15360:45545] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-28 06:18:08.921514+0000 SlidePace[15360:45545] [SwiftUI] Invalid frame dimension (negative or non-finite).
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+2026-12-28 06:18:09.233336+0000 SlidePace[15360:45545] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-28 06:18:09.233463+0000 SlidePace[15360:45545] Errors found! Invalidating cache...
+2026-12-28 06:18:09.887561+0000 SlidePace[15360:45545] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-28 06:18:09.887752+0000 SlidePace[15360:45545] Errors found! Invalidating cache...
+2026-12-28 06:18:09.941286+0000 SlidePace[15360:45545] [error] building pipeline primitive_color-faba5ca8feba4 took 0.707697 seconds
+2026-12-28 06:18:10.294322+0000 SlidePace[15360:46631] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-28 06:18:11.067971+0000 SlidePace[15360:47658] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+Test Suite 'Selected tests' started at 2026-12-28 06:18:14.633.
+Test Suite 'SlidePaceTests.xctest' started at 2026-12-28 06:18:14.633.
+Test Suite 'RealmPaceTests' started at 2026-12-28 06:18:14.634.
+Test Case '-[SlidePaceTests.RealmPaceTests testHowSmoothItRuns]' started.
+2026-12-28 06:18:15.418589+0000 SlidePace[15360:48081] [default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: B361245E-AAE6-4161-91DE-0E4DCA66BB0D])
+2026-12-28 06:18:16.555737+0000 SlidePace[15360:45545] [Process] GPU process (0x1230f81e0) took 1.427683 seconds to launch
+2026-12-28 06:18:16.704340+0000 SlidePace[15360:45545] [Process] Networking process (0x12311c100) took 1.305687 seconds to launch
+2026-12-28 06:18:16.807663+0000 SlidePace[15360:45545] [ResourceLoadStatistics] Failed to request storage access quirks from WebPrivacy.
+2026-12-28 06:18:16.808343+0000 SlidePace[15360:45545] [ResourceLoadStatistics] Failed to request storage access user agent string quirks from WebPrivacy.
+2026-12-28 06:18:16.808649+0000 SlidePace[15360:45545] [ResourceLoadStatistics] Failed to request known fingerprinting scripts from WebPrivacy: Error Domain=WebPrivacyErrorDomain Code=1001 "List data not found" UserInfo={NSLocalizedDescription=List data not found}
+2026-12-28 06:18:17.333440+0000 SlidePace[15360:45545] [ResourceLoadStatistics] Failed to request query parameters from WebPrivacy.
+2026-12-28 06:18:17.537336+0000 SlidePace[15360:48151] [ResourceLoadStatistics] WebContent[16355] Unable to filter tracking query parameters (missing data)
+2026-12-28 06:18:21.043264+0000 SlidePace[15360:48151] [ResourceLoadStatistics] WebContent[16355] Unable to hide query parameters from script (missing data)
+2026-12-28 06:18:21.057642+0000 SlidePace[15360:45545] [ResourceLoadStatistics] Failed to request allowed query parameters from WebPrivacy.
+2026-12-28 06:18:22.742113+0000 SlidePace[15360:45545] [ResourceLoadStatistics] Failed to request restricted opener domains from WebPrivacy
+2026-12-28 06:18:23.207315+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[16355] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:18:36.301155+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[16355] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:18:36.302333+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[16355] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:18:36.302462+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[16355] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:18:36.302528+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[16355] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:18:36.303108+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[16355] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:18:36.303645+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[16355] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:18:36.305047+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[16355] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:18:36.305193+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[16355] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:18:36.305383+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[16355] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:18:36.305919+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[16355] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:18:36.306180+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[16355] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:18:36.306603+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[16355] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:18:36.309306+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[16355] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:18:36.309521+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[16355] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:18:36.309901+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[16355] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:18:36.310407+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[16355] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:19:09.451394+0000 SlidePace[15360:48151] [ProcessSuspension] WebContent[16355] 0x110060150 - [sessionID=9223372036854775810] WebProcess::updateFreezerStatus: isFreezable=1, error=-1
+2026-12-28 06:19:13.723664+0000 SlidePace[15360:45545] [Process] WebContent process (0x1230a8680) took 4.203013 seconds to launch
+2026-12-28 06:19:14.094065+0000 SlidePace[15360:48151] [ResourceLoadStatistics] WebContent[18072] Unable to hide query parameters from script (missing data)
+2026-12-28 06:19:14.585189+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[18072] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:19:24.067247+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[18072] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:19:24.067810+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[18072] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:19:24.068085+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[18072] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:19:24.068259+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[18072] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:19:24.068418+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[18072] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:19:24.068578+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[18072] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:19:24.068815+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[18072] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:19:24.069054+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[18072] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:19:24.069365+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[18072] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:19:24.069658+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[18072] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:19:24.069843+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[18072] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:19:24.070306+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[18072] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:19:24.070855+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[18072] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:19:24.071364+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[18072] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:19:24.074210+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[18072] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:19:24.074411+0000 SlidePace[15360:48151] [com.apple.WebKit.WebContent] WebContent[18072] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 06:19:39.674206+0000 SlidePace[15360:45545] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000d62250 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-28 06:19:58.486581+0000 SlidePace[15360:48151] [ProcessSuspension] WebContent[18072] 0x10c060150 - [sessionID=9223372036854775811] WebProcess::updateFreezerStatus: isFreezable=1, error=-1
+PACE old {"blank":1,"canvas":[1032,1324],"gpu":"Apple GPU","in":{"mid":17,"n":264,"p95":29,"plants":[49,375],"scale":0.55000000000000004,"slow":11,"wait":null,"worst":85},"inSeen":{"mid":21,"n":225,"p95":34,"plants":[72,493],"scale":0.5,"slow":10,"wait":14,"worst":83},"out":{"mid":24,"n":133,"p95":98,"plants":[51,371],"scale":0.55000000000000004,"slow":33,"wait":null,"worst":325},"outSeen":{"mid":23,"n":197,"p95":39,"plants":[79,498],"scale":0.5,"slow":14,"wait":16,"worst":182},"pan":{"mid":17,"n":222,"p95":27,"plants":[82,294],"scale":0.55000000000000004,"slow":4,"wait":null,"worst":47},"pictures":424,"rest":{"mid":36,"n":77,"p95":55,"plants":[188,188],"scale":0.84999999999999998,"slow":43,"wait":null,"worst":255},"sizes":5}
+PACE new {"blank":0,"canvas":[1809,2321],"gpu":"Apple GPU","in":{"mid":29,"n":157,"p95":54,"plants":[14441,14836],"scale":0.5,"slow":50,"wait":null,"worst":109},"inSeen":{"mid":24,"n":192,"p95":41,"plants":[14421,14934],"scale":0.5,"slow":23,"wait":18,"worst":87},"out":{"mid":30,"n":154,"p95":53,"plants":[12998,14832],"scale":0.5,"slow":41,"wait":null,"worst":148},"outSeen":{"mid":26,"n":163,"p95":51,"plants":[14425,14939],"scale":0.5,"slow":38,"wait":19,"worst":151},"pan":{"mid":31,"n":113,"p95":71,"plants":[14432,14644],"scale":0.5,"slow":37,"wait":null,"worst":209},"pictures":357,"rest":{"mid":35,"n":82,"p95":59,"plants":[13015,13015],"scale":0.68000000000000005,"slow":42,"wait":null,"worst":101},"sizes":0}
+Test Case '-[SlidePaceTests.RealmPaceTests testHowSmoothItRuns]' passed (103.960 seconds).
+Test Suite 'RealmPaceTests' passed at 2026-12-28 06:19:58.601.
+	 Executed 1 test, with 0 failures (0 unexpected) in 103.960 (103.968) seconds
+Test Suite 'SlidePaceTests.xctest' passed at 2026-12-28 06:19:58.606.
+	 Executed 1 test, with 0 failures (0 unexpected) in 103.960 (103.973) seconds
+Test Suite 'Selected tests' passed at 2026-12-28 06:19:58.639.
+	 Executed 1 test, with 0 failures (0 unexpected) in 103.960 (104.007) seconds
+2026-12-28 06:20:02.894 xcodebuild[13788:41008] [MT] IDETestOperationsObserverDebug: 156.505 elapsed -- Testing started completed.
+2026-12-28 06:20:02.895 xcodebuild[13788:41008] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-28 06:20:02.895 xcodebuild[13788:41008] [MT] IDETestOperationsObserverDebug: 156.505 sec, +156.505 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
