@@ -4,7 +4,7 @@ extension AppSettings {
     /// Settings that are the same on the iPad and on the laptop. What belongs to one device alone (sounds, the floating window, passwords, Forest) stays there.
     static let common = [Key.theme, Key.heatColor, Key.artStyle, Key.worldOn, Key.worldMotion, Key.worldInSession, Key.worldGrows, Key.worldRests, Key.language, Key.weekStart, Key.ownerName,
                          Key.dailyGoalHours, Key.weeklyGoalHours, Key.lessonHours, Key.countdownMinutes, Key.quickMode, Key.sheetKind, Key.pomodoroOn, Key.restMinutes, Key.rounds, Key.roundsGoOn,
-                         Key.paceGoesPast, Key.askAfterMinutes, Key.callBackMinutes, Key.reviewOn, Key.reviewHour, Key.readBooks, Key.revisionSpeed, Key.scheduleOn, Key.ownWays, Key.ownReasons]
+                         Key.paceGoesPast, Key.askAfterMinutes, Key.callBackMinutes, Key.reviewOn, Key.reviewHour, Key.readBooks, Key.revisionSpeed, Key.scheduleOn, Key.realmNews, Key.ownWays, Key.ownReasons]
 
     var commonValues: [String: TwinValue] {
         let v = backupValues()

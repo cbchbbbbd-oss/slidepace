@@ -64,7 +64,7 @@ extension AppSettings {
          Key.askAfterMinutes: String(askAfterMinutes), Key.callBackMinutes: String(callBackMinutes), Key.ownerName: ownerName, Key.reviewOn: reviewOn ? "1" : "0",
          Key.reviewHour: String(reviewHour), Key.weekStart: String(weekStart), Key.readBooks: readBooks.sorted().joined(separator: ","),
          Key.ownReasons: Self.written(ownReasons),
-         Key.ownWays: Self.written(ownWays), Key.scheduleOn: scheduleOn ? "1" : "0", Key.revisionSpeed: String(revisionSpeed)]
+         Key.ownWays: Self.written(ownWays), Key.scheduleOn: scheduleOn ? "1" : "0", Key.realmNews: realmNews ? "1" : "0", Key.revisionSpeed: String(revisionSpeed)]
     }
 
     /// A list as text, always written the same way: without sorted keys the same list looks different every time, and the laptop would be told of a change that never was.
@@ -115,6 +115,7 @@ extension AppSettings {
         if let b = v[Key.worldRests] { worldRests = b == "1" }
         if let a = v[Key.artStyle].flatMap(ArtStyle.init(rawValue:)) { artStyle = a }
         if let b = v[Key.scheduleOn] { scheduleOn = b == "1" }
+        if let b = v[Key.realmNews] { realmNews = b == "1" }
         if let n = v[Key.revisionSpeed].flatMap(Double.init) { revisionSpeed = n }
         if let l = v[Key.language], ["en", "ar"].contains(l), l != language { language = l }
     }

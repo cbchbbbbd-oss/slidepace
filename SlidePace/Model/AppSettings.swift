@@ -52,12 +52,13 @@ final class AppSettings: ObservableObject {
         static let worldRests = "worldRests"
         static let artStyle = "artStyle"
         static let scheduleOn = "scheduleOn"
+        static let realmNews = "realmNews"
         static let revisionSpeed = "revisionSpeed"
         static let shelf = "shelfPlaces"
         static let all = [sound, repeatSeconds, autoFloat, sessionCard, bellBreaksThrough, countdownMinutes, pomodoroOn, restMinutes, rounds, roundsGoOn, ownWays, sheetKind, paceGoesPast, askAfterMinutes, callBackMinutes, ownReasons, ownerName, reviewOn, reviewHour, readBooks, weekStart, quickMode, keepAwake, webhookURL, webhookSecret, autoSend,
                           appearance, language, heatColor, dailyGoalHours, forestPush, forestAutoImport,
                           theme, plannedHours, plannedHoursDay, weeklyGoalHours, lessonHours, contentURL,
-                          worldOn, worldMotion, worldInSession, worldGrows, worldRests, artStyle, scheduleOn, revisionSpeed, shelf]
+                          worldOn, worldMotion, worldInSession, worldGrows, worldRests, artStyle, scheduleOn, realmNews, revisionSpeed, shelf]
     }
 
     private let defaults: UserDefaults
@@ -135,6 +136,8 @@ final class AppSettings: ObservableObject {
     @Published var worldRests: Bool { didSet { defaults.set(worldRests, forKey: Key.worldRests) } }
     /// Each day's lectures from the committee's timetable on the home screen.
     @Published var scheduleOn: Bool { didSet { defaults.set(scheduleOn, forKey: Key.scheduleOn) } }
+    /// What happens in the kingdom is told outside of it as well. Off: only inside, so that nothing takes him away from studying.
+    @Published var realmNews: Bool { didSet { defaults.set(realmNews, forKey: Key.realmNews) } }
     /// 0 = your own measured speed.
     @Published var revisionSpeed: Double { didSet { defaults.set(revisionSpeed, forKey: Key.revisionSpeed) } }
     /// Optional https link to a content.json with extra achievements, challenges and quotes.
@@ -202,6 +205,7 @@ final class AppSettings: ObservableObject {
         worldRests = defaults.object(forKey: Key.worldRests) as? Bool ?? true
         artStyle = ArtStyle(rawValue: defaults.string(forKey: Key.artStyle) ?? "") ?? .automatic
         scheduleOn = defaults.object(forKey: Key.scheduleOn) as? Bool ?? true
+        realmNews = defaults.bool(forKey: Key.realmNews)
         revisionSpeed = defaults.object(forKey: Key.revisionSpeed) as? Double ?? 0
         weeklyGoalHours = defaults.object(forKey: Key.weeklyGoalHours) as? Int ?? 30
         contentURL = defaults.string(forKey: Key.contentURL) ?? ""

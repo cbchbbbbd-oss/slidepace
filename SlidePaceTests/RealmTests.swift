@@ -69,6 +69,13 @@ final class RealmTests: XCTestCase {
         XCTAssertTrue(try XCTUnwrap(RealmBell.news(from: now, to: later)).title.hasPrefix("مملكتك كسبت"))
         XCTAssertNil(RealmBell.news(from: now, to: now), "nothing new: nothing is said")
 
+        // it is told at the top of the screen only if he asked for it
+        let box = try XCTUnwrap(UserDefaults(suiteName: "realm-news")); box.removePersistentDomain(forName: "realm-news")
+        let mine = AppSettings(defaults: box)
+        XCTAssertFalse(mine.realmNews, "the kingdom is silent while he studies")
+        mine.apply(backup: ["realmNews": "1"]); XCTAssertTrue(mine.realmNews); XCTAssertEqual(mine.backupValues()["realmNews"], "1")
+        XCTAssertTrue(AppSettings.common.contains("realmNews"), "the same on both devices")
+
         // it does not matter in which order the deeds come in, nor whether one comes twice
         let mixed = "[" + (s.deeds.reversed() + s.deeds.prefix(3)).map(\.v).joined(separator: ",") + "]"
         let three = await brain.brief(.init(days: try text(s.days), deeds: mixed, at: s.now))

@@ -82,15 +82,15 @@ final class RealmBell: ObservableObject {
         if known == s, let b { brief = b }
     }
 
-    /// After a sitting. `was`: how everything stood before it was written down.
-    func tell(since was: RealmBrain.Stand?, store: Store, now: Date = Date()) {
+    /// After a sitting. `was`: how everything stood before it was written down. `aloud`: he wants to hear of it here too, and not only in the kingdom itself.
+    func tell(since was: RealmBrain.Stand?, store: Store, aloud: Bool, now: Date = Date()) {
         guard let was else { return }
         let s = Self.stand(store, now: now)
         known = s
         Task {
             guard let a = await RealmBrain.shared.brief(was), let b = await RealmBrain.shared.brief(s) else { return }
             brief = b
-            news = Self.news(from: a, to: b)
+            if aloud { news = Self.news(from: a, to: b) }
         }
     }
 

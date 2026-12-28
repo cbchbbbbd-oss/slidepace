@@ -138,6 +138,8 @@ struct AchievementOverlay: ViewModifier {
 
     private func showNextIfIdle() {
         guard showing == nil, coins == nil else { return }
+        // the castle and its like belong to the kingdom: they are won in silence and stand on the page of achievements
+        if !AppSettings.shared.realmNews { store.celebrations.removeAll { $0.key.hasPrefix("home-") } }
         if store.celebrations.isEmpty, let n = realm.news {
             realm.news = nil
             withAnimation(.spring(response: 0.45, dampingFraction: 0.8)) { coins = n }

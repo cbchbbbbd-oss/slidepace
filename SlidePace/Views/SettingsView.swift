@@ -284,6 +284,10 @@ struct SettingsView: View {
                 Label("Keep the screen awake", systemImage: "sun.max")
             }
             .accessibilityIdentifier("keepAwakeToggle")
+            Toggle(isOn: $settings.realmNews) {
+                SwitchLabel(title: "Kingdom news outside the game", symbol: "crown", detail: Lang.t("Off: you hear of it only inside the kingdom."))
+            }
+            .accessibilityIdentifier("realmNewsToggle")
         } header: {
             Text("Studying")
         } footer: {

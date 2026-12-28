@@ -576,7 +576,7 @@ final class SessionController: ObservableObject, Identifiable {
         }
         let first = keep(session, parts: said)
         shutDown()
-        RealmBell.shared.tell(since: realmBefore, store: store, now: time.now())
+        RealmBell.shared.tell(since: realmBefore, store: store, aloud: settings.realmNews, now: time.now())
         if syncAfter { sendOff() }
         return first
     }
