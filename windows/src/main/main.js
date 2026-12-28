@@ -1,6 +1,6 @@
 // SlidePace for Windows: the windows, the files on this laptop, the tray, the keys, and the way to Google Drive.
 import { app, BrowserWindow, Menu, Notification, Tray, dialog, globalShortcut, ipcMain, nativeImage, nativeTheme, net, powerMonitor, powerSaveBlocker, protocol, safeStorage, screen, session, shell } from 'electron';
-import fs from 'node:fs'; import path from 'node:path'; import { Readable } from 'node:stream'; import { pathToFileURL, fileURLToPath } from 'node:url';
+import { forest } from './forest.js'; import fs from 'node:fs'; import path from 'node:path'; import { Readable } from 'node:stream'; import { pathToFileURL, fileURLToPath } from 'node:url';
 
 const here = import.meta.dirname ?? path.dirname(fileURLToPath(import.meta.url)), args = process.argv, testing = args.includes('--sp-test'), flag = n => args.find(a => a.startsWith(`--${n}=`))?.slice(n.length + 3);
 app.setAppUserModelId('io.github.slidepace.windows'); if (flag('data')) app.setPath('userData', path.resolve(flag('data')));
@@ -70,6 +70,9 @@ ipcMain.handle('relay:set', async (_, url, token) => {
   const p = await ask(s, 'ping'); if (!p.ok) return { ok: false, error: p.error ?? 'no answer' }; try { replace(file('relay.bin'), safeStorage.encryptString(JSON.stringify(s))); fs.rmSync(file('relay.bin.before'), { force: true }); return { ok: true }; } catch { return { ok: false, error: 'locked' }; }
 });
 ipcMain.handle('relay:call', (_, action, name, content) => ask(secrets(), action, name, content));
+
+// MARK: Forest
+forest({ file, replace, testing, flag, parent: () => main });
 
 // MARK: windows
 

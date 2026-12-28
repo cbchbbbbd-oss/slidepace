@@ -74,9 +74,11 @@ export const Pair = {
   /** Once in every run what is already in the laptop's file comes in first, so that a new installation can never empty it. */
   async own() { if (this.owned) return true; const r = await pc.relay.call('get', LAPTOP); if (r.ok) { try { this.takeIn(JSON.parse(r.content), { mine: true }); } catch { return false; } } else if (r.error !== 'not found') { this.sync.error = r.error; return false; } this.owned = true; return true; },
   async send() {
-    if (!this.sync.token) return; if (this.sync.busy) return this.sendSoon(); this.sync.busy = true; this.tell();
+    if (!this.sync.token) return; if (this.sync.busy) return this.sendSoon();
+    // the trees first: when the iPad hears of a session its tree stands already
+    if (this.forest?.busy && Date.now() - this.forest.busy < 40e3) return this.sendSoon(1200); this.sync.busy = true; this.tell();
     try {
-      if (!(await this.own())) return this.sendSoon(this.later()); await this.sendBooks(); await this.sendPictures(); this.twin.scan(this.side); const said = this.twin.said, edits = this.twin.words(), text = JSON.stringify({ ...this.store.laptopFile(), settings: {}, twin: 1, edits }), mark = hash(text.replace(/"savedAt":"[^"]*"/, ''));
+      if (!(await this.own())) return this.sendSoon(this.later()); await this.sendBooks(); await this.sendPictures(); this.twin.scan(this.side); const said = this.twin.said, edits = this.twin.words(), text = JSON.stringify({ ...this.store.laptopFile(), settings: {}, twin: 1, edits, ...(this.forest?.on || this.settings.forestSince ? { forest: this.forestWord } : {}) }), mark = hash(text.replace(/"savedAt":"[^"]*"/, ''));
       if (mark !== this.sent) { const r = await pc.relay.call('save', LAPTOP, text); if (!r.ok) { this.sync.error = r.error; this.sendSoon(this.later()); return; } this.sent = mark; this.nextLook = Math.min(this.nextLook ?? 0, Date.now() + 8000); this.spoke = Date.now(); } this.twin.passedOn(said); this.sync.error = null; this.sync.last = Date.now(); this.failed = 0;
     } finally { this.sync.busy = false; this.tell(); }
   },
@@ -88,7 +90,7 @@ export const Pair = {
       if (!(await this.own())) { this.nextLook = Date.now() + this.later(); return null; } const q = await pc.relay.call('list', 'x'); if (!q.ok && !/action/i.test(q.error ?? '')) { this.sync.error = q.error; this.nextLook = Date.now() + this.later(); return null; } const plain = !Array.isArray(q.files), files = {}; /* an older script cannot say what is there: then the backup is simply read */ for (const x of plain ? [{ name: BACKUP, updated: iso(Date.now()) }] : q.files) if (!files[x.name] || files[x.name] < x.updated) files[x.name] = x.updated;
       if (!files[BACKUP] && !files[QUICK]) { this.sync.error = 'not found'; return null; } this.sync.error = null; this.sync.last = Date.now(); this.failed = 0; r = { total: 0, moved: 0 }; let news = false;
       for (const name of [BACKUP, QUICK]) {
-        if (!files[name] || (!force && seen[name] === files[name])) continue; const g = await pc.relay.call('get', name); if (!g.ok) { this.sync.error = g.error; continue; } let b = null; try { b = JSON.parse(g.content); } catch { /* below */ } if (b?.app !== 'SlidePace') { this.sync.error = 'not a backup'; continue; } seen[name] = files[name]; this.sync.ipad = Math.max(this.sync.ipad || 0, ms(b.savedAt) || 0);
+        if (!files[name] || (!force && seen[name] === files[name])) continue; const g = await pc.relay.call('get', name); if (!g.ok) { this.sync.error = g.error; continue; } let b = null; try { b = JSON.parse(g.content); } catch { /* below */ } if (b?.app !== 'SlidePace') { this.sync.error = 'not a backup'; continue; } seen[name] = files[name]; this.hearForest(b.forest); this.sync.ipad = Math.max(this.sync.ipad || 0, ms(b.savedAt) || 0);
         const first = !this.settings.linked; if (!b.twin) this.adopt(b); const x = this.takeIn(b); if (!b.twin) await this.fetchPictures(b.settings?.ownPictures); if (first) this.settings.linked = true; if (b.twin) { this.settings.first = false; this.store.forgetEdits(); } this.keep(); for (const k of Object.keys(x)) r[k] = (r[k] ?? 0) + x[k]; if (x.total || x.moved) { news = true; this.heardAt = Date.now(); }
       }
       if (await this.fetchBooks()) news = true; if (await this.fetchWaiting(files)) news = true; if (news) this.refreshLibrary(); const lively = Date.now() - Math.max(this.heardAt ?? 0, this.spoke ?? 0) < 3 * MIN; this.nextLook = Date.now() + (plain ? 5 * MIN : this.window.focus ? (lively ? 12e3 : 30e3) : lively ? 60e3 : 5 * MIN); return r;

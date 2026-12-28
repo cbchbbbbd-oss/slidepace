@@ -2,12 +2,12 @@
 import { bell, bellWords } from './notice.js'; import { make, themeOf, cardOf } from './myworld.js';
 import { Store } from '../model/store.js'; import '../model/planning.js'; import '../model/timetable/plan.js'; import '../model/coffee.js'; import '../model/log.js'; import { Session } from '../model/session.js'; import { clock, calendar, stamp, dayOf, ms, iso, DAY, MIN } from '../model/time.js'; import { comingCalls, readTimes, keepTimes, dayThere, addDay } from '../model/prayer.js';
 import { lang, t, f, line, Fmt, isArabic } from '../model/lang.js'; import { GENERAL, ways as allWays, color, has } from '../model/records.js'; import { en, forms, themes as THEMES, faces, lines as LINES } from '../shared.js'; import arAll from '../ar-all.json';
-import { sound } from './sound.js'; import { libraryData, freshBook, ringsToday } from './books.js'; import { standing, brought } from './standing.js'; import { Pair } from './pair.js'; import { LOOK, faceOf } from './minifaces.jsx';
+import { sound } from './sound.js'; import { libraryData, freshBook, ringsToday } from './books.js'; import { standing, brought } from './standing.js'; import { Pair } from './pair.js'; import { Forest } from './forest.js'; import { LOOK, faceOf } from './minifaces.jsx';
 
 lang.ar = arAll; Object.assign(lang.en, en); lang.forms = forms;
 const pc = window.pc, DEFAULTS = { sound: 'bell', repeatSeconds: 0, countdownMinutes: 60, pomodoroOn: false, restMinutes: 10, pomodoroRounds: 0, pomodoroGoesOn: true, ownWays: [], sheetKind: 'countdown', paceGoesPast: true, askAfterMinutes: 3, callBackMinutes: 10, ownReasons: [], ownerName: '', reviewOn: true, reviewHour: 9, readBooks: [], weekStart: 2, quickMode: 'countdown', keepAwake: true, language: 'en', linkLater: false, myWorlds: [], heatColor: '', dailyGoalHours: 6, theme: 'system', weeklyGoalHours: 30, defaultLessonHours: 2, worldOn: true, worldInSession: true, worldRests: true, worldMotion: 'normal', worldGrows: true, artStyle: 'automatic', revisionSpeed: 0, scheduleOn: true, shelf: {}, streakKind: 'time', streakMinutes: 15, streakSlides: 20, heatSpan: 'year', heatSubject: '', heatTint: 'theme', heatPlace: 'outside', heatFrom: '', heatTo: '', prayerOn: false, prayerEarly: 0,
   // of this laptop alone
-  foldSubjects: false, foldToday: false, alarm: 'marimba', alarmVolume: 100, miniOnLeave: true, miniLook: {}, miniScale: 1, stay: true, login: false, toasts: true, keys: { toggle: 'CommandOrControl+Alt+Space', next: 'CommandOrControl+Alt+N', mini: 'CommandOrControl+Alt+M' }, plannedHours: 0, plannedDay: '', pausesOnSleep: true, changed: {}, first: true };
+  forestOn: true, forestSince: 0, forestPlanted: {}, forestShared: false, foldSubjects: false, foldToday: false, alarm: 'marimba', alarmVolume: 100, miniOnLeave: true, miniLook: {}, miniScale: 1, stay: true, login: false, toasts: true, keys: { toggle: 'CommandOrControl+Alt+Space', next: 'CommandOrControl+Alt+N', mini: 'CommandOrControl+Alt+M' }, plannedHours: 0, plannedDay: '', pausesOnSleep: true, changed: {}, first: true };
 /** What the iPad calls them, and which ones both should have in common. */
 const NAMES = { ownStudyWays: 'ownWays', ownPauseReasons: 'ownReasons', appLanguage: 'language' }, SHARED = new Set(['ownWays', 'ownReasons', 'ownerName', 'weekStart', 'dailyGoalHours', 'weeklyGoalHours', 'defaultLessonHours', 'readBooks', 'reviewOn', 'reviewHour', 'askAfterMinutes', 'callBackMinutes', 'paceGoesPast', 'restMinutes', 'pomodoroRounds', 'pomodoroGoesOn', 'revisionSpeed', 'heatColor', 'artStyle']);
 const LISTS = new Set(['ownWays', 'ownReasons']);
@@ -20,7 +20,7 @@ export class App {
   async start() {
     const d = await pc.load(); this.settings.ownerName = this.owner ?? ''; this.had = new Set(); try { const s = JSON.parse(d.settings || '{}'); this.had = new Set(Object.keys(s)); Object.assign(this.settings, s); } catch { /* the first time */ } try { this.places = JSON.parse(d.places || '{}'); } catch { this.places = {}; } if (this.had.size && !this.had.has('alarm') && this.settings.sound === 'none') this.settings.alarm = 'none'; this.dress();
     this.store = new Store({ append: x => { const r = pc.append(x); if (r !== true) this.trouble(r); }, save: x => { const r = pc.save(x); if (r !== true) this.trouble(r); if (!this.muteSend) this.sendSoon(); }, live: x => pc.live(x) }, this.settings).load(d); this.store.on(() => this.changed());
-    this.sync = { ...this.sync, ...(await pc.relay.has()) }; await this.pairUp(d.twin); this.wire(); if (this.store.resumable) this.take(new Session({ store: this.store, settings: this.settings, outside: this.outside() }, { live: this.store.resumable })); this.heart = setInterval(() => this.beat(), 1000); this.beat(); if (!pc.testing) pc.login(this.settings.login); this.keys(); this.tell(); if (this.sync.token) this.look(true); const l = await pc.firstFiles(); if (l.length) this.files(l); return this;
+    this.sync = { ...this.sync, ...(await pc.relay.has()) }; await this.pairUp(d.twin); await this.forestUp(); this.wire(); if (this.store.resumable) this.take(new Session({ store: this.store, settings: this.settings, outside: this.outside() }, { live: this.store.resumable })); this.heart = setInterval(() => this.beat(), 1000); this.beat(); if (!pc.testing) pc.login(this.settings.login); this.keys(); this.tell(); if (this.sync.token) this.look(true); const l = await pc.firstFiles(); if (l.length) this.files(l); return this;
   }
   trouble(why) { if (this.troubled) return; this.troubled = true; this.toast({ plain: true, icon: 'alert', title: t("This could not be written to the laptop's disk"), text: String(why).slice(0, 160), stay: true }); }
   changed() { while (this.store.celebrations.length) { const a = this.store.award(this.store.celebrations.shift().key); if (a) this.toast({ art: a.image, of: a.of, title: a.key?.startsWith('quest') ? t('Challenge complete!') : t('Achievement unlocked!'), text: a.title, more: a.detail, sound: true, great: ['quest-day', 'quest-7', 'day-12', 'goal-month', 'run-60', 'pile-0', 'eve'].includes(a.key) || !!a.key?.startsWith('home-') }); } this.tell(); }
@@ -61,7 +61,7 @@ export class App {
 
   // MARK: studying
 
-  outside() { return { before: () => { this.realmWas ??= standing(this); }, ring: k => this.ring(k), beep: () => sound.play(this.settings.alarm === 'none' ? null : 'beep'), quiet: () => sound.stop(), changed: () => { this.push(); this.tell(); }, sent: () => this.sendSoon(), over: () => { this.session = null; this.push(); this.tell(); this.fromStudy(); } }; }
+  outside() { return { before: () => { this.realmWas ??= standing(this); }, ring: k => this.ring(k), beep: () => sound.play(this.settings.alarm === 'none' ? null : 'beep'), quiet: () => sound.stop(), changed: () => { this.push(); this.tell(); }, sent: () => { this.plantNow(); this.sendSoon(); }, over: () => { this.session = null; this.push(); this.tell(); this.fromStudy(); } }; }
   /** What the last sitting has brought his kingdom. */
   fromStudy() { const was = this.realmWas; this.realmWas = null; if (was) setTimeout(() => { const b = brought(this, was); if (b) this.toast({ art: 'castle', title: b.title, text: b.text, time: 7000 }); }, 900); }
   begin(o) { if (this.session) return; this.realmWas = null; const s = new Session({ store: this.store, settings: this.settings, outside: this.outside() }, o); this.take(s); }
@@ -87,7 +87,7 @@ export class App {
     const now = clock.now(), day = dayOf(this.now); this.now = now; if (dayOf(now) !== day) { this.store.touch(); this.offset = 0; if (this.settings.theme === 'system') this.dress(); } if (this.settings.theme === 'system' && this.theme.id !== this.worldMark) this.dress();
     const s = this.session; if (s) { s.tick(); if (this.session) { const e = s.engine, stop = e.pausedAt && !s.rest && !s.ending && this.settings.callBackMinutes ? Math.floor(e.standing / (this.settings.callBackMinutes * 60)) : 0; if (stop > this.called) { this.called = stop; sound.play('knock'); if (this.settings.toasts) pc.tell({ title: f('%@ since you stopped', Fmt.duration(e.standing)), body: t('Come back to it. The clock is waiting.') }); } if (!e.pausedAt) this.called = 0; this.push(); } }
     else if (now % MIN < 1000) for (const r of ringsToday(this, now)) if (this.settings.toasts) pc.tell({ title: r.title, body: r.body, go: { page: 'library', at: { open: r.book } } });
-    if (this.settings.prayerOn) this.lookUpCalls(); this.pulse();
+    if (this.settings.prayerOn) this.lookUpCalls(); if (this.forest?.on && now >= this.nextTrees) this.plantNow(); this.pulse();
   }
   /** The taskbar, the tray and the small window. */
   push() {
@@ -147,4 +147,4 @@ import { suits, oldNames } from '../shared.js';
 let there = new Set(); export const setArt = l => { there = new Set(l); }; export const hasArt = n => there.has(oldNames[n] ?? n); export const artName = n => oldNames[n] ?? n;
 export function iconFor(name, general) { if (general) return 'books'; const n = name.toLowerCase(), words = new Set(n.split(/[^\p{L}]+/u)); for (const [pictures, parts] of suits) if (parts.some(p => p.length <= 3 ? words.has(p) : n.includes(p))) { const p = pictures.find(hasArt); if (p) return p; } return 'medal'; }
 export { t, f, line, Fmt, clock, iso, faces };
-Object.assign(App.prototype, Pair);
+Object.assign(App.prototype, Pair); Object.defineProperties(App.prototype, Object.getOwnPropertyDescriptors(Forest));
