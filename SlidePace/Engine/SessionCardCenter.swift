@@ -167,7 +167,7 @@ final class SessionCardCenter: ObservableObject {
         if let r = stage.rest { parts.append(r.over ? Lang.t("The break is over") : Lang.f("Back at %@", Fmt.time(r.endsAt))) }
         if stage.rest == nil, let p = e.pausedAt { parts.append(Lang.f("Paused since %@", Fmt.time(p))) }
         if e.hasSlides { parts.append(Lang.f("%@ slides done", Fmt.num(e.lapMarks.count))) }
-        if let r = e.ringsAt { parts.append(Lang.f("Rings at %@", Fmt.time(r))) } else if let f = e.expectedFinish { parts.append(Lang.f("Done around %@", Fmt.time(f))) }
+        if let r = e.isWaiting ? stage.ringLine : e.ringsAt.map({ Lang.f("Rings at %@", Fmt.time($0)) }) { parts.append(r) } else if let f = e.expectedFinish { parts.append(Lang.f("Done around %@", Fmt.time(f))) }
         parts.append(Lang.f("Today %@", Fmt.duration(today + e.activeSeconds)))
         return Lang.line(parts)
     }

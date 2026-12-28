@@ -83,6 +83,8 @@ final class Store: ObservableObject {
     @Published var readings: [Reading] = []
     /// Everything he did in his kingdom (see Realm.swift). It is only ever added to.
     @Published var realm: [RealmEvent] = []
+    /// How many slides a file has that stands in no plan: subject → name in small letters → number (see Marks.swift).
+    @Published var filePages: [String: [String: Int]] = [:]
     /// Achievements waiting to be shown as a banner.
     @Published var celebrations: [UnlockedAchievement] = []
     @Published var notice: String?
@@ -99,6 +101,7 @@ final class Store: ObservableObject {
     /// True while loading, so old history doesn't pop banners.
     var quiet = true
     private var bucketCache: (count: Int, hours: [Date: [UUID: Double]])?
+    var slidesCache: (count: Int, days: [Date: Int])?
     var realmIDs = Set<String>()
     var realmStretches: [UUID: RealmStretch] = [:]
     var saveLater: Task<Void, Never>?
@@ -127,6 +130,7 @@ final class Store: ObservableObject {
         var books: [Book]?
         var readings: [Reading]?
         var realm: [RealmEvent]?
+        var filePages: [String: [String: Int]]?
     }
 
     struct LedgerLine: Codable {
@@ -139,6 +143,7 @@ final class Store: ObservableObject {
         var book: Book?
         var reading: Reading?
         var realm: RealmEvent?
+        var pages: FilePages?
     }
 
     nonisolated static var defaultDirectory: URL {
@@ -202,6 +207,7 @@ final class Store: ObservableObject {
             books = snap.books ?? []
             readings = snap.readings ?? []
             realm = snap.realm ?? []
+            filePages = snap.filePages ?? [:]
             if snap.sync == nil, let v1 = try? Store.makeDecoder().decode(V1Snapshot.self, from: data) {
                 sync.webhookSent = Set(v1.sessions.filter { $0.syncedAt != nil }.map(\.id))
             }
@@ -225,6 +231,7 @@ final class Store: ObservableObject {
                 if let b = l.book { journalBooks[b.id] = b }
                 if let r = l.reading { journalReadings.append(r) }
                 if let e = l.realm { journalRealm.append(e) }
+                if let p = l.pages { filePages[p.subject, default: [:]][p.name] = p.n > 0 ? p.n : nil }
             }
         }
         var seenCoffee = Set(coffee.map(\.id))
@@ -268,7 +275,7 @@ final class Store: ObservableObject {
     func save() {
         let snap = Snapshot(subjects: subjects, sessions: sessions, notes: notes, sync: sync, committees: committees,
                             currentCommitteeID: currentCommitteeID, lessons: lessons, coffee: coffee,
-                            achievements: achievements, dailyChallenges: dailyChallenges, books: books, readings: readings, realm: realm)
+                            achievements: achievements, dailyChallenges: dailyChallenges, books: books, readings: readings, realm: realm, filePages: filePages.isEmpty ? nil : filePages)
         if let data = try? Store.makeEncoder().encode(snap) {
             try? data.write(to: dataURL, options: .atomic)
         }
@@ -276,6 +283,7 @@ final class Store: ObservableObject {
             try? data.write(to: exportURL, options: .atomic)
         }
         bucketCache = nil
+        slidesCache = nil
     }
 
     private func appendToLedger(sessions newSessions: [StudySession], notes newNotes: [SessionNote]) {

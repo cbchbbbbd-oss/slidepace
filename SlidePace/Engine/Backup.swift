@@ -64,7 +64,30 @@ extension AppSettings {
          Key.askAfterMinutes: String(askAfterMinutes), Key.callBackMinutes: String(callBackMinutes), Key.ownerName: ownerName, Key.reviewOn: reviewOn ? "1" : "0",
          Key.reviewHour: String(reviewHour), Key.weekStart: String(weekStart), Key.readBooks: readBooks.sorted().joined(separator: ","),
          Key.ownReasons: Self.written(ownReasons),
-         Key.ownWays: Self.written(ownWays), Key.scheduleOn: scheduleOn ? "1" : "0", Key.revisionSpeed: String(revisionSpeed)]
+         Key.ownWays: Self.written(ownWays), Key.scheduleOn: scheduleOn ? "1" : "0", Key.revisionSpeed: String(revisionSpeed)].merging(laterValues) { a, _ in a }
+    }
+
+    /// What came with version 5.4 (in a dictionary of its own: one long one takes the compiler too much time).
+    private var laterValues: [String: String] {
+        [Key.streakKind: streakKind.rawValue, Key.streakMinutes: String(streakMinutes), Key.streakSlides: String(streakSlides),
+         Key.heatSpan: heatSpan.rawValue, Key.heatSubject: heatSubject, Key.heatTint: heatBySubject ? "subject" : "theme", Key.heatPlace: heatOutside ? "outside" : "inside", Key.heatFrom: heatFrom, Key.heatTo: heatTo,
+         Key.prayerOn: prayerOn ? "1" : "0", Key.prayerEarly: String(prayerEarly), Key.alarm: alarm.rawValue, Key.alarmVolume: String(alarmVolume)]
+    }
+
+    private func applyLater(_ v: [String: String]) {
+        if let k = v[Key.streakKind].flatMap(StreakRule.Kind.init(rawValue:)) { streakKind = k }
+        if let n = v[Key.streakMinutes].flatMap(Int.init), n > 0 { streakMinutes = n }
+        if let n = v[Key.streakSlides].flatMap(Int.init), n > 0 { streakSlides = n }
+        if let k = v[Key.heatSpan].flatMap(HeatSpan.init(rawValue:)) { heatSpan = k }
+        if let s = v[Key.heatSubject] { heatSubject = s }
+        if let s = v[Key.heatTint] { heatBySubject = s == "subject" }
+        if let s = v[Key.heatPlace] { heatOutside = s != "inside" }
+        if let s = v[Key.heatFrom] { heatFrom = s }
+        if let s = v[Key.heatTo] { heatTo = s }
+        if let b = v[Key.prayerOn] { prayerOn = b == "1" }
+        if let n = v[Key.prayerEarly].flatMap(Int.init), (0...60).contains(n) { prayerEarly = n }
+        if let a = v[Key.alarm].flatMap(AlarmTune.init(rawValue:)) { alarm = a }
+        if let n = v[Key.alarmVolume].flatMap(Int.init), (5...100).contains(n) { alarmVolume = n }
     }
 
     /// A list as text, always written the same way: without sorted keys the same list looks different every time, and the laptop would be told of a change that never was.
@@ -75,6 +98,7 @@ extension AppSettings {
     }
 
     func apply(backup v: [String: String]) {
+        applyLater(v)
         if let s = v[Key.sound].flatMap(SoundOption.init(rawValue:)) { sound = s }
         if let n = v[Key.repeatSeconds].flatMap(Int.init) { repeatSeconds = n }
         if let b = v[Key.autoFloat] { autoFloat = b == "1" }

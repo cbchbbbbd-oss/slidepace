@@ -172,7 +172,7 @@ extension Store {
     /// Marks the lesson with this name done in the current committee (adds it to the plan if needed).
     func completeLesson(named name: String, subjectID: UUID, pages: Int? = nil, at date: Date = Date()) {
         guard let committeeID = currentCommitteeID, !name.trimmed.isEmpty else { return }
-        guard let p = addLesson(subjectID: subjectID, committeeID: committeeID, name: name, pages: pages) else { return }
+        guard let p = addLesson(subjectID: subjectID, committeeID: committeeID, name: name, pages: knownPages(name, subjectID: subjectID) ?? pages) else { return }
         setLessonDone(p.id, done: true, at: date)
     }
 
@@ -514,7 +514,7 @@ extension Store {
         t += "Hours I can study today: \(String(format: "%.1f", availableToday))\n"
         t += "Average per day (last 14 days): \(Store.hrs(dailyPace(subjectID: nil, now: now)))\n"
         t += "This week so far: \(Store.hrs(weekSeconds(now: now))) (goal \(AppSettings.shared.weeklyGoalHours)h)\n"
-        t += "Current streak: \(streak(now: now)) days\n"
+        t += "Current streak: \(streak(rule: AppSettings.shared.streakRule, now: now)) days\n"
         let hours = bestHours().map { String(format: "%02d:00", $0.hour) }.joined(separator: ", ")
         if !hours.isEmpty { t += "I usually study best at: \(hours)\n" }
         t += "\n"

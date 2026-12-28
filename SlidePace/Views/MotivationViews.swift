@@ -3,13 +3,15 @@ import SwiftUI
 // MARK: Coffee
 
 struct CoffeeCard: View {
+    /// Takes the height it is given.
+    var fills = false
     @EnvironmentObject private var store: Store
     @Environment(\.theme) private var theme
     @State private var bump = false
 
     var body: some View {
         let today = store.coffeeCount()
-        Card(tint: HeatmapScreen.coffeeColor) {
+        Card(tint: HeatmapScreen.coffeeColor, fills: fills) {
             HStack(spacing: 12) {
                 ArtIcon(name: "coffee", size: 52)
                     .scaleEffect(bump ? 1.15 : 1)
@@ -359,6 +361,8 @@ struct ChallengesPanel: View {
 }
 
 struct WeeklyChallengeCard: View {
+    /// Takes the height it is given, and shows the days of the week when there is room for them.
+    var fills = false
     @EnvironmentObject private var store: Store
     @EnvironmentObject private var settings: AppSettings
     @Environment(\.theme) private var theme
@@ -371,7 +375,8 @@ struct WeeklyChallengeCard: View {
         let cal = AppCalendar.current
         let week = cal.dateInterval(of: .weekOfYear, for: Date())!
         let daysLeft = max(1, cal.dateComponents([.day], from: cal.startOfDay(for: Date()), to: week.end).day ?? 1)
-        Card {
+        Card(fills: fills) {
+            VStack(spacing: 0) {
             HStack(spacing: 18) {
                 ZStack {
                     Circle().stroke(Color.primary.opacity(0.08), lineWidth: 10)
@@ -406,6 +411,13 @@ struct WeeklyChallengeCard: View {
                     .accessibilityIdentifier("weeklyGoalStepper")
                 }
             }
+            if fills {
+                GeometryReader { g in
+                    if g.size.height >= 92 { WeekBars(days: store.daySeconds(), week: week, goal: goal / 7).padding(.top, 16) }
+                }
+                .frame(minHeight: 0, idealHeight: 0, maxHeight: .infinity)
+            }
+            }
         }
         .onChange(of: settings.weeklyGoalHours) { _, _ in store.evaluateAchievements(announce: true) }
         .accessibilityElement(children: .contain)
@@ -414,6 +426,40 @@ struct WeeklyChallengeCard: View {
 }
 
 // MARK: Challenges that came in a content pack
+
+/// The days of this week as bars, beside what each has to bring.
+private struct WeekBars: View {
+    let days: [Date: Double]
+    let week: DateInterval
+    let goal: Double
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        let cal = AppCalendar.current, list = (0..<7).map { cal.date(byAdding: .day, value: $0, to: week.start)! }, values = list.map { days[$0] ?? 0 }
+        let top = max(goal * 1.15, values.max() ?? 0, 60)
+        VStack(spacing: 6) {
+            GeometryReader { g in
+                let gap: CGFloat = 8, w = (g.size.width - gap * 6) / 7, tall = min(g.size.height, 190)
+                ZStack(alignment: .bottomLeading) {
+                    Color.clear
+                    ForEach(0..<7, id: \.self) { i in
+                        UnevenRoundedRectangle(topLeadingRadius: theme.pixel ? 0 : 6, topTrailingRadius: theme.pixel ? 0 : 6, style: .continuous)
+                            .fill(theme.accent.opacity(values[i] >= goal ? 1 : cal.isDateInToday(list[i]) ? 0.75 : 0.45))
+                            .frame(width: min(w, 46), height: max(3, tall * values[i] / top))
+                            .offset(x: (CGFloat(i) * (w + gap) + (w - min(w, 46)) / 2) * (Lang.isArabic ? -1 : 1))
+                    }
+                    Path { $0.move(to: .zero); $0.addLine(to: CGPoint(x: g.size.width, y: 0)) }
+                        .stroke(Color.primary.opacity(0.35), style: StrokeStyle(lineWidth: 1, dash: [4, 4])).frame(height: 1)
+                        .offset(y: -tall * goal / top)
+                }
+            }
+            HStack(spacing: 8) {
+                ForEach(0..<7, id: \.self) { i in Text(verbatim: Heat.formatter("EEEEE").string(from: list[i])).font(.caption2.weight(cal.isDateInToday(list[i]) ? .bold : .regular)).foregroundStyle(.secondary).frame(maxWidth: .infinity) }
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
 
 struct SpecialChallengesCard: View {
     @EnvironmentObject private var store: Store

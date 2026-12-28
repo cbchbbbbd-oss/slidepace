@@ -17,6 +17,8 @@ struct StartRequest {
     var pages: Int?
     /// Countdown only.
     var minutes: Int? = nil
+    /// Until a call to prayer.
+    var aim: PrayerAim? = nil
     /// The files, each with its slides.
     var parts: [StudyPart] = []
     var ways: [StudyWay] = []
@@ -208,8 +210,8 @@ struct RootView: View {
         var plan = p.pomodoro
         if let short = LaunchOptions.countdownSeconds { plan?.focus = Double(short) }
         if let short = LaunchOptions.restSeconds { plan?.rest = Double(short) }
-        activeSession = SessionController(subject: s, fileName: p.file, mode: p.mode, pagesPlanned: p.pages, countdown: p.minutes.map { LaunchOptions.countdownSeconds ?? $0 * 60 },
-                                          parts: p.parts, ways: p.ways, pomodoro: plan, forecast: p.forecast, goesPast: p.forecast != nil && settings.paceGoesPast, store: store, settings: settings)
+        activeSession = SessionController(subject: s, fileName: p.file, mode: p.mode, pagesPlanned: p.pages, countdown: p.aim.map { max(1, Int($0.until.timeIntervalSinceNow)) } ?? p.minutes.map { LaunchOptions.countdownSeconds ?? $0 * 60 },
+                                          parts: p.parts, ways: p.ways, pomodoro: plan, forecast: p.forecast, goesPast: p.forecast != nil && settings.paceGoesPast, aim: p.aim, store: store, settings: settings)
     }
 }
 
@@ -259,21 +261,20 @@ struct HomeView: View {
                     if needsBackup { backupWarning }
                     if let f = LibraryBell.fresh(store: store, settings: settings) { FreshBookBanner(book: f.book, chapter: f.chapter, line: f.line) }
                     if wide {
-                        HStack(alignment: .top, spacing: 20) {
+                        // the two small cards go where they fill the shorter side, so that both sides end together whatever is folded
+                        EvenColumns(main: main, side: side) {
                             VStack(alignment: .leading, spacing: 20) {
                                 HomeHeader(wide: main >= 700)
                                 DayClock(width: main)
                                 lectures
-                                heatmap
+                                HeatCard(width: main)
                             }
-                            .frame(width: main)
                             VStack(spacing: 20) {
                                 challenges
                                 SubjectsPanel(onStart: onStart, editor: $editor)
-                                WeeklyChallengeCard()
-                                CoffeeCard()
                             }
-                            .frame(width: side)
+                            WeeklyChallengeCard(fills: true)
+                            CoffeeCard(fills: true)
                         }
                     } else {
                         HomeHeader(wide: false)
@@ -283,7 +284,7 @@ struct HomeView: View {
                         lectures
                         WeeklyChallengeCard()
                         CoffeeCard()
-                        heatmap
+                        HeatCard(width: main)
                     }
                     LibraryCard(onRead: onRead)
                     links(wide: wide, width: geo.size.width - edge * 2)
@@ -373,22 +374,6 @@ struct HomeView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("backupWarning")
-    }
-
-    private var heatmap: some View {
-        NavigationLink { HeatmapScreen() } label: {
-            Card {
-                VStack(alignment: .leading, spacing: 14) {
-                    PanelTitle(title: "Heatmap") {
-                        Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
-                    }
-                    MiniYearHeatmap(days: store.daySeconds(), goal: settings.dailyGoalSeconds, color: settings.heatColor, weeks: 26)
-                        .frame(height: 104)
-                }
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("homeHeatmap")
     }
 
     @ViewBuilder private func links(wide: Bool, width: CGFloat) -> some View {
@@ -500,6 +485,7 @@ struct HomeHeader: View {
     @EnvironmentObject private var settings: AppSettings
     @Environment(\.theme) private var theme
     let wide: Bool
+    @State private var aboutStreak = false
 
     var body: some View {
         let layout = wide ? AnyLayout(HStackLayout(alignment: .bottom, spacing: 24)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
@@ -511,13 +497,26 @@ struct HomeHeader: View {
             }
             if wide { Spacer(minLength: 0) }
             HStack(alignment: .bottom, spacing: wide ? 24 : 20) {
-                let streak = store.streak()
+                let rule = settings.streakRule, streak = store.streak(rule: rule), today = store.streakToday(rule: rule)
                 fact(Fmt.duration(store.seconds(in: StatsRange.week.interval())), "This week", id: "weekTotal")
-                fact(Fmt.num(store.slides(in: StatsRange.today.interval())), "Slides today", id: "slidesToday")
-                HStack(alignment: .bottom, spacing: 8) {
-                    StreakFlame(days: streak, size: 34)
-                    fact(Lang.f("%@ days", Fmt.num(streak)), "Streak", id: "streak")
+                fact(Fmt.num(store.slides(on: Date())), "Slides today", id: "slidesToday")
+                Button { aboutStreak = true } label: {
+                    HStack(alignment: .center, spacing: 9) {
+                        // how far today is on its way to count
+                        ZStack {
+                            Circle().stroke(Color.primary.opacity(0.12), lineWidth: 3)
+                            if today.share > 0.01 { Circle().trim(from: 0, to: today.share).stroke(today.done ? Palette.under : Color.orange, style: StrokeStyle(lineWidth: 3, lineCap: .round)).rotationEffect(.degrees(-90)) }
+                            StreakFlame(days: streak, size: 24)
+                        }
+                        .frame(width: 44, height: 44)
+                        fact(Lang.f("%@ days", Fmt.num(streak)), "Streak", id: "streak")
+                    }
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(PressScaleStyle())
+                .accessibilityHint(Text(verbatim: today.text(rule)))
+                .accessibilityIdentifier("openStreak")
+                .sheet(isPresented: $aboutStreak) { StreakSheet().environmentObject(store).environmentObject(settings).appEnvironment(settings) }
             }
             .fixedSize(horizontal: wide, vertical: false)
         }
@@ -545,6 +544,7 @@ struct HomeHeader: View {
 /// Every subject as a line in a ledger: its colour, pace, hours, and one tap to begin.
 struct SubjectsPanel: View {
     @EnvironmentObject private var store: Store
+    @EnvironmentObject private var settings: AppSettings
     @Environment(\.theme) private var theme
     let onStart: (StartTarget) -> Void
     @Binding var editor: EditorTarget?
@@ -552,7 +552,21 @@ struct SubjectsPanel: View {
     var body: some View {
         Card(padding: 0) {
             VStack(alignment: .leading, spacing: 0) {
-                PanelTitle(title: "Subjects") {
+                HStack(spacing: 10) {
+                    // one touch folds all of them, and one brings them back
+                    Button { withAnimation(.snappy(duration: 0.3)) { settings.foldSubjects.toggle() } } label: {
+                        HStack(spacing: 9) {
+                            Image(systemName: "chevron.down").font(.system(size: 14, weight: .bold)).foregroundStyle(.secondary).rotationEffect(.degrees(folded ? (Lang.isArabic ? 90 : -90) : 0))
+                            Text("Subjects").font(theme.titleFont(21)).foregroundStyle(.primary)
+                            if folded { Text(verbatim: Fmt.num(store.activeSubjects.count)).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary) }
+                        }
+                        .padding(.vertical, 6).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(store.activeSubjects.isEmpty)
+                    .accessibilityLabel(Text(folded ? "Show all subjects" : "Fold all subjects"))
+                    .accessibilityIdentifier("foldSubjects")
+                    Spacer(minLength: 8)
                     if !store.activeSubjects.isEmpty {
                         Button { editor = .new } label: {
                             Label("Add subject", systemImage: "plus").font(.subheadline.weight(.semibold)).foregroundStyle(theme.accent)
@@ -561,8 +575,8 @@ struct SubjectsPanel: View {
                         .accessibilityIdentifier("addSubjectButton")
                     }
                 }
-                .padding(.horizontal, 20).padding(.top, 18).padding(.bottom, 10)
-                if store.activeSubjects.isEmpty { empty } else {
+                .padding(.horizontal, 20).padding(.top, folded ? 12 : 14).padding(.bottom, folded ? 12 : 6)
+                if store.activeSubjects.isEmpty { empty } else if !folded {
                     ForEach(store.activeSubjects) { s in
                         Divider().padding(.leading, 20).opacity(0.7)
                         SubjectRow(subject: s,
@@ -578,6 +592,8 @@ struct SubjectsPanel: View {
             }
         }
     }
+
+    private var folded: Bool { settings.foldSubjects && !store.activeSubjects.isEmpty }
 
     private func committeeTime(_ s: Subject) -> SubjectRow.CommitteeTime? {
         guard let c = store.currentCommittee else { return nil }

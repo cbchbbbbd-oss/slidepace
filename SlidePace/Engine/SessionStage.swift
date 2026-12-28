@@ -25,7 +25,14 @@ struct SessionStage {
         if plan != nil { return Self.round(rest == nil ? round : round + 1, of: rounds) }
         if engine.hasSlides { return Lang.f("Slide %@", Fmt.num(engine.slideNumber)) }
         if engine.subject.isBook && engine.isStopwatch { return Lang.t("Reading") }
+        if engine.aim != nil { return Lang.t("Until adhan") }
         return Lang.t(engine.isStopwatch ? "Stopwatch" : engine.expected != nil ? "My pace" : "Countdown")
+    }
+    /// "Rings at 14:30", "Break at 14:30", "Until Asr · 14:26" (nil: no bell ahead).
+    var ringLine: String? {
+        guard let at = engine.ringsAt else { return nil }
+        if engine.isWaiting, let a = engine.aim { return Lang.line([Lang.f("Until %@", a.call.name), Fmt.time(at)]) }
+        return Lang.f(breakFollows ? "Break at %@" : "Rings at %@", Fmt.time(at))
     }
     /// A break follows this round.
     var breakFollows: Bool { plan.map { !$0.isLast(round) } ?? false }

@@ -54,10 +54,25 @@ final class AppSettings: ObservableObject {
         static let scheduleOn = "scheduleOn"
         static let revisionSpeed = "revisionSpeed"
         static let shelf = "shelfPlaces"
+        static let streakKind = "streakKind"
+        static let streakMinutes = "streakMinutes"
+        static let streakSlides = "streakSlides"
+        static let heatSpan = "heatSpan"
+        static let heatSubject = "heatSubject"
+        static let heatTint = "heatTint"
+        static let heatPlace = "heatPlace"
+        static let heatFrom = "heatFrom"
+        static let heatTo = "heatTo"
+        static let prayerOn = "prayerOn"
+        static let prayerEarly = "prayerEarly"
+        static let foldSubjects = "foldSubjects"
+        static let alarm = "alarm"
+        static let alarmVolume = "alarmVolume"
         static let all = [sound, repeatSeconds, autoFloat, sessionCard, bellBreaksThrough, countdownMinutes, pomodoroOn, restMinutes, rounds, roundsGoOn, ownWays, sheetKind, paceGoesPast, askAfterMinutes, callBackMinutes, ownReasons, ownerName, reviewOn, reviewHour, readBooks, weekStart, quickMode, keepAwake, webhookURL, webhookSecret, autoSend,
                           appearance, language, heatColor, dailyGoalHours, forestPush, forestAutoImport,
                           theme, plannedHours, plannedHoursDay, weeklyGoalHours, lessonHours, contentURL,
-                          worldOn, worldMotion, worldInSession, worldGrows, worldRests, artStyle, scheduleOn, revisionSpeed, shelf]
+                          worldOn, worldMotion, worldInSession, worldGrows, worldRests, artStyle, scheduleOn, revisionSpeed, shelf,
+                          streakKind, streakMinutes, streakSlides, heatSpan, heatSubject, heatTint, heatPlace, heatFrom, heatTo, prayerOn, prayerEarly, foldSubjects, alarm, alarmVolume]
     }
 
     private let defaults: UserDefaults
@@ -141,6 +156,30 @@ final class AppSettings: ObservableObject {
     @Published var contentURL: String { didSet { defaults.set(contentURL, forKey: Key.contentURL) } }
     /// Where he put things in the library.
     @Published var shelf: [String: ShelfPlace] { didSet { defaults.set(try? JSONEncoder().encode(shelf), forKey: Key.shelf) } }
+    /// What a day has to have to count for the streak: time, slides, both, or one of the two.
+    @Published var streakKind: StreakRule.Kind { didSet { defaults.set(streakKind.rawValue, forKey: Key.streakKind) } }
+    @Published var streakMinutes: Int { didSet { defaults.set(streakMinutes, forKey: Key.streakMinutes) } }
+    @Published var streakSlides: Int { didSet { defaults.set(streakSlides, forKey: Key.streakSlides) } }
+    var streakRule: StreakRule { StreakRule(kind: streakKind, seconds: Double(max(1, streakMinutes)) * 60, slides: max(1, streakSlides)) }
+    /// The heatmap on the home page: the time it shows, one subject or all, in the theme's colour or each day in the colour of its subject, and whether the choices stand there or inside the heatmap.
+    @Published var heatSpan: HeatSpan { didSet { defaults.set(heatSpan.rawValue, forKey: Key.heatSpan) } }
+    @Published var heatSubject: String { didSet { defaults.set(heatSubject, forKey: Key.heatSubject) } }
+    @Published var heatBySubject: Bool { didSet { defaults.set(heatBySubject ? "subject" : "theme", forKey: Key.heatTint) } }
+    @Published var heatOutside: Bool { didSet { defaults.set(heatOutside ? "outside" : "inside", forKey: Key.heatPlace) } }
+    @Published var heatFrom: String { didSet { defaults.set(heatFrom, forKey: Key.heatFrom) } }
+    @Published var heatTo: String { didSet { defaults.set(heatTo, forKey: Key.heatTo) } }
+    /// Studying until the next call to prayer, and how many minutes before it.
+    @Published var prayerOn: Bool { didSet { defaults.set(prayerOn, forKey: Key.prayerOn) } }
+    @Published var prayerEarly: Int { didSet { defaults.set(prayerEarly, forKey: Key.prayerEarly) } }
+    /// All subjects folded up on the home page. Each device for itself.
+    @Published var foldSubjects: Bool { didSet { defaults.set(foldSubjects, forKey: Key.foldSubjects) } }
+    /// What rings when the time is up, and how loud (10 to 100). Each device for itself.
+    @Published var alarm: AlarmTune { didSet { defaults.set(alarm.rawValue, forKey: Key.alarm) } }
+    @Published var alarmVolume: Int { didSet { defaults.set(alarmVolume, forKey: Key.alarmVolume) } }
+    /// Nobody has ever chosen this here: it is as it came.
+    func isUntouched(_ key: String) -> Bool { defaults.object(forKey: key) == nil }
+    /// Settings that came with version 5.4.
+    static let later = [Key.streakKind, Key.streakMinutes, Key.streakSlides, Key.heatSpan, Key.heatSubject, Key.heatTint, Key.heatPlace, Key.heatFrom, Key.heatTo, Key.prayerOn, Key.prayerEarly]
     /// Hours to study this week (the weekly challenge).
     @Published var weeklyGoalHours: Int { didSet { defaults.set(weeklyGoalHours, forKey: Key.weeklyGoalHours) } }
     /// Hours a lesson / PDF takes before the app has learned your pace.
@@ -207,6 +246,20 @@ final class AppSettings: ObservableObject {
         contentURL = defaults.string(forKey: Key.contentURL) ?? ""
         shelf = defaults.data(forKey: Key.shelf).flatMap { try? JSONDecoder().decode([String: ShelfPlace].self, from: $0) } ?? [:]
         defaultLessonHours = defaults.object(forKey: Key.lessonHours) as? Double ?? 3
+        streakKind = StreakRule.Kind(rawValue: defaults.string(forKey: Key.streakKind) ?? "") ?? .time
+        streakMinutes = defaults.object(forKey: Key.streakMinutes) as? Int ?? 15
+        streakSlides = defaults.object(forKey: Key.streakSlides) as? Int ?? 20
+        heatSpan = HeatSpan(rawValue: defaults.string(forKey: Key.heatSpan) ?? "") ?? .year
+        heatSubject = defaults.string(forKey: Key.heatSubject) ?? ""
+        heatBySubject = defaults.string(forKey: Key.heatTint) == "subject"
+        heatOutside = defaults.string(forKey: Key.heatPlace) != "inside"
+        heatFrom = defaults.string(forKey: Key.heatFrom) ?? ""
+        heatTo = defaults.string(forKey: Key.heatTo) ?? ""
+        prayerOn = defaults.bool(forKey: Key.prayerOn)
+        prayerEarly = defaults.object(forKey: Key.prayerEarly) as? Int ?? 0
+        foldSubjects = defaults.bool(forKey: Key.foldSubjects)
+        alarm = AlarmTune(rawValue: defaults.string(forKey: Key.alarm) ?? "") ?? .marimba
+        alarmVolume = defaults.object(forKey: Key.alarmVolume) as? Int ?? 100
         let goal = Double(defaults.object(forKey: Key.dailyGoalHours) as? Int ?? 6)
         if defaults.string(forKey: Key.plannedHoursDay) == AppSettings.dayStamp() {
             plannedHoursToday = defaults.object(forKey: Key.plannedHours) as? Double ?? goal

@@ -25,13 +25,15 @@ struct PickChip: View {
     var tint: Color
     var height: CGFloat = 38
     var dashed = false
+    /// Done with: crossed out.
+    var struck = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 7) {
                 Image(systemName: symbol).font(.system(size: 13, weight: .semibold)).foregroundStyle(on ? tint : Color.secondary)
-                Text(verbatim: title).font(.system(size: 15, weight: on ? .semibold : .medium)).lineLimit(1)
+                Text(verbatim: title).font(.system(size: 15, weight: on ? .semibold : .medium)).strikethrough(struck).foregroundStyle(struck ? Color.secondary : Color.primary).lineLimit(1)
             }
             .padding(.horizontal, 14).frame(height: height)
             .background(Capsule().fill(on ? tint.opacity(0.24) : Color.primary.opacity(dashed ? 0 : 0.06)))
@@ -145,7 +147,8 @@ struct WayPicker: View {
 
 // MARK: The files of a session
 
-/// The files you are going to study, each with its number of slides. One, several or none.
+/// The files you are going to study, each with all of its slides: said once, kept for good. One, several or none.
+/// What is finished, here or on the laptop, stands at the end and is crossed out.
 struct PartsPicker: View {
     let subject: Subject
     @Binding var parts: [StudyPart]
@@ -154,17 +157,22 @@ struct PartsPicker: View {
     @Binding var loose: Int?
     @EnvironmentObject private var store: Store
     @State private var all = false
+    @State private var allDone = false
+    @State private var choosing = false
+    /// Every file of the subject with what is known of it.
+    @State private var files: [FileMark] = []
+    /// The slides he wrote beside a file, before they are kept.
+    @State private var wholes: [String: Int] = [:]
+    @State private var told: [String: Int] = [:]
+    @State private var keeping: Task<Void, Never>?
     private let few = 8
 
-    private var planned: [PlannedLesson] { store.plannedLessons(subjectID: subject.id, committeeID: store.currentCommitteeID).filter { !$0.isDone } }
-
     var body: some View {
-        let planned = planned
-        let recent = store.recentFiles(for: subject.id).filter { f in !planned.contains { $0.name == f } }
+        let planned = files.filter { !$0.done && $0.lesson != nil }, recent = files.filter { !$0.done && $0.lesson == nil }, done = files.filter(\.done)
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 Text("Lectures and files").font(.headline)
-                Text("Choose one or several. The number of slides is optional.").font(.subheadline).foregroundStyle(.secondary)
+                Text("Choose one or several. The slides of a file are said once, and kept.").font(.subheadline).foregroundStyle(.secondary)
             }
             ForEach(Array(parts.enumerated()), id: \.element.id) { i, p in card(i, p) }
             HStack(spacing: 10) {
@@ -174,6 +182,10 @@ struct PartsPicker: View {
                 if !typed.trimmed.isEmpty {
                     Button { add(typed); typed = "" } label: { Text("Add").font(.headline).padding(.horizontal, 18).frame(height: 44).background(Capsule().fill(subject.color)).foregroundStyle(.white) }
                         .buttonStyle(.borderless).accessibilityIdentifier("partAdd")
+                } else {
+                    Button { choosing = true } label: { Label("Choose a file", systemImage: "folder").font(.system(size: 15, weight: .semibold)).padding(.horizontal, 14).frame(height: 44).background(Capsule().fill(subject.color.opacity(0.18))).contentShape(Capsule()) }
+                        .buttonStyle(.borderless).tint(subject.color).accessibilityIdentifier("partChoose")
+                        .fileImporter(isPresented: $choosing, allowedContentTypes: StudyFile.types, allowsMultipleSelection: true) { r in if case .success(let urls) = r { bring(urls) } }
                 }
             }
             if parts.isEmpty {
@@ -193,14 +205,63 @@ struct PartsPicker: View {
                     }
                 }
                 FlowLayout(spacing: 8) {
-                    ForEach(all ? planned : Array(planned.prefix(few))) { p in chip(p.name, "doc.badge.clock", pages: p.pages, id: "plannedFile-\(p.name)") }
+                    ForEach(all ? planned : Array(planned.prefix(few))) { p in chip(p, p.before > 0 ? "doc.badge.ellipsis" : "doc.badge.clock", id: "plannedFile-\(p.name)") }
                 }
             }
             if !recent.isEmpty {
                 Text("Studied lately").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
-                FlowLayout(spacing: 8) { ForEach(recent, id: \.self) { f in chip(f, "doc.text", pages: nil, id: "recentFile-\(f)") } }
+                FlowLayout(spacing: 8) { ForEach(recent.prefix(few)) { p in chip(p, "doc.text", id: "recentFile-\(p.name)") } }
+            }
+            if !done.isEmpty {
+                HStack {
+                    Text(verbatim: Lang.f("Finished: %@", Fmt.num(done.count))).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary).accessibilityIdentifier("partsDone")
+                    Spacer()
+                    if done.count > few {
+                        Button { withAnimation(.snappy(duration: 0.25)) { allDone.toggle() } } label: { Text(allDone ? Lang.t("Show less") : Lang.f("Show all %@", Fmt.num(done.count))).font(.subheadline.weight(.semibold)) }
+                            .buttonStyle(.borderless).tint(subject.color).accessibilityIdentifier("partsAllDone")
+                    }
+                }
+                FlowLayout(spacing: 8) { ForEach(allDone ? done : Array(done.prefix(few))) { p in chip(p, "checkmark.circle.fill", id: "finishedFile-\(p.name)") } }
             }
         }
+        .onAppear { files = store.filesFor(subject.id) }
+        .onChange(of: subject.id) { _, id in files = store.filesFor(id) }
+        // the laptop may finish one while this page is open
+        .onReceive(store.objectWillChange.debounce(for: .seconds(0.3), scheduler: RunLoop.main)) { _ in files = store.filesFor(subject.id) }
+        .onDisappear { keeping?.cancel(); keep() }
+    }
+
+    // MARK: The slides of a file
+
+    /// All slides of a file that is chosen. (`pages` is what is left of them.)
+    private func whole(_ p: StudyPart) -> Int? {
+        if let n = wholes[p.id] { return n }
+        let known = store.knownPages(p.name, subjectID: subject.id)
+        return p.pages != nil && Store.left(known, before: store.pagesDone(of: p.name, subjectID: subject.id)) == p.pages ? known : p.pages
+    }
+    private func say(_ i: Int, _ n: Int?) {
+        guard parts.indices.contains(i) else { return }
+        let p = parts[i]
+        guard n != whole(p) else { return }
+        wholes[p.id] = n
+        parts[i].pages = Store.left(n, before: store.pagesDone(of: p.name, subjectID: subject.id))
+        told[p.name] = n
+        keeping?.cancel()
+        keeping = Task { try? await Task.sleep(for: .seconds(0.9)); if !Task.isCancelled { keep() } }
+    }
+    private func keep() {
+        for (name, n) in told { store.setPages(name, subjectID: subject.id, n) }
+        told = [:]
+    }
+
+    /// Files from the iPad: which lecture each one is, and how many slides are in it.
+    private func bring(_ urls: [URL]) {
+        for f in urls.compactMap(StudyFile.read) {
+            let l = store.lectureLike(f.name, subjectID: subject.id).flatMap { $0.subjectID == subject.id ? $0 : nil }, name = l?.name ?? f.name
+            if let n = f.pages, store.knownPages(name, subjectID: subject.id) == nil { store.setPages(name, subjectID: subject.id, n) }
+            if let i = parts.firstIndex(where: { Store.same($0.name, name) }) { if parts[i].pages == nil { say(i, f.pages) } } else { add(name, pages: f.pages) }
+        }
+        files = store.filesFor(subject.id)
     }
 
     private func has(_ name: String) -> Bool { parts.contains { $0.name.caseInsensitiveCompare(name) == .orderedSame } }
@@ -208,38 +269,43 @@ struct PartsPicker: View {
     private func add(_ name: String, pages: Int? = nil) {
         let n = name.trimmed
         guard !n.isEmpty, !has(n) else { return }
-        var known = pages ?? planned.first { $0.name.caseInsensitiveCompare(n) == .orderedSame }?.pages
-        // what is left of a file you have begun
-        if let all = known { let before = store.pagesDone(of: n, subjectID: subject.id); if before > 0 && before < all { known = all - before } }
-        known = known ?? loose
+        let all = store.knownPages(n, subjectID: subject.id) ?? pages ?? loose
+        if let loose, all == loose { store.setPages(n, subjectID: subject.id, loose) }
         loose = nil
-        withAnimation(.snappy(duration: 0.25)) { parts.append(StudyPart(name: n, pages: known)) }
+        withAnimation(.snappy(duration: 0.25)) { parts.append(store.partFor(n, subjectID: subject.id, pages: all)) }
     }
 
-    private func chip(_ name: String, _ symbol: String, pages: Int?, id: String) -> some View {
-        let on = has(name)
-        return PickChip(title: name, symbol: on ? "checkmark" : symbol, on: on, tint: subject.color) {
+    private func chip(_ f: FileMark, _ symbol: String, id: String) -> some View {
+        let on = has(f.name)
+        return PickChip(title: f.name, symbol: on ? "checkmark" : symbol, on: on, tint: subject.color, struck: f.done) {
             UISelectionFeedbackGenerator().selectionChanged()
-            if on { withAnimation(.snappy(duration: 0.25)) { parts.removeAll { $0.name.caseInsensitiveCompare(name) == .orderedSame } } } else { add(name, pages: pages) }
+            if on { withAnimation(.snappy(duration: 0.25)) { parts.removeAll { Store.same($0.name, f.name) } } } else { add(f.name, pages: f.pages) }
         }
+        .accessibilityHint(f.done ? Text("Finished") : Text(verbatim: ""))
         .accessibilityIdentifier(id)
     }
 
+    /// "Finished on 12 Dec", "28 done, 2 to go", and what a slide of it takes.
+    private func note(_ p: StudyPart, _ m: FileMark) -> String {
+        var out: [String] = []
+        if m.done { out.append(m.at.map { Lang.f("Finished on %@", Heat.formatter("dMMM").string(from: $0)) } ?? Lang.t("Finished")) }
+        else if m.before > 0 { if let all = whole(p), all > m.before { out.append(Lang.f("%@ done, %@ to go", Fmt.num(m.before), Fmt.num(all - m.before))) } else { out.append(Lang.f("%@ slides done before", Fmt.num(m.before))) } }
+        if m.before > 0, let per = store.secondsPerPage(subjectID: subject.id, file: p.name) { out.append(Lang.f("%@ per slide", Fmt.clock(per))) }
+        return Lang.line(out)
+    }
+
     private func card(_ i: Int, _ p: StudyPart) -> some View {
-        HStack(spacing: 12) {
-            Text(verbatim: Fmt.num(i + 1)).font(.system(size: 15, weight: .bold).monospacedDigit()).foregroundStyle(subject.color)
+        let mark = files.first { Store.same($0.name, p.name) } ?? store.fileMark(p.name, subjectID: subject.id), line = note(p, mark)
+        return HStack(spacing: 12) {
+            Group { if mark.done { Image(systemName: "checkmark") } else { Text(verbatim: Fmt.num(i + 1)) } }
+                .font(.system(size: 15, weight: .bold).monospacedDigit()).foregroundStyle(subject.color)
                 .frame(width: 30, height: 30).background(Circle().fill(subject.color.opacity(0.16)))
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: p.name).font(.system(size: 16, weight: .semibold)).lineLimit(2).accessibilityIdentifier("part-\(i)-name")
-                let done = store.pagesDone(of: p.name, subjectID: subject.id), all = planned.first { $0.name.caseInsensitiveCompare(p.name) == .orderedSame }?.pages
-                if done > 0 {
-                    let pace = store.secondsPerPage(subjectID: subject.id, file: p.name).map { [Lang.f("%@ per slide", Fmt.clock($0))] } ?? []
-                    Text(Lang.line([all.map { Lang.f("%@ of %@ slides done before", Fmt.num(done), Fmt.num($0)) } ?? Lang.f("%@ slides done before", Fmt.num(done))] + pace))
-                        .font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("part-\(i)-note")
-                }
+                Text(verbatim: p.name).font(.system(size: 16, weight: .semibold)).strikethrough(mark.done).foregroundStyle(mark.done ? .secondary : .primary).lineLimit(2).accessibilityIdentifier("part-\(i)-name")
+                if !line.isEmpty { Text(verbatim: line).font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("part-\(i)-note") }
             }
             Spacer(minLength: 6)
-            PagesField(pages: Binding(get: { parts.indices.contains(i) ? parts[i].pages : nil }, set: { if parts.indices.contains(i) { parts[i].pages = $0 } }), id: parts.count == 1 ? "pagesField" : "part-\(i)-pages")
+            PagesField(pages: Binding(get: { parts.indices.contains(i) ? whole(parts[i]) : nil }, set: { say(i, $0) }), id: parts.count == 1 ? "pagesField" : "part-\(i)-pages")
             Text("slides").font(.subheadline).foregroundStyle(.secondary)
             Button { withAnimation(.snappy(duration: 0.25)) { parts.removeAll { $0.id == p.id } } } label: {
                 Image(systemName: "xmark").font(.system(size: 12, weight: .bold)).foregroundStyle(.secondary).frame(width: 32, height: 32).background(Circle().fill(Color.primary.opacity(0.07))).contentShape(Circle())
@@ -326,6 +392,14 @@ struct PartRow: View {
                     .environment(\.layoutDirection, .leftToRight)
                     .transition(.opacity)
                 }
+                // finished, and nobody has said yet how many slides that were: asked once, kept for good
+                if said == .finished, part.pages == nil {
+                    HStack(spacing: 8) {
+                        PagesField(pages: $part.done, id: "part-\(index)-whole")
+                        Text("slides").font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    .transition(.opacity)
+                }
             }
         }
         .padding(.vertical, 6)
@@ -356,12 +430,13 @@ struct AddPartMenu: View {
     @EnvironmentObject private var store: Store
 
     var body: some View {
-        let open = store.plannedLessons(subjectID: subject.id, committeeID: store.currentCommitteeID).filter { p in !p.isDone && !taken.contains { $0.name.caseInsensitiveCompare(p.name) == .orderedSame } }
-        let recent = store.recentFiles(for: subject.id).filter { f in !open.contains { $0.name == f } && !taken.contains { $0.name.caseInsensitiveCompare(f) == .orderedSame } }
-        if !open.isEmpty || !recent.isEmpty {
+        let files = store.filesFor(subject.id).filter { f in !taken.contains { Store.same($0.name, f.name) } }
+        let open = files.filter { !$0.done && $0.lesson != nil }, recent = files.filter { !$0.done && $0.lesson == nil }.prefix(8), done = files.filter(\.done).prefix(12)
+        if !files.isEmpty {
             Menu {
-                ForEach(open) { p in Button { add(StudyPart(name: p.name, pages: p.pages)) } label: { Text(verbatim: p.name) } }
-                if !recent.isEmpty { Section { ForEach(recent, id: \.self) { f in Button { add(StudyPart(name: f)) } label: { Text(verbatim: f) } } } header: { Text("Studied lately") } }
+                ForEach(open) { f in Button { add(store.partFor(f.name, subjectID: subject.id)) } label: { Text(verbatim: f.name) } }
+                if !recent.isEmpty { Section { ForEach(recent) { f in Button { add(store.partFor(f.name, subjectID: subject.id)) } label: { Text(verbatim: f.name) } } } header: { Text("Studied lately") } }
+                if !done.isEmpty { Section { ForEach(done) { f in Button { add(store.partFor(f.name, subjectID: subject.id)) } label: { Label(f.name, systemImage: "checkmark.circle.fill") } } } header: { Text("Finished") } }
             } label: {
                 Label("Add another lecture", systemImage: "plus.circle.fill").font(.system(size: 15, weight: .semibold))
             }

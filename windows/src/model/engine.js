@@ -52,7 +52,7 @@ export class Engine {
   get averageLap() { return this.marks.length ? this.marks.at(-1) / this.marks.length : null; }
   get text() { return this.stopwatch || this.complete ? Fmt.clock(this.active) : this.over || this.past ? '+' + Fmt.clock(this.overtime) : Fmt.countdown(this.remaining); }
   /** Until the big clock shows another second (null while it stands still). */
-  get untilNextSecond() { return this.since === null || this.finished ? null : 1 - (this.hasSlides ? this.lap : this.active) % 1; }
+  get untilNextSecond() { return this.finished ? null : this.waiting ? (this.remaining % 1 > 0.02 ? this.remaining % 1 : 1) : this.since === null ? null : 1 - (this.hasSlides ? this.lap : this.active) % 1; }
   get canExtend() { return this.countdown && !this.waiting && !this.past && this.target < MOST; }
 
   // MARK: what he does

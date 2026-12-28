@@ -5,7 +5,11 @@ import UIKit
 /// The iPad and the laptop as a pair. While the app is in front it says at once what was changed here, and asks every few seconds whether the laptop has said something.
 /// Both write files of their own in Google Drive › SlidePace; neither ever writes over the other's.
 extension RelaySync {
-    func home(_ store: Store, _ settings: AppSettings) -> TwinHome { TwinHome(store: store, settings: settings, pictures: pictures, placed: { [weak self] in self?.placed($0) }) }
+    func home(_ store: Store, _ settings: AppSettings) -> TwinHome {
+        let h = TwinHome(store: store, settings: settings, pictures: pictures, placed: { [weak self] in self?.placed($0) })
+        if !caughtUp { caughtUp = true; h.catchUp(twin) }
+        return h
+    }
 
     /// How much of the journal is in the last full backup. What came after it goes into the small file.
     var fullSize: UInt64? {

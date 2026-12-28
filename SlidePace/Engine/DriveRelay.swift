@@ -105,6 +105,7 @@ final class RelaySync: ObservableObject {
     var touched: Date?
     var owed = false
     var quickBusy = false
+    var caughtUp = false
     var quickSent = Date.distantPast
     var nextSay = Date.distantPast
     var nextLook = Date.distantPast

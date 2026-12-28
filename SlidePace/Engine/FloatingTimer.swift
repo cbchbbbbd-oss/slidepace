@@ -55,7 +55,7 @@ struct FrameState: Equatable {
             statusText = e.isComplete ? Lang.t("Complete")
                 : e.isPaused ? Self.paused(e)
                 : e.isPast ? Lang.f("%@ expected", Fmt.duration(e.target))
-                : e.ringsAt.map { Lang.f(stage.breakFollows ? "Break at %@" : "Rings at %@", Fmt.time($0)) } ?? Lang.t("Paused")
+                : stage.ringLine ?? Lang.t("Paused")
         } else if e.isStopwatch {
             statusText = e.isPaused ? Self.paused(e)
                 : e.expectedFinish.map { Lang.f("Done around %@", Fmt.time($0)) } ?? Lang.t(e.subject.isBook ? "Reading" : "Studying")

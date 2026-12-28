@@ -30,21 +30,33 @@ final class SoundPlayer: ObservableObject {
         return Bundle.main.url(forResource: name, withExtension: "wav")
     }
 
-    /// The bell at the end of a countdown: three strikes, like a school bell heard from the desk.
-    nonisolated static let bellFile = "bell.wav"
-    private lazy var bell: AVAudioPlayer? = Bundle.main.url(forResource: "bell", withExtension: "wav").flatMap { try? AVAudioPlayer(contentsOf: $0) }
+    /// The end of a countdown, in the tune he has chosen. Notifications and the system's alarm take it from the same file.
+    nonisolated static var bellFile: String { AlarmTune.chosen.resource + ".wav" }
+    private var bell: AVAudioPlayer?
+    private var tune: AlarmTune?
+    /// What `ring` has played last.
+    private(set) var lastTune: AlarmTune?
 
-    func ring() {
+    func ring(_ which: AlarmTune? = nil) {
         lastPlayed = "bell"
+        let t = which ?? AlarmTune.chosen
+        lastTune = t
+        if tune != t || bell == nil {
+            bell?.stop()
+            bell = Bundle.main.url(forResource: t.resource, withExtension: "wav").flatMap { try? AVAudioPlayer(contentsOf: $0) }
+            tune = t
+        }
         guard let bell else { return }
         AudioSessionManager.activate()
+        bell.volume = loudness
         bell.currentTime = 0
         bell.play()
         playCount += 1
         letGo(bell)
     }
 
-    func stopRinging() { if bell?.isPlaying == true { bell?.setVolume(0, fadeDuration: 0.4); DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { [weak self] in self?.bell?.stop(); self?.bell?.volume = 1 } } }
+    func stopRinging() { if bell?.isPlaying == true { bell?.setVolume(0, fadeDuration: 0.4); DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { [weak self] in self?.bell?.stop() } } }
+    private var loudness: Float { Float(max(5, min(100, UserDefaults.standard.object(forKey: AppSettings.Key.alarmVolume) as? Int ?? 100))) / 100 }
 
     func player(for option: SoundOption) -> AVAudioPlayer? {
         if let p = players[option] { return p }

@@ -276,6 +276,8 @@ struct LiveSnapshot: Codable, Equatable {
     /// The book that is being read, and the page it was opened at.
     var book: UUID? = nil
     var fromPage: Int? = nil
+    /// The call to prayer it runs until.
+    var aim: PrayerAim? = nil
 
     func asSession() -> StudySession {
         let m = mode ?? .slides
@@ -399,6 +401,28 @@ enum SoundOption: String, CaseIterable, Identifiable, Codable {
         case .none: return "No sound"
         }
     }
+}
+
+/// What rings when the time is up. The laptop has the same ones (windows/src/ui/sound.js).
+enum AlarmTune: String, CaseIterable, Identifiable {
+    case marimba, kalimba, harp, orbit, pulse, wood, birds, bell
+    var id: String { rawValue }
+    /// Without ".wav".
+    var resource: String { self == .bell ? "bell" : "alarm-" + rawValue }
+    var title: LocalizedStringKey {
+        switch self {
+        case .marimba: return "Marimba"
+        case .kalimba: return "Kalimba"
+        case .harp: return "Harp"
+        case .orbit: return "Orbit"
+        case .pulse: return "Clear tones"
+        case .wood: return "Wood blocks"
+        case .birds: return "Birds"
+        case .bell: return "The old bell"
+        }
+    }
+    /// The one he has chosen, for whoever only needs the name of the file.
+    static var chosen: AlarmTune { AlarmTune(rawValue: UserDefaults.standard.string(forKey: AppSettings.Key.alarm) ?? "") ?? .marimba }
 }
 
 extension String {

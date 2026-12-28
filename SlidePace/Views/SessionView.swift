@@ -389,8 +389,8 @@ struct SessionScreen: View {
                 .accessibilityIdentifier("countdownDone")
             } else {
                 HStack(spacing: 12) {
-                    if let at = engine.ringsAt {
-                        Label(Lang.f(controller.stage.breakFollows ? "Break at %@" : "Rings at %@", Fmt.time(at)), systemImage: controller.stage.breakFollows ? "cup.and.saucer.fill" : "bell.fill").font(.headline).accessibilityIdentifier("ringsAt")
+                    if let line = controller.stage.ringLine {
+                        Label(line, systemImage: engine.aim?.call.symbol ?? (controller.stage.breakFollows ? "cup.and.saucer.fill" : "bell.fill")).font(.headline).accessibilityIdentifier("ringsAt")
                     } else {
                         Label("The bell waits while you pause", systemImage: "bell").font(.headline)
                     }
@@ -532,8 +532,9 @@ struct TimerDial: View {
 
     private var subtitle: String {
         if engine.isStopwatch { return Lang.t("Stopwatch") }
-        if engine.isComplete { return engine.expected != nil ? Lang.f("%@ expected", Fmt.duration(engine.expected ?? 0)) : Lang.t("The bell has rung") }
+        if engine.isComplete { return engine.expected != nil ? Lang.f("%@ expected", Fmt.duration(engine.expected ?? 0)) : engine.aim.map { Lang.f("The adhan of %@", $0.call.name) } ?? Lang.t("The bell has rung") }
         if engine.isPast { return Lang.f("after %@", Fmt.duration(engine.target)) }
+        if engine.isWaiting, let a = engine.aim { return Lang.f("until %@", a.call.name) }
         return engine.isCountdown ? Lang.f("of %@", Fmt.duration(engine.target)) : Lang.f("Slide %@", Fmt.num(engine.slideNumber))
     }
 
