@@ -28,6 +28,8 @@ struct Backup: Codable {
     /// Everything that can change, field by field, with the hour it was said (see `Twin`). 1: whoever wrote this knows about it.
     var twin: Int? = nil
     var edits: TwinWords? = nil
+    /// What stands in Forest already, so that the iPad and the laptop never plant the same study twice.
+    var forest: ForestWord? = nil
 
     static let fileName = "SlidePace-backup.json"
 
@@ -44,6 +46,36 @@ struct Backup: Codable {
         var words: String {
             Lang.f("Brought back: %@ sessions, %@ lessons, %@ coffees, %@ achievements", Fmt.num(sessions), Fmt.num(lessons), Fmt.num(coffee), Fmt.num(achievements))
         }
+    }
+}
+
+/// Each device plants by itself. `on`: the laptop is signed in and plants what is studied on it. `planted`: session → its trees.
+struct ForestWord: Codable, Equatable {
+    var on: Bool? = nil
+    var planted: [String: [Int]] = [:]
+}
+
+extension Store {
+    /// For the laptop: which sessions of the last two weeks stand in Forest.
+    func forestWord(now: Date = Date()) -> ForestWord {
+        var w = ForestWord()
+        for s in sessions where now.timeIntervalSince(s.endedAt) < 14 * 86400 { if let l = sync.forestPushed[s.id] { w.planted[s.id.uuidString] = l } }
+        return w
+    }
+
+    /// From the laptop: what it has planted, and what it is about to plant itself.
+    func hearForest(_ b: Backup, now: Date = Date()) {
+        guard let w = b.forest else { return }
+        var s = sync
+        for (k, l) in w.planted { if let id = UUID(uuidString: k), s.forestPushed[id] == nil { s.forestPushed[id] = l } }
+        let left = Set(b.sessions.filter { w.on == true && now.timeIntervalSince($0.endedAt) < 3 * 86400 && s.forestPushed[$0.id] == nil }.map(\.id))
+        s.laptopTrees = left.isEmpty ? nil : left
+        if s != sync { keepForest(s) }
+    }
+
+    /// Studied on the laptop, which plants it at once. Only what still is not there after an hour (a day for the short ones, which wait for each other) is planted from here.
+    func laptopPlants(_ s: StudySession, now: Date = Date()) -> Bool {
+        sync.laptopTrees?.contains(s.id) == true && now.timeIntervalSince(s.endedAt) < (s.sittingSeconds >= 600 ? 3600 : 86400)
     }
 }
 
@@ -148,7 +180,7 @@ extension Store {
     func makeBackup(settings: [String: String], edits: TwinWords? = nil) -> Backup {
         Backup(subjects: subjects, sessions: sessions, notes: notes, committees: committees, currentCommitteeID: currentCommitteeID,
                lessons: lessons, coffee: coffee, achievements: achievements, dailyChallenges: dailyChallenges, settings: settings,
-               content: ContentStore.shared.packWithImages(), books: books.isEmpty ? nil : books, readings: readings.isEmpty ? nil : readings, realm: realm.isEmpty ? nil : realm, twin: edits == nil ? nil : 1, edits: edits)
+               content: ContentStore.shared.packWithImages(), books: books.isEmpty ? nil : books, readings: readings.isEmpty ? nil : readings, realm: realm.isEmpty ? nil : realm, twin: edits == nil ? nil : 1, edits: edits, forest: forestWord())
     }
 
     func backupData(settings: [String: String], edits: TwinWords? = nil) throws -> Data {

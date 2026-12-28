@@ -113,6 +113,8 @@ final class Store: ObservableObject {
         var forestPushed: [UUID: [Int]] = [:]
         var forestImported: Set<Int> = []
         var forestLastPull: Date? = nil
+        /// Studied on the laptop, and the laptop plants it.
+        var laptopTrees: Set<UUID>? = nil
     }
 
     private struct Snapshot: Codable {
@@ -460,6 +462,7 @@ final class Store: ObservableObject {
     // MARK: Sync bookkeeping (kept apart from the records themselves)
 
     func markWebhookSent(_ ids: Set<UUID>) { sync.webhookSent.formUnion(ids); save() }
+    func keepForest(_ s: SyncState) { sync = s; save() }
     func markForestPushed(_ id: UUID, plants: [Int]) { sync.forestPushed[id] = plants; save() }
     func markForestImported(_ ids: [Int], pulledAt: Date) { sync.forestImported.formUnion(ids); sync.forestLastPull = pulledAt; save() }
     func knowsForestPlant(_ id: Int) -> Bool {

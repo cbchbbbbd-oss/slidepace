@@ -73,6 +73,7 @@ extension RelaySync {
         guard let full = fullSize, var b = store.journal(since: full) else { return nil }
         b.twin = 1
         b.edits = twin.words
+        b.forest = store.forestWord()
         return try? Store.makeEncoder().encode(b)
     }
 

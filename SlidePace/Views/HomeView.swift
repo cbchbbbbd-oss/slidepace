@@ -591,6 +591,8 @@ struct SubjectsPanel: View {
                 }
             }
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("subjectsPanel")
     }
 
     private var folded: Bool { settings.foldSubjects && !store.activeSubjects.isEmpty }

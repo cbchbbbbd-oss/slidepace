@@ -43,6 +43,8 @@ struct CoffeeCard: View {
                 .accessibilityIdentifier("coffeePlus")
             }
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("coffeeCard")
     }
 }
 

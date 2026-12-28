@@ -263,6 +263,11 @@ final class TwinTests: XCTestCase {
         XCTAssertEqual(settings.ownWays.map(\.name), ["Teaching my cat"]); XCTAssertEqual(settings.ownReasons.map(\.name), ["Gym", "A call"]); XCTAssertEqual(settings.ownReasons.map(\.lost), [false, true])
         XCTAssertEqual(settings.shelf["thing:owl"]?.c, 1); XCTAssertEqual(settings.shelf["thing:owl"]?.r, 2); XCTAssertEqual(settings.shelf["thing:owl"]?.x, 1.25); XCTAssertEqual(settings.shelf["month:2026-12"]?.x, -0.9); XCTAssertEqual(settings.shelf["month:2026-12"]?.p, "face")
 
+        // what came with 5.4: his rule for the streak, the heatmap he has chosen, until the adhan, and the slides of a file
+        XCTAssertEqual(settings.streakRule, StreakRule(kind: .both, seconds: 5400, slides: 30)); XCTAssertEqual(settings.heatSpan, .custom); XCTAssertEqual(settings.heatFrom, "2026-12-01"); XCTAssertEqual(settings.heatTo, "2026-12-20")
+        XCTAssertEqual(UUID(uuidString: settings.heatSubject), try id("subject")); XCTAssertTrue(settings.heatBySubject); XCTAssertFalse(settings.heatOutside); XCTAssertTrue(settings.prayerOn); XCTAssertEqual(settings.prayerEarly, 10)
+        XCTAssertEqual(store.knownPages("my own file", subjectID: try id("subject")), 23)
+
         let done = try XCTUnwrap(store.lesson(id("done"))); XCTAssertEqual(done.doneAt, (want["doneAt"] as? String).flatMap { Fmt.iso.date(from: $0) }); XCTAssertNotNil(done.doneAt)
         let l = try XCTUnwrap(store.lesson(id("renamed"))); XCTAssertEqual(l.name, "Renamed, with \u{201C}quotes\u{201D} and a / slash"); XCTAssertEqual(l.pages, 77); XCTAssertEqual(l.day, "2027-01-04")
         XCTAssertEqual(l.start, "10:15"); XCTAssertEqual(l.end, "11:00"); XCTAssertEqual(l.lecturer, "Prof. Muster"); XCTAssertTrue(l.online); XCTAssertNil(l.doneAt)

@@ -1,0 +1,215 @@
+import XCTest
+@testable import SlidePace
+
+/// Files that are finished, slides that are said once, his own rule for the streak, studying until the adhan, and who plants in Forest.
+/// (That the laptop counts the same is a matter for LaptopTests.)
+@MainActor
+final class StudyRulesTests: XCTestCase {
+    var dir: URL!
+    var store: Store!
+    var settings: AppSettings!
+    var subject: Subject!
+    let cal = AppCalendar.current
+
+    override func setUp() async throws {
+        dir = FileManager.default.temporaryDirectory.appendingPathComponent("rules-\(UUID().uuidString)")
+        store = Store(directory: dir, exportURL: nil)
+        settings = AppSettings(defaults: UserDefaults(suiteName: "rules-\(UUID().uuidString)")!)
+        subject = store.addSubject(name: "Pathology", colorIndex: 2, secondsPerSlide: 300)
+    }
+    override func tearDown() async throws { try? FileManager.default.removeItem(at: dir) }
+
+    @discardableResult
+    func study(_ file: String, minutes: Double = 40, pages: Int? = nil, done: Int? = nil, finished: Bool? = nil, ended: Date? = nil) -> StudySession {
+        let end = ended ?? cal.startOfDay(for: Date()).addingTimeInterval(12 * 3600)
+        var s = StudySession(subjectID: subject.id, subjectName: subject.name, fileName: file, startedAt: end.addingTimeInterval(-minutes * 60), endedAt: end, activeSeconds: minutes * 60, laps: [], targetSeconds: 300, mode: .stopwatch)
+        s.pagesPlanned = pages
+        s.pagesDone = done
+        if let finished { s.parts = [StudyPart(name: file, pages: pages, done: done, finished: finished)] }
+        store.addSession(s)
+        return s
+    }
+
+    // MARK: Files
+
+    func testTheSlidesOfAFileAreSaidOnce() throws {
+        store.setPages("Shock", subjectID: subject.id, 23)
+        XCTAssertEqual(store.knownPages("shock", subjectID: subject.id), 23)
+        // the app is closed and opened again
+        let again = Store(directory: dir, exportURL: nil)
+        XCTAssertEqual(again.knownPages("Shock", subjectID: subject.id), 23, "kept for good")
+        // ten of them done: thirteen are left, and the file still has 23
+        study("Shock", pages: 23, done: 10, finished: false)
+        XCTAssertEqual(store.partFor("Shock", subjectID: subject.id).pages, 13)
+        XCTAssertEqual(store.knownPages("Shock", subjectID: subject.id), 23)
+        // a lecture of the plan keeps the number itself
+        let c = store.addCommittee(name: "Committee 304", examDate: nil)
+        store.setCurrentCommittee(c.id)
+        let p = try XCTUnwrap(store.addLesson(subjectID: subject.id, committeeID: c.id, name: "Edema"))
+        store.setPages("edema", subjectID: subject.id, 41)
+        XCTAssertEqual(store.lesson(p.id)?.pages, 41)
+        XCTAssertNil(store.filePages[subject.id.uuidString]?["edema"])
+    }
+
+    func testFinishedFilesAreCrossedOutAndStandLast() throws {
+        let c = store.addCommittee(name: "Committee 304", examDate: nil)
+        store.setCurrentCommittee(c.id)
+        for n in ["Cell injury", "Neoplasia", "Shock"] { store.addLesson(subjectID: subject.id, committeeID: c.id, name: n, pages: 20) }
+        store.completeLesson(named: "Cell injury", subjectID: subject.id)
+        study("My own summary", pages: 12, done: 12, finished: true)
+        study("Something open", pages: 30, done: 5, finished: false)
+        let l = store.filesFor(subject.id)
+        XCTAssertEqual(l.filter { !$0.done }.map(\.name), ["Neoplasia", "Shock", "Something open"])
+        XCTAssertEqual(Set(l.filter(\.done).map(\.name)), ["Cell injury", "My own summary"])
+        XCTAssertEqual(l.prefix(3).filter(\.done).count, 0, "what is done stands last")
+        // finished on the laptop: it comes over as an ordinary word about the lecture
+        store.adopt({ var p = store.lessons.first { $0.name == "Shock" }!; p.doneAt = Date(); return p }(), fields: ["doneAt"])
+        XCTAssertTrue(store.fileMark("Shock", subjectID: subject.id).done)
+    }
+
+    func testAFinishedFileSaysHowManySlidesItHad() {
+        let c = SessionController(subject: subject, mode: .stopwatch, parts: [StudyPart(name: "New lecture")], store: store, settings: settings, time: FakeTime(), startTimer: false)
+        var part = c.parts[0]
+        part.done = 23
+        part.finished = true
+        c.end(pagesDone: nil, note: "", parts: [part])
+        XCTAssertEqual(store.knownPages("New lecture", subjectID: subject.id), 23)
+        XCTAssertTrue(store.fileMark("New lecture", subjectID: subject.id).done)
+    }
+
+    func testAFileOfTheIPadIsRead() throws {
+        let pdf = dir.appendingPathComponent("Heart failure II.pdf"), r = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 200, height: 100))
+        try r.writePDF(to: pdf) { c in for _ in 0..<7 { c.beginPage() } }
+        let f = try XCTUnwrap(StudyFile.read(pdf))
+        XCTAssertEqual(f.name, "Heart failure II")
+        XCTAssertEqual(f.pages, 7)
+    }
+
+    // MARK: Slides of a day, and the streak
+
+    func testSlidesOfTodayAreWhatHeSaidOrWhatTheTimerCounted() {
+        study("A", done: 14)
+        var s = StudySession(subjectID: subject.id, subjectName: subject.name, fileName: "B", startedAt: cal.startOfDay(for: Date()).addingTimeInterval(3600), endedAt: cal.startOfDay(for: Date()).addingTimeInterval(7200), activeSeconds: 3000, laps: [100, 200, 300], targetSeconds: 300, mode: .slides)
+        store.addSession(s)
+        XCTAssertEqual(store.slides(on: Date()), 17)
+        s = study("C", done: 5, ended: cal.date(byAdding: .day, value: -1, to: cal.startOfDay(for: Date()))!.addingTimeInterval(12 * 3600))
+        XCTAssertEqual(store.slides(on: Date()), 17, "yesterday is another day")
+        XCTAssertEqual(store.slides(on: s.endedAt), 5)
+    }
+
+    func testHisRuleSaysWhichDayCounts() {
+        let noon = cal.startOfDay(for: Date()).addingTimeInterval(12 * 3600)
+        for (back, minutes, slides) in [(0, 50.0, 25), (1, 95.0, 5), (2, 100.0, 30), (3, 20.0, 40), (5, 300.0, 50)] { study("F\(back)", minutes: minutes, done: slides, ended: cal.date(byAdding: .day, value: -back, to: noon)!) }
+        func streak(_ k: StreakRule.Kind, _ m: Double, _ n: Int) -> Int { store.streak(rule: StreakRule(kind: k, seconds: m * 60, slides: n), now: noon) }
+        XCTAssertEqual(streak(.time, 15, 20), 4)
+        XCTAssertEqual(streak(.time, 90, 20), 2, "today is not there yet, so yesterday still holds it")
+        XCTAssertEqual(streak(.slides, 90, 20), 1)
+        XCTAssertEqual(streak(.both, 90, 20), 0)
+        XCTAssertEqual(streak(.either, 90, 20), 4)
+        let t = store.streakToday(rule: StreakRule(kind: .both, seconds: 90 * 60, slides: 30), now: noon)
+        XCTAssertFalse(t.done)
+        XCTAssertEqual(t.needsSeconds, 40 * 60, accuracy: 1)
+        XCTAssertEqual(t.needsSlides, 5)
+        // nothing changes for him before he says so
+        XCTAssertEqual(settings.streakRule, StreakRule())
+    }
+
+    // MARK: Until the adhan
+
+    func testTheOfficesPageIsRead() {
+        func row(_ d: String, _ l: String) -> String { "<tr><td>\(d)</td>\(l.split(separator: " ").map { "<td class=\"x\">\($0)</td>" }.joined())</tr>" }
+        func m(_ s: String) -> [Int] { s.split(separator: " ").map { x in let p = x.split(separator: ":").compactMap { Int($0) }; return p[0] * 60 + p[1] } }
+        let now = Date(timeIntervalSince1970: 1_798_441_200)   // 28 December 2026, 9:00 there
+        let body = [row("1<!-- --> Aralık <span>Salı</span>", "05:08 06:31 11:42 14:22 16:44 18:01"), row("4 Aralık Cuma", "05:11 06:34 12:30 14:22 16:43 18:01"),
+                    row("28 Aralık Pazartesi <b>Bugün</b>", "05:25 06:49 11:55 14:30 16:51 18:10"), row("29 Aralık", "05:25 09:49 11:55 14:31 16:52 18:10")].joined()
+        let page = "<html><script>var t=\"3 Aralık 01:01 02:02 03:03 04:04 05:05 06:06\"</script><h1>Aralık 2026</h1><p>İmsak 05:25 Güneş 06:49</p><table>\(body)</table>"
+        let r = PrayerTimes.read(page, now: now)
+        XCTAssertEqual(r.keys.sorted(), ["2026-12-01", "2026-12-04", "2026-12-28"], "a line the sun does not agree with is not believed")
+        XCTAssertEqual(r["2026-12-04"], m("05:11 06:34 12:30 14:22 16:43 18:01"))
+        XCTAssertEqual(PrayerTimes.read("<table>\(row("28.12.2026", "05:25 06:49 11:55 14:30 16:51 18:10"))</table>", now: now).keys.sorted(), ["2026-12-28"])
+        XCTAssertTrue(PrayerTimes.read("<p>Bakım çalışması</p>", now: now).isEmpty)
+        // the hours he hears: Fajr an hour before sunrise, Asr as it stands in the table
+        let calls = PrayerTimes.calls(on: "2026-12-28", table: r)
+        XCTAssertEqual(calls.map { Int($0.at.timeIntervalSince(now) / 60) }, [5 * 60 + 49, 11 * 60 + 55, 14 * 60 + 30, 16 * 60 + 51, 18 * 60 + 10].map { $0 - 540 })
+        XCTAssertEqual(PrayerTimes.coming(now, table: r).first?.kind, .dhuhr)
+    }
+
+    func testStudyingStopsWithTheAdhanAlsoAfterAPause() throws {
+        let t = FakeTime(), call = PrayerCall(kind: .asr, day: "2026-12-28", at: t.now().addingTimeInterval(3600))
+        let e = SessionEngine(subject: subject, fileName: "", mode: .countdown, countdown: 3600, time: t)
+        e.wait(for: PrayerAim(call: call, early: 5))
+        XCTAssertTrue(e.isWaiting)
+        XCTAssertEqual(e.remaining, 55 * 60, accuracy: 1)
+        var rings = 0
+        e.onAlert = { rings += 1 }
+        t.advance(20 * 60); e.pause()
+        t.advance(10 * 60)
+        XCTAssertEqual(e.remaining, 25 * 60, accuracy: 1, "the adhan does not wait for a pause")
+        XCTAssertFalse(e.canExtend)
+        // the app is closed and opened again
+        let data = try JSONEncoder().encode(e.snapshot()), back = SessionEngine(resuming: try JSONDecoder().decode(LiveSnapshot.self, from: data), subject: subject, time: t)
+        XCTAssertEqual(back.aim, e.aim)
+        e.resume()
+        t.advance(25 * 60 + 1); e.tick()
+        XCTAssertTrue(e.isComplete)
+        XCTAssertEqual(rings, 1)
+        let s = e.finish()
+        XCTAssertEqual(s.activeSeconds, 45 * 60, accuracy: 2)
+        XCTAssertEqual(s.mode, .countdown)
+        XCTAssertTrue(s.finishedCountdown, "he stayed until the adhan: it counts for the awards")
+    }
+
+    func testAPauseThatLastsUntilTheAdhanEndsTheSessionToo() {
+        let t = FakeTime(), e = SessionEngine(subject: subject, fileName: "", mode: .countdown, countdown: 3600, time: t)
+        e.wait(for: PrayerAim(call: PrayerCall(kind: .maghrib, day: "2026-12-28", at: t.now().addingTimeInterval(1800)), early: 0))
+        t.advance(600); e.pause(); t.advance(1300); e.tick()
+        XCTAssertTrue(e.isComplete)
+        XCTAssertEqual(e.finish().activeSeconds, 600, accuracy: 1)
+    }
+
+    // MARK: The home page
+
+    func testBothSidesOfTheHomePageEndTogether() {
+        // left side, right side: lectures and subjects open or folded
+        for (l, r) in [(900.0, 700.0), (560, 900), (560, 400), (1200, 420), (700, 700), (980, 1300)] as [(CGFloat, CGFloat)] {
+            let p = EvenColumns.plan(left: l, right: r, week: 190, coffee: 100, weekMain: 170, coffeeMain: 100, gap: 20, most: 320)
+            let a: CGFloat, b: CGFloat
+            switch p.place {
+            case .bothSide: a = l; b = r + 20 + p.week + 20 + p.coffee
+            case .bothMain: a = l + 20 + max(p.week, p.coffee); b = r
+            case .weekMain: a = l + 20 + p.week; b = r + 20 + p.coffee
+            case .coffeeMain: a = l + 20 + p.coffee; b = r + 20 + p.week
+            }
+            XCTAssertEqual(p.height, max(a, b), accuracy: 0.5)
+            XCTAssertLessThan(abs(a - b), 130, "\(l) and \(r): \(p.place)")
+        }
+    }
+
+    // MARK: What was chosen on the other device, and Forest
+
+    func testANewSettingNobodyTouchedDoesNotWinOverTheLaptop() throws {
+        let d = UserDefaults(suiteName: "rules-\(UUID().uuidString)")!, s = AppSettings(defaults: d), relay = RelaySync(defaults: d, keychainPrefix: "test-\(UUID().uuidString)-")
+        // an older version has heard the words, and could do nothing with them
+        _ = relay.twin.absorb(["settings": ["streakMinutes": TwinWord(1_798_000_000_000, .text("90")), "heatSpan": TwinWord(1_798_000_000_000, .text("month"))], "pages:" + subject.id.uuidString: ["shock": TwinWord(1_798_000_000_000, .number(23))]], Twin.Side(state: { ["settings": [:]] }, apply: { _, _ in [] }))
+        _ = relay.words(store: store, settings: s)
+        XCTAssertEqual(s.streakMinutes, 90)
+        XCTAssertEqual(s.heatSpan, .month)
+        XCTAssertEqual(store.knownPages("Shock", subjectID: subject.id), 23)
+        // and what he has not chosen anywhere is nobody's word
+        XCTAssertEqual(relay.twin.known["settings"]?["heatTint"]?.at, 0)
+    }
+
+    func testTheLaptopPlantsItsOwn() {
+        let now = Date(), a = study("On the laptop", minutes: 30, ended: now.addingTimeInterval(-600)), b = study("On the laptop too", minutes: 30, ended: now.addingTimeInterval(-7200)), c = study("Here", minutes: 30, ended: now.addingTimeInterval(-60))
+        var file = Backup(subjects: [], sessions: [a, b], notes: [], committees: [], lessons: [], coffee: [], achievements: [], dailyChallenges: [], settings: [:])
+        file.forest = ForestWord(on: true, planted: [:])
+        store.hearForest(file)
+        let sync = ForestSync(defaults: UserDefaults(suiteName: "rules-\(UUID().uuidString)")!)
+        XCTAssertEqual(Set(sync.waiting(store: store, since: .distantPast).map(\.id)), [b.id, c.id], "the laptop has an hour for its own")
+        file.forest = ForestWord(on: true, planted: [a.id.uuidString: [71], b.id.uuidString: [72]])
+        store.hearForest(file)
+        XCTAssertEqual(sync.waiting(store: store, since: .distantPast).map(\.id), [c.id], "planted there is planted")
+        store.markForestPushed(c.id, plants: [73])
+        XCTAssertEqual(store.forestWord().planted[c.id.uuidString], [73], "and the laptop hears what was planted here")
+    }
+}
