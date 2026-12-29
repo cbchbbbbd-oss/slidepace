@@ -105,6 +105,7 @@ final class RelaySync: ObservableObject {
     var touched: Date?
     var owed = false
     var quickBusy = false
+    var caughtUp = false
     var quickSent = Date.distantPast
     var nextSay = Date.distantPast
     var nextLook = Date.distantPast
@@ -338,13 +339,14 @@ final class RelaySync: ObservableObject {
         guard let relay, force || now.timeIntervalSince(lastLook) >= 60 else { return nil }
         lastLook = now
         guard let text = try? await relay.get(folder: RelaySync.folder, name: RelaySync.laptopName), !text.isEmpty else { return nil }
-        let data = Data(text.utf8), mark = "2-\(data.count)-\(data.reduce(UInt64(5381)) { ($0 &* 33) ^ UInt64($1) })"
+        let data = Data(text.utf8), mark = "3-\(data.count)-\(data.reduce(UInt64(5381)) { ($0 &* 33) ^ UInt64($1) })"
         // nothing new: nothing is written. (The number in front goes up when this app has learned to read something more in it.)
         guard defaults.string(forKey: RelaySync.laptopSeenKey) != mark, let b = try? Store.decodeBackup(data) else { return nil }
         // his own changes get their hour before the laptop's are looked at
         let side = settings.map { home(store, $0).side }
         if let side, b.edits != nil { twin.scan(side) }
         let r = store.merge(b), seen = laptopSeen
+        store.hearForest(b, now: now)
         lastHeard = now
         if let e = b.edits, let side {
             defaults.set(mark, forKey: RelaySync.laptopSeenKey)

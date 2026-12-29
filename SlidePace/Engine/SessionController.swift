@@ -70,7 +70,7 @@ final class SessionController: ObservableObject, Identifiable {
 
     convenience init(subject: Subject, fileName: String = "", mode: StudyMode = .slides, pagesPlanned: Int? = nil,
                      countdown: Int? = nil, method: StudyMethod? = nil, parts: [StudyPart] = [], ways: [StudyWay] = [], pomodoro: Pomodoro? = nil,
-                     forecast: PaceModel.Forecast? = nil, goesPast: Bool = false,
+                     forecast: PaceModel.Forecast? = nil, goesPast: Bool = false, aim: PrayerAim? = nil,
                      store: Store, settings: AppSettings, sound: SoundPlayer = .shared, time: TimeSource = SystemTime(), startTimer: Bool = true) {
         var files = parts.isEmpty && !fileName.isEmpty ? [StudyPart(name: fileName, pages: pagesPlanned)] : parts
         // slides without a file still have to be counted
@@ -86,6 +86,7 @@ final class SessionController: ObservableObject, Identifiable {
             e.expected = forecast.seconds
             e.goesPast = goesPast
         }
+        if let aim, mode == .countdown { e.wait(for: aim) }
         self.init(engine: e, parts: files, pomodoro: mode == .countdown ? pomodoro : nil, store: store, settings: settings, sound: sound, time: time, startTimer: startTimer)
         if let perSlide { for p in files { paces[p.id] = perSlide } }
     }
@@ -246,11 +247,20 @@ final class SessionController: ObservableObject, Identifiable {
         return false
     }
 
-    /// The slides of the file you just finished, if you write them down.
+    /// All slides of the file that is on, also those done before today.
+    var wholeSlides: Int? {
+        guard let p = current, let n = p.pages else { return nil }
+        let subject = p.subject ?? engine.subject.id, known = store.knownPages(p.name, subjectID: subject)
+        return Store.left(known, before: store.pagesDone(of: p.name, subjectID: subject)) == n ? known : n
+    }
+
+    /// All slides of the file you just finished, if you write them down.
     func hadSlides(_ n: Int) {
         guard n > 0, let i = here else { return }
-        parts[i].pages = n
-        if parts[i].finished { parts[i].done = n; justFinished = parts[i] }
+        let subject = parts[i].subject ?? engine.subject.id, left = Store.left(n, before: store.pagesDone(of: parts[i].name, subjectID: subject)) ?? n
+        parts[i].pages = left
+        if parts[i].finished { parts[i].done = left; justFinished = parts[i] }
+        store.setPages(parts[i].name, subjectID: subject, n)
         changed()
     }
 
@@ -462,6 +472,10 @@ final class SessionController: ObservableObject, Identifiable {
             records[i].note = records[i].note.isEmpty ? j.line : records[i].note + "\n" + j.line
         }
         jots = []
+        // finished, and he wrote how many slides it was: that is all of it from now on
+        for p in said where p.finished && !p.name.isEmpty && (p.pages ?? 0) == 0 {
+            if let n = p.done, n > 0 { store.setPages(p.name, subjectID: p.subject ?? s.subjectID, store.pagesDone(of: p.name, subjectID: p.subject ?? s.subjectID) + n) }
+        }
         for r in records { store.addSession(r) }
         for p in said where p.finished && !p.name.isEmpty { store.completeLesson(named: p.name, subjectID: p.subject ?? s.subjectID, pages: p.pages) }
         return records[0]
@@ -698,9 +712,12 @@ final class SessionController: ObservableObject, Identifiable {
         }
     }
 
+    /// What will have been studied when it rings.
+    private var lengthAtBell: Double { engine.isWaiting && engine.isPaused ? engine.activeSeconds : engine.target }
+
     /// What drops down at a bell.
     private func notice(_ b: Pomodoro.Bell, sound: Bool) -> UNMutableNotificationContent {
-        let text = Self.words(for: b, plan: pomodoro, length: engine.target, reading: book != nil)
+        let text = Self.words(for: b, plan: pomodoro, length: lengthAtBell, reading: book != nil, aim: engine.aim)
         return BellNotice.content(title: text.title, body: text.body, stage: stage, category: b.kind == .end ? BellNotice.category : b.kind == .past ? BellNotice.past : nil, sound: sound)
     }
 
@@ -719,7 +736,7 @@ final class SessionController: ObservableObject, Identifiable {
         // setting an alarm takes a moment; the iPad waits for it before the app goes to sleep
         var token = UIBackgroundTaskIdentifier.invalid
         token = UIApplication.shared.beginBackgroundTask { UIApplication.shared.endBackgroundTask(token); token = .invalid }
-        let list = ahead.map { (date: Date().addingTimeInterval($0.wait), title: Self.words(for: $0.bell, plan: pomodoro, length: engine.target).title) }, tint = engine.subject.color
+        let list = ahead.map { (date: Date().addingTimeInterval($0.wait), title: Self.words(for: $0.bell, plan: pomodoro, length: lengthAtBell, aim: engine.aim).title) }, tint = engine.subject.color
         let earlier = bellTask
         bellTask = Task { [weak self] in
             await earlier?.value
@@ -740,7 +757,10 @@ final class SessionController: ObservableObject, Identifiable {
     }
 
     /// What a bell says.
-    static func words(for b: Pomodoro.Bell, plan: Pomodoro?, length: Double, reading: Bool = false) -> (title: String, body: String) {
+    static func words(for b: Pomodoro.Bell, plan: Pomodoro?, length: Double, reading: Bool = false, aim: PrayerAim? = nil) -> (title: String, body: String) {
+        if let aim, b.kind == .end {
+            return (aim.early > 0 ? Lang.f("%@ in %@ minutes", aim.call.name, Fmt.num(aim.early)) : Lang.f("The adhan of %@", aim.call.name), Lang.f("You studied %@. Tap to save it.", Fmt.duration(max(60, length))))
+        }
         if reading { return (Lang.f("%@ complete", Fmt.duration(length)), Lang.t("Your reading time is over. Which page did you get to?")) }
         switch b.kind {
         case .end:

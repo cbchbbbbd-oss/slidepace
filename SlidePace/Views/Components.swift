@@ -66,12 +66,14 @@ struct Metric: View {
 struct Card<Content: View>: View {
     var tint: Color? = nil
     var padding: CGFloat = 20
+    /// As high as the place it is given.
+    var fills = false
     @ViewBuilder var content: Content
 
     var body: some View {
         content
             .padding(padding)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, maxHeight: fills ? .infinity : nil, alignment: .leading)
             .background(CardBackground(tint: tint))
     }
 }

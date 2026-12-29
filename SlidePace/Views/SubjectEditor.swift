@@ -97,15 +97,17 @@ struct SubjectEditor: View {
 /// The ways to run a session, as the start sheet and the home screen offer them.
 enum StartKind: String, CaseIterable, Identifiable {
     case slides, stopwatch, countdown, pomodoro, pace
+    /// A countdown to the next call to prayer. It is kept apart (`prayerOn`) and never as a word that an older version could not read.
+    case prayer
     var id: String { rawValue }
     var mode: StudyMode { self == .slides ? .slides : self == .stopwatch ? .stopwatch : .countdown }
-    var title: LocalizedStringKey { self == .pomodoro ? "Pomodoro" : self == .pace ? "My pace" : mode.title }
-    var symbol: String { self == .pomodoro ? "arrow.triangle.2.circlepath" : self == .pace ? "gauge.with.needle" : mode.symbol }
+    var title: LocalizedStringKey { self == .pomodoro ? "Pomodoro" : self == .pace ? "My pace" : self == .prayer ? "Until adhan" : mode.title }
+    var symbol: String { self == .pomodoro ? "arrow.triangle.2.circlepath" : self == .pace ? "gauge.with.needle" : self == .prayer ? "sunset" : mode.symbol }
 
     /// On the home screen, where no file is chosen.
-    @MainActor static func usual(_ m: StudyMode, settings: AppSettings) -> StartKind { m == .stopwatch ? .stopwatch : settings.pomodoroOn ? .pomodoro : .countdown }
+    @MainActor static func usual(_ m: StudyMode, settings: AppSettings) -> StartKind { settings.prayerOn ? .prayer : m == .stopwatch ? .stopwatch : settings.pomodoroOn ? .pomodoro : .countdown }
     /// In the sheet of a subject: the way you studied it last.
-    @MainActor static func last(_ s: Subject, settings: AppSettings) -> StartKind { s.preferredMode == .slides ? .slides : s.preferredMode == .stopwatch ? .stopwatch : settings.sheetKind.mode == .countdown ? settings.sheetKind : .countdown }
+    @MainActor static func last(_ s: Subject, settings: AppSettings) -> StartKind { s.preferredMode == .slides ? .slides : settings.prayerOn ? .prayer : s.preferredMode == .stopwatch ? .stopwatch : settings.sheetKind.mode == .countdown ? settings.sheetKind : .countdown }
 }
 
 struct StartSessionSheet: View {
@@ -126,6 +128,8 @@ struct StartSessionSheet: View {
     /// By your own pace: minutes you added or took away.
     @State private var nudge = 0
     @State private var model: PaceModel
+    /// The call to prayer he touched.
+    @State private var call: String?
 
     init(subject: Subject, file: String = "", pages: Int? = nil, onStart: @escaping (StartRequest) -> Void) {
         self.subject = subject
@@ -133,7 +137,8 @@ struct StartSessionSheet: View {
         _seconds = State(initialValue: subject.secondsPerSlide)
         _kind = State(initialValue: .last(subject, settings: .shared))
         _model = State(initialValue: Store.shared.paceModel)
-        _parts = State(initialValue: file.isEmpty ? [] : [StudyPart(name: file, pages: pages)])
+        // what is left of it, when some of it was done before
+        _parts = State(initialValue: file.isEmpty ? [] : [Store.shared.partFor(file, subjectID: subject.id, pages: pages)])
         _loose = State(initialValue: file.isEmpty ? pages : nil)
     }
 
@@ -141,8 +146,7 @@ struct StartSessionSheet: View {
     private var chosen: [StudyPart] {
         let n = typed.trimmed
         guard !n.isEmpty, !parts.contains(where: { $0.name.caseInsensitiveCompare(n) == .orderedSame }) else { return parts }
-        let planned = store.plannedLessons(subjectID: subject.id, committeeID: store.currentCommitteeID).first { $0.name.caseInsensitiveCompare(n) == .orderedSame }
-        return parts + [StudyPart(name: n, pages: loose ?? planned?.pages)]
+        return parts + [store.partFor(n, subjectID: subject.id, pages: loose)]
     }
     private var pages: Int? { chosen.isEmpty ? loose : StudyPart.pages(chosen) }
     private var forecast: PaceModel.Forecast? { model.forecast(subject: subject.id, parts: chosen, loose: loose, ways: ways, fallback: Double(subject.secondsPerSlide)) }
@@ -150,9 +154,15 @@ struct StartSessionSheet: View {
     private func start() {
         let files = chosen, foreseen = kind == .pace ? forecast : nil
         if kind == .countdown || kind == .pomodoro { settings.countdownMinutes = minutes }
-        if kind.mode == .countdown { settings.sheetKind = kind }
+        if kind == .prayer { settings.prayerOn = true } else {
+            if kind.mode == .countdown { settings.sheetKind = kind }
+            if [.countdown, .pomodoro, .stopwatch].contains(kind) { settings.prayerOn = false }
+        }
+        // the slides he wrote beside a name he typed belong to that file from now on
+        if let loose, !typed.trimmed.isEmpty { store.setPages(typed, subjectID: subject.id, loose) }
+        let aim = kind == .prayer ? PrayerChoice.aim(call, settings: settings) : nil
         onStart(StartRequest(subject: subject, file: StudyPart.title(files), mode: kind.mode, seconds: seconds, pages: pages,
-                             minutes: foreseen.map { PaceCard.minutes($0, nudge: nudge) } ?? minutes, parts: files, ways: ways,
+                             minutes: foreseen.map { PaceCard.minutes($0, nudge: nudge) } ?? minutes, aim: aim, parts: files, ways: ways,
                              pomodoro: kind == .pomodoro ? settings.plan(minutes: minutes) : nil, forecast: foreseen))
         dismiss()
     }
@@ -241,6 +251,8 @@ struct StartSessionSheet: View {
                 PomodoroSetup(settings: settings, focus: minutes, tint: subject.color)
                 WholePlan(plan: settings.plan(minutes: minutes))
             }
+        case .prayer:
+            PrayerPanel(own: $call, tint: subject.color).environmentObject(settings)
         case .pace:
             PaceCard(subject: subject, model: model, forecast: forecast, nudge: $nudge, settings: settings) { rounds in
                 withAnimation(.snappy) {
@@ -264,7 +276,7 @@ struct StartSessionSheet: View {
                     Text(files.count > 1 ? Lang.f("%@ slides in %@ files", Fmt.num(pages), Fmt.num(files.count)) : Lang.f("%@ slides", Fmt.num(pages))).font(.subheadline).foregroundStyle(.secondary)
                 }
                 Spacer()
-                if kind.mode == .countdown {
+                if kind.mode == .countdown, kind != .prayer {
                     Button {
                         withAnimation(.snappy) {
                             if kind == .pomodoro { settings.rounds = max(1, Pomodoro.clampRounds(Int((total / Double(minutes * 60)).rounded(.up)))) } else { minutes = Countdown.covering(total) }

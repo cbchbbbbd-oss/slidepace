@@ -3,7 +3,7 @@ import { clock, ms, iso, dayOf, hour, addDays, day, week, stamp, fromStamp, insi
 import { sum, has, same, low, slides, shares, share, fileNames, earns, stoppedEarly, finishedCountdown, finishedLength, sittingID, isDone, spread, clean, GENERAL } from './records.js';
 import { t, f, line, Fmt } from './lang.js';
 import { awards as AWARDS, kingdom as KINGDOM, feats as FEATS } from '../shared.js';
-import { Store } from './store.js';
+import { Store } from './store.js'; import './marks.js';
 
 const REPEAT = new Set(['daily-challenge', 'weekly-challenge', 'lesson-done', 'committee-done', 'quest-day']), QUEST = 'quest:', SEASON = +new Date(2026, 11, 25);
 const counts = p => !p.dropped && !p.cancelled, after = (d, n) => addDays(d, n), max = l => l.length ? Math.max(...l) : 0;
@@ -46,7 +46,7 @@ const more = {
   updateLesson(id, patch) { const old = this.lesson(id); if (!old) return null; const p = { ...patch }; if ('name' in p && !p.name?.trim()) delete p.name; const was = isDone(old), n = this.edit('lesson', id, p); if (!was && isDone(n)) this.evaluate(!this.quietly, true); return n; },
   setLessonDone(id, done, at = clock.now()) { const p = this.lesson(id); if (!p || isDone(p) === done) return; this.updateLesson(id, { doneAt: done ? iso(at) : null }); },
   dropLesson(id) { this.updateLesson(id, { dropped: true }); },
-  completeLesson(name, subjectID, pages = null, at = clock.now()) { if (!this.currentCommitteeID || !name.trim()) return; const p = this.addLesson(subjectID, name, pages); if (p) this.setLessonDone(p.id, true, at); },
+  completeLesson(name, subjectID, pages = null, at = clock.now()) { if (!this.currentCommitteeID || !name.trim()) return; const p = this.addLesson(subjectID, name, this.knownPages(name, subjectID) ?? pages); if (p) this.setLessonDone(p.id, true, at); },
   matches(s, p) { return s.subjectID === p.subjectID && fileNames(s).some(n => same(n, p.name)) && (!s.committeeID || s.committeeID === p.committeeID); },
   studiedSeconds(p) { return sum(this.sessions, s => s.subjectID === p.subjectID && (!s.committeeID || s.committeeID === p.committeeID) ? share(s, p.name)?.seconds ?? 0 : 0); },
   /** What a lecture really cost. */

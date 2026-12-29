@@ -24,6 +24,11 @@ final class SessionEngine: ObservableObject {
     /// At zero the bell rings once and the clock goes on, counting what you need beyond it.
     var goesPast = false
 
+    /// It runs until an hour of the day and not for a length: the call to prayer. A stop does not move it.
+    private(set) var aim: PrayerAim?
+    /// That hour has not come yet.
+    var isWaiting: Bool { aim != nil && !isComplete && !isFinished }
+
     @Published private(set) var target: Double
     @Published private(set) var isPaused = false
     /// Active (non-paused) seconds at which each slide was finished.
@@ -100,6 +105,7 @@ final class SessionEngine: ObservableObject {
         lapMarks = s.lapMarks
         pauses = s.pauses ?? []
         if s.paused == true { pausedAt = s.pausedAt; pausedFor = s.pausedFor }
+        aim = s.aim
         expected = s.expected.map(Double.init)
         goesPast = s.goesPast ?? false
         if goesPast && s.activeSeconds >= Double(s.targetSeconds) {
@@ -117,6 +123,12 @@ final class SessionEngine: ObservableObject {
             let away = time.now().timeIntervalSince(s.savedAt)
             if mode != .countdown && away > 60 { gap = away }
         }
+    }
+
+    /// Until this hour.
+    func wait(for a: PrayerAim) {
+        aim = a
+        target = max(1, accumulated + a.until.timeIntervalSince(resumedAt ?? time.now()))
     }
 
     /// The time the app was closed was study time.
@@ -145,20 +157,25 @@ final class SessionEngine: ObservableObject {
     /// Only the slide timer has slides, a limit per slide and Undo.
     var hasSlides: Bool { mode == .slides }
     var currentLapElapsed: Double { max(0, activeSeconds - (lapMarks.last ?? 0)) }
-    var remaining: Double { isStopwatch ? .infinity : target - currentLapElapsed }
+    var remaining: Double {
+        if isStopwatch { return .infinity }
+        if isWaiting, let aim { return max(0, aim.until.timeIntervalSince(time.now())) }
+        return target - currentLapElapsed
+    }
     /// The slide has had its time. (A countdown never runs over: it completes.)
     var isOver: Bool { hasSlides && currentLapElapsed >= target }
     var overtime: Double { hasSlides || isPast ? max(0, currentLapElapsed - target) : 0 }
     /// Seconds still missing before this countdown earns its awards (0 once a length was reached).
-    var missing: Double { isCountdown && !isComplete && reachedTarget == nil ? max(0, target - activeSeconds) : 0 }
+    var missing: Double { isWaiting ? remaining : isCountdown && !isComplete && reachedTarget == nil ? max(0, target - activeSeconds) : 0 }
     /// Clock time the countdown will ring.
-    var ringsAt: Date? { isCountdown && !isPaused && !isComplete && !isPast ? time.now().addingTimeInterval(max(0, remaining)) : nil }
+    var ringsAt: Date? { isWaiting ? aim?.until : isCountdown && !isPaused && !isComplete && !isPast ? time.now().addingTimeInterval(max(0, remaining)) : nil }
     var progress: Double {
         if isStopwatch {
             if let estimate, estimate > 0 { return min(1, activeSeconds / estimate) }
             return activeSeconds.truncatingRemainder(dividingBy: 3600) / 3600
         }
-        return target > 0 ? min(1, currentLapElapsed / target) : 1
+        let all = isWaiting ? activeSeconds + remaining : target
+        return all > 0 ? min(1, currentLapElapsed / all) : 1
     }
     /// Clock time the planned pages should be done, at your usual pace.
     var expectedFinish: Date? {
@@ -177,7 +194,8 @@ final class SessionEngine: ObservableObject {
 
     /// How long until the big clock shows another second (nil while it stands still).
     var untilNextSecond: Double? {
-        guard resumedAt != nil, !isFinished else { return nil }
+        guard resumedAt != nil || isWaiting, !isFinished else { return nil }
+        if isWaiting { let r = remaining.truncatingRemainder(dividingBy: 1); return r > 0.02 ? r : 1 }
         return 1 - (hasSlides ? currentLapElapsed : activeSeconds).truncatingRemainder(dividingBy: 1)
     }
 
@@ -261,6 +279,7 @@ final class SessionEngine: ObservableObject {
         closePause()
         resumedAt = time.now()
         isPaused = false
+        if isWaiting, let aim { target = max(1, accumulated + aim.until.timeIntervalSince(time.now())) }
         changed()
     }
 
@@ -276,7 +295,8 @@ final class SessionEngine: ObservableObject {
     /// After the bell this carries on studying; what was already reached stays reached.
     func extendCountdown(by seconds: Int) {
         let longer = min(max(target, Double(Countdown.range.upperBound * 60)), target + Double(seconds))
-        guard isCountdown, !isFinished, longer > target else { return }
+        guard isCountdown, !isWaiting, !isFinished, longer > target else { return }
+        aim = nil
         if isComplete {
             reachedTarget = target
             isComplete = false
@@ -288,7 +308,7 @@ final class SessionEngine: ObservableObject {
         changed()
     }
 
-    var canExtend: Bool { isCountdown && !isPast && target < Double(Countdown.range.upperBound * 60) }
+    var canExtend: Bool { isCountdown && !isWaiting && !isPast && target < Double(Countdown.range.upperBound * 60) }
 
     /// By your own pace: the end moves with how it is really going.
     func move(end seconds: Double) {
@@ -341,6 +361,20 @@ final class SessionEngine: ObservableObject {
 
     /// Zero: the time studied is exactly the length you chose, however late the app notices.
     private func completeIfDue() {
+        // the hour came while the clock stood still: what was studied until then is what it is
+        if isWaiting, let aim, resumedAt == nil {
+            guard time.now() >= aim.until else { return }
+            let last = pausedAt
+            closePause()
+            if let last, let i = pauses.indices.last, pauses[i].start == last { pauses[i].seconds = max(1, aim.until.timeIntervalSince(last)) }
+            target = max(1, accumulated)
+            completedAt = aim.until
+            isPaused = true
+            isComplete = true
+            fire()
+            changed()
+            return
+        }
         guard isCountdown, !isComplete, !isPast, !isFinished, let r = resumedAt, activeSeconds >= target else { return }
         if goesPast {
             reachedTarget = target
@@ -376,6 +410,7 @@ final class SessionEngine: ObservableObject {
     }
 
     func finish(now: Date? = nil) -> StudySession {
+        let meant = isWaiting ? activeSeconds + remaining : nil
         if !isPaused { pause(counted: false) }
         // stopped, and never came back: the session ended there
         let left = pausedAt
@@ -384,7 +419,7 @@ final class SessionEngine: ObservableObject {
         if hasSlides && tail >= 5 { laps.append(tail) }
         isFinished = true
         // made longer after the bell but stopped before the new end: the length already reached is what counts
-        let length = isCountdown && !isComplete ? reachedTarget ?? target : target
+        let length = meant ?? (isCountdown && !isComplete ? reachedTarget ?? target : target)
         var s = StudySession(subjectID: subject.id, subjectName: subject.name, fileName: fileName,
                              startedAt: startedAt, endedAt: completedAt ?? now ?? left ?? time.now(), activeSeconds: activeSeconds,
                              laps: hasSlides ? laps : [], targetSeconds: Int(length), mode: mode, pagesPlanned: pagesPlanned)
@@ -401,7 +436,7 @@ final class SessionEngine: ObservableObject {
                      targetSeconds: Int(target), activeSeconds: activeSeconds, lapMarks: lapMarks, savedAt: time.now(),
                      mode: mode, pagesPlanned: pagesPlanned, committeeID: committeeID,
                      reachedTarget: reachedTarget.map { Int($0) }, paused: isPaused, method: StudyWay.text(ways), completedAt: completedAt,
-                     expected: expected.map { Int($0) }, goesPast: goesPast ? true : nil, pauses: pauses.isEmpty ? nil : pauses, pausedAt: pausedAt, pausedFor: pausedFor)
+                     expected: expected.map { Int($0) }, goesPast: goesPast ? true : nil, pauses: pauses.isEmpty ? nil : pauses, pausedAt: pausedAt, pausedFor: pausedFor, aim: aim)
     }
 
     // MARK: Private

@@ -67,6 +67,26 @@ final class LaptopTests: XCTestCase {
         let ch = store.makeDailyChallenge(hours: 6, defaultHours: 2, now: now), quests = ch.quests ?? []
         same("challenge.lectures", ch.lessonIDs.map { store.lesson($0)?.name ?? "?" }); same("challenge.quests", quests.flatMap { [$0.kind.rawValue, $0.target] as [Any] }); same("challenge.progress", quests.map { store.progress($0, in: ch, now: now) })
 
+        // files that are finished, the slides of a file and of a day, his own rule for the streak, the days of the heatmap, and the calls to prayer
+        let S = try XCTUnwrap(all["backup"] as? [String: Any])["subjects"] as? [[String: Any]] ?? [], ids = S.compactMap { ($0["id"] as? String).flatMap(UUID.init(uuidString:)) }
+        store.setPages("Loose file", subjectID: ids[0], 23); store.setPages("Sepsis", subjectID: ids[2], 61); same("pages.loose", store.knownPages("loose FILE", subjectID: ids[0]))
+        for s in store.subjects where want["marks." + s.name] != nil {
+            same("marks." + s.name, store.filesFor(s.id).flatMap { [$0.name, $0.done, $0.pages ?? -1, $0.before, $0.left ?? -1, $0.at?.timeIntervalSince1970 ?? -1] as [Any] })
+            same("parts." + s.name, ["Cell injury", "Kinetics", "Loose file", "Never seen"].map { store.partFor($0, subjectID: s.id).pages ?? -1 })
+        }
+        let back = (0..<30).map { now.addingTimeInterval(Double(-$0) * 86400) }, tops = store.dayTops()
+        same("slides.days", back.map { store.slides(on: $0) }); same("tops", back.map { tops[AppCalendar.current.startOfDay(for: $0)].map { store.subject($0)?.name ?? "?" } ?? "" })
+        for (k, m, n) in [(StreakRule.Kind.time, 90, 20), (.slides, 90, 20), (.both, 60, 12), (.either, 240, 30)] {
+            let r = StreakRule(kind: k, seconds: Double(m) * 60, slides: n), t = store.streakToday(rule: r, now: now)
+            same("rule." + k.rawValue, [store.streak(rule: r, now: now), store.longestRun(rule: r), t.done, t.share, t.needsSeconds, t.needsSlides, t.slides] as [Any])
+        }
+        for k in HeatSpan.allCases { let r = k.range(now: now, from: "2026-12-20", to: "2026-11-03"); same("span." + k.rawValue, [r.start.timeIntervalSince1970, r.end.timeIntervalSince1970]) }
+        same("like", ["Cell_injury (2) final", "Lec 3 - Kinetics of drugs", "neoplasia", "Something else"].map { store.lectureLike($0)?.name ?? "" })
+        same("fits", [("Heart failure II", "Heart Failure 2", ""), ("Heart failure", "Heart failure II", ""), ("Oesophageal tumours", "Tumors of the esophagus", ""), ("Lecture 4", "Lecture 5", ""), ("Dr Kaya Asthma", "Asthma", "Prof. Kaya"), ("Gastritis and ulcers", "Peptic ulcer", "")]
+            .map { NameWords.fits($0.0, $0.1, lecturer: $0.2) })
+        same("calls", (0..<74).flatMap { PrayerTimes.calls(on: AppSettings.dayStamp(now.addingTimeInterval(Double($0 * 5 - 300) * 86400))).map { $0.at.timeIntervalSince1970 } })
+        same("calls.next", PrayerTimes.coming(now, count: 6).flatMap { [$0.day, $0.kind.rawValue, $0.friday] as [Any] })
+
         XCTAssertEqual(Set(want.keys).subtracting(seen).sorted(), [], "never compared")
         XCTAssertGreaterThan(seen.count, 200)
     }

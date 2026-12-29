@@ -395,7 +395,7 @@ struct NextSheet: View {
         self.onEnd = onEnd
         _subjectID = State(initialValue: controller.engine.subject.isGeneral ? Store.shared.activeSubjects.first?.id ?? controller.engine.subject.id : controller.engine.subject.id)
         _model = State(initialValue: Store.shared.paceModel)
-        _slides = State(initialValue: finished ? controller.current?.pages : controller.current?.done)
+        _slides = State(initialValue: finished ? controller.wholeSlides : controller.current?.done)
     }
 
     private var subject: Subject { store.subject(subjectID) ?? engine.subject }
@@ -403,8 +403,7 @@ struct NextSheet: View {
     private var left: Double? { engine.isCountdown && !engine.isComplete && !engine.isPast && controller.perSlide == nil ? max(0, engine.remaining) : nil }
 
     private func option(_ p: PlannedLesson, _ s: Subject) -> Option {
-        let before = store.pagesDone(of: p.name, subjectID: s.id)
-        let pages = p.pages.map { before > 0 && before < $0 ? $0 - before : $0 }
+        let pages = store.partFor(p.name, subjectID: s.id).pages
         return option(StudyPart(name: p.name, pages: pages, subject: s.id, subjectName: s.name), s) ?? Option(part: StudyPart(name: p.name, subject: s.id, subjectName: s.name), subject: s, seconds: store.estimate(for: p, defaultHours: settings.defaultLessonHours).remaining)
     }
     private func option(_ p: StudyPart, _ s: Subject) -> Option? {
@@ -440,7 +439,7 @@ struct NextSheet: View {
     /// Keeps what was written about the file that is on.
     private func tell() {
         guard let now = controller.current else { return }
-        if finished { if let slides, slides != now.pages { controller.hadSlides(slides) } } else if slides != now.done { controller.say(done: slides, finished: false) }
+        if finished { if let slides, slides != controller.wholeSlides { controller.hadSlides(slides) } } else if slides != now.done { controller.say(done: slides, finished: false) }
     }
 
     var body: some View {
@@ -509,7 +508,8 @@ struct NextSheet: View {
     /// Every subject with its open lectures, and a field for anything else.
     private var everything: some View {
         let s = subject, list = open(s), few = 6
-        let recent = store.recentFiles(for: s.id).filter { f in !isOn(f, s.id) && !waits(f, s.id) && !list.contains { $0.part.name.caseInsensitiveCompare(f) == .orderedSame } }
+        let others = store.filesFor(s.id).filter { f in !isOn(f.name, s.id) && !waits(f.name, s.id) && !list.contains { Store.same($0.part.name, f.name) } }
+        let recent = others.filter { !$0.done }.prefix(6), done = others.filter(\.done).prefix(10)
         return VStack(alignment: .leading, spacing: 12) {
             Text("From any subject").font(.headline)
             FlowLayout(spacing: 8) {
@@ -543,7 +543,11 @@ struct NextSheet: View {
             }
             if !recent.isEmpty {
                 Text("Studied lately").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
-                FlowLayout(spacing: 8) { ForEach(recent, id: \.self) { f in PickChip(title: f, symbol: "doc.text", on: false, tint: s.color) { go(StudyPart(name: f), s) }.accessibilityIdentifier("nextRecent-\(f)") } }
+                FlowLayout(spacing: 8) { ForEach(recent) { f in PickChip(title: f.name, symbol: "doc.text", on: false, tint: s.color) { go(store.partFor(f.name, subjectID: s.id), s) }.accessibilityIdentifier("nextRecent-\(f.name)") } }
+            }
+            if !done.isEmpty {
+                Text("Finished").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                FlowLayout(spacing: 8) { ForEach(done) { f in PickChip(title: f.name, symbol: "checkmark.circle.fill", on: false, tint: s.color, struck: true) { go(store.partFor(f.name, subjectID: s.id), s) }.accessibilityIdentifier("nextDone-\(f.name)") } }
             }
         }
     }
@@ -551,7 +555,8 @@ struct NextSheet: View {
     private func goTyped() {
         let n = typed.trimmed
         guard !n.isEmpty else { return }
-        go(StudyPart(name: n, pages: loose ?? store.plannedLessons(subjectID: subject.id, committeeID: store.currentCommitteeID).first { $0.name.caseInsensitiveCompare(n) == .orderedSame }?.pages), subject)
+        if let loose { store.setPages(n, subjectID: subject.id, loose) }
+        go(store.partFor(n, subjectID: subject.id, pages: loose), subject)
     }
 
     private func row(_ o: Option, prefix: String = "wait") -> some View {

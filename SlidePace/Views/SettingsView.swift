@@ -278,7 +278,19 @@ struct SettingsView: View {
                 .onChange(of: settings.bellBreaksThrough) { _, on in if on { Task { await BellAlarm.ask() } } }
             }
             NoticesOffRow()
-            Button { sound.ring() } label: { Label("Hear the bell", systemImage: "bell.and.waves.left.and.right") }
+            Picker(selection: $settings.alarm) {
+                ForEach(AlarmTune.allCases) { t in Text(t.title).tag(t) }
+            } label: {
+                Label("When the time is up", systemImage: "music.note")
+            }
+            .accessibilityIdentifier("alarmPicker")
+            .onChange(of: settings.alarm) { _, t in sound.ring(t) }
+            HStack(spacing: 14) {
+                Label("How loud", systemImage: "speaker.wave.2")
+                Slider(value: Binding(get: { Double(settings.alarmVolume) }, set: { settings.alarmVolume = Int($0) }), in: 10...100, step: 5) { Text("How loud") } onEditingChanged: { on in if !on { sound.ring() } }
+                    .accessibilityIdentifier("alarmVolume")
+            }
+            Button { sound.ring() } label: { Label("Listen", systemImage: "bell.and.waves.left.and.right") }
                 .accessibilityIdentifier("previewBell")
             Toggle(isOn: $settings.keepAwake) {
                 Label("Keep the screen awake", systemImage: "sun.max")

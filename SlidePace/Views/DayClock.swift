@@ -12,6 +12,12 @@ final class QuickStart: ObservableObject {
                                minutes: Countdown.clamp(minutes), ways: ways, pomodoro: pomodoro, remember: false)
     }
 
+    /// Until a call to prayer.
+    func adhan(_ aim: PrayerAim, subject: Subject? = nil, ways: [StudyWay] = []) {
+        request = StartRequest(subject: subject ?? Store.shared.generalSubject(), file: "", mode: .countdown, seconds: 300, pages: nil,
+                               minutes: max(1, Int(aim.until.timeIntervalSinceNow / 60)), aim: aim, ways: ways, remember: false)
+    }
+
     func stopwatch(subject: Subject? = nil, ways: [StudyWay] = []) {
         request = StartRequest(subject: subject ?? Store.shared.generalSubject(), file: "", mode: .stopwatch, seconds: 300, pages: nil,
                                minutes: nil, ways: ways, remember: false)
@@ -296,6 +302,8 @@ struct DayClock: View {
     @State private var shown = 0.0
     @State private var subjectID: UUID?
     @State private var ways: [StudyWay] = []
+    /// The call to prayer he touched.
+    @State private var call: String?
 
     private var beside: Bool { width >= 700 }
     private var dial: CGFloat { beside ? min(384, width * 0.43) : min(width * 0.72, 330) }
@@ -355,11 +363,14 @@ struct DayClock: View {
                 modeButton(.countdown, id: "dayMode-countdown")
                 modeButton(.pomodoro, id: "dayMode-pomodoro")
                 modeButton(.stopwatch, id: "dayMode-stopwatch")
+                modeButton(.prayer, id: "dayMode-prayer")
             }
             .padding(4)
             .background(shape(14).fill(Color.primary.opacity(0.06)))
             Group {
-                if kind != .stopwatch {
+                if kind == .prayer {
+                    PrayerPanel(own: $call, tint: tint)
+                } else if kind != .stopwatch {
                     VStack(spacing: 12) {
                         LengthPicker(minutes: $settings.countdownMinutes, tint: tint)
                         if kind == .pomodoro { PomodoroSetup(settings: settings, focus: settings.countdownMinutes, tint: tint, compact: true) }
@@ -392,7 +403,9 @@ struct DayClock: View {
 
     private func start() {
         UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
-        if kind == .stopwatch {
+        if kind == .prayer {
+            if let aim = PrayerChoice.aim(call, settings: settings) { QuickStart.shared.adhan(aim, subject: subject, ways: ways) }
+        } else if kind == .stopwatch {
             QuickStart.shared.stopwatch(subject: subject, ways: ways)
         } else {
             QuickStart.shared.countdown(minutes: settings.countdownMinutes, subject: subject, ways: ways, pomodoro: kind == .pomodoro ? settings.plan(minutes: settings.countdownMinutes) : nil)
@@ -405,13 +418,15 @@ struct DayClock: View {
         let on = kind == k
         return Button {
             withAnimation(.snappy(duration: 0.22)) {
+                settings.prayerOn = k == .prayer
+                guard k != .prayer else { return }
                 settings.quickMode = k.mode
                 if k != .stopwatch { settings.pomodoroOn = k == .pomodoro }
             }
         } label: {
             HStack(spacing: 6) {
-                if width >= 420 { Image(systemName: k.symbol).font(.system(size: 13, weight: .bold)) }
-                Text(k.title).font(.system(size: 15, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                if width >= 560 { Image(systemName: k.symbol).font(.system(size: 13, weight: .bold)) }
+                Text(k.title).font(.system(size: 15, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.6)
             }
             .frame(maxWidth: .infinity, minHeight: 38)
             .foregroundStyle(on ? Color.primary : .secondary)

@@ -530,7 +530,7 @@ final class ForestSync: ObservableObject {
     }
 
     func shortOnes(store: Store, since: Date) -> [[StudySession]] {
-        let short = store.sessions.filter { $0.sitting == nil && $0.source != .forest && $0.source != .manual && $0.endedAt >= since && store.sync.forestPushed[$0.id] == nil && $0.activeSeconds > 0 && $0.activeSeconds < minimumMinutes * 60 }
+        let short = store.sessions.filter { $0.sitting == nil && $0.source != .forest && $0.source != .manual && $0.endedAt >= since && store.sync.forestPushed[$0.id] == nil && !store.laptopPlants($0) && $0.activeSeconds > 0 && $0.activeSeconds < minimumMinutes * 60 }
         let groups = Dictionary(grouping: short) { "\($0.subjectName.lowercased())|\(AppSettings.dayStamp($0.endedAt))" }
         return groups.values.filter { $0.reduce(0) { $0 + $1.activeSeconds } >= minimumMinutes * 60 }.map { $0.sorted { $0.endedAt < $1.endedAt } }
     }
@@ -546,7 +546,7 @@ final class ForestSync: ObservableObject {
     func waiting(store: Store, since: Date) -> [StudySession] {
         let trees = store.sessions.filter { $0.source == .forest }.map { ($0.startedAt, $0.endedAt) }
         return store.sessions.filter { s in
-            guard s.source != .forest, s.source != .manual, s.endedAt >= since, store.sync.forestPushed[s.id] == nil, s.sittingSeconds >= minimumMinutes * 60 else { return false }
+            guard s.source != .forest, s.source != .manual, s.endedAt >= since, store.sync.forestPushed[s.id] == nil, !store.laptopPlants(s), s.sittingSeconds >= minimumMinutes * 60 else { return false }
             let start = s.endedAt.addingTimeInterval(-s.activeSeconds)
             let shared = trees.reduce(0.0) { $0 + max(0, min($1.1, s.endedAt).timeIntervalSince(max($1.0, start))) }
             return shared < s.activeSeconds * 0.5

@@ -55,7 +55,7 @@ enum WidgetSync {
         s.goalSeconds = settings.dailyGoalSeconds
         s.weekSeconds = store.weekSeconds(now: now)
         s.weeklyGoalSeconds = Double(settings.weeklyGoalHours) * 3600
-        s.streak = store.streak(now: now)
+        s.streak = store.streak(rule: settings.streakRule, now: now)
         s.coffeeToday = store.coffeeCount(on: now)
         s.coffeeDay = WidgetBridge.dayStamp(now)
         s.heatHex = settings.heatColorHex

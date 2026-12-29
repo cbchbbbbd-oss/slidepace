@@ -194,6 +194,17 @@ final class Twin {
         }
     }
 
+    /// Fields that came with a new version, as long as nobody has chosen anything here: the other device's word is taken, and without one they have always been like this.
+    func catchUp(_ what: String, _ fields: [String], _ side: Side) {
+        guard let mine = side.state()[what], !fields.isEmpty else { return }
+        var owed: [String: TwinValue] = [:]
+        for f in fields {
+            if let w = known[what]?[f], w.at > 0 { if mine[f] != w.value { owed[f] = w.value } } else { known[what, default: [:]][f] = TwinWord(0, mine[f] ?? .none) }
+        }
+        if !owed.isEmpty { take([(what, owed)], side) }
+        save()
+    }
+
     /// Something that had to be fetched first is here now, and this is how this device writes it.
     func settle(_ what: String, _ field: String, _ value: TwinValue) {
         guard let w = known[what]?[field] else { return }

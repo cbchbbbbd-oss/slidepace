@@ -4,7 +4,7 @@ extension AppSettings {
     /// Settings that are the same on the iPad and on the laptop. What belongs to one device alone (sounds, the floating window, passwords, Forest) stays there.
     static let common = [Key.theme, Key.heatColor, Key.artStyle, Key.worldOn, Key.worldMotion, Key.worldInSession, Key.worldGrows, Key.worldRests, Key.language, Key.weekStart, Key.ownerName,
                          Key.dailyGoalHours, Key.weeklyGoalHours, Key.lessonHours, Key.countdownMinutes, Key.quickMode, Key.sheetKind, Key.pomodoroOn, Key.restMinutes, Key.rounds, Key.roundsGoOn,
-                         Key.paceGoesPast, Key.askAfterMinutes, Key.callBackMinutes, Key.reviewOn, Key.reviewHour, Key.readBooks, Key.revisionSpeed, Key.scheduleOn, Key.realmNews, Key.ownWays, Key.ownReasons]
+                         Key.paceGoesPast, Key.askAfterMinutes, Key.callBackMinutes, Key.reviewOn, Key.reviewHour, Key.readBooks, Key.revisionSpeed, Key.scheduleOn, Key.realmNews, Key.ownWays, Key.ownReasons] + later
 
     var commonValues: [String: TwinValue] {
         let v = backupValues()
@@ -69,6 +69,7 @@ struct TwinHome {
         for l in store.lessons { out["lesson:\(l.id.uuidString)"] = seen(l, "lesson") }
         if let c = store.currentCommitteeID { out["current"] = ["committee": .text(c.uuidString)] }
         out["settings"] = settings.commonValues
+        for (id, l) in store.filePages where !l.isEmpty { out["pages:" + id] = l.mapValues { .number(Double($0)) } }
         for (id, p) in settings.shelf { out["place:" + id] = ["v": .text(p.text)] }
         let recent = AppSettings.dayStamp(Date().addingTimeInterval(-2 * 86400))
         for d in store.dailyChallenges where d.day >= recent { out["challenge:" + d.day] = ["v": TwinValue(json: dictionary(d))] }
@@ -92,6 +93,7 @@ struct TwinHome {
             guard let c = f["committee"]?.string.flatMap(UUID.init(uuidString:)), store.committee(c) != nil else { return all }
             if store.currentCommitteeID != c { store.setCurrentCommittee(c) }
         case "settings": return settings.adopt(common: f)
+        case "pages": store.takePages(rest, f.mapValues { if case .number(let n) = $0 { return Int(n) }; return 0 })
         case "place":
             guard ShelfPlace.isName(rest), let p = f["v"]?.string.flatMap({ ShelfPlace(text: $0, at: (Date().timeIntervalSince1970 * 1000).rounded()) }) else { return [] }
             settings.shelf[rest] = p
@@ -107,6 +109,17 @@ struct TwinHome {
         default: break
         }
         return []
+    }
+
+    /// This version knows things the one before it did not. What the laptop has said about them already is waiting among the words;
+    /// and what nobody has chosen yet is nobody's word, so it can never win over a choice made over there.
+    func catchUp(_ twin: Twin) {
+        twin.catchUp("settings", AppSettings.later.filter(settings.isUntouched), side)
+        for (what, f) in twin.known where what.hasPrefix("pages:") {
+            let id = String(what.dropFirst(6)), have = store.filePages[id] ?? [:]
+            let l = f.compactMapValues { w -> Int? in if case .number(let n) = w.value, n > 0 { return Int(n) }; return nil }.filter { have[$0.key] == nil }
+            if !l.isEmpty { store.takePages(id, l) }
+        }
     }
 
     /// Both together, for the twin.
