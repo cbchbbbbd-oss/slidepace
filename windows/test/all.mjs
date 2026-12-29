@@ -450,6 +450,8 @@ await test('finished files stand there crossed out, and the slides of a file are
     assert.equal(await struck('[id="finished-Acute Liver Failure"] .grow'), 'line-through'); assert.equal(await struck('[id="left-Pathology of the Stomach Diseases I"] .grow'), 'none'); await s.shot('files'); for (const k of ['stopwatch', 'pomodoro', 'countdown']) { await s.tap('#kind-' + k); assert.ok(await s.has('[id="finished-Acute Liver Failure"] .done'), k); }
     // the whole file has 40 slides, 6 are done: 34 go onto the clock
     await s.tap('[id="left-Pathology of the Stomach Diseases I"]'); assert.equal(await s.eval(() => document.querySelector('#pages-0').value), '40'); assert.match(await s.text('#part-0'), /6 done, 34 to go/);
+    // a click into a number, wherever it lands, and typing: the new number stands in the place of the old one, and is not added to it
+    const box = await (await s.page.$('#pages-0')).boundingBox(); await s.page.mouse.move(box.x + 9, box.y + box.height / 2); await s.page.mouse.down(); await s.wait(90); await s.page.mouse.up(); await s.wait(60); await s.page.keyboard.type('40'); assert.equal(await s.eval(() => document.querySelector('#pages-0').value), '40');
     // a number that was never said is said once
     await s.tap('[id="left-Pathology of the Stomach Diseases II"]'); assert.equal(await s.eval(() => document.querySelector('#pages-1').value), ''); await s.type('#pages-1', '23'); await s.wait(1200); assert.equal(await s.eval(() => app.store.lessons.find(l => l.name.endsWith('Diseases II')).pages), 23); await s.eval(() => app.close()); await s.wait(200);
     // files that come from another program: the lecture is recognised by its name, and a finished one says so
