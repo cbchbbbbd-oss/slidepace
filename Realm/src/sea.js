@@ -2,7 +2,7 @@
 // Every event is a new kind, so that an older version of the kingdom on the other device passes over it and goes on as before.
 import { SHIPS, REFIT, REFITC, PORTS, STATES, KIN, TALKS, WORKS, STORES, RATION, ISLES, capitalOf } from './seas.js';
 import { GOODS, CITIES, REGIONS, TROOPS } from './catalog.js';
-import { HOUR, clamp, sum, luck, knows, totals, rank, threat, coins, note, spend, settle, fall, strength, chance, hoursOf, worth, camp, take, stock } from './rules.js';
+import { HOUR, clamp, sum, luck, knows, totals, rank, threat, coins, note, spend, settle, fall, strength, chance, hoursOf, worth, camp, take, stock, foodIn } from './rules.js';
 
 const STATE = Object.keys(STATES), per = m => m / 60;
 /** How the sea begins: nothing built, three neighbours who do not like him much. */
@@ -169,9 +169,14 @@ export const SEA = {
   /** The army that lies before a place digs in instead of running at it. */
   siege(S, e) { const q = S.trips.find(x => x.id === e.trip && x.there !== undefined && !x.back); if (!q || q.siege || !camp(S, q.region)) return; const n = STORES[Math.min(7, S.regions.get(q.region).lv)] * (0.9 + 0.2 * luck(q.id, 'stores')); q.siege = { h: 0, food: n, food0: n, walls: 100, engines: 0, works: {}, relief: 0 }; note(S, 'siege', q.region); },
   works(S, e) { const q = S.trips.find(x => x.id === e.trip && x.siege && !x.back), w = WORKS[e.kind]; if (!q || !w || q.siege.works[e.kind]) return; if (w.many && q.siege.engines >= w.many) return; spend(S, e); q.siege.works[e.kind] = { need: w.h * 60, done: 0 }; },
+  /** The gate is open: the hand of a king, or of a robber. Said once, within two days, and heard on every island. */
+  treat(S, e) { const L = S.regions.get(e.region), r = REGIONS[e.region]; if (!canTreat(S, e.region)) return; L.treat = e.how; if (e.how === 'spare') { spend(S, e); S.spent -= e.c ?? 0; L.loyal = Math.max(L.loyal, 80); S.mood = clamp(S.mood + 4, 5, 100); for (const k of STATE) if (!S.sea.states[k].fallen) feel(S, k, k === r.isle ? 12 : 6); } else { S.purse += spoils(S, e.region); L.loyal = Math.min(L.loyal, 16); L.folk = Math.max(3, Math.round(L.folk * 0.7)); S.mood = clamp(S.mood - 6, 5, 100); for (const k of STATE) if (!S.sea.states[k].fallen) feel(S, k, k === r.isle ? -20 : -10); } note(S, e.how === 'spare' ? 'spared' : 'sacked', e.region); },
   /** Come out with your swords and your flag, and nobody is harmed. Whoever is hungry says yes. */
   terms(S, e) { const q = S.trips.find(x => x.id === e.trip && x.siege && !x.back); if (!q || q.siege.asked > q.siege.h) return; q.siege.asked = q.siege.h + 12; if (luck(q.id, Math.floor(q.siege.h), 'terms') < termsFor(S, q)) take(S, q, S.regions.get(q.region), { yielded: 1, terms: 1 }); else note(S, 'noterms', q.region); },
 };
+/** May he still say what happens to a place over the sea that has just fallen, what it costs to be kind, and what lies in its chests. */
+export const canTreat = (S, id) => { const L = S.regions.get(id); return !!L && L.own === 1 && !L.treat && !!REGIONS[id].isle && S.h - (S.taken.get(id) ?? -1e9) <= 48; };
+export const mercy = (S, id) => plain(18 * 1.35 ** S.regions.get(id).lv), spoils = (S, id) => plain(45 * 1.35 ** S.regions.get(id).lv);
 /** Would they open the gate for a good word? */
 export const termsFor = (S, q) => { const s = q.siege, a = strength(S, menOf(S, q), q.region), f = camp(S, q.region); return clamp(0.95 * (1 - s.food / s.food0) ** 1.5 + 0.25 * (1 - s.walls / 100) + clamp((a / Math.max(1, f?.power ?? 1) - 1) * 0.2, -0.15, 0.2) - (REGIONS[q.region].capital ? 0.12 : 0), 0.01, 0.95); };
 
@@ -186,6 +191,8 @@ export function counsel(S, W, k, o = {}) {
   if (k === 'trade') { const d = danger(S, o.to, o.ships), v = cargoWorth(S, o.to, o.load) + (o.c ?? 0); if (d > 0.16 && v > 15) l.push([d > 0.28 ? 3 : 2, 'pirates', Math.round(d * 100)]); if (v < 4) l.push([1, 'empty']); if (S.sea.raid && o.ships.some(q => SHIPS[q.kind].cls === 'war')) l.push([2, 'shorebare', S.sea.raid.power]); }
   if (k === 'breaks') { l.push([3, 'oath']); const n = STATE.filter(s => s !== o.state && hostile(S, s)).length; if (n) l.push([2, 'manywars', n + 1]); }
   if (k === 'talk') { const f = favour(S, o.state, o.kind); if (f.p < 0.3 && o.kind !== 'gift') l.push([f.p < 0.12 ? 3 : 2, 'cold', Math.round(f.p * 100)]); if (o.kind === 'marry' && o.mine === 'king') l.push([1, 'once']); if (o.kind === 'vassal' && f.p < 0.5) l.push([2, 'insult']); }
+  if (k === 'treat' && o.how === 'sack') { l.push([3, 'sack']); const n = STATE.filter(x => !S.sea.states[x].fallen).length; if (n) l.push([2, 'hear', n]); }
+  if (k === 'law') { const m = Math.round(S.mood); if (o.of === 'bread' && o.to < 0) l.push([m < 55 ? 3 : 2, 'thin', m]); if (o.of === 'bread' && o.to > 0 && foodIn(S) < S.people.size * 3) l.push([3, 'waste', Math.max(0, Math.round(foodIn(S) / Math.max(1, S.people.size)))]); if (o.of === 'tax' && o.to > 0) l.push([m < 55 ? 3 : 2, 'squeeze', m]); if (o.of === 'watch' && o.to < 0 && (S.raid || S.sea.raid)) l.push([3, 'asleep', (S.raid ?? S.sea.raid).power]); if (o.of === 'watch' && o.to > 0 && !S.raid && !S.sea.raid) l.push([1, 'tired']); }
   if (k === 'lift') { const s = o.trip.siege; if (s && s.food < s.food0 * 0.5) l.push([2, 'wait', Math.ceil(starveIn(S, o.trip))]); }
   if (k === 'spend') { const c = coins(S, W); if (o.c > c * 0.7 && (S.raid || S.sea.raid)) l.push([1, 'purse', Math.round(c - o.c)]); }
   return l.sort((a, b) => b[0] - a[0]);
