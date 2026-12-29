@@ -9,6 +9,11 @@ struct EvenColumns: Layout {
     /// More empty room than this is not filled by stretching a card.
     var most: CGFloat = 320
 
+    /// The wide side ends with the heatmap, which can take this much more.
+    static let ease: CGFloat = 110
+    /// The narrow side ends with the subjects, which can take this much.
+    static let easeSide: CGFloat = 44
+
     /// Where the two cards stand.
     enum Place: CaseIterable { case bothSide, bothMain, weekMain, coffeeMain }
     struct Plan: Equatable { var place: Place, left: CGFloat, right: CGFloat, week: CGFloat, coffee: CGFloat, height: CGFloat }
@@ -25,15 +30,15 @@ struct EvenColumns: Layout {
         }
         func cost(_ p: Place) -> CGFloat {
             let (l, r) = heights(p), d = l - r
-            // a side without a small card has nothing that could grow
-            let stuck = (d > 0 && p == .bothMain) || (d < 0 && p == .bothSide)
+            // a side without a small card has little or nothing that could grow
+            let stuck = (d > easeSide && p == .bothMain) || (d < -ease && p == .bothSide)
             return abs(d) * (stuck ? 3 : 1) + (p == .bothSide ? 0 : p == .bothMain ? 6 : 26)
         }
         let best = Place.allCases.min { cost($0) < cost($1) }!, (l, r) = heights(best), h = max(l, r)
         let growLeft = min(most, h - l), growRight = min(most, h - r)
         switch best {
-        case .bothSide: return Plan(place: best, left: left, right: right, week: week + growRight, coffee: coffee, height: h)
-        case .bothMain: let x = max(weekMain, coffeeMain) + growLeft; return Plan(place: best, left: left, right: right, week: x, coffee: x, height: h)
+        case .bothSide: return Plan(place: best, left: left + min(ease, growLeft), right: right, week: week + growRight, coffee: coffee, height: h)
+        case .bothMain: let x = max(weekMain, coffeeMain) + growLeft; return Plan(place: best, left: left, right: right + min(easeSide, growRight), week: x, coffee: x, height: h)
         case .weekMain: return Plan(place: best, left: left, right: right, week: weekMain + growLeft, coffee: coffee + growRight, height: h)
         case .coffeeMain: return Plan(place: best, left: left, right: right, week: week + growRight, coffee: coffeeMain + growLeft, height: h)
         }
@@ -45,9 +50,10 @@ struct EvenColumns: Layout {
         func tall(_ i: Int, _ w: CGFloat) -> CGFloat { s[i].sizeThatFits(.init(width: w, height: nil)).height }
         // beside each other in the wide column, or one of them alone across all of it
         let both = (tall(2, half), tall(3, half)), alone = (tall(2, main), tall(3, main))
-        let a = Self.plan(left: tall(0, main), right: tall(1, side), week: tall(2, side), coffee: tall(3, side), weekMain: alone.0, coffeeMain: alone.1, gap: gap, most: most)
+        let left = tall(0, main), right = tall(1, side)
+        let a = Self.plan(left: left, right: right, week: tall(2, side), coffee: tall(3, side), weekMain: alone.0, coffeeMain: alone.1, gap: gap, most: most)
         guard a.place == .bothMain, half >= 280 else { return a }
-        return Self.plan(left: a.left, right: a.right, week: tall(2, side), coffee: tall(3, side), weekMain: both.0, coffeeMain: both.1, gap: gap, most: most)
+        return Self.plan(left: left, right: right, week: tall(2, side), coffee: tall(3, side), weekMain: both.0, coffeeMain: both.1, gap: gap, most: most)
     }
 
     func makeCache(subviews: Subviews) -> Plan? { nil }
@@ -62,8 +68,8 @@ struct EvenColumns: Layout {
     func placeSubviews(in b: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Plan?) {
         let p = cache ?? plan(subviews), x = b.minX + main + gap
         func put(_ i: Int, _ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat?) { subviews[i].place(at: CGPoint(x: x, y: b.minY + y), proposal: .init(width: w, height: h)) }
-        put(0, b.minX, 0, main, nil)
-        put(1, x, 0, side, nil)
+        put(0, b.minX, 0, main, p.place == .bothSide ? p.left : nil)
+        put(1, x, 0, side, p.place == .bothMain ? p.right : nil)
         switch p.place {
         case .bothSide:
             put(2, x, p.right + gap, side, p.week)

@@ -175,6 +175,8 @@ struct HeatTools: View {
 struct HeatCard: View {
     /// The width of the whole card.
     let width: CGFloat
+    /// As high as the place it is given: the days stand in the middle of what is left.
+    var fills = false
     @EnvironmentObject private var store: Store
     @EnvironmentObject private var settings: AppSettings
     @Environment(\.theme) private var theme
@@ -185,7 +187,7 @@ struct HeatCard: View {
         let heat = HomeHeat(store: store, settings: settings)
         let shown = pick.flatMap { $0 >= heat.range.start && $0 < heat.range.end ? $0 : nil }
         let inner = width - 40
-        Card {
+        Card(fills: fills) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 10) {
                     NavigationLink { HeatmapScreen() } label: {
@@ -212,8 +214,9 @@ struct HeatCard: View {
                         grid(heat, inner: inner).frame(width: inner * 0.62)
                         HeatSum(heat: heat, tall: true)
                     }
+                    .fixedSize(horizontal: false, vertical: true).frame(maxHeight: fills ? .infinity : nil)
                 default:
-                    grid(heat, inner: inner)
+                    grid(heat, inner: inner).fixedSize(horizontal: false, vertical: true).frame(maxHeight: fills ? .infinity : nil)
                     if shown == nil { HeatSum(heat: heat, tall: false) }
                 }
                 if let shown { DayLine(day: shown, heat: heat) { withAnimation(.snappy(duration: 0.2)) { pick = nil } } }

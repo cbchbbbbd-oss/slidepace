@@ -175,8 +175,8 @@ final class StudyRulesTests: XCTestCase {
             let p = EvenColumns.plan(left: l, right: r, week: 190, coffee: 100, weekMain: 170, coffeeMain: 100, gap: 20, most: 320)
             let a: CGFloat, b: CGFloat
             switch p.place {
-            case .bothSide: a = l; b = r + 20 + p.week + 20 + p.coffee
-            case .bothMain: a = l + 20 + max(p.week, p.coffee); b = r
+            case .bothSide: a = p.left; b = r + 20 + p.week + 20 + p.coffee; XCTAssertLessThanOrEqual(p.left - l, EvenColumns.ease)
+            case .bothMain: a = l + 20 + max(p.week, p.coffee); b = p.right; XCTAssertLessThanOrEqual(p.right - r, EvenColumns.easeSide)
             case .weekMain: a = l + 20 + p.week; b = r + 20 + p.coffee
             case .coffeeMain: a = l + 20 + p.coffee; b = r + 20 + p.week
             }

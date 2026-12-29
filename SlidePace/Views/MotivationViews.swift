@@ -390,7 +390,7 @@ struct WeeklyChallengeCard: View {
                 .frame(width: 84, height: 84)
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
-                        Text("Weekly challenge").font(theme.titleFont(19)).lineLimit(1).minimumScaleFactor(0.7)
+                        Text("Weekly challenge").font(theme.titleFont(19)).lineLimit(1).minimumScaleFactor(0.7).layoutPriority(1)
                         Spacer()
                         Text(verbatim: "\(Int((p * 100).rounded()))%").font(theme.numberFont(18)).foregroundStyle(theme.accent)
                             .accessibilityIdentifier("weekPercent")

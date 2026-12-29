@@ -87,7 +87,7 @@ struct RootView: View {
         .achievementBanners(store)
         .modifier(WorldDriver(store: store, settings: settings))
         .sheet(item: $startingSubject, onDismiss: beginPendingSession) { t in
-            StartSessionSheet(subject: t.subject, file: t.file, pages: t.pages) { pendingStart = $0 }
+            StartSessionSheet(subject: t.subject, file: t.file, pages: t.pages) { pendingStart = $0 }.modifier(PageSized())
                 .environmentObject(store)
                 .appEnvironment(settings)
         }
@@ -264,14 +264,18 @@ struct HomeView: View {
                         // the two small cards go where they fill the shorter side, so that both sides end together whatever is folded
                         EvenColumns(main: main, side: side) {
                             VStack(alignment: .leading, spacing: 20) {
-                                HomeHeader(wide: main >= 700)
-                                DayClock(width: main)
-                                lectures
-                                HeatCard(width: main)
+                                // only the last card of a side takes what is left
+                                Group {
+                                    HomeHeader(wide: main >= 700)
+                                    DayClock(width: main)
+                                    lectures
+                                }
+                                .fixedSize(horizontal: false, vertical: true)
+                                HeatCard(width: main, fills: true)
                             }
                             VStack(spacing: 20) {
-                                challenges
-                                SubjectsPanel(onStart: onStart, editor: $editor)
+                                challenges.fixedSize(horizontal: false, vertical: true)
+                                SubjectsPanel(onStart: onStart, editor: $editor, fills: true)
                             }
                             WeeklyChallengeCard(fills: true)
                             CoffeeCard(fills: true)
@@ -548,9 +552,10 @@ struct SubjectsPanel: View {
     @Environment(\.theme) private var theme
     let onStart: (StartTarget) -> Void
     @Binding var editor: EditorTarget?
+    var fills = false
 
     var body: some View {
-        Card(padding: 0) {
+        Card(padding: 0, fills: fills) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 10) {
                     // one touch folds all of them, and one brings them back

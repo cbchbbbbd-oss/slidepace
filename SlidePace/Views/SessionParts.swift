@@ -337,6 +337,11 @@ struct PagesField: View {
             .field(height: 40).frame(width: width)
             .focused($typing)
             .submitLabel(.done).onSubmit { typing = false }
+            // a number is written over, not added to: 23 beside an old 40 would be 2340 slides
+            .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { n in
+                guard let f = n.object as? UITextField else { return }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { if typing { f.selectedTextRange = f.textRange(from: f.beginningOfDocument, to: f.endOfDocument) } }
+            }
             .onAppear { text = pages.map(String.init) ?? "" }
             .onChange(of: text) { _, t in
                 let n = Int(t.filter(\.isNumber).prefix(4))

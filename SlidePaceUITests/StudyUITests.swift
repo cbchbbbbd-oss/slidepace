@@ -23,18 +23,18 @@ final class StudyUITests: SlidePaceUITestCase {
         tap("part-0-remove")
         // the slides of a file are said once
         tap("plannedFile-Neoplasia I.pdf")
-        type(into: "pagesField", "23", clear: true)
+        type(into: "pagesField", "31", clear: true)
         sleep(2)
         tap("startCancel")
         tap("subject-Pathology")
         tap("plannedFile-Neoplasia I.pdf")
-        XCTAssertEqual(wait("pagesField").value as? String, "23", "said once, kept for good")
+        XCTAssertEqual(wait("pagesField").value as? String, "31", "said once, kept for good")
         tap("startCancel")
         // and after the app was closed
         launch(reset: false)
         tap("subject-Pathology")
         tap("plannedFile-Neoplasia I.pdf")
-        XCTAssertEqual(wait("pagesField").value as? String, "23")
+        XCTAssertEqual(wait("pagesField").value as? String, "31")
     }
 
     func testTheHeatmapHeChoosesOnTheHomePage() {

@@ -390,7 +390,8 @@ struct SessionScreen: View {
             } else {
                 HStack(spacing: 12) {
                     if let line = controller.stage.ringLine {
-                        Label(line, systemImage: engine.aim?.call.symbol ?? (controller.stage.breakFollows ? "cup.and.saucer.fill" : "bell.fill")).font(.headline).accessibilityIdentifier("ringsAt")
+                        Label(line, systemImage: engine.aim?.call.symbol ?? (controller.stage.breakFollows ? "cup.and.saucer.fill" : "bell.fill")).font(.headline)
+                            .accessibilityElement(children: .ignore).accessibilityLabel(Text(verbatim: line)).accessibilityIdentifier("ringsAt")
                     } else {
                         Label("The bell waits while you pause", systemImage: "bell").font(.headline)
                     }
