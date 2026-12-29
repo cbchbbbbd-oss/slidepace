@@ -413,6 +413,8 @@ struct WeeklyChallengeCard: View {
                     .accessibilityIdentifier("weeklyGoalStepper")
                 }
             }
+            // its own height first: beside the bars it was offered half of the card, and its title shrank to fit
+            .fixedSize(horizontal: false, vertical: true)
             if fills {
                 GeometryReader { g in
                     if g.size.height >= 92 {
