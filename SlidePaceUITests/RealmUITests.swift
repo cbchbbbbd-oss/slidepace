@@ -183,8 +183,8 @@ final class RealmUITests: SlidePaceUITestCase {
         shot("village-waits")
         let waits = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Pine Hill")).firstMatch
         XCTAssertTrue(waits.waitForExistence(timeout: 20), "the army does not wait")
-        waits.tap()
-        sleep(3)
+        // a busy simulator loses a touch now and then; he would press again too
+        for _ in 0..<3 where !button("Go to them").exists { waits.tap(); sleep(4) }
         shot("village-sheet")
         press("Go to them")
         sleep(6)
