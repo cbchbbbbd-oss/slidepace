@@ -10,7 +10,7 @@ in vec3 vW,vN; in vec2 vU; flat in float vK; in vec3 vA; flat in vec4 vC; out ve
 void main(){ float k=floor(vK+.5); vec3 n=normalize(vN); if(!gl_FrontFacing&&k>=16.) n=-n; vec3 c; float soft=0., ao=vA.x; float up=smoothstep(.2,.8,n.y);
   if(k<12.){ vec4 t=leaf(vU,k); vec2 d=fwidth(vU)*256.; float a=t.a*(1.+max(0.,log2(max(d.x,d.y)))*.22); if(a<.5) discard; soft=.45;
     if(k==8.||k==11.) c=t.rgb*1.1; else { float v=.30+t.r*1.75; vec3 tint=vC.rgb; tint*=mix(vec3(.82,.90,1.02),vec3(1.16,1.08,.80),vA.z); tint*=mix(vec3(.60,.72,.80),vec3(1.16,1.10,.94),ao); c=tint*v; } }
-  else if(k<20.){ c=texture(uWild,vec3(vU,k-16.)).rgb; if(k==19.) c=mix(c,vec3(.36,.34,.30)*(.6+.8*c.g),.55); }
+  else if(k<20.){ c=texture(uWild,vec3(vU,k-16.)).rgb; if(k==19.) c=mix(c,vec3(.36,.34,.30)*(.6+.8*c.g),.55)*vC.rgb; }
   else c=uPlain[int(vU.x+.5)];
   c=mix(c,vec3(.60,.66,.77),max(uSnow,cold(vW.xz))*up*(k<12.?.55*ao:.8)); c*=mix(1.,.74,uWet); float sh=sunlit(vW,n)*cloudy(vW); vec3 l=lit(c,n,vW,.35+.65*ao,sh*mix(.72,1.,ao),soft); if(k<12.){ vec3 v=normalize(uEye-vW); l+=c*uSunC*pow(max(dot(-v,uSun),0.),2.)*.35*sh; } o=vec4(film(veil(l,vW)),1.); }`;
 const DEPTH = LEAF.replace('uniform', 'precision highp float; precision highp sampler2DArray; uniform') + /* glsl */`in vec2 vU; flat in float vK; out vec4 o; void main(){ float k=floor(vK+.5); if(k<12.&&leaf(vU,k).a<.42) discard; o=vec4(1.); }`;

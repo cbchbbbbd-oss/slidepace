@@ -23,7 +23,7 @@ export const LIGHT = /* glsl */`
 precision highp float; precision highp sampler2DShadow; precision highp sampler2DArray;
 uniform float uTime,uNight,uWet,uSnow,uClouds,uExpose; uniform vec3 uSun,uSunC,uSky,uGround,uFog,uEye; uniform vec2 uFogN; uniform vec4 uWind,uShadeT; uniform mat4 uShadeM; uniform sampler2D uCloud; ${LOOKUP}
 float cloudy(vec3 w){ vec2 q=(w.xz-uSun.xz/max(uSun.y,.2)*w.y)*.0038+uWind.xy*uTime*.0042; float c=texture(uCloud,q).r*.65+texture(uCloud,q*2.3+.37).r*.35; return 1.-uClouds*smoothstep(.47,.64,c); }
-float sunlit(vec3 w,vec3 n){ vec3 p=w+n*uShadeT.y*(1.2-clamp(dot(n,uSun),0.,1.)); vec4 q=uShadeM*vec4(p,1.); vec3 s=q.xyz*.5+.5; float e=max(abs(q.x),abs(q.y)); if(e>.995||s.z>1.||uShadeT.z<.01) return 1.; float t=uShadeT.x, r=0.;
+float sunlit(vec3 w,vec3 n){ float dl=clamp(dot(n,uSun),0.,1.); vec3 p=w+n*uShadeT.y*(.30+1.15*sqrt(1.-dl*dl)); vec4 q=uShadeM*vec4(p,1.); vec3 s=q.xyz*.5+.5; float e=max(abs(q.x),abs(q.y)); if(e>.995||s.z>1.||uShadeT.z<.01) return 1.; float t=uShadeT.x, r=0.;
   r+=shadeAt(vec3(s.xy+t*vec2(-.9,-.3),s.z)); r+=shadeAt(vec3(s.xy+t*vec2(.3,-.9),s.z)); r+=shadeAt(vec3(s.xy+t*vec2(.9,.3),s.z)); r+=shadeAt(vec3(s.xy+t*vec2(-.3,.9),s.z)); return mix(1.,mix(r*.25,1.,smoothstep(.85,.995,e)),uShadeT.z); }
 /** Colour in this light. ao: what the corners swallow, soft: how much light goes through (leaves). */
 vec3 lit(vec3 c,vec3 n,vec3 w,float ao,float sh,float soft){ float d=dot(n,uSun); float s=max(mix(d,(d+soft)/(1.+soft),step(.001,soft)),0.); vec3 sky=mix(uGround,uSky,n.y*.5+.5); vec3 a=c*sky*ao; a+=c*c*uGround*.35*(1.-ao); return a+c*uSunC*s*sh*mix(.82,1.,ao); }

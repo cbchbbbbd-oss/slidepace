@@ -87,10 +87,10 @@ def island(name):
     land = smooth(-30, 170, edge); inner = smooth(60, 700, edge)
     # the hills
     warp = (X * .0016 + q.fbm(X * .002, Z * .002, 3) * .5, Z * .0016 + q.fbm(X * .002 + 5, Z * .002 + 8, 3) * .5); rid = q.ridge(*warp, 6); hills = q.fbm(X * .003, Z * .003, 5) * .5 + .5; low = q.fbm(X * .0012 + 3, Z * .0012 - 4, 3)
-    ash = np.zeros((N, N)); sand = np.zeros((N, N)); marsh = np.zeros((N, N)); lava = np.zeros((N, N))
+    ash = np.zeros((N, N)); sand = np.zeros((N, N)); marsh = np.zeros((N, N)); lava = np.zeros((N, N)); wind = 0
     if name == 'samar':
         up = smooth(-300, -1100, Z + wz) * smooth(1500, 700, np.abs(X)); up = np.maximum(up, smooth(500, 1100, np.hypot((X + 1100) * .8, Z + 700)) * 0 + smooth(700, 200, np.hypot(X + 900, Z + 950))); h = 3 + inner * (9 * hills + 14 * np.clip(low + .1, 0, 1)) + inner * up * rid * 120
-        sand = smooth(620, 900, X + wx * .8 + (Z - 260) * -.12) * smooth(-620, -380, Z + wz); d = X * .85 + Z * .5 + q.fbm(X * .003, Z * .003, 3) * 130; saw = (d / 62) % 1; dune = np.where(saw < .72, saw / .72, (1 - saw) / .28); h = h * (1 - sand * .75) + sand * inner * (5 + 11 * dune * (.45 + .55 * hills))
+        sand = smooth(620, 900, X + wx * .8 + (Z - 260) * -.12) * smooth(-620, -380, Z + wz); d = X * .85 + Z * .5 + q.fbm(X * .003, Z * .003, 3) * 130; saw = (d / 62) % 1; dune = np.where(saw < .72, saw / .72, (1 - saw) / .28); u, v = X * .78 + Z * .62, X * -.62 + Z * .78; e = X * .93 + Z * .37 + q.fbm(u * .0011 + 9, v * .0011, 3) * 230 + q.fbm(v * .0062, u * .0062 - 4, 2) * 22; saw = (e / 168) % 1; great = np.where(saw < .74, (saw / .74)**1.25, (1 - saw) / .26) * smooth(-.35, .25, q.fbm(v * .0021 - 7, u * .0021 + 2, 3)); h = h * (1 - sand * .75) + sand * inner * 4; wind = sand * inner * (30 * great + 5 * dune * (.45 + .55 * hills))
         rivers = [[(-520, -980), (-520, -500), (-330, -60), (-260, 330), (-90, 520)], [(420, -760), (330, -420), (250, 60), (150, 420), (0, 560)], [(-1050, 80), (-900, 500), (-560, 1150), (-420, 1700)]]
     elif name == 'bells':
         up = np.clip(.45 + low * .9 + smooth(300, -900, Z) * .55, .15, 1.25); h = 4 + inner * (14 * hills + rid * 210 * up); cliff = smooth(0, 90, edge) * smooth(260, 60, edge) * (q.fbm(X * .004, Z * .004, 3) > -.1); h = h + cliff * 16
@@ -107,7 +107,7 @@ def island(name):
     h = h * land - (1 - land) * (2.5 + 9 * smooth(0, -420, edge)); 
     for n, pts in enumerate(rivers):
         d, t = dist(X, Z, path(q, pts, 150, 31 * n + seed)); w = 5 + 9 * t; bed = -1.6 - .8 * t; val = np.maximum(0, d - w); h = np.minimum(h, bed + val * .055 + (val / 34)**2 * (1.5 if name == 'bells' else 1.0) + 220 * smooth(150, 420, d) + 0 * t); h = np.where(d < w, np.minimum(h, bed + (d / w)**2 * 1.2), h)
-    hard = (.25 + .75 * smooth(2, 30, h)) * (1 - .92 * sand); h = h.astype(np.float64); rain(h, hard, 260000 if name != 'samar' else 170000, seed); slump(h, 6, 1.15, 4.0); keep = np.zeros((N, N))
+    hard = (.25 + .75 * smooth(2, 30, h)) * (1 - .92 * sand); h = h.astype(np.float64); rain(h, hard, 260000 if name != 'samar' else 170000, seed); calm = 1 - sum(near(s, s['R'] * 1.3, s['R'] * 3.6) for s in sites).clip(0, 1); h = np.where(sand > .02, h * (1 - sand) + sand * nd.gaussian_filter(h, 5), h) + nd.gaussian_filter(wind * calm * land * smooth(-.2, 2.5, h), .8) if name == 'samar' else h; slump(h, 6, 1.15, 4.0); keep = np.zeros((N, N)) # the rain does not carve sand, the wind piles it
     for s in sites: keep = np.maximum(keep, near(s, s['R'] * 1.4, s['R'] * 2.6))
     h = np.where(h > -.4, np.maximum(h * (1 - keep) + keep * nd.gaussian_filter(h, 6), .2 * keep), h)
     for n, pts in enumerate(rivers): d, t = dist(X, Z, path(q, pts, 150, 31 * n + seed)); w = 5 + 9 * t; h = np.where(d < w, np.minimum(h, -1.6 - .8 * t + (d / w)**2 * 1.4), h)
