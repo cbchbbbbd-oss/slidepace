@@ -20,10 +20,10 @@ let base2 = ''; export const hasArt = n => art.has(n), artUrl = n => art.has(n) 
 export const emblem = n => { if (art.has('e-' + n)) return h('img', { src: base2 + 'e-' + n + '.webp', alt: '' }); const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 64 64'); s.innerHTML = EMBLEM[n % 9]; return s; };
 const OWN = { coins: 'coins', grain: 'grain', food: 'grain', wood: 'wood', stone: 'stone', iron: 'iron', home: 'home', shield: 'shield', lamp: 'lamp', heart: 'heart' };
 /** Address of a little picture: goods and signs, people p-, animals a-, buildings b-kind-level. */
-export const pic = n => OWN[n] && art.has('i-' + OWN[n]) ? base2 + 'i-' + OWN[n] + '.webp' : base + 'pics/' + (/^[abp]-/.test(n) ? n : 'g-' + (n === 'food' ? 'grain' : n)) + '.webp';
+export const pic = n => OWN[n] && art.has('i-' + OWN[n]) ? base2 + 'i-' + OWN[n] + '.webp' : base + 'pics/' + (/^[abps]-/.test(n) ? n : 'g-' + (n === 'food' ? 'grain' : n)) + '.webp';
 export const im = (n, cls = '') => h('img' + (cls ? '.' + cls : ''), { src: pic(n), alt: '', draggable: 'false', loading: 'eager' });
 /** The face of somebody from the council, or of an enemy. */
-export const face = (who, cls = 'f') => h('img.' + cls, { src: art.has('f-' + who) ? base2 + 'f-' + who + '.webp' : base + 'pics/' + ({ idris: 'p-merchant', tariq: 'p-sword', maryam: 'p-herder', zahra: 'p-weaver', ilyas: 'p-scholar', layth: 'p-scout', nura: 'p-merchant', later: 'p-player', noise: 'p-knight', whisper: 'p-hunter', night: 'p-weaver', fog: 'p-healer' }[who] ?? 'p-villager') + '.webp', alt: '' });
+export const face = (who, cls = 'f') => h('img.' + cls, { src: art.has('f-' + who) ? base2 + 'f-' + who + '.webp' : base + 'pics/' + ({ idris: 'p-merchant', tariq: 'p-sword', maryam: 'p-herder', zahra: 'p-weaver', ilyas: 'p-scholar', layth: 'p-scout', nura: 'p-merchant', juhayna: 'p-marine', later: 'p-player', noise: 'p-knight', whisper: 'p-hunter', night: 'p-weaver', fog: 'p-healer' }[who] ?? 'p-villager') + '.webp', alt: '' });
 export const house = (kind, level, most) => kind === 'manor' ? house('palace', Math.min(level, most) + 1, 9) : `url("${base}pics/b-${kind}-${Math.min(level, most)}.webp")`;
 export const seal = (n, c, size) => h('div.seal', size ? { style: `width:${size}px;height:${size}px` } : null, h('i', { style: '--c:' + c }, emblem(n)));
 /** The seven colours of a kingdom. */

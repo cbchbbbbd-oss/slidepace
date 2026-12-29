@@ -17,9 +17,10 @@ const DEPTH = /* glsl */`precision highp float; flat in vec4 vC; in vec3 vL; out
 export const COATS = ['#ffffff', '#c23b34', '#2f6f8f', '#d9a441', '#3f7d5a', '#7a4a7e', '#d9723c', '#b3263a'].map(c => new THREE.Color(c));
 export class Town {
   async load(base, skin = base) {
-    const [j, b, map, bump] = await Promise.all([fetch(base + 'town.json').then(r => r.json()), fetch(base + 'town.bin').then(r => r.arrayBuffer()), layers(skin + 'build.webp', 4, 5, 512), layers(skin + 'build-n.webp', 4, 5, 256, { srgb: false, aniso: 2 })]); this.parts = j.list;
+    const get = (n, k) => fetch(base + n).then(r => r[k]()), [j, b, f, c, map, bump] = await Promise.all([get('town.json', 'json'), get('town.bin', 'arrayBuffer'), get('fleet.json', 'json'), get('fleet.bin', 'arrayBuffer'), layers(skin + 'build.webp', 4, 5, 512), layers(skin + 'build-n.webp', 4, 5, 256, { srgb: false, aniso: 2 })]); this.parts = { ...j.list, ...f.list };
     const uniforms = { ...U, uMap: { value: map }, uBump: { value: bump }, uCoats: { value: COATS } }; this.material = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms, vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide }); this.depth = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms, vertexShader: VS, fragmentShader: DEPTH, side: THREE.DoubleSide, colorWrite: false });
-    const index = new Uint32Array(b, j.vertices * 24, j.indices); for (const p of Object.values(j.list)) for (const [s, n] of p.lod) for (let i = s; i < s + n; i++) index[i] += p.v[0]; this.stock = new Stock(corners(b, j.vertices, true), new THREE.BufferAttribute(index, 1), j.list, this.material, this.depth); this.group = this.stock.group; return this;
+    const index = new Uint32Array(j.indices + f.indices); index.set(new Uint32Array(b, j.vertices * 24, j.indices)); index.set(new Uint32Array(c, f.vertices * 24, f.indices), j.indices); for (const p of Object.values(j.list)) for (const [s, n] of p.lod) for (let i = s; i < s + n; i++) index[i] += p.v[0]; /* the ships and the engines come after the houses */ for (const p of Object.values(f.list)) for (const l of p.lod) { l[0] += j.indices; for (let i = l[0]; i < l[0] + l[1]; i++) index[i] += j.vertices + p.v[0]; }
+    this.stock = new Stock(corners([[b, j.vertices], [c, f.vertices]], true), new THREE.BufferAttribute(index, 1), this.parts, this.material, this.depth); this.group = this.stock.group; return this;
   }
   /** How fine: by its size on the screen in points. */
   static lod(px) { return px > 330 ? 0 : px > 96 ? 1 : px > 44 ? 2 : 3; }
