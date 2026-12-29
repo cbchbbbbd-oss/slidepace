@@ -190,6 +190,9 @@ final class RealmUITests: SlidePaceUITestCase {
         sleep(6)
         shot("village-rows")
         press("Attack!")
+        // his adviser may have a word to say first
+        let on = button("Go on anyway")
+        if on.waitForExistence(timeout: 4) { shot("village-adviser"); on.tap() }
         sleep(5)
         shot("village-battle")
         let won = button("Now it is yours")
