@@ -40,6 +40,10 @@ jobs:
         id: golden
         run: '{ node test/golden.mjs && node test/twin.mjs && node test/pairdice.mjs && node test/realmfile.mjs; } 2>&1 | tee "$OUT/logs/golden.log"; exit ${PIPESTATUS[0]}'
 
+      - name: The real page with the calls to prayer
+        continue-on-error: true
+        run: '{ node test/prayer.mjs && node test/prayer-live.mjs "$OUT/logs/prayer-page.html"; } 2>&1 | tee "$OUT/logs/prayer.log"; exit ${PIPESTATUS[0]}'
+
       - name: The program from its source
         id: source
         run: node test/all.mjs 2>&1 | tee "$OUT/logs/source.log"; exit ${PIPESTATUS[0]}
