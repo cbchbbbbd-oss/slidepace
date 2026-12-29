@@ -7,7 +7,7 @@
 :root{--deep:#0c2224;--lac:#143436;--lac2:#1d4648;--brass:#c39a57;--brass2:#e6c889;--line:rgba(195,154,87,.42);--iv:#f6efdf;--iv2:#ebdfc6;--iv3:#d9c8a5;--ink:#2b2117;--ink2:#756348;--red:#a3302b;--red2:#7c211e;--ok:#4c7f3b;--gold:#e9bd55;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#b9cbd6;overscroll-behavior:none}
 #realm{position:fixed;inset:0;font:500 14px/1.35 Ui,system-ui,sans-serif;color:var(--iv);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-variant-numeric:tabular-nums}
-#world{position:absolute;inset:0;touch-action:none;cursor:grab}#world.grab{cursor:grabbing}#world.place{cursor:crosshair}#world canvas{display:block;position:absolute;inset:0}#tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}#ui{position:absolute;inset:0;pointer-events:none}#ui>*{pointer-events:auto}#ui.bare>*:not(.stay){opacity:0!important;pointer-events:none!important}
+#world{position:absolute;inset:0;touch-action:none;cursor:grab}#world.grab{cursor:grabbing}#world.place{cursor:crosshair}#world canvas{display:block;position:absolute;inset:0}#tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}#ui{position:absolute;inset:0;pointer-events:none}#ui>*{pointer-events:auto}#ui.bare>*:not(.stay):not(.veil){opacity:0!important;pointer-events:none!important}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation;text-align:inherit}button:focus-visible{outline:2px solid var(--brass2);outline-offset:2px}img{display:block;-webkit-user-drag:none;pointer-events:none}svg.i{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 h1,h2,h3{font-family:Title;font-weight:700;margin:0;letter-spacing:.02em;line-height:1.15}[dir=rtl] h1,[dir=rtl] h2,[dir=rtl] h3{letter-spacing:0}
 .lac{background:linear-gradient(180deg,#1b4042,#10292b 92%);box-shadow:inset 0 0 0 1px #0a1c1d,inset 0 0 0 2px var(--line),0 10px 28px rgba(4,14,15,.42)}
@@ -132,3 +132,4 @@ h1,h2,h3{font-family:Title;font-weight:700;margin:0;letter-spacing:.02em;line-he
 .shp2{width:min(260px,60%);display:block;margin:4px auto 0}
 .scene h2 .seal,.tx h2 .seal{display:inline-grid;vertical-align:-6px}
 @media (min-width:1000px) and (max-width:1290px){.dock button{width:74px}}
+.medal .f .seal{width:100%!important;height:100%!important;box-shadow:none}
