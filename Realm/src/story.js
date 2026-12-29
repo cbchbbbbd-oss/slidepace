@@ -1,5 +1,5 @@
 // The story: chapters with goals. Every goal is read from the state of the kingdom, so both devices agree. After the last chapter the royal commissions go on for ever.
-import { BUILD, TRADES, TROOPS, BEASTS, GOODS, RANKS, rankAt } from './catalog.js'; import { totals, rank, foodIn, luck, knows, FOES } from './rules.js'; import { skill } from './skills.js';
+import { BUILD, TRADES, TROOPS, BEASTS, GOODS, RANKS, rankAt } from './catalog.js'; import { totals, rank, foodIn, luck, knows, FOES } from './rules.js'; import { skill } from './skills.js'; import { REGIONS } from './catalog.js'; import { SEAGOAL } from './seastory.js';
 const at = (S, kind, level = 1) => { let n = 0; for (const t of S.things.values()) if (t.kind === kind && (t.site ? (t.whole ? 0 : t.level - 1) : t.level) >= level) n++; return n; }, folk = (S, f) => { let n = 0; for (const p of S.people.values()) if (f(p)) n++; return n; };
 /** What can be asked for: how much of it is there, and the words [English, Arabic]. */
 export const GOAL = {
@@ -12,7 +12,7 @@ export const GOAL = {
   men: { n: S => S.men, w: g => ['Soldiers × ' + g.n, 'جنود × ' + g.n], go: () => ['army', 'spear'] },
   def: { n: S => Math.round(totals(S).def), w: g => ['Defence ' + g.n, 'دفاع ' + g.n], go: () => ['army', 'spear'] },
   mood: { n: S => Math.round(S.mood), w: g => ['Happiness ' + g.n + '%', 'رضا الشعب ' + g.n + '%'], go: () => ['book', 'mood'] },
-  regions: { n: S => S.regions.size, w: g => ['Discover ' + (g.n > 1 ? g.n + ' regions' : 'a region'), g.n > 1 ? 'اكتشف ' + g.n + ' مناطق' : 'اكتشف منطقة'], go: () => ['map'] },
+  regions: { n: S => { let n = 0; for (const id of S.regions.keys()) if (!REGIONS[id].isle) n++; return n; }, w: g => ['Discover ' + (g.n > 1 ? g.n + ' regions' : 'a region'), g.n > 1 ? 'اكتشف ' + g.n + ' مناطق' : 'اكتشف منطقة'], go: () => ['map'] },
   wins: { n: S => S.wins + (S.took ?? 0), w: g => [g.n > 1 ? 'Win ' + g.n + ' battles' : 'Win a battle', g.n > 1 ? 'اكسب ' + g.n + ' معارك' : 'اكسب معركة'], go: () => ['army', 'spear'] },
 took: { n: S => S.took ?? 0, w: g => [g.n > 1 ? 'Take ' + g.n + ' villages' : 'Take a village', g.n > 1 ? 'خذ ' + g.n + ' قرى بجيشك' : 'خذ قرية بجيشك'], go: () => ['map'] },
   begin: { n: S => S.skills.size, w: g => ['Choose ' + g.n + ' things to learn', 'اختر ' + g.n + ' ميزات تتعلمها'], go: () => ['learn'] },
@@ -24,6 +24,7 @@ took: { n: S => S.took ?? 0, w: g => [g.n > 1 ? 'Take ' + g.n + ' villages' : 'T
   trades: { n: S => S.traded ?? 0, w: g => [g.n > 1 ? 'Send traders ' + g.n + ' times' : 'Send your own traders', g.n > 1 ? 'أرسل تجّارك ' + g.n + ' مرات' : 'أرسل تجّارك'], go: () => ['book', 'market'] },
   joy: { n: S => Math.round(totals(S).joy), w: g => ['Beauty ' + g.n, 'جمال ' + g.n], go: () => ['build', 'flowers'] },
   rank: { n: S => rank(S), w: g => ['Become a ' + (RANKS[g.n]?.[1] ?? 'greater empire'), 'صِر ' + (RANKS[g.n]?.[2] ?? 'إمبراطورية أكبر')], go: () => ['book', 'kingdom'] },
+  ...SEAGOAL,
   study: { n: (S, g, W) => { let n = 0; const from = Math.floor((S.founded + (S.tz ?? 0) * 60e3) / 864e5); for (const [k, d] of W.days) if (k >= from) n += d.s; return Math.floor(n / 3600); }, w: g => ['Study ' + g.n + ' hours for the kingdom', 'ذاكر ' + g.n + ' ساعة للمملكة'], go: () => ['study'] },
 };
 const G = (k, n, o = {}) => ({ k, n, ...o }), H = (kind, n = 1, level = 1) => ({ k: 'have', kind, n, level });
