@@ -156,7 +156,7 @@ const ACT = {
   /** His word: they attack. */
   fight(S, e) { const q = S.trips.find(x => x.id === e.trip && x.there !== undefined && !x.back); if (q) battle(S, q); }, march2: (S, e) => ACT.march(S, e), bond2: (S, e) => ACT.bond(S, e), grow2: (S, e) => ACT.grow(S, e), bring2: (S, e) => ACT.bring(S, e), recruit: (S, e) => ACT.enlist(S, e),
   /** Or they turn round, and nobody has lost anything but the way. */
-  back(S, e) { const q = S.trips.find(x => x.id === e.trip && !x.back); if (q) { home(S, q); note(S, 'back', q.region); } },
+  back(S, e) { const q = S.trips.find(x => x.id === e.trip && x.kind === 'march' && !x.back); if (q) { home(S, q); note(S, 'back', q.region); } },
   /** Something is to be learned: from now on every hour of study counts for it. What was begun once is taken up again. */
   learn(S, e) { const k = skill(e.skill), x = S.skills.get(e.skill); if (!k || x?.h !== undefined) return; if (x) x.off = false; else S.skills.set(e.skill, { at: e.at, need: k.h * 60, done: 0 }); note(S, 'learn', e.skill); },
   /** Put aside for something else: what has been studied for it stays. */
