@@ -1,0 +1,63 @@
+{
+  "devices" : [
+    {
+      "architecture" : "x86_64",
+      "deviceId" : "A5360472-8044-47C0-95A3-EDC164FA08B6",
+      "deviceName" : "SlidePaceTest",
+      "modelName" : "iPad Pro 13-inch (M4) (16GB)",
+      "osBuildNumber" : "23C54",
+      "osVersion" : "26.2",
+      "platform" : "iOS Simulator"
+    }
+  ],
+  "testNodes" : [
+    {
+      "children" : [
+        {
+          "children" : [
+            {
+              "children" : [
+                {
+                  "children" : [
+                    {
+                      "name" : "Test exceeded execution time allowance of 25 minutes",
+                      "nodeType" : "Failure Message"
+                    },
+                    {
+                      "name" : "Invalid frame dimension (negative or non-finite).",
+                      "nodeType" : "Runtime Warning"
+                    }
+                  ],
+                  "duration" : "25m",
+                  "durationInSeconds" : 1500,
+                  "name" : "testCaptureScreens()",
+                  "nodeIdentifier" : "ScreenshotTests/testCaptureScreens()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/ScreenshotTests/testCaptureScreens",
+                  "nodeType" : "Test Case",
+                  "result" : "Failed"
+                }
+              ],
+              "name" : "ScreenshotTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/ScreenshotTests",
+              "nodeType" : "Test Suite",
+              "result" : "Failed"
+            }
+          ],
+          "name" : "SlidePaceUITests",
+          "nodeIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests",
+          "nodeType" : "UI test bundle",
+          "result" : "Failed"
+        }
+      ],
+      "name" : "SlidePace",
+      "nodeType" : "Test Plan",
+      "result" : "Failed"
+    }
+  ],
+  "testPlanConfigurations" : [
+    {
+      "configurationId" : "1",
+      "configurationName" : "Test Scheme Action"
+    }
+  ]
+}
