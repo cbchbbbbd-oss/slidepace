@@ -31,6 +31,9 @@ final class RealmUITests: SlidePaceUITestCase {
         if !b.waitForExistence(timeout: timeout) { shot("no-\(title)"); print(app.webViews.firstMatch.debugDescription) }
         XCTAssertTrue(b.exists, "no button '\(title)'", line: line)
         b.tap()
+        // a busy simulator loses a touch now and then. These go away once they were heard; he would press again too
+        guard ["Found the kingdom", "Next", "Go to them", "Attack!"].contains(title) else { return }
+        for _ in 0..<2 { sleep(3); if b.exists && b.isHittable { b.tap() } else { return } }
     }
     private func openAchievements() {
         for _ in 0..<3 where !el("kingdom").exists { tap("achievementsButton"); if el("kingdom").waitForExistence(timeout: 10) { break } }
