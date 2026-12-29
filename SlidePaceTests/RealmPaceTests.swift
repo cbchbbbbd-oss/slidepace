@@ -66,6 +66,8 @@ final class RealmPaceTests: XCTestCase {
             to("'samar'", "R.front(R.S.trips.find(q => q.siege).id);"),
             to("'samar'", "R.ui.siegePage(R.S.trips.find(q => q.siege).id);"),
             to("null", "R.map();"),
+            to("null", "R.ui.book('decrees'); R.ui.p_decrees(); if (document.querySelectorAll('.lw').length !== 9) throw new Error('nine decrees');"),
+            to("'ash'", "R.world.view.jump(620, -1050, 420, 0.4);"),
         ])
         XCTAssertNil(r["trouble"]); XCTAssertEqual(r["ships"] as? Int, 6)
     }
