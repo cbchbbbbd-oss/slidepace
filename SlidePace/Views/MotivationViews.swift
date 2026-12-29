@@ -415,7 +415,13 @@ struct WeeklyChallengeCard: View {
             }
             if fills {
                 GeometryReader { g in
-                    if g.size.height >= 92 { WeekBars(days: store.daySeconds(), week: week, goal: goal / 7).padding(.top, 16) }
+                    if g.size.height >= 92 {
+                        VStack(spacing: 14) {
+                            WeekBars(days: store.daySeconds(), week: week, goal: goal / 7)
+                            if g.size.height >= 290 { WeekSubjects(week: week) }
+                        }
+                        .padding(.top, 16)
+                    }
                 }
                 .frame(minHeight: 0, idealHeight: 0, maxHeight: .infinity)
             }
@@ -428,6 +434,39 @@ struct WeeklyChallengeCard: View {
 }
 
 // MARK: Challenges that came in a content pack
+
+/// The subjects of this week, the most studied first, for a card that has been given a lot of room.
+private struct WeekSubjects: View {
+    let week: DateInterval
+    @EnvironmentObject private var store: Store
+
+    var body: some View {
+        let list = store.activeSubjects.map { (subject: $0, seconds: store.seconds(in: week, subjectID: $0.id)) }.sorted { $0.seconds > $1.seconds }.prefix(4)
+        let top = max(list.first?.seconds ?? 0, 1)
+        VStack(spacing: 9) {
+            ForEach(Array(list), id: \.subject.id) { x in
+                let color = Palette.color(store.colorIndex(for: x.subject.id))
+                VStack(spacing: 4) {
+                    HStack(spacing: 7) {
+                        Circle().fill(color).frame(width: 8, height: 8)
+                        Text(verbatim: x.subject.name).lineLimit(1)
+                        Spacer(minLength: 6)
+                        Text(Fmt.duration(x.seconds)).foregroundStyle(.secondary).monospacedDigit()
+                    }
+                    .font(.caption)
+                    GeometryReader { g in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(Color.primary.opacity(0.08))
+                            Capsule().fill(color).frame(width: x.seconds >= 60 ? max(4, g.size.width * x.seconds / top) : 0)
+                        }
+                    }
+                    .frame(height: 4)
+                }
+            }
+        }
+        .accessibilityIdentifier("weekSubjects")
+    }
+}
 
 /// The days of this week as bars, beside what each has to bring.
 private struct WeekBars: View {
