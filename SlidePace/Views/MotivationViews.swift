@@ -443,15 +443,17 @@ private struct WeekSubjects: View {
     @EnvironmentObject private var store: Store
 
     var body: some View {
-        let list = store.activeSubjects.map { (subject: $0, seconds: store.seconds(in: week, subjectID: $0.id)) }.sorted { $0.seconds > $1.seconds }.prefix(4)
+        // general study belongs to it, once there is some
+        let list = (store.activeSubjects.map(\.id) + [Subject.generalID]).map { (id: $0, seconds: store.seconds(in: week, subjectID: $0)) }.filter { $0.id != Subject.generalID || $0.seconds >= 60 }
+            .sorted { $0.seconds > $1.seconds }.prefix(4)
         let top = max(list.first?.seconds ?? 0, 1)
         VStack(spacing: 9) {
-            ForEach(Array(list), id: \.subject.id) { x in
-                let color = Palette.color(store.colorIndex(for: x.subject.id))
+            ForEach(Array(list), id: \.id) { x in
+                let color = Palette.color(store.colorIndex(for: x.id))
                 VStack(spacing: 4) {
                     HStack(spacing: 7) {
                         Circle().fill(color).frame(width: 8, height: 8)
-                        Text(verbatim: x.subject.name).lineLimit(1)
+                        Text(verbatim: store.displayName(x.id)).lineLimit(1)
                         Spacer(minLength: 6)
                         Text(Fmt.duration(x.seconds)).foregroundStyle(.secondary).monospacedDigit()
                     }
