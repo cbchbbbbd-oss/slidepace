@@ -83,7 +83,20 @@ await test('the clock goes on after the program was closed', async s => {
 });
 
 await test('the small window', async s => {
-  await s.tap('#quickStart'); await until(s, () => !!document.querySelector('#study')); await s.tap('#miniButton'); const m = await s.find('/mini.html', 15000); assert.ok(m, 'it opens'); await m.waitForSelector('#miniTime', { timeout: 15000 }); assert.match(await m.$eval('#miniTime', e => e.innerText), /^\d+:\d\d/); await s.wait(400); await m.screenshot({ path: path.join(process.env.SP_SHOTS ?? '/tmp/win', 'mini.png') }); await m.evaluate(() => document.querySelector('#miniToggle').click()); await until(s, () => app.session.engine.paused); await m.evaluate(() => document.querySelector('#miniToggle').click()); await until(s, () => !app.session.engine.paused);
+  await s.tap('#quickStart'); await until(s, () => !!document.querySelector('#study')); // Set privacy before the floating window exists.
+  await s.tap('#miniPrivacy');
+  await until(s, () => app.settings.miniLook.time === false && !app.mini);
+  await s.shot('before-leaving');
+  await s.tap('#miniButton'); const m = await s.find('/mini.html', 15000); assert.ok(m, 'it opens');
+  await m.waitForSelector('#miniTime.dots', { timeout: 15000 });
+  assert.equal(await m.$('#miniTime.dots i').then(items => items.length), 3);
+  assert.doesNotMatch(await m.$eval('.mfbox', e => e.innerText), /\d:\d/);
+  await s.wait(500);
+  await m.screenshot({path: path.join(process.env.SP_SHOTS ?? '/tmp/win','mini-hidden.png')});
+  await m.evaluate(() => document.querySelector('#miniEye').click());
+  await m.waitForFunction(() => /\d:\d\d/.test(document.querySelector('#miniTime').innerText));
+  await until(s, () => document.querySelector('#miniPrivacy')?.getAttribute('aria-pressed') !== 'true');
+  await m.waitForSelector('#miniTime', { timeout: 15000 }); assert.match(await m.$eval('#miniTime', e => e.innerText), /^\d+:\d\d/); await s.wait(400); await m.screenshot({ path: path.join(process.env.SP_SHOTS ?? '/tmp/win', 'mini.png') }); await m.evaluate(() => document.querySelector('#miniToggle').click()); await until(s, () => app.session.engine.paused); await m.evaluate(() => document.querySelector('#miniToggle').click()); await until(s, () => !app.session.engine.paused);
   // time is added from the window itself; the time alone can be hidden, and then nothing gives the end away
   const long = await s.eval(() => app.session.engine.target), press = i => m.evaluate(q => document.querySelector(q).click(), i); await press('#miniMore5'); await until(s, `app.session.engine.target === ${long + 300}`); await press('#miniLonger'); await until(s, `app.session.engine.target === ${long + 1200}`); await press('#miniEye'); await m.waitForSelector('#miniTime.dots'); assert.doesNotMatch(await m.$eval('.mfbox', e => e.innerText), /\d:\d/); assert.equal(await s.eval(() => app.settings.miniLook.time), false); await press('#miniEye'); await m.waitForFunction(() => /\d:\d\d/.test(document.querySelector('#miniTime').innerText));
   // every face says the time, and the window takes its shape
