@@ -128,8 +128,9 @@ await test('the home page: the heatmap he chooses, the streak he sets, everythin
   await openMap(); await s.tap('#heatOnly'); await s.pick('Pathology'); await s.wait(120);
   assert.ok(!await s.page.$('#heatTint')); await homeMap();
   assert.ok(await s.eval(() => document.querySelector('#heatmap').textContent.includes('Pathology')));
-  await s.shot('home-heat'); await openMap(); await s.tap('#heatOnly'); await s.pick('All subjects');
-  await s.tap('#heatTint-theme'); await s.tap('#heatSpan-year'); await homeMap();
+  await s.shot('home-heat'); await openMap();
+  // Keep the selected subject through reload so the sync test checks a non-default value.
+  await s.tap('#heatSpan-year'); await homeMap();
   assert.equal(await set('heatSpan'), 'year'); assert.ok(!await s.page.$('#heatSpan'));
   // everything folds with one tap and stays so
   await s.tap('#foldSubjects'); await until(s, () => !document.querySelector('[id^="row-"]')); await even('subjects folded'); await s.eval(() => document.querySelector('[id^="day-"]').click()); await even('lectures folded'); await s.shot('home-folded'); await s.page.reload(); await s.page.waitForSelector('#subjects'); await s.wait(300); assert.ok(!await s.page.$('[id^="row-"]') && await set('foldToday'), 'still folded'); await s.tap('#foldSubjects'); await s.page.waitForSelector('#row-Pathology'); await even('open again');

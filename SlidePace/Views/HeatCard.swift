@@ -179,49 +179,49 @@ struct HeatCard: View {
         let shown = pick.flatMap { $0 >= heat.range.start && $0 < heat.range.end ? $0 : nil }
         let inner = width - 40
         Card(fills: fills) {
-                if heat.span == .year && heat.subject == nil && !heat.bySubject {
-                    NavigationLink { HeatmapScreen() } label: {
-                        VStack(alignment: .leading, spacing: 14) {
-                            PanelTitle(title: "Heatmap") {
-                                Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
-                            }
-                            MiniYearHeatmap(days: heat.days, goal: heat.goal, color: settings.heatColor, weeks: 26)
-                                .frame(height: 104)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("homeHeatmap")
-                } else {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 10) {
-                    NavigationLink { HeatmapScreen() } label: {
-                        HStack(spacing: 8) {
-                            Text("Heatmap").font(theme.titleFont(21)).foregroundStyle(.primary)
+            if heat.span == .year && heat.subject == nil && !heat.bySubject {
+                NavigationLink { HeatmapScreen() } label: {
+                    VStack(alignment: .leading, spacing: 14) {
+                        PanelTitle(title: "Heatmap") {
                             Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
                         }
-                        .contentShape(Rectangle())
+                        MiniYearHeatmap(days: heat.days, goal: heat.goal, color: settings.heatColor, weeks: 26)
+                            .frame(height: 104)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("homeHeatmap")
-                    Spacer(minLength: 8)
-                    Text(verbatim: heat.subject.map { Lang.line([$0.name, heat.title]) } ?? heat.title).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
-                        .accessibilityIdentifier("heatCardTitle")
+                    .contentShape(Rectangle())
                 }
-                switch heat.look {
-                case .month where inner >= 560:
-                    HStack(alignment: .center, spacing: 26) {
-                        grid(heat, inner: inner).frame(width: inner * 0.62)
-                        HeatSum(heat: heat, tall: true)
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("homeHeatmap")
+            } else {
+                VStack(alignment: .leading, spacing: 14) {
+                    HStack(spacing: 10) {
+                        NavigationLink { HeatmapScreen() } label: {
+                            HStack(spacing: 8) {
+                                Text("Heatmap").font(theme.titleFont(21)).foregroundStyle(.primary)
+                                Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("homeHeatmap")
+                        Spacer(minLength: 8)
+                        Text(verbatim: heat.subject.map { Lang.line([$0.name, heat.title]) } ?? heat.title).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                            .accessibilityIdentifier("heatCardTitle")
                     }
-                    .fixedSize(horizontal: false, vertical: true).frame(maxHeight: fills ? .infinity : nil)
-                default:
-                    grid(heat, inner: inner).fixedSize(horizontal: false, vertical: true).frame(maxHeight: fills ? .infinity : nil)
-                    if shown == nil { HeatSum(heat: heat, tall: false) }
+                    switch heat.look {
+                    case .month where inner >= 560:
+                        HStack(alignment: .center, spacing: 26) {
+                            grid(heat, inner: inner).frame(width: inner * 0.62)
+                            HeatSum(heat: heat, tall: true)
+                        }
+                        .fixedSize(horizontal: false, vertical: true).frame(maxHeight: fills ? .infinity : nil)
+                    default:
+                        grid(heat, inner: inner).fixedSize(horizontal: false, vertical: true).frame(maxHeight: fills ? .infinity : nil)
+                        if shown == nil { HeatSum(heat: heat, tall: false) }
+                    }
+                    if let shown { DayLine(day: shown, heat: heat) { withAnimation(.snappy(duration: 0.2)) { pick = nil } } }
                 }
-                if let shown { DayLine(day: shown, heat: heat) { withAnimation(.snappy(duration: 0.2)) { pick = nil } } }
             }
-                }
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("heatCard")
