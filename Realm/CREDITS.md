@@ -12,3 +12,5 @@ The game itself (rules, pictures of the land, light, water, people at work, hous
 | Cinzel, Reem Kufi, Alexandria, and the book faces of SlidePace | their designers | SIL Open Font License 1.1 |
 
 Everything that is not in this table, among it the oud, the flute and the drum, was made by the scripts in `build/`.
+
+The three islands over the sea, their paper maps, the seven ships, the siege engines, the harbour and the rock of the cliffs were made by the scripts in `isles/`. The faces of the people over there are pictures of the game itself, taken by `bench/bake.mjs`.
