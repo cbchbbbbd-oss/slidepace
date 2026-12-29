@@ -87,13 +87,13 @@ in vec3 vW; out vec4 o; uniform sampler2DArray uG; uniform vec3 uAvg[8];
 // what lies below is only read where it shows: most points of the picture are plain meadow
 float Det,L0; vec3 tex(int k,vec2 p,float s){ return Det>.985?uAvg[k]:mix(textureLod(uG,vec3(p/s,float(k)),L0-log2(s)).rgb,uAvg[k],Det); }
 float wave(int k,vec2 p,float s){ return dot(textureLod(uG,vec3(p/s,float(k)),L0-log2(s)).rgb,vec3(.3,.55,.15))/dot(uAvg[k],vec3(.3,.55,.15)); }
-void main(){ vec2 p=vW.xz; vec4 m=unknown(vW,uFar>.02?high(p):vW.y); if(m.a>.995){ o=vec4(film(m.rgb),1.); return; } vec3 ax=dFdx(vW),ay=dFdy(vW); float fw=sqrt(length(ax)*length(ay)); L0=log2(512.*max(fw,1e-4))-.05; Det=smoothstep(.05,.36,fw);
+void main(){ vec2 p=vW.xz; vec4 m=unknown(vW,uFar>.02?high(p):vW.y); if(m.a>.995){ o=vec4(film(m.rgb),1.); return; } vec3 ax=dFdx(vW),ay=dFdy(vW); float fw=sqrt(length(ax)*length(ay)); L0=log2(512.*max(fw,1e-4)); Det=smoothstep(.05,.36,fw);
   vec4 nn=slope(p); vec3 n; n.xz=nn.rg*2.-1.004; n.y=sqrt(max(.04,1.-dot(n.xz,n.xz))); n=normalize(n); float ao=nn.b, h=uFar>.02?high(p):vW.y; if(uFar>.02&&h<-.03){ o=vec4(film(mix(air(sea(p,-h),vW),m.rgb,m.a)),1.); return; } vec4 pt=painted(p), sp=texture(uS,((p+2048.)*.25+.5)/1024.);
   float big=texture(uCloud,p*.0045).r*.55+texture(uCloud,mat2(.78,.62,-.62,.78)*p*.0027+.37).r*.45, mid=texture(uCloud,p*.019+.2).r, fine=texture(uCloud,p*.11).r, wide=texture(uCloud,p*.0011+.4).r;
   float sand=sp.g, ash=sp.b, wet=min(1.,sp.a*2.08)*step(sp.a,.5), lava=clamp((sp.a-.5)*2.,0.,1.);
   // meadow: deep green in the hollows and near water, straw on dry rises, and something to see at every distance
-  mid=mix(mid,texture(uCloud,mat2(.55,.83,-.83,.55)*p*.0071+.6).r,uFar*.85); float hollow=clamp((1.-ao)*2.2+smoothstep(4.5,1.2,h)*.5,0.,1.), dry=smoothstep(.47,.68,big*.66+mid*.40-.03-hollow*.10); vec3 g=tex(0,p,5.5); if(Det<.9) g=mix(g,tex(0,p.yx*.83+3.1,7.3),.35); vec3 md=tex(1,p,6.5), c=mix(g,md,dry*.9);
-  float m1=wave(0,p.yx,21.), m2=texture(uCloud,p*mat2(.8,.6,-.6,.8)*.043).r*.5+texture(uCloud,p*.097+.31).r*.32+texture(uCloud,p.yx*.21+.7).r*.18; c*=mix(1.,m1,.42*smoothstep(.02,.16,fw)*smoothstep(.40,.18,fw))*mix(.70+.68*smoothstep(.22,.78,m2),1.04,uFar*.75);
+  if(uFar>.01) mid=mix(mid,texture(uCloud,mat2(.55,.83,-.83,.55)*p*.0071+.6).r,uFar*.85); float hollow=clamp((1.-ao)*2.2+smoothstep(4.5,1.2,h)*.5,0.,1.), dry=smoothstep(.47,.68,big*.66+mid*.40-.03-hollow*.10); vec3 g=tex(0,p,5.5); if(Det<.9) g=mix(g,tex(0,p.yx*.83+3.1,7.3),.35); vec3 md=tex(1,p,6.5), c=mix(g,md,dry*.9);
+  float m1=fw>.02&&fw<.40?wave(0,p.yx,21.):1., m2=texture(uCloud,p*mat2(.8,.6,-.6,.8)*.043).r*.5+texture(uCloud,p*.097+.31).r*.32+texture(uCloud,p.yx*.21+.7).r*.18; c*=mix(1.,m1,.42*smoothstep(.02,.16,fw)*smoothstep(.40,.18,fw))*mix(.70+.68*smoothstep(.22,.78,m2),1.04,uFar*.75);
   c*=mix(vec3(.74,.86,.72),vec3(1.14,1.05,.90),mid); c=mix(c,c*vec3(1.12,.97,.70),smoothstep(.42,.72,big)*.55); c*=mix(vec3(.84,.93,.90),vec3(1.10,1.02,.90),wide); c=mix(vec3(dot(c,vec3(.30,.55,.15))),c,.80-.10*uFar)*mix(1.10,.96,uFar);
   float br=(fine-.5)*.5+(dot(c,vec3(.33))-.08)*1.1;                                             // the stronger blade wins at the rim: hard, painted borders
   float wob=((mid-.5)*.42+(big-.5)*.36)*smoothstep(.0,.25,sand);
