@@ -1,0 +1,1908 @@
+Command line invocation:
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project SlidePace.xcodeproj -scheme SlidePace -destination id=20C0B6B3-F134-4738-905B-34C96C91B40D -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:SlidePaceTests" "-only-testing:SlidePaceUITests/RealmUITests" -test-timeouts-enabled YES -default-test-execution-time-allowance 2400 -maximum-test-execution-time-allowance 2700 -resultBundlePath /Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+Writing result bundle at path:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:20C0B6B3-F134-4738-905B-34C96C91B40D, OS:26.2, name:SlidePaceTest }
+{ platform:iOS Simulator, arch:x86_64, id:20C0B6B3-F134-4738-905B-34C96C91B40D, OS:26.2, name:SlidePaceTest }
+2026-12-29 07:21:09.985240+0000 SlidePace[17447:50590] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-29 07:21:09.986400+0000 SlidePace[17447:50590] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-29 07:21:10.325466+0000 SlidePace[17447:50590] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-29 07:21:10.386839+0000 SlidePace[17447:50590] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-29 07:21:10.387626+0000 SlidePace[17447:50590] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-29 07:21:10.395643+0000 SlidePace[17447:50590] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-29 07:21:10.517983+0000 SlidePace[17447:50590] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-29 07:21:10.518457+0000 SlidePace[17447:50590] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-29 07:21:10.523524+0000 SlidePace[17447:50590] [SwiftUI] Invalid frame dimension (negative or non-finite).
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+2026-12-29 07:21:11.011666+0000 SlidePace[17447:50590] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-29 07:21:11.011990+0000 SlidePace[17447:50590] Errors found! Invalidating cache...
+2026-12-29 07:21:11.511407+0000 SlidePace[17447:50590] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-29 07:21:11.511784+0000 SlidePace[17447:50590] Errors found! Invalidating cache...
+2026-12-29 07:21:11.543026+0000 SlidePace[17447:50590] [error] building pipeline primitive_color-faba5ca8feba4 took 0.531242 seconds
+Test Suite 'All tests' started at 2026-12-29 07:21:17.343.
+Test Suite 'SlidePaceTests.xctest' started at 2026-12-29 07:21:17.344.
+Test Suite 'CardPictureTests' started at 2026-12-29 07:21:17.344.
+Test Case '-[SlidePaceTests.CardPictureTests testEveryPictureFitsOnTheCard]' started.
+Test Case '-[SlidePaceTests.CardPictureTests testEveryPictureFitsOnTheCard]' passed (0.317 seconds).
+Test Case '-[SlidePaceTests.CardPictureTests testEveryWorldBehindTheCardFits]' started.
+Test Case '-[SlidePaceTests.CardPictureTests testEveryWorldBehindTheCardFits]' passed (0.014 seconds).
+Test Suite 'CardPictureTests' passed at 2026-12-29 07:21:17.677.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.331 (0.332) seconds
+Test Suite 'CountdownTests' started at 2026-12-29 07:21:17.677.
+Test Case '-[SlidePaceTests.CountdownTests testAFullThreeHourCountdownIsAMarathonAndAShortOneIsNot]' started.
+Test Case '-[SlidePaceTests.CountdownTests testAFullThreeHourCountdownIsAMarathonAndAShortOneIsNot]' passed (0.027 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testASessionGoesOnAfterTheAppWasClosed]' started.
+2026-12-29 07:21:17.903456+0000 SlidePace[17447:50590] [plugin] AddInstanceForFactory: No factory registered for id <CFUUID 0x6000006e5360> F8BB1C28-BAE8-11D6-9C31-00039315CD46
+Test Case '-[SlidePaceTests.CountdownTests testASessionGoesOnAfterTheAppWasClosed]' passed (0.392 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testAStopwatchAsksAboutTheTimeItWasClosed]' started.
+2026-12-29 07:21:18.106515+0000 SlidePace[17447:51635] [availability] Failed to get or decode unavailable reasons
+Test Case '-[SlidePaceTests.CountdownTests testAStopwatchAsksAboutTheTimeItWasClosed]' passed (0.035 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testButtonsOutsideTheAppReachTheSession]' started.
+2026-12-29 07:21:18.144702+0000 SlidePace[17447:51635] [Common] -[PGPictureInPictureProxy (0x103730f30) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x600003307480> connection to service with pid 2285 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process.}
+Test Case '-[SlidePaceTests.CountdownTests testButtonsOutsideTheAppReachTheSession]' passed (0.061 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testCountdownRunsToZeroRingsOnceAndStandsStill]' started.
+Test Case '-[SlidePaceTests.CountdownTests testCountdownRunsToZeroRingsOnceAndStandsStill]' passed (0.003 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testCountdownsSurviveTheLogTheBackupAndSanad]' started.
+Test Case '-[SlidePaceTests.CountdownTests testCountdownsSurviveTheLogTheBackupAndSanad]' passed (0.031 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testEveryChallengeCanBeWonAndHasWordsAndAPicture]' started.
+Test Case '-[SlidePaceTests.CountdownTests testEveryChallengeCanBeWonAndHasWordsAndAPicture]' passed (0.012 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testFifteenMoreMinutesFromTheCard]' started.
+2026-12-29 07:21:18.351252+0000 SlidePace[17447:51647] [Common] -[PGPictureInPictureProxy (0x10414e010) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x600003303ca0> connection to service with pid 2285 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process.}
+2026-12-29 07:21:18.519913+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1755  ReadPListFile: unable to open stream for LoudnessManager plist
+2026-12-29 07:21:18.520040+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1261  GetHardwarePlatformKey: cannot get acoustic ID
+2026-12-29 07:21:18.520111+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:21:18.520180+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.CountdownTests testFifteenMoreMinutesFromTheCard]' passed (0.390 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testLengthsStayBetweenFiveMinutesAndThreeHours]' started.
+Test Case '-[SlidePaceTests.CountdownTests testLengthsStayBetweenFiveMinutesAndThreeHours]' passed (0.004 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testMakingItLongerKeepsWhatWasReached]' started.
+Test Case '-[SlidePaceTests.CountdownTests testMakingItLongerKeepsWhatWasReached]' passed (0.003 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testPausingMovesTheBellAndStoppingEarlyIsRemembered]' started.
+Test Case '-[SlidePaceTests.CountdownTests testPausingMovesTheBellAndStoppingEarlyIsRemembered]' passed (0.003 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testStoppingEarlyCountsAsTimeButEarnsNothing]' started.
+Test Case '-[SlidePaceTests.CountdownTests testStoppingEarlyCountsAsTimeButEarnsNothing]' passed (0.009 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testStudyWithoutASubjectAndChoosingOneAtTheEnd]' started.
+2026-12-29 07:21:18.711777+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:21:18.711883+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.CountdownTests testStudyWithoutASubjectAndChoosingOneAtTheEnd]' passed (0.135 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testTheBellRingsUnlessMutedOrLate]' started.
+2026-12-29 07:21:18.841403+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:21:18.841509+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.CountdownTests testTheBellRingsUnlessMutedOrLate]' passed (0.133 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testTheCardFitsInEveryState]' started.
+2026-12-29 07:21:19.158274+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<CircularUIKitProgressView>.
+2026-12-29 07:21:19.667403+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<CircularUIKitProgressView>.
+2026-12-29 07:21:19.734745+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<CircularUIKitProgressView>.
+2026-12-29 07:21:20.064084+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<CircularUIKitProgressView>.
+2026-12-29 07:21:20.105532+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<CircularUIKitProgressView>.
+2026-12-29 07:21:20.144679+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<CircularUIKitProgressView>.
+2026-12-29 07:21:20.403677+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<CircularUIKitProgressView>.
+2026-12-29 07:21:20.441921+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<CircularUIKitProgressView>.
+2026-12-29 07:21:20.484318+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<CircularUIKitProgressView>.
+Test Case '-[SlidePaceTests.CountdownTests testTheCardFitsInEveryState]' passed (1.597 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testTheCardSaysWhereYouStand]' started.
+Test Case '-[SlidePaceTests.CountdownTests testTheCardSaysWhereYouStand]' passed (0.009 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testTheDayIsSharedBetweenSubjectsAndSplitAtMidnight]' started.
+Test Case '-[SlidePaceTests.CountdownTests testTheDayIsSharedBetweenSubjectsAndSplitAtMidnight]' passed (0.009 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testTheFloatingWindowKnowsTheCountdown]' started.
+Test Case '-[SlidePaceTests.CountdownTests testTheFloatingWindowKnowsTheCountdown]' passed (0.027 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testTheFloatingWindowStaysOffUntilAskedFor]' started.
+Test Case '-[SlidePaceTests.CountdownTests testTheFloatingWindowStaysOffUntilAskedFor]' passed (0.027 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testTheMinuteClockMovesByItself]' started.
+2026-12-29 07:21:20.606411+0000 SlidePace[17447:51967] [Common] -[PGPictureInPictureProxy (0x10af81b00) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x60000331a800> connection to service with pid 2285 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process.}
+Test Case '-[SlidePaceTests.CountdownTests testTheMinuteClockMovesByItself]' passed (0.662 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testTheMinuteClockMovesOnlyWhenTheMinuteIsAnotherOne]' started.
+Test Case '-[SlidePaceTests.CountdownTests testTheMinuteClockMovesOnlyWhenTheMinuteIsAnotherOne]' passed (0.004 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testTheNewPanelsInNarrowWindows]' started.
+2026-12-29 07:21:21.359874+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of UIButton.
+2026-12-29 07:21:21.360529+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of UIButton.
+2026-12-29 07:21:21.891621+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of UIButton.
+2026-12-29 07:21:21.892229+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of UIButton.
+2026-12-29 07:21:21.979175+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of UIButton.
+2026-12-29 07:21:21.979718+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of UIButton.
+2026-12-29 07:21:22.160982+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of UIButton.
+2026-12-29 07:21:22.161512+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of UIButton.
+Test Case '-[SlidePaceTests.CountdownTests testTheNewPanelsInNarrowWindows]' passed (0.967 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testTheSameDayAlwaysGivesTheSameChallenges]' started.
+Test Case '-[SlidePaceTests.CountdownTests testTheSameDayAlwaysGivesTheSameChallenges]' passed (0.004 seconds).
+Test Case '-[SlidePaceTests.CountdownTests testWinningEveryChallengeGivesTheCrown]' started.
+Test Case '-[SlidePaceTests.CountdownTests testWinningEveryChallengeGivesTheCrown]' passed (0.033 seconds).
+Test Suite 'CountdownTests' passed at 2026-12-29 07:21:22.265.
+	 Executed 24 tests, with 0 failures (0 unexpected) in 4.578 (4.588) seconds
+Test Suite 'EngineTests' started at 2026-12-29 07:21:22.265.
+Test Case '-[SlidePaceTests.EngineTests testAccidentalDoubleTapIsIgnored]' started.
+Test Case '-[SlidePaceTests.EngineTests testAccidentalDoubleTapIsIgnored]' passed (0.001 seconds).
+Test Case '-[SlidePaceTests.EngineTests testAlertFiresExactlyOnceWhenSlideTimeIsUp]' started.
+Test Case '-[SlidePaceTests.EngineTests testAlertFiresExactlyOnceWhenSlideTimeIsUp]' passed (0.001 seconds).
+Test Case '-[SlidePaceTests.EngineTests testCountdownStartsAtTargetAndCountsDown]' started.
+Test Case '-[SlidePaceTests.EngineTests testCountdownStartsAtTargetAndCountsDown]' passed (0.000 seconds).
+Test Case '-[SlidePaceTests.EngineTests testFinishKeepsLastSlideOnlyIfItWasReallyStudied]' started.
+Test Case '-[SlidePaceTests.EngineTests testFinishKeepsLastSlideOnlyIfItWasReallyStudied]' passed (0.001 seconds).
+Test Case '-[SlidePaceTests.EngineTests testFormatting]' started.
+Test Case '-[SlidePaceTests.EngineTests testFormatting]' passed (0.001 seconds).
+Test Case '-[SlidePaceTests.EngineTests testLoweringTargetBelowElapsedDoesNotBeepButShowsOvertime]' started.
+Test Case '-[SlidePaceTests.EngineTests testLoweringTargetBelowElapsedDoesNotBeepButShowsOvertime]' passed (0.001 seconds).
+Test Case '-[SlidePaceTests.EngineTests testPausedSessionNeverAlerts]' started.
+Test Case '-[SlidePaceTests.EngineTests testPausedSessionNeverAlerts]' passed (0.001 seconds).
+Test Case '-[SlidePaceTests.EngineTests testPauseStopsTheClockAndTapResumes]' started.
+Test Case '-[SlidePaceTests.EngineTests testPauseStopsTheClockAndTapResumes]' passed (0.001 seconds).
+Test Case '-[SlidePaceTests.EngineTests testRepeatReminderWhileOver]' started.
+Test Case '-[SlidePaceTests.EngineTests testRepeatReminderWhileOver]' passed (0.001 seconds).
+Test Case '-[SlidePaceTests.EngineTests testSnapshotTurnsIntoRecoveredSession]' started.
+Test Case '-[SlidePaceTests.EngineTests testSnapshotTurnsIntoRecoveredSession]' passed (0.001 seconds).
+Test Case '-[SlidePaceTests.EngineTests testTapRecordsSlideAndRestartsTimer]' started.
+Test Case '-[SlidePaceTests.EngineTests testTapRecordsSlideAndRestartsTimer]' passed (0.001 seconds).
+Test Case '-[SlidePaceTests.EngineTests testTargetIsClampedToQuarterMinutes]' started.
+Test Case '-[SlidePaceTests.EngineTests testTargetIsClampedToQuarterMinutes]' passed (0.000 seconds).
+Test Case '-[SlidePaceTests.EngineTests testUndoRestoresPreviousSlideWithoutBeepingAgain]' started.
+Test Case '-[SlidePaceTests.EngineTests testUndoRestoresPreviousSlideWithoutBeepingAgain]' passed (0.001 seconds).
+Test Case '-[SlidePaceTests.EngineTests testUndoToASlideThatRanOverWithoutBeepingBeepsOnce]' started.
+Test Case '-[SlidePaceTests.EngineTests testUndoToASlideThatRanOverWithoutBeepingBeepsOnce]' passed (0.001 seconds).
+Test Suite 'EngineTests' passed at 2026-12-29 07:21:22.278.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.009 (0.013) seconds
+Test Suite 'FeatTests' started at 2026-12-29 07:21:22.281.
+Test Case '-[SlidePaceTests.FeatTests testBothSetsHoldEveryPicture]' started.
+Test Case '-[SlidePaceTests.FeatTests testBothSetsHoldEveryPicture]' passed (0.086 seconds).
+Test Case '-[SlidePaceTests.FeatTests testEachOneCanBeWon]' started.
+Test Case '-[SlidePaceTests.FeatTests testEachOneCanBeWon]' passed (0.084 seconds).
+Test Case '-[SlidePaceTests.FeatTests testLecturesExamsAndThePile]' started.
+Test Case '-[SlidePaceTests.FeatTests testLecturesExamsAndThePile]' passed (0.077 seconds).
+Test Case '-[SlidePaceTests.FeatTests testOneSettingChangesEveryPicture]' started.
+Test Case '-[SlidePaceTests.FeatTests testOneSettingChangesEveryPicture]' passed (0.021 seconds).
+Test Case '-[SlidePaceTests.FeatTests testYearsFromForestWinNothing]' started.
+Test Case '-[SlidePaceTests.FeatTests testYearsFromForestWinNothing]' passed (0.043 seconds).
+Test Suite 'FeatTests' passed at 2026-12-29 07:21:22.594.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.311 (0.313) seconds
+Test Suite 'FloatingTests' started at 2026-12-29 07:21:22.595.
+Test Case '-[SlidePaceTests.FloatingTests testFrameRendersAtFloatingSizeWithVisibleContent]' started.
+Test Case '-[SlidePaceTests.FloatingTests testFrameRendersAtFloatingSizeWithVisibleContent]' passed (0.105 seconds).
+Test Case '-[SlidePaceTests.FloatingTests testPlaybackDelegateAnswers]' started.
+Test Case '-[SlidePaceTests.FloatingTests testPlaybackDelegateAnswers]' passed (0.014 seconds).
+Test Case '-[SlidePaceTests.FloatingTests testWindowPlayPauseButtonMeansNextSlideOrResume]' started.
+Test Case '-[SlidePaceTests.FloatingTests testWindowPlayPauseButtonMeansNextSlideOrResume]' passed (0.018 seconds).
+Test Suite 'FloatingTests' passed at 2026-12-29 07:21:22.732.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.136 (0.137) seconds
+Test Suite 'ForestTests' started at 2026-12-29 07:21:22.732.
+Test Case '-[SlidePaceTests.ForestTests testAnAnswerCutShortIsCompletedPieceByPiece]' started.
+2026-12-29 07:21:22.744188+0000 SlidePace[17447:51647] [Common] -[PGPictureInPictureProxy (0x10ae26780) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x600003344320> connection to service with pid 2285 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process.}
+Test Case '-[SlidePaceTests.ForestTests testAnAnswerCutShortIsCompletedPieceByPiece]' passed (1.072 seconds).
+Test Case '-[SlidePaceTests.ForestTests testARealGapIsSaidPlainly]' started.
+Test Case '-[SlidePaceTests.ForestTests testARealGapIsSaidPlainly]' passed (0.179 seconds).
+Test Case '-[SlidePaceTests.ForestTests testATreeSentBeforeTheConnectionDroppedIsNotSentAgain]' started.
+Test Case '-[SlidePaceTests.ForestTests testATreeSentBeforeTheConnectionDroppedIsNotSentAgain]' passed (0.042 seconds).
+Test Case '-[SlidePaceTests.ForestTests testForestPageAnswers]' started.
+Test Case '-[SlidePaceTests.ForestTests testForestPageAnswers]' passed (0.012 seconds).
+Test Case '-[SlidePaceTests.ForestTests testLongSessionsGrowSeveralTreesAndNothingIsMissing]' started.
+Test Case '-[SlidePaceTests.ForestTests testLongSessionsGrowSeveralTreesAndNothingIsMissing]' passed (0.087 seconds).
+Test Case '-[SlidePaceTests.ForestTests testNewSessionsArePlantedWithTagAndSplitIntoTwoHourTrees]' started.
+Test Case '-[SlidePaceTests.ForestTests testNewSessionsArePlantedWithTagAndSplitIntoTwoHourTrees]' passed (0.044 seconds).
+Test Case '-[SlidePaceTests.ForestTests testSameHourInBothAppsCountsOnce]' started.
+Test Case '-[SlidePaceTests.ForestTests testSameHourInBothAppsCountsOnce]' passed (0.044 seconds).
+Test Case '-[SlidePaceTests.ForestTests testShortSessionsOfADayBecomeOneTree]' started.
+Test Case '-[SlidePaceTests.ForestTests testShortSessionsOfADayBecomeOneTree]' passed (0.049 seconds).
+Test Case '-[SlidePaceTests.ForestTests testSignInImportsHistoryOnceAndMapsTags]' started.
+Test Case '-[SlidePaceTests.ForestTests testSignInImportsHistoryOnceAndMapsTags]' passed (0.063 seconds).
+Test Case '-[SlidePaceTests.ForestTests testSignInOnForestsPageRenewsItsPass]' started.
+Test Case '-[SlidePaceTests.ForestTests testSignInOnForestsPageRenewsItsPass]' passed (0.056 seconds).
+Test Case '-[SlidePaceTests.ForestTests testTokenParsing]' started.
+Test Case '-[SlidePaceTests.ForestTests testTokenParsing]' passed (0.009 seconds).
+Test Case '-[SlidePaceTests.ForestTests testWrongPasswordIsRefused]' started.
+Test Case '-[SlidePaceTests.ForestTests testWrongPasswordIsRefused]' passed (0.011 seconds).
+Test Suite 'ForestTests' passed at 2026-12-29 07:21:24.407.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 1.669 (1.675) seconds
+Test Suite 'LaptopTests' started at 2026-12-29 07:21:24.407.
+Test Case '-[SlidePaceTests.LaptopTests testTheFileOfTheLaptopIsUnderstood]' started.
+Test Case '-[SlidePaceTests.LaptopTests testTheFileOfTheLaptopIsUnderstood]' passed (0.341 seconds).
+Test Case '-[SlidePaceTests.LaptopTests testTheLaptopCountsTheSame]' started.
+Test Case '-[SlidePaceTests.LaptopTests testTheLaptopCountsTheSame]' passed (0.257 seconds).
+Test Case '-[SlidePaceTests.LaptopTests testTheSquareForTheLaptop]' started.
+2026-12-29 07:21:25.129938+0000 SlidePace[17447:50590] The filter 'CIPortraitEffectSpillCorrection' is not implemented in the bundle at /Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreImage/PortraitFilters.cifilter.
+Test Case '-[SlidePaceTests.LaptopTests testTheSquareForTheLaptop]' passed (0.663 seconds).
+Test Suite 'LaptopTests' passed at 2026-12-29 07:21:25.670.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 1.261 (1.262) seconds
+Test Suite 'LayoutRenderTests' started at 2026-12-29 07:21:25.670.
+Test Case '-[SlidePaceTests.LayoutRenderTests testFullScreen]' started.
+2026-12-29 07:21:25.967762+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<LiveWorld>.
+2026-12-29 07:21:25.971839+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<FloatingPreview>.
+Test Case '-[SlidePaceTests.LayoutRenderTests testFullScreen]' passed (0.750 seconds).
+Test Case '-[SlidePaceTests.LayoutRenderTests testFullScreenLandscape]' started.
+2026-12-29 07:21:26.493160+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<LiveWorld>.
+2026-12-29 07:21:26.493604+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<FloatingPreview>.
+Test Case '-[SlidePaceTests.LayoutRenderTests testFullScreenLandscape]' passed (0.342 seconds).
+Test Case '-[SlidePaceTests.LayoutRenderTests testNarrowWindow]' started.
+2026-12-29 07:21:26.821253+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<LiveWorld>.
+2026-12-29 07:21:26.822242+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<FloatingPreview>.
+Test Case '-[SlidePaceTests.LayoutRenderTests testNarrowWindow]' passed (0.157 seconds).
+Test Case '-[SlidePaceTests.LayoutRenderTests testSlideOverWidth]' started.
+2026-12-29 07:21:26.980937+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<LiveWorld>.
+2026-12-29 07:21:26.981629+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<FloatingPreview>.
+Test Case '-[SlidePaceTests.LayoutRenderTests testSlideOverWidth]' passed (0.132 seconds).
+Test Suite 'LayoutRenderTests' passed at 2026-12-29 07:21:27.053.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 1.381 (1.384) seconds
+Test Suite 'LibraryTests' started at 2026-12-29 07:21:27.054.
+Test Case '-[SlidePaceTests.LibraryTests testACoverOfYourOwn]' started.
+2026-12-29 07:21:27.056778+0000 SlidePace[17447:52571] [Common] -[PGPictureInPictureProxy (0x1041b9820) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x6000033373e0> connection to service with pid 2285 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process.}
+2026-12-29 07:21:27.063277+0000 SlidePace[17447:52571] [Common] -[PGPictureInPictureProxy (0x104165140) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x600003337700> connection to service with pid 2285 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process.}
+Test Case '-[SlidePaceTests.LibraryTests testACoverOfYourOwn]' passed (0.129 seconds).
+Test Case '-[SlidePaceTests.LibraryTests testANewChapterIsShownUntilItIsRead]' started.
+Test Case '-[SlidePaceTests.LibraryTests testANewChapterIsShownUntilItIsRead]' passed (0.016 seconds).
+Test Case '-[SlidePaceTests.LibraryTests testEveryBookHasANameOfItsOwn]' started.
+Test Case '-[SlidePaceTests.LibraryTests testEveryBookHasANameOfItsOwn]' passed (0.026 seconds).
+Test Case '-[SlidePaceTests.LibraryTests testItRingsOnMondayAndOnTheFirst]' started.
+Test Case '-[SlidePaceTests.LibraryTests testItRingsOnMondayAndOnTheFirst]' passed (0.030 seconds).
+Test Case '-[SlidePaceTests.LibraryTests testOnlyWhatWasStudiedSinceDecemberGoesIn]' started.
+Test Case '-[SlidePaceTests.LibraryTests testOnlyWhatWasStudiedSinceDecemberGoesIn]' passed (0.026 seconds).
+Test Case '-[SlidePaceTests.LibraryTests testTheFirstBookIsDecember2026AndEveryWeekIsAChapter]' started.
+Test Case '-[SlidePaceTests.LibraryTests testTheFirstBookIsDecember2026AndEveryWeekIsAChapter]' passed (0.013 seconds).
+Test Case '-[SlidePaceTests.LibraryTests testThePagesGetTheirFilesAndNothingElse]' started.
+Test Case '-[SlidePaceTests.LibraryTests testThePagesGetTheirFilesAndNothingElse]' passed (0.019 seconds).
+Test Case '-[SlidePaceTests.LibraryTests testTheSmallCovers]' started.
+Test Case '-[SlidePaceTests.LibraryTests testTheSmallCovers]' passed (2.971 seconds).
+Test Case '-[SlidePaceTests.LibraryTests testTheWholeLibraryRuns]' started.
+2026-12-29 07:21:30.983953+0000 SlidePace[17447:51635] [default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: 7E4EF3F0-7E87-4C89-9D40-20DC745ACF7F])
+2026-12-29 07:21:32.466179+0000 SlidePace[17447:50590] [ResourceLoadStatistics] Failed to request storage access quirks from WebPrivacy.
+2026-12-29 07:21:32.466779+0000 SlidePace[17447:50590] [ResourceLoadStatistics] Failed to request known fingerprinting scripts from WebPrivacy: Error Domain=WebPrivacyErrorDomain Code=1001 "List data not found" UserInfo={NSLocalizedDescription=List data not found}
+2026-12-29 07:21:32.466868+0000 SlidePace[17447:50590] [ResourceLoadStatistics] Failed to request query parameters from WebPrivacy.
+2026-12-29 07:21:32.472659+0000 SlidePace[17447:50590] [ResourceLoadStatistics] Failed to request storage access user agent string quirks from WebPrivacy.
+2026-12-29 07:21:32.479519+0000 SlidePace[17447:54381] [ResourceLoadStatistics] WebContent[18831] Unable to filter tracking query parameters (missing data)
+2026-12-29 07:21:35.246060+0000 SlidePace[17447:54381] [ResourceLoadStatistics] WebContent[18831] Unable to hide query parameters from script (missing data)
+2026-12-29 07:21:35.263732+0000 SlidePace[17447:50590] [ResourceLoadStatistics] Failed to request allowed query parameters from WebPrivacy.
+2026-12-29 07:21:35.732666+0000 SlidePace[17447:50590] [ResourceLoadStatistics] Failed to request restricted opener domains from WebPrivacy
+2026-12-29 07:21:35.932625+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[18831] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:21:35.933328+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[18831] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:21:35.933552+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[18831] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:21:35.933742+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[18831] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:21:35.933924+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[18831] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:21:35.934097+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[18831] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:21:35.935275+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[18831] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:21:35.935349+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[18831] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:21:35.935878+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[18831] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:21:35.936195+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[18831] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:21:35.936544+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[18831] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:21:35.936740+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[18831] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:21:41.540359+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[18831] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:21:55.876885+0000 SlidePace[17447:52493] [AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 07:21:56.584607+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:21:56.585054+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:21:56.595792+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:21:56.596129+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:21:56.602174+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:21:56.602362+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:21:56.603028+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:21:56.603364+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:21:56.983118+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:21:56.983346+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:21:56.989385+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:21:56.989814+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:21:56.993001+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:21:56.993110+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:21:56.993381+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:21:56.993467+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:21:57.355321+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:21:57.355461+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:21:57.355638+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:21:57.356009+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:21:57.773506+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:21:57.773661+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:21:57.782283+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:21:57.782453+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:21:57.786508+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:21:57.786634+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:21:57.786806+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:21:57.786881+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+library: WebGL 2.0 | 13
+2026-12-29 07:22:03.083788+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:22:03.084216+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:22:03.087742+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:22:03.088130+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:22:03.092301+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:22:03.092669+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:22:03.094460+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:22:03.094836+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:22:04.631808+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[18831] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:04.632731+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[18831] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:04.633122+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[18831] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:04.633252+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[18831] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:04.633857+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[18831] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:04.634285+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[18831] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:04.637102+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[18831] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:04.637243+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[18831] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:04.637763+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[18831] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:04.638551+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[18831] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:08.592735+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:22:08.593945+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:22:08.603133+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:22:08.603402+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:22:08.612270+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:22:08.612547+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:22:08.614031+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:22:08.614405+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:22:11.139014+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[18831] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:15.053373+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[18831] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:15.235002+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[18831] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:15.341161+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[18831] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:20.322366+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[18831] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:20.413116+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[18831] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:24.109392+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[18831] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:25.664805+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[18831] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+library pages: {"bad":[],"pages":60,"chapters":4}
+2026-12-29 07:22:26.355272+0000 SlidePace[17447:54381] [ProcessSuspension] WebContent[18831] 0x110060150 - [sessionID=1] WebProcess::updateFreezerStatus: isFreezable=1, error=-1
+Test Case '-[SlidePaceTests.LibraryTests testTheWholeLibraryRuns]' passed (56.152 seconds).
+Test Case '-[SlidePaceTests.LibraryTests testWhatWasStudiedOnTheLaptopComesIn]' started.
+Test Case '-[SlidePaceTests.LibraryTests testWhatWasStudiedOnTheLaptopComesIn]' passed (0.291 seconds).
+Test Suite 'LibraryTests' passed at 2026-12-29 07:22:26.734.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 59.673 (59.680) seconds
+Test Suite 'OwnPicturesTests' started at 2026-12-29 07:22:26.735.
+Test Case '-[SlidePaceTests.OwnPicturesTests testOnlyPicturesGetIn]' started.
+Test Case '-[SlidePaceTests.OwnPicturesTests testOnlyPicturesGetIn]' passed (0.178 seconds).
+Test Case '-[SlidePaceTests.OwnPicturesTests testTheCardsFollowTheWords]' started.
+Test Case '-[SlidePaceTests.OwnPicturesTests testTheCardsFollowTheWords]' passed (1.121 seconds).
+Test Case '-[SlidePaceTests.OwnPicturesTests testTheyComeBackAfterInstallingAnew]' started.
+Test Case '-[SlidePaceTests.OwnPicturesTests testTheyComeBackAfterInstallingAnew]' passed (0.528 seconds).
+Test Suite 'OwnPicturesTests' passed at 2026-12-29 07:22:28.562.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 1.826 (1.828) seconds
+Test Suite 'PlanningTests' started at 2026-12-29 07:22:28.563.
+Test Case '-[SlidePaceTests.PlanningTests testAchievementsUnlockOnceAndOldHistoryIsQuiet]' started.
+Test Case '-[SlidePaceTests.PlanningTests testAchievementsUnlockOnceAndOldHistoryIsQuiet]' passed (0.020 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testAnUnreadableBackupIsNeverOverwritten]' started.
+Test Case '-[SlidePaceTests.PlanningTests testAnUnreadableBackupIsNeverOverwritten]' passed (0.061 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testBackupFromTwoIPadsIsMergedNotReplaced]' started.
+Test Case '-[SlidePaceTests.PlanningTests testBackupFromTwoIPadsIsMergedNotReplaced]' passed (0.100 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testChallengeWithoutPlanIsAboutHours]' started.
+Test Case '-[SlidePaceTests.PlanningTests testChallengeWithoutPlanIsAboutHours]' passed (0.030 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testCoffeeCountsAndCorrections]' started.
+Test Case '-[SlidePaceTests.PlanningTests testCoffeeCountsAndCorrections]' passed (0.011 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testCoffeeInsightComparesWithDaysWithoutCoffee]' started.
+Test Case '-[SlidePaceTests.PlanningTests testCoffeeInsightComparesWithDaysWithoutCoffee]' passed (0.074 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testCommitteeBreakdownPerSubject]' started.
+Test Case '-[SlidePaceTests.PlanningTests testCommitteeBreakdownPerSubject]' passed (0.012 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testCommitteesAreSharedAndSessionsCountTowardTheCurrentOne]' started.
+Test Case '-[SlidePaceTests.PlanningTests testCommitteesAreSharedAndSessionsCountTowardTheCurrentOne]' passed (0.380 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testContentPackAddsAchievementsChallengesQuotesAndPictures]' started.
+2026-12-29 07:22:29.261630+0000 SlidePace[17447:51648] [Common] -[PGPictureInPictureProxy (0x119a386c0) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x60000333fb60> connection to service with pid 2285 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process.}
+2026-12-29 07:22:29.261634+0000 SlidePace[17447:51643] [Common] -[PGPictureInPictureProxy (0x119a39760) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x60000334cc80> connection to service with pid 2285 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process.}
+Test Case '-[SlidePaceTests.PlanningTests testContentPackAddsAchievementsChallengesQuotesAndPictures]' passed (0.123 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testContentPackIsReadFromTheBackupFolder]' started.
+Test Case '-[SlidePaceTests.PlanningTests testContentPackIsReadFromTheBackupFolder]' passed (0.068 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testDailyChallengePicksLessonsThatFitTheHours]' started.
+Test Case '-[SlidePaceTests.PlanningTests testDailyChallengePicksLessonsThatFitTheHours]' passed (0.012 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testDeepLinksFromWidgetsWithoutAppGroup]' started.
+Test Case '-[SlidePaceTests.PlanningTests testDeepLinksFromWidgetsWithoutAppGroup]' passed (0.030 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testForecastSaysWhetherYouAreOnTrack]' started.
+Test Case '-[SlidePaceTests.PlanningTests testForecastSaysWhetherYouAreOnTrack]' passed (0.018 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testFullBackupBringsEverythingBackAfterReinstall]' started.
+Test Case '-[SlidePaceTests.PlanningTests testFullBackupBringsEverythingBackAfterReinstall]' passed (0.108 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testLessonEstimatesUseTheBestDataAvailable]' started.
+Test Case '-[SlidePaceTests.PlanningTests testLessonEstimatesUseTheBestDataAvailable]' passed (0.014 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testNewSessionsQueueABanner]' started.
+Test Case '-[SlidePaceTests.PlanningTests testNewSessionsQueueABanner]' passed (0.007 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testOneTapActionsDriveTheRunningSession]' started.
+Test Case '-[SlidePaceTests.PlanningTests testOneTapActionsDriveTheRunningSession]' passed (0.091 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testPlansCoffeeAndAchievementsPersistEvenWithoutTheDataFile]' started.
+Test Case '-[SlidePaceTests.PlanningTests testPlansCoffeeAndAchievementsPersistEvenWithoutTheDataFile]' passed (0.014 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testPromptCalendarBlocksAndDriveLog]' started.
+Test Case '-[SlidePaceTests.PlanningTests testPromptCalendarBlocksAndDriveLog]' passed (0.013 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testShortcutBackupActionAndContentInsideTheBackup]' started.
+2026-12-29 07:22:29.759120+0000 SlidePace[17447:51648] [Common] -[PGPictureInPictureProxy (0x104048dd0) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x60000333c6e0> connection to service with pid 2285 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process.}
+Test Case '-[SlidePaceTests.PlanningTests testShortcutBackupActionAndContentInsideTheBackup]' passed (0.048 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testThemesAndMotivation]' started.
+Test Case '-[SlidePaceTests.PlanningTests testThemesAndMotivation]' passed (0.009 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testThemeSettingMigratesAndSetsHeatColour]' started.
+Test Case '-[SlidePaceTests.PlanningTests testThemeSettingMigratesAndSetsHeatColour]' passed (0.007 seconds).
+Test Case '-[SlidePaceTests.PlanningTests testWidgetTapsAreRecordedOnceAndDataIsPublished]' started.
+Test Case '-[SlidePaceTests.PlanningTests testWidgetTapsAreRecordedOnceAndDataIsPublished]' passed (0.043 seconds).
+Test Suite 'PlanningTests' passed at 2026-12-29 07:22:29.865.
+	 Executed 23 tests, with 0 failures (0 unexpected) in 1.294 (1.303) seconds
+Test Suite 'ReadingTests' started at 2026-12-29 07:22:29.865.
+Test Case '-[SlidePaceTests.ReadingTests testAWrongTapIsNotWrittenDown]' started.
+2026-12-29 07:22:29.950293+0000 SlidePace[17447:51963] [Common] -[PGPictureInPictureProxy (0x10405f1b0) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x60000333f2a0> connection to service with pid 2285 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process.}
+Test Case '-[SlidePaceTests.ReadingTests testAWrongTapIsNotWrittenDown]' passed (0.086 seconds).
+Test Case '-[SlidePaceTests.ReadingTests testCoversAreDrawnSmallToo]' started.
+Test Case '-[SlidePaceTests.ReadingTests testCoversAreDrawnSmallToo]' passed (0.720 seconds).
+Test Case '-[SlidePaceTests.ReadingTests testDownToTheBellAndToTheLastPage]' started.
+2026-12-29 07:22:30.713872+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:22:30.714158+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:22:30.757138+0000 SlidePace[17447:51648] [Common] -[PGPictureInPictureProxy (0x11c931320) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x60000333dc20> connection to service with pid 2285 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process.}
+Test Case '-[SlidePaceTests.ReadingTests testDownToTheBellAndToTheLastPage]' passed (0.085 seconds).
+Test Case '-[SlidePaceTests.ReadingTests testItGoesOnAfterTheAppWasClosed]' started.
+Test Case '-[SlidePaceTests.ReadingTests testItGoesOnAfterTheAppWasClosed]' passed (0.090 seconds).
+Test Case '-[SlidePaceTests.ReadingTests testNothingOfItIsEverLost]' started.
+Test Case '-[SlidePaceTests.ReadingTests testNothingOfItIsEverLost]' passed (0.127 seconds).
+Test Case '-[SlidePaceTests.ReadingTests testPicturesGoToDriveAndComeBack]' started.
+Test Case '-[SlidePaceTests.ReadingTests testPicturesGoToDriveAndComeBack]' passed (0.201 seconds).
+Test Case '-[SlidePaceTests.ReadingTests testTheBackupBringsThemBack]' started.
+Test Case '-[SlidePaceTests.ReadingTests testTheBackupBringsThemBack]' passed (0.038 seconds).
+Test Case '-[SlidePaceTests.ReadingTests testTheCardFromTheLibrary]' started.
+Test Case '-[SlidePaceTests.ReadingTests testTheCardFromTheLibrary]' passed (0.027 seconds).
+Test Case '-[SlidePaceTests.ReadingTests testTheHoursGoToTheBookAndNowhereElse]' started.
+Test Case '-[SlidePaceTests.ReadingTests testTheHoursGoToTheBookAndNowhereElse]' passed (0.049 seconds).
+Test Case '-[SlidePaceTests.ReadingTests testTimeIsSharedAcrossMidnight]' started.
+Test Case '-[SlidePaceTests.ReadingTests testTimeIsSharedAcrossMidnight]' passed (0.014 seconds).
+Test Case '-[SlidePaceTests.ReadingTests testWhatThePagesAreToldAboutHisBooks]' started.
+2026-12-29 07:22:31.378073+0000 SlidePace[17447:51648] [Common] -[PGPictureInPictureProxy (0x10bc7ac20) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x60000330c320> connection to service with pid 2285 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process.}
+Test Case '-[SlidePaceTests.ReadingTests testWhatThePagesAreToldAboutHisBooks]' passed (0.072 seconds).
+Test Suite 'ReadingTests' passed at 2026-12-29 07:22:31.379.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 1.509 (1.514) seconds
+Test Suite 'RealmPaceTests' started at 2026-12-29 07:22:31.379.
+Test Case '-[SlidePaceTests.RealmPaceTests testHowSmoothItRuns]' started.
+2026-12-29 07:22:31.452379+0000 SlidePace[17447:50590] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x11c9352a0>.
+2026-12-29 07:22:32.816469+0000 SlidePace[17447:50590] [Process] WebContent process (0x1330ac0c0) took 1.412150 seconds to launch
+2026-12-29 07:22:33.191443+0000 SlidePace[17447:54381] [ResourceLoadStatistics] WebContent[21153] Unable to hide query parameters from script (missing data)
+2026-12-29 07:22:34.086671+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[21153] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:43.308056+0000 SlidePace[17447:52493] [AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 07:22:43.551050+0000 SlidePace[17447:52493] [AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 07:22:44.994187+0000 SlidePace[17447:52493] [AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 07:22:46.677859+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[21153] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:46.688126+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[21153] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:46.688538+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[21153] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:46.688667+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[21153] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:46.689157+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[21153] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:46.690002+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[21153] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:46.691292+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[21153] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:46.695498+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[21153] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:46.695742+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[21153] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:46.696053+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[21153] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:46.696428+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[21153] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:46.696827+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[21153] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:46.697202+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[21153] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:46.700458+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[21153] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:46.700635+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[21153] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:46.701128+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[21153] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:46.701386+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[21153] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:22:53.185725+0000 SlidePace[17447:52493] [AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 07:22:56.505350+0000 SlidePace[17447:50590] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000e21e60 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-29 07:22:57.711943+0000 SlidePace[17447:52493] [AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 07:23:04.224780+0000 SlidePace[17447:52493] [AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 07:23:08.335189+0000 SlidePace[17447:52493] [AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 07:23:08.913980+0000 SlidePace[17447:52493] [AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 07:23:21.503823+0000 SlidePace[17447:54381] [ProcessSuspension] WebContent[21153] 0x10c060150 - [sessionID=9223372036854775810] WebProcess::updateFreezerStatus: isFreezable=1, error=-1
+PACE new {"blank":0,"canvas":[1809,2321],"gpu":"Apple GPU","in":{"mid":31,"n":143,"p95":60,"plants":[14443,14850],"scale":0.5,"slow":50,"wait":null,"worst":189},"inSeen":{"mid":23,"n":198,"p95":39,"plants":[14421,14934],"scale":0.5,"slow":20,"wait":18,"worst":114},"out":{"mid":34,"n":107,"p95":125,"plants":[12998,14835],"scale":0.5,"slow":51,"wait":null,"worst":350},"outSeen":{"mid":22,"n":197,"p95":38,"plants":[14425,14934],"scale":0.5,"slow":16,"wait":17,"worst":169},"pan":{"mid":32,"n":78,"p95":76,"plants":[14432,14525],"scale":0.5,"slow":34,"wait":null,"worst":870},"pictures":397,"rest":{"mid":33,"n":86,"p95":58,"plants":[13015,13015],"scale":0.76000000000000001,"slow":35,"wait":null,"worst":116},"sizes":0}
+Test Case '-[SlidePaceTests.RealmPaceTests testHowSmoothItRuns]' passed (50.170 seconds).
+Test Case '-[SlidePaceTests.RealmPaceTests testOverTheSea]' started.
+2026-12-29 07:23:23.814130+0000 SlidePace[17447:50590] [Process] WebContent process (0x1330ac0c0) took 1.597580 seconds to launch
+2026-12-29 07:23:25.353949+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:32.458151+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:32.458460+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:32.458561+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:32.458767+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:32.458974+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:32.459135+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:32.465041+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:32.465146+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:32.465263+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:32.465436+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:32.465619+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:32.465853+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:32.480587+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:32.480671+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:32.480892+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:32.481126+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:32.481286+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:32.481611+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:32.484515+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:35.422059+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:35.456200+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:35.456783+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:35.457231+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:35.457670+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:38.824936+0000 SlidePace[17447:64286] [assertion] Error acquiring assertion: <Error Domain=RBSServiceErrorDomain Code=1 "(originator doesn't have entitlement com.apple.runningboard.assertions.webkit AND originator doesn't have entitlement com.apple.multitasking.systemappassertions)" UserInfo={NSLocalizedFailureReason=(originator doesn't have entitlement com.apple.runningboard.assertions.webkit AND originator doesn't have entitlement com.apple.multitasking.systemappassertions)}>
+2026-12-29 07:23:38.825197+0000 SlidePace[17447:64286] [ProcessSuspension] 0x1332540b0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebKit Media Playback' for process with PID=23155, error: Error Domain=RBSServiceErrorDomain Code=1 "(originator doesn't have entitlement com.apple.runningboard.assertions.webkit AND originator doesn't have entitlement com.apple.multitasking.systemappassertions)" UserInfo={NSLocalizedFailureReason=(originator doesn't have entitlement com.apple.runningboard.assertions.webkit AND originator doesn't have entitlement com.apple.multitasking.systemappassertions)}
+2026-12-29 07:23:38.879968+0000 SlidePace[17447:64286] [assertion] Error acquiring assertion: <Error Domain=RBSServiceErrorDomain Code=1 "(originator doesn't have entitlement com.apple.runningboard.assertions.webkit AND originator doesn't have entitlement com.apple.multitasking.systemappassertions)" UserInfo={NSLocalizedFailureReason=(originator doesn't have entitlement com.apple.runningboard.assertions.webkit AND originator doesn't have entitlement com.apple.multitasking.systemappassertions)}>
+2026-12-29 07:23:38.880183+0000 SlidePace[17447:64286] [ProcessSuspension] 0x133254160 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebKit Media Playback' for process with PID=18833, error: Error Domain=RBSServiceErrorDomain Code=1 "(originator doesn't have entitlement com.apple.runningboard.assertions.webkit AND originator doesn't have entitlement com.apple.multitasking.systemappassertions)" UserInfo={NSLocalizedFailureReason=(originator doesn't have entitlement com.apple.runningboard.assertions.webkit AND originator doesn't have entitlement com.apple.multitasking.systemappassertions)}
+2026-12-29 07:23:38.948293+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:38.948800+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:38.952185+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:38.953041+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:38.956755+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:38.957357+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+STEP sea 0: {"isle":"samar","ms":1420,"alive":true,"ships":8}
+STEP sea 1: {"isle":"samar","ms":0,"alive":true,"ships":8}
+2026-12-29 07:23:44.706938+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:44.707302+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:44.707356+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:44.707925+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:44.708151+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:44.708641+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:44.786958+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:44.787044+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:44.787130+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:23:44.787235+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+STEP sea 2: {"isle":"samar","ms":1,"alive":true,"ships":8}
+2026-12-29 07:23:52.094109+0000 SlidePace[17447:50590] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000e29740 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+STEP sea 3: {"isle":"home","ms":2304,"alive":true,"ships":0}
+2026-12-29 07:23:52.745334+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+STEP sea 4: {"isle":"home","ms":0,"alive":true,"ships":0}
+2026-12-29 07:23:55.510537+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[23155] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+STEP sea 5: {"isle":"home","ms":3,"alive":true,"ships":0}
+Test Case '-[SlidePaceTests.RealmPaceTests testOverTheSea]' passed (36.190 seconds).
+Test Case '-[SlidePaceTests.RealmPaceTests testWhatAPictureCosts]' started.
+2026-12-29 07:23:59.368378+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[24145] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:24:05.881637+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[24145] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:24:05.882136+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[24145] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:24:05.882287+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[24145] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:24:05.883017+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[24145] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:24:05.883299+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[24145] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:24:05.883619+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[24145] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:24:05.884201+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[24145] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:24:05.884327+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[24145] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:24:05.884526+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[24145] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:24:05.884730+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[24145] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:24:05.884830+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[24145] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:24:05.884988+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[24145] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:24:05.887086+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[24145] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:24:05.887165+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[24145] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:24:05.887469+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[24145] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:24:05.887666+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[24145] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:24:05.992054+0000 SlidePace[17447:54381] [com.apple.WebKit.WebContent] WebContent[24145] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-29 07:24:11.212140+0000 SlidePace[17447:52493] [AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 07:24:19.592923+0000 SlidePace[17447:52493] [AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 07:24:28.299233+0000 SlidePace[17447:50590] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000e28720 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+PARTS {"at45":{"again":22,"all":15,"crops":16,"grass":14,"ground":15,"noLens":17,"noShadows":18,"noSoft":16,"plants":18,"rest":16,"sheet100":24,"town":22,"water":18,"woods":18},"at110":{"again":20,"all":20,"crops":23,"grass":25,"ground":19,"noLens":20,"noShadows":18,"noSoft":20,"plants":18,"rest":18,"sheet100":28,"town":24,"water":19,"woods":20},"at420":{"again":15,"all":17,"crops":13,"grass":14,"ground":14,"noLens":15,"noShadows":15,"noSoft":14,"plants":14,"rest":15,"sheet100":25,"town":15,"water":15,"woods":15},"at1200":{"again":14,"all":18,"crops":15,"grass":14,"ground":10,"noLens":13,"noShadows":12,"noSoft":10,"plants":12,"rest":13,"sheet100":16,"town":14,"water":13,"woods":12}}
+Test Case '-[SlidePaceTests.RealmPaceTests testWhatAPictureCosts]' passed (35.566 seconds).
+Test Suite 'RealmPaceTests' passed at 2026-12-29 07:24:33.819.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 121.926 (122.439) seconds
+Test Suite 'RealmTests' started at 2026-12-29 07:24:33.824.
+Test Case '-[SlidePaceTests.RealmTests testBothDevicesTellItTheSame]' started.
+Test Case '-[SlidePaceTests.RealmTests testBothDevicesTellItTheSame]' passed (0.562 seconds).
+Test Case '-[SlidePaceTests.RealmTests testNothingHeDoesThereIsEverLost]' started.
+Test Case '-[SlidePaceTests.RealmTests testNothingHeDoesThereIsEverLost]' passed (0.039 seconds).
+Test Case '-[SlidePaceTests.RealmTests testThePagesOnlySeeTheirOwnFolder]' started.
+Test Case '-[SlidePaceTests.RealmTests testThePagesOnlySeeTheirOwnFolder]' passed (0.040 seconds).
+Test Case '-[SlidePaceTests.RealmTests testTheSameKingdomComesOutOfIt]' started.
+realm: SyntaxError: JSON Parse error: Unexpected identifier "nonsense"
+Test Case '-[SlidePaceTests.RealmTests testTheSameKingdomComesOutOfIt]' passed (0.130 seconds).
+Test Suite 'RealmTests' passed at 2026-12-29 07:24:34.624.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.771 (0.800) seconds
+Test Suite 'RoundsTests' started at 2026-12-29 07:24:34.624.
+Test Case '-[SlidePaceTests.RoundsTests testABreakCanWaitForYouBeLongerOrEndSooner]' started.
+2026-12-29 07:24:34.843978+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:24:34.844245+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.RoundsTests testABreakCanWaitForYouBeLongerOrEndSooner]' passed (0.348 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testAFinishedFileStaysBehindInTheNextRound]' started.
+2026-12-29 07:24:35.001646+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:24:35.001982+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.RoundsTests testAFinishedFileStaysBehindInTheNextRound]' passed (0.097 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testEverySubjectHasItsPicture]' started.
+Test Case '-[SlidePaceTests.RoundsTests testEverySubjectHasItsPicture]' passed (0.006 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testEverythingAboutTheFilesCanBeSkipped]' started.
+Test Case '-[SlidePaceTests.RoundsTests testEverythingAboutTheFilesCanBeSkipped]' passed (0.061 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testItFollowsYouAndForgivesOneOddEvening]' started.
+Test Case '-[SlidePaceTests.RoundsTests testItFollowsYouAndForgivesOneOddEvening]' passed (0.078 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testItLearnsHowLongASlideTakesYou]' started.
+Test Case '-[SlidePaceTests.RoundsTests testItLearnsHowLongASlideTakesYou]' passed (0.070 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testOldSessionsAndSnapshotsStillOpen]' started.
+Test Case '-[SlidePaceTests.RoundsTests testOldSessionsAndSnapshotsStillOpen]' passed (0.006 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testPausingARoundMovesItsBell]' started.
+2026-12-29 07:24:35.322240+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:24:35.322488+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.RoundsTests testPausingARoundMovesItsBell]' passed (0.065 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testRoundsDoNotGoOnForEver]' started.
+Test Case '-[SlidePaceTests.RoundsTests testRoundsDoNotGoOnForEver]' passed (0.100 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testRoundsGoOnWhileTheIPadSleeps]' started.
+Test Case '-[SlidePaceTests.RoundsTests testRoundsGoOnWhileTheIPadSleeps]' passed (0.081 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testSeveralFilesShareTheTimeByTheirSlides]' started.
+Test Case '-[SlidePaceTests.RoundsTests testSeveralFilesShareTheTimeByTheirSlides]' passed (0.047 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testTheBellsAheadAreKnownInAdvance]' started.
+Test Case '-[SlidePaceTests.RoundsTests testTheBellsAheadAreKnownInAdvance]' passed (0.005 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testTheBreakIsCountedNowhere]' started.
+2026-12-29 07:24:35.619090+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:24:35.619208+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.RoundsTests testTheBreakIsCountedNowhere]' passed (0.156 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testTheCardKnowsBreaksAndExtraTime]' started.
+2026-12-29 07:24:35.768642+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:24:35.768741+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.RoundsTests testTheCardKnowsBreaksAndExtraTime]' passed (0.076 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testTheClockGoesOnAfterTheBell]' started.
+2026-12-29 07:24:35.847918+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:24:35.848099+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.RoundsTests testTheClockGoesOnAfterTheBell]' passed (0.058 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testTheEndMovesWithTheSlidesYouCount]' started.
+2026-12-29 07:24:35.954271+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:24:35.954383+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.RoundsTests testTheEndMovesWithTheSlidesYouCount]' passed (0.184 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testTheFloatingWindowInEveryState]' started.
+2026-12-29 07:24:36.159779+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:24:36.159866+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:24:36.698649+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:24:36.698751+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.RoundsTests testTheFloatingWindowInEveryState]' passed (1.076 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testTheNewSheetsAreDrawn]' started.
+2026-12-29 07:24:37.277988+0000 SlidePace[17447:50590] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-29 07:24:37.371857+0000 SlidePace[17447:50590] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-29 07:24:37.401871+0000 SlidePace[17447:50590] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-29 07:24:37.406714+0000 SlidePace[17447:50590] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-29 07:24:37.441204+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<PlatformTextFieldAdaptor>.
+2026-12-29 07:24:37.445202+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<PlatformTextFieldAdaptor>.
+2026-12-29 07:24:37.445961+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<PlatformTextFieldAdaptor>.
+2026-12-29 07:24:38.383720+0000 SlidePace[17447:50590] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-29 07:24:38.392723+0000 SlidePace[17447:50590] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-29 07:24:38.403064+0000 SlidePace[17447:50590] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-29 07:24:38.407500+0000 SlidePace[17447:50590] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-29 07:24:38.418497+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<PlatformTextFieldAdaptor>.
+2026-12-29 07:24:38.419245+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<PlatformTextFieldAdaptor>.
+2026-12-29 07:24:38.419562+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<PlatformTextFieldAdaptor>.
+2026-12-29 07:24:38.534262+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<Switch>.
+2026-12-29 07:24:38.565160+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<Switch>.
+2026-12-29 07:24:38.634670+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<Switch>.
+2026-12-29 07:24:38.717423+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<Switch>.
+2026-12-29 07:24:38.786693+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<Switch>.
+2026-12-29 07:24:38.817436+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<Switch>.
+2026-12-29 07:24:38.862600+0000 SlidePace[17447:50590] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-29 07:24:38.873268+0000 SlidePace[17447:50590] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-29 07:24:38.880045+0000 SlidePace[17447:50590] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-29 07:24:38.888828+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<PlatformTextFieldAdaptor>.
+2026-12-29 07:24:38.889868+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<PlatformTextFieldAdaptor>.
+2026-12-29 07:24:38.928914+0000 SlidePace[17447:50590] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-29 07:24:38.934101+0000 SlidePace[17447:50590] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-29 07:24:38.938863+0000 SlidePace[17447:50590] [SwiftUI] Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+2026-12-29 07:24:38.944167+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<PlatformTextFieldAdaptor>.
+2026-12-29 07:24:38.944662+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<PlatformTextFieldAdaptor>.
+Test Case '-[SlidePaceTests.RoundsTests testTheNewSheetsAreDrawn]' passed (1.971 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testTheTimeAfterTheBellCanBeLeftOut]' started.
+Test Case '-[SlidePaceTests.RoundsTests testTheTimeAfterTheBellCanBeLeftOut]' passed (0.161 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testWhatIsLeftIsBlendedFromBeforeAndToday]' started.
+Test Case '-[SlidePaceTests.RoundsTests testWhatIsLeftIsBlendedFromBeforeAndToday]' passed (0.013 seconds).
+Test Case '-[SlidePaceTests.RoundsTests testYourOwnWaysOfStudying]' started.
+Test Case '-[SlidePaceTests.RoundsTests testYourOwnWaysOfStudying]' passed (0.170 seconds).
+Test Suite 'RoundsTests' passed at 2026-12-29 07:24:39.462.
+	 Executed 21 tests, with 0 failures (0 unexpected) in 4.828 (4.837) seconds
+Test Suite 'SanadTests' started at 2026-12-29 07:24:39.462.
+Test Case '-[SlidePaceTests.SanadTests testFailedSendKeepsSessionsPending]' started.
+2026-12-29 07:24:39.481357+0000 SlidePace[17447:51647] [Common] -[PGPictureInPictureProxy (0x104048dd0) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x6000033475c0> connection to service with pid 2285 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process.}
+2026-12-29 07:24:39.4832026-12-29 07:24:39.486110+0000 SlidePace[17447:68990] [Common] -[PGPictureInPictureProxy (0x1040123f0) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x60000333d4a0> connection to service with pid 2285 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process.}
+2026-12-29 07:24:39.485434+0000 SlidePace[17447:68989] [Common] -[PGPictureInPictureProxy (0x10409a600) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x60000333d720> connection to service with pid 2285 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to serv2026-12-29 07:24:39.493698+0000 SlidePace[17447:71685] [Common] -[PGPictureInPictureProxy (0x119a63360) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x6000033240a0> connection to service with pid 2285 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process.}
+2026-12-29 07:24:39.498722+0000 SlidePace[17447:74434] [Common] -[PGPictureInPictureProxy (0x10bc2fd00) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x600003333f20> connection to service with pid 2285 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process.}
+Test Case '-[SlidePaceTests.SanadTests testFailedSendKeepsSessionsPending]' passed (0.155 seconds).
+ice with pid 2285 named com.apple.pegasus was invalidated from this process.}
+2026-12-29 07:24:39.525133+0000 SlidePace[17447:74436] [Common] -[PGPictureInPictureProxy (0x10afd8fa0) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x60000333c320> connection to service with pid 2285 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process.}
+283+0000 SlidePace[17447:51647] [Common] -[PGPictureInPictureProxy (0x119a41410) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x600003338e60> connection to service with pid 2285 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process.}
+Test Case '-[SlidePaceTests.SanadTests testForestSessionsAreNotSentToTheWebhook]' started.
+Test Case '-[SlidePaceTests.SanadTests testForestSessionsAreNotSentToTheWebhook]' passed (0.015 seconds).
+Test Case '-[SlidePaceTests.SanadTests testPayloadContents]' started.
+Test Case '-[SlidePaceTests.SanadTests testPayloadContents]' passed (0.010 seconds).
+Test Case '-[SlidePaceTests.SanadTests testSendPendingPostsJSONWithSecretAndRemembersIt]' started.
+Test Case '-[SlidePaceTests.SanadTests testSendPendingPostsJSONWithSecretAndRemembersIt]' passed (0.102 seconds).
+Test Suite 'SanadTests' passed at 2026-12-29 07:24:39.761.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.282 (0.298) seconds
+Test Suite 'ScheduleTests' started at 2026-12-29 07:24:39.761.
+Test Case '-[SlidePaceTests.ScheduleTests testANewDayOpensItself]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testANewDayOpensItself]' passed (0.015 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testArabicMessages]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testArabicMessages]' passed (0.261 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testChangesApplyAndUndo]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testChangesApplyAndUndo]' passed (0.139 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testEnglishAndTurkishMessages]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testEnglishAndTurkishMessages]' passed (0.450 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testEveryThemeHasItsWorldPostcardAndFont]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testEveryThemeHasItsWorldPostcardAndFont]' passed (0.061 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testExcelFileUsesKnownLecturersForSubjects]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testExcelFileUsesKnownLecturersForSubjects]' passed (0.157 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testImportUsesYourSubjectsAndNeverDoubles]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testImportUsesYourSubjectsAndNeverDoubles]' passed (0.093 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testLecturesPileUpUntilStudiedAndCostIsCounted]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testLecturesPileUpUntilStudiedAndCostIsCounted]' passed (0.084 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testPastedTextAndUnreadableFiles]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testPastedTextAndUnreadableFiles]' passed (0.010 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testPDFTimetablesAreReadCompletely]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testPDFTimetablesAreReadCompletely]' passed (1.063 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testPhotoOfOneWeek]' started.
+2026-12-29 07:24:45.649828+0000 SlidePace[17447:68989] [Query] Error for queryMetaDataSync: 2
+Test Case '-[SlidePaceTests.ScheduleTests testPhotoOfOneWeek]' passed (5.209 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testRevisionCost]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testRevisionCost]' passed (0.090 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testTallTextBoxesArePulledIn]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testTallTextBoxesArePulledIn]' passed (0.003 seconds).
+Test Case '-[SlidePaceTests.ScheduleTests testWordFileIsReadCompletely]' started.
+Test Case '-[SlidePaceTests.ScheduleTests testWordFileIsReadCompletely]' passed (0.135 seconds).
+Test Suite 'ScheduleTests' passed at 2026-12-29 07:24:47.536.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 7.770 (7.775) seconds
+Test Suite 'SessionControllerTests' started at 2026-12-29 07:24:47.537.
+Test Case '-[SlidePaceTests.SessionControllerTests testAlertPlaysChosenSoundAndMuteSilencesIt]' started.
+2026-12-29 07:24:47.562915+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:24:47.563259+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.SessionControllerTests testAlertPlaysChosenSoundAndMuteSilencesIt]' passed (0.066 seconds).
+Test Case '-[SlidePaceTests.SessionControllerTests testEndAndSaveStoresSessionAndClearsSafetyCopy]' started.
+Test Case '-[SlidePaceTests.SessionControllerTests testEndAndSaveStoresSessionAndClearsSafetyCopy]' passed (0.064 seconds).
+Test Case '-[SlidePaceTests.SessionControllerTests testEverySessionIsKeptEvenAShortOne]' started.
+Test Case '-[SlidePaceTests.SessionControllerTests testEverySessionIsKeptEvenAShortOne]' passed (0.038 seconds).
+Test Case '-[SlidePaceTests.SessionControllerTests testNoSoundOptionStaysSilent]' started.
+Test Case '-[SlidePaceTests.SessionControllerTests testNoSoundOptionStaysSilent]' passed (0.052 seconds).
+Test Case '-[SlidePaceTests.SessionControllerTests testRepeatSettingIsLive]' started.
+2026-12-29 07:24:47.782958+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:24:47.783090+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.SessionControllerTests testRepeatSettingIsLive]' passed (0.088 seconds).
+Test Case '-[SlidePaceTests.SessionControllerTests testRunningSessionLeavesSafetyCopy]' started.
+Test Case '-[SlidePaceTests.SessionControllerTests testRunningSessionLeavesSafetyCopy]' passed (0.043 seconds).
+Test Case '-[SlidePaceTests.SessionControllerTests testStopwatchSessionWindowButtonPauses]' started.
+Test Case '-[SlidePaceTests.SessionControllerTests testStopwatchSessionWindowButtonPauses]' passed (0.094 seconds).
+Test Suite 'SessionControllerTests' passed at 2026-12-29 07:24:47.984.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.444 (0.448) seconds
+Test Suite 'SittingTests' started at 2026-12-29 07:24:47.985.
+Test Case '-[SlidePaceTests.SittingTests testAnotherSubjectOnTheSameClock]' started.
+2026-12-29 07:24:48.107547+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:24:48.107654+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.SittingTests testAnotherSubjectOnTheSameClock]' passed (0.162 seconds).
+Test Case '-[SlidePaceTests.SittingTests testARoundGoesOnWithTheFileThatWasOn]' started.
+2026-12-29 07:24:48.268786+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:24:48.268961+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.SittingTests testARoundGoesOnWithTheFileThatWasOn]' passed (0.214 seconds).
+Test Case '-[SlidePaceTests.SittingTests testAWrongTapLeavesNoTrace]' started.
+Test Case '-[SlidePaceTests.SittingTests testAWrongTapLeavesNoTrace]' passed (0.345 seconds).
+Test Case '-[SlidePaceTests.SittingTests testByYourPaceTheNextFileBeginsAndTheEndMoves]' started.
+2026-12-29 07:24:48.759784+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:24:48.760134+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.SittingTests testByYourPaceTheNextFileBeginsAndTheEndMoves]' passed (0.138 seconds).
+Test Case '-[SlidePaceTests.SittingTests testEveryStopIsCounted]' started.
+Test Case '-[SlidePaceTests.SittingTests testEveryStopIsCounted]' passed (0.203 seconds).
+Test Case '-[SlidePaceTests.SittingTests testFilesThatWaitFollowByThemselves]' started.
+Test Case '-[SlidePaceTests.SittingTests testFilesThatWaitFollowByThemselves]' passed (0.081 seconds).
+Test Case '-[SlidePaceTests.SittingTests testGoingBackAndForthMakesOneRecordForEachStretch]' started.
+Test Case '-[SlidePaceTests.SittingTests testGoingBackAndForthMakesOneRecordForEachStretch]' passed (0.168 seconds).
+Test Case '-[SlidePaceTests.SittingTests testItCallsYouBack]' started.
+Test Case '-[SlidePaceTests.SittingTests testItCallsYouBack]' passed (0.006 seconds).
+Test Case '-[SlidePaceTests.SittingTests testReasonsAreOfferedByWhatYouUsuallyDo]' started.
+Test Case '-[SlidePaceTests.SittingTests testReasonsAreOfferedByWhatYouUsuallyDo]' passed (0.117 seconds).
+Test Case '-[SlidePaceTests.SittingTests testStopsAreSharedOutBetweenTheSubjectsAndSurviveEverything]' started.
+Test Case '-[SlidePaceTests.SittingTests testStopsAreSharedOutBetweenTheSubjectsAndSurviveEverything]' passed (0.152 seconds).
+Test Case '-[SlidePaceTests.SittingTests testTheHoursOfTheDayLeaveTheStopsOut]' started.
+Test Case '-[SlidePaceTests.SittingTests testTheHoursOfTheDayLeaveTheStopsOut]' passed (0.092 seconds).
+Test Case '-[SlidePaceTests.SittingTests testTheNewPanelsAreDrawn]' started.
+2026-12-29 07:24:50.093936+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of UIButton.
+2026-12-29 07:24:50.138755+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of UIButton.
+2026-12-29 07:24:50.181330+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of UIButton.
+2026-12-29 07:24:50.204460+0000 SlidePace[17447:50590] [Invalid Configuration] Unable to render flattened version of UIButton.
+Test Case '-[SlidePaceTests.SittingTests testTheNewPanelsAreDrawn]' passed (0.556 seconds).
+Test Case '-[SlidePaceTests.SittingTests testThoughtsLandWhereTheyCame]' started.
+Test Case '-[SlidePaceTests.SittingTests testThoughtsLandWhereTheyCame]' passed (0.121 seconds).
+Test Case '-[SlidePaceTests.SittingTests testWhereTheTimeGoes]' started.
+Test Case '-[SlidePaceTests.SittingTests testWhereTheTimeGoes]' passed (0.010 seconds).
+Test Suite 'SittingTests' passed at 2026-12-29 07:24:50.357.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 2.365 (2.373) seconds
+Test Suite 'SoundTests' started at 2026-12-29 07:24:50.358.
+Test Case '-[SlidePaceTests.SoundTests testArabicTranslationsAreComplete]' started.
+Test Case '-[SlidePaceTests.SoundTests testArabicTranslationsAreComplete]' passed (0.001 seconds).
+Test Case '-[SlidePaceTests.SoundTests testCountsAgreeWithTheirNumber]' started.
+Test Case '-[SlidePaceTests.SoundTests testCountsAgreeWithTheirNumber]' passed (0.003 seconds).
+Test Case '-[SlidePaceTests.SoundTests testDatesOnScreenAreGregorian]' started.
+Test Case '-[SlidePaceTests.SoundTests testDatesOnScreenAreGregorian]' passed (0.024 seconds).
+Test Case '-[SlidePaceTests.SoundTests testEverySoundShipsAndLoads]' started.
+Test Case '-[SlidePaceTests.SoundTests testEverySoundShipsAndLoads]' passed (0.004 seconds).
+Test Case '-[SlidePaceTests.SoundTests testPlayCountsRealSoundsOnly]' started.
+2026-12-29 07:24:50.395765+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-29 07:24:50.395970+0000 SlidePace[17447:50590] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+Test Case '-[SlidePaceTests.SoundTests testPlayCountsRealSoundsOnly]' passed (0.021 seconds).
+Test Case '-[SlidePaceTests.SoundTests testSettingsPersist]' started.
+Test Case '-[SlidePaceTests.SoundTests testSettingsPersist]' passed (0.007 seconds).
+Test Suite 'SoundTests' passed at 2026-12-29 07:24:50.422.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.061 (0.065) seconds
+Test Suite 'StopwatchTests' started at 2026-12-29 07:24:50.422.
+Test Case '-[SlidePaceTests.StopwatchTests testExpectedFinishFollowsPace]' started.
+Test Case '-[SlidePaceTests.StopwatchTests testExpectedFinishFollowsPace]' passed (0.001 seconds).
+Test Case '-[SlidePaceTests.StopwatchTests testStopwatchCountsUpAndNeverAlerts]' started.
+Test Case '-[SlidePaceTests.StopwatchTests testStopwatchCountsUpAndNeverAlerts]' passed (0.002 seconds).
+Test Suite 'StopwatchTests' passed at 2026-12-29 07:24:50.427.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'StoreTests' started at 2026-12-29 07:24:50.427.
+Test Case '-[SlidePaceTests.StoreTests testAnEmptyOrDamagedIPadNeverEmptiesTheBackup]' started.
+2026-12-29 07:24:50.430017+0000 SlidePace[17447:74438] [Common] -[PGPictureInPictureProxy (0x10bc0cb40) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x6000033c23a0> connection to service with pid 2285 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process2026-12-29 07:24:50.434881+0000 SlidePace[17447:68989] [Common] -[PGPictureInPictureProxy (0x119adeb00) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x6000033c3c00> connection to service with pid 2285 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process.}
+2026-12-29 07:24:50.458561+0000 SlidePace[17447:51647] [Common] -[PGPictureInPictureProxy (0x11ab4b3f0) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x6000033a9b80> connection to service with pid 2285 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to serv2026-12-29 07:24:50.442355+0000 SlidePace[17447:71685] [Common] -[PGPictureInPictureProxy (0x119ae10d0) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x6000033b8b40> connection to service with pid 2285 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process.}
+ice with pid 2285 named com.apple.pegasus was invalidated from this process.}
+.}
+Test Case '-[SlidePaceTests.StoreTests testAnEmptyOrDamagedIPadNeverEmptiesTheBackup]' passed (0.301 seconds).
+Test Case '-[SlidePaceTests.StoreTests testCalibrationSuggestsLimitCoveringThreeQuartersOfSlides]' started.
+Test Case '-[SlidePaceTests.StoreTests testCalibrationSuggestsLimitCoveringThreeQuartersOfSlides]' passed (0.010 seconds).
+Test Case '-[SlidePaceTests.StoreTests testDemoSeedIsDeterministic]' started.
+Test Case '-[SlidePaceTests.StoreTests testDemoSeedIsDeterministic]' passed (0.136 seconds).
+Test Case '-[SlidePaceTests.StoreTests testDriveSyncWritesLogAndRestoresAfterReinstall]' started.
+Test Case '-[SlidePaceTests.StoreTests testDriveSyncWritesLogAndRestoresAfterReinstall]' passed (0.094 seconds).
+Test Case '-[SlidePaceTests.StoreTests testHeatBucketsSplitSessionsAcrossHoursAndDays]' started.
+Test Case '-[SlidePaceTests.StoreTests testHeatBucketsSplitSessionsAcrossHoursAndDays]' passed (0.012 seconds).
+Test Case '-[SlidePaceTests.StoreTests testSessionsAreAppendOnlyAndSurviveALostDataFile]' started.
+Test Case '-[SlidePaceTests.StoreTests testSessionsAreAppendOnlyAndSurviveALostDataFile]' passed (0.042 seconds).
+Test Case '-[SlidePaceTests.StoreTests testStreak]' started.
+Test Case '-[SlidePaceTests.StoreTests testStreak]' passed (0.040 seconds).
+Test Case '-[SlidePaceTests.StoreTests testStudyLogRoundTripRestoresEverything]' started.
+Test Case '-[SlidePaceTests.StoreTests testStudyLogRoundTripRestoresEverything]' passed (0.034 seconds).
+Test Case '-[SlidePaceTests.StoreTests testSubjectsPersistAndArchiveKeepsHistory]' started.
+Test Case '-[SlidePaceTests.StoreTests testSubjectsPersistAndArchiveKeepsHistory]' passed (0.013 seconds).
+Test Case '-[SlidePaceTests.StoreTests testTotalsFilesPagesAndEstimates]' started.
+Test Case '-[SlidePaceTests.StoreTests testTotalsFilesPagesAndEstimates]' passed (0.010 seconds).
+Test Case '-[SlidePaceTests.StoreTests testUnfinishedSessionIsRecoveredOnNextLaunch]' started.
+Test Case '-[SlidePaceTests.StoreTests testUnfinishedSessionIsRecoveredOnNextLaunch]' passed (0.007 seconds).
+Test Case '-[SlidePaceTests.StoreTests testUpgradeFromVersion1Data]' started.
+Test Case '-[SlidePaceTests.StoreTests testUpgradeFromVersion1Data]' passed (0.009 seconds).
+Test Suite 'StoreTests' passed at 2026-12-29 07:24:51.143.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.709 (0.716) seconds
+Test Suite 'StudyRulesTests' started at 2026-12-29 07:24:51.143.
+Test Case '-[SlidePaceTests.StudyRulesTests testAFileOfTheIPadIsRead]' started.
+Test Case '-[SlidePaceTests.StudyRulesTests testAFileOfTheIPadIsRead]' passed (0.007 seconds).
+Test Case '-[SlidePaceTests.StudyRulesTests testAFinishedFileSaysHowManySlidesItHad]' started.
+2026-12-29 07:24:51.221574+0000 SlidePace[17447:71685] [Common] -[PGPictureInPictureProxy (0x10bc98060) _remoteObject] - Acquiring remote object proxy for connection <NSXPCConnection: 0x6000033a9360> connection to service with pid 2285 named com.apple.pegasus failed with error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 2285 named com.apple.pegasus was invalidated from this process.}
+Test Case '-[SlidePaceTests.StudyRulesTests testAFinishedFileSaysHowManySlidesItHad]' passed (0.071 seconds).
+Test Case '-[SlidePaceTests.StudyRulesTests testANewSettingNobodyTouchedDoesNotWinOverTheLaptop]' started.
+Test Case '-[SlidePaceTests.StudyRulesTests testANewSettingNobodyTouchedDoesNotWinOverTheLaptop]' passed (0.017 seconds).
+Test Case '-[SlidePaceTests.StudyRulesTests testAPauseThatLastsUntilTheAdhanEndsTheSessionToo]' started.
+Test Case '-[SlidePaceTests.StudyRulesTests testAPauseThatLastsUntilTheAdhanEndsTheSessionToo]' passed (0.005 seconds).
+Test Case '-[SlidePaceTests.StudyRulesTests testBothSidesOfTheHomePageEndTogether]' started.
+Test Case '-[SlidePaceTests.StudyRulesTests testBothSidesOfTheHomePageEndTogether]' passed (0.005 seconds).
+Test Case '-[SlidePaceTests.StudyRulesTests testFinishedFilesAreCrossedOutAndStandLast]' started.
+Test Case '-[SlidePaceTests.StudyRulesTests testFinishedFilesAreCrossedOutAndStandLast]' passed (0.019 seconds).
+Test Case '-[SlidePaceTests.StudyRulesTests testHisRuleSaysWhichDayCounts]' started.
+Test Case '-[SlidePaceTests.StudyRulesTests testHisRuleSaysWhichDayCounts]' passed (0.015 seconds).
+Test Case '-[SlidePaceTests.StudyRulesTests testSlidesOfTodayAreWhatHeSaidOrWhatTheTimerCounted]' started.
+Test Case '-[SlidePaceTests.StudyRulesTests testSlidesOfTodayAreWhatHeSaidOrWhatTheTimerCounted]' passed (0.013 seconds).
+Test Case '-[SlidePaceTests.StudyRulesTests testStudyingStopsWithTheAdhanAlsoAfterAPause]' started.
+Test Case '-[SlidePaceTests.StudyRulesTests testStudyingStopsWithTheAdhanAlsoAfterAPause]' passed (0.019 seconds).
+Test Case '-[SlidePaceTests.StudyRulesTests testTheLaptopPlantsItsOwn]' started.
+Test Case '-[SlidePaceTests.StudyRulesTests testTheLaptopPlantsItsOwn]' passed (0.018 seconds).
+Test Case '-[SlidePaceTests.StudyRulesTests testTheOfficesPageIsRead]' started.
+Test Case '-[SlidePaceTests.StudyRulesTests testTheOfficesPageIsRead]' passed (0.008 seconds).
+Test Case '-[SlidePaceTests.StudyRulesTests testTheSlidesOfAFileAreSaidOnce]' started.
+Test Case '-[SlidePaceTests.StudyRulesTests testTheSlidesOfAFileAreSaidOnce]' passed (0.013 seconds).
+Test Suite 'StudyRulesTests' passed at 2026-12-29 07:24:51.361.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.212 (0.218) seconds
+Test Suite 'TwinTests' started at 2026-12-29 07:24:51.362.
+Test Case '-[SlidePaceTests.TwinTests testACompleteCopyDoesNotWinOverWhatWasSaidLater]' started.
+Test Case '-[SlidePaceTests.TwinTests testACompleteCopyDoesNotWinOverWhatWasSaidLater]' passed (0.165 seconds).
+Test Case '-[SlidePaceTests.TwinTests testAThemeWaitsForItsPicture]' started.
+Test Case '-[SlidePaceTests.TwinTests testAThemeWaitsForItsPicture]' passed (0.018 seconds).
+Test Case '-[SlidePaceTests.TwinTests testEverythingThatCanChangeGoesOverAndNothingElse]' started.
+Test Case '-[SlidePaceTests.TwinTests testEverythingThatCanChangeGoesOverAndNothingElse]' passed (0.151 seconds).
+Test Case '-[SlidePaceTests.TwinTests testManyRandomHistories]' started.
+Test Case '-[SlidePaceTests.TwinTests testManyRandomHistories]' passed (2.581 seconds).
+Test Case '-[SlidePaceTests.TwinTests testThePlacesOnTheShelves]' started.
+Test Case '-[SlidePaceTests.TwinTests testThePlacesOnTheShelves]' passed (0.006 seconds).
+Test Case '-[SlidePaceTests.TwinTests testTheStoryOfTwoDevices]' started.
+Test Case '-[SlidePaceTests.TwinTests testTheStoryOfTwoDevices]' passed (0.007 seconds).
+Test Case '-[SlidePaceTests.TwinTests testWhatTheLaptopReallySays]' started.
+Test Case '-[SlidePaceTests.TwinTests testWhatTheLaptopReallySays]' passed (0.107 seconds).
+Test Case '-[SlidePaceTests.TwinTests testWhatWasChangedIsOwedUntilItHasArrived]' started.
+Test Case '-[SlidePaceTests.TwinTests testWhatWasChangedIsOwedUntilItHasArrived]' passed (0.002 seconds).
+Test Case '-[SlidePaceTests.TwinTests testWordsAreWrittenShortly]' started.
+Test Case '-[SlidePaceTests.TwinTests testWordsAreWrittenShortly]' passed (0.004 seconds).
+Test Suite 'TwinTests' passed at 2026-12-29 07:24:54.407.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 3.040 (3.045) seconds
+Test Suite 'WorldTests' started at 2026-12-29 07:24:54.407.
+Test Case '-[SlidePaceTests.WorldTests testAGifBecomesASilentFilm]' started.
+2026-12-29 07:24:54.445101+0000 SlidePace[17447:71685] [] (Fig) signalled err=0 at <>:85
+2026-12-29 07:24:55.178840+0000 SlidePace[17447:76940] [] (Fig) signalled err=-12900 at <>:1233
+2026-12-29 07:24:55.230731+0000 SlidePace[17447:76954] [] (Fig) signalled err=-12900 at <>:1233
+2026-12-29 07:24:55.251726+0000 SlidePace[17447:76950] [] <<<< FigFile >>>> signalled err=-17913 at <>:745
+Test Case '-[SlidePaceTests.WorldTests testAGifBecomesASilentFilm]' passed (0.854 seconds).
+Test Case '-[SlidePaceTests.WorldTests testAPhotoBecomesABackground]' started.
+2026-12-29 07:24:56.645265+0000 SlidePace[17447:52493] [AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+Test Case '-[SlidePaceTests.WorldTests testAPhotoBecomesABackground]' passed (1.397 seconds).
+Test Case '-[SlidePaceTests.WorldTests testAWorldPackBesideTheAppAddsAndReplaces]' started.
+Test Case '-[SlidePaceTests.WorldTests testAWorldPackBesideTheAppAddsAndReplaces]' passed (0.004 seconds).
+Test Case '-[SlidePaceTests.WorldTests testEveryWorldDrawsAPictureThatMoves]' started.
+2026-12-29 07:24:56.756420+0000 SlidePace[17447:52493] [AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 07:25:03.874355+0000 SlidePace[17447:50590] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600004cfe5e0 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+Test Case '-[SlidePaceTests.WorldTests testEveryWorldDrawsAPictureThatMoves]' passed (13.102 seconds).
+Test Case '-[SlidePaceTests.WorldTests testLightPhotosGetDarkWordsAndReadableAccents]' started.
+Test Case '-[SlidePaceTests.WorldTests testLightPhotosGetDarkWordsAndReadableAccents]' passed (0.611 seconds).
+Test Case '-[SlidePaceTests.WorldTests testTheValuesLieWhereTheShaderLooksForThem]' started.
+Test Case '-[SlidePaceTests.WorldTests testTheValuesLieWhereTheShaderLooksForThem]' passed (0.217 seconds).
+Test Suite 'WorldTests' passed at 2026-12-29 07:25:10.594.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 16.185 (16.187) seconds
+Test Suite 'SlidePaceTests.xctest' passed at 2026-12-29 07:25:10.595.
+	 Executed 228 tests, with 0 failures (0 unexpected) in 232.575 (233.251) seconds
+Test Suite 'All tests' passed at 2026-12-29 07:25:10.596.
+	 Executed 228 tests, with 0 failures (0 unexpected) in 232.575 (233.252) seconds
+2026-12-29 07:25:16.737560+0000 SlidePaceUITests-Runner[28028:78974] [Default] Running tests...
+2026-12-29 07:25:16.848580+0000 SlidePaceUITests-Runner[28028:78974] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-29 07:25:25.138.
+Test Suite 'SlidePaceUITests.xctest' started at 2026-12-29 07:25:25.139.
+Test Suite 'RealmUITests' started at 2026-12-29 07:25:25.139.
+Test Case '-[SlidePaceUITests.RealmUITests testATownByFinger]' started.
+    t =     0.00s Start Test at 2026-12-29 07:25:25.140
+    t =     0.00s Set Up
+    t =     0.00s     Setting device orientation to Portrait
+    t =     0.02s         Device orientation changed to Portrait
+    t =     0.07s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     0.12s         Wait for com.apple.springboard to idle
+    t =     0.31s     Setting device orientation to Landscape Left
+    t =     0.32s         Device orientation changed to Landscape Left
+    t =     0.47s         Interface orientation changed to Landscape Right
+    t =     0.74s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     0.75s         Wait for com.apple.springboard to idle
+    t =     0.76s Open io.github.mohammedalsaifm4.slidepace
+    t =     0.76s     Launch io.github.mohammedalsaifm4.slidepace
+    t =     4.19s         Setting up automation session
+    t =     6.46s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    11.73s Checking existence of `"kingdom" Any`
+    t =    12.93s Waiting 6.0s for "achievementsButton" Any to exist
+    t =    13.98s     Checking `Expect predicate `existsNoRetry == 1` for object "achievementsButton" Any`
+    t =    13.98s         Checking existence of `"achievementsButton" Any`
+    t =    14.03s Waiting 5.0s for "achievementsButton" Any to exist
+    t =    15.06s     Checking `Expect predicate `existsNoRetry == 1` for object "achievementsButton" Any`
+    t =    15.06s         Checking existence of `"achievementsButton" Any`
+    t =    15.12s Find the "achievementsButton" Any
+    t =    15.32s Tap "achievementsButton" Button
+    t =    15.32s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    15.32s     Find the "achievementsButton" Button
+    t =    15.36s     Check for interrupting elements affecting "achievementsButton" Button
+    t =    15.48s         Wait for com.apple.springboard to idle
+    t =    15.55s     Synthesize event
+    t =    15.97s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    16.28s Waiting 10.0s for "kingdom" Any to exist
+    t =    17.33s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    17.33s         Checking existence of `"kingdom" Any`
+    t =    17.39s Waiting 6.0s for "kingdom" Any to exist
+    t =    18.41s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    18.41s         Checking existence of `"kingdom" Any`
+    t =    18.47s Waiting 5.0s for "kingdom" Any to exist
+    t =    19.50s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    19.50s         Checking existence of `"kingdom" Any`
+    t =    20.58s Checking `Expect predicate `label == "Al Nahda"` for object "kingdomName" Any`
+    t =    20.58s     Find the "kingdomName" Any
+    t =    21.07s Added attachment named 'town-card'
+    t =    21.07s Waiting 6.0s for "kingdomEnter" Any to exist
+    t =    22.15s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    22.15s         Checking existence of `"kingdomEnter" Any`
+    t =    22.46s Waiting 5.0s for "kingdomEnter" Any to exist
+    t =    23.48s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    23.48s         Checking existence of `"kingdomEnter" Any`
+    t =    23.65s Find the "kingdomEnter" Any
+    t =    23.93s Tap "kingdomEnter" Button
+    t =    23.93s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    23.93s     Find the "kingdomEnter" Button
+    t =    24.16s     Check for interrupting elements affecting "kingdomEnter" Button
+    t =    24.24s         Wait for com.apple.springboard to idle
+    t =    24.31s     Synthesize event
+    t =    24.66s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    26.34s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =    26.34s     Find the "realmState" Any
+    t =    26.58s     Capturing element debug description
+    t =    27.01s         Requesting snapshot of accessibility hierarchy for app with pid 28437
+    t =    28.03s         Requesting snapshot of accessibility hierarchy for app with pid 28437
+    t =    28.63s         Find: Descendants matching type Any
+    t =    28.63s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =    28.63s         Requesting snapshot of accessibility hierarchy for app with pid 28437
+    t =    30.86s         Find: Descendants matching type Any
+    t =    30.87s         Requesting snapshot of accessibility hierarchy for app with pid 28437
+    t =    47.31s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =    47.35s     Find the "realmState" StaticText
+    t =    53.71s Checking existence of `Button (First Match)`
+    t =    62.26s Added attachment named 'town'
+    t =    62.34s Pinch with scale 2.6, velocity 1.2 in WebView (First Match)
+    t =    62.34s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    62.36s     Find the WebView (First Match)
+    t =    62.79s     Check for interrupting elements affecting "realmPage" WebView
+    t =    63.72s         Wait for com.apple.springboard to idle
+    t =    64.04s     Synthesize event
+    t =    64.45s         Pinching with rect {{50, 50}, {932, 1276}}
+    t =    67.15s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    76.50s Added attachment named 'town-near'
+    t =    76.59s Press Target Application 'io.github.mohammedalsaifm4.slidepace'[0.70, 0.60] for 0.1 seconds, then drag to Target Application 'io.github.mohammedalsaifm4.slidepace'[0.40, 0.45] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    76.59s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    76.69s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    77.42s     Check for interrupting elements affecting "SlidePace" Application
+    t =    77.71s         Wait for com.apple.springboard to idle
+    t =    77.90s     Synthesize event
+    t =    77.91s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    78.01s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    78.16s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    78.25s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    78.34s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    79.61s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    84.27s Added attachment named 'town-moved'
+    t =    84.28s Rotate 0.9 radians, velocity 1 in "realmPage" WebView
+    t =    84.28s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    84.29s     Find the "realmPage" WebView
+    t =    84.34s     Check for interrupting elements affecting "realmPage" WebView
+    t =    84.48s         Wait for com.apple.springboard to idle
+    t =    84.51s     Synthesize event
+    t =    85.68s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    89.41s Added attachment named 'town-turned'
+    t =    89.42s Pinch with scale 0.3, velocity -1.2 in "realmPage" WebView
+    t =    89.42s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    89.43s     Find the "realmPage" WebView
+    t =    89.49s     Check for interrupting elements affecting "realmPage" WebView
+    t =    89.66s         Wait for com.apple.springboard to idle
+    t =    89.71s     Synthesize event
+    t =    89.73s         Pinching with rect {{50, 50}, {932, 1276}}
+    t =    90.33s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    93.93s Added attachment named 'town-far'
+    t =    93.94s Waiting 40.0s for Button (First Match) to exist
+    t =    95.01s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    95.07s         Checking existence of `Button (First Match)`
+    t =    95.70s Checking existence of `Button (First Match)`
+    t =    95.97s Tap Button (First Match)
+    t =    95.97s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    95.97s     Find the Button (First Match)
+    t =    96.22s     Check for interrupting elements affecting "Build" Button
+    t =    96.38s         Wait for com.apple.springboard to idle
+    t =    96.42s     Synthesize event
+    t =    96.84s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   102.91s Added attachment named 'town-build'
+    t =   102.95s Waiting 40.0s for Button (First Match) to exist
+    t =   103.99s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   103.99s         Checking existence of `Button (First Match)`
+    t =   104.37s Checking existence of `Button (First Match)`
+    t =   104.75s Tap Button (First Match)
+    t =   104.75s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   104.76s     Find the Button (First Match)
+    t =   105.12s     Check for interrupting elements affecting "Close" Button
+    t =   105.31s         Wait for com.apple.springboard to idle
+    t =   105.38s     Synthesize event
+    t =   105.72s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   106.73s Waiting 40.0s for Button (First Match) to exist
+    t =   107.76s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   107.76s         Checking existence of `Button (First Match)`
+    t =   108.38s Checking existence of `Button (First Match)`
+    t =   108.94s Tap Button (First Match)
+    t =   108.95s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   108.95s     Find the Button (First Match)
+    t =   109.50s     Check for interrupting elements affecting "People" Button
+    t =   109.84s         Wait for com.apple.springboard to idle
+    t =   109.90s     Synthesize event
+    t =   110.37s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   114.23s Added attachment named 'town-people'
+    t =   114.24s Waiting 40.0s for Button (First Match) to exist
+    t =   115.25s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   115.25s         Checking existence of `Button (First Match)`
+    t =   115.59s Checking existence of `Button (First Match)`
+    t =   115.87s Tap Button (First Match)
+    t =   115.87s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   115.88s     Find the Button (First Match)
+    t =   116.16s     Check for interrupting elements affecting "Close" Button
+    t =   116.30s         Wait for com.apple.springboard to idle
+    t =   116.36s     Synthesize event
+    t =   116.68s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   117.70s Waiting 40.0s for Button (First Match) to exist
+    t =   118.75s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   118.75s         Checking existence of `Button (First Match)`
+    t =   119.11s Checking existence of `Button (First Match)`
+    t =   119.47s Tap Button (First Match)
+    t =   119.47s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   119.48s     Find the Button (First Match)
+    t =   119.73s     Check for interrupting elements affecting "Army" Button
+    t =   119.90s         Wait for com.apple.springboard to idle
+    t =   119.95s     Synthesize event
+    t =   120.27s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   123.97s Added attachment named 'town-army'
+    t =   123.98s Waiting 40.0s for Button (First Match) to exist
+    t =   125.03s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   125.03s         Checking existence of `Button (First Match)`
+    t =   125.43s Checking existence of `Button (First Match)`
+    t =   125.93s Tap Button (First Match)
+    t =   125.94s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   125.94s     Find the Button (First Match)
+    t =   126.46s     Check for interrupting elements affecting "Close" Button
+    t =   126.71s         Wait for com.apple.springboard to idle
+    t =   126.76s     Synthesize event
+    t =   127.09s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   128.10s Waiting 40.0s for Button (First Match) to exist
+    t =   129.15s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   129.15s         Checking existence of `Button (First Match)`
+    t =   129.66s Checking existence of `Button (First Match)`
+    t =   130.23s Tap Button (First Match)
+    t =   130.23s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   130.24s     Find the Button (First Match)
+    t =   130.95s     Check for interrupting elements affecting "Market" Button
+    t =   131.27s         Wait for com.apple.springboard to idle
+    t =   131.32s     Synthesize event
+    t =   131.69s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   135.50s Added attachment named 'town-market'
+    t =   135.50s Waiting 40.0s for Button (First Match) to exist
+    t =   136.54s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   136.54s         Checking existence of `Button (First Match)`
+    t =   137.05s Checking existence of `Button (First Match)`
+    t =   137.59s Tap Button (First Match)
+    t =   137.59s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   137.59s     Find the Button (First Match)
+    t =   138.09s     Check for interrupting elements affecting "Close" Button
+    t =   138.25s         Wait for com.apple.springboard to idle
+    t =   138.30s     Synthesize event
+    t =   138.65s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   139.66s Waiting 40.0s for Button (First Match) to exist
+    t =   140.69s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   140.69s         Checking existence of `Button (First Match)`
+    t =   141.20s Checking existence of `Button (First Match)`
+    t =   141.64s Tap Button (First Match)
+    t =   141.65s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   141.65s     Find the Button (First Match)
+    t =   146.96s     Check for interrupting elements affecting "Royal book" Button
+    t =   147.56s         Wait for com.apple.springboard to idle
+    t =   147.61s     Synthesize event
+    t =   148.05s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   151.70s Added attachment named 'town-book'
+    t =   151.70s Waiting 40.0s for Button (First Match) to exist
+    t =   152.77s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   152.77s         Checking existence of `Button (First Match)`
+    t =   153.41s Checking existence of `Button (First Match)`
+    t =   154.12s Tap Button (First Match)
+    t =   154.12s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   154.13s     Find the Button (First Match)
+    t =   154.85s     Check for interrupting elements affecting "Close" Button
+    t =   156.01s         Wait for com.apple.springboard to idle
+    t =   156.24s     Synthesize event
+    t =   156.95s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   158.03s Find the "realmDeeds" Any
+    t =   158.29s Waiting 40.0s for Button (First Match) to exist
+    t =   159.35s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   159.36s         Checking existence of `Button (First Match)`
+    t =   161.09s Checking existence of `Button (First Match)`
+    t =   161.78s Tap Button (First Match)
+    t =   161.78s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   161.79s     Find the Button (First Match)
+    t =   162.53s     Check for interrupting elements affecting "Learn" Button
+    t =   163.20s         Wait for com.apple.springboard to idle
+    t =   163.33s     Synthesize event
+    t =   163.78s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   168.02s Added attachment named 'town-learn'
+    t =   168.17s Waiting 40.0s for Button (First Match) to exist
+    t =   169.24s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   169.42s         Checking existence of `Button (First Match)`
+    t =   172.34s Checking existence of `Button (First Match)`
+    t =   172.91s Tap Button (First Match)
+    t =   172.91s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   172.93s     Find the Button (First Match)
+    t =   173.48s     Check for interrupting elements affecting "Fishing 12 h" Button
+    t =   174.22s         Wait for com.apple.springboard to idle
+    t =   174.45s     Synthesize event
+    t =   174.90s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   177.59s Added attachment named 'town-fishing'
+    t =   177.59s Waiting 40.0s for Button (First Match) to exist
+    t =   178.63s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   178.66s         Checking existence of `Button (First Match)`
+    t =   179.08s Checking existence of `Button (First Match)`
+    t =   179.35s Tap Button (First Match)
+    t =   179.35s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   179.36s     Find the Button (First Match)
+    t =   179.71s     Check for interrupting elements affecting "Begin: 12 h of study" Button
+    t =   180.01s         Wait for com.apple.springboard to idle
+    t =   180.06s     Synthesize event
+    t =   180.38s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   182.18s Find the "realmDeeds" Any
+    t =   182.33s Find the "realmSaid" Any
+    t =   184.19s Added attachment named 'town-learns'
+    t =   184.20s Waiting 40.0s for Button (First Match) to exist
+    t =   185.24s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   185.24s         Checking existence of `Button (First Match)`
+    t =   185.61s Checking existence of `Button (First Match)`
+    t =   185.90s Tap Button (First Match)
+    t =   185.90s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   186.04s     Find the Button (First Match)
+    t =   186.30s     Check for interrupting elements affecting "Close" Button
+    t =   186.46s         Wait for com.apple.springboard to idle
+    t =   186.52s     Synthesize event
+    t =   186.83s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   187.85s Find the "realmShade" Any
+shadows on this iPad: shadows soft
+    t =   187.93s Waiting 40.0s for Button (First Match) to exist
+    t =   188.99s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   188.99s         Checking existence of `Button (First Match)`
+    t =   189.30s Checking existence of `Button (First Match)`
+    t =   189.62s Tap Button (First Match)
+    t =   189.62s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   189.62s     Find the Button (First Match)
+    t =   189.95s     Check for interrupting elements affecting "Map" Button
+    t =   190.12s         Wait for com.apple.springboard to idle
+    t =   190.15s     Synthesize event
+    t =   190.52s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   198.34s Added attachment named 'town-map'
+    t =   198.37s Waiting 40.0s for Button (First Match) to exist
+    t =   199.42s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   199.43s         Checking existence of `Button (First Match)`
+    t =   200.23s Checking existence of `Button (First Match)`
+    t =   200.99s Tap Button (First Match)
+    t =   200.99s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   201.00s     Find the Button (First Match)
+    t =   201.39s     Check for interrupting elements affecting "Leave the kingdom" Button
+    t =   201.62s         Wait for com.apple.springboard to idle
+    t =   201.82s     Synthesize event
+    t =   202.24s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   202.64s Waiting 6.0s for "kingdomEnter" Any to exist
+    t =   203.64s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =   203.64s         Checking existence of `"kingdomEnter" Any`
+    t =   204.86s Waiting 17.0s for "kingdomEnter" Any to exist
+    t =   205.91s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =   205.91s         Checking existence of `"kingdomEnter" Any`
+    t =   206.37s Tear Down
+    t =   206.37s     Checking existence of `Button (First Match)`
+    t =   206.87s     Checking existence of `Button (First Match)`
+    t =   207.41s     Checking existence of `Button (First Match)`
+    t =   208.00s     Terminate io.github.mohammedalsaifm4.slidepace:28437
+    t =   209.02s     Wait for io.github.mohammedalsaifm4.slidepace to become Not Running
+Test Case '-[SlidePaceUITests.RealmUITests testATownByFinger]' passed (209.025 seconds).
+Test Case '-[SlidePaceUITests.RealmUITests testAVillageIsTaken]' started.
+    t =     0.00s Start Test at 2026-12-29 07:28:54.179
+    t =     0.01s Set Up
+    t =     0.01s     Setting device orientation to Portrait
+    t =     0.06s         Device orientation changed to Portrait
+    t =     0.15s         Interface orientation changed to Portrait
+    t =     1.66s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     1.66s         Wait for com.apple.springboard to idle
+    t =     2.00s     Setting device orientation to Landscape Left
+    t =     2.01s         Device orientation changed to Landscape Left
+    t =     2.05s         Interface orientation changed to Landscape Right
+    t =     2.41s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     2.80s         Wait for com.apple.springboard to idle
+    t =     2.89s Open io.github.mohammedalsaifm4.slidepace
+    t =     2.90s     Launch io.github.mohammedalsaifm4.slidepace
+    t =     5.25s         Setting up automation session
+    t =     8.77s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    16.12s Checking existence of `"kingdom" Any`
+    t =    18.01s Waiting 6.0s for "achievementsButton" Any to exist
+    t =    19.04s     Checking `Expect predicate `existsNoRetry == 1` for object "achievementsButton" Any`
+    t =    19.04s         Checking existence of `"achievementsButton" Any`
+    t =    19.18s Waiting 5.0s for "achievementsButton" Any to exist
+    t =    20.23s     Checking `Expect predicate `existsNoRetry == 1` for object "achievementsButton" Any`
+    t =    20.23s         Checking existence of `"achievementsButton" Any`
+    t =    20.31s Find the "achievementsButton" Any
+    t =    20.43s Tap "achievementsButton" Button
+    t =    20.43s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    20.43s     Find the "achievementsButton" Button
+    t =    20.52s     Check for interrupting elements affecting "achievementsButton" Button
+    t =    20.65s         Wait for com.apple.springboard to idle
+    t =    20.72s     Synthesize event
+    t =    20.73s         Scroll element to visible
+    t =    20.73s         Find the "achievementsButton" Button
+    t =    20.83s         Computed hit point {-1, -1} after scrolling to visible
+    t =    20.83s         Failed: Not hittable: Button, {{1048.0, 45.0}, {44.0, 42.0}}, identifier: 'achievementsButton', label: 'Achievements'
+    t =    21.84s     Retrying `Tap "achievementsButton" Button` (attempt #2)
+    t =    21.84s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    21.85s         Find the "achievementsButton" Button
+    t =    21.93s         Check for interrupting elements affecting "achievementsButton" Button
+    t =    22.02s             Wait for com.apple.springboard to idle
+    t =    22.07s         Synthesize event
+    t =    22.09s             Scroll element to visible
+    t =    22.09s             Find the "achievementsButton" Button
+    t =    22.18s             Computed hit point {-1, -1} after scrolling to visible
+    t =    22.18s             Failed: Not hittable: Button, {{1048.0, 45.0}, {44.0, 42.0}}, identifier: 'achievementsButton', label: 'Achievements'
+    t =    23.18s     Retrying `Tap "achievementsButton" Button` (attempt #3)
+    t =    23.18s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    23.19s         Find the "achievementsButton" Button
+    t =    23.30s         Check for interrupting elements affecting "achievementsButton" Button
+    t =    23.43s             Wait for com.apple.springboard to idle
+    t =    23.54s         Synthesize event
+    t =    23.84s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    24.37s Waiting 10.0s for "kingdom" Any to exist
+    t =    25.44s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    25.44s         Checking existence of `"kingdom" Any`
+    t =    25.53s Waiting 6.0s for "kingdom" Any to exist
+    t =    26.54s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    26.54s         Checking existence of `"kingdom" Any`
+    t =    26.64s Waiting 5.0s for "kingdom" Any to exist
+    t =    27.68s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    27.69s         Checking existence of `"kingdom" Any`
+    t =    28.95s Checking `Expect predicate `label == "Al Nahda"` for object "kingdomName" Any`
+    t =    28.95s     Find the "kingdomName" Any
+    t =    29.16s Waiting 6.0s for "kingdomEnter" Any to exist
+    t =    30.19s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    30.19s         Checking existence of `"kingdomEnter" Any`
+    t =    30.72s Waiting 5.0s for "kingdomEnter" Any to exist
+    t =    31.76s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    31.76s         Checking existence of `"kingdomEnter" Any`
+    t =    32.10s Find the "kingdomEnter" Any
+    t =    32.68s Tap "kingdomEnter" Button
+    t =    32.68s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    32.68s     Find the "kingdomEnter" Button
+    t =    33.33s     Check for interrupting elements affecting "kingdomEnter" Button
+    t =    33.41s         Wait for com.apple.springboard to idle
+    t =    33.60s     Synthesize event
+    t =    33.93s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    35.26s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =    35.26s     Find the "realmState" Any
+    t =    35.60s     Capturing element debug description
+    t =    35.89s         Requesting snapshot of accessibility hierarchy for app with pid 34423
+    t =    36.15s         Requesting snapshot of accessibility hierarchy for app with pid 34423
+    t =    36.73s         Find: Descendants matching type Any
+    t =    36.74s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =    36.75s         Requesting snapshot of accessibility hierarchy for app with pid 34423
+    t =    37.42s         Find: Descendants matching type Any
+    t =    37.45s         Requesting snapshot of accessibility hierarchy for app with pid 34423
+    t =    57.28s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =    57.30s     Find the "realmState" StaticText
+    t =    63.77s Checking existence of `Button (First Match)`
+    t =    64.30s Checking existence of `Button (First Match)`
+    t =    64.68s Checking existence of `Button (First Match)`
+    t =    66.23s Added attachment named 'village-waits'
+    t =    66.24s Waiting 20.0s for Button (First Match) to exist
+    t =    67.27s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    67.33s         Checking existence of `Button (First Match)`
+    t =    67.69s Checking existence of `Button (First Match)`
+    t =    67.97s Tap Button (First Match)
+    t =    67.97s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    67.98s     Find the Button (First Match)
+    t =    68.19s     Check for interrupting elements affecting "1 Pine Hill They wait for your word" Button
+    t =    68.39s         Wait for com.apple.springboard to idle
+    t =    68.53s     Synthesize event
+    t =    68.98s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    73.69s Checking existence of `Button (First Match)`
+    t =    74.45s Checking existence of `Button (First Match)`
+    t =    75.63s Added attachment named 'village-sheet'
+    t =    75.64s Waiting 40.0s for Button (First Match) to exist
+    t =    76.68s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    76.69s         Checking existence of `Button (First Match)`
+    t =    77.06s Checking existence of `Button (First Match)`
+    t =    77.41s Tap Button (First Match)
+    t =    77.41s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    77.41s     Find the Button (First Match)
+    t =    77.73s     Check for interrupting elements affecting "Go to them" Button
+    t =    77.86s         Wait for com.apple.springboard to idle
+    t =    77.89s     Synthesize event
+    t =    78.20s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    84.80s Added attachment named 'village-rows'
+    t =    84.81s Waiting 40.0s for Button (First Match) to exist
+    t =    85.82s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    85.82s         Checking existence of `Button (First Match)`
+    t =    86.41s Checking existence of `Button (First Match)`
+    t =    87.05s Tap Button (First Match)
+    t =    87.05s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    87.06s     Find the Button (First Match)
+    t =    87.45s     Check for interrupting elements affecting "Attack!" Button
+    t =    87.59s         Wait for com.apple.springboard to idle
+    t =    87.64s     Synthesize event
+    t =    87.98s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    92.50s Checking existence of `Button (First Match)`
+    t =    93.38s Checking existence of `Button (First Match)`
+    t =    94.62s Added attachment named 'village-battle'
+    t =    94.63s Waiting 120.0s for Button (First Match) to exist
+    t =    95.69s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    95.69s         Checking existence of `Button (First Match)`
+    t =    96.73s         Capturing element debug description
+    t =    97.67s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    97.68s         Checking existence of `Button (First Match)`
+    t =    98.10s         Capturing element debug description
+    t =    98.69s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    98.69s         Checking existence of `Button (First Match)`
+    t =    99.32s         Capturing element debug description
+    t =    99.72s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    99.73s         Checking existence of `Button (First Match)`
+    t =   100.31s         Capturing element debug description
+    t =   100.64s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   100.64s         Checking existence of `Button (First Match)`
+    t =   102.88s Added attachment named 'village-won'
+    t =   102.89s Find the "realmSaid" Any
+    t =   103.07s Tap Button (First Match)
+    t =   103.07s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   103.08s     Find the Button (First Match)
+    t =   103.30s     Check for interrupting elements affecting "Now it is yours" Button
+    t =   103.52s         Wait for com.apple.springboard to idle
+    t =   103.57s     Synthesize event
+    t =   103.88s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   106.64s Added attachment named 'village-mine'
+    t =   106.66s Waiting 40.0s for Button (First Match) to exist
+    t =   107.74s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   107.82s         Checking existence of `Button (First Match)`
+    t =   108.49s Checking existence of `Button (First Match)`
+    t =   108.94s Tap Button (First Match)
+    t =   108.94s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   108.96s     Find the Button (First Match)
+    t =   109.88s     Check for interrupting elements affecting "Visit" Button
+    t =   110.33s         Wait for com.apple.springboard to idle
+    t =   110.49s     Synthesize event
+    t =   110.82s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   119.11s Added attachment named 'village-seen'
+    t =   119.72s Waiting 40.0s for Button (First Match) to exist
+    t =   120.81s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   121.02s         Checking existence of `Button (First Match)`
+    t =   123.48s Checking existence of `Button (First Match)`
+    t =   124.88s Tap Button (First Match)
+    t =   124.88s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   124.90s     Find the Button (First Match)
+    t =   128.11s     Check for interrupting elements affecting "Map" Button
+    t =   130.55s         Wait for com.apple.springboard to idle
+    t =   131.25s     Synthesize event
+    t =   131.83s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   139.88s Added attachment named 'village-map'
+    t =   139.91s Waiting 40.0s for Button (First Match) to exist
+    t =   140.93s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   140.97s         Checking existence of `Button (First Match)`
+    t =   141.59s Checking existence of `Button (First Match)`
+    t =   141.86s Tap Button (First Match)
+    t =   141.86s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   141.86s     Find the Button (First Match)
+    t =   142.25s     Check for interrupting elements affecting "Leave the kingdom" Button
+    t =   142.47s         Wait for com.apple.springboard to idle
+    t =   142.53s     Synthesize event
+    t =   142.86s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   143.60s Waiting 6.0s for "kingdomEnter" Any to exist
+    t =   144.70s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =   144.70s         Checking existence of `"kingdomEnter" Any`
+    t =   144.85s Waiting 17.0s for "kingdomEnter" Any to exist
+    t =   145.91s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =   145.91s         Checking existence of `"kingdomEnter" Any`
+    t =   146.45s Tear Down
+    t =   146.46s     Checking existence of `Button (First Match)`
+    t =   146.72s     Checking existence of `Button (First Match)`
+    t =   146.88s     Checking existence of `Button (First Match)`
+    t =   147.04s     Terminate io.github.mohammedalsaifm4.slidepace:34423
+    t =   148.05s     Wait for io.github.mohammedalsaifm4.slidepace to become Not Running
+Test Case '-[SlidePaceUITests.RealmUITests testAVillageIsTaken]' passed (148.066 seconds).
+Test Case '-[SlidePaceUITests.RealmUITests testFromTheFirstTent]' started.
+    t =     0.03s Start Test at 2026-12-29 07:31:22.277
+    t =     0.03s Set Up
+    t =     0.03s     Setting device orientation to Portrait
+    t =     0.07s         Device orientation changed to Portrait
+    t =     0.80s         Interface orientation changed to Portrait
+    t =     2.35s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     2.37s         Wait for com.apple.springboard to idle
+    t =     2.47s     Setting device orientation to Landscape Left
+    t =     2.48s         Device orientation changed to Landscape Left
+    t =     2.59s         Interface orientation changed to Landscape Right
+    t =     2.84s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     3.26s         Wait for com.apple.springboard to idle
+    t =     3.31s Open io.github.mohammedalsaifm4.slidepace
+    t =     3.31s     Launch io.github.mohammedalsaifm4.slidepace
+    t =     4.54s         Setting up automation session
+    t =     7.52s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    13.32s Checking existence of `"kingdom" Any`
+    t =    17.58s Waiting 6.0s for "achievementsButton" Any to exist
+    t =    18.61s     Checking `Expect predicate `existsNoRetry == 1` for object "achievementsButton" Any`
+    t =    18.61s         Checking existence of `"achievementsButton" Any`
+    t =    18.81s Waiting 5.0s for "achievementsButton" Any to exist
+    t =    19.85s     Checking `Expect predicate `existsNoRetry == 1` for object "achievementsButton" Any`
+    t =    19.85s         Checking existence of `"achievementsButton" Any`
+    t =    19.93s Find the "achievementsButton" Any
+    t =    20.03s Tap "achievementsButton" Button
+    t =    20.03s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    20.03s     Find the "achievementsButton" Button
+    t =    20.11s     Check for interrupting elements affecting "achievementsButton" Button
+    t =    20.21s         Wait for com.apple.springboard to idle
+    t =    20.27s     Synthesize event
+    t =    20.59s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    21.09s Waiting 10.0s for "kingdom" Any to exist
+    t =    22.12s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    22.12s         Checking existence of `"kingdom" Any`
+    t =    22.27s Waiting 6.0s for "kingdom" Any to exist
+    t =    23.28s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    23.28s         Checking existence of `"kingdom" Any`
+    t =    23.43s Waiting 5.0s for "kingdom" Any to exist
+    t =    24.45s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    24.46s         Checking existence of `"kingdom" Any`
+    t =    25.59s Checking `Expect predicate `label == "A valley is waiting"` for object "kingdomName" Any`
+    t =    25.59s     Find the "kingdomName" Any
+    t =    26.79s Checking `Expect predicate `label CONTAINS[c] "coins"` for object "kingdomCoins" Any`
+    t =    26.79s     Find the "kingdomCoins" Any
+    t =    27.37s Added attachment named 'realm-card-first'
+    t =    27.37s Waiting 6.0s for "kingdomEnter" Any to exist
+    t =    28.41s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    28.41s         Checking existence of `"kingdomEnter" Any`
+    t =    28.57s Waiting 5.0s for "kingdomEnter" Any to exist
+    t =    29.59s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    29.60s         Checking existence of `"kingdomEnter" Any`
+    t =    29.79s Find the "kingdomEnter" Any
+    t =    30.02s Tap "kingdomEnter" Button
+    t =    30.02s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    30.02s     Find the "kingdomEnter" Button
+    t =    30.19s     Check for interrupting elements affecting "kingdomEnter" Button
+    t =    30.27s         Wait for com.apple.springboard to idle
+    t =    30.33s     Synthesize event
+    t =    30.63s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    32.35s Checking `Expect predicate `label CONTAINS[c] "valley"` for object "realmState" Any`
+    t =    32.35s     Find the "realmState" Any
+    t =    32.39s     Capturing element debug description
+    t =    32.80s         Requesting snapshot of accessibility hierarchy for app with pid 38586
+    t =    33.11s         Requesting snapshot of accessibility hierarchy for app with pid 38586
+    t =    34.14s         Find: Descendants matching type Any
+    t =    34.14s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =    34.14s         Requesting snapshot of accessibility hierarchy for app with pid 38586
+    t =    34.57s         Find: Descendants matching type Any
+    t =    34.57s         Requesting snapshot of accessibility hierarchy for app with pid 38586
+    t =    41.42s Checking `Expect predicate `label CONTAINS[c] "valley"` for object "realmState" Any`
+    t =    41.42s     Find the "realmState" StaticText
+    t =    44.17s Added attachment named 'realm-valley'
+    t =    44.18s Waiting 40.0s for Button (First Match) to exist
+    t =    45.22s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    45.22s         Checking existence of `Button (First Match)`
+    t =    45.51s Checking existence of `Button (First Match)`
+    t =    45.78s Tap Button (First Match)
+    t =    45.78s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    45.78s     Find the Button (First Match)
+    t =    45.98s     Check for interrupting elements affecting "Found the kingdom" Button
+    t =    46.12s         Wait for com.apple.springboard to idle
+    t =    46.18s     Synthesize event
+    t =    46.50s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    46.86s Waiting 12.0s for TextField (First Match) to exist
+    t =    47.86s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    47.86s         Checking existence of `TextField (First Match)`
+    t =    48.04s Tap TextField (First Match)
+    t =    48.04s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    48.04s     Find the TextField (First Match)
+    t =    48.26s     Check for interrupting elements affecting "Name of the kingdom" TextField
+    t =    48.40s         Wait for com.apple.springboard to idle
+    t =    48.42s     Synthesize event
+    t =    48.76s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    50.19s Get number of matches for: Descendants matching type Keyboard
+    t =    50.49s Get number of matches for: Descendants matching type Keyboard
+    t =    50.68s Get number of matches for: Descendants matching type Keyboard
+    t =    50.93s Get number of matches for: Descendants matching type Keyboard
+    t =    51.80s Added attachment named 'realm-keyboard'
+    t =    51.81s Type 'Al Nahda' into "Name of the kingdom" TextField
+    t =    51.81s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    51.82s     Find the "Name of the kingdom" TextField
+    t =    52.28s     Check for interrupting elements affecting "Name of the kingdom" TextField
+    t =    52.57s         Wait for com.apple.springboard to idle
+    t =    52.68s     Synthesize event
+    t =    53.09s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    53.26s Find the "Name of the kingdom" TextField
+    t =    54.14s Type '
+' into "Name of the kingdom" TextField
+    t =    54.14s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    54.14s     Find the "Name of the kingdom" TextField
+    t =    54.68s     Check for interrupting elements affecting "Name of the kingdom" TextField
+    t =    54.87s         Wait for com.apple.springboard to idle
+    t =    54.93s     Synthesize event
+    t =    55.18s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    55.57s Find the Keyboard (First Match)
+    t =    56.98s     Find the Keyboard (First Match) (retry 1)
+    t =    58.18s     Find the Keyboard (First Match) (retry 2)
+    t =    60.13s Added attachment named 'realm-name'
+    t =    60.14s Find the Button (First Match)
+    t =    60.80s Waiting 40.0s for Button (First Match) to exist
+    t =    61.84s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    61.85s         Checking existence of `Button (First Match)`
+    t =    62.40s Checking existence of `Button (First Match)`
+    t =    62.58s Tap Button (First Match)
+    t =    62.58s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    62.59s     Find the Button (First Match)
+    t =    62.76s     Check for interrupting elements affecting "Next" Button
+    t =    62.87s         Wait for com.apple.springboard to idle
+    t =    62.91s     Synthesize event
+    t =    63.22s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    71.88s Added attachment named 'realm-december'
+    t =    71.89s Waiting 40.0s for Button (First Match) to exist
+    t =    72.93s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    72.93s         Checking existence of `Button (First Match)`
+    t =    73.29s Checking existence of `Button (First Match)`
+    t =    73.72s Tap Button (First Match)
+    t =    73.72s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    73.77s     Find the Button (First Match)
+    t =    74.15s     Check for interrupting elements affecting "Take it to the valley" Button
+    t =    74.44s         Wait for com.apple.springboard to idle
+    t =    74.54s     Synthesize event
+    t =    74.92s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    82.05s Added attachment named 'realm-place'
+    t =    82.09s Press Target Application 'io.github.mohammedalsaifm4.slidepace'[0.50, 0.52] for 0.1 seconds, then drag to Target Application 'io.github.mohammedalsaifm4.slidepace'[0.58, 0.60] with velocity of 300.00 pixels per second, and then hold for 0.2 seconds 
+    t =    82.09s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    82.12s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    82.61s     Check for interrupting elements affecting "SlidePace" Application
+    t =    82.93s         Wait for com.apple.springboard to idle
+    t =    83.01s     Synthesize event
+    t =    83.05s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    83.15s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    83.26s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    83.34s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    83.45s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    84.55s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    86.57s Find the "realmDeeds" Any
+    t =    86.72s Checking existence of `Button (First Match)`
+    t =    87.04s Waiting 40.0s for Button (First Match) to exist
+    t =    88.09s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    88.09s         Checking existence of `Button (First Match)`
+    t =    88.41s Checking existence of `Button (First Match)`
+    t =    88.64s Tap Button (First Match)
+    t =    88.64s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    88.66s     Find the Button (First Match)
+    t =    88.93s     Check for interrupting elements affecting "Build here" Button
+    t =    89.10s         Wait for com.apple.springboard to idle
+    t =    89.14s     Synthesize event
+    t =    89.48s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    90.13s Find the "realmDeeds" Any
+    t =    90.28s Find the "realmDeeds" Any
+    t =    90.41s Find the "realmDeeds" Any
+    t =    90.46s Find the "realmDeeds" Any
+    t =    91.65s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =    91.65s     Find the "realmState" Any
+    t =   104.35s Added attachment named 'realm-founded'
+    t =   104.36s Checking existence of `Button (First Match)`
+    t =   104.82s Find the Button (First Match)
+    t =   105.12s Tap "All right" Button
+    t =   105.12s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   105.12s     Find the "All right" Button
+    t =   105.39s     Check for interrupting elements affecting "All right" Button
+    t =   105.50s         Wait for com.apple.springboard to idle
+    t =   105.54s     Synthesize event
+    t =   105.85s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   107.86s Checking existence of `Button (First Match)`
+    t =   108.03s Checking existence of `Button (First Match)`
+    t =   108.34s Checking existence of `Button (First Match)`
+    t =   108.60s Waiting 40.0s for Button (First Match) to exist
+    t =   109.63s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   109.63s         Checking existence of `Button (First Match)`
+    t =   109.81s Checking existence of `Button (First Match)`
+    t =   110.14s Tap Button (First Match)
+    t =   110.14s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   110.15s     Find the Button (First Match)
+    t =   110.43s     Check for interrupting elements affecting "Build" Button
+    t =   110.59s         Wait for com.apple.springboard to idle
+    t =   110.65s     Synthesize event
+    t =   111.00s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   114.70s Added attachment named 'realm-shelf'
+    t =   114.71s Waiting 40.0s for Button (First Match) to exist
+    t =   115.75s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   115.75s         Checking existence of `Button (First Match)`
+    t =   116.12s Checking existence of `Button (First Match)`
+    t =   116.43s Tap Button (First Match)
+    t =   116.43s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   116.44s     Find the Button (First Match)
+    t =   116.73s     Check for interrupting elements affecting "Hut 3 beds 69 8 m" Button
+    t =   116.85s         Wait for com.apple.springboard to idle
+    t =   116.89s     Synthesize event
+    t =   117.20s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   121.02s Added attachment named 'realm-hut'
+    t =   121.03s Find the "realmDeeds" Any
+    t =   121.07s Checking existence of `Button (First Match)`
+    t =   121.32s Waiting 40.0s for Button (First Match) to exist
+    t =   122.34s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   122.34s         Checking existence of `Button (First Match)`
+    t =   122.65s Checking existence of `Button (First Match)`
+    t =   123.00s Tap Button (First Match)
+    t =   123.00s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   123.00s     Find the Button (First Match)
+    t =   123.53s     Check for interrupting elements affecting "Build here" Button
+    t =   123.68s         Wait for com.apple.springboard to idle
+    t =   123.73s     Synthesize event
+    t =   124.06s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   124.45s Find the "realmDeeds" Any
+    t =   124.67s Find the "realmDeeds" Any
+    t =   124.82s Find the "realmDeeds" Any
+    t =   124.97s Find the "realmDeeds" Any
+    t =   129.69s Added attachment named 'realm-hut-stands'
+    t =   129.70s Checking existence of `Button (First Match)`
+    t =   129.98s Checking existence of `Button (First Match)`
+    t =   130.18s Find the Button (First Match)
+    t =   130.49s Tap "Close" Button
+    t =   130.49s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   130.51s     Find the "Close" Button
+    t =   130.76s     Check for interrupting elements affecting "Close" Button
+    t =   130.86s         Wait for com.apple.springboard to idle
+    t =   130.90s     Synthesize event
+    t =   131.20s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   133.21s Checking existence of `Button (First Match)`
+    t =   133.44s Checking existence of `Button (First Match)`
+    t =   133.66s Checking existence of `Button (First Match)`
+    t =   133.90s Waiting 40.0s for Button (First Match) to exist
+    t =   134.96s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   134.96s         Checking existence of `Button (First Match)`
+    t =   135.30s Checking existence of `Button (First Match)`
+    t =   135.67s Tap Button (First Match)
+    t =   135.67s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   135.68s     Find the Button (First Match)
+    t =   136.00s     Check for interrupting elements affecting "Leave the kingdom" Button
+    t =   136.15s         Wait for com.apple.springboard to idle
+    t =   136.18s     Synthesize event
+    t =   136.51s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   136.83s Waiting 6.0s for "kingdomEnter" Any to exist
+    t =   137.88s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =   137.88s         Checking existence of `"kingdomEnter" Any`
+    t =   138.13s Waiting 17.0s for "kingdomEnter" Any to exist
+    t =   139.16s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =   139.16s         Checking existence of `"kingdomEnter" Any`
+    t =   140.31s Checking `Expect predicate `label == "Al Nahda"` for object "kingdomName" Any`
+    t =   140.31s     Find the "kingdomName" Any
+    t =   141.48s Checking `Expect predicate `label CONTAINS[c] "coins"` for object "kingdomCoins" Any`
+    t =   141.48s     Find the "kingdomCoins" Any
+    t =   142.14s Added attachment named 'realm-card'
+    t =   142.14s Terminate io.github.mohammedalsaifm4.slidepace:38586
+    t =   143.15s Wait for io.github.mohammedalsaifm4.slidepace to become Not Running
+    t =   143.15s Open io.github.mohammedalsaifm4.slidepace
+    t =   143.15s     Launch io.github.mohammedalsaifm4.slidepace
+    t =   144.67s         Setting up automation session
+    t =   146.71s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   150.98s Checking existence of `"kingdom" Any`
+    t =   153.70s Waiting 6.0s for "achievementsButton" Any to exist
+    t =   154.73s     Checking `Expect predicate `existsNoRetry == 1` for object "achievementsButton" Any`
+    t =   154.73s         Checking existence of `"achievementsButton" Any`
+    t =   154.80s Waiting 5.0s for "achievementsButton" Any to exist
+    t =   155.80s     Checking `Expect predicate `existsNoRetry == 1` for object "achievementsButton" Any`
+    t =   155.80s         Checking existence of `"achievementsButton" Any`
+    t =   155.89s Find the "achievementsButton" Any
+    t =   155.99s Tap "achievementsButton" Button
+    t =   155.99s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   155.99s     Find the "achievementsButton" Button
+    t =   156.06s     Check for interrupting elements affecting "achievementsButton" Button
+    t =   156.16s         Wait for com.apple.springboard to idle
+    t =   156.22s     Synthesize event
+    t =   156.53s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   157.07s Waiting 10.0s for "kingdom" Any to exist
+    t =   158.09s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =   158.09s         Checking existence of `"kingdom" Any`
+    t =   158.26s Waiting 6.0s for "kingdom" Any to exist
+    t =   159.32s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =   159.32s         Checking existence of `"kingdom" Any`
+    t =   159.37s Waiting 5.0s for "kingdom" Any to exist
+    t =   160.41s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =   160.44s         Checking existence of `"kingdom" Any`
+    t =   161.56s Checking `Expect predicate `label == "Al Nahda"` for object "kingdomName" Any`
+    t =   161.57s     Find the "kingdomName" Any
+    t =   161.72s Waiting 6.0s for "kingdomEnter" Any to exist
+    t =   162.80s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =   162.81s         Checking existence of `"kingdomEnter" Any`
+    t =   163.58s Waiting 5.0s for "kingdomEnter" Any to exist
+    t =   164.59s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =   164.59s         Checking existence of `"kingdomEnter" Any`
+    t =   164.81s Find the "kingdomEnter" Any
+    t =   164.97s Tap "kingdomEnter" Button
+    t =   164.97s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   164.98s     Find the "kingdomEnter" Button
+    t =   165.12s     Check for interrupting elements affecting "kingdomEnter" Button
+    t =   165.23s         Wait for com.apple.springboard to idle
+    t =   165.31s     Synthesize event
+    t =   165.61s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   167.21s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   167.21s     Find the "realmState" Any
+    t =   167.54s     Capturing element debug description
+    t =   167.69s         Requesting snapshot of accessibility hierarchy for app with pid 44146
+    t =   168.82s         Requesting snapshot of accessibility hierarchy for app with pid 44146
+    t =   169.04s         Find: Descendants matching type Any
+    t =   169.05s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   169.06s         Requesting snapshot of accessibility hierarchy for app with pid 44146
+    t =   169.43s         Find: Descendants matching type Any
+    t =   169.43s         Requesting snapshot of accessibility hierarchy for app with pid 44146
+    t =   178.20s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   178.20s     Find the "realmState" StaticText
+    t =   183.13s Added attachment named 'realm-again'
+    t =   183.14s Waiting 40.0s for Button (First Match) to exist
+    t =   184.20s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   184.23s         Checking existence of `Button (First Match)`
+    t =   184.81s Checking existence of `Button (First Match)`
+    t =   185.09s Tap Button (First Match)
+    t =   185.09s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   185.11s     Find the Button (First Match)
+    t =   185.37s     Check for interrupting elements affecting "Leave the kingdom" Button
+    t =   185.74s         Wait for com.apple.springboard to idle
+    t =   185.94s     Synthesize event
+    t =   186.35s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   187.34s Waiting 6.0s for "kingdomEnter" Any to exist
+    t =   188.40s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =   188.40s         Checking existence of `"kingdomEnter" Any`
+    t =   188.55s Waiting 17.0s for "kingdomEnter" Any to exist
+    t =   189.58s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =   189.58s         Checking existence of `"kingdomEnter" Any`
+    t =   189.78s Tear Down
+    t =   189.78s     Checking existence of `Button (First Match)`
+    t =   189.96s     Checking existence of `Button (First Match)`
+    t =   190.14s     Checking existence of `Button (First Match)`
+    t =   190.34s     Terminate io.github.mohammedalsaifm4.slidepace:44146
+    t =   191.38s     Wait for io.github.mohammedalsaifm4.slidepace to become Not Running
+Test Case '-[SlidePaceUITests.RealmUITests testFromTheFirstTent]' passed (191.369 seconds).
+Test Case '-[SlidePaceUITests.RealmUITests testTheGatesAreClosed]' started.
+    t =     0.00s Start Test at 2026-12-29 07:34:33.627
+    t =     0.00s Set Up
+    t =     0.00s     Setting device orientation to Portrait
+    t =     0.01s         Device orientation changed to Portrait
+    t =     0.17s         Interface orientation changed to Portrait
+    t =     1.27s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     1.29s         Wait for com.apple.springboard to idle
+    t =     1.47s     Setting device orientation to Landscape Left
+    t =     1.48s         Device orientation changed to Landscape Left
+    t =     1.62s         Interface orientation changed to Landscape Right
+    t =     1.68s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     1.69s         Wait for com.apple.springboard to idle
+    t =     1.86s Open io.github.mohammedalsaifm4.slidepace
+    t =     1.86s     Launch io.github.mohammedalsaifm4.slidepace
+    t =     3.64s         Setting up automation session
+    t =     5.73s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    12.72s Checking existence of `"kingdom" Any`
+    t =    18.20s Waiting 6.0s for "achievementsButton" Any to exist
+    t =    19.24s     Checking `Expect predicate `existsNoRetry == 1` for object "achievementsButton" Any`
+    t =    19.24s         Checking existence of `"achievementsButton" Any`
+    t =    19.34s Waiting 5.0s for "achievementsButton" Any to exist
+    t =    20.37s     Checking `Expect predicate `existsNoRetry == 1` for object "achievementsButton" Any`
+    t =    20.37s         Checking existence of `"achievementsButton" Any`
+    t =    20.43s Find the "achievementsButton" Any
+    t =    20.51s Tap "achievementsButton" Button
+    t =    20.51s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    20.51s     Find the "achievementsButton" Button
+    t =    20.56s     Check for interrupting elements affecting "achievementsButton" Button
+    t =    20.68s         Wait for com.apple.springboard to idle
+    t =    20.73s     Synthesize event
+    t =    21.02s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    21.39s Waiting 10.0s for "kingdom" Any to exist
+    t =    22.47s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    22.47s         Checking existence of `"kingdom" Any`
+    t =    22.58s Waiting 6.0s for "kingdom" Any to exist
+    t =    23.65s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    23.65s         Checking existence of `"kingdom" Any`
+    t =    23.74s Waiting 5.0s for "kingdom" Any to exist
+    t =    24.77s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    24.77s         Checking existence of `"kingdom" Any`
+    t =    25.90s Checking `Expect predicate `label == "Al Nahda"` for object "kingdomName" Any`
+    t =    25.90s     Find the "kingdomName" Any
+    t =    26.01s Waiting 6.0s for "kingdomGate" Any to exist
+    t =    27.07s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomGate" Any`
+    t =    27.07s         Checking existence of `"kingdomGate" Any`
+    t =    27.21s Waiting 17.0s for "kingdomGate" Any to exist
+    t =    28.24s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomGate" Any`
+    t =    28.24s         Checking existence of `"kingdomGate" Any`
+    t =    28.83s Added attachment named 'gate-card-ar'
+    t =    28.83s Waiting 6.0s for "kingdomEnter" Any to exist
+    t =    29.86s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    29.86s         Checking existence of `"kingdomEnter" Any`
+    t =    30.02s Waiting 5.0s for "kingdomEnter" Any to exist
+    t =    31.04s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    31.04s         Checking existence of `"kingdomEnter" Any`
+    t =    31.22s Find the "kingdomEnter" Any
+    t =    31.45s Tap "kingdomEnter" Button
+    t =    31.45s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    31.45s     Find the "kingdomEnter" Button
+    t =    31.62s     Check for interrupting elements affecting "kingdomEnter" Button
+    t =    31.72s         Wait for com.apple.springboard to idle
+    t =    31.80s     Synthesize event
+    t =    32.11s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    33.74s Checking `Expect predicate `label CONTAINS[c] "gate"` for object "realmState" Any`
+    t =    33.75s     Find the "realmState" Any
+    t =    37.33s Added attachment named 'gate-ar'
+    t =    37.34s Waiting 40.0s for Button (First Match) to exist
+    t =    38.38s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    38.38s         Checking existence of `Button (First Match)`
+    t =    38.65s Checking existence of `Button (First Match)`
+    t =    38.91s Tap Button (First Match)
+    t =    38.92s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    38.92s     Find the Button (First Match)
+    t =    39.10s     Check for interrupting elements affecting "إغلاق" Button
+    t =    39.20s         Wait for com.apple.springboard to idle
+    t =    39.23s     Synthesize event
+    t =    39.53s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    39.68s Waiting 6.0s for "kingdomEnter" Any to exist
+    t =    40.73s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    40.73s         Checking existence of `"kingdomEnter" Any`
+    t =    40.93s Waiting 17.0s for "kingdomEnter" Any to exist
+    t =    41.95s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    41.96s         Checking existence of `"kingdomEnter" Any`
+    t =    42.08s Waiting 6.0s for "kingdomEnter" Any to exist
+    t =    43.14s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    43.14s         Checking existence of `"kingdomEnter" Any`
+    t =    43.26s Waiting 5.0s for "kingdomEnter" Any to exist
+    t =    44.27s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    44.27s         Checking existence of `"kingdomEnter" Any`
+    t =    44.43s Find the "kingdomEnter" Any
+    t =    44.59s Tap "kingdomEnter" Button
+    t =    44.59s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    44.59s     Find the "kingdomEnter" Button
+    t =    44.73s     Check for interrupting elements affecting "kingdomEnter" Button
+    t =    44.79s         Wait for com.apple.springboard to idle
+    t =    44.84s     Synthesize event
+    t =    45.14s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    46.60s Checking `Expect predicate `label CONTAINS[c] "gate"` for object "realmState" Any`
+    t =    46.60s     Find the "realmState" Any
+    t =    48.71s Waiting 40.0s for Button (First Match) to exist
+    t =    49.74s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    49.74s         Checking existence of `Button (First Match)`
+    t =    49.99s Checking existence of `Button (First Match)`
+    t =    50.17s Tap Button (First Match)
+    t =    50.17s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    50.17s     Find the Button (First Match)
+    t =    50.35s     Check for interrupting elements affecting "ذاكر الحين" Button
+    t =    50.44s         Wait for com.apple.springboard to idle
+    t =    50.46s     Synthesize event
+    t =    50.76s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    51.24s Waiting 6.0s for "dayStart" Any to exist
+    t =    52.32s     Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =    52.32s         Checking existence of `"dayStart" Any`
+    t =    52.67s Waiting 17.0s for "dayStart" Any to exist
+    t =    53.73s     Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =    53.73s         Checking existence of `"dayStart" Any`
+    t =    53.96s Checking existence of `"kingdom" Any`
+    t =    55.21s Added attachment named 'gate-to-study'
+    t =    55.21s Tear Down
+    t =    55.21s     Checking existence of `Button (First Match)`
+    t =    55.78s     Checking existence of `Button (First Match)`
+    t =    56.06s     Checking existence of `Button (First Match)`
+    t =    56.37s     Terminate io.github.mohammedalsaifm4.slidepace:45777
+    t =    57.39s     Wait for io.github.mohammedalsaifm4.slidepace to become Not Running
+Test Case '-[SlidePaceUITests.RealmUITests testTheGatesAreClosed]' passed (57.387 seconds).
+Test Suite 'RealmUITests' passed at 2026-12-29 07:35:31.013.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 605.847 (605.874) seconds
+Test Suite 'SlidePaceUITests.xctest' passed at 2026-12-29 07:35:31.014.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 605.847 (605.875) seconds
+Test Suite 'Selected tests' passed at 2026-12-29 07:35:31.014.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 605.847 (605.876) seconds
+2026-12-29 07:36:05.759 xcodebuild[16248:47068] [MT] IDETestOperationsObserverDebug: 934.250 elapsed -- Testing started completed.
+2026-12-29 07:36:05.760 xcodebuild[16248:47068] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-29 07:36:05.760 xcodebuild[16248:47068] [MT] IDETestOperationsObserverDebug: 934.250 sec, +934.250 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
