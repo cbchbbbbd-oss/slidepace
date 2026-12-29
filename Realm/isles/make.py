@@ -83,6 +83,7 @@ def island(name):
     edge = edge + q.fbm(X * .0045, Z * .0045, 5) * 120
     for s in sites: edge = np.maximum(edge, (s['R'] * 2.3 - np.hypot(X - s['x'], Z - s['z'])) * .9) if not (s['cap'] and s['port']) else np.maximum(edge, (s['R'] * 1.95 - np.hypot(X - s['x'], Z - s['z'])) * .9)
     k = 1.2 if name == 'bells' else .75; isl = np.hypot(X - 1500, Z - 1500); edge = np.maximum(edge, 150 - isl + q.fbm(X * .01, Z * .01, 3) * 60); edge = np.maximum(edge, 110 - np.hypot(X + 1640, Z - 1480) + q.fbm(X * .012, Z * .012, 3) * 50)
+    edge = np.minimum(edge, 1925 - np.maximum(np.abs(X), np.abs(Z)) + q.fbm(X * .006, Z * .006, 4) * 60)  # nothing may run out of the map
     land = smooth(-30, 170, edge); inner = smooth(60, 700, edge)
     # the hills
     warp = (X * .0016 + q.fbm(X * .002, Z * .002, 3) * .5, Z * .0016 + q.fbm(X * .002 + 5, Z * .002 + 8, 3) * .5); rid = q.ridge(*warp, 6); hills = q.fbm(X * .003, Z * .003, 5) * .5 + .5; low = q.fbm(X * .0012 + 3, Z * .0012 - 4, 3)

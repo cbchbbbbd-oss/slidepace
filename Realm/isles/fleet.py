@@ -249,10 +249,12 @@ def engine(kind, q):
         [m.box((x, .32 - .0, 1), (.5, .5, 27), BEAM, (.045, 0, 0)) for x in (-1.9, 1.9)]; [m.box((0, .30 - .045 * (z - 1), z), (6.4, .22, .55), WOOD) for z in np.arange(-12, 15, 1.6 if q < 2 else 3.2)]
     if kind == 'derrick':
         m.box((0, .3, 0), (3.6, .5, 3.6), BEAM); m.tube([(0, .3, 0), (0, 7.2, 0)], .28, s, BEAM); [m.tube([(1.6 * np.cos(a), .4, 1.6 * np.sin(a)), (0, 4.0, 0)], .14, s, BEAM) for a in np.arange(4) * pi / 2 + pi / 4]; m.tube([(0, 6.2, -2.4), (0, 8.4, 5.6)], [.22, .16], s, BEAM); m.tube([(0, 7.2, 0), (0, 8.2, 5.0)], .04, 3, IRON); m.tube([(0, 8.3, 5.4), (0, 3.2, 5.4)], .035, 3, BEAM); m.box((0, 2.9, 5.4), (1.7, .5, .5), BEAM); wheel(m, (.55, 2.2, -.6), 1.3, q, .3)
+    if kind == 'crown':                                                # for the portraits of the three rulers
+        t = np.linspace(0, 2 * pi, [33, 17, 13, 9][q]); r = .205; up = .055 + .06 * np.abs(np.cos(t * 4)) ** 3; m.grid(np.stack([np.stack([r * np.cos(t), 0 * t, r * np.sin(t)], 1), np.stack([r * 1.03 * np.cos(t), up * .55, r * 1.03 * np.sin(t)], 1), np.stack([r * 1.10 * np.cos(t), up, r * 1.10 * np.sin(t)], 1)], 0), BRASS); m.grid(np.stack([np.stack([r * 1.09 * np.cos(t), up, r * 1.09 * np.sin(t)], 1), np.stack([r * .98 * np.cos(t), 0 * t, r * .98 * np.sin(t)], 1)], 0), BRASS)
     if kind == 'oar': m.tube([(0, 0, 0), (-3.4, 0, 0)], [.05, .045], [5, 4, 3, 3][q], BEAM); m.box((-3.8, 0, 0), (1.1, .05, .24), WOOD)
     if kind == 'gangway': m.box((0, .5, 0), (1.3, .10, 5.2), WOOD, (.14, 0, 0)); q < 2 and [m.box((0, .57 - .14 * z, z), (1.2, .06, .08), BEAM) for z in np.arange(-2.2, 2.4, .6)]
     return m
-SHIPS = ['dhow', 'patrol', 'baghlah', 'galley', 'tarida', 'fire', 'royal']; REST = ['treb', 'trebarm', 'ram', 'stower', 'mantlet', 'stakes', 'shot', 'keel1', 'keel2', 'slip', 'derrick', 'oar', 'gangway']
+SHIPS = ['dhow', 'patrol', 'baghlah', 'galley', 'tarida', 'fire', 'royal']; REST = ['treb', 'trebarm', 'ram', 'stower', 'mantlet', 'stakes', 'shot', 'keel1', 'keel2', 'slip', 'derrick', 'oar', 'gangway', 'crown']
 def half(x): return np.asarray(x, np.float16).view(np.uint16)
 def main():
     jobs = [(k + e, lambda q, k=k, p=p: ship(k, q, p)) for k in SHIPS for e, p in (('', 'hull'), ('-s', 'sail'), ('-f', 'furl'))] + [(k, lambda q, k=k: engine(k, q)) for k in REST]; vs, ids, lst, nv, ni = [], [], {}, 0, 0

@@ -7,6 +7,7 @@ def read(path, people):
     a = np.asarray(Image.open(path).convert('RGBA')).astype(np.float32) / 255
     al, rgb = np.clip((a[..., 3] - .5) * 2, 0, 1), a[..., :3]
     if people: rgb = np.clip(rgb ** .8 * 1.08, 0, 1)
+    elif os.path.basename(path)[0] == 's': rgb = np.clip(rgb ** .86 * 1.05, 0, 1)
     ys, xs = np.where(al > .05)
     return rgb, al, (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
 
@@ -31,7 +32,7 @@ def line(p, width, strength=.8, colour=(.17, .11, .06)):
 
 if __name__ == '__main__':
     src, to = sys.argv[1:3]
-    for f in sorted(glob.glob(os.path.join(src, '[pag]-*.png'))):
-        n = os.path.basename(f)[:-4]; people = n[0] == 'p'; size = 256 if n[0] in 'pa' else 192; rgb, al, box = read(f, people)
+    for f in sorted(glob.glob(os.path.join(src, '[pags]-*.png'))):
+        n = os.path.basename(f)[:-4]; people = n[0] == 'p'; size = 256 if n[0] in 'pas' else 192; rgb, al, box = read(f, people)
         if n == 'g-grain': rgb = np.clip(np.array([1.01, .775, .306]) * (rgb @ np.array([.3, .59, .11]))[..., None] ** 1.25, 0, 1)
         q = line(fit(rgb, al, box, size, people), max(2, round(size / 90))); Image.fromarray((q * 255).round().astype(np.uint8), 'RGBA').save(os.path.join(to, n + '.webp'), 'WEBP', quality=82, method=6, alpha_quality=85)

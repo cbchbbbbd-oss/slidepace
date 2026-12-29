@@ -106,7 +106,7 @@ h1,h2,h3{font-family:Title;font-weight:700;margin:0;letter-spacing:.02em;line-he
 .book.sea .page{min-width:0}
 .chart{position:relative;aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 45% 45%,#d9bf8c 0,#c9a86f 55%,#a98550 100%);box-shadow:inset 0 0 0 2px rgba(90,58,24,.45),inset 0 0 60px rgba(84,50,18,.45)}
 .chart::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 9.8%,rgba(90,58,24,.10) 9.8% 10%),repeating-linear-gradient(0deg,transparent 0 15.6%,rgba(90,58,24,.10) 15.6% 16%)}
-.chart svg{position:absolute;inset:0;width:100%;height:100%}.chart path{fill:none;stroke:rgba(90,48,20,.42);stroke-width:1.6;stroke-dasharray:5 6;vector-effect:non-scaling-stroke}.chart path.on{stroke:rgba(150,44,30,.78);stroke-width:2.2}
+.chart .ways{position:absolute;inset:0;width:100%;height:100%}.chart .ways path{fill:none;stroke:rgba(90,48,20,.42);stroke-width:1.6;stroke-dasharray:5 6;vector-effect:non-scaling-stroke}.chart .ways path.on{stroke:rgba(150,44,30,.78);stroke-width:2.2}
 .chart .isl{position:absolute;transform:translate(-50%,-50%);background:none;border:0;padding:0;display:block;cursor:pointer}.chart .isl img{width:100%;display:block;filter:drop-shadow(0 3px 5px rgba(60,34,10,.35))}.chart .isl.dark img{filter:sepia(.7) brightness(.62) blur(1.6px) opacity(.8)}
 .chart .nm{position:absolute;left:50%;top:86%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;white-space:nowrap;padding:3px 9px 3px 4px;border-radius:14px;background:rgba(12,34,36,.86);color:#f3e6c8;font-weight:700;font-size:13px;box-shadow:0 2px 6px rgba(0,0,0,.3)}.chart .nm small{display:block;font-weight:500;font-size:11px;opacity:.82}.chart .isl.foe .nm{background:rgba(110,26,22,.9)}.chart .isl.ok .nm,.chart .isl.mine .nm{background:rgba(28,74,52,.92)}
 [dir=rtl] .chart .nm{padding:3px 4px 3px 9px}
@@ -131,3 +131,4 @@ h1,h2,h3{font-family:Title;font-weight:700;margin:0;letter-spacing:.02em;line-he
 .pin.st{padding-inline-start:5px}.pin.st .seal{width:28px;height:28px}
 .shp2{width:min(260px,60%);display:block;margin:4px auto 0}
 .scene h2 .seal,.tx h2 .seal{display:inline-grid;vertical-align:-6px}
+@media (min-width:1000px) and (max-width:1290px){.dock button{width:74px}}
