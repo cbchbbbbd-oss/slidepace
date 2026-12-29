@@ -35,6 +35,12 @@ jobs:
           node node_modules/electron/install.js
           python -m pip install -q pillow
           node tools/build.mjs | tee "$OUT/logs/build.log"
+          # Only compiled public code for the local installer. Art and user data stay off the runner.
+          test -z "$SP_PRIVATE"
+          mkdir -p "$OUT/logs/bundles"
+          (cd app && cp main.cjs preload.cjs ui/ui.js ui/mini.js "$OUT/logs/bundles/" &&
+            sha256sum main.cjs preload.cjs ui/ui.js ui/mini.js ui/pdf.mjs ui/pdf.worker.mjs ui/ocr/* > "$OUT/logs/bundles/SHA256SUMS")
+
 
       - name: The model agrees with the iPad
         id: golden
