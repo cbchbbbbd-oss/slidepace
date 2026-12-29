@@ -19,7 +19,7 @@ export class Fleet {
   /** The yard at home, and where its water begins. */
   yard() { let b = null; for (const i of this.w.city.items.values()) if (i.kind === 'shipyard' && (!b || i.level > b.level)) b = i; return b; }
   /** Where he would step ashore on another island: the water nearest to its first village. */
-  beach() { const p = this.land.landing ??= (() => { const s = this.near; let best = null; for (let R = 20; R < 700 && !best; R += 8) for (let k = 0; k < 48; k++) { const a = k / 48 * TAU, x = s.x + Math.sin(a) * R, z = s.z + Math.cos(a) * R; if (this.land.at(x, z) < -1.2 && this.open(x, z)) { best = [x, z, a]; break; } } return best ?? [s.x, s.z + 300, 0]; })(); return p; }
+  beach() { const p = this.land.landing ??= (() => { const s = this.near ?? { x: 0, z: 0 }; let best = null; for (let R = 20; R < 700 && !best; R += 8) for (let k = 0; k < 48; k++) { const a = k / 48 * TAU, x = s.x + Math.sin(a) * R, z = s.z + Math.cos(a) * R; if (this.land.at(x, z) < -1.2 && this.open(x, z)) { best = [x, z, a]; break; } } return best ?? [s.x, s.z + 300, 0]; })(); return p; }
   /** Is there a way out to the open sea from here? */
   open(x, z) { return this.out(x, z) !== null; }
   out(x, z) { let best = null, far = 0; for (let k = 0; k < 32; k++) { const a = k / 32 * TAU; let d = 0; while (d < 900 && this.land.at(x + Math.sin(a) * d, z + Math.cos(a) * d) < -0.9) d += 12; if (d > far) { far = d; best = a; } } return far > 420 ? best : null; }
