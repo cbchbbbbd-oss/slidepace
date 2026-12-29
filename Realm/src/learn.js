@@ -1,12 +1,12 @@
 // The features: what the kingdom learns, stage by stage; what he has chosen; and the moment in which something opens.
-import { t, nm, num, dur, date, AR } from './words.js'; import { h, ic, pic, im, house, artUrl } from './dom.js'; import { BUILD, TRADES, TROOPS, BEASTS, GOODS, REGIONS } from './catalog.js'; import * as Q from './rules.js'; import { STAGES, stageAt, skill, offered } from './skills.js'; import { LOOKS } from './looks.js';
+import { STATES } from './seas.js'; import { t, nm, num, dur, date, AR } from './words.js'; import { h, ic, pic, im, house, artUrl } from './dom.js'; import { BUILD, TRADES, TROOPS, BEASTS, GOODS, REGIONS } from './catalog.js'; import * as Q from './rules.js'; import { STAGES, stageAt, skill, offered } from './skills.js'; import { LOOKS } from './looks.js';
 /** A ring that closes with what has been studied. */
 export const ring = (p, r = 31, w = 5) => { const L = 2 * Math.PI * r, d = 2 * r + w + 2, e = h('span.rg', { html: `<svg viewBox="0 0 ${d} ${d}"><circle cx="${d / 2}" cy="${d / 2}" r="${r}" fill="none" stroke="rgba(120,92,48,.26)" stroke-width="${w}"/><circle cx="${d / 2}" cy="${d / 2}" r="${r}" fill="none" stroke="#d79a2b" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(Math.max(0.004, Math.min(1, p)) * L).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 ${d / 2} ${d / 2})"/></svg>` }); return e; };
 /** The small picture of a skill or a friendship. */
 export const sign = k => k[1] === '-' && k[0] === 'b' ? h('img.bg', { src: pic(k), alt: '' }) : im(k[1] === '-' && k[0] === 'g' ? k.slice(2) : k, k[1] === '-' && k[0] === 'p' ? 'bust' : '');
 const BOND = [null, 'doBond1', 'doBond2', 'doBond3'];
 export const LearnPages = {
-  vname(id) { return nm(REGIONS[id].v.n); },
+  vname(id) { return nm(REGIONS[id]?.v.n ?? STATES[id]?.n ?? ['', '']); }, // a village, or the state a wedding brought them from
   /** What one of the running things is called: [name, picture, open its page]. */
   taskOf(x) { return x.id ? [nm(skill(x.id).n), () => sign(skill(x.id).pic), () => this.learn(x.id)] : [t(BOND[x.to]) + ': ' + this.vname(x.land), () => this.ruler(x.land), () => this.region(x.land)]; },
   learn(mark = null) { if (this.R.placing) this.R.stop(); this.close(); this.choose(null); this.R.snd('page'); this.veil(h('div.tree.paper', h('div.h', h('h2', t('learnT')), h('span.hr'), h('button.icb', { 'aria-label': t('close'), onclick: () => this.shut() }, ic('close'))), h('div.slots'), h('div.stgs')), { tree: true }); this.drawTree(true); this.dockOn(); if (mark && skill(mark)) this.peek(mark); },
