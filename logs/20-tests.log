@@ -1,0 +1,941 @@
+Command line invocation:
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project SlidePace.xcodeproj -scheme SlidePace -destination id=A7158043-2E0C-4385-9EFE-F10F46E17B06 -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:SlidePaceUITests/RealmUITests" -test-timeouts-enabled YES -default-test-execution-time-allowance 2400 -maximum-test-execution-time-allowance 2700 -resultBundlePath /Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+Writing result bundle at path:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:A7158043-2E0C-4385-9EFE-F10F46E17B06, OS:26.2, name:SlidePaceTest }
+{ platform:iOS Simulator, arch:x86_64, id:A7158043-2E0C-4385-9EFE-F10F46E17B06, OS:26.2, name:SlidePaceTest }
+2026-12-29 06:50:29.072977+0000 SlidePaceUITests-Runner[17369:50442] [Default] Running tests...
+2026-12-29 06:50:29.215834+0000 SlidePaceUITests-Runner[17369:50442] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-29 06:50:39.016.
+Test Suite 'SlidePaceUITests.xctest' started at 2026-12-29 06:50:39.017.
+Test Suite 'RealmUITests' started at 2026-12-29 06:50:39.017.
+Test Case '-[SlidePaceUITests.RealmUITests testATownByFinger]' started.
+    t =     0.00s Start Test at 2026-12-29 06:50:39.022
+    t =     0.01s Set Up
+    t =     0.01s     Setting device orientation to Portrait
+    t =     0.03s         Device orientation changed to Portrait
+    t =     0.07s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     0.14s         Wait for com.apple.springboard to idle
+    t =     0.26s     Setting device orientation to Landscape Left
+    t =     0.27s         Device orientation changed to Landscape Left
+    t =     1.14s         Interface orientation changed to Landscape Right
+    t =     1.16s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     1.59s         Wait for com.apple.springboard to idle
+    t =     1.64s Open io.github.mohammedalsaifm4.slidepace
+    t =     1.65s     Launch io.github.mohammedalsaifm4.slidepace
+    t =    16.01s         Setting up automation session
+    t =    18.43s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    25.11s Checking existence of `"kingdom" Any`
+    t =    27.36s Waiting 6.0s for "achievementsButton" Any to exist
+    t =    28.44s     Checking `Expect predicate `existsNoRetry == 1` for object "achievementsButton" Any`
+    t =    28.44s         Checking existence of `"achievementsButton" Any`
+    t =    28.52s Waiting 5.0s for "achievementsButton" Any to exist
+    t =    29.55s     Checking `Expect predicate `existsNoRetry == 1` for object "achievementsButton" Any`
+    t =    29.56s         Checking existence of `"achievementsButton" Any`
+    t =    29.69s Find the "achievementsButton" Any
+    t =    29.89s Tap "achievementsButton" Button
+    t =    29.89s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    29.89s     Find the "achievementsButton" Button
+    t =    30.03s     Check for interrupting elements affecting "achievementsButton" Button
+    t =    30.26s         Wait for com.apple.springboard to idle
+    t =    30.50s     Synthesize event
+    t =    30.93s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    31.93s Waiting 10.0s for "kingdom" Any to exist
+    t =    32.94s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    32.94s         Checking existence of `"kingdom" Any`
+    t =    33.45s Waiting 6.0s for "kingdom" Any to exist
+    t =    34.48s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    34.49s         Checking existence of `"kingdom" Any`
+    t =    34.55s Waiting 5.0s for "kingdom" Any to exist
+    t =    35.57s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    35.57s         Checking existence of `"kingdom" Any`
+    t =    36.75s Checking `Expect predicate `label == "Al Nahda"` for object "kingdomName" Any`
+    t =    36.75s     Find the "kingdomName" Any
+    t =    37.57s Added attachment named 'town-card'
+    t =    37.57s Waiting 6.0s for "kingdomEnter" Any to exist
+    t =    38.62s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    38.62s         Checking existence of `"kingdomEnter" Any`
+    t =    39.05s Waiting 5.0s for "kingdomEnter" Any to exist
+    t =    40.09s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    40.09s         Checking existence of `"kingdomEnter" Any`
+    t =    40.23s Find the "kingdomEnter" Any
+    t =    40.40s Tap "kingdomEnter" Button
+    t =    40.40s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    40.41s     Find the "kingdomEnter" Button
+    t =    40.55s     Check for interrupting elements affecting "kingdomEnter" Button
+    t =    40.69s         Wait for com.apple.springboard to idle
+    t =    40.79s     Synthesize event
+    t =    41.10s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    43.29s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =    43.29s     Find the "realmState" Any
+    t =    43.47s     Capturing element debug description
+    t =    43.92s         Requesting snapshot of accessibility hierarchy for app with pid 18108
+    t =    44.21s         Requesting snapshot of accessibility hierarchy for app with pid 18108
+    t =    44.32s         Find: Descendants matching type Any
+    t =    44.32s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =    44.33s         Requesting snapshot of accessibility hierarchy for app with pid 18108
+    t =    44.42s         Find: Descendants matching type Any
+    t =    44.42s         Requesting snapshot of accessibility hierarchy for app with pid 18108
+    t =    46.26s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =    46.26s     Find the "realmState" StaticText
+    t =    46.28s     Capturing element debug description
+    t =    46.32s         Requesting snapshot of accessibility hierarchy for app with pid 18108
+    t =    46.43s         Requesting snapshot of accessibility hierarchy for app with pid 18108
+    t =    46.51s         Find: Descendants matching type Any
+    t =    46.52s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =    46.52s         Requesting snapshot of accessibility hierarchy for app with pid 18108
+    t =    47.71s         Find: Descendants matching type Any
+    t =    47.73s         Requesting snapshot of accessibility hierarchy for app with pid 18108
+    t =    66.25s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =    66.28s     Find the "realmState" StaticText
+    t =    71.74s Checking existence of `Button (First Match)`
+    t =    73.69s Added attachment named 'town'
+    t =    73.73s Pinch with scale 2.6, velocity 1.2 in WebView (First Match)
+    t =    73.74s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    73.76s     Find the WebView (First Match)
+    t =    73.85s     Check for interrupting elements affecting "realmPage" WebView
+    t =    74.41s         Wait for com.apple.springboard to idle
+    t =    74.72s     Synthesize event
+    t =    74.79s         Pinching with rect {{50, 50}, {932, 1276}}
+    t =    77.63s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    81.50s Added attachment named 'town-near'
+    t =    81.52s Press Target Application 'io.github.mohammedalsaifm4.slidepace'[0.70, 0.60] for 0.1 seconds, then drag to Target Application 'io.github.mohammedalsaifm4.slidepace'[0.40, 0.45] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    81.52s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    82.15s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    82.45s     Check for interrupting elements affecting "SlidePace" Application
+    t =    82.93s         Wait for com.apple.springboard to idle
+    t =    83.01s     Synthesize event
+    t =    83.03s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    83.15s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    83.29s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    83.39s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    83.52s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =    84.81s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    88.67s Added attachment named 'town-moved'
+    t =    88.69s Rotate 0.9 radians, velocity 1 in "realmPage" WebView
+    t =    88.69s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    88.71s     Find the "realmPage" WebView
+    t =    88.92s     Check for interrupting elements affecting "realmPage" WebView
+    t =    89.44s         Wait for com.apple.springboard to idle
+    t =    89.51s     Synthesize event
+    t =    90.75s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    94.48s Added attachment named 'town-turned'
+    t =    94.50s Pinch with scale 0.3, velocity -1.2 in "realmPage" WebView
+    t =    94.50s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    94.53s     Find the "realmPage" WebView
+    t =    94.63s     Check for interrupting elements affecting "realmPage" WebView
+    t =    94.87s         Wait for com.apple.springboard to idle
+    t =    94.93s     Synthesize event
+    t =    95.03s         Pinching with rect {{50, 50}, {932, 1276}}
+    t =    95.65s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    99.39s Added attachment named 'town-far'
+    t =    99.41s Waiting 40.0s for Button (First Match) to exist
+    t =   100.47s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   100.51s         Checking existence of `Button (First Match)`
+    t =   100.96s Checking existence of `Button (First Match)`
+    t =   101.28s Tap Button (First Match)
+    t =   101.28s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   101.30s     Find the Button (First Match)
+    t =   101.59s     Check for interrupting elements affecting "Build" Button
+    t =   101.75s         Wait for com.apple.springboard to idle
+    t =   101.79s     Synthesize event
+    t =   102.46s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   108.27s Added attachment named 'town-build'
+    t =   108.28s Waiting 40.0s for Button (First Match) to exist
+    t =   109.33s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   109.33s         Checking existence of `Button (First Match)`
+    t =   115.57s Checking existence of `Button (First Match)`
+    t =   122.13s Tap Button (First Match)
+    t =   122.14s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   122.15s     Find the Button (First Match)
+    t =   123.15s     Check for interrupting elements affecting "Close" Button
+    t =   123.47s         Wait for com.apple.springboard to idle
+    t =   123.56s     Synthesize event
+    t =   123.98s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   125.02s Waiting 40.0s for Button (First Match) to exist
+    t =   126.07s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   126.07s         Checking existence of `Button (First Match)`
+    t =   126.45s Checking existence of `Button (First Match)`
+    t =   127.19s Tap Button (First Match)
+    t =   127.19s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   127.20s     Find the Button (First Match)
+    t =   127.59s     Check for interrupting elements affecting "People" Button
+    t =   127.72s         Wait for com.apple.springboard to idle
+    t =   127.76s     Synthesize event
+    t =   128.08s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   131.95s Added attachment named 'town-people'
+    t =   131.97s Waiting 40.0s for Button (First Match) to exist
+    t =   133.02s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   133.02s         Checking existence of `Button (First Match)`
+    t =   133.60s Checking existence of `Button (First Match)`
+    t =   134.19s Tap Button (First Match)
+    t =   134.19s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   134.20s     Find the Button (First Match)
+    t =   134.55s     Check for interrupting elements affecting "Close" Button
+    t =   134.70s         Wait for com.apple.springboard to idle
+    t =   134.74s     Synthesize event
+    t =   135.05s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   136.09s Waiting 40.0s for Button (First Match) to exist
+    t =   137.14s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   137.14s         Checking existence of `Button (First Match)`
+    t =   137.66s Checking existence of `Button (First Match)`
+    t =   138.13s Tap Button (First Match)
+    t =   138.13s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   138.13s     Find the Button (First Match)
+    t =   138.45s     Check for interrupting elements affecting "Army" Button
+    t =   138.66s         Wait for com.apple.springboard to idle
+    t =   138.71s     Synthesize event
+    t =   139.03s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   142.91s Added attachment named 'town-army'
+    t =   142.91s Waiting 40.0s for Button (First Match) to exist
+    t =   143.96s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   143.96s         Checking existence of `Button (First Match)`
+    t =   144.18s Checking existence of `Button (First Match)`
+    t =   144.46s Tap Button (First Match)
+    t =   144.46s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   144.47s     Find the Button (First Match)
+    t =   144.81s     Check for interrupting elements affecting "Close" Button
+    t =   144.98s         Wait for com.apple.springboard to idle
+    t =   145.03s     Synthesize event
+    t =   145.34s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   146.36s Waiting 40.0s for Button (First Match) to exist
+    t =   147.42s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   147.42s         Checking existence of `Button (First Match)`
+    t =   147.90s Checking existence of `Button (First Match)`
+    t =   148.07s Tap Button (First Match)
+    t =   148.07s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   148.07s     Find the Button (First Match)
+    t =   148.34s     Check for interrupting elements affecting "Market" Button
+    t =   148.43s         Wait for com.apple.springboard to idle
+    t =   148.45s     Synthesize event
+    t =   148.74s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   152.23s Added attachment named 'town-market'
+    t =   152.23s Waiting 40.0s for Button (First Match) to exist
+    t =   153.29s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   153.29s         Checking existence of `Button (First Match)`
+    t =   153.55s Checking existence of `Button (First Match)`
+    t =   153.92s Tap Button (First Match)
+    t =   153.92s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   153.93s     Find the Button (First Match)
+    t =   154.20s     Check for interrupting elements affecting "Close" Button
+    t =   154.33s         Wait for com.apple.springboard to idle
+    t =   154.36s     Synthesize event
+    t =   154.66s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   155.67s Waiting 40.0s for Button (First Match) to exist
+    t =   156.72s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   156.72s         Checking existence of `Button (First Match)`
+    t =   156.93s Checking existence of `Button (First Match)`
+    t =   157.24s Tap Button (First Match)
+    t =   157.24s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   157.24s     Find the Button (First Match)
+    t =   157.55s     Check for interrupting elements affecting "Royal book" Button
+    t =   157.68s         Wait for com.apple.springboard to idle
+    t =   157.71s     Synthesize event
+    t =   158.02s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   161.63s Added attachment named 'town-book'
+    t =   161.64s Waiting 40.0s for Button (First Match) to exist
+    t =   162.69s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   162.69s         Checking existence of `Button (First Match)`
+    t =   163.12s Checking existence of `Button (First Match)`
+    t =   163.43s Tap Button (First Match)
+    t =   163.43s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   163.43s     Find the Button (First Match)
+    t =   163.74s     Check for interrupting elements affecting "Close" Button
+    t =   163.97s         Wait for com.apple.springboard to idle
+    t =   164.00s     Synthesize event
+    t =   164.33s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   165.34s Find the "realmDeeds" Any
+    t =   165.41s Waiting 40.0s for Button (First Match) to exist
+    t =   166.47s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   166.47s         Checking existence of `Button (First Match)`
+    t =   166.94s Checking existence of `Button (First Match)`
+    t =   167.30s Tap Button (First Match)
+    t =   167.30s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   167.30s     Find the Button (First Match)
+    t =   167.63s     Check for interrupting elements affecting "Learn" Button
+    t =   167.79s         Wait for com.apple.springboard to idle
+    t =   167.83s     Synthesize event
+    t =   168.14s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   171.84s Added attachment named 'town-learn'
+    t =   171.85s Waiting 40.0s for Button (First Match) to exist
+    t =   172.89s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   172.89s         Checking existence of `Button (First Match)`
+    t =   173.32s Checking existence of `Button (First Match)`
+    t =   173.74s Tap Button (First Match)
+    t =   173.74s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   173.75s     Find the Button (First Match)
+    t =   174.19s     Check for interrupting elements affecting "Fishing 12 h" Button
+    t =   174.43s         Wait for com.apple.springboard to idle
+    t =   174.50s     Synthesize event
+    t =   174.86s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   177.52s Added attachment named 'town-fishing'
+    t =   177.52s Waiting 40.0s for Button (First Match) to exist
+    t =   178.57s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   178.58s         Checking existence of `Button (First Match)`
+    t =   179.12s Checking existence of `Button (First Match)`
+    t =   179.70s Tap Button (First Match)
+    t =   179.70s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   179.71s     Find the Button (First Match)
+    t =   180.21s     Check for interrupting elements affecting "Begin: 12 h of study" Button
+    t =   180.40s         Wait for com.apple.springboard to idle
+    t =   180.47s     Synthesize event
+    t =   180.85s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   181.69s Find the "realmDeeds" Any
+    t =   181.89s Find the "realmSaid" Any
+    t =   183.91s Added attachment named 'town-learns'
+    t =   183.93s Waiting 40.0s for Button (First Match) to exist
+    t =   184.99s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   184.99s         Checking existence of `Button (First Match)`
+    t =   185.40s Checking existence of `Button (First Match)`
+    t =   186.08s Tap Button (First Match)
+    t =   186.08s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   186.08s     Find the Button (First Match)
+    t =   186.45s     Check for interrupting elements affecting "Close" Button
+    t =   186.71s         Wait for com.apple.springboard to idle
+    t =   186.79s     Synthesize event
+    t =   187.16s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   188.17s Find the "realmShade" Any
+shadows on this iPad: shadows soft
+    t =   188.24s Waiting 40.0s for Button (First Match) to exist
+    t =   189.27s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   189.27s         Checking existence of `Button (First Match)`
+    t =   189.73s Checking existence of `Button (First Match)`
+    t =   190.15s Tap Button (First Match)
+    t =   190.15s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   190.15s     Find the Button (First Match)
+    t =   190.53s     Check for interrupting elements affecting "Map" Button
+    t =   190.74s         Wait for com.apple.springboard to idle
+    t =   190.79s     Synthesize event
+    t =   191.11s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   198.82s Added attachment named 'town-map'
+    t =   198.83s Waiting 40.0s for Button (First Match) to exist
+    t =   199.87s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   199.87s         Checking existence of `Button (First Match)`
+    t =   200.19s Checking existence of `Button (First Match)`
+    t =   200.40s Tap Button (First Match)
+    t =   200.40s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   200.40s     Find the Button (First Match)
+    t =   200.62s     Check for interrupting elements affecting "Leave the kingdom" Button
+    t =   200.74s         Wait for com.apple.springboard to idle
+    t =   200.77s     Synthesize event
+    t =   201.07s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   201.38s Waiting 6.0s for "kingdomEnter" Any to exist
+    t =   202.47s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =   202.47s         Checking existence of `"kingdomEnter" Any`
+    t =   202.64s Waiting 17.0s for "kingdomEnter" Any to exist
+    t =   203.64s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =   203.64s         Checking existence of `"kingdomEnter" Any`
+    t =   203.81s Tear Down
+    t =   203.81s     Checking existence of `Button (First Match)`
+    t =   203.99s     Checking existence of `Button (First Match)`
+    t =   204.21s     Checking existence of `Button (First Match)`
+    t =   204.41s     Terminate io.github.mohammedalsaifm4.slidepace:18108
+    t =   205.46s     Wait for io.github.mohammedalsaifm4.slidepace to become Not Running
+Test Case '-[SlidePaceUITests.RealmUITests testATownByFinger]' passed (205.487 seconds).
+Test Case '-[SlidePaceUITests.RealmUITests testAVillageIsTaken]' started.
+    t =     0.01s Start Test at 2026-12-29 06:54:04.516
+    t =     0.01s Set Up
+    t =     0.02s     Setting device orientation to Portrait
+    t =     0.06s         Device orientation changed to Portrait
+    t =     0.54s         Interface orientation changed to Portrait
+    t =     1.27s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     1.28s         Wait for com.apple.springboard to idle
+    t =     1.66s     Setting device orientation to Landscape Left
+    t =     1.67s         Device orientation changed to Landscape Left
+    t =     1.92s         Interface orientation changed to Landscape Right
+    t =     2.03s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     2.34s         Wait for com.apple.springboard to idle
+    t =     2.43s Open io.github.mohammedalsaifm4.slidepace
+    t =     2.43s     Launch io.github.mohammedalsaifm4.slidepace
+    t =     4.53s         Setting up automation session
+    t =     7.72s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    12.95s Checking existence of `"kingdom" Any`
+    t =    14.70s Waiting 6.0s for "achievementsButton" Any to exist
+    t =    15.73s     Checking `Expect predicate `existsNoRetry == 1` for object "achievementsButton" Any`
+    t =    15.73s         Checking existence of `"achievementsButton" Any`
+    t =    15.87s Waiting 5.0s for "achievementsButton" Any to exist
+    t =    16.91s     Checking `Expect predicate `existsNoRetry == 1` for object "achievementsButton" Any`
+    t =    16.91s         Checking existence of `"achievementsButton" Any`
+    t =    16.97s Find the "achievementsButton" Any
+    t =    17.10s Tap "achievementsButton" Button
+    t =    17.10s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    17.11s     Find the "achievementsButton" Button
+    t =    17.19s     Check for interrupting elements affecting "achievementsButton" Button
+    t =    17.34s         Wait for com.apple.springboard to idle
+    t =    17.40s     Synthesize event
+    t =    17.41s         Scroll element to visible
+    t =    17.41s         Find the "achievementsButton" Button
+    t =    17.60s         Computed hit point {-1, -1} after scrolling to visible
+    t =    17.60s         Failed: Not hittable: Button, {{1048.0, 45.0}, {44.0, 42.0}}, identifier: 'achievementsButton', label: 'Achievements'
+    t =    18.60s     Retrying `Tap "achievementsButton" Button` (attempt #2)
+    t =    18.60s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    18.60s         Find the "achievementsButton" Button
+    t =    18.67s         Check for interrupting elements affecting "achievementsButton" Button
+    t =    18.74s             Wait for com.apple.springboard to idle
+    t =    18.79s         Synthesize event
+    t =    18.80s             Scroll element to visible
+    t =    18.80s             Find the "achievementsButton" Button
+    t =    18.90s             Computed hit point {-1, -1} after scrolling to visible
+    t =    18.90s             Failed: Not hittable: Button, {{1048.0, 45.0}, {44.0, 42.0}}, identifier: 'achievementsButton', label: 'Achievements'
+    t =    19.91s     Retrying `Tap "achievementsButton" Button` (attempt #3)
+    t =    19.91s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    19.91s         Find the "achievementsButton" Button
+    t =    19.97s         Check for interrupting elements affecting "achievementsButton" Button
+    t =    20.06s             Wait for com.apple.springboard to idle
+    t =    20.12s         Synthesize event
+    t =    20.42s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    20.87s Waiting 10.0s for "kingdom" Any to exist
+    t =    21.95s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    21.95s         Checking existence of `"kingdom" Any`
+    t =    22.05s Waiting 6.0s for "kingdom" Any to exist
+    t =    23.08s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    23.08s         Checking existence of `"kingdom" Any`
+    t =    23.45s Waiting 5.0s for "kingdom" Any to exist
+    t =    24.46s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    24.46s         Checking existence of `"kingdom" Any`
+    t =    25.59s Checking `Expect predicate `label == "Al Nahda"` for object "kingdomName" Any`
+    t =    25.59s     Find the "kingdomName" Any
+    t =    25.78s Waiting 6.0s for "kingdomEnter" Any to exist
+    t =    26.79s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    26.79s         Checking existence of `"kingdomEnter" Any`
+    t =    27.00s Waiting 5.0s for "kingdomEnter" Any to exist
+    t =    28.06s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    28.06s         Checking existence of `"kingdomEnter" Any`
+    t =    28.26s Find the "kingdomEnter" Any
+    t =    28.57s Tap "kingdomEnter" Button
+    t =    28.57s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    28.58s     Find the "kingdomEnter" Button
+    t =    28.90s     Check for interrupting elements affecting "kingdomEnter" Button
+    t =    29.03s         Wait for com.apple.springboard to idle
+    t =    29.13s     Synthesize event
+    t =    29.44s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    30.88s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =    30.88s     Find the "realmState" Any
+    t =    30.91s     Capturing element debug description
+    t =    30.98s         Requesting snapshot of accessibility hierarchy for app with pid 24900
+    t =    31.11s         Requesting snapshot of accessibility hierarchy for app with pid 24900
+    t =    31.23s         Find: Descendants matching type Any
+    t =    31.23s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =    31.25s         Requesting snapshot of accessibility hierarchy for app with pid 24900
+    t =    31.37s         Find: Descendants matching type Any
+    t =    31.38s         Requesting snapshot of accessibility hierarchy for app with pid 24900
+    t =    36.88s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =    36.88s     Find the "realmState" StaticText
+    t =    36.97s     Capturing element debug description
+    t =    37.10s         Requesting snapshot of accessibility hierarchy for app with pid 24900
+    t =    42.31s         Requesting snapshot of accessibility hierarchy for app with pid 24900
+    t =    50.55s         Find: Descendants matching type Any
+    t =    50.56s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =    50.92s         Requesting snapshot of accessibility hierarchy for app with pid 24900
+    t =    52.28s         Find: Descendants matching type Any
+    t =    52.31s         Requesting snapshot of accessibility hierarchy for app with pid 24900
+    t =    58.84s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =    58.86s     Find the "realmState" StaticText
+    t =    65.17s Checking existence of `Button (First Match)`
+    t =    66.91s Checking existence of `Button (First Match)`
+    t =    67.68s Checking existence of `Button (First Match)`
+    t =    69.45s Added attachment named 'village-waits'
+    t =    69.48s Waiting 20.0s for Button (First Match) to exist
+    t =    70.55s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    70.58s         Checking existence of `Button (First Match)`
+    t =    70.96s Tap Button (First Match)
+    t =    70.97s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    70.97s     Find the Button (First Match)
+    t =    71.25s     Check for interrupting elements affecting "1 Pine Hill They wait for your word" Button
+    t =    71.82s         Wait for com.apple.springboard to idle
+    t =    72.06s     Synthesize event
+    t =    72.60s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    78.85s Added attachment named 'village-sheet'
+    t =    78.99s Waiting 40.0s for Button (First Match) to exist
+    t =    80.08s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    80.16s         Checking existence of `Button (First Match)`
+    t =    81.94s Checking existence of `Button (First Match)`
+    t =    82.55s Tap Button (First Match)
+    t =    82.55s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    82.58s     Find the Button (First Match)
+    t =    83.32s     Check for interrupting elements affecting "Go to them" Button
+    t =    85.01s         Wait for com.apple.springboard to idle
+    t =    85.61s     Synthesize event
+    t =    86.16s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    94.57s Added attachment named 'village-rows'
+    t =    94.63s Waiting 40.0s for Button (First Match) to exist
+    t =    95.69s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    95.72s         Checking existence of `Button (First Match)`
+    t =    99.39s Checking existence of `Button (First Match)`
+    t =   100.86s Tap Button (First Match)
+    t =   100.86s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   100.87s     Find the Button (First Match)
+    t =   103.20s     Check for interrupting elements affecting "Attack!" Button
+    t =   103.63s         Wait for com.apple.springboard to idle
+    t =   103.94s     Synthesize event
+    t =   104.65s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   113.57s Added attachment named 'village-battle'
+    t =   113.65s Waiting 60.0s for Button (First Match) to exist
+    t =   114.67s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   114.74s         Checking existence of `Button (First Match)`
+    t =   117.19s         Capturing element debug description
+    t =   117.68s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   117.68s         Checking existence of `Button (First Match)`
+    t =   118.42s         Capturing element debug description
+    t =   118.73s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   118.73s         Checking existence of `Button (First Match)`
+    t =   119.47s         Capturing element debug description
+    t =   119.66s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   119.67s         Checking existence of `Button (First Match)`
+    t =   120.46s         Capturing element debug description
+    t =   120.66s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   120.66s         Checking existence of `Button (First Match)`
+    t =   121.31s         Capturing element debug description
+    t =   121.73s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   121.73s         Checking existence of `Button (First Match)`
+    t =   122.37s         Capturing element debug description
+    t =   122.68s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   122.68s         Checking existence of `Button (First Match)`
+    t =   123.25s         Capturing element debug description
+    t =   123.66s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   123.67s         Checking existence of `Button (First Match)`
+    t =   124.00s         Capturing element debug description
+    t =   124.73s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   124.73s         Checking existence of `Button (First Match)`
+    t =   125.31s         Capturing element debug description
+    t =   125.73s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   125.73s         Checking existence of `Button (First Match)`
+    t =   126.01s         Capturing element debug description
+    t =   126.66s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   126.67s         Checking existence of `Button (First Match)`
+    t =   127.04s         Capturing element debug description
+    t =   127.68s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   127.68s         Checking existence of `Button (First Match)`
+    t =   129.39s         Capturing element debug description
+    t =   129.71s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   129.71s         Checking existence of `Button (First Match)`
+    t =   130.38s         Capturing element debug description
+    t =   130.68s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   130.68s         Checking existence of `Button (First Match)`
+    t =   131.45s         Capturing element debug description
+    t =   131.68s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   131.68s         Checking existence of `Button (First Match)`
+    t =   132.57s         Capturing element debug description
+    t =   132.68s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   132.68s         Checking existence of `Button (First Match)`
+    t =   133.40s         Capturing element debug description
+    t =   133.72s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   133.72s         Checking existence of `Button (First Match)`
+    t =   134.50s         Capturing element debug description
+    t =   134.70s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   134.70s         Checking existence of `Button (First Match)`
+    t =   135.70s         Capturing element debug description
+    t =   136.67s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   136.67s         Checking existence of `Button (First Match)`
+    t =   137.67s         Capturing element debug description
+    t =   138.75s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   138.80s         Checking existence of `Button (First Match)`
+    t =   142.11s         Capturing element debug description
+    t =   142.68s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   142.78s         Checking existence of `Button (First Match)`
+    t =   146.05s         Capturing element debug description
+    t =   146.74s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   147.27s         Checking existence of `Button (First Match)`
+    t =   152.56s         Capturing element debug description
+    t =   152.67s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   152.70s         Checking existence of `Button (First Match)`
+    t =   153.50s         Capturing element debug description
+    t =   153.71s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   153.72s         Checking existence of `Button (First Match)`
+    t =   155.24s         Capturing element debug description
+    t =   155.66s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   155.66s         Checking existence of `Button (First Match)`
+    t =   157.54s         Capturing element debug description
+    t =   157.75s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   157.75s         Checking existence of `Button (First Match)`
+    t =   158.87s         Capturing element debug description
+    t =   159.72s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   159.74s         Checking existence of `Button (First Match)`
+    t =   161.20s         Capturing element debug description
+    t =   161.73s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   161.73s         Checking existence of `Button (First Match)`
+    t =   162.47s         Capturing element debug description
+    t =   162.68s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   162.68s         Checking existence of `Button (First Match)`
+    t =   163.09s         Capturing element debug description
+    t =   163.73s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   163.74s         Checking existence of `Button (First Match)`
+    t =   164.51s         Capturing element debug description
+    t =   164.72s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   164.73s         Checking existence of `Button (First Match)`
+    t =   165.33s         Capturing element debug description
+    t =   165.67s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   165.80s         Checking existence of `Button (First Match)`
+    t =   167.88s         Capturing element debug description
+    t =   168.72s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   172.02s         Checking existence of `Button (First Match)`
+    t =   174.02s         Capturing element debug description
+    t =   174.02s     Checking existence of `Button (First Match)`
+    t =   177.18s Collecting debug information to assist test failure triage
+    t =   177.19s     Requesting snapshot of accessibility hierarchy for app with pid 24900
+/Users/runner/work/slidepace/slidepace/SlidePaceUITests/RealmUITests.swift:196: error: -[SlidePaceUITests.RealmUITests testAVillageIsTaken] : XCTAssertTrue failed - it is his
+    t =   187.09s Tear Down
+    t =   187.24s     Checking existence of `Button (First Match)`
+    t =   191.20s     Checking existence of `Button (First Match)`
+    t =   191.61s     Find the Button (First Match)
+    t =   192.46s     Tap Button (First Match)
+    t =   192.46s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   192.47s         Find the Button (First Match)
+    t =   192.86s         Check for interrupting elements affecting "Close" Button
+    t =   193.63s             Wait for com.apple.springboard to idle
+    t =   194.02s         Synthesize event
+    t =   194.57s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   195.59s     Checking existence of `Button (First Match)`
+    t =   196.24s     Find the Button (First Match)
+    t =   196.77s     Tap Button (First Match)
+    t =   196.77s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   196.78s         Find the Button (First Match)
+    t =   197.19s         Check for interrupting elements affecting "Leave the kingdom" Button
+    t =   197.42s             Wait for com.apple.springboard to idle
+    t =   197.48s         Synthesize event
+    t =   197.81s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   200.59s     Terminate io.github.mohammedalsaifm4.slidepace:24900
+    t =   201.62s     Wait for io.github.mohammedalsaifm4.slidepace to become Not Running
+Test Case '-[SlidePaceUITests.RealmUITests testAVillageIsTaken]' failed (201.638 seconds).
+Test Case '-[SlidePaceUITests.RealmUITests testFromTheFirstTent]' started.
+    t =     0.00s Start Test at 2026-12-29 06:57:26.152
+    t =     0.01s Set Up
+    t =     0.01s     Setting device orientation to Portrait
+    t =     0.01s         Device orientation changed to Portrait
+    t =     0.55s         Interface orientation changed to Portrait
+    t =     0.63s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     0.75s         Wait for com.apple.springboard to idle
+    t =     2.13s     Setting device orientation to Landscape Left
+    t =     2.13s         Device orientation changed to Landscape Left
+    t =     2.36s         Interface orientation changed to Landscape Right
+    t =     2.94s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     3.07s         Wait for com.apple.springboard to idle
+    t =     3.27s Open io.github.mohammedalsaifm4.slidepace
+    t =     3.27s     Launch io.github.mohammedalsaifm4.slidepace
+    t =     6.19s         Setting up automation session
+    t =    10.13s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    15.86s Checking existence of `"kingdom" Any`
+    t =    17.99s Waiting 6.0s for "achievementsButton" Any to exist
+    t =    19.02s     Checking `Expect predicate `existsNoRetry == 1` for object "achievementsButton" Any`
+    t =    19.02s         Checking existence of `"achievementsButton" Any`
+    t =    19.14s Waiting 5.0s for "achievementsButton" Any to exist
+    t =    20.17s     Checking `Expect predicate `existsNoRetry == 1` for object "achievementsButton" Any`
+    t =    20.17s         Checking existence of `"achievementsButton" Any`
+    t =    20.23s Find the "achievementsButton" Any
+    t =    20.34s Tap "achievementsButton" Button
+    t =    20.34s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    20.34s     Find the "achievementsButton" Button
+    t =    20.42s     Check for interrupting elements affecting "achievementsButton" Button
+    t =    20.56s         Wait for com.apple.springboard to idle
+    t =    20.64s     Synthesize event
+    t =    20.95s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    21.57s Waiting 10.0s for "kingdom" Any to exist
+    t =    22.58s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    22.58s         Checking existence of `"kingdom" Any`
+    t =    22.70s Waiting 6.0s for "kingdom" Any to exist
+    t =    23.74s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    23.74s         Checking existence of `"kingdom" Any`
+    t =    23.81s Waiting 5.0s for "kingdom" Any to exist
+    t =    24.84s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    24.84s         Checking existence of `"kingdom" Any`
+    t =    26.04s Checking `Expect predicate `label == "A valley is waiting"` for object "kingdomName" Any`
+    t =    26.04s     Find the "kingdomName" Any
+    t =    27.45s Checking `Expect predicate `label CONTAINS[c] "coins"` for object "kingdomCoins" Any`
+    t =    27.45s     Find the "kingdomCoins" Any
+    t =    28.29s Added attachment named 'realm-card-first'
+    t =    28.29s Waiting 6.0s for "kingdomEnter" Any to exist
+    t =    29.31s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    29.31s         Checking existence of `"kingdomEnter" Any`
+    t =    29.65s Waiting 5.0s for "kingdomEnter" Any to exist
+    t =    30.69s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    30.69s         Checking existence of `"kingdomEnter" Any`
+    t =    30.85s Find the "kingdomEnter" Any
+    t =    31.04s Tap "kingdomEnter" Button
+    t =    31.05s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    31.05s     Find the "kingdomEnter" Button
+    t =    31.23s     Check for interrupting elements affecting "kingdomEnter" Button
+    t =    31.31s         Wait for com.apple.springboard to idle
+    t =    31.41s     Synthesize event
+    t =    31.70s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    32.99s Checking `Expect predicate `label CONTAINS[c] "valley"` for object "realmState" Any`
+    t =    32.99s     Find the "realmState" Any
+    t =    33.04s     Capturing element debug description
+    t =    33.10s         Requesting snapshot of accessibility hierarchy for app with pid 31450
+    t =    33.26s         Requesting snapshot of accessibility hierarchy for app with pid 31450
+    t =    33.39s         Find: Descendants matching type Any
+    t =    33.39s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =    33.39s         Requesting snapshot of accessibility hierarchy for app with pid 31450
+    t =    33.52s         Find: Descendants matching type Any
+    t =    33.53s         Requesting snapshot of accessibility hierarchy for app with pid 31450
+    t =    41.02s Checking `Expect predicate `label CONTAINS[c] "valley"` for object "realmState" Any`
+    t =    41.03s     Find the "realmState" StaticText
+    t =    44.30s Added attachment named 'realm-valley'
+    t =    44.35s Waiting 40.0s for Button (First Match) to exist
+    t =    45.43s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    45.56s         Checking existence of `Button (First Match)`
+    t =    47.03s Checking existence of `Button (First Match)`
+    t =    47.91s Tap Button (First Match)
+    t =    47.91s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    47.92s     Find the Button (First Match)
+    t =    48.54s     Check for interrupting elements affecting "Found the kingdom" Button
+    t =    49.23s         Wait for com.apple.springboard to idle
+    t =    49.68s     Synthesize event
+    t =    50.32s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    50.33s Waiting 30.0s for TextField (First Match) to exist
+    t =    51.35s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    51.35s         Checking existence of `TextField (First Match)`
+    t =    51.80s         Capturing element debug description
+    t =    52.35s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    52.35s         Checking existence of `TextField (First Match)`
+    t =    52.68s         Capturing element debug description
+    t =    53.42s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    53.42s         Checking existence of `TextField (First Match)`
+    t =    53.71s         Capturing element debug description
+    t =    54.34s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    54.34s         Checking existence of `TextField (First Match)`
+    t =    54.65s         Capturing element debug description
+    t =    55.39s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    55.39s         Checking existence of `TextField (First Match)`
+    t =    55.86s         Capturing element debug description
+    t =    56.39s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    56.39s         Checking existence of `TextField (First Match)`
+    t =    56.62s         Capturing element debug description
+    t =    57.34s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    57.34s         Checking existence of `TextField (First Match)`
+    t =    57.77s         Capturing element debug description
+    t =    58.39s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    58.39s         Checking existence of `TextField (First Match)`
+    t =    58.68s         Capturing element debug description
+    t =    59.42s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    59.42s         Checking existence of `TextField (First Match)`
+    t =    59.70s         Capturing element debug description
+    t =    60.42s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    60.42s         Checking existence of `TextField (First Match)`
+    t =    60.72s         Capturing element debug description
+    t =    61.35s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    61.35s         Checking existence of `TextField (First Match)`
+    t =    61.66s         Capturing element debug description
+    t =    62.39s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    62.39s         Checking existence of `TextField (First Match)`
+    t =    62.64s         Capturing element debug description
+    t =    63.35s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    63.36s         Checking existence of `TextField (First Match)`
+    t =    63.70s         Capturing element debug description
+    t =    64.42s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    64.42s         Checking existence of `TextField (First Match)`
+    t =    64.72s         Capturing element debug description
+    t =    65.34s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    65.34s         Checking existence of `TextField (First Match)`
+    t =    65.59s         Capturing element debug description
+    t =    66.39s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    66.39s         Checking existence of `TextField (First Match)`
+    t =    66.70s         Capturing element debug description
+    t =    67.34s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    67.34s         Checking existence of `TextField (First Match)`
+    t =    67.77s         Capturing element debug description
+    t =    68.40s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    68.40s         Checking existence of `TextField (First Match)`
+    t =    69.00s         Capturing element debug description
+    t =    69.40s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    69.40s         Checking existence of `TextField (First Match)`
+    t =    69.79s         Capturing element debug description
+    t =    70.35s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    70.35s         Checking existence of `TextField (First Match)`
+    t =    70.75s         Capturing element debug description
+    t =    71.37s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    71.38s         Checking existence of `TextField (First Match)`
+    t =    71.85s         Capturing element debug description
+    t =    72.35s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    72.35s         Checking existence of `TextField (First Match)`
+    t =    72.90s         Capturing element debug description
+    t =    73.39s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    73.39s         Checking existence of `TextField (First Match)`
+    t =    73.70s         Capturing element debug description
+    t =    74.34s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    74.34s         Checking existence of `TextField (First Match)`
+    t =    74.72s         Capturing element debug description
+    t =    75.34s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    75.35s         Checking existence of `TextField (First Match)`
+    t =    75.67s         Capturing element debug description
+    t =    76.35s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    76.35s         Checking existence of `TextField (First Match)`
+    t =    76.75s         Capturing element debug description
+    t =    77.36s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    77.36s         Checking existence of `TextField (First Match)`
+    t =    77.88s         Capturing element debug description
+    t =    78.36s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    78.36s         Checking existence of `TextField (First Match)`
+    t =    78.73s         Capturing element debug description
+    t =    79.35s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    79.35s         Checking existence of `TextField (First Match)`
+    t =    79.62s         Capturing element debug description
+    t =    80.34s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    80.34s         Checking existence of `TextField (First Match)`
+    t =    80.63s         Capturing element debug description
+    t =    80.63s     Checking existence of `TextField (First Match)`
+    t =    80.84s Collecting debug information to assist test failure triage
+    t =    80.84s     Requesting snapshot of accessibility hierarchy for app with pid 31450
+/Users/runner/work/slidepace/slidepace/SlidePaceUITests/RealmUITests.swift:89: error: -[SlidePaceUITests.RealmUITests testFromTheFirstTent] : XCTAssertTrue failed
+    t =    81.10s Tear Down
+    t =    81.11s     Checking existence of `Button (First Match)`
+    t =    81.44s     Checking existence of `Button (First Match)`
+    t =    81.78s     Checking existence of `Button (First Match)`
+    t =    82.12s     Terminate io.github.mohammedalsaifm4.slidepace:31450
+    t =    83.16s     Wait for io.github.mohammedalsaifm4.slidepace to become Not Running
+Test Case '-[SlidePaceUITests.RealmUITests testFromTheFirstTent]' failed (83.160 seconds).
+Test Case '-[SlidePaceUITests.RealmUITests testTheGatesAreClosed]' started.
+    t =     0.00s Start Test at 2026-12-29 06:58:49.312
+    t =     0.01s Set Up
+    t =     0.01s     Setting device orientation to Portrait
+    t =     0.02s         Device orientation changed to Portrait
+    t =     0.25s         Interface orientation changed to Portrait
+    t =     1.59s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     1.60s         Wait for com.apple.springboard to idle
+    t =     1.76s     Setting device orientation to Landscape Left
+    t =     1.76s         Device orientation changed to Landscape Left
+    t =     1.91s         Interface orientation changed to Landscape Right
+    t =     2.02s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     2.41s         Wait for com.apple.springboard to idle
+    t =     2.50s Open io.github.mohammedalsaifm4.slidepace
+    t =     2.51s     Launch io.github.mohammedalsaifm4.slidepace
+    t =     3.60s         Setting up automation session
+    t =     5.73s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    11.47s Checking existence of `"kingdom" Any`
+    t =    14.04s Waiting 6.0s for "achievementsButton" Any to exist
+    t =    15.08s     Checking `Expect predicate `existsNoRetry == 1` for object "achievementsButton" Any`
+    t =    15.08s         Checking existence of `"achievementsButton" Any`
+    t =    15.33s Waiting 5.0s for "achievementsButton" Any to exist
+    t =    16.39s     Checking `Expect predicate `existsNoRetry == 1` for object "achievementsButton" Any`
+    t =    16.39s         Checking existence of `"achievementsButton" Any`
+    t =    16.61s Find the "achievementsButton" Any
+    t =    16.85s Tap "achievementsButton" Button
+    t =    16.85s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    16.85s     Find the "achievementsButton" Button
+    t =    17.30s     Check for interrupting elements affecting "achievementsButton" Button
+    t =    17.51s         Wait for com.apple.springboard to idle
+    t =    17.64s     Synthesize event
+    t =    17.96s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    18.63s Waiting 10.0s for "kingdom" Any to exist
+    t =    19.68s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    19.68s         Checking existence of `"kingdom" Any`
+    t =    19.81s Waiting 6.0s for "kingdom" Any to exist
+    t =    20.85s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    20.85s         Checking existence of `"kingdom" Any`
+    t =    20.94s Waiting 5.0s for "kingdom" Any to exist
+    t =    21.95s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    21.95s         Checking existence of `"kingdom" Any`
+    t =    23.33s Checking `Expect predicate `label == "Al Nahda"` for object "kingdomName" Any`
+    t =    23.33s     Find the "kingdomName" Any
+    t =    23.73s Waiting 6.0s for "kingdomGate" Any to exist
+    t =    24.75s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomGate" Any`
+    t =    24.75s         Checking existence of `"kingdomGate" Any`
+    t =    27.07s Waiting 17.0s for "kingdomGate" Any to exist
+    t =    28.12s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomGate" Any`
+    t =    28.13s         Checking existence of `"kingdomGate" Any`
+    t =    29.36s Added attachment named 'gate-card-ar'
+    t =    29.36s Waiting 6.0s for "kingdomEnter" Any to exist
+    t =    30.39s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    30.39s         Checking existence of `"kingdomEnter" Any`
+    t =    31.51s Waiting 5.0s for "kingdomEnter" Any to exist
+    t =    32.54s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    32.54s         Checking existence of `"kingdomEnter" Any`
+    t =    33.46s Find the "kingdomEnter" Any
+    t =    34.55s Tap "kingdomEnter" Button
+    t =    34.55s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    34.60s     Find the "kingdomEnter" Button
+    t =    35.80s     Check for interrupting elements affecting "kingdomEnter" Button
+    t =    35.91s         Wait for com.apple.springboard to idle
+    t =    36.00s     Synthesize event
+    t =    36.29s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    37.68s Checking `Expect predicate `label CONTAINS[c] "gate"` for object "realmState" Any`
+    t =    37.68s     Find the "realmState" Any
+    t =    37.90s     Capturing element debug description
+    t =    38.41s         Requesting snapshot of accessibility hierarchy for app with pid 34827
+    t =    38.66s         Requesting snapshot of accessibility hierarchy for app with pid 34827
+    t =    38.84s         Find: Descendants matching type Any
+    t =    38.84s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =    38.85s         Requesting snapshot of accessibility hierarchy for app with pid 34827
+    t =    39.20s         Find: Descendants matching type Any
+    t =    39.23s         Requesting snapshot of accessibility hierarchy for app with pid 34827
+    t =    44.63s Checking `Expect predicate `label CONTAINS[c] "gate"` for object "realmState" Any`
+    t =    44.63s     Find the "realmState" StaticText
+    t =    48.34s Added attachment named 'gate-ar'
+    t =    48.35s Waiting 40.0s for Button (First Match) to exist
+    t =    49.35s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    49.35s         Checking existence of `Button (First Match)`
+    t =    49.81s Checking existence of `Button (First Match)`
+    t =    50.37s Tap Button (First Match)
+    t =    50.37s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    50.37s     Find the Button (First Match)
+    t =    51.12s     Check for interrupting elements affecting "إغلاق" Button
+    t =    51.31s         Wait for com.apple.springboard to idle
+    t =    51.36s     Synthesize event
+    t =    51.71s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    52.35s Waiting 6.0s for "kingdomEnter" Any to exist
+    t =    53.43s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    53.43s         Checking existence of `"kingdomEnter" Any`
+    t =    54.31s Waiting 17.0s for "kingdomEnter" Any to exist
+    t =    55.36s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    55.36s         Checking existence of `"kingdomEnter" Any`
+    t =    55.68s Waiting 6.0s for "kingdomEnter" Any to exist
+    t =    56.72s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    56.72s         Checking existence of `"kingdomEnter" Any`
+    t =    57.08s Waiting 5.0s for "kingdomEnter" Any to exist
+    t =    58.13s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    58.13s         Checking existence of `"kingdomEnter" Any`
+    t =    58.50s Find the "kingdomEnter" Any
+    t =    58.96s Tap "kingdomEnter" Button
+    t =    58.96s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    58.96s     Find the "kingdomEnter" Button
+    t =    59.37s     Check for interrupting elements affecting "kingdomEnter" Button
+    t =    59.48s         Wait for com.apple.springboard to idle
+    t =    59.60s     Synthesize event
+    t =    59.91s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    61.39s Checking `Expect predicate `label CONTAINS[c] "gate"` for object "realmState" Any`
+    t =    61.40s     Find the "realmState" Any
+    t =    63.77s Waiting 40.0s for Button (First Match) to exist
+    t =    64.81s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    64.82s         Checking existence of `Button (First Match)`
+    t =    65.20s Checking existence of `Button (First Match)`
+    t =    65.51s Tap Button (First Match)
+    t =    65.51s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    65.51s     Find the Button (First Match)
+    t =    65.89s     Check for interrupting elements affecting "ذاكر الحين" Button
+    t =    66.08s         Wait for com.apple.springboard to idle
+    t =    66.13s     Synthesize event
+    t =    66.50s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    66.60s Waiting 6.0s for "dayStart" Any to exist
+    t =    67.61s     Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =    67.61s         Checking existence of `"dayStart" Any`
+    t =    69.27s Waiting 17.0s for "dayStart" Any to exist
+    t =    70.32s     Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =    70.33s         Checking existence of `"dayStart" Any`
+    t =    70.99s Checking existence of `"kingdom" Any`
+    t =    72.95s Added attachment named 'gate-to-study'
+    t =    72.97s Tear Down
+    t =    72.97s     Checking existence of `Button (First Match)`
+    t =    73.49s     Checking existence of `Button (First Match)`
+    t =    74.13s     Checking existence of `Button (First Match)`
+    t =    74.94s     Terminate io.github.mohammedalsaifm4.slidepace:34827
+    t =    76.09s     Wait for io.github.mohammedalsaifm4.slidepace to become Not Running
+Test Case '-[SlidePaceUITests.RealmUITests testTheGatesAreClosed]' passed (76.100 seconds).
+Test Suite 'RealmUITests' failed at 2026-12-29 07:00:05.415.
+	 Executed 4 tests, with 2 failures (0 unexpected) in 566.385 (566.398) seconds
+Test Suite 'SlidePaceUITests.xctest' failed at 2026-12-29 07:00:05.416.
+	 Executed 4 tests, with 2 failures (0 unexpected) in 566.385 (566.399) seconds
+Test Suite 'Selected tests' failed at 2026-12-29 07:00:05.416.
+	 Executed 4 tests, with 2 failures (0 unexpected) in 566.385 (566.400) seconds
+2026-12-29 07:01:24.091 xcodebuild[15178:44390] [MT] IDETestOperationsObserverDebug: 696.854 elapsed -- Testing started completed.
+2026-12-29 07:01:24.091 xcodebuild[15178:44390] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-29 07:01:24.091 xcodebuild[15178:44390] [MT] IDETestOperationsObserverDebug: 696.855 sec, +696.855 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+** TEST EXECUTE FAILED **
+
+Testing started
