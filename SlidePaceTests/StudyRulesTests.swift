@@ -172,7 +172,7 @@ final class StudyRulesTests: XCTestCase {
     func testBothSidesOfTheHomePageEndTogether() {
         // left side, right side: lectures and subjects open or folded
         for (l, r) in [(900.0, 700.0), (560, 900), (560, 400), (1200, 420), (700, 700), (980, 1300)] as [(CGFloat, CGFloat)] {
-            let p = EvenColumns.plan(left: l, right: r, week: 190, coffee: 100, weekMain: 170, coffeeMain: 100, gap: 20, most: 320)
+            let p = EvenColumns.plan(left: l, right: r, week: 190, coffee: 100, weekMain: 170, coffeeMain: 100, gap: 20, most: EvenColumns.room)
             let a: CGFloat, b: CGFloat
             switch p.place {
             case .bothSide: a = p.left; b = r + 20 + p.week + 20 + p.coffee; XCTAssertLessThanOrEqual(p.left - l, EvenColumns.ease)
@@ -181,7 +181,7 @@ final class StudyRulesTests: XCTestCase {
             case .coffeeMain: a = l + 20 + p.coffee; b = r + 20 + p.week
             }
             XCTAssertEqual(p.height, max(a, b), accuracy: 0.5)
-            XCTAssertLessThan(abs(a - b), 130, "\(l) and \(r): \(p.place)")
+            XCTAssertLessThan(abs(a - b), 1, "\(l) and \(r): \(p.place)")
         }
     }
 

@@ -7,7 +7,8 @@ struct EvenColumns: Layout {
     let side: CGFloat
     var gap: CGFloat = 20
     /// More empty room than this is not filled by stretching a card.
-    var most: CGFloat = 320
+    var most: CGFloat = EvenColumns.room
+    static let room: CGFloat = 460
 
     /// The wide side ends with the heatmap, which can take this much more.
     static let ease: CGFloat = 110

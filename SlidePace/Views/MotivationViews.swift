@@ -480,7 +480,7 @@ private struct WeekBars: View {
         let top = max(goal * 1.15, values.max() ?? 0, 60)
         VStack(spacing: 6) {
             GeometryReader { g in
-                let gap: CGFloat = 8, w = (g.size.width - gap * 6) / 7, tall = min(g.size.height, 190)
+                let gap: CGFloat = 8, w = (g.size.width - gap * 6) / 7, tall = min(g.size.height, 300)
                 ZStack(alignment: .bottomLeading) {
                     Color.clear
                     ForEach(0..<7, id: \.self) { i in
