@@ -87,8 +87,9 @@ in vec3 vW; out vec4 o; uniform sampler2DArray uG; uniform vec3 uAvg[8];
 // what lies below is only read where it shows: most points of the picture are plain meadow
 float Det,L0; vec3 tex(int k,vec2 p,float s){ return Det>.985?uAvg[k]:mix(textureLod(uG,vec3(p/s,float(k)),L0-log2(s)).rgb,uAvg[k],Det); }
 float wave(int k,vec2 p,float s){ return dot(textureLod(uG,vec3(p/s,float(k)),L0-log2(s)).rgb,vec3(.3,.55,.15))/dot(uAvg[k],vec3(.3,.55,.15)); }
-void main(){ vec2 p=vW.xz; vec4 m=unknown(vW,uFar>.02?high(p):vW.y); if(m.a>.995){ o=vec4(film(m.rgb),1.); return; } vec3 ax=dFdx(vW),ay=dFdy(vW); float fw=sqrt(length(ax)*length(ay)); L0=log2(512.*max(fw,1e-4)); Det=smoothstep(.05,.36,fw);
-  vec4 nn=slope(p); vec3 n; n.xz=nn.rg*2.-1.004; n.y=sqrt(max(.04,1.-dot(n.xz,n.xz))); n=normalize(n); float ao=nn.b, h=uFar>.02?high(p):vW.y; if(uFar>.02&&h<-.03){ o=vec4(film(mix(air(sea(p,-h),vW),m.rgb,m.a)),1.); return; } vec4 pt=painted(p), sp=texture(uS,((p+2048.)*.25+.5)/1024.);
+void main(){ vec2 p=vW.xz; bool even=uFar>.02||distance(vW,uEye)>95.; float hp=even?high(p):vW.y; vec4 m=unknown(vW,hp); // from a little way off the shore follows the land and not the corners of its triangles
+  if(m.a>.995){ o=vec4(film(m.rgb),1.); return; } vec3 ax=dFdx(vW),ay=dFdy(vW); float fw=sqrt(length(ax)*length(ay)); L0=log2(512.*max(fw,1e-4)); Det=smoothstep(.05,.36,fw);
+  vec4 nn=slope(p); vec3 n; n.xz=nn.rg*2.-1.004; n.y=sqrt(max(.04,1.-dot(n.xz,n.xz))); n=normalize(n); float ao=nn.b, h=hp; if(even&&h<(uFar>.02?-.03:-.25)){ o=vec4(film(mix(air(sea(p,-h),vW),m.rgb,m.a)),1.); return; } vec4 pt=painted(p), sp=texture(uS,((p+2048.)*.25+.5)/1024.);
   float big=texture(uCloud,p*.0045).r*.55+texture(uCloud,mat2(.78,.62,-.62,.78)*p*.0027+.37).r*.45, mid=texture(uCloud,p*.019+.2).r, fine=texture(uCloud,p*.11).r, wide=texture(uCloud,p*.0011+.4).r;
   float sand=sp.g, ash=sp.b, wet=min(1.,sp.a*2.08)*step(sp.a,.5), lava=clamp((sp.a-.5)*2.,0.,1.);
   // meadow: deep green in the hollows and near water, straw on dry rises, and something to see at every distance
