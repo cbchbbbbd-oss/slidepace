@@ -12,7 +12,7 @@ export const FACES = [
 export const faceOf = id => FACES.find(x => x.id === id) ?? FACES[0];
 export const TINTS = ['subject', 'accent', '#FFFFFF', ...PALETTE, '#E9B44C', '#7FE3D0'];
 /** What he can choose, and what it is at first. */
-export const LOOK = { face: 'glass', ground: null, opacity: 100, tint: 'subject', time: true, name: true, ring: true, foot: true };
+export const LOOK = { face: 'scene', ground: null, opacity: 100, tint: 'subject', time: true, name: true, ring: true, foot: true };
 export const groundOf = look => look.ground ?? faceOf(look.face).solid;
 
 /** The state from the main window, as it is at this moment. */

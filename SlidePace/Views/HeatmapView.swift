@@ -1,5 +1,35 @@
 import SwiftUI
 
+struct MiniYearHeatmap: View {
+    let days: [Date: Double]
+    let goal: Double
+    let color: Color
+    var weeks = 26
+
+    var body: some View {
+        Canvas { ctx, size in
+            let cal = Heat.calendar
+            let today = cal.startOfDay(for: Date())
+            let weekStart = cal.dateInterval(of: .weekOfYear, for: today)!.start
+            let gap: CGFloat = 3
+            let cell = max(6, (size.height - gap * 6) / 7)
+            let weeks = max(self.weeks, Int((size.width + gap) / (cell + gap)))
+            let first = cal.date(byAdding: .weekOfYear, value: -(weeks - 1), to: weekStart)!
+            for w in 0..<weeks {
+                for d in 0..<7 {
+                    let day = cal.date(byAdding: .day, value: w * 7 + d, to: first)!
+                    guard day <= today else { continue }
+                    let rect = CGRect(x: CGFloat(w) * (cell + gap), y: CGFloat(d) * (cell + gap), width: cell, height: cell)
+                    let lvl = Heat.level(days[day] ?? 0, full: goal)
+                    ctx.fill(Path(roundedRect: rect, cornerRadius: cell * 0.22), with: .color(Heat.color(lvl, base: color)))
+                }
+            }
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityLabel(Text("Heatmap"))
+    }
+}
+
 enum HeatScale: String, CaseIterable, Identifiable {
     case day, week, month, year
     var id: String { rawValue }
@@ -226,8 +256,8 @@ struct HeatmapScreen: View {
                     }
                 }
 
-                // the choices of the home page's heatmap, when he keeps them in here
-                if !settings.heatOutside, !isCoffee {
+                // These settings affect the home card, independently of the detail view.
+                if !isCoffee {
                     Card {
                         VStack(alignment: .leading, spacing: 12) {
                             Text("On the home page").font(.headline)

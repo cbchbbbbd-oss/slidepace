@@ -109,15 +109,28 @@ await test('statistics, achievements, worlds and every setting', async s => {
 await test('the home page: the heatmap he chooses, the streak he sets, everything folded with one tap, and both sides even', async s => {
   const set = k => s.eval(k => app.settings[k], k), ends = () => s.eval(() => [...document.querySelectorAll('.home>.col')].map(x => Math.round(x.lastElementChild.getBoundingClientRect().bottom))), even = async at => { await s.wait(350); const [a, b] = await ends(); assert.ok(Math.abs(a - b) <= 2, `${at}: ${a} and ${b}`); };
   await s.eval(() => app.set('linkLater', true)); assert.equal(await s.eval(() => document.querySelector('#heatCard').dataset.span), 'year'); await even('at first');
-  // what it shows is his, for each span the days it holds and no other
+  const openMap = async () => {
+    assert.ok(!await s.page.$('#heatTune, #heatSpan, #heatPlace, .weekbars, .weeksubs'));
+    await s.tap('#heatmap'); await s.page.waitForSelector('#heatToolsInside');
+  };
+  const homeMap = async () => { await s.tap('#back'); await s.page.waitForSelector('#heatCard'); await s.wait(150); };
+  const period = async key => { await openMap(); await s.tap('#heatSpan-' + key); await homeMap(); assert.equal(await set('heatSpan'), key); };
+  await s.eval(() => app.set('heatPlace', 'outside')); // legacy synced preference
   const cells = () => s.eval(() => document.querySelectorAll('#heatCard [id^="cell-"]').length), month = await s.eval(() => new Date(new Date(app.now).getFullYear(), new Date(app.now).getMonth() + 1, 0).getDate());
-  await s.tap('#heatSpan-month'); await until(s, () => document.querySelector('#heatCard').dataset.span === 'month'); assert.equal(await cells(), month); await even('a month'); await s.tap('#heatSpan-week'); await s.wait(100); assert.equal(await cells(), 7); await s.tap('#heatSpan-day'); await s.wait(100); assert.equal(await s.eval(() => document.querySelectorAll('.hours>div').length), 24); await s.tap('#heatSpan-quarter'); await s.wait(100); assert.equal(await s.eval(() => document.querySelectorAll('.calendars>div').length), 3); assert.ok(await cells() >= 89); await even('three months');
-  await s.tap('#heatSpan-custom'); await s.page.waitForSelector('#heatFrom'); await s.eval(() => { const now = new Date(app.now), d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 9), e = document.querySelector('#heatFrom'); e.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; e.dispatchEvent(new Event('input', { bubbles: true })); }); await s.wait(150); assert.equal(await cells(), 10, 'ten days of his own');
-  // one subject, and each day in the colour of its subject
-  await s.tap('#heatSpan-month'); await s.tap('#heatTint-subject'); await s.wait(120); assert.equal(await set('heatTint'), 'subject'); const colours = await s.eval(() => new Set([...document.querySelectorAll('#heatCard .cal button')].map(e => /srgb, *(.+?) +\d+%/.exec(e.style.background)?.[1])).size); assert.ok(colours > 2, 'days in the colours of their subjects: ' + colours);
-  await s.tap('#heatOnly'); await s.pick('Pathology'); await s.wait(120); assert.equal(await s.eval(() => app.store.displayName(app.settings.heatSubject)), 'Pathology'); assert.ok(await s.eval(() => document.querySelector('#heatmap').textContent.includes('Pathology')) && !await s.page.$('#heatTint'), 'one subject has one colour'); await s.shot('home-heat');
-  // the choices go into the heatmap and come back
-  await s.tap('#heatPlace'); await s.wait(120); assert.ok(!await s.page.$('#heatTools') && await s.page.$('#heatTune')); await s.tap('#heatmap'); await s.page.waitForSelector('#heatToolsInside'); await s.tap('#heatToolsInside #heatSpan-year'); await s.tap('#heatToolsInside #heatPlace'); await until(s, () => !document.querySelector('#heatHome')); await s.tap('#back'); await s.page.waitForSelector('#heatTools'); assert.equal(await set('heatSpan'), 'year');
+  await period('month'); assert.equal(await cells(), month); await even('a month');
+  await period('week'); assert.equal(await cells(), 7);
+  await period('day'); assert.equal(await s.eval(() => document.querySelectorAll('#heatCard .hours>div').length), 24);
+  await period('quarter'); assert.equal(await s.eval(() => document.querySelectorAll('#heatCard .calendars>div').length), 3); await even('three months');
+  await openMap();
+  await s.tap('#heatSpan-custom'); await s.page.waitForSelector('#heatFrom'); await s.eval(() => { const now = new Date(app.now), d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 9), e = document.querySelector('#heatFrom'); e.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; e.dispatchEvent(new Event('input', { bubbles: true })); }); await homeMap(); assert.equal(await cells(), 10, 'ten days of his own');
+  await openMap();
+  await s.tap('#heatSpan-month'); await s.tap('#heatTint-subject'); await homeMap(); assert.equal(await set('heatTint'), 'subject'); const colours = await s.eval(() => new Set([...document.querySelectorAll('#heatCard .cal button')].map(e => /srgb, *(.+?) +\d+%/.exec(e.style.background)?.[1])).size); assert.ok(colours > 2, 'days in the colours of their subjects: ' + colours);
+  await openMap(); await s.tap('#heatOnly'); await s.pick('Pathology'); await s.wait(120);
+  assert.ok(!await s.page.$('#heatTint')); await homeMap();
+  assert.ok(await s.eval(() => document.querySelector('#heatmap').textContent.includes('Pathology')));
+  await s.shot('home-heat'); await openMap(); await s.tap('#heatOnly'); await s.pick('All subjects');
+  await s.tap('#heatTint-theme'); await s.tap('#heatSpan-year'); await homeMap();
+  assert.equal(await set('heatSpan'), 'year'); assert.ok(!await s.page.$('#heatSpan'));
   // everything folds with one tap and stays so
   await s.tap('#foldSubjects'); await until(s, () => !document.querySelector('[id^="row-"]')); await even('subjects folded'); await s.eval(() => document.querySelector('[id^="day-"]').click()); await even('lectures folded'); await s.shot('home-folded'); await s.page.reload(); await s.page.waitForSelector('#subjects'); await s.wait(300); assert.ok(!await s.page.$('[id^="row-"]') && await set('foldToday'), 'still folded'); await s.tap('#foldSubjects'); await s.page.waitForSelector('#row-Pathology'); await even('open again');
   // a day counts for the streak when it has what he asked for

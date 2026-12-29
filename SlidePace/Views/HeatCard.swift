@@ -85,12 +85,11 @@ struct HomeHeat {
 
 // MARK: The choices
 
-/// They stand on the home page, or inside the heatmap when he likes the home page quiet.
+/// Edit the home card only from the detail screen.
 struct HeatTools: View {
     @EnvironmentObject private var store: Store
     @EnvironmentObject private var settings: AppSettings
     @Environment(\.theme) private var theme
-    var onMove: () -> Void = {}
 
     private var subject: Subject? { UUID(uuidString: settings.heatSubject).flatMap { store.subject($0) } }
 
@@ -112,13 +111,6 @@ struct HeatTools: View {
                     .accessibilityIdentifier("heatTint")
                 }
                 Spacer(minLength: 0)
-                Button {
-                    withAnimation(.snappy(duration: 0.25)) { settings.heatOutside.toggle() }
-                    onMove()
-                } label: { RoundIcon(symbol: settings.heatOutside ? "eye.slash" : "house", size: 38) }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Text(settings.heatOutside ? "Keep these choices inside the heatmap" : "Show these choices on the home page"))
-                    .accessibilityIdentifier("heatPlace")
             }
             if settings.heatSpan == .custom {
                 HStack(spacing: 10) {
@@ -181,13 +173,26 @@ struct HeatCard: View {
     @EnvironmentObject private var settings: AppSettings
     @Environment(\.theme) private var theme
     @State private var pick: Date?
-    @State private var tools = false
 
     var body: some View {
         let heat = HomeHeat(store: store, settings: settings)
         let shown = pick.flatMap { $0 >= heat.range.start && $0 < heat.range.end ? $0 : nil }
         let inner = width - 40
         Card(fills: fills) {
+                if heat.span == .year && heat.subject == nil && !heat.bySubject {
+                    NavigationLink { HeatmapScreen() } label: {
+                        VStack(alignment: .leading, spacing: 14) {
+                            PanelTitle(title: "Heatmap") {
+                                Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                            }
+                            MiniYearHeatmap(days: heat.days, goal: heat.goal, color: settings.heatColor, weeks: 26)
+                                .frame(height: 104)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("homeHeatmap")
+                } else {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 10) {
                     NavigationLink { HeatmapScreen() } label: {
@@ -202,12 +207,7 @@ struct HeatCard: View {
                     Spacer(minLength: 8)
                     Text(verbatim: heat.subject.map { Lang.line([$0.name, heat.title]) } ?? heat.title).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
                         .accessibilityIdentifier("heatCardTitle")
-                    if !settings.heatOutside {
-                        Button { withAnimation(.snappy(duration: 0.25)) { tools.toggle() } } label: { RoundIcon(symbol: "slider.horizontal.3", size: 36) }
-                            .buttonStyle(.plain).accessibilityLabel(Text("What it shows")).accessibilityIdentifier("heatTune")
-                    }
                 }
-                if settings.heatOutside || tools { HeatTools(onMove: { tools = false }) }
                 switch heat.look {
                 case .month where inner >= 560:
                     HStack(alignment: .center, spacing: 26) {
@@ -221,6 +221,7 @@ struct HeatCard: View {
                 }
                 if let shown { DayLine(day: shown, heat: heat) { withAnimation(.snappy(duration: 0.2)) { pick = nil } } }
             }
+                }
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("heatCard")

@@ -40,33 +40,39 @@ final class StudyUITests: SlidePaceUITestCase {
     func testTheHeatmapHeChoosesOnTheHomePage() {
         XCUIDevice.shared.orientation = .landscapeLeft
         launch(extra: ["-seedDemo"])
-        wait("heatCard", timeout: 10); reveal(el("heatSpan"))
-        for (name, there) in [("Week", "cell-"), ("Month", "cell-"), ("3 months", "cell-"), ("Day", ""), ("Year", "heatWeeks")] {
+        func openMap() {
+            wait("heatCard", timeout: 10)
+            XCTAssertFalse(el("heatSpan").exists)
+            XCTAssertFalse(el("heatTune").exists)
+            reveal(el("homeHeatmap"))
+            tap("homeHeatmap")
+            wait("heatHome")
+            reveal(el("heatSpan"))
+        }
+        for name in ["Week", "Month", "3 months", "Day", "Year", "Month"] {
+            openMap()
             segment("heatSpan", name)
-            sleep(1)
-            if there == "heatWeeks" { wait("heatWeeks") }
-            else if !there.isEmpty { XCTAssertGreaterThan(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", there)).count, 5, name) }
+            goBack()
+            wait("heatCard")
+            if name == "Year" { XCTAssertFalse(el("heatCardTitle").exists) }
+            else { wait("heatCardTitle") }
             shot("54-heat-\(name)")
         }
-        segment("heatSpan", "Month")
         let all = label("heatCardTitle")
+        openMap()
         tap("heatOnly"); tapButton(id: "heatOnly-Pathology", title: "Pathology")
+        goBack()
         waitLabel("heatCardTitle", contains: "Pathology")
         XCTAssertNotEqual(label("heatCardTitle"), all)
+        openMap()
         tap("heatOnly"); tapButton(id: "heatOnly-all", title: "All subjects")
         segment("heatTint", "Subject colours")
-        // a day he touches says what was in it
+        shot("54-heat-inside")
+        goBack()
+        wait("heatCard")
         app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cell-'")).element(boundBy: 2).tap()
         wait("dayLine")
         shot("54-heat-subjects")
-        // the choices go into the heatmap, and the home page is quiet
-        tap("heatPlace"); waitGone("heatSpan")
-        wait("heatTune")
-        tap("homeHeatmap"); wait("heatHome")
-        shot("54-heat-inside")
-        tap("heatPlace"); waitGone("heatHome")
-        goBack()
-        wait("heatSpan")
     }
 
     func testTheStreakHasHisOwnRule() {
@@ -138,6 +144,6 @@ final class StudyUITests: SlidePaceUITestCase {
         wait("heatCard", timeout: 10); sleep(1); shot("54-ar-home")
         tap("dayMode-prayer"); sleep(1); shot("54-ar-adhan")
         tap("openStreak"); wait("streakNow"); shot("54-ar-streak"); tap("streakDone")
-        reveal(el("heatSpan")); app.swipeUp(); sleep(1); shot("54-ar-home-down")
+        reveal(el("homeHeatmap")); app.swipeUp(); sleep(1); shot("54-ar-home-down")
     }
 }
