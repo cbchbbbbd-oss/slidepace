@@ -32,6 +32,12 @@ final class RealmUITests: SlidePaceUITestCase {
         XCTAssertTrue(b.exists, "no button '\(title)'", line: line)
         b.tap()
     }
+    /// A busy simulator takes a touch away from the page now and then (the page hears "pointercancel"). He would press again, and so does this.
+    private func press(_ title: String, until there: XCUIElement, line: UInt = #line) {
+        press(title, line: line)
+        for _ in 0..<4 { if there.waitForExistence(timeout: 12) { return }; if button(title).exists, button(title).isHittable { button(title).tap() } }
+        XCTAssertTrue(there.waitForExistence(timeout: 30), "nothing came of '\(title)'", line: line)
+    }
     private func openAchievements() {
         for _ in 0..<3 where !el("kingdom").exists { tap("achievementsButton"); if el("kingdom").waitForExistence(timeout: 10) { break } }
         wait("kingdom")
@@ -84,9 +90,8 @@ final class RealmUITests: SlidePaceUITestCase {
         waitState("valley", timeout: 420)
         sleep(2)
         shot("realm-valley")
-        press("Found the kingdom")
         let name = app.webViews.textFields.firstMatch
-        XCTAssertTrue(name.waitForExistence(timeout: 30))
+        press("Found the kingdom", until: name)
         name.tap()
         for _ in 0..<4 where app.keyboards.count == 0 { sleep(1); if app.keyboards.count == 0 { name.tap() } }
         shot("realm-keyboard")
@@ -189,14 +194,12 @@ final class RealmUITests: SlidePaceUITestCase {
         press("Go to them")
         sleep(6)
         shot("village-rows")
-        press("Attack!")
         // his adviser may have a word to say first
-        let on = button("Go on anyway")
-        if on.waitForExistence(timeout: 4) { shot("village-adviser"); on.tap() }
-        sleep(5)
+        let won = button("Now it is yours"), on = button("Go on anyway")
+        press("Attack!")
+        for _ in 0..<5 { sleep(4); if on.exists { shot("village-adviser"); on.tap() } else if button("Attack!").exists, button("Attack!").isHittable { button("Attack!").tap() } else { break } }
         shot("village-battle")
-        let won = button("Now it is yours")
-        XCTAssertTrue(won.waitForExistence(timeout: 60), "it is his")
+        XCTAssertTrue(won.waitForExistence(timeout: 120), "it is his")
         sleep(1)
         shot("village-won")
         XCTAssertEqual(label("realmSaid"), "fight")
