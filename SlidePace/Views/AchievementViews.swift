@@ -182,31 +182,44 @@ struct AchievementsScreen: View {
     @Environment(\.theme) private var theme
     @State private var open: AchievementInfo?
 
-    private let columns = [GridItem(.adaptive(minimum: 250), spacing: 14)]
+    private let columns = [GridItem(.adaptive(minimum: 132), spacing: 12, alignment: .top)]
+    /// The same order as on the laptop. What belongs to none of them stands in the last.
+    private static let themes: [(String, [String])] = [
+        ("In one day", ["noon-4", "day-8", "day-12", "five-subjects", "dry-6", "eve"]),
+        ("Day after day", ["run-14", "goal-week", "comeback", "run-60", "goal-month"]),
+        ("By the clock", ["bell-180", "bell-100", "dawn-7", "midnight-10"]),
+        ("Lectures and slides", ["slides-100", "slides-3000", "lectures-25", "lectures-100", "same-day", "pile-0"]),
+    ]
+
+    /// The medals of one theme, in the order they are won.
+    static func medals(of index: Int, in season: [Feat]) -> [Feat] {
+        let mine = themes[index].1.compactMap { key in season.first { $0.info.key == key } }
+        guard index == themes.count - 1 else { return mine }
+        let known = Set(themes.flatMap { $0.1 })
+        return mine + season.filter { !known.contains($0.info.key) }
+    }
 
     var body: some View {
         let feats = store.feats(), won = Dictionary(grouping: store.achievements, by: \.key)
         let season = feats.filter { !$0.subject && !$0.info.key.hasPrefix("home-") }, subjects = feats.filter(\.subject)
+        let near = Array((season + subjects).filter { won[$0.info.key] == nil && $0.value > 0 }.sorted { $0.share > $1.share }.prefix(3))
         ScrollView {
-            VStack(alignment: .leading, spacing: 26) {
+            VStack(alignment: .leading, spacing: 28) {
                 let all = AchievementInfo.all.map(\.key) + feats.map(\.info.key)
-                HStack(spacing: 14) {
-                    ArtIcon(name: "trophy", size: 64)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(Lang.f("%@ of %@ unlocked", Fmt.num(all.filter { won[$0] != nil }.count), Fmt.num(all.count)))
-                            .font(theme.numberFont(26)).accessibilityIdentifier("achievementCount")
-                        Text("Every one of these is earned by real study hours.").font(.subheadline).foregroundStyle(.secondary)
-                    }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(Lang.f("%@ of %@ unlocked", Fmt.num(all.filter { won[$0] != nil }.count), Fmt.num(all.count)))
+                        .font(theme.numberFont(26)).accessibilityIdentifier("achievementCount")
+                    Text("Every one of these is earned by real study hours.").font(.subheadline).foregroundStyle(.secondary)
                 }
                 KingdomCard()
+                if !near.isEmpty { nearly(near) }
                 RoadOfHours(feats: feats.filter { $0.info.key.hasPrefix("home-") }, won: won) { open = $0 }
-                section("Season two", "These count from 25 December 2026, so the old Forest years can't win them for you.") {
-                    ForEach(season) { f in tile(f.info, won[f.info.key] ?? [], feat: f) }
+                ForEach(Array(AchievementsScreen.themes.indices), id: \.self) { i in
+                    let list = AchievementsScreen.medals(of: i, in: season)
+                    if !list.isEmpty { group(AchievementsScreen.themes[i].0, list.map(\.info), feats: list, won: won) }
                 }
-                if !subjects.isEmpty {
-                    section("Your subjects", "15 and 50 hours of each, in this season.") { ForEach(subjects) { f in tile(f.info, won[f.info.key] ?? [], feat: f) } }
-                }
-                section("Season one", nil) { ForEach(AchievementInfo.all) { info in tile(info, won[info.key] ?? [], feat: nil) } }
+                if !subjects.isEmpty { group("Your subjects", subjects.map(\.info), feats: subjects, won: won) }
+                group("Season one", AchievementInfo.all, feats: [], won: won)
             }
             .padding(20)
         }
@@ -217,41 +230,68 @@ struct AchievementsScreen: View {
         }
     }
 
-    private func section<C: View>(_ title: LocalizedStringKey, _ note: LocalizedStringKey?, @ViewBuilder _ content: () -> C) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(theme.titleFont(22))
-                if let note { Text(note).font(.footnote).foregroundStyle(.secondary) }
+    private func heading(_ title: String, count: String? = nil) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(verbatim: Lang.t(title)).font(.title3.weight(.semibold))
+            Spacer()
+            if let count { Text(verbatim: count).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary) }
+        }
+        .padding(.horizontal, 4)
+    }
+
+    /// The three he is closest to.
+    private func nearly(_ list: [Feat]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            heading("Nearly yours")
+            Card(padding: 16) {
+                VStack(alignment: .leading, spacing: 14) {
+                    ForEach(list) { f in
+                        Button { open = f.info } label: {
+                            HStack(spacing: 16) {
+                                AchievementPicture(info: f.info, on: false, share: f.share, size: 60)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(verbatim: Lang.t(f.info.title)).font(.subheadline.weight(.semibold)).lineLimit(1)
+                                    Text(verbatim: Lang.t(f.info.detail)).font(.footnote).foregroundStyle(.secondary).lineLimit(2).multilineTextAlignment(.leading)
+                                }
+                                Spacer(minLength: 8)
+                                Text(verbatim: f.progress).font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier("near-\(f.info.key)")
+                    }
+                }
             }
-            LazyVGrid(columns: columns, spacing: 14, content: content)
         }
     }
 
-    private func tile(_ info: AchievementInfo, _ unlocked: [UnlockedAchievement], feat: Feat?) -> some View {
-        let on = !unlocked.isEmpty
-        return Button { open = info } label: {
-            Card {
-                HStack(spacing: 14) {
-                    AchievementPicture(info: info, on: on, size: 46)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(verbatim: Lang.t(info.title)).font(.headline).lineLimit(1).minimumScaleFactor(0.75)
-                        Text(verbatim: Lang.t(info.detail)).font(.caption).foregroundStyle(.secondary).lineLimit(2).multilineTextAlignment(.leading)
-                        if let last = unlocked.last {
-                            Text(unlocked.count > 1 ? Lang.f("%@ times · last %@", Fmt.num(unlocked.count), Heat.formatter("dMMMyyyy").string(from: last.date))
-                                 : Heat.formatter("dMMMyyyy").string(from: last.date))
-                                .font(.caption2.weight(.semibold)).foregroundStyle(theme.accent).lineLimit(1).minimumScaleFactor(0.8)
-                        } else if let feat, feat.value > 0 {
-                            HStack(spacing: 8) {
-                                ProgressView(value: feat.share).tint(theme.accent).frame(maxWidth: 90)
-                                Text(verbatim: feat.progress).font(.caption2.weight(.semibold).monospacedDigit()).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
-                            }
-                        }
-                    }
-                    Spacer(minLength: 0)
+    private func group(_ title: String, _ items: [AchievementInfo], feats: [Feat], won: [String: [UnlockedAchievement]]) -> some View {
+        let have = items.filter { won[$0.key] != nil }.count
+        return VStack(alignment: .leading, spacing: 10) {
+            heading(title, count: Lang.f("%@ of %@", Fmt.num(have), Fmt.num(items.count)))
+            Card(padding: 16) {
+                LazyVGrid(columns: columns, spacing: 24) {
+                    ForEach(items) { info in medal(info, won[info.key] ?? [], feat: feats.first { $0.info.key == info.key }) }
                 }
-                .frame(minHeight: 84)   // as tall as its neighbours, whatever it says
-                .opacity(on ? 1 : 0.8)
+                .padding(.vertical, 8)
             }
+        }
+    }
+
+    private func medal(_ info: AchievementInfo, _ unlocked: [UnlockedAchievement], feat: Feat?) -> some View {
+        let on = !unlocked.isEmpty
+        let times = unlocked.count > 1 ? " ×\(Fmt.num(unlocked.count))" : ""
+        let under: String = unlocked.last.map { Heat.formatter("dMMMyyyy").string(from: $0.date) } ?? feat?.progress ?? Lang.t("Not yet")
+        return Button { open = info } label: {
+            VStack(spacing: 2) {
+                AchievementPicture(info: info, on: on, share: feat?.share ?? 0, size: 88).padding(.bottom, 10)
+                Text(verbatim: Lang.t(info.title) + times).font(.subheadline.weight(.semibold)).multilineTextAlignment(.center).lineLimit(2)
+                Text(verbatim: under).font(.caption.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity, alignment: .top)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
@@ -259,27 +299,28 @@ struct AchievementsScreen: View {
     }
 }
 
-/// The picture of an achievement: in colour when it is won, a grey shadow of itself with a lock before.
+/// The picture of an achievement in its ring: in colour when it is won, before that in one tone, and the ring shows how far it is.
 struct AchievementPicture: View {
     let info: AchievementInfo
     let on: Bool
+    var share: Double = 0
     var size: CGFloat
     @Environment(\.theme) private var theme
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: size * 0.28, style: .continuous).fill(on ? theme.accent.opacity(0.16) : Color.primary.opacity(0.06))
+            if on { Circle().fill(theme.accent.opacity(0.12)) }
+            Circle().stroke(Color.primary.opacity(on ? 0 : 0.12), lineWidth: size * 0.03)
+            Circle().trim(from: 0, to: on ? 1 : min(1, max(0, share)))
+                .stroke(theme.accent, style: StrokeStyle(lineWidth: size * 0.03, lineCap: .round))
+                .rotationEffect(.degrees(-90))
             if let image = info.image {
-                ArtIcon(name: image, size: size).saturation(on ? 1 : 0).opacity(on ? 1 : 0.38)
+                ArtIcon(name: image, size: size * 0.58).saturation(on ? 1 : 0).opacity(on ? 1 : 0.42)
             } else {
-                Image(systemName: info.symbol).font(.system(size: size * 0.5, weight: .semibold)).foregroundStyle(on ? theme.accent : .secondary)
-            }
-            if !on {
-                Image(systemName: "lock.fill").font(.system(size: 11, weight: .bold)).foregroundStyle(.secondary)
-                    .padding(4).background(Circle().fill(theme.cardColor)).offset(x: size * 0.46, y: size * 0.46)
+                Image(systemName: info.symbol).font(.system(size: size * 0.34, weight: .semibold)).foregroundStyle(on ? theme.accent : .secondary)
             }
         }
-        .frame(width: size * 1.36, height: size * 1.36)
+        .frame(width: size, height: size)
     }
 }
 
@@ -338,10 +379,8 @@ struct AchievementDetail: View {
         VStack(spacing: 18) {
             HStack { Spacer(); Button { dismiss() } label: { RoundIcon(symbol: "xmark", size: 36) }.buttonStyle(.plain).accessibilityIdentifier("achievementClose") }
             Spacer(minLength: 0)
-            ArtIcon(name: info.image ?? "medal", size: 230)
-                .saturation(won.isEmpty ? 0 : 1).opacity(won.isEmpty ? 0.45 : 1)
-                .shadow(color: won.isEmpty ? .clear : AchievementToast.gold.opacity(0.45), radius: 34)
-            Text(verbatim: Lang.t(info.title)).font(theme.titleFont(34)).multilineTextAlignment(.center)
+            AchievementPicture(info: info, on: !won.isEmpty, share: feat?.share ?? 0, size: 220)
+            Text(verbatim: Lang.t(info.title)).font(.title.weight(.semibold)).multilineTextAlignment(.center)
             Text(verbatim: Lang.t(info.detail)).font(.title3).foregroundStyle(.secondary).multilineTextAlignment(.center)
             if let last = won.last {
                 Label { Text(won.count > 1 ? Lang.f("%@ times · last %@", Fmt.num(won.count), Heat.formatter("dMMMyyyy").string(from: last.date)) : Heat.formatter("dMMMyyyy").string(from: last.date)) } icon: { Image(systemName: "checkmark.seal.fill") }
