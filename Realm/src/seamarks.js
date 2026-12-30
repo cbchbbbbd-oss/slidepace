@@ -1,7 +1,7 @@
 // What he has built in the water, as it stands there: lighthouse, chain, stakes, pots, nets, false lights and bells. Where one of them may stand, how it rises while he studies, and the beam that goes round at night.
 import * as THREE from 'three'; import { U, LIGHT } from './light.js'; import { GROUND } from './land.js'; import { lackWork } from './seaworks.js'; import { at } from './city.js';
 const TAU = Math.PI * 2, SIZE = { light1: [11, 11], light2: [13, 13], light3: [18, 18], chain: [38, 9], stakes: [17, 6], pots: [12, 7], nets: [20, 6], decoy: [15, 8], buoys: [15, 5] }, LAMP = [0, 11.7, 17, 24.4], name = (kind, lv) => kind === 'light' ? 'light' + lv : kind, looks = {};
-export const seaLook = (kind, lv = 1) => { const n = name(kind, lv), [w, d] = SIZE[n]; return looks[n] ??= { w, d, parts: [['sea-' + n, 0, 0, 0, { coat: 'own' }]], ground: [], plants: [], spots: [], sea: true }; };
+export const seaLook = (kind, lv = 1) => { const n = name(kind, lv), [w, d] = SIZE[n]; const rows = kind === 'light' ? 1 : lv; return looks[n + rows] ??= { w, d: d * rows, parts: Array.from({ length: rows }, (_, i) => ['sea-' + n, (i % 2) * w * 0.18, (i - (rows - 1) / 2) * d * (kind === 'chain' ? 0.55 : 0.95), 0, { coat: 'own' }]), ground: [], plants: [], spots: [], sea: true }; };
 const item = (id, kind, lv, x, z, turn, coat) => { const L = seaLook(kind, lv); return { id, kind, level: lv, L, x, z, y: 0, turn, w: L.w, d: L.d, r: Math.hypot(L.w, L.d) / 2 + 3, drop: 0, t: { id, kind, level: lv, coat, x, z, turn } }; };
 /** Why it cannot stand there: null or the reason. A lighthouse and the towers of a chain need ground their stones can reach. A river or a pond is not the sea: there must be open water around. */
 export function seaBad(W, S, kind, x, z, turn = 0) {

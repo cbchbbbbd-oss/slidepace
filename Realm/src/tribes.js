@@ -21,7 +21,7 @@ const MAKES = {
   or_shore: [{ gold: 0.35, hides: 3 }, { gold: 14, hides: 60, bows: 20 }, { horse: 14, sheep: 10 }], or_fort: [{ leather: 1.6, honey: 0.8 }, { leather: 50, honey: 30 }, { horse: 12, horse2: 10, cow: 4 }], lj_port: [{ fish: 13, pearls: 0.25 }, { fish: 180, pearls: 9 }, { hen: 8, dog: 2 }], lj_wall: [{ iron: 3, paper: 0.8, grain: 7 }, { armour: 30, arms: 40, paper: 24 }, { horse: 10 }], as_glass: [{ gold: 0.5, herbs: 3 }, { gold: 24, herbs: 60, honey: 20 }, { dog: 7 }],
   as_shore: [{ grain: 14, coffee: 0.6 }, { grain: 200, coffee: 20 }, { duck: 16, cow: 4 }], as_fields: [{ meat: 9, hides: 3 }, { meat: 160, leather: 40, saddles: 8 }, { cow: 20, bull: 3, horse: 8 }], as_gate: [{ tools: 1.2, planks: 4 }, { tools: 40, planks: 90, honey: 16 }, { cow: 6, hen: 6, dog: 2 }], or_wool: [{ carpets: 0.4, coffee: 0.8 }, { carpets: 16, coffee: 30, wool: 80 }, { sheep: 18, horse: 4 }],
 };
-for (const [l, [more, gift, herd]] of Object.entries(MAKES)) if (REGIONS[l].isle) { Object.assign(REGIONS[l], { more, gift }); REGIONS[l].v.herd = herd; } else REGIONS[l].late = { more, gift, herd };
+for (const [l, [more, gift, herd]] of Object.entries(MAKES)) if (REGIONS[l].isle && !['samar', 'bells', 'ash'].includes(REGIONS[l].isle)) { Object.assign(REGIONS[l], { more, gift }); REGIONS[l].v.herd = herd; } else REGIONS[l].late = { more, gift, herd };
 /** The wide world opens: every village on the first island that is still its own lives from now on as its people do. */
 export const settleIn = S => { for (const [l, L] of S.regions) if (!L.own && !L.bond && REGIONS[l].late) L.herd = { ...REGIONS[l].late.herd }; };
 for (const T of Object.values(TRIBES)) { const isle = OVERSEAS[T.lands[0]]?.isle; if (isle) T.isle = isle; }

@@ -15,7 +15,8 @@ export const WORKS7 = {
 
 const kindOf = k => typeof k === 'string' && Object.hasOwn(WORKS7, k) ? WORKS7[k] : null;
 const works = S => S.sea.works?.values() ?? [], count = (S, k) => sum(works(S), w => w.kind === k ? 1 : 0);
-const ready = w => w.done >= w.need, levels = { light: 3, chain: 2 };
+const ready = w => w.done >= w.need, levels = { light: 3, chain: 3, stakes: 3, pots: 3, nets: 3, decoy: 3, buoys: 1 }, STRONG = [0, 1, 1.4, 1.8];
+export const mostLevel = kind => levels[kind] ?? 1;
 export function lackWork(S, kind, x, z) {
   if (!tided(S)) return ['since', 0];
   const b = kindOf(kind); if (!b) return ['most', 0];
@@ -98,34 +99,45 @@ export function calmer(S) {
 }
 
 export const REASONS7 = {
-  held: ['Chain held', 'السلسلة صدّتهم'], caught: ['Keels caught', 'علقت سفنهم'], burnt: ['Pots flared', 'شبّت الجرار'],
+  shot: ['Tower shot', 'رمتهم المنارة'], held: ['Chain held', 'السلسلة صدّتهم'], caught: ['Keels caught', 'علقت سفنهم'], burnt: ['Pots flared', 'شبّت الجرار'],
   tangled: ['Rudders tangled', 'نشبت الدفّات'], rocks: ['Wrong harbour', 'غلطوا في الميناء'],
 };
 
 // All shares are of the fleet that set out, even for the last net.
 export function gauntlet(S, q, { way, night, fog } = {}) {
   const was = Number.isFinite(q.power) ? Math.max(0, q.power) : 0, steps = [], by = {}, limit = Math.floor(was * 0.55);
-  let lost = 0;
+  const aim = 1 + 0.06 * light(S); let lost = 0; // whoever is seen in time is hit harder
   for (const w of [...works(S)].sort(oldest)) {
     if (lost >= limit) break;
     if (!ready(w) || w.hurt >= 1) continue;
     const { id, kind } = w; let share, what;
     switch (kind) {
+      case 'light': share = 0.02 * w.lv; what = 'shot'; break;
       case 'chain':
         if ((way !== 'landing' && way !== 'broadside') || haven(S) < WORKS7.chain.needs) continue;
-        share = w.lv === 2 ? 0.21 : 0.14; what = 'held'; break;
-      case 'stakes': share = way === 'night' ? 0.04 : 0.09; what = 'caught'; break;
-      case 'pots': share = 0.13; what = 'burnt'; break;
-      case 'nets': share = 0.07; what = 'tangled'; break;
-      case 'decoy': if (!night && !fog) continue; share = 0.1; what = 'rocks'; break;
+        share = 0.14 * STRONG[w.lv]; what = 'held'; break;
+      case 'stakes': share = (way === 'night' ? 0.04 : 0.09) * STRONG[w.lv]; what = 'caught'; break;
+      case 'pots': share = 0.13 * STRONG[w.lv]; what = 'burnt'; break;
+      case 'nets': share = 0.07 * STRONG[w.lv]; what = 'tangled'; break;
+      case 'decoy': if (!night && !fog) continue; share = 0.1 * STRONG[w.lv]; what = 'rocks'; break;
       default: continue;
     }
-    const hit = was * share * (1 - w.hurt) * (0.75 + 0.5 * luck(q.id, id, kind));
+    const hit = was * share * (kind === 'light' ? 1 : aim) * (1 - w.hurt) * (0.75 + 0.5 * luck(q.id, id, kind));
     const took = Math.min(Math.round(hit), limit - lost, Math.floor(was / 4) - (by[kind] ?? 0));
     if (took <= 0) continue;
     lost += took; by[kind] = (by[kind] ?? 0) + took; steps.push({ id, kind, took, what });
   }
   return { power: was - lost, was, steps, warn: warning(S) };
+}
+
+// How each work bites: the part of its harm that sinks, that only damages, and that falls on the men aboard.
+const BITE = { light: [0, 0.4, 1.4], chain: [1, 1.2, 0.7], stakes: [1.3, 1, 0.6], pots: [1.2, 1, 1.5], nets: [0, 1.6, 0.4], decoy: [1.6, 0.6, 0.9] };
+/** The same harm in ships and men. `came` ships set out and `left` ships row on: what is missing was sunk here, never all of them. */
+export function toll(q, G, came, left) {
+  const l = G.steps.map(s => ({ ...s, sunk: 0, holed: 0, men: Math.max(1, Math.round(s.took * BITE[s.kind][2] / 4 * (0.8 + 0.4 * luck(q.id, s.id, 'men')))) })), n0 = Math.max(came, left), each = G.was / Math.max(1, n0);
+  for (let i = n0 - left; i > 0; i--) { let best = null, top = 0; for (const s of l) { const v = s.took * BITE[s.kind][0] / (s.sunk + 1); if (v > top) { top = v; best = s; } } if (!best) { for (const s of l) if (s.took / (s.sunk + 1) > top) { top = s.took / (s.sunk + 1); best = s; } } if (best) best.sunk++; }
+  for (const s of l) s.holed = s.kind === 'light' && s.took < each * 0.5 ? 0 : clamp(Math.round(s.took / each * BITE[s.kind][1]), s.sunk ? 0 : 1, 3);
+  return { steps: l, came: n0, sunk: n0 - left, holed: Math.min(left, sum(l, s => s.holed)), men: sum(l, s => s.men), left };
 }
 
 const wear = { stakes: 25, nets: 40, chain: 5 };

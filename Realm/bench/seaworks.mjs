@@ -1,7 +1,7 @@
 // Run with node Realm/bench/seaworks.mjs. Load the rules first, as the sea knows the shore too.
 import * as Q from '../src/rules.js'; import assert from 'assert/strict';
 import { GOODS } from '../src/catalog.js'; import { SKILLS } from '../src/skills.js';
-import { WORKS7, REASONS7, SEAWORKS as A, lackWork, price, upPrice, mendPrice, build, gauntlet, spring, warning, shine, calmer } from '../src/seaworks.js';
+import { WORKS7, REASONS7, SEAWORKS as A, toll, lackWork, price, upPrice, mendPrice, build, gauntlet, spring, warning, shine, calmer } from '../src/seaworks.js';
 
 const kinds = ['light', 'chain', 'stakes', 'pots', 'nets', 'decoy', 'buoys'], goods = ['iron', 'planks', 'oil', 'cloth', 'stone', 'tools'];
 const start = 1800000000000, found = { k: 'found', id: 'king', at: start }, raid = { id: 'ships', power: 400 }, coast = { way: 'landing', fog: true };
@@ -58,7 +58,7 @@ for (const k of kinds) {
     assert.deepEqual(S.goods, before); assert.equal(upPrice(S, w), null); assert.equal(mendPrice(S, w), null);
   }
   assert.deepEqual(lackWork(S, k, 800, 0), ['most', b.most]); unchanged(S, () => A.seawork(S, order(S, k)));
-  build(S, 5000); for (const w of S.sea.works.values()) if (!['light', 'chain'].includes(k)) assert.equal(upPrice(S, w), null);
+  build(S, 5000); for (const w of S.sea.works.values()) if (k === 'buoys') assert.equal(upPrice(S, w), null);
 }
 {
   const S = kingdom(), t = S.things.get('port');
@@ -114,10 +114,10 @@ function reject(S, act, e) {
     assert.equal(warning(S), 4); build(S, 5000);
     assert.equal(light.lv, lv); assert.equal(warning(S), 8 * lv); assert.equal(gauntlet(S, raid, coast).warn, 8 * lv);
     assert.equal(shine(S, 100), 100 - 2 * lv); assert.ok(shine(S, 9) >= 9 * 0.94);
-    assert.equal(chain.lv, Math.min(2, lv)); assert.ok(calmer(S) >= 0.8 && calmer(S) < 1);
+    assert.equal(chain.lv, lv); assert.ok(calmer(S) >= 0.8 && calmer(S) < 1);
     for (const w of [light, chain]) {
       const p = upPrice(S, w);
-      if (lv >= (w === light ? 3 : 2)) { assert.equal(p, null); continue; }
+      if (lv >= 3) { assert.equal(p, null); continue; }
       const e = { id: w.id, eid: w.id + lv, ...quote(p) }; reject(S, A.seaup, e);
       const purse = S.purse; A.seaup(S, e); assert.equal(S.purse, purse - e.c); assert.equal(w.done, 0); assert.equal(w.need, e.m);
       unchanged(S, () => A.seaup(S, e));
@@ -137,7 +137,7 @@ function reject(S, act, e) {
   assert.notDeepEqual(gauntlet(S, { ...raid, id: 'another' }, day), r);
   assert.ok(hit(r, 'chain') && hit(gauntlet(S, raid, { way: 'broadside' }), 'chain'));
   assert.equal(hit(small, 'chain'), 0); assert.equal(hit(gauntlet(S, raid, { way: 'other' }), 'chain'), 0);
-  assert.equal(hit(r, 'decoy'), 0); assert.ok(hit(small, 'decoy') && hit(gauntlet(S, raid, { fog: true }), 'decoy'));
+  assert.equal(hit(r, 'decoy'), 0); { const t = toll(raid, r, 7, 4); assert.equal(t.sunk, 3); assert.equal(Q.sum(t.steps, s => s.sunk), 3); assert.ok(t.steps.every(s => s.sunk + s.holed > 0 && s.men > 0) && t.holed <= 4); } assert.ok(hit(small, 'decoy') && hit(gauntlet(S, raid, { fog: true }), 'decoy'));
   assert.ok(hit(small, 'stakes') > 0 && hit(small, 'stakes') < hit(r, 'stakes'));
   assert.ok(hit(r, 'pots') && hit(r, 'nets')); spring(S, r);
   assert.ok(!work(S, 'pots')); assert.equal(work(S, 'decoy').hurt, 0);
