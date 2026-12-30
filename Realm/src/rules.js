@@ -172,6 +172,8 @@ const ACT = {
   time(S, e) { const a = S.played.get(e.d) ?? 0, b = a + Math.max(0, Math.min(7200, e.s)), n = Math.floor(b / 3600) - Math.floor(a / 3600); S.played.set(e.d, b); if (S.played.size > 40) S.played.delete(Math.min(...S.played.keys())); if (n > 0) { S.purse -= TOLL * n; note(S, 'toll', Math.floor(b / 3600), TOLL * n); } },
   /** So many minutes a day and no more, if he wants it. */
   limit(S, e) { S.limit = Math.max(0, e.m ?? 0); },
+  /** The language of the game, which is its own: `Reign.tongue` reads it, also before there is a kingdom. */
+  tongue() {},
   scout(S, e) { if (!REGIONS[e.region] || S.regions.has(e.region) || S.trips.some(t => t.region === e.region && !t.kind)) return; spend(S, e); S.trips.push({ region: e.region, at: e.at, need: wayOf(S, e.region), done: 0 }); note(S, 'scout', e.region); }, truce(S, e) { S.lastTruce = e.at; S.truce = Math.max(S.truce, e.until ?? e.at + 72 * HOUR); S.truces++; note(S, 'truce'); }, mark(S, e) { if (S.marks.has(e.key)) return; S.marks.add(e.key); if (e.key[0] === 'c') note(S, 'chapter', +e.key.slice(1)); if (e.key[0] === 'u') note(S, 'oneness', +e.key.slice(1)); if (e.c) { S.purse += e.c; } if (e.g) for (const [g, n] of Object.entries(e.g)) { S.goods[g] = stock(S, g) + n; S.had[g] = (S.had[g] ?? 0) + n; } },
 };
 Object.assign(ACT, SEA, WAR, CLANS, HOUSE, PARLEY);
@@ -242,9 +244,12 @@ function fight(S, T, W) {
   fought(S, X, r.won, men); S.sum = null; S.last = r; S.raids.push(r); if (S.raids.length > 40) S.raids.shift(); }
 
 /** The kingdom through time: everything from the beginning when it is loaded, afterwards only what is new. */
+/** The language he chose for the game, on whichever device; null as long as he has not: then it speaks as the app does. */
+export const tongueOf = l => { let q = null; for (const e of l) if (e?.k === 'tongue' && (e.l === 'ar' || e.l === 'en') && (!q || ORDER(q, e) < 0)) q = e; return q && q.l; };
 export class Reign {
   constructor(events = [], days = [], now = Date.now()) { this.load(events, days, now); }
   get founded() { return !!this.S.founded; }
+  get tongue() { return tongueOf(this.events); }
   load(events, days, now) {
     const ids = new Set(); this.events = events.filter(e => e && ACT[e.k] && !ids.has(keyOf(e)) && ids.add(keyOf(e))); this.days = days; const S = this.S = fresh(), W = this.W = wages(days), l = this.events.slice().sort(ORDER), start = this.start = l.find(e => e.k === 'found'); this.given = new Map(); this.marks = new Map(); this.live = false; if (!start) { S.sum = null; totals(S); return this; }
     this.tz = (start.tz ?? 0) * 60e3; S.h = this.first = this.H(start.at); this.from = Math.floor(S.h / 24); for (const e of l) this.mark(e); this.given.set(this.from, this.minutes(this.from, start.st ?? (start.today ?? 0) * 60)); let i = 0; const end = Math.max(S.h, this.H(now)); this.end = end;

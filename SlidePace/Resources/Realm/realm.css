@@ -156,3 +156,8 @@ h1,h2,h3{font-family:Title;font-weight:700;margin:0;letter-spacing:.02em;line-he
 .tgl{position:relative;width:46px;height:28px;border-radius:14px;background:#cdbb92;flex:none;transition:background .2s}.tgl:after{content:'';position:absolute;top:2px;inset-inline-start:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(60,40,10,.35);transition:inset-inline-start .2s cubic-bezier(.3,.7,.3,1)}.tgl.on{background:#4c7f3b}.tgl.on:after{inset-inline-start:20px}
 @media(max-width:620px){.mt{grid-template-columns:1fr auto}.mt .bar{grid-column:1/-1}.envoy{flex-wrap:wrap}.envoy .two{flex-basis:100%;justify-content:flex-end}}
 .ft.pairs{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+/* the game speaks a language of its own: one word in the corner, in that language */
+.tongue{position:absolute;top:calc(8px + var(--st));inset-inline-start:calc(12px + var(--sr));z-index:2;min-height:44px;padding:0 16px;border-radius:10px;font:600 15px/1 Ui,sans-serif;color:#f4ead2;background:rgba(10,30,32,.55);transition:background .15s}.tongue:active{background:rgba(10,30,32,.85)}
+[dir=rtl] .meter i,[dir=rtl] .bar i,[dir=rtl] .load i,[dir=rtl] .gb i{transform:scaleX(-1)}
+/* the old letters are for big titles: small ones have to be read at a glance */
+[dir=rtl] .sec h3,[dir=rtl] .side h3{font-family:Ui;font-size:14px}[dir=rtl] .page>.h h2{font-size:27px;line-height:1.25}
