@@ -30,30 +30,31 @@ final class OutsideUITests: SlidePaceUITestCase {
 
     private func tree(_ name: String) { let t = XCTAttachment(string: springboard.debugDescription); t.name = name; t.lifetime = .keepAlways; add(t) }
 
-    /// Another app is in front, the time runs out: something drops down, says what was reached, and a tap leads to saving it.
+    /// Another app is in front, the time runs out: something drops down, says what was reached, and a tap leads to what was saved.
     private func theTimeIsUp(alarms: Bool, name: String) {
         study(70, alarms: alarms)
         XCUIDevice.shared.press(.home)
         let word = springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] '1m complete' AND label CONTAINS[c] 'Internal Medicine'")).firstMatch
         let alarm = springboard.descendants(matching: .any).matching(NSPredicate(format: "label == 'Open' OR label == 'Stop'")).firstMatch
         let end = Date().addingTimeInterval(105)
-        let save = springboard.buttons["Save it"].firstMatch
+        let done = springboard.buttons["Done"].firstMatch
         var seen = false
         while Date() < end, !seen {
             guard word.exists || alarm.exists else { usleep(300_000); continue }
             seen = true
             shot("\(name)-dropped")
-            // held for a moment it shows its two buttons, and it goes up again after a few seconds: so at once
-            if alarms, word.exists, word.isHittable { word.press(forDuration: 1.3); if !save.waitForExistence(timeout: 4) { shot("\(name)-held") } }
+            // held for a moment it shows its buttons, and it goes up again after a few seconds: so at once
+            if alarms, word.exists, word.isHittable { word.press(forDuration: 1.3); if !done.waitForExistence(timeout: 4) { shot("\(name)-held") } }
             else { sleep(1); shot("\(name)-dropped-2") }
         }
         tree("\(name)-tree")
         XCTAssertTrue(seen, "nothing dropped down")
-        if save.exists {
+        if done.exists {
             shot("\(name)-buttons")
-            XCTAssertTrue(springboard.buttons["15 more minutes"].firstMatch.exists)
-            save.tap()
-            return itIsSaved(name)
+            XCTAssertTrue(springboard.buttons["30 more minutes"].firstMatch.exists)
+            XCTAssertTrue(springboard.buttons["Keep counting"].firstMatch.exists)
+            done.tap()
+            return closedOutside(name)
         }
         if alarms, alarm.exists {
             // the alarm is stopped; the word that the time is up is still there
@@ -70,22 +71,34 @@ final class OutsideUITests: SlidePaceUITestCase {
         if alarms {
             // the machines that run this are slow to draw the opened word: nothing else is asked of them meanwhile
             word.press(forDuration: 1.2)
-            if !save.waitForExistence(timeout: 45) { word.press(forDuration: 2); _ = save.waitForExistence(timeout: 45) }
-            XCTAssertTrue(save.exists, "its buttons")
+            if !done.waitForExistence(timeout: 45) { word.press(forDuration: 2); _ = done.waitForExistence(timeout: 45) }
+            XCTAssertTrue(done.exists, "its buttons")
             tree("\(name)-buttons-tree")
             XCTExpectFailure("a picture may take too long", options: { let o = XCTExpectedFailure.Options(); o.isStrict = false; return o }()) { shot("\(name)-buttons") }
-            XCTAssertTrue(springboard.buttons["15 more minutes"].firstMatch.exists)
-            if save.exists { save.tap() } else { word.tap() }
-        } else { word.tap() }
+            XCTAssertTrue(springboard.buttons["30 more minutes"].firstMatch.exists)
+            XCTAssertTrue(springboard.buttons["Keep counting"].firstMatch.exists)
+            done.tap()
+            return closedOutside(name)
+        }
+        word.tap()
         itIsSaved(name)
+    }
+
+    private func closedOutside(_ name: String) {
+        app.activate()
+        wait("dayStart", timeout: 15)
+        wait("share-Internal Medicine")
+        shot("\(name)-opened")
     }
 
     private func itIsSaved(_ name: String) {
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15), "a tap opens the app")
-        wait("saveSession", timeout: 15)
+        wait("savedTitle", timeout: 15)
+        wait("goOnRow")
         shot("\(name)-opened")
-        tap("saveSession")
+        tap("savedDone")
         wait("dayStart", timeout: 10)
+        wait("share-Internal Medicine")
     }
 
     func testTheWordThatTheTimeIsUp() { theTimeIsUp(alarms: false, name: "word") }
@@ -115,19 +128,19 @@ final class OutsideUITests: SlidePaceUITestCase {
         waitLabel("isComplete", equals: "no", timeout: 15)
     }
 
-    /// And its other button leads to saving.
+    /// And its other button opens what was saved.
     func testSavingFromTheCard() {
         study(70, alarms: false)
         XCUIDevice.shared.press(.home)
         let word = springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] '1m complete'")).firstMatch
         XCTAssertTrue(word.waitForExistence(timeout: 105), "nothing dropped down")
         sleep(7)
-        let top = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.001)), save = springboard.descendants(matching: .any)["Save it"].firstMatch
-        for _ in 0..<4 where !save.exists { top.press(forDuration: 0.15, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8))); _ = save.waitForExistence(timeout: 8) }
+        let top = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.001)), saved = springboard.descendants(matching: .any)["Saved"].firstMatch
+        for _ in 0..<4 where !saved.exists { top.press(forDuration: 0.15, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8))); _ = saved.waitForExistence(timeout: 8) }
         let allow = springboard.buttons["Allow"].firstMatch
         if allow.exists { allow.tap(); sleep(2) }
-        XCTAssertTrue(save.waitForExistence(timeout: 5))
-        save.tap()
+        XCTAssertTrue(saved.waitForExistence(timeout: 5))
+        saved.tap()
         itIsSaved("card")
     }
 
