@@ -3,12 +3,12 @@
 "unit.minutes" = " د";
 
 "%@ per slide" = "%@ لكل سلايد";
-"%@ sessions · %@ slides" = "%@ {جلسة|جلستين|جلسات|جلسة} · %@ {سلايد|سلايدين|سلايدات|سلايد}";
+"%@ sessions · %@ slides" = "%@ {جلسة|جلستين|جلسات|جلسة}، %@ {سلايد|سلايدين|سلايدات|سلايد}";
 "%@ slides" = "%@ {سلايد|سلايدين|سلايدات|سلايد}";
-"%@ slides · avg %@" = "%@ {سلايد|سلايدين|سلايدات|سلايد} · متوسط %@";
-"%@ studied · avg %@" = "%@ مذاكرة · متوسط %@";
+"%@ slides · avg %@" = "%@ {سلايد|سلايدين|سلايدات|سلايد}، متوسط %@";
+"%@ studied · avg %@" = "%@ مذاكرة، متوسط %@";
 "%@ will be removed. Its study history is kept." = "سيتم حذف %@. سجل مذاكرتها يبقى محفوظ.";
-"%@ · %@ slides" = "%@ · %@ سلايد";
+"%@ · %@ slides" = "%@، %@ سلايد";
 "A full copy is always kept in the Files app: On My iPad › SlidePace › SlidePace-data.json." = "نسخة كاملة محفوظة دائمًا في تطبيق الملفات: على iPad › SlidePace › SlidePace-data.json.";
 "Add a valid link first" = "أضف رابط صحيح أولًا";
 "Add subject" = "إضافة مادة";
@@ -25,7 +25,7 @@
 "Current limit" = "الحد الحالي";
 "Delete" = "حذف";
 "Delete subject?" = "حذف المادة؟";
-"Delivered (%@) · %@ sessions" = "تم الإرسال (%@) · %@ {جلسة|جلستين|جلسات|جلسة}";
+"Delivered (%@) · %@ sessions" = "تم الإرسال (%@)، %@ {جلسة|جلستين|جلسات|جلسة}";
 "Discard session" = "تجاهل الجلسة";
 "Each finished session is sent as JSON (subject, file, minutes, slides, time per slide) to this link, for example an n8n webhook your agent reads. The secret is sent as a Bearer token." = "كل جلسة تنتهي تنرسل بصيغة JSON (المادة، الملف، الدقائق، عدد السلايدات، وقت كل سلايد) لهذا الرابط، مثلًا Webhook في n8n يقرأه الوكيل حقك. الرمز السري ينرسل كـ Bearer token.";
 "Edit" = "تعديل";
@@ -71,7 +71,7 @@
 "Play sound" = "تشغيل الصوت";
 "Range" = "الفترة";
 "Ready when you are" = "جاهز متى ما بديت";
-"Recovered an unfinished session: %@ · %@" = "تم استرجاع جلسة ما انحفظت: %@ · %@";
+"Recovered an unfinished session: %@ · %@" = "تم استرجاع جلسة ما انحفظت: %@، %@";
 "Remaining" = "المتبقي";
 "Remind me" = "التذكير";
 "Resume" = "استئناف";
@@ -127,8 +127,8 @@
 
 /* v2 */
 "%@ leaves the home screen. All its study history stays, and you can bring it back in Settings." = "%@ تختفي من الصفحة الرئيسية. سجل مذاكرتها كله يبقى، وتقدر ترجعها من الإعدادات.";
-"%@ pages · %@ per page · %@ sessions" = "%@ {صفحة|صفحتين|صفحات|صفحة} · %@ للصفحة · %@ {جلسة|جلستين|جلسات|جلسة}";
-"%@ · %@ entries" = "%@ · %@ سجل";
+"%@ pages · %@ per page · %@ sessions" = "%@ {صفحة|صفحتين|صفحات|صفحة}، %@ للصفحة، %@ {جلسة|جلستين|جلسات|جلسة}";
+"%@ · %@ entries" = "%@، %@ سجل";
 "%@ days" = "%@ {يوم|يومين|أيام|يوم}";
 "%@ of %@ daily goal" = "%@ من هدف اليوم %@";
 "%@ pages" = "%@ {صفحة|صفحتين|صفحات|صفحة}";
@@ -229,7 +229,7 @@
 "%@ studied" = "%@ مذاكرة";
 
 /* v3 */
-"%@ times · last %@" = "%@ {مرة|مرتين|مرات|مرة} · آخرها %@";
+"%@ times · last %@" = "%@ {مرة|مرتين|مرات|مرة}، آخرها %@";
 "(default)" = "(تقدير افتراضي)";
 "(your average lesson)" = "(متوسط دروسك)";
 "(your page pace)" = "(سرعتك بالصفحة)";
@@ -594,7 +594,7 @@
 "No subject in the file" = "المادة مو مكتوبة في الملف";
 "goes to %@" = "تنحط في %@";
 "Without a lecturer" = "بدون اسم دكتور";
-"%@ lectures added · %@ changed · %@ already there" = "انضافت %@ {محاضرة|محاضرتين|محاضرات|محاضرة} · تغيّرت %@ · موجودة من قبل %@";
+"%@ lectures added · %@ changed · %@ already there" = "انضافت %@ {محاضرة|محاضرتين|محاضرات|محاضرة}، تغيّرت %@، موجودة من قبل %@";
 "%@ is in" = "دخل جدول %@";
 "Postponed, no date yet" = "مؤجلة، ما تحدد موعدها";
 "Moves to %@" = "تنتقل إلى %@";
@@ -603,7 +603,7 @@
 "Mine (%@%%)" = "سرعتي (%@%%)";
 "Half the time" = "نص الوقت";
 "%@ a day" = "%@ في اليوم";
-"%@ lessons · %@ timed" = "الدروس %@ · المسجّل وقتها %@";
+"%@ lessons · %@ timed" = "الدروس %@، المسجّل وقتها %@";
 "%@ lessons" = "%@ {درس|درسين|دروس|درس}";
 "%@ without recorded time, counted at your average" = "%@ بدون وقت مسجّل، حسبتها بمعدلك";
 "Done in %@ days, on %@" = "تخلص خلال %@ {يوم|يومين|أيام|يوم}، يوم %@";
@@ -617,9 +617,9 @@
 "Here" = "هنا";
 "Oldest session" = "أقدم جلسة";
 "Send %@ SlidePace sessions Forest doesn't have" = "أرسل %@ {جلسة|جلستين|جلسات|جلسة} مو موجودة في فورست";
-"%@ sessions · %@" = "%@ {جلسة|جلستين|جلسات|جلسة} · %@";
+"%@ sessions · %@" = "%@ {جلسة|جلستين|جلسات|جلسة}، %@";
 "%@ sessions" = "%@ {جلسة|جلستين|جلسات|جلسة}";
-"%@ sessions · %@ trees · %@" = "%@ {جلسة|جلستين|جلسات|جلسة} · %@ {شجرة|شجرتين|أشجار|شجرة} · %@";
+"%@ sessions · %@ trees · %@" = "%@ {جلسة|جلستين|جلسات|جلسة}، %@ {شجرة|شجرتين|أشجار|شجرة}، %@";
 "All of it is here. Your Forest profile counts %@ trees, because a long session grows more than one." = "كله هنا. حسابك في فورست يعدّ %@ {شجرة|شجرتين|أشجار|شجرة}، لأن الجلسة الطويلة تزرع أكثر من شجرة.";
 "All of it is here. Forest's own total says the same." = "كله هنا. ومجموع فورست نفسه يقول نفس الشي.";
 "Forest's profile counts %@, but its server handed over %@. Nothing is lost: bring in everything again later." = "حسابك في فورست يعدّ %@، والسيرفر أعطاني %@. ما ضاع شي: اسحب كل شي مرة ثانية بعد وقت.";

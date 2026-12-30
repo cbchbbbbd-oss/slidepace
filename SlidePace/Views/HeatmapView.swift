@@ -344,7 +344,7 @@ struct HeatmapScreen: View {
 
     private func select(_ date: Date, seconds: Double, hour: Bool) {
         let f = Heat.formatter(hour ? "EEEdMMMjm" : "EEEEdMMMMyyyy")
-        selection = "\(f.string(from: date)) · \(amount(seconds))"
+        selection = "\(f.string(from: date))\(Lang.comma)\(amount(seconds))"
         selectedRange = cal.dateInterval(of: hour ? .hour : .day, for: date)
     }
 

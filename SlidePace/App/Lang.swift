@@ -56,19 +56,25 @@ enum Lang {
 
     /// English phrases that can be about one thing. (The Arabic forms are in its own file.)
     private static let englishForms: [String: String] = [
+        "%@ studied · avg %@": "%@ studied, avg %@",
+        "%@ times · last %@": "%@ {time|times}, last %@",
+        "Recovered an unfinished session: %@ · %@": "Recovered an unfinished session: %@, %@",
+        "%@ · %@ entries": "%@, %@ entries",
+        "%@ lessons · %@ timed": "%@ lessons, %@ timed",
+        "%@ · %@ slides": "%@, %@ slides",
         "%@ days": "%@ {day|days}",
         "Done in %@ days, on %@": "Done in %@ {day|days}, on %@",
         "%@ days before the exam": "%@ {day|days} before the exam",
-        "%@ sessions · %@ slides": "%@ {session|sessions} · %@ {slide|slides}",
-        "%@ sessions · %@": "%@ {session|sessions} · %@",
-        "%@ sessions · %@ trees · %@": "%@ {session|sessions} · %@ {tree|trees} · %@",
+        "%@ sessions · %@ slides": "%@ {session|sessions}, %@ {slide|slides}",
+        "%@ sessions · %@": "%@ {session|sessions}, %@",
+        "%@ sessions · %@ trees · %@": "%@ {session|sessions}, %@ {tree|trees}, %@",
         "%@ sessions": "%@ {session|sessions}",
         "Forest's profile counts %@ trees, but its server handed over %@. Nothing is lost: bring in everything again later.":
             "Forest's profile counts %@ {tree|trees}, but its server handed over %@. Nothing is lost: bring in everything again later.",
         "All of it is here. Your Forest profile counts %@ trees, because a long session grows more than one.":
             "All of it is here. Your Forest profile counts %@ {tree|trees}, because a long session grows more than one.",
         "%@ slides": "%@ {slide|slides}",
-        "%@ slides · avg %@": "%@ {slide|slides} · avg %@",
+        "%@ slides · avg %@": "%@ {slide|slides}, avg %@",
         "%@ slides done": "%@ {slide|slides} done",
         "%@ slides done before": "%@ {slide|slides} done before",
         "%@ slides in %@ files": "%@ {slide|slides} in %@ {file|files}",
@@ -77,12 +83,12 @@ enum Lang {
         "%@ rounds before this one are saved": "%@ {round before this one is|rounds before this one are} saved",
         "%@ pages": "%@ {page|pages}",
         "%@ pages planned": "%@ {page|pages} planned",
-        "%@ pages · %@ per page · %@ sessions": "%@ {page|pages} · %@ per page · %@ {session|sessions}",
+        "%@ pages · %@ per page · %@ sessions": "%@ {page|pages}, %@ per page, %@ {session|sessions}",
         "%@ lessons": "%@ {lesson|lessons}",
-        "%@ lectures added · %@ changed · %@ already there": "%@ {lecture|lectures} added · %@ changed · %@ already there",
+        "%@ lectures added · %@ changed · %@ already there": "%@ {lecture|lectures} added, %@ changed, %@ already there",
         "%@ cups": "%@ {cup|cups}",
         "%@ cups in total": "%@ {cup|cups} in total",
-        "Delivered (%@) · %@ sessions": "Delivered (%@) · %@ {session|sessions}",
+        "Delivered (%@) · %@ sessions": "Delivered (%@), %@ {session|sessions}",
         "%@ stops": "%@ {stop|stops}",
         "%@ stops, while you were studying": "%@ {stop|stops}, while you were studying",
         "%@ stops, %@ for each hour studied": "%@ {stop|stops}, %@ for each hour studied",
@@ -114,9 +120,12 @@ enum Lang {
         "Your kingdom: +%@ coins": "Your kingdom: +%@ {coin|coins}",
     ]
 
+    /// What stands between two pieces of one line.
+    static var comma: String { isArabic ? "، " : ", " }
+
     /// Joins pieces into one line. In Arabic each piece keeps its own direction, so an English name can't shuffle the numbers after it.
     static func line(_ parts: [String]) -> String {
-        isArabic ? "\u{200F}" + parts.map { "\u{2068}" + $0 + "\u{2069}" }.joined(separator: " · ") : parts.joined(separator: " · ")
+        isArabic ? "\u{200F}" + parts.map { "\u{2068}" + $0 + "\u{2069}" }.joined(separator: comma) : parts.joined(separator: comma)
     }
 }
 

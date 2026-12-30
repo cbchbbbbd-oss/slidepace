@@ -233,7 +233,7 @@ struct DayLecturesPanel: View {
     private func headline(total: Int, open: Int, piled: Int) -> String {
         if total == 0 { return DayText.full(today) }
         let a = open == 0 ? Lang.f("All %@ of today's lectures done", Fmt.num(total)) : Lang.f("%@ of %@ left to study", Fmt.num(open), Fmt.num(total))
-        return DayText.full(today) + " · " + a
+        return DayText.full(today) + Lang.comma + a
     }
 
     private func tool(_ symbol: String, _ title: LocalizedStringKey, _ id: String, action: @escaping () -> Void) -> some View {
@@ -325,7 +325,7 @@ struct DayLecturesPanel: View {
             parts.append(e.leftText)
             if let n = p.pages { parts.append(Lang.f("%@ pages", Fmt.num(n))) }
         }
-        return parts.joined(separator: " · ")
+        return parts.joined(separator: Lang.comma)
     }
 }
 
@@ -573,7 +573,7 @@ struct ImportScheduleSheet: View {
                 if !intoCurrent { TextField("Committee name", text: binding.name).autocorrectionDisabled().accessibilityIdentifier("importName") }
                 LabeledContent("Lectures") { Text(Fmt.num(d.lectures.count)).monospacedDigit().accessibilityIdentifier("importCount") }
                 if let a = d.days.first, let b = d.days.last { LabeledContent("Days") { Text(verbatim: DayText.short(a) + " – " + DayText.short(b)) } }
-                if let e = d.examDay { LabeledContent("Exam") { Text(verbatim: DayText.full(e) + (d.examStart.map { " · \u{200E}" + $0 } ?? "")).accessibilityIdentifier("importExam") } }
+                if let e = d.examDay { LabeledContent("Exam") { Text(verbatim: DayText.full(e) + (d.examStart.map { Lang.comma + "\u{200E}" + $0 } ?? "")).accessibilityIdentifier("importExam") } }
             } header: { Text("Is this right?") } footer: {
                 if !d.notes.isEmpty {
                     VStack(alignment: .leading, spacing: 4) { ForEach(d.notes, id: \.self) { n in Label(note(n), systemImage: "exclamationmark.triangle").foregroundStyle(.orange) } }
@@ -762,7 +762,7 @@ struct ScheduleMessageSheet: View {
                         Toggle(isOn: toggle(key(c, id))) {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(p.name).font(.body.weight(.semibold))
-                                Text(verbatim: [store.subject(p.subjectID)?.name, p.day.map(DayText.short), DayText.hours(p.start, nil)].compactMap { $0 }.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
+                                Text(verbatim: [store.subject(p.subjectID)?.name, p.day.map(DayText.short), DayText.hours(p.start, nil)].compactMap { $0 }.joined(separator: Lang.comma)).font(.caption).foregroundStyle(.secondary)
                             }
                         }
                         .accessibilityIdentifier("messageItem-\(p.name)")
@@ -792,9 +792,9 @@ struct ScheduleMessageSheet: View {
         case .cancel: return Lang.t("Cancelled")
         case .online(let on): return Lang.t(on ? "Moves online" : "Back in the classroom")
         case .move(nil, _, _): return Lang.t("Postponed, no date yet")
-        case .move(let d?, let s, _): return Lang.f("Moves to %@", DayText.full(d) + (s.map { " · \u{200E}" + $0 } ?? ""))
-        case .add(let d, let s, _, _, let title, _): return Lang.f("New: %@", title) + (d.map { " · " + DayText.full($0) } ?? "") + (s.map { " · \u{200E}" + $0 } ?? "")
-        case .exam(let d, let s): return Lang.f("Exam on %@", DayText.full(d) + (s.map { " · \u{200E}" + $0 } ?? ""))
+        case .move(let d?, let s, _): return Lang.f("Moves to %@", DayText.full(d) + (s.map { Lang.comma + "\u{200E}" + $0 } ?? ""))
+        case .add(let d, let s, _, _, let title, _): return Lang.f("New: %@", title) + (d.map { Lang.comma + DayText.full($0) } ?? "") + (s.map { Lang.comma + "\u{200E}" + $0 } ?? "")
+        case .exam(let d, let s): return Lang.f("Exam on %@", DayText.full(d) + (s.map { Lang.comma + "\u{200E}" + $0 } ?? ""))
         }
     }
 }
@@ -889,8 +889,8 @@ struct RevisionScreen: View {
 
     private func facts(_ p: RevisionPlan) -> String {
         var t = Lang.f("%@ lessons", Fmt.num(p.lessons))
-        if p.pages > 0 { t += " · " + Lang.f("%@ pages", Fmt.num(p.pages)) }
-        if p.guessed > 0 { t += " · " + Lang.f("%@ without recorded time, counted at your average", Fmt.num(p.guessed)) }
+        if p.pages > 0 { t += Lang.comma + Lang.f("%@ pages", Fmt.num(p.pages)) }
+        if p.guessed > 0 { t += Lang.comma + Lang.f("%@ without recorded time, counted at your average", Fmt.num(p.guessed)) }
         return t
     }
 
@@ -900,7 +900,7 @@ struct RevisionScreen: View {
         let end = AppCalendar.current.date(byAdding: .day, value: max(0, days - 1), to: Date()) ?? Date()
         var t = Lang.f("Done in %@ days, on %@", Fmt.num(days), Heat.formatter(Lang.isArabic ? "EEEEdMMMM" : "EEEdMMM").string(from: end))
         if let left = c?.daysToExam(), left > 0 {
-            t += " · " + (days == left ? Lang.t("just in time for the exam") : days < left ? Lang.f("%@ days before the exam", Fmt.num(left - days)) : Lang.f("too late: you need %@ a day", Fmt.duration(p.again / Double(left))))
+            t += Lang.comma + (days == left ? Lang.t("just in time for the exam") : days < left ? Lang.f("%@ days before the exam", Fmt.num(left - days)) : Lang.f("too late: you need %@ a day", Fmt.duration(p.again / Double(left))))
         }
         return t
     }
@@ -925,7 +925,7 @@ struct RevisionScreen: View {
                             .accessibilityIdentifier("reviseCheck-\(p.name)")
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(p.name).font(.body.weight(.medium)).strikethrough(store.isRevised(p)).lineLimit(2)
-                                Text(verbatim: (store.subject(p.subjectID)?.name ?? "") + " · " + (store.cost(of: p).seconds >= 60 ? Lang.f("took %@", Fmt.duration(store.cost(of: p).seconds)) : Lang.t("No time recorded yet"))).font(.caption).foregroundStyle(.secondary)
+                                Text(verbatim: (store.subject(p.subjectID)?.name ?? "") + Lang.comma + (store.cost(of: p).seconds >= 60 ? Lang.f("took %@", Fmt.duration(store.cost(of: p).seconds)) : Lang.t("No time recorded yet"))).font(.caption).foregroundStyle(.secondary)
                             }
                             Spacer()
                             if !store.isRevised(p) {

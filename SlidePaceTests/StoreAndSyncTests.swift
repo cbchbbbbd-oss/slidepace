@@ -613,7 +613,7 @@ final class ForestTests: XCTestCase {
         XCTAssertEqual(c.hours, 205.0 / 60, accuracy: 0.001)
         XCTAssertTrue(c.complete)
         XCTAssertFalse(c.gap, "7 trees grew in 3 sessions: nothing is missing")
-        XCTAssertTrue(ForestCheckLines.forest(c).contains("3 sessions · 7 trees"))
+        XCTAssertTrue(ForestCheckLines.forest(c).contains("3 sessions, 7 trees"))
         XCTAssertTrue(ForestCheckLines.verdict(c)!.hasPrefix("All of it is here"))
         XCTAssertEqual(StubProtocol.requests.filter { $0.0.url!.path.hasSuffix("/plants") }.count, 2, "no need to ask again")
     }
@@ -688,15 +688,15 @@ final class SoundTests: XCTestCase {
         defer { Lang.code = "en" }
         Lang.code = "en"
         for (n, text) in [(0, "0 days"), (1, "1 day"), (2, "2 days"), (31, "31 days")] { XCTAssertEqual(Lang.f("%@ days", Fmt.num(n)), text) }
-        XCTAssertEqual(Lang.f("%@ sessions · %@ slides", "1", "30"), "1 session · 30 slides")
+        XCTAssertEqual(Lang.f("%@ sessions · %@ slides", "1", "30"), "1 session, 30 slides")
         XCTAssertEqual(Lang.f("%@ per slide", "5:00"), "5:00 per slide", "other phrases are left alone")
         Lang.code = "ar"
         for (n, text) in [(0, "0 يوم"), (1, "يوم"), (2, "يومين"), (3, "3 أيام"), (10, "10 أيام"), (11, "11 يوم"), (31, "31 يوم"), (100, "100 يوم"), (103, "103 أيام")] {
             XCTAssertEqual(Lang.f("%@ days", Fmt.num(n)), text)
         }
         XCTAssertEqual(Lang.f("Exam in %@ days", "2"), "الاختبار بعد يومين")
-        XCTAssertEqual(Lang.f("%@ times · last %@", "2", "24"), "مرتين · آخرها 24")
-        XCTAssertEqual(Lang.f("%@ pages · %@ per page · %@ sessions", "1305", "3:32", "64"), "1305 صفحات · 3:32 للصفحة · 64 جلسة")
+        XCTAssertEqual(Lang.f("%@ times · last %@", "2", "24"), "مرتين، آخرها 24")
+        XCTAssertEqual(Lang.f("%@ pages · %@ per page · %@ sessions", "1305", "3:32", "64"), "1305 صفحات، 3:32 للصفحة، 64 جلسة")
         XCTAssertEqual(Lang.f("Brought back: %@ sessions, %@ lessons, %@ coffees, %@ achievements", "721", "2", "5", "1"), "رجع: 721 جلسة، درسين، 5 قهوات، إنجاز")
     }
 

@@ -463,7 +463,7 @@ struct LibraryCard: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text("Library").font(.subheadline.weight(.semibold)).foregroundStyle(theme.accent)
                             Text(verbatim: book.name).font(theme.titleFont(24)).foregroundStyle(.primary).multilineTextAlignment(.leading)
-                            Text(verbatim: Lang.line([Lang.f("%@ is being written", MonthBook.chapterName(n))] + (t.seconds >= 60 ? [Fmt.duration(t.seconds)] : []))).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.leading)
+                            Text(verbatim: Lang.line([Lang.f("%@ is being written", MonthBook.chapterName(n))] + (t.seconds >= 60 ? [Fmt.duration(t.seconds).replacingOccurrences(of: " ", with: "\u{00A0}")] : []))).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.leading)
                         }
                         Spacer(minLength: 8)
                         Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)

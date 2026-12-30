@@ -233,7 +233,7 @@ struct SessionScreen: View {
                     } else if !engine.hasSlides {
                         Text("\(Fmt.clock(engine.activeSeconds)) studied")
                     } else {
-                        Text("\(Fmt.clock(engine.activeSeconds)) studied · avg \(engine.averageLap.map { Fmt.clock($0) } ?? "–")")
+                        Text(Lang.f("%@ studied · avg %@", Fmt.clock(engine.activeSeconds), engine.averageLap.map { Fmt.clock($0) } ?? "–"))
                     }
                 }
                 .font(.footnote.monospacedDigit())

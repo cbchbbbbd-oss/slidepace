@@ -55,7 +55,7 @@ export class Type {
   /** Breaks a text into ragged lines. */
   wrap(t, w, f, s) {
     const out = []; let line = '';
-    for (const word of String(t).split(/\s+/)) {
+    for (const word of String(t).split(/[ \t\n]+/)) {
       const next = line ? line + ' ' + word : word;
       if (line && this.measure(next, f, s) > w) { out.push(line); line = word; } else line = next;
     }
@@ -84,7 +84,7 @@ export class Type {
     const out = [], g = this.c;
     g.font = this.face(f, s);
     const wide = q => g.measureText(q).width;
-    let tokens = t.split(/\s+/).filter(Boolean);
+    let tokens = t.split(/[ \t\n]+/).filter(Boolean);
     if (this.rtl) {
       // words in Latin letters are read the other way round, so those that stand together stay together
       const l = []; for (const q of tokens) { if (l.length && /[A-Za-z0-9]$/.test(l[l.length - 1]) && /[A-Za-z]/.test(l[l.length - 1]) && /^[A-Za-z0-9]/.test(q) && !/^\d+[:.]\d/.test(q) && l[l.length - 1].length + q.length < 34) l[l.length - 1] += ' ' + q; else l.push(q); }

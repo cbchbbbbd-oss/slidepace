@@ -326,7 +326,7 @@ struct InsightsScreen: View {
                 Metric(title: "This week", value: Fmt.duration(store.weekSeconds()))
                 HStack(spacing: 8) {
                     if let top = best.first { ArtIcon(name: (5..<18).contains(top.hour) ? "sun" : "moon", size: 34) }
-                    Metric(title: "Best hours", value: best.isEmpty ? "–" : best.map { String(format: "%02d", $0.hour) }.joined(separator: " · "))
+                    Metric(title: "Best hours", value: best.isEmpty ? "–" : best.map { String(format: "%02d", $0.hour) }.joined(separator: Lang.comma))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if let c = store.currentCommittee, let d = c.daysToExam() {

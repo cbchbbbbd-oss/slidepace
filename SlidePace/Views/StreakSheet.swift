@@ -98,7 +98,7 @@ struct StreakSheet: View {
         return HStack(alignment: .center, spacing: 14) {
             FlowLayout(spacing: 8) {
                 ForEach(Array(Set([15, 30, 60, 90, 120, 180, goal])).sorted(), id: \.self) { x in
-                    PickChip(title: Fmt.duration(Double(x) * 60) + (x == goal ? " · " + Lang.t("my goal") : ""), symbol: x == goal ? "target" : "clock", on: x == minutes, tint: theme.accent) { say(x) }
+                    PickChip(title: Fmt.duration(Double(x) * 60) + (x == goal ? Lang.comma + Lang.t("my goal") : ""), symbol: x == goal ? "target" : "clock", on: x == minutes, tint: theme.accent) { say(x) }
                         .accessibilityIdentifier("streak-\(x)")
                 }
             }

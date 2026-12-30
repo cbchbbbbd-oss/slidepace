@@ -14,7 +14,7 @@ export function words(lang) {
   const hour = h => `${pad((h + 24) % 24)}:00`;
 
   /** 7h 12m */
-  const dur = s => { const m = Math.round(s / 60), h = Math.floor(m / 60), r = m % 60; return ar ? (h && r ? `${h} س ${r} د` : h ? `${h} س` : `${r} د`) : (h && r ? `${h}h ${r}m` : h ? `${h}h` : `${r}m`); };
+  const dur = s => { const m = Math.round(s / 60), h = Math.floor(m / 60), r = m % 60; return ar ? (h && r ? `${h}\u00a0س\u00a0${r}\u00a0د` : h ? `${h}\u00a0س` : `${r}\u00a0د`) : (h && r ? `${h}h\u00a0${r}m` : h ? `${h}h` : `${r}m`); };
   // Arabic counts its things in four ways
   const arab = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n % 100 >= 3 && n % 100 <= 10 ? `${num(n)} ${few}` : `${num(n)} ${many}`;
   const en = (n, one, many) => `${num(n)} ${n === 1 ? one : many}`;

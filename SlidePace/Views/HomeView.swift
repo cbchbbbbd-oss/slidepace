@@ -647,7 +647,7 @@ struct SubjectRow: View {
     struct CommitteeTime {
         let name: String
         let facts: [String]
-        var line: String { Lang.isArabic ? Lang.line([name] + facts) : "\(name): " + facts.joined(separator: " · ") }
+        var line: String { Lang.isArabic ? Lang.line([name] + facts) : "\(name): " + facts.joined(separator: ", ") }
     }
     let subject: Subject
     let todaySeconds: Double
