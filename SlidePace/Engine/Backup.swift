@@ -25,6 +25,7 @@ struct Backup: Codable {
     var readings: [Reading]? = nil
     /// What he did in his kingdom.
     var realm: [RealmEvent]? = nil
+    var goalEvents: [GoalEvent]? = nil
     /// Everything that can change, field by field, with the hour it was said (see `Twin`). 1: whoever wrote this knows about it.
     var twin: Int? = nil
     var edits: TwinWords? = nil
@@ -36,11 +37,12 @@ struct Backup: Codable {
     /// What a restore brought back.
     struct Result: Equatable {
         var sessions = 0, notes = 0, subjects = 0, committees = 0, lessons = 0, coffee = 0, achievements = 0, books = 0, readings = 0, realm = 0
-        var total: Int { sessions + notes + subjects + committees + lessons + coffee + achievements + books + readings + realm }
+        var goals = 0
+        var total: Int { sessions + notes + subjects + committees + lessons + coffee + achievements + books + readings + realm + goals }
 
         static func + (a: Result, b: Result) -> Result {
             Result(sessions: a.sessions + b.sessions, notes: a.notes + b.notes, subjects: a.subjects + b.subjects, committees: a.committees + b.committees, lessons: a.lessons + b.lessons,
-                   coffee: a.coffee + b.coffee, achievements: a.achievements + b.achievements, books: a.books + b.books, readings: a.readings + b.readings, realm: a.realm + b.realm)
+                   coffee: a.coffee + b.coffee, achievements: a.achievements + b.achievements, books: a.books + b.books, readings: a.readings + b.readings, realm: a.realm + b.realm, goals: a.goals + b.goals)
         }
         /// In words, for whoever has been waiting for it.
         var words: String {
@@ -181,7 +183,8 @@ extension Store {
     func makeBackup(settings: [String: String], edits: TwinWords? = nil) -> Backup {
         Backup(subjects: subjects, sessions: sessions, notes: notes, committees: committees, currentCommitteeID: currentCommitteeID,
                lessons: lessons, coffee: coffee, achievements: achievements, dailyChallenges: dailyChallenges, settings: settings,
-               content: ContentStore.shared.packWithImages(), books: books.isEmpty ? nil : books, readings: readings.isEmpty ? nil : readings, realm: realm.isEmpty ? nil : realm, twin: edits == nil ? nil : 1, edits: edits, forest: forestWord())
+               content: ContentStore.shared.packWithImages(), books: books.isEmpty ? nil : books, readings: readings.isEmpty ? nil : readings, realm: realm.isEmpty ? nil : realm,
+               goalEvents: goalEvents.isEmpty ? nil : goalEvents, twin: edits == nil ? nil : 1, edits: edits, forest: forestWord())
     }
 
     func backupData(settings: [String: String], edits: TwinWords? = nil) throws -> Data {
@@ -252,6 +255,7 @@ extension Store {
         addReadings(b.readings ?? [])
         r.readings = readings.count - readBefore
         r.realm = adopt(deeds: b.realm ?? [])
+        r.goals = adopt(goals: b.goalEvents ?? [])
         r.sessions = sessions.count - before
         r.notes = notes.count - notesBefore
         save()
