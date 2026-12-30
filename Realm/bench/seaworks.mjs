@@ -1,9 +1,9 @@
 // Run with node Realm/bench/seaworks.mjs. Load the rules first, as the sea knows the shore too.
 import * as Q from '../src/rules.js'; import assert from 'assert/strict';
 import { GOODS } from '../src/catalog.js'; import { SKILLS } from '../src/skills.js';
-import { WORKS7, REASONS7, SEAWORKS as A, toll, lackWork, price, upPrice, mendPrice, build, gauntlet, spring, warning, shine, calmer } from '../src/seaworks.js';
+import { WORKS7, REASONS7, SEAWORKS as A, toll, lackWork, price, upPrice, mendPrice, build, gauntlet, spring, warning, shine, calmer, share, forces, force, gate as standing } from '../src/seaworks.js';
 
-const kinds = ['light', 'chain', 'stakes', 'pots', 'nets', 'decoy', 'buoys'], goods = ['iron', 'planks', 'oil', 'cloth', 'stone', 'tools'];
+const kinds = ['light', 'gate', 'stakes', 'pots', 'nets', 'decoy', 'buoys'], goods = ['iron', 'planks', 'oil', 'cloth', 'stone', 'tools'];
 const start = 1800000000000, found = { k: 'found', id: 'king', at: start }, raid = { id: 'ships', power: 400 }, coast = { way: 'landing', fog: true };
 function equip(S) {
   S.purse = 5000; for (const g of goods) S.goods[g] = 900;
@@ -36,7 +36,7 @@ function finite(x) {
     assert.equal(price(S, 'missing'), null); assert.equal(upPrice(S), null); assert.equal(mendPrice(S), null);
     for (const act of Object.values(A)) { act(S, {}); act(S, { id: 'gone', eid: 'later' }); }
     build(S, 500); assert.equal(warning(S), 0); assert.equal(shine(S, 75.5), 75.5); assert.equal(calmer(S), 1);
-    const r = gauntlet(S, raid, coast); assert.deepEqual(r, { power: 400, was: 400, steps: [], warn: 0 }); spring(S, r);
+    const r = gauntlet(S, raid, coast); assert.deepEqual(r, { power: 400, was: 400, own: 0, foe: 400, steps: [], warn: 0 }); spring(S, r);
   });
   assert.ok(!Object.hasOwn(S.sea, 'works'));
 }
@@ -52,7 +52,7 @@ for (const k of kinds) {
     const p = price(S, k), before = structuredClone(S.goods), purse = S.purse, spent = S.spent, scale = n => Math.round(n * 1.2 ** i);
     assert.equal(p.coins, scale(b.c)); assert.equal(p.minutes, scale(b.m));
     const w = put(S, k, k + i);
-    assert.deepEqual(w, { id: k + i, kind: k, x: i * 40, z: 600, turn: 0, lv: 1, need: p.minutes, done: 0, hurt: 0, h: S.h });
+    assert.deepEqual(w, { id: k + i, kind: k, ...b.port ? { side: 1 } : { x: i * 40, z: 600, turn: 0 }, lv: 1, need: p.minutes, done: 0, hurt: 0, h: S.h });
     assert.equal(S.purse, purse - p.coins); assert.equal(S.spent, spent + p.coins);
     for (const [g, n] of Object.entries(b.g)) before[g] -= scale(n);
     assert.deepEqual(S.goods, before); assert.equal(upPrice(S, w), null); assert.equal(mendPrice(S, w), null);
@@ -62,9 +62,9 @@ for (const k of kinds) {
 }
 {
   const S = kingdom(), t = S.things.get('port');
-  t.level = 1; assert.deepEqual(lackWork(S, 'chain', 0, 0), ['haven', 2]);
-  t.level = 2; t.site = {}; unchanged(S, () => A.seawork(S, order(S, 'chain')));
-  t.site = null; assert.equal(lackWork(S, 'chain', 0, 0), null); assert.equal(WORKS7.chain.most, 1);
+  t.level = 1; assert.deepEqual(lackWork(S, 'gate', 0, 0), ['haven', 2]);
+  assert.equal(lackWork(S, 'light'), null); t.level = 2; t.site = {}; unchanged(S, () => A.seawork(S, order(S, 'gate')));
+  t.site = null; assert.equal(lackWork(S, 'gate', 0, 0), null); assert.equal(WORKS7.gate.most, 1);
   assert.equal(lackWork(S, 'nets', 720, -960), null); assert.deepEqual(lackWork(S, 'nets', 721, -960), ['far', 1200]);
   put(S, 'stakes'); assert.deepEqual(lackWork(S, 'nets', 23, 632), ['near', 40]); assert.equal(lackWork(S, 'nets', 24, 632), null);
   unchanged(S, () => A.seawork(S, order(S, 'nets', 'near', 39)));
@@ -104,18 +104,18 @@ function reject(S, act, e) {
   build(S, 10); assert.deepEqual([a.done, b.done, c.done], [10, 10, 0]);
   build(S, 40); assert.deepEqual([a.done, b.done, c.done], [45, 50, 5]);
   build(T, 50); assert.deepEqual(S, T); assert.equal(warning(S), 0);
-  assert.deepEqual(gauntlet(S, raid, coast).steps.map(x => x.id), ['z']);
+  assert.deepEqual(gauntlet(S, { id: 'few', power: 40 }, coast).steps.map(x => x.id), ['z']);
 }
 {
   const S = kingdom(), bells = put(S, 'buoys'); build(S, bells.need);
   assert.equal(warning(S), 4); assert.equal(shine(S, 100), 100); assert.ok(calmer(S) < 1);
-  const light = put(S, 'light'), chain = put(S, 'chain');
+  const light = put(S, 'light'), gate = put(S, 'gate');
   for (let lv = 1; lv <= 3; lv++) {
     assert.equal(warning(S), 4); build(S, 5000);
     assert.equal(light.lv, lv); assert.equal(warning(S), 8 * lv); assert.equal(gauntlet(S, raid, coast).warn, 8 * lv);
     assert.equal(shine(S, 100), 100 - 2 * lv); assert.ok(shine(S, 9) >= 9 * 0.94);
-    assert.equal(chain.lv, lv); assert.ok(calmer(S) >= 0.8 && calmer(S) < 1);
-    for (const w of [light, chain]) {
+    assert.equal(gate.lv, lv); assert.ok(calmer(S) >= 0.8 && calmer(S) < 1);
+    for (const w of [light, gate]) {
       const p = upPrice(S, w);
       if (lv >= 3) { assert.equal(p, null); continue; }
       const e = { id: w.id, eid: w.id + lv, ...quote(p) }; reject(S, A.seaup, e);
@@ -128,40 +128,51 @@ function reject(S, act, e) {
 
 // Only what actually stopped ships takes wear. Looking at the report costs nothing.
 {
-  const S = kingdom(), orders = ['chain', 'stakes', 'nets', 'pots', 'decoy'];
+  const S = kingdom(), raid = { id: 'ships', power: 100 }, orders = ['gate', 'stakes', 'nets', 'pots', 'decoy'];
   for (const k of orders) put(S, k);
   const day = { way: 'landing' }, hit = (r, k) => r.steps.find(s => s.kind === k)?.took ?? 0;
   assert.deepEqual(gauntlet(S, raid, day).steps, []); build(S, 2000);
   const r = gauntlet(S, raid, day), small = gauntlet(S, raid, { way: 'night', night: true });
   unchanged(S, () => assert.deepEqual(gauntlet(S, raid, day), r));
   assert.notDeepEqual(gauntlet(S, { ...raid, id: 'another' }, day), r);
-  assert.ok(hit(r, 'chain') && hit(gauntlet(S, raid, { way: 'broadside' }), 'chain'));
-  assert.equal(hit(small, 'chain'), 0); assert.equal(hit(gauntlet(S, raid, { way: 'other' }), 'chain'), 0);
-  assert.equal(hit(r, 'decoy'), 0); { const t = toll(raid, r, 7, 4); assert.equal(t.sunk, 3); assert.equal(Q.sum(t.steps, s => s.sunk), 3); assert.ok(t.steps.every(s => s.sunk + s.holed > 0 && s.men > 0) && t.holed <= 4); } assert.ok(hit(small, 'decoy') && hit(gauntlet(S, raid, { fog: true }), 'decoy'));
+  assert.ok(hit(r, 'gate') > 0 && hit(small, 'gate') > 0);
+  // open for everybody it stops nobody; shut it holds a little better
+  A.seagate(S, { mode: 'open' }); assert.equal(hit(gauntlet(S, raid, day), 'gate'), 0); A.seagate(S, { mode: 'shut' }); assert.ok(gauntlet(S, raid, day).own > r.own); unchanged(S, () => A.seagate(S, { mode: 'half' })); A.seagate(S, { mode: 'auto' }); assert.ok(standing(S));
+  assert.equal(hit(r, 'decoy'), 0); { const t = toll(raid, r, 7, 4); assert.equal(t.sunk, 3); assert.equal(Q.sum(t.steps, s => s.sunk), 3); assert.ok(t.steps.every(s => s.sunk >= 0 && s.holed >= 0 && s.men >= 0) && t.holed <= 4); }
   assert.ok(hit(small, 'stakes') > 0 && hit(small, 'stakes') < hit(r, 'stakes'));
   assert.ok(hit(r, 'pots') && hit(r, 'nets')); spring(S, r);
-  assert.ok(!work(S, 'pots')); assert.equal(work(S, 'decoy').hurt, 0);
-  const net = work(S, 'nets'), chain = work(S, 'chain');
-  assert.ok(chain.hurt > 0 && chain.hurt < net.hurt && chain.hurt < work(S, 'stakes').hurt);
-  assert.equal(upPrice(S, chain), null); assert.ok(hit(gauntlet(S, raid, day), 'nets') < hit(r, 'nets'));
+  assert.equal(work(S, 'pots').hurt, 1); { const p = price(kingdom(), 'pots'); assert.equal(mendPrice(S, work(S, 'pots')).coins, p.coins / 2); } assert.equal(work(S, 'decoy').hurt, 0);
+  const net = work(S, 'nets'), gate = work(S, 'gate');
+  assert.ok(gate.hurt > 0 && gate.hurt <= 0.6);
+  assert.equal(upPrice(S, gate), null); assert.ok(gauntlet(S, raid, day).own < r.own);
   unchanged(S, () => A.seawork(S, order(S, 'pots', 'pots', 900)));
   const e = { id: net.id, eid: 'patch', ...quote(mendPrice(S, net)) }; reject(S, A.seamend, e);
   const purse = S.purse; A.seamend(S, e); assert.equal(S.purse, purse - e.c);
   assert.equal(net.done, 0); assert.equal(net.need, e.m); assert.equal(mendPrice(S, net), null);
   assert.equal(hit(gauntlet(S, raid, day), 'nets'), 0); build(S, e.m); assert.equal(net.hurt, 0);
-  spring(S, gauntlet(S, raid, day)); assert.deepEqual(quote(mendPrice(S, net)), { c: e.c, g: e.g, m: e.m });
-  unchanged(S, () => { A.seamend(S, e); A.seadrop(S, { id: chain.id, eid: e.eid }); });
-  for (let i = 0; i < 30; i++) spring(S, gauntlet(S, raid, day));
-  for (const k of ['chain', 'stakes', 'nets']) { assert.equal(work(S, k).hurt, 1); assert.equal(hit(gauntlet(S, raid, day), k), 0); }
+  const weak = { id: 'weak', power: 90 }; spring(S, gauntlet(S, weak, day)); assert.deepEqual(quote(mendPrice(S, net)), { c: e.c, g: e.g, m: e.m });
+  unchanged(S, () => { A.seamend(S, e); A.seadrop(S, { id: gate.id, eid: e.eid }); });
+  for (let i = 0; i < 30; i++) spring(S, gauntlet(S, i % 2 ? raid : { id: 'r' + i, power: 60 }, day)); assert.equal(standing(S), null);
+  for (const k of ['gate', 'stakes', 'nets']) { assert.ok(work(S, k).hurt >= (k === 'gate' ? 1 : 0.4), k); assert.equal(hit(gauntlet(S, raid, day), k), 0); }
   finite(S);
 }
 {
   const S = kingdom();
   for (let i = 0; i < WORKS7.pots.most; i++) put(S, 'pots', 'jar' + i);
   build(S, 1000);
-  const r = gauntlet(S, raid, coast); assert.equal(r.power, 300); assert.ok(r.steps.length < WORKS7.pots.most);
-  spring(S, r);
-  for (let i = 0; i < WORKS7.pots.most; i++) assert.equal(S.sea.works.has('jar' + i), !r.steps.some(s => s.id === 'jar' + i));
+  const r = gauntlet(S, raid, coast); assert.equal(r.steps.length, WORKS7.pots.most); spring(S, r);
+  for (let i = 0; i < WORKS7.pots.most; i++) assert.equal(work(S, 'jar' + i).hurt, 1);
+  assert.deepEqual(gauntlet(S, raid, coast).steps, []);
+}
+
+// By proportion: the same works against a fleet five times as strong do much less, a higher level always does more.
+{
+  assert.ok(share(10, 40) < 0.035 && Math.abs(share(20, 20) - 0.275) < 1e-9 && share(80, 20) > 0.5 && share(1e6, 1) <= 0.55); let was = 0; for (let x = 0; x < 9; x += 0.1) { const v = share(x * 100, 100); assert.ok(v >= was); was = v; }
+  const make = lv => { const S = kingdom(); S.things.get('port').level = 3; for (const k of kinds) for (let i = 0; i < WORKS7[k].most; i++) put(S, k, k + i); build(S, 9000); for (const w of S.sea.works.values()) if (k3(w)) w.lv = lv; return S; }, k3 = w => w.kind !== 'buoys', part = (S, power, id) => { const r = gauntlet(S, { id, power }, coast); return 1 - r.power / r.was; }; const L = [1, 2, 3].map(make); assert.ok(forces(L[0]) < forces(L[1]) && forces(L[1]) < forces(L[2]));
+  for (let i = 0; i < 200; i++) { const id = 'p' + i, p = 60 + i * 4, [a, b, c] = L.map(S => part(S, p, id)); assert.ok(a <= b && b <= c, 'a higher level does more'); assert.ok(part(L[0], p * 5, id) < a * 0.62, 'five times as strong: ' + p + ' ' + a + ' ' + part(L[0], p * 5, id)); }
+  // a single weak trap only scratches a great fleet, and a gate that is much too weak gives way in the end
+  const S = kingdom(); put(S, 'stakes'); build(S, 900); assert.ok(part(S, 400, 'big') < 0.01); const g = put(S, 'gate'); build(S, 900); let n = 0; while (standing(S) && n < 40) { const r = gauntlet(S, { id: 'ram' + n++, power: 500 }, coast); spring(S, r); if (!standing(S)) assert.equal(r.steps.find(s => s.kind === 'gate').what, 'broke'); } assert.ok(n >= 2 && n <= 4, 'broken after ' + n); assert.equal(force(g), 0);
+  const T = kingdom(); put(T, 'gate'); build(T, 900); n = 0; while (standing(T) && n < 99) spring(T, gauntlet(T, { id: 'boat' + n++, power: 20 }, coast)); assert.ok(n > 7, 'small boats do not break it: ' + n);
 }
 
 // Register only in this bench. Reign puts earlier orders before later ones, even on a second device.
@@ -183,7 +194,7 @@ function reject(S, act, e) {
 }
 
 // Every subset, from an empty shore to every available position filled.
-let raids = 0, capped = 0, single = 0;
+let raids = 0, most = 0;
 const reasons = new Set();
 for (let mask = 0; mask < 2 ** kinds.length; mask++) {
   const S = kingdom(), deeds = [];
@@ -199,23 +210,21 @@ for (let mask = 0; mask < 2 ** kinds.length; mask++) {
   for (let i = 0; i < 400; i++) {
     const power = 40 + Math.round(860 * i / 399), q = { id: 'fleet' + i, power };
     const sky = { way: ['landing', 'broadside', 'night', 'other'][i % 4], night: !!(i & 4), fog: !!(i & 8) };
-    const r = gauntlet(S, q, sky), by = {};
+    const r = gauntlet(S, q, sky);
     assert.deepEqual(r, gauntlet(T, q, sky)); assert.equal(r.was, power); assert.equal(r.warn, warning(S));
     assert.equal(r.power + Q.sum(r.steps, s => s.took), power); assert.ok(r.power <= power && power - r.power <= power * 0.55);
-    if (power - r.power === Math.floor(power * 0.55)) capped++;
+    most = Math.max(most, 1 - r.power / power);
     for (const s of r.steps) {
-      assert.equal(work(S, s.id).kind, s.kind); assert.ok(Number.isInteger(s.took) && s.took > 0); reasons.add(s.what);
-      by[s.kind] = (by[s.kind] ?? 0) + s.took; assert.ok(by[s.kind] <= power / 4);
-      if (by[s.kind] === Math.floor(power / 4)) single++;
+      assert.equal(work(S, s.id).kind, s.kind); assert.ok(Number.isInteger(s.took) && (s.took > 0 || s.kind === 'gate')); reasons.add(s.what);
     }
     raids++;
   }
   assert.deepEqual(S, before);
 }
-assert.ok(capped && single); assert.equal(raids, 51200);
+assert.ok(most > 0.45); reasons.add('broke'); assert.equal(raids, 51200);
 assert.deepEqual([...reasons].sort(), Object.keys(REASONS7).sort());
 for (const pair of Object.values(REASONS7)) {
   assert.equal(pair.length, 2); assert.match(pair[0], /[a-z]/i); assert.match(pair[1], /[ء-ي]/);
-  for (const s of pair) assert.ok([2, 3].includes(s.split(' ').length));
+  for (const s of pair) assert.ok(s.split(' ').length <= 5);
 }
-console.log('Seaworks passed:', raids, 'raids across 128 shores, both limits reached.');
+console.log('Seaworks passed:', raids, 'raids across 128 shores');

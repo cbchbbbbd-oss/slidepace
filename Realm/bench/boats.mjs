@@ -1,6 +1,6 @@
 // The small boats: nets that fill while he studies, scouts that see further, and a kingdom without them that stays exactly as it was.
 //   node boats.mjs
-import assert from 'assert/strict'; import * as Q from '../src/rules.js'; import * as M from '../src/sea.js'; import * as B from '../src/boats.js'; import { SHIPS } from '../src/seas.js';
+import assert from 'assert/strict'; import { readFileSync } from 'fs'; import * as Q from '../src/rules.js'; import * as M from '../src/sea.js'; import * as B from '../src/boats.js'; import { SHIPS } from '../src/seas.js';
 const H = 3600e3, start = Date.UTC(2026, 11, 26, 7), ev = []; let t = start, id = 0, proved = 0; const D = [{ d: '2026-12-26', s: 0, r: [], q: [4, 4] }], ok = (v, n) => { assert.ok(v, n); proved++; };
 const R = new Q.Reign([], D, t), S = () => R.S, E = (k, o = {}) => { t += 1000; const e = { k, ...(o.id ? { eid: 'z' + ++id } : { id: 'z' + ++id }), at: t, st: Math.round(D.at(-1).s), ...o }; ev.push(e); R.add(e); return o.id && ['build', 'ship'].includes(k) ? o.id : e.eid ?? e.id; };
 const study = h => { while (h > 1e-6) { const x = Math.min(10, h); h -= x; t += 24 * H; D.push({ d: new Date(t).toISOString().slice(0, 10), s: x * 3600, r: [], q: [4, 4] }); R.learn(D.slice(), t); if (S().raid) E('truce', { until: t + 72 * H }); } }, idle = d => { for (let i = 0; i < d; i++) { t += 24 * H; D.push({ d: new Date(t).toISOString().slice(0, 10), s: 0, r: [], q: [0, 0] }); } R.learn(D.slice(), t); }, until = (f, max, why) => { let n = 0; while (!f()) { study(1); n++; assert.ok(n <= max, `${why}: not after ${n} hours`); } return n; };
@@ -24,4 +24,4 @@ if (!B.lookouts(S()).length) { const q = lay('scout'); until(() => !ship(q).site
 { const seen = new Set(S().log.map(e => e.k)); study(80); for (const e of S().log) seen.add(e.k); ok(seen.has('bignet'), 'a big net now and then'); }
 // two kingdoms that differ in nothing but a boat nobody built
 { const plain = ev.filter(e => !(e.k === 'ship' && ['fisher', 'scout'].includes(e.kind)) && e.k !== 'peek'), x = Q.play(plain, D, t).S; ok(x.sea.casts === undefined && x.sea.rounds === undefined, 'without small boats nothing new runs'); }
-ok(Object.keys(SHIPS).length === 9, 'nine kinds'); console.log('ok  ', proved, 'things about small boats');
+ok(Object.keys(SHIPS).length === 9, 'nine kinds'); { const l = JSON.parse(readFileSync(new URL('../../SlidePace/Resources/Realm/fleet.json', import.meta.url))).list; for (const k in SHIPS) ok(l[k], 'a model for ' + k); } console.log('ok  ', proved, 'things about small boats');
