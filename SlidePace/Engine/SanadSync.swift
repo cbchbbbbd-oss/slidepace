@@ -158,7 +158,7 @@ enum Exporter {
     static func json(for sessions: [StudySession], subjects: [Subject], notes: [SessionNote] = [], now: Date = Date()) throws -> Data {
         let export = Export(exported_at: Fmt.iso.string(from: now),
                             subjects: subjects.map { ExportSubject(name: $0.name, seconds_per_slide: $0.secondsPerSlide, archived: $0.archived) },
-                            sessions: sessions.sorted { $0.startedAt < $1.startedAt }.map(SanadSession.init),
+                            sessions: StudySession.withWords(sessions).sorted { $0.startedAt < $1.startedAt }.map(SanadSession.init),
                             notes: notes.map { SanadNote(session_id: $0.sessionID.uuidString, text: $0.text, added_at: Fmt.iso.string(from: $0.createdAt)) })
         let e = JSONEncoder()
         e.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]

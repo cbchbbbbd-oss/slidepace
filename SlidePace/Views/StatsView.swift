@@ -187,7 +187,7 @@ struct SubjectStatsView: View {
 
     var body: some View {
         let subject = store.subject(subjectID)
-        let all = store.sessions.filter { $0.subjectID == subjectID }
+        let all = store.sittings.filter { $0.subjectID == subjectID }
         let total = all.reduce(0) { $0 + $1.activeSeconds }
         let slides = all.reduce(0) { $0 + $1.slides }
         let lapSum = all.reduce(0.0) { $0 + $1.laps.reduce(0, +) }

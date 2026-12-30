@@ -94,6 +94,12 @@ final class SittingTests: XCTestCase {
         XCTAssertEqual(whole.map(\.id), [first.id]); XCTAssertEqual(whole[0].parts?.map(\.done), [12, 30]); XCTAssertEqual(whole[0].pagesDone, 42); XCTAssertEqual(whole[0].activeSeconds, 3600)
         XCTAssertEqual(store.files(for: path.id).map(\.sessions), [1, 1])
         XCTAssertEqual(Store(directory: dir, exportURL: nil).sessions.map(\.about), [first.id, nil], "it is kept")
+        // counted once wherever sittings are counted, and the log brings both back as they were
+        XCTAssertEqual(store.sittings.count, 1); XCTAssertEqual(store.sessions(in: nil).count, 1); XCTAssertEqual(store.sittings[0].pagesDone, 42)
+        XCTAssertFalse(store.pendingSync.contains { $0.about != nil })
+        let log = StudyLog.restore(from: StudyLog.csv(sessions: store.sessions, notes: store.notes)).sessions
+        XCTAssertEqual(Set(log.map(\.id)), Set(store.sessions.map(\.id))); XCTAssertEqual(log.first { $0.id == word.id }?.about, first.id); XCTAssertNil(log.first { $0.id == first.id }?.about)
+        XCTAssertEqual(StudySession.withWords(log).first?.pagesDone, 42)
     }
 
     func testAWordCanTakeSlidesBackAndIsWrittenBeforeTheAppGoesAway() {

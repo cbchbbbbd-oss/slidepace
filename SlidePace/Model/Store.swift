@@ -104,6 +104,7 @@ final class Store: ObservableObject {
     var quiet = true
     private var bucketCache: (count: Int, hours: [Date: [UUID: Double]])?
     var slidesCache: (count: Int, days: [Date: Int])?
+    private var sittingsCache: (count: Int, list: [StudySession])?
     var realmIDs = Set<String>()
     var realmStretches: [UUID: RealmStretch] = [:]
     var saveLater: Task<Void, Never>?
@@ -294,6 +295,7 @@ final class Store: ObservableObject {
         }
         bucketCache = nil
         slidesCache = nil
+        sittingsCache = nil
     }
 
     private func appendToLedger(sessions newSessions: [StudySession], notes newNotes: [SessionNote]) {
@@ -480,7 +482,7 @@ final class Store: ObservableObject {
     }
 
     /// Sessions made in the app that the webhook has not received yet (Forest imports are not sent).
-    var pendingSync: [StudySession] { sessions.filter { $0.source != .forest && !sync.webhookSent.contains($0.id) } }
+    var pendingSync: [StudySession] { sittings.filter { $0.source != .forest && !sync.webhookSent.contains($0.id) } }
 
     func recentFiles(for subjectID: UUID, limit: Int = 6) -> [String] {
         var seen = Set<String>(), out: [String] = []
@@ -513,9 +515,17 @@ final class Store: ObservableObject {
 
     // MARK: Statistics
 
+    /// The sittings, each with what he said about it later. A remark is no sitting of its own.
+    var sittings: [StudySession] {
+        if let c = sittingsCache, c.count == sessions.count { return c.list }
+        let list = StudySession.withWords(sessions)
+        sittingsCache = (sessions.count, list)
+        return list
+    }
+
     func sessions(in interval: DateInterval?) -> [StudySession] {
-        guard let interval else { return sessions }
-        return sessions.filter { interval.contains($0.startedAt) }
+        guard let interval else { return sittings }
+        return sittings.filter { interval.contains($0.startedAt) }
     }
 
     func seconds(in interval: DateInterval?, subjectID: UUID? = nil) -> Double {
@@ -664,7 +674,7 @@ final class Store: ObservableObject {
 
     /// Sessions that overlap a time range, oldest first.
     func sessions(overlapping range: DateInterval) -> [StudySession] {
-        sessions.filter { s in
+        sittings.filter { s in
             let end = max(s.endedAt, s.startedAt.addingTimeInterval(1))
             return s.startedAt < range.end && end > range.start
         }.sorted { $0.startedAt < $1.startedAt }
