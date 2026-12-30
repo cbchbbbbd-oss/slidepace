@@ -5,7 +5,7 @@ import { HOUR, sum, luck, knows, totals, worth, weather, free, note, spend, sett
 
 const now = S => S.h * HOUR - (S.tz ?? 0) * 60e3, pickOf = (l, ...k) => l[Math.floor(luck(...k) * l.length)];
 /** How it begins: nothing taken, nothing learned, nobody who leads. */
-export const freshWar = () => ({ loot: new Map(), claims: new Set(), pen: [], captains: new Map(), seen: new Set(), leads: {}, lore: {}, lesson: null, drills: {}, stand: { home: null, shore: null }, used: {}, joined: 0, rides: [], fights: [], last: null });
+export const freshWar = () => ({ loot: new Map(), claims: new Set(), pen: [], captains: new Map(), seen: new Set(), leads: {}, lore: {}, lesson: null, drills: {}, stand: { home: null, shore: null, field: null }, used: {}, joined: 0, rides: [], fights: [], last: null });
 
 // MARK: men
 /** Soldiers with a craft of their own. trade: the figure they wear in the world, and what the older rules take them for. arm: 0 on foot, 1 bow, 2 horse, 3 engines. br: their branch. p: [defence, attack]. best, k: the ground they know, and what it is worth. */
@@ -37,7 +37,7 @@ export function groups(S) { const m = new Map(); for (const p of S.people.values
 export const sworn = S => { const l = []; for (const [id, L] of S.regions) { const n = Math.round(L.own ? L.p * 0.2 * L.loyal / 100 : L.bond === 2 ? L.p * 0.35 : 0); if (n > 0) l.push({ id, n, own: !!L.own }); } return l.sort((a, b) => b.n - a.n); };
 /** Why an engineer cannot be had yet: null, or [reason, what]. */
 export function lackUnit(S, u) { const w = UNITS[u], T = totals(S); if (!knows(S, w.s)) return ['skill', w.s]; if (S.men >= T.menRoom) return ['menRoom']; if (S.people.size >= T.beds) return ['beds']; return null; }
-const room = S => S.men < totals(S).menRoom && S.people.size < totals(S).beds;
+export const room = S => S.men < totals(S).menRoom && S.people.size < totals(S).beds;
 
 // MARK: who leads
 /** What a commander is good at. br, arm, k: whom he makes stronger. */
@@ -89,6 +89,8 @@ export const TACTICS = {
   hammer: { side: 'att', h: 30, s: 'horses', pic: 'arms', ask: { foot: 0.35, horse: 0.25 }, over: null, under: ['brace'], on: ['snow', 'marsh'], gain: 0.35, harm: 0.25, take: 0.15, n: ['Hammer and anvil', 'المطرقة والسندان'], d: ['The foot holds them, the horse comes from behind. Many lay down their arms.', 'المشاة يمسكونهم، والخيل تجي من ورا. وكثير منهم يرمون سلاحهم.'], w: ['A third on foot and a quarter on horses', 'ثلث الرجال مشاة وربعهم خيّالة'], x: ['Pikes in a narrow pass, in snow or marsh', 'الرماح في ممر ضيق، في الثلج أو المستنقع'] },
   sap: { side: 'att', h: 32, s: 'siege', pic: 's-mine', ask: { engs: 2, engine: 1, high: 1 }, over: null, under: ['sortie'], half: 1, gain: 0.4, harm: 0.25, n: ['Sap and bombard', 'النقب والقصف'], d: ['Below the wall and above it at the same hour. Half a wall is no wall.', 'من تحت السور ومن فوقه في نفس الساعة. ونص السور ما هو سور.'], w: ['Two engineers and a catapult or a sapper, before high walls', 'مهندسين اثنين ومعهم منجنيق أو نقّاب، قدّام أسوار عالية'], x: ['Horsemen out of the gate, when nobody screens the engines', 'فرسان يطلعون من البوابة، إذا محد يحمي الآلات'] },
 };
+/** Those that work where there is neither a wall nor a gate. */
+export const INOPEN = ['volley', 'wedge', 'feint', 'hammer', 'brace', 'mantlet'];
 export const known = (S, t) => S.war.lore[t]?.h !== undefined, drilled = (S, t) => S.war.drills[t]?.lv ?? 0;
 /** Which part of the men does what. */
 export function mixOf(men) { const n = Math.max(1, men.length), o = { foot: 0, bow: 0, horse: 0, engine: 0, pike: 0, light: 0, engs: 0 }; for (const p of men) { const a = armOf(p), u = kit(p); if (branchOf(p) === 'eng') { if (a === 3) o.engine++; if (p.unit) o.engs++; } else if (a === 0) o.foot++; else if (a === 1) o.bow++; else o.horse++; if (p.trade === 'spear' || u.pike) o.pike++; if (p.trade === 'ridebow' || u.light) o.light++; } for (const k of ['foot', 'bow', 'horse', 'pike', 'light']) o[k] /= n; return o; }
@@ -106,7 +108,7 @@ export function judge(S, t, c) {
   let hit = false; if (T.under.includes(c.way) && (!T.on || T.on.includes(c.ground)) && !(t === 'sap' && (c.horse >= 0.15 || known(S, 'mantlet')))) { hit = true; say(0, 'under', c.way); } if (T.off?.includes(c.ground)) { hit = true; say(0, 'off', c.ground); } if (T.sky && ['storm', 'rain', 'fog'].includes(c.sky)) { hit = true; say(0, 'sky'); } if (T.towers && c.towers) { hit = true; say(0, 'towers'); } if (hit) return end(false, 1 - T.harm, { pays: T.pays });
   const full = (!T.over || T.over.includes(c.way)) && (!T.at || T.at.includes(c.ground)) && !(t === 'sap' && !c.siege); say(1, full ? 'over' : 'plain', c.way); if (!lv) say(0, 'raw'); return end(true, 1 + T.gain * (full ? 1 : 0.5) * (lv ? 1 : 0.5) + 0.05 * lv, { loss: T.loss ?? 1, half: !!T.half, take: T.take ?? 0, pays: T.pays }); }
 /** What fits best here, the best first; those he has not learned stand among the others. */
-export const advice = (S, side, c, shore = false) => Object.keys(TACTICS).filter(t => (TACTICS[t].side === side || (side === 'att' && t === 'mantlet' && c.siege)) && !!TACTICS[t].shore === shore).map(t => judge(S, t, c)).sort((a, b) => b.ok - a.ok || b.k - a.k || (a.t < b.t ? -1 : 1));
+export const advice = (S, side, c, shore = false) => Object.keys(TACTICS).filter(t => side === 'field' ? INOPEN.includes(t) : (TACTICS[t].side === side || (side === 'att' && t === 'mantlet' && c.siege)) && !!TACTICS[t].shore === shore).map(t => judge(S, t, c)).sort((a, b) => b.ok - a.ok || b.k - a.k || (a.t < b.t ? -1 : 1));
 /** What he has ordered for these men, or null. */
 export const orders = (S, q, men) => q.plan && known(S, q.plan) ? judge(S, q.plan, fieldOf(S, men, q.region, !!q.siege)) : null;
 /** How the town, or the shore, stands when somebody comes: null when nothing was ordered. */
@@ -159,7 +161,7 @@ export const WAR = {
   /** How this army will fight; null: as always. */
   order(S, e) { const q = march(S, e.trip); if (!q || (e.t && !(TACTICS[e.t] && (TACTICS[e.t].side === 'att' || e.t === 'mantlet') && known(S, e.t)))) return; q.plan = e.t ?? null; },
   /** How the town and the shore stand from now on. */
-  stand(S, e) { if (!(e.post in S.war.stand) || (e.t && !(TACTICS[e.t]?.side === 'def' && !!TACTICS[e.t].shore === (e.post === 'shore') && known(S, e.t)))) return; S.war.stand[e.post] = e.t ?? null; },
+  stand(S, e) { if (!(e.post in S.war.stand) || (e.t && !((e.post === 'field' ? INOPEN.includes(e.t) : TACTICS[e.t]?.side === 'def' && !!TACTICS[e.t].shore === (e.post === 'shore')) && known(S, e.t)))) return; S.war.stand[e.post] = e.t ?? null; },
   muster(S, e) { const u = UNITS[e.unit]; if (S.people.has(e.id) || !u?.c) return; spend(S, e); const p = settle(S, e.id, u.trade, e.at, e.c ?? 0); p.unit = e.unit; if (knows(S, 'guard')) p.xp = 1; S.sum = null; },
   scheme(S, e) { const q = march(S, e.trip), P = PLANS[e.plan]; if (!q?.siege || !P || q.siege.plans?.[e.plan] || !proposals(S, q.region, q.men.map(i => S.people.get(i)).filter(Boolean)).some(x => x[0] === e.plan)) return; spend(S, e); (q.siege.plans ??= {})[e.plan] = { need: P.h * 60, done: 0 }; },
 };

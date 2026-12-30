@@ -160,7 +160,7 @@ h1,h2,h3{font-family:Title;font-weight:700;margin:0;letter-spacing:.02em;line-he
 .tongue{position:absolute;top:calc(8px + var(--st));inset-inline-start:calc(12px + var(--sr));z-index:2;min-height:44px;padding:0 16px;border-radius:10px;font:600 15px/1 Ui,sans-serif;color:#f4ead2;background:rgba(10,30,32,.55);transition:background .15s}.tongue:active{background:rgba(10,30,32,.85)}
 [dir=rtl] .meter i,[dir=rtl] .bar i,[dir=rtl] .load i,[dir=rtl] .gb i{transform:scaleX(-1)}
 /* the old letters are for big titles: small ones have to be read at a glance */
-[dir=rtl] .sec h3,[dir=rtl] .side h3{font-family:Ui;font-size:14px}[dir=rtl] .page>.h h2{font-size:27px;line-height:1.25}
+[dir=rtl] .sec h3,[dir=rtl] .ys h3,[dir=rtl] .side h3{font-family:Ui;font-size:14px}[dir=rtl] .page>.h h2{font-size:27px;line-height:1.25}
 /* armies in the field: the card at the finger, the flag on the map, the dotted roads */
 .routes{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.routes polyline{fill:none;stroke:#fff3d2;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:.1 11;filter:drop-shadow(0 1px 1.5px rgba(4,14,15,.7))}.routes .b{opacity:.6}.routes .r{stroke:#ffb59c}.routes .p{stroke:#fff;stroke-width:5.5}
 .pin.hst{padding:4px 10px 4px 7px}[dir=rtl] .pin.hst{padding:4px 7px 4px 10px}.pin .pen{width:20px;height:20px}.pin.hst small{font-variant-numeric:tabular-nums}
@@ -169,3 +169,9 @@ h1,h2,h3{font-family:Title;font-weight:700;margin:0;letter-spacing:.02em;line-he
 .hrow .pn{width:38px;height:38px;border-radius:10px}.hrow em{width:auto;font-style:normal;color:var(--ink2)}
 .needs{display:grid;gap:1px;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(117,99,72,.22)}.need{display:flex;align-items:center;gap:10px;min-height:42px;padding:0 13px;background:rgba(255,255,255,.38);color:var(--red)}.need .i{width:18px;height:18px}.need span{flex:1;color:var(--ink)}.need b{font-variant-numeric:tabular-nums}.need.ok{color:var(--ok)}
 #ui .dock,#ui .earn{transition:opacity .2s}#ui.spotting .dock,#ui.spotting .earn{opacity:0;pointer-events:none}#ui.spotting .dock *,#ui.spotting .earn *{pointer-events:none}
+/* why a battle ended as it did; and enemies on the road */
+.routes .e{stroke:#ff6f57;stroke-width:5.5}
+.ys{margin:0 0 16px;display:grid}.ys h3{margin:0 0 4px;font-size:15px;color:#6a4c22}.ys p{color:var(--ink2);line-height:1.5}.wy{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px solid rgba(117,99,72,.18);line-height:1.45}.ys h3+.wy{border-top:0}.wy .i{width:18px;height:18px;margin-top:2px;flex:none}.wy span{flex:1;min-width:0}.wy b{font-variant-numeric:tabular-nums;white-space:nowrap}.wy.ok .i,.wy.ok b{color:var(--ok)}.wy.no .i,.wy.no b{color:var(--red)}
+.vss{display:grid;gap:8px;margin:12px 0 18px}.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,1.1fr) auto;gap:12px;align-items:center}.vs b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vs .bar{width:100%}.vs em{font-style:normal;font-weight:700;min-width:44px;text-align:end;font-variant-numeric:tabular-nums}
+.vd{display:block;font-size:13.5px;line-height:1.4;margin-top:2px}.vd.ok{color:var(--ok)!important}.vd.no{color:var(--red)!important}
+.ft.rw{flex-direction:row;flex-wrap:wrap}.ft.rw .btn{flex:1 1 150px;justify-content:center;text-align:center}

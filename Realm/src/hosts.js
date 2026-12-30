@@ -1,7 +1,7 @@
 // Armies in the field. He sends them wherever he likes, they put up their tents there, and they stay until he says where to next. They walk only while he studies: the clock on the wall takes nobody a step further.
 // Every order is a deed of a new kind, and the road stands in the deed itself: another device never has to find it again, and an older version passes over it.
 import { REGIONS, TROOPS } from './catalog.js';
-import { clamp, note, camp, take, strength, rank, swift, lackWay, discover, recount } from './rules.js'; import { hasty } from './army.js'; import { boon } from './tribes.js';
+import { clamp, note, camp, take, strength, rank, swift, lackWay, discover, recount } from './rules.js'; import { hasty } from './army.js'; import { meetings, enemies, route, nearest } from './bands.js'; import { boon } from './tribes.js';
 
 const hyp = Math.hypot, EDGE = 2040;
 /** Metres of road in an hour of study, how close two camps have to be to become one, and how far from a town its ring lies. */
@@ -45,8 +45,11 @@ function arrive(S, h) {
   const L = h.want && S.regions.get(h.want); h.ring = L && !L.own && !L.bond && rings(h.want, x, z) ? h.want : null; h.want = null;
   const o = resting(S).find(q => q !== h && hyp(q.x - x, q.z - z) < NEAR); if (o) { for (const p of troop(S, h)) { p.trip = o.id; o.men.push(p.id); } S.hosts.delete(h.id); o.ring ??= h.ring; note(S, 'merged', o.nr, o.men.length); return; }
   note(S, h.ring ? 'ringed' : 'camped', h.nr, h.ring); }
-/** So many minutes of study reach those in the field. */
-export function field(S, m) {
+/** Beaten: back to the capital, on the road they came or on the next one there is. */
+export function retreat(S, h) { const [x, z] = where(h), k = h.way ? h.done / h.need : 0, L = h.way ? lengthOf(h.way) * k : 0; let way = []; if (h.way) { let d = 0; for (let i = 1; i < h.way.length; i++) { d += hyp(h.way[i][0] - h.way[i - 1][0], h.way[i][1] - h.way[i - 1][1]); if (d < L) way.unshift(h.way[i]); } } else way = (route(nearest(x, z), 'home') ?? []).slice(0, -1); h.men = troop(S, h).map(p => p.id); if (!h.men.length) { S.hosts.delete(h.id); return; } set(S, h, way, { back: true }); }
+/** So many minutes of study reach those in the field. While an enemy is on the road they are looked at every quarter of an hour, so that nobody walks through anybody. */
+export function field(S, m) { if (!S.hosts.size || !enemies(S).length) { march(S, m); return meetings(S, m); } for (let left = m; left > 0.001; left -= 15) { march(S, Math.min(15, left)); meetings(S, left === m ? m : 15); } }
+function march(S, m) {
   if (!S.hosts.size) return; for (const h of [...S.hosts.values()]) {
     if (!S.hosts.has(h.id)) continue; h.men = troop(S, h).map(p => p.id); if (!h.men.length) { S.hosts.delete(h.id); continue; } let t = m; if (h.way) { h.done += m; if (h.done < h.need) continue; t = h.done - h.need; arrive(S, h); if (!S.hosts.has(h.id)) continue; }
     h.h += t / 60; const id = h.ring; if (!id) continue; const L = S.regions.get(id); if (!L || L.own || L.bond) { h.ring = null; continue; }
@@ -64,6 +67,8 @@ export const HOSTS = {
   hostback(S, e) { const h = part(S, e); if (h) { set(S, h, e.way, { back: true }); note(S, 'hostback', h.nr); } },
   /** All of them to one place, each by its own road. */
   hostcall(S, e) { let n = 0; for (const [id, way] of Object.entries(e.ways ?? {})) { const h = S.hosts.get(id); if (h) { set(S, h, way); n++; } } if (n) note(S, 'called', n); },
+  /** What they do when an enemy comes by: stand in his way, or let him pass. */
+  hostpass(S, e) { const h = S.hosts.get(e.host); if (h) h.pass = e.pass ? 1 : 0; },
   hostname(S, e) { const h = S.hosts.get(e.host); if (h) h.name = String(e.name ?? '').slice(0, 24); },
   /** Out of the tents and against the wall. The camp stays, and whoever lives comes back to it. */
   hostfight(S, e) { const h = S.hosts.get(e.host), men = h ? troop(S, h) : []; if (!h || h.way || !men.length || !REGIONS[e.region] || !rings(e.region, h.x, h.z) || !camp(S, e.region)) return; S.hosts.delete(h.id); for (const p of men) p.trip = e.id; S.trips.push({ kind: 'march', id: e.id, region: e.region, men: men.map(p => p.id), at: e.at, need: 10, done: 10, there: S.h, study: 1, host: { ...h, men: [] } }); S.sum = null; note(S, 'arrived', e.region, e.id); },
