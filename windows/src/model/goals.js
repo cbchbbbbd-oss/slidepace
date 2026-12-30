@@ -101,7 +101,9 @@ function stand(g, { today, offs, exams, study, weekStart, lecture }) {
     const w = g.week = g.weeks.at(-1) ?? week(today), days = awake(g.naps, today, w.b), open = Math.max(0, w.of - w.done); w.left = days; g.lag = w.done - w.of >= 0 ? 0 : Math.max(0, open - days, Math.floor(w.of * awake(g.naps, w.a, today - 1) / Math.max(1, w.days)) - w.done); g.lead = 0; g.wants = !open || g.today || asleep(g.naps, today) ? 0 : open >= days || w.done < Math.round(w.of * awake(g.naps, w.a, today) / Math.max(1, w.days)) ? 1 : 0;
   } else {
     const each = rest ? (left + g.today) / rest : g.usual ?? left / 7, want = g.should === null ? 0 : g.should - g.done, least = g.unit === 'money' ? Math.max(grain, (g.usual ?? total / 20) * 0.9) : grain; g.lag = morning === null ? 0 : Math.max(0, morning - g.done); g.lead = g.should === null ? 0 : Math.max(0, g.done - g.should); if (g.lag < grain) g.lag = 0; if (g.lead < grain) g.lead = 0;
-    g.wants = g.unit === 'done' && total === 1 ? (g.end !== null && g.end - today <= 2 ? 1 : 0) : want < least ? 0 : g.unit === 'money' ? want : Math.min(want, each); if (g.wants && g.usual && g.wants > g.usual * 2) g.wants = g.usual * 2; if (asleep(g.naps, today)) g.wants = 0;
+    // one day asks for its share and not for all that is missing; what he did today is taken off it
+    const share = Math.min(want, Math.min(g.unit === 'money' ? Infinity : each, g.usual ? g.usual * 2 : Infinity) - g.today);
+    g.wants = asleep(g.naps, today) ? 0 : g.unit === 'done' && total === 1 ? (g.end !== null && g.end - today <= 2 ? 1 : 0) : want < least || share <= 0 || (g.today && share < least) ? 0 : share;
   }
   g.state = g.dropped !== null ? 'dropped' : g.doneOn !== null ? 'done' : nap ? 'later' : call ? 'exam' : g.end !== null && g.end < today ? 'late' : g.lag ? 'behind' : g.lead ? 'ahead' : g.whole === null && !weekly ? 'open' : 'on';
   g.tap = left === 0 ? 0 : tidy(round(g.unit, g.wants || g.usual || (g.unit === 'pages' ? 10 : g.unit === 'money' ? (total ?? 1000) / 20 : 1), left ?? Infinity)); if (g.wants) g.wants = g.tap; g.finish = g.doneOn === null ? finishOf(g, today) : null;
@@ -175,14 +177,16 @@ export const say = {
 
 // MARK: in words
 
+/** A number and its word, a day and its month: never torn apart at the end of a line. */
+const whole = s => s.replaceAll(' ', '\u00a0');
 /** "14 pages" */
-export function amountText(unit, n) { const x = Fmt.num(Number.isInteger(n) ? n : Math.round(n * 10) / 10); return unit === 'pages' ? f('%@ {page|pages}', x) : unit === 'lectures' ? f('%@ {lecture|lectures}', x) : unit === 'hours' ? Fmt.duration(n * 3600) : unit === 'weekly' ? f('%@ {time|times}', x) : unit === 'done' ? f('%@ {step|steps}', x) : x; }
+export function amountText(unit, n) { const x = Fmt.num(Number.isInteger(n) ? n : Math.round(n * 10) / 10); return whole(unit === 'pages' ? f('%@ {page|pages}', x) : unit === 'lectures' ? f('%@ {lecture|lectures}', x) : unit === 'hours' ? Fmt.duration(n * 3600) : unit === 'weekly' ? f('%@ {time|times}', x) : unit === 'done' ? f('%@ {step|steps}', x) : x); }
 export const moneyText = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ',');
 /** A name of his inside a sentence keeps its own direction: it may be in the other language. */
 const named = s => '\u2068' + s + '\u2069';
 const said = (g, n) => g.unit === 'money' ? moneyText(n) : amountText(g.unit, g.unit === 'hours' ? n : Math.ceil(n - 1e-6));
 /** "6 Mar", with its year when that is not plain. */
-export const dayText = (n, today = n) => Fmt.date(fromStamp(text(n)), { day: 'numeric', month: 'short', ...(Math.abs(n - today) > 330 ? { year: 'numeric' } : {}) });
+export const dayText = (n, today = n) => whole(Fmt.date(fromStamp(text(n)), { day: 'numeric', month: 'short', ...(Math.abs(n - today) > 330 ? { year: 'numeric' } : {}) }));
 /** Where he is. */
 export function whereText(g) {
   if (g.unit === 'weekly' && g.week) return !g.week.of && !g.week.done ? t('Not this week') : f('%@ of %@ this week', Fmt.num(g.week.done), Fmt.num(g.week.of)); if (g.unit === 'done') return g.steps.length ? f('%@ of %@ {step|steps}', Fmt.num(g.done), Fmt.num(g.target)) : t('Not done yet'); if (g.whole === null) return f('%@ so far', said(g, g.done));
@@ -412,7 +416,7 @@ export const arabic = {
   "A day off": "يوم إجازة",
   "Nothing has to be done today": "ما عليك شي اليوم",
   "No goal waits for you today, and none of them counts this day.": "ما في هدف ينتظرك اليوم، وهذا اليوم ما ينحسب على أي واحد منها.",
-  "You have done what today asked for. Whatever you add now brings you ahead.": "خلصت اللي يحتاجه اليوم. وأي شي تزيده يقدّمك.",
+  "You have done what today asked for. The rest can wait until tomorrow.": "خلصت اللي يحتاجه اليوم. والباقي يقدر ينتظر لين بكرة.",
   "Every goal is on time. Whatever you do today brings you ahead.": "كل أهدافك على الموعد. وأي شي تسويه اليوم يقدّمك.",
   "Let “%@” wait": "خلّ «%@» ينتظر",
   "The week is over.": "خلص الأسبوع.",
