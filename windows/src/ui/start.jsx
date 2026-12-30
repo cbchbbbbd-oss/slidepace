@@ -20,7 +20,7 @@ export function RoundsPanel({ app, minutes }) {
     <div class="start-row"><span class="grow">{t('A longer break')}</span><Step value={k ? f('every %@ rounds', Fmt.num(E[k])) : t('Off')} onMinus={() => app.set('longRestEvery', E[k - 1])} onPlus={() => app.set('longRestEvery', E[k + 1])} less={k > 0} more={k < E.length - 1} id="longRestEvery" w={120} /></div>
     {k > 0 && <div class="start-row"><span class="grow">{t('How long')}</span><Step value={Fmt.duration(L[j] * 60)} onMinus={() => app.set('longRestMinutes', L[j - 1])} onPlus={() => app.set('longRestMinutes', L[j + 1])} less={j > 0} more={j < L.length - 1} id="longRestMinutes" w={44} /></div>}
     <div class="start-row"><span class="grow">{t('The next round starts by itself')}</span><Toggle on={S.pomodoroGoesOn} onFlip={v => app.set('pomodoroGoesOn', v)} label={t('The next round starts by itself')} id="roundsGoOn" /></div></div>
-    <div class="start-note num">{all ? line([f('%@ in all', Fmt.duration(all)), f('done at %@', at(app.now + all * 1000))]) : t('Round after round, until you stop.')} {t('Only the study counts. The breaks go nowhere: not into your hours, not into Forest.')}</div></div>;
+    <div class="start-note num">{all ? line([f('%@ in all', Fmt.duration(all)), f('done at %@', at(app.now + all * 1000))]) + '.' : t('Round after round, until you stop.')} {t('Only the study counts. The breaks go nowhere: not into your hours, not into Forest.')}</div></div>;
 }
 
 /** The ways of studying; several at once are fine. */

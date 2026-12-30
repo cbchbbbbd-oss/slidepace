@@ -236,7 +236,7 @@ final class RealmUITests: SlidePaceUITestCase {
         tap("kingdomEnter")
         waitState("gate")
         sleep(2)
-        press("ذاكر الحين")
+        press("ذاكر الآن")
         // straight to the first page, where studying begins
         wait("dayStart", timeout: 20)
         XCTAssertFalse(el("kingdom").exists)

@@ -41,8 +41,7 @@ enum GoalText {
         case .hours: return Fmt.duration(n * 3600)
         case .money: return n.formatted(.number.locale(Lang.locale))
         case .weekly, .done:
-            let format = unit == .weekly ? word("%@ {time|times}", "%@ {مرة|مرتين|مرات|مرة}") : word("%@ {step|steps}", "%@ {خطوة|خطوتين|خطوات|خطوة}")
-            return Lang.agree(String(format: format, number(n)))
+            return unit == .weekly ? Lang.f("%@ {time|times}", number(n)) : Lang.f("%@ {step|steps}", number(n))
         }
     }
 
