@@ -126,9 +126,11 @@ final class StudyUITests: SlidePaceUITestCase {
         waitLabel("ringsAt", contains: "Until")
         shot("54-adhan-session")
         tap("pauseButton")   // the adhan does not wait
-        wait("countdownDone", timeout: 25)
+        wait("savedCard", timeout: 25)
+        tap("was-Pharmacology")
+        wait("savedTitle"); wait("countdownDone")
         shot("54-adhan-done")
-        tap("endButton"); tap("saveSession")
+        tap("savedDone")
         wait("dayMode-prayer", timeout: 10)
         XCTAssertTrue(el("dayMode-prayer").isSelected, "and it is there again the next time")
         // the same in the sheet of a subject

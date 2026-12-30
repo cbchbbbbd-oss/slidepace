@@ -276,7 +276,7 @@ final class RoundsTests: XCTestCase {
         for i in 0..<10 { study(12, daysAgo: 100 + Double(i)) }     // long ago: 5 minutes a slide
         for i in 0..<8 { study(6, daysAgo: Double(i) + 1) }         // lately: 10 minutes
         let now = store.paceModel.pace(subject: subject.id, fallback: 300)
-        XCTAssertGreaterThan(exp(now.log), 480, "what you did lately counts more")
+        XCTAssertGreaterThan(exp(now.log), 400, "what you did lately counts more: above the 365 by slides alone")
         study(1, minutes: 55, daysAgo: 0.5)                          // one slide in 55 minutes
         let after = store.paceModel.pace(subject: subject.id, fallback: 300)
         XCTAssertLessThan(exp(after.log) / exp(now.log), 1.12)

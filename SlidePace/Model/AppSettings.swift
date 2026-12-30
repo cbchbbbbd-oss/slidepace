@@ -208,7 +208,7 @@ final class AppSettings: ObservableObject {
         rounds = Pomodoro.clampRounds(defaults.object(forKey: Key.rounds) as? Int ?? 4)
         roundsGoOn = defaults.object(forKey: Key.roundsGoOn) as? Bool ?? true
         sheetKind = defaults.string(forKey: Key.sheetKind).flatMap(StartKind.init(rawValue:)) ?? .countdown
-        paceGoesPast = defaults.object(forKey: Key.paceGoesPast) as? Bool ?? true
+        paceGoesPast = defaults.object(forKey: Key.paceGoesPast) as? Bool ?? false
         askAfterMinutes = defaults.object(forKey: Key.askAfterMinutes) as? Int ?? 1
         callBackMinutes = defaults.object(forKey: Key.callBackMinutes) as? Int ?? 10
         ownReasons = defaults.data(forKey: Key.ownReasons).flatMap { try? JSONDecoder().decode([PauseReason].self, from: $0) } ?? []
