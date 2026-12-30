@@ -1,6 +1,6 @@
 // Armies in the field. He sends them wherever he likes, they put up their tents there, and they stay until he says where to next. They walk only while he studies: the clock on the wall takes nobody a step further.
 // Every order is a deed of a new kind, and the road stands in the deed itself: another device never has to find it again, and an older version passes over it.
-import { REGIONS, TROOPS } from './catalog.js';
+import { REGIONS, TROOPS } from './catalog.js'; import { fx } from './wide.js';
 import { clamp, note, camp, take, strength, rank, swift, lackWay, discover, recount } from './rules.js'; import { hasty } from './army.js'; import { meetings, enemies, route, nearest } from './bands.js'; import { boon } from './tribes.js'; import { blockade } from './shores.js';
 
 const hyp = Math.hypot, EDGE = 2040;
@@ -8,7 +8,7 @@ const hyp = Math.hypot, EDGE = 2040;
 export const PACE = 300, NEAR = 45, RING = 130;
 export const lengthOf = way => { let n = 0; for (let k = 1; k < way.length; k++) n += hyp(way[k][0] - way[k - 1][0], way[k][1] - way[k - 1][1]); return n; };
 /** So long, in minutes of study, these men need for that road. The way back is known: it takes half. */
-export const walk = (S, m, men, back = false) => Math.max(10, Math.round(m / PACE * 60 * swift(S) * (men.length && men.every(p => TROOPS[p.trade]?.ride) ? 0.65 : 1) * hasty(S) * (boon(S, 'rih') ? 5 / 6 : 1) * (back ? 0.5 : 1)));
+export const walk = (S, m, men, back = false) => Math.max(10, Math.round(m / PACE * 60 * swift(S) * (men.length && men.every(p => TROOPS[p.trade]?.ride) ? 0.65 : 1) * hasty(S) * (boon(S, 'rih') ? 5 / 6 : 1) * fx(S, 'march') * (back ? 0.5 : 1)));
 /** What came as a road, made safe: numbers only, inside the map, never without an end. */
 export function road(way, from, to = null) { const l = (Array.isArray(way) ? way : []).filter(p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1])).slice(0, 90).map(p => [clamp(p[0], -EDGE, EDGE), clamp(p[1], -EDGE, EDGE)]); if (to) l.push(to); return [from, ...l.slice(l.length > 1 && hyp(l[0][0] - from[0], l[0][1] - from[1]) < 60 ? 1 : 0)]; }
 /** A point on a road, k from 0 to 1. */

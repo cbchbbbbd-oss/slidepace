@@ -1,5 +1,5 @@
 // All words of the game, English and Arabic side by side.
-import { SEAWORDS } from './seawords.js'; import { SIEGEWORDS } from './siegewords.js'; import { FIELDWORDS } from './fieldwords.js'; import { ROADWORDS } from './roadwords.js'; import { BOATWORDS } from './boatwords.js'; import { COLONYWORDS } from './colonywords.js'; import { TIDEWORDS } from './tidewords.js'; import { SEAFIGHTWORDS } from './seafight.js';
+import { TOWNS2 } from './wares.js'; import { WIDEWORDS } from './widewords.js'; import { SEAWORDS } from './seawords.js'; import { SIEGEWORDS } from './siegewords.js'; import { FIELDWORDS } from './fieldwords.js'; import { ROADWORDS } from './roadwords.js'; import { BOATWORDS } from './boatwords.js'; import { COLONYWORDS } from './colonywords.js'; import { TIDEWORDS } from './tidewords.js'; import { SEAFIGHTWORDS } from './seafight.js';
 export let AR = false; export const setLang = l => { AR = l === 'ar'; document.documentElement.lang = AR ? 'ar' : 'en'; document.documentElement.dir = AR ? 'rtl' : 'ltr'; };
 /** A name out of the catalogue: [English, Arabic]. */
 export const nm = l => l ? l[AR ? 1 : 0] : '';
@@ -93,12 +93,12 @@ export const some = (n, one, few) => n === 1 ? one + (/ة$/.test(one) ? ' وحد
 const HER = new Set(['نار', 'دار', 'بير', 'أرض', 'قرية']);
 const single = s => { const [a, b] = s.split(' '), one = /ة$/.test(a) || HER.has(a) ? 'وحدة' : 'واحد'; return !b ? a + ' ' + one : /^صغير/.test(b) ? s + ' ' + one : a + ' ' + one + ' ' + b; };
 const form = (v, l) => { const n = parseFloat(String(v ?? '').replace(/[^\d.]/g, '')) || 0, k = n % 100; return n === 1 ? l[0] : !AR || n === 0 || n === 2 || (k >= 3 && k <= 10) ? l[1] : l[2]; };
-Object.assign(W, SEAWORDS, SIEGEWORDS, FIELDWORDS, ROADWORDS, BOATWORDS, COLONYWORDS, TIDEWORDS, Object.fromEntries(Object.entries(SEAFIGHTWORDS).map(([k, v]) => ['sf_' + k, v])));
+Object.assign(W, SEAWORDS, SIEGEWORDS, FIELDWORDS, ROADWORDS, BOATWORDS, COLONYWORDS, TIDEWORDS, WIDEWORDS, Object.fromEntries(Object.entries(SEAFIGHTWORDS).map(([k, v]) => ['sf_' + k, v])));
 /** What an order of battle at sea is called. */
 export const SEAFORM = k => nm(SEAFIGHTWORDS[k] ?? ['', '']);
  export const t = (k, ...a) => { const e = W[k]; if (!e) return k; return e[AR ? 1 : 0].replace(/\{(\d)\} \{\1:([^|}]*)([^}]*)\}/g, (x, i, one) => { const n = AR ? String(a[i] ?? '').replace(/[^\d.]/g, '') : ''; return n === '2' && DUAL[one] ? DUAL[one] : n === '1' && /[ء-ي]/.test(one) ? single(one) : x; }).replace(/\{(\d):([^}]*)\}/g, (_, i, o) => form(a[i], o.split('|'))).replace(/\{(\d)\}/g, (_, i) => a[i] ?? ''); }, has = k => k in W;
 /** Towns the caravans come from. */
-export const TOWNS = { Fas: ['Fez', 'فاس'], Damas: ['Damascus', 'دمشق'], Venezia: ['Venice', 'البندقية'], Tunis: ['Tunis', 'تونس'], Basra: ['Basra', 'البصرة'], Samarqand: ['Samarkand', 'سمرقند'], Zanzibar: ['Zanzibar', 'زنجبار'], Qurtuba: ['Cordoba', 'قرطبة'] };
+export const TOWNS = { Fas: ['Fez', 'فاس'], Damas: ['Damascus', 'دمشق'], Venezia: ['Venice', 'البندقية'], Tunis: ['Tunis', 'تونس'], Basra: ['Basra', 'البصرة'], Samarqand: ['Samarkand', 'سمرقند'], Zanzibar: ['Zanzibar', 'زنجبار'], Qurtuba: ['Cordoba', 'قرطبة'], ...Object.fromEntries(Object.entries(TOWNS2).map(([k, c]) => [k, c.n])) };
 /** The enemies: everything that keeps him from studying. */
 export const RIVALS = { later: { n: ['Lord Later', 'اللورد بعدين'], art: 'later', say: ['Why today? Tomorrow is such a beautiful day too.', 'ليش اليوم؟ بكرة يوم حلو كمان.'] }, noise: { n: ['The Baron of Noise', 'بارون الضجيج'], art: 'noise', say: ['LOUDER! Nobody in this valley shall think in peace!', 'أعلى! محد في هالوادي يفكر بهدوء!'] }, whisper: { n: ['The Whisperers', 'الهامسون'], art: 'whisper', say: ['Psst… only one look. Only one message…', 'بسسس… نظرة وحدة بس. رسالة وحدة بس…'] }, night: { n: ['The Queen of the Sleepless Night', 'ملكة الليل الساهر'], art: 'night', say: ['Stay awake with me. Sleep is for the weak, and tomorrow you will be mine.', 'اسهر معي. النوم للضعفاء، وبكرة تكون لي.'] }, fog: { n: ['The Grey Fog', 'الضباب الرمادي'], art: 'fog', say: ['Forget…', 'انسَ…'] } };
 /** The king's council. */

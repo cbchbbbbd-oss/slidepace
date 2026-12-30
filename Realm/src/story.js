@@ -1,5 +1,5 @@
 // The story: chapters with goals. Every goal is read from the state of the kingdom, so both devices agree. After the last chapter the royal commissions go on for ever.
-import { BUILD, TRADES, TROOPS, BEASTS, GOODS, RANKS, rankAt } from './catalog.js'; import { some } from './words.js'; import { totals, rank, foodIn, luck, knows, FOES } from './rules.js'; import { skill } from './skills.js'; import { REGIONS } from './catalog.js'; import { SEAGOAL } from './seastory.js'; import { TRIBE, met, banners } from './tribes.js'; import { TACTICS } from './army.js'; import { wives, GROWN } from './house.js';
+import { BUILD, TRADES, TROOPS, BEASTS, GOODS, RANKS, rankAt } from './catalog.js'; import { some } from './words.js'; import { totals, rank, foodIn, luck, knows, FOES } from './rules.js'; import { skill } from './skills.js'; import { REGIONS } from './catalog.js'; import { SEAGOAL } from './seastory.js'; import { TRIBE, met, banners, tribesOf } from './tribes.js'; import { force } from './wide.js'; import { TACTICS } from './army.js'; import { wives, GROWN } from './house.js';
 const at = (S, kind, level = 1) => { let n = 0; for (const t of S.things.values()) if (t.kind === kind && (t.site ? (t.whole ? 0 : t.level - 1) : t.level) >= level) n++; return n; }, folk = (S, f) => { let n = 0; for (const p of S.people.values()) if (f(p)) n++; return n; };
 /** What can be asked for: how much of it is there, and the words [English, Arabic]. */
 export const GOAL = {
@@ -11,6 +11,7 @@ export const GOAL = {
   food: { n: S => Math.floor(foodIn(S)), w: g => ['Food in store: ' + g.n, 'أكل في المخزن: ' + g.n], go: () => ['build', 'field'] },
   men: { n: S => S.men, w: g => ['Soldiers × ' + g.n, 'جنود × ' + g.n], go: () => ['army', 'spear'] },
   def: { n: S => Math.round(totals(S).def), w: g => ['Defence ' + g.n, 'دفاع ' + g.n], go: () => ['army', 'spear'] },
+  force: { n: S => force(S), w: g => ['An army that attacks with ' + g.n, 'جيش قوة هجومه ' + g.n], go: () => ['army', 'spear'] },
   mood: { n: S => Math.round(S.mood), w: g => ['Happiness ' + g.n + '%', 'رضا الشعب ' + g.n + '%'], go: () => ['book', 'mood'] },
   regions: { n: S => { let n = 0; for (const id of S.regions.keys()) if (!REGIONS[id].isle && !REGIONS[id].fort) n++; return n; }, w: g => ['Discover ' + (g.n > 1 ? g.n + ' regions' : 'a region'), g.n > 1 ? 'اكتشف ' + some(g.n, 'منطقة', 'مناطق') : 'اكتشف منطقة'], go: () => ['map'] },
   wins: { n: S => S.wins + (S.took ?? 0), w: g => [g.n > 1 ? 'Win ' + g.n + ' battles' : 'Win a battle', g.n > 1 ? 'اكسب ' + g.n + ' معارك' : 'اكسب معركة'], go: () => ['army', 'spear'] },
@@ -25,7 +26,7 @@ took: { n: S => S.took ?? 0, w: g => [g.n > 1 ? 'Take ' + g.n + ' villages' : 'T
   joy: { n: S => Math.round(totals(S).joy), w: g => ['Beauty ' + g.n, 'جمال ' + g.n], go: () => ['build', 'flowers'] },
   rank: { n: S => rank(S), w: g => ['Become a ' + (RANKS[g.n]?.[1] ?? 'greater empire'), 'صِر ' + (RANKS[g.n]?.[2] ?? 'إمبراطورية أكبر')], go: () => ['book', 'kingdom'] },
   ...SEAGOAL,
-  greeted: { n: S => TRIBE.filter(k => S.tribes[k].hello || S.tribes[k].bond).length, w: () => ['Greet a tribe', 'سلّم على قبيلة'], go: () => ['one', 'tribes'] },
+  greeted: { n: S => tribesOf(S).filter(k => S.tribes[k].hello || S.tribes[k].bond).length, w: () => ['Greet a tribe', 'سلّم على قبيلة'], go: () => ['one', 'tribes'] },
   flags: { n: S => banners(S).length, w: g => g.n > 1 ? [g.n + ' tribes under your flag', g.n + ' قبايل تحت رايتك'] : ['A tribe under your flag', 'قبيلة تحت رايتك'], go: () => ['one', 'tribes'] },
   leaders: { n: S => { const l = new Set(Object.values(S.war.leads)); let n = 0; for (const c of S.war.captains.values()) if (c.state === 'ours' && !c.pid && !c.kin && l.has(c.id)) n++; return n; }, w: () => ['A commander you have won over leads for you', 'قائد كسبته يقود لك'], go: () => ['one', 'spoils'] },
   craft: { n: S => Object.keys(TACTICS).filter(k => S.war.used[k]).length, w: () => ['Win a battle with a tactic that fits', 'اكسب معركة بخطة مناسبة'], go: () => ['one', 'tactics'] },

@@ -43,7 +43,7 @@ export class Flags {
   }
   colour(c) { return this.ink[c] ??= new THREE.Color(c); }
   /** Who rules where: his own sign at home and in his lands, the tribe's over its own, both where they are one. */
-  sync(S) { const mine = this.home = [(S.emblem ?? 0) % 9, this.colour(COLOURS[(S.colour ?? 0) % 7])]; this.whose.clear(); for (const [id, L] of S.regions) { const k = tribeOf(id), q = k && S.tribes?.[k], own = k ? [TRIBES[k].sign % 9, this.colour(TRIBES[k].c)] : null; this.whose.set(id, L.own ? [mine, q?.bond >= 2 ? own : mine] : k ? [own, q?.bond >= 2 ? mine : own] : null); } }
+  sync(S) { const mine = this.home = [(S.emblem ?? 0) % 9, this.colour(COLOURS[(S.colour ?? 0) % 7])]; this.whose.clear(); for (const [id, L] of S.regions) { const o = tribeOf(id), k = o && S.tribes?.[o] ? o : null, q = k && S.tribes[k], own = k ? [TRIBES[k].sign % 9, this.colour(TRIBES[k].c)] : null; this.whose.set(id, L.own ? [mine, q?.bond >= 2 ? own : mine] : k ? [own, q?.bond >= 2 ? mine : own] : null); } }
   /** The two flags at the gate of a village; one that belongs to nobody has a sign of its own. */
   at(id, coat) { let l = this.whose.get(id); if (!l) { const o = [Math.floor(luck(id, 'sign') * 9), this.colour(COLOURS[coat % 7])]; l = [o, o]; this.whose.set(id, l); } return l; }
   begin() { this.n = 0; }

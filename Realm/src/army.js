@@ -1,6 +1,6 @@
 // The army: where every man comes from and who leads him, what the beaten leave behind, and the ten ways to fight. Nothing here moves by the clock, only by hours of study.
 // Every event is a new kind, so that an older version of the kingdom on the other device passes over it and goes on as before.
-import { TROOPS, FIELD, ARM, REGIONS } from './catalog.js'; import { SHIPS } from './seas.js';
+import { TROOPS, FIELD, ARM, REGIONS } from './catalog.js'; import { fx } from './wide.js'; import { UNITS2 } from './tribes2.js'; import { STATES2 } from './states2.js'; import { SHIPS } from './seas.js';
 import { HOUR, sum, luck, knows, totals, worth, weather, free, note, spend, settle, stock } from './rules.js'; import { moored } from './sea.js'; import { boon, TRIBES } from './tribes.js'; import { scholars } from './house.js';
 
 const now = S => S.h * HOUR - (S.tz ?? 0) * 60e3, pickOf = (l, ...k) => l[Math.floor(luck(...k) * l.length)];
@@ -9,7 +9,7 @@ export const freshWar = () => ({ loot: new Map(), claims: new Set(), pen: [], ca
 
 // MARK: men
 /** Soldiers with a craft of their own. trade: the figure they wear in the world, and what the older rules take them for. arm: 0 on foot, 1 bow, 2 horse, 3 engines. br: their branch. p: [defence, attack]. best, k: the ground they know, and what it is worth. */
-export const UNITS = {
+export const UNITS = Object.assign({
   engineer: { n: ['Engineer', 'مهندس حصار'], trade: 'club', pic: 'p-builder', br: 'eng', arm: 0, p: [5, 8], c: 28, g: { tools: 2, planks: 4, leather: 1 }, s: 'siege', d: ['Four of them do in three nights what others do in four.', 'أربعة منهم يخلّصون في ثلاث ليالي شغل أربع.'] },
   pine: { n: ['Pine marksman', 'رامي الصنوبر'], trade: 'archer', br: 'foot', arm: 1, p: [9, 8], best: 'forest', k: 1.2, d: ['Nobody sees him before the arrow.', 'محد يشوفه قبل السهم.'] },
   crag: { n: ['Crag pikeman', 'رمّاح الجبل'], trade: 'spear', br: 'foot', arm: 0, p: [9, 9], best: 'snow', k: 1.2, pike: 1, d: ['Horses turn round when they see the points.', 'الخيل ترجع لما تشوف أسنّة رماحهم.'] },
@@ -19,7 +19,7 @@ export const UNITS = {
   lancer: { n: ['Camel lancer', 'رمّاح الهجن'], trade: 'rider', br: 'horse', arm: 2, p: [12, 16], best: 'desert', k: 1.2, pike: 1, light: 1, d: ['Horses cannot stand the smell of his camel.', 'الخيل ما تتحمل ريحة ناقته.'] },
   sapper: { n: ['Master sapper', 'نقّاب'], trade: 'club', pic: 'p-mason', br: 'eng', arm: 3, p: [6, 18], d: ['Knocks on a wall and knows where it is hollow.', 'يدق على السور ويعرف وين الفراغ.'] },
   naphtha: { n: ['Naphtha thrower', 'رامي النفط'], trade: 'archer', pic: 'p-smith', br: 'eng', arm: 3, p: [8, 19], best: 'fire', k: 1.3, d: ['Shields burn, gates burn, and he goes home.', 'التروس تحترق والبوابة تحترق، وهو يرجع بيته.'] },
-};
+}, UNITS2);
 /** The four branches, and which soldier belongs where. */
 export const BRANCHES = { foot: { n: ['Foot', 'المشاة'], pic: 'p-spear' }, horse: { n: ['Horse', 'الفرسان'], pic: 'p-rider' }, sea: { n: ['Sea', 'البحرية'], pic: 'p-marine' }, eng: { n: ['Engineers', 'المهندسين'], pic: 's-treb' } };
 const BR = { club: 'foot', spear: 'foot', sword: 'foot', archer: 'foot', marksman: 'foot', rider: 'horse', ridebow: 'horse', knight: 'horse', marine: 'sea', catapult: 'eng' };
@@ -96,7 +96,7 @@ export const known = (S, t) => S.war.lore[t]?.h !== undefined, drilled = (S, t) 
 export function mixOf(men) { const n = Math.max(1, men.length), o = { foot: 0, bow: 0, horse: 0, engine: 0, pike: 0, light: 0, engs: 0 }; for (const p of men) { const a = armOf(p), u = kit(p); if (branchOf(p) === 'eng') { if (a === 3) o.engine++; if (p.unit) o.engs++; } else if (a === 0) o.foot++; else if (a === 1) o.bow++; else o.horse++; if (p.trade === 'spear' || u.pike) o.pike++; if (p.trade === 'ridebow' || u.light) o.light++; } for (const k of ['foot', 'bow', 'horse', 'pike', 'light']) o[k] /= n; return o; }
 const OPEN = ['steppe', 'coast', 'desert', 'snow', 'fire'], GROUND = { forest: ['volley', 'mantlet'], steppe: ['wedge', 'wall'], coast: ['wall', 'volley'], snow: ['brace', 'wall'], desert: ['feint', 'volley'], marsh: ['mantlet', 'volley'], fire: ['bombard', 'storm'] }, CASTLE = ['sortie', 'wall', 'volley'], RAIDWAY = { later: ['storm', 'sap'], noise: ['bombard', 'storm'], whisper: ['volley', 'flank'], night: ['wedge', 'flank'], fog: ['feint', 'volley'] }, SEAWAY = { samar: ['landing', 'night'], bells: ['broadside', 'landing'], ash: ['landing', 'broadside', 'night'] };
 /** What those in a land will do when he comes, and what whoever is coming to him has in mind. */
-export const foeWay = (S, id) => pickOf(REGIONS[id].v.lv >= 4 ? CASTLE : GROUND[REGIONS[id].kind], S.founded, id, 'way'), raidWay = q => pickOf(RAIDWAY[q.who] ?? RAIDWAY.fog, q.id, 'way'), sailWay = q => pickOf(SEAWAY[q.state], q.id, 'way');
+export const foeWay = (S, id) => pickOf(REGIONS[id].v.lv >= 4 ? CASTLE : GROUND[REGIONS[id].kind], S.founded, id, 'way'), raidWay = q => pickOf(RAIDWAY[q.who] ?? RAIDWAY.fog, q.id, 'way'), sailWay = q => pickOf(SEAWAY[q.state] ?? STATES2[q.state].ways, q.id, 'way');
 /** Everything a way of fighting is judged by. */
 export const scene = (S, men, o) => ({ ...mixOf(men), sky: weather(S), open: OPEN.includes(o.ground) ? 1 : 0, high: 0, towers: 0, ...o });
 export const fieldOf = (S, men, id, siege = false) => scene(S, men, { ground: REGIONS[id].kind, way: foeWay(S, id), high: REGIONS[id].v.lv >= 4 ? 1 : 0, towers: REGIONS[id].v.lv >= 5 ? 1 : 0, siege });
@@ -120,7 +120,7 @@ export const lackTactic = (S, t) => known(S, t) ? ['known'] : !knows(S, TACTICS[
 
 // MARK: before a wall
 /** What engineers do for the works: with four of them a quarter less study, with eight a half; and a tribe that knows stone. */
-export const pioneers = (S, men) => 1 / (1 - 0.25 * Math.min(2, Math.floor(sum(men, p => p.unit && UNITS[p.unit].br === 'eng' ? 1 : 0) / 4))) / (boon(S, 'sakhr') ? 0.8 : 1);
+export const pioneers = (S, men) => 1 / (1 - 0.25 * Math.min(2, Math.floor(sum(men, p => p.unit && UNITS[p.unit].br === 'eng' ? 1 : 0) / 4))) / (boon(S, 'sakhr') ? 0.8 : 1) / fx(S, 'siege');
 /** Ways into a fortress that somebody who knows about it proposes. from: tribes whose scouts can show it; engs: or so many engineers; talk: or a commander who used to be on their side. */
 export const PLANS = {
   path: { n: ['The goats’ path', 'درب الماعز'], pic: 'a-goat', from: ['jabal', 'sanobar', 'sakhr'], h: 6, d: ['A way up the back that no guard watches. On the day of the storm the wall counts a fifth less.', 'طريق من ورا ما عليه حارس. ويوم الاقتحام السور ينحسب أقل بالخُمس.'] },

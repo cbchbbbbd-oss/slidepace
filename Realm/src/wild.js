@@ -5,7 +5,9 @@ const has = (flora, l) => l.filter(n => flora.kinds[n]);
 /** Stones are of the ground they lie on. */
 const SOOT = [0.34, 0.31, 0.32], SANDY = [1.12, 0.80, 0.52];
 /** What grows on the islands over the sea. */
-const OVER = { samar: (x, z, h, w, sand, dry) => (sand || dry) && w[0] > 0.2 ? 'oasis' : dry ? 'dry' : h > 40 ? 'north' : x < -640 ? h < 12 ? 'dry' : 'forest' : 'isle', bells: (x, z, h) => z > 620 && h < 26 ? 'forest' : 'north', ash: (x, z, h, w) => w[3] > 0.3 ? 'marsh' : w[2] > 0.12 || w[1] > 0.08 ? 'dry' : h > 40 ? 'north' : 'forest' };
+const OVER = { samar: (x, z, h, w, sand, dry) => (sand || dry) && w[0] > 0.2 ? 'oasis' : dry ? 'dry' : h > 40 ? 'north' : x < -640 ? h < 12 ? 'dry' : 'forest' : 'isle', bells: (x, z, h) => z > 620 && h < 26 ? 'forest' : 'north', ash: (x, z, h, w) => w[3] > 0.3 ? 'marsh' : w[2] > 0.12 || w[1] > 0.08 ? 'dry' : h > 40 ? 'north' : 'forest',
+  kilima: (x, z, h, w) => w[3] > 0.3 ? 'marsh' : h > 80 ? 'north' : z > 1000 ? 'isle' : Math.hypot(x, z) < 420 ? 'valley' : 'dry', norvik: (x, z, h) => z > 380 && h < 30 ? 'forest' : 'north', thalassa: (x, z, h) => h > 34 ? 'dry' : x < -700 && z < 0 ? 'forest' : 'isle', malabar: (x, z, h, w) => w[3] > 0.3 ? 'marsh' : z > 720 || h < 9 ? 'oasis' : 'forest',
+  kemt: (x, z, h, w, sand, dry) => w[3] > 0.3 ? 'marsh' : (sand || dry) && w[0] > 0.2 ? 'oasis' : z > 1000 ? 'oasis' : 'dry', orda: (x, z, h) => h > 44 ? 'north' : z > 500 ? 'valley' : 'dry', longjing: (x, z, h, w) => w[3] > 0.3 ? 'marsh' : h > 60 || z < -760 ? 'north' : Math.hypot(x, z) < 520 ? 'valley' : 'forest' };
 export class Wild {
   constructor(land, flora) { this.land = land; this.flora = flora; this.cells = new Map(); this.taken = null; this.free = () => true; this.placed = []; this.camps = []; this.key = ''; const f = o => { for (const k of Object.keys(o)) o[k] = has(flora, o[k]); }; f(TREE); f(LOW); }
   /** The plants of one square: [name, x, y, z, turn, size, colour, height, tree?] */

@@ -1,5 +1,5 @@
 // The two fleets as they come to the fight. Nothing here moves or mends a ship.
-import { clamp, luck, sum } from './rules.js'; import { SHIPS, REFIT } from './seas.js'; import { of } from './sea.js';
+import { clamp, luck, sum } from './rules.js'; import { SHIPS, REFIT } from './seas.js'; import { STATES2 } from './states2.js'; import { of } from './sea.js';
 
 /** The line is known from the start. h: hours of study. ask: what must be aboard before the order can be given. */
 export const FORMS = {
@@ -13,7 +13,7 @@ export const FORMS = {
   soap: { h: 18, s: 'marines', ask: { soap: 1 }, over: ['reserve', 'wedge', 'crescent'], under: ['line', 'circle', 'firefirst'], n: ['Pots of soap', 'جرار الصابون'], d: ['Break the pots on their decks. The more men rush to board, the more slip and fall.', 'كسّر الجرار على سطحهم. كل ما زادوا اللي يهجمون زادوا اللي يزلقون.'], w: ['One pot of soap', 'جرّة صابون'], x: ['A line or a circle that keeps its distance, or fire', 'صف أو دائرة بعيدة عنك أو نار'] },
 };
 
-export const FOEFORMS = { samar: ['feint', 'crescent'], bells: ['line', 'wedge', 'reserve'], ash: ['firefirst', 'wedge', 'circle'] };
+export const FOEFORMS = { ...Object.fromEntries(Object.entries(STATES2).map(([k, s]) => [k, s.forms])), samar: ['feint', 'crescent'], bells: ['line', 'wedge', 'reserve'], ash: ['firefirst', 'wedge', 'circle'] };
 export function foeForm(state, key) { const l = FOEFORMS[state] ?? ['line']; return l[Math.floor(luck(key, state, 'form') * l.length)]; }
 
 /** Count speed by the oar, not by the slowest ship as on a voyage. A fire ship carries her own oil. */

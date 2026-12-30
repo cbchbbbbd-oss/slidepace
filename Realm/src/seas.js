@@ -1,6 +1,8 @@
 // What there is beyond the shore: ships, ports, the three states over the sea and who rules them, the houses that marry, and what a siege is made of. All numbers of the sea live here.
 // Coins: 10 = one hour of study. h = hours of study: a way of ten hours is ten hours of study, no clock moves a ship. m = minutes of study in the yard. Names: [English, Arabic].
 
+import { STATES2, ISLES2 } from './states2.js'; import { TOWNS2 } from './wares.js';
+
 /** Ships. cls: trade, war, carry, fish or scout. yard: how large the shipyard must be. hold: goods, men: soldiers, power: at sea, speed: 1 = as the way is written. */
 export const SHIPS = {
   dhow: { n: ['Dhow', 'داو'], cls: 'trade', yard: 1, s: 'boats', c: 45, g: { planks: 10, cloth: 2 }, m: 90, hold: 60, men: 6, power: 3, speed: 1.1, d: ['Small, quick and cheap. Every fortune at sea began with one of these.', 'صغير وسريع ورخيص. كل ثروة في البحر بدت بواحد منه.'] },
@@ -17,10 +19,10 @@ export const SHIPS = {
 export const REFIT = [0, 1, 1.35, 1.8], REFITC = [0, 0, 0.6, 1.1];
 
 /** Ports of others, in hours of study one way. What they buy and sell follows CITIES. */
-export const PORTS = { Tunis: 5, Fas: 8, Qurtuba: 9, Venezia: 11, Damas: 12, Basra: 16, Zanzibar: 22 };
+export const PORTS = { Tunis: 5, Fas: 8, Qurtuba: 9, Venezia: 11, Damas: 12, Basra: 16, Zanzibar: 22, ...Object.fromEntries(Object.entries(TOWNS2).filter(([, c]) => c.port).map(([k, c]) => [k, c.port])) };
 
-/** The three states over the sea. Each island is as large as his own. open: hours of study until the way there is charted, one after the other. way: hours of study to sail there. */
-export const STATES = {
+/** The states over the sea: the first three, and those of the wide world (states2.js). Each island is as large as his own. open: hours of study until the way there is charted, one after the other. way: hours of study to sail there. */
+export const STATES = Object.assign({
   samar: { n: ['Samar', 'سمر'], full: ['The Isle of Long Nights', 'جزيرة السهر الطويل'], open: 150, way: 10, colour: '#8c3f74', emblem: 2, kind: 'coast', army: 900, navy: 120, mood: -12, rich: 1,
     who: { n: ['Queen Thurayya', 'الملكة ثريا'], sex: 'f', age: 31, pic: 'thurayya', stand: 'p-thurayya' },
     d: ['Lamps, music and one more story. Whoever lands here only for a moment is still there at sunrise. Her merchants own half of the sea, and her warships the other half.', 'فوانيس وموسيقى و«بس سالفة وحدة». اللي ينزل عندهم دقيقة يصبّح عندهم. تجّارها يملكون نص البحر، وسفنها الحربية النص الثاني.'],
@@ -36,7 +38,9 @@ export const STATES = {
     d: ['It took everybody who wanted too much at once and forgot to rest. The mountain smokes, the fields are grey, and the army never asks why. No one has ever come back from there with a flag.', 'أخذت كل واحد بغى كل شي مرة وحدة ونسى يرتاح. الجبل يدخّن، والحقول رمادية، والجيش ما يسأل ليش. محد رجع من هناك براية.'],
     say: ['Everything burns out. You will too.', 'كل شي ينطفي، وأنت بعد.'],
     match: [{ id: 'jamra', n: ['Queen Jamra, widow of his brother', 'الملكة جمرة أرملة أخوه'], sex: 'f', age: 38, to: 'king' }, { id: 'wahj', n: ['Prince Wahj, his nephew', 'الأمير وهج ابن أخيه'], sex: 'm', age: 27, to: 'f' }, { id: 'laila', n: ['Princess Laila, his niece', 'الأميرة ليلى بنت أخيه'], sex: 'f', age: 27, to: 'm' }] },
-};
+}, STATES2);
+/** The three that were there first: whoever has never heard of the others goes on with these. */
+export const FIRST3 = ['samar', 'bells', 'ash'];
 /** The sons and daughters of the king: grown up, and asked before anything is written. */
 export const KIN = [{ id: 'qais', n: ['Prince Qais', 'الأمير قيس'], sex: 'm', age: 28 }, { id: 'hind', n: ['Princess Hind', 'الأميرة هند'], sex: 'f', age: 27 }, { id: 'badr', n: ['Prince Badr', 'الأمير بدر'], sex: 'm', age: 25 }, { id: 'reem', n: ['Princess Reem', 'الأميرة ريم'], sex: 'f', age: 24 }];
 
@@ -68,7 +72,7 @@ export const RATION = 0.06;
 
 /** Shipyard, and the lands over there. They are written like the ones at home, so that villages, armies and battles work in the same way. site: on their own island. way: hours of study from the landing place. */
 const v = (n, who, lv, p, c, herd = {}, o = {}) => ({ n, who, lv, p, c, herd, ...o });
-export const ISLES = {
+export const ISLES = Object.assign({
   samar: {
     sm_lamps: { n: ['Lamp Coast', 'ساحل الفوانيس'], at: [420, 1180], r: 330, need: 7, way: 1, kind: 'coast', site: [430, 1190, 60], gift: { fish: 120, oil: 20 }, more: { fish: 9 }, v: v(['Lantern Bay', 'خليج الفانوس'], [['Harbour master Bilal', 'شيخ الميناء بلال'], 'p-fisher'], 3, 120, 120, { cat: 3, goose: 4 }) },
     sm_palms: { n: ['Palm Plain', 'سهل النخيل'], at: [-720, 820], r: 360, need: 7, way: 3, kind: 'steppe', site: [-720, 820, 62], gift: { fruit: 160, grain: 200 }, more: { fruit: 9, grain: 12 }, food: 0.25, v: v(['Thousand Palms', 'ألف نخلة'], [['Hajja Maryam', 'الحاجة مريم'], 'p-gardener'], 3, 140, 130, { goat: 6, donkey: 2 }) },
@@ -93,7 +97,7 @@ export const ISLES = {
     as_gate: { n: ['Gate of Smoke', 'بوابة الدخان'], at: [-760, -900], r: 380, need: 9, way: 8, kind: 'fire', site: [-760, -900, 86], gift: { armour: 30, arms: 50 }, more: { iron: 6 }, v: v(['The Burnt Keep', 'الحصن المحروق'], [['General Dhirgham', 'القائد ضرغام'], 'p-sword'], 6, 980, 620, { horse: 12 }) },
     as_crown: { n: ['Throne of Ash', 'عرش الرماد'], at: [0, 0], r: 430, need: 9, way: 7, kind: 'fire', site: [0, 0, 106], gift: { gold: 120, pearls: 60, silk: 60, books: 40 }, more: { gold: 1.5 }, capital: 'ash', port: 1, v: v(['Rukn', 'ركن'], [['Emperor Khamid', 'الإمبراطور خامد'], 'p-marksman'], 7, 1650, 3000, { horse: 16, dog: 8 }) },
   },
-};
+}, ISLES2);
 /** All of them in one list, each with the island it lies on. */
 export const OVERSEAS = Object.fromEntries(Object.entries(ISLES).flatMap(([isle, l]) => Object.entries(l).map(([id, r]) => [id, { ...r, isle }])));
 export const capitalOf = isle => Object.keys(ISLES[isle]).find(id => ISLES[isle][id].capital);

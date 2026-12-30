@@ -1,11 +1,11 @@
 // Two fleets meet, for the eye. What the rules have decided is played on the open sea before his coast: they come up in the order they were given, fire arrows fly from his decks, rams strike, some go down, one changes her flag. And the flags that every ship carries, on every day.
-import { HULL } from './fleet.js'; import { at } from './city.js'; import { U } from './light.js'; import { t, nm } from './words.js'; import { h, ic, COLOURS } from './dom.js'; import { STATES } from './seas.js'; import { luck } from './rules.js';
+import { HULL } from './fleet.js'; import { STATES2 } from './states2.js'; import { at } from './city.js'; import { U } from './light.js'; import { t, nm } from './words.js'; import { h, ic, COLOURS } from './dom.js'; import { STATES } from './seas.js'; import { luck } from './rules.js';
 const TAU = Math.PI * 2, hyp = Math.hypot, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = k => k * k * (3 - 2 * k), near = a => a - Math.round(a / TAU) * TAU, rnd = (a = 1) => (Math.random() - 0.5) * 2 * a;
 /** The heads of the masts: how high, how far ahead of the middle. The first one carries the flag. */
 const MAST = { dhow: [[8.8, 1.3]], patrol: [[9.7, 1.8]], baghlah: [[17.1, 3.8], [13.6, -7.2]], galley: [[13.5, 5.7], [11, -4.1]], tarida: [[14.3, 6], [12, -4.9]], fire: [[12.4, 1.1]], royal: [[26.7, 2.5], [23.3, -12.5]], fisher: [[7.3, 1.9]], scout: [[9.8, 1.4]] };
 const PIRATE = [8, '#211d20'], GUN = { fire: 1 };
 /** What colour their sails are: never one that could be taken for his. */
-export const sailsOf = (who, own) => { const l = { samar: [5, 2], bells: [3, 4], ash: [8, 2], pirates: [9, 8] }[who] ?? [9, 8]; return l[0] === own || (who === 'bells' && own === 6) ? l[1] : l[0]; };
+export const sailsOf = (who, own) => { const l = { samar: [5, 2], bells: [3, 4], ash: [8, 2], pirates: [9, 8] }[who] ?? STATES2[who]?.sail ?? [9, 8]; return l[0] === own || (who === 'bells' && own === 6) ? l[1] : l[0]; };
 /** Whose flag a ship carries: [emblem, colour]. */
 export const signOf = who => STATES[who] ? [STATES[who].emblem, STATES[who].colour] : PIRATE;
 /** His own on his ships, theirs on theirs: one at the mast, on warships a second one at the stern. */

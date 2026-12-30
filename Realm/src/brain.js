@@ -1,4 +1,5 @@
 // The rules alone, without a picture: for the app itself, which shows how the kingdom stands and says after studying what it has brought.
+import './rules.js'; /* first: the rules and what belongs to them know each other, and this is the order in which that works */
 import { Reign, wages, gate, totals, rank, coins, crews, dayNo, today, TOLL } from './rules.js'; import { RANKS, rankAt, BUILD, levelOf, REGIONS } from './catalog.js'; import { skill } from './skills.js';
 const read = x => typeof x === 'string' ? JSON.parse(x) : x, named = r => r < RANKS.length ? [RANKS[r][1], RANKS[r][2]] : [RANKS.at(-1)[1] + ' ' + (r - RANKS.length + 2), RANKS.at(-1)[2] + ' ' + (r - RANKS.length + 2)];
 /** What study has earned: { total, today, lines: [[what, how many, coins]…] } */

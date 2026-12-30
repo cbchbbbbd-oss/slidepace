@@ -1,12 +1,12 @@
 // The land: a whole world of 4 x 4 kilometres (a point every 2 m) and in its middle the valley of the kingdom (a point every metre, and it can be built on).
-import * as THREE from 'three'; import { U, LIGHT, layers } from './light.js'; import { REGIONS, HOMELANDS, FORTS } from './catalog.js'; import { ISLES } from './seas.js';
+import * as THREE from 'three'; import { U, LIGHT, layers } from './light.js'; import { REGIONS, HOMELANDS, FORTS } from './catalog.js'; import { ISLES } from './seas.js'; import { STATES2 } from './states2.js';
 export const SIZE = 640, N = 641, P = 1280, H0 = SIZE / 2, WORLD = 4096, W0 = WORLD / 2, WN = 2048, RN = 256; const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
 /** The places of the villages: every one has a sheet of its own in the picture of what people have painted on the ground (256 points, 0.8 m each, six of them side by side). */
 export const SITES = [], QN = 256, QK = 1.25, QH = QN / 2 / QK, QC = 6, QP = QC * QN;
 /** Which places the land has now: those of his own island, or those of one over the sea. A capital lies in the middle, where the ground is known to the metre. */
 export function settle(isle = null) { SITES.length = 0; (isle ? Object.keys(ISLES[isle]) : [...HOMELANDS, ...Object.keys(FORTS)]).forEach((id, i) => { const [x, z, R] = REGIONS[id].site; SITES.push({ id, nr: i + 1, x, z, R, core: !!isle && Math.max(Math.abs(x), Math.abs(z)) < H0 - QH }); }); } settle();
 /** Where the snow never goes: from here to there northwards, and not beyond these eastwards. */
-const COLD = { home: [-830, -985, 760, 980], samar: [-9000, -9100, 9000, 9100], bells: [330, -260, 9000, 9100], ash: [-9000, -9100, 9000, 9100] };
+const COLD = { home: [-830, -985, 760, 980], samar: [-9000, -9100, 9000, 9100], bells: [330, -260, 9000, 9100], ash: [-9000, -9100, 9000, 9100], ...Object.fromEntries(Object.entries(STATES2).map(([k, s]) => [k, s.cold])) };
 const perm = (() => { const p = new Uint8Array(512); let s = 77; const a = [...Array(256).keys()]; for (let i = 255; i > 0; i--) { s = (s * 16807) % 2147483647; const j = s % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } for (let i = 0; i < 512; i++) p[i] = a[i & 255]; return p; })();
 export function noise(x, y) { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * f * (f * (f * 6 - 15) + 10), v = g * g * g * (g * (g * 6 - 15) + 10), h = (a, b) => perm[perm[a & 255] + (b & 255)] / 255; return mix(mix(h(i, j), h(i + 1, j), u), mix(h(i, j + 1), h(i + 1, j + 1), u), v); }
 /** A little grain before a value is rounded: without it flat land shows steps like the lines of a map. */

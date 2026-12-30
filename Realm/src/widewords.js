@@ -1,0 +1,21 @@
+// The words of the wide world: tribes that keep their distance, gates before the sea lanes, stories in scenes, the merchant's hall.
+export const WIDEWORDS = {
+  // MARK: news
+  c_wide: ['Travellers bring news: there are thirty tribes and ten states in the world', 'المسافرين جابوا خبر: في الدنيا 30 قبيلة و10 دول'], c_tale: ['{0}: a part of their story is told', '{0}: خلص جزء من حكايتهم'], c_taleend: ['{0}: you know their whole story now', '{0}: صرت تعرف حكايتهم كاملة'], c_shelf: ['{0} is complete', 'اكتملت {0}'],
+  // MARK: tribes
+  tribesD2: ['Thirty tribes, near and far. They come closer with your hours and with your army, one after the other. Each has a story of its own, a gift, and something it is afraid of.', '30 قبيلة، قريبة وبعيدة. تقرب لك وحدة وحدة مع ساعاتك وقوة جيشك. وكل وحدة لها حكاية وهدية وشي تخاف منه.'],
+  tgOurs: ['Under your flag', 'تحت علمك'], tgKnown: ['You know each other', 'تعرفون بعض'], tgNext: ['Keeping their distance', 'لسه بعيدين عنك'], tgFar: ['Not found yet', 'ما لقيتهم للحين'],
+  shyS: ['Come closer after {0} more hours of study', 'يقربون بعد {0} ساعة مذاكرة'], shyF: ['Come closer when your army attacks with {0}', 'يقربون لما يصير هجوم جيشك {0}'], shyB: ['{0} more hours of study, and an army that attacks with {1}', 'باقي {0} ساعة مذاكرة، وجيش هجومه {1}'],
+  shyT: ['They are watching you from afar', 'يراقبونك من بعيد'], shyD: ['Nobody opens the door to a stranger. Study, train your men, and they will send somebody.', 'محد يفتح الباب لغريب. ذاكر ودرّب جنودك، وهم بيرسلون لك.'],
+  farIsle: ['They live on {0}', 'ساكنين في {0}'], farLand: ['Somewhere near {0}', 'حول {0}'], hoursT: ['Hours of study', 'ساعات المذاكرة'], armyT: ['Strength of the army', 'قوة الجيش'],
+  x_shy: ['They still keep their distance', 'لسه ما يبون يقربون'], x_ashore: ['Your men have to be ashore there first', 'لازم جنودك يكونون نازلين في جزيرتهم أول'],
+  // MARK: stories
+  taleT: ['Their story', 'حكايتهم'], taleHear: ['Listen', 'اسمع الحكاية'], taleAsk: ['{0} has been there and has something to tell.', '{0} كان عندهم وعنده كلام.'], taleAskF: ['{0} has been there and has something to tell.', '{0} كانت عندهم وعندها كلام.'], taleOath: ['The end is told only to those who have sworn: win them for your flag first.', 'آخر الحكاية ما تنقال إلا بعد العهد: اكسبهم لعلمك أول.'], taleFar: ['They will tell it when you know each other.', 'بيقولونها لك لما تتعارفون.'], taleClaim: ['Take their thanks', 'خذ شكرهم'], taleDone: ['You know their whole story.', 'عرفت حكايتهم كاملة.'], taleRead: ['Read it again', 'اقراها مرة ثانية'], taleNext: ['Next part', 'الجزء اللي بعده'],
+  taleGift: ['When the story ends', 'لما تخلص الحكاية'], taleGiftT: ['Their gift grows by half', 'هديتهم تكبر بالنص'], taleNews: ['Something to tell', 'عنده كلام لك'], taleOk: ['Done: go and hear their thanks', 'تم: روح اسمع شكرهم'],
+  why_tale: ['You know their story', 'تعرف حكايتهم'],
+  // MARK: states
+  gateT: ['Before you look for the way', 'قبل ما تدور الطريق'], gateD: ['When all of this is true, your sailors dare to go.', 'لما يتحقق كل هذا، بحارتك يتجرؤون.'], l_gate: ['First: {0}', 'أول شي: {0}'], l_first: ['Another state comes first', 'في دولة قبلها'], l_ship: ['Build a ship first', 'ابنِ سفينة أول'], stNow: ['Found', 'اكتشفتهم'], stNext: ['The next ones', 'اللي جاي'], stFar: ['Beyond the fog', 'ورا الضباب'], stFarD: ['{0} more states. Nobody has come back from there yet.', 'باقي {0} دول. محد رجع من هناك للحين.'], unknownL: ['Unknown land', 'أرض مجهولة'],
+  seaD2: ['Drag the chart. Red points are harbours to trade with; islands appear one after the other.', 'اسحب الخريطة. النقاط الحمر موانئ تتاجر معها، والجزر تنكشف وحدة وحدة.'],
+  // MARK: trade
+  craveT: ['They want it badly', 'يبونه بقوة'], craveD: ['{0} is asking for {1} and pays {2}% more, for {3}', '{0} تطلب {1} وتدفع أكثر بـ {2}%، باقي {3}'], hallT: ['The merchant’s hall', 'ديوان التاجر'], hallD: ['Five pieces of each go on show and stay there. A full cabinet gives the whole town something, for good.', 'خمس قطع من كل صنف تنعرض وتبقى. وكل خزانة تكمل تعطي المدينة ميزة للأبد.'], hallPut: ['Put them on show', 'اعرضها'], hallFull: ['Complete', 'مكتملة'], treatsN: ['{0} of 30 small pleasures in town: joy +{1}', '{0} من 30 صنف متوفر بالمدينة: الفرحة +{1}'], shelfNeed: ['Still missing: {0}', 'ناقص: {0}'],
+};

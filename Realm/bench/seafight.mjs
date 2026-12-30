@@ -1,5 +1,5 @@
 // Eight ways to fight at sea. Run with node bench/seafight.mjs.
-import assert from 'assert/strict'; import { FORMS, FOEFORMS, foeForm, judgeForm, engage, SEAFIGHTWORDS as words } from '../src/seafight.js'; import { SKILLS } from '../src/skills.js';
+import assert from 'assert/strict'; import '../src/rules.js'; import { FORMS, FOEFORMS, foeForm, judgeForm, engage, SEAFIGHTWORDS as words } from '../src/seafight.js'; import { SKILLS } from '../src/skills.js';
 
 const forms = Object.keys(FORMS), N = 2000, pct = n => (100 * n).toFixed(1), pair = l => assert.ok(l?.length === 2 && l.every(s => typeof s === 'string' && s.trim()));
 const fleet = (form, n, kind = 'galley', hurt = 0) => ({ form, ships: Array.from({ length: n }, (_, id) => ({ id, kind, lv: 1, hurt })), archers: n * 2, marines: n * 2, oil: 1, soap: 1, drill: 1, towers: 0, shore: false, wind: 0 });

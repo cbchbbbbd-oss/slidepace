@@ -1,11 +1,11 @@
 // The war at sea since there are harbours. Without a harbour no large ship leaves the beach, and whoever comes finds an open shore. Fleets keep an order that has been learned, a battle says what decided it, the states over the sea grow while he does, and nobody sails without wages, bread and water.
 // All of it begins with one deed, `tide`: what had happened before stays as it was, on this device and on the other.
-import { SHIPS, STATES, ISLES, PORTS } from './seas.js'; import { CITIES, FOOD, GOODS, TROOPS } from './catalog.js';
+import { statesOf, fx } from './wide.js'; import { STATES2 } from './states2.js'; import { SHIPS, STATES, ISLES, PORTS } from './seas.js'; import { CITIES, FOOD, GOODS, TROOPS } from './catalog.js';
 import { ACT, clamp, sum, luck, knows, totals, coins, note, spend, worth, stock, foodIn, swift, free as standing } from './rules.js';
 import { SEA, of, fleet, moored, loseSome, tell, feel, sailing } from './sea.js'; import { kit, armOf, branchOf, stance, sailWay, leave, fought } from './army.js';
 import { boon } from './tribes.js'; import { scholars } from './house.js'; import * as B from './boats.js'; import { nearby } from './shores.js'; import { FORMS, foeForm, engage, judgeForm } from './seafight.js';
 
-const STATE = Object.keys(STATES); export const small = q => ['fish', 'scout'].includes(SHIPS[q.kind].cls);
+export const small = q => ['fish', 'scout'].includes(SHIPS[q.kind].cls);
 /** Has the new sea begun here? */
 export const tided = S => S.sea.since !== undefined;
 
@@ -40,7 +40,7 @@ export function ours(S, l, men, form, key, { home = false } = {}) {
   const X = [], put = (k, v) => { if (v !== 1) X.push([k, v]); }; put('craft', knows(S, 'marines') ? 1.1 : 1); put('hunger', S.hungry > 2 ? 0.9 : 1);
   return { form, ships: l.map(q => ({ id: q.id, kind: q.kind, lv: q.lv, hurt: q.hurt })), ...hands(S, men), oil: Math.floor(stock(S, 'oil') / 3), soap: Math.floor(stock(S, 'soap') / 3), drill: practice(S, form), towers: home ? havenOf(S).towers : 0, shore: home, wind: key ? Math.round((luck(key, 'breeze') * 2 - 1) * 100) / 100 : 0, more: X };
 }
-const FLEETS = { samar: ['galley', 'patrol', 'dhow'], bells: ['royal', 'galley', 'patrol', 'dhow'], ash: ['royal', 'fire', 'galley', 'patrol', 'dhow'], pirates: ['patrol', 'dhow'] };
+const FLEETS = { ...Object.fromEntries(Object.entries(STATES2).map(([k, s]) => [k, s.fleet])), samar: ['galley', 'patrol', 'dhow'], bells: ['royal', 'galley', 'patrol', 'dhow'], ash: ['royal', 'fire', 'galley', 'patrol', 'dhow'], pirates: ['patrol', 'dhow'] };
 /** Ships out of a number, the same on every device: large ones first, what is left over stands on their decks. */
 export function theirs(S, who, power, key, { form, caught = 1 } = {}) {
   const lv = 1 + Math.floor(tier(S, who) / 2), size = k => of({ kind: k, lv, hurt: 0 }).power, l = []; let left = power * 0.8;
@@ -81,12 +81,12 @@ const STEPS = [60, 150, 270, 420];
 /** 0 to 4: how much a state has built since the new sea began. Study is their time as well. */
 export const tier = (S, k) => S.sea.states[k]?.tier ?? 0;
 /** Where they lie at anchor: their first harbour, and every second step another one. */
-export const HARBOURS = { samar: ['sm_crown', 'sm_lamps', 'sm_fort'], bells: ['bl_quay', 'bl_pass', 'bl_pines'], ash: ['as_crown', 'as_shore', 'as_gate'] };
+export const HARBOURS = { ...Object.fromEntries(Object.entries(STATES2).map(([k, s]) => [k, s.ports])), samar: ['sm_crown', 'sm_lamps', 'sm_fort'], bells: ['bl_quay', 'bl_pass', 'bl_pines'], ash: ['as_crown', 'as_shore', 'as_gate'] };
 export const harboursOf = (S, k) => HARBOURS[k].slice(0, 1 + Math.floor(tier(S, k) / 2)).filter(id => !S.regions.get(id)?.own);
 /** So many warships a navy of that strength is, for the eye and for the scouts. */
 export const shipsOf = (S, k) => { const c = { patrol: 0, galley: 0, fire: 0, royal: 0 }; for (const q of theirs(S, k, S.sea.states[k].navy, 'navy' + k + tier(S, k)).ships) if (q.kind in c) c[q.kind]++; return Object.entries(c).filter(x => x[1]); };
 export const mostNavy = (S, k) => STATES[k].navy * (1.4 + 0.3 * tier(S, k));
-export function grow(S) { if (!tided(S)) return; const h = (S.studied - S.sea.since0) / 60; for (const k of STATE) { const x = S.sea.states[k], n = STEPS.filter(s => h >= s * { samar: 0.85, bells: 1, ash: 1.15 }[k]).length; if (x.fallen || n <= (x.tier ?? 0)) continue; x.tier = (x.tier ?? 0) + 1; x.navy = Math.min(mostNavy(S, k), x.navy + STATES[k].navy * 0.3); for (const id of Object.keys(ISLES[k])) { const r = S.regions.get(id); if (r && !r.own) { r.full = Math.round(r.full * 1.05); r.p = Math.round(r.p * 1.05); } } if (x.open !== null || x.seen) note(S, x.tier % 2 ? 'theirfleet' : 'theirport', k); } }
+export function grow(S) { if (!tided(S)) return; const h = (S.studied - S.sea.since0) / 60; for (const k of statesOf(S)) { const x = S.sea.states[k], n = STEPS.filter(s => h >= s * ({ samar: 0.85, bells: 1, ash: 1.15 }[k] ?? 1)).length; if (x.fallen || n <= (x.tier ?? 0)) continue; x.tier = (x.tier ?? 0) + 1; x.navy = Math.min(mostNavy(S, k), x.navy + STATES[k].navy * 0.3); for (const id of Object.keys(ISLES[k])) { const r = S.regions.get(id); if (r && !r.own) { r.full = Math.round(r.full * 1.05); r.p = Math.round(r.p * 1.05); } } if (x.open !== null || x.seen) note(S, x.tier % 2 ? 'theirfleet' : 'theirport', k); } }
 
 // MARK: wages, bread and water
 /** Water skins fill at the wells while he studies: so many at most, and so many in an hour. */
@@ -105,7 +105,7 @@ export function rations(S, n) { const o = {}; for (const [g] of FOOD.map(g => [g
 export const carries = (S, e, K) => { let food = 0; for (const [g, n] of Object.entries(e.food ?? {})) if (GOODS[g]?.[2] && Number.isFinite(n) && n > 0) food += Math.min(n, stock(S, g)) * GOODS[g][2]; return food + 0.5 >= K.food && (e.water ?? 0) >= K.water && skins(S) + 1e-6 >= (e.water ?? 0) && (e.pay ?? 0) >= K.coins; };
 export const load = (S, e) => { spend(S, { c: e.pay, g: Object.fromEntries(Object.entries(e.food ?? {}).filter(([g, n]) => GOODS[g]?.[2] && n > 0)) }); S.spent -= e.pay ?? 0; S.sea.skins = Math.max(0, skins(S) - (e.water ?? 0)); };
 /** A calm, or a storm: one voyage in four. Whoever has nothing to spare sells of his cargo for bread. */
-export const delayed = (S, id) => luck(id, 'calm') < 0.26;
+export const delayed = (S, id) => luck(id, 'calm') < 0.26 * fx(S, 'storm');
 /** What happens while h hours are studied. */
 export function drink(S, h) { if (tided(S)) S.sea.skins = Math.min(skinsMost(S), skins(S) + skinsRate(S) * h); }
 

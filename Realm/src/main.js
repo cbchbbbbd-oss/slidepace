@@ -1,4 +1,5 @@
 // The door between the page and the app that shows it. The app calls SPRealm.start(…), the page answers through SPHost.
+import './rules.js'; /* first: the rules and what belongs to them know each other, and this is the order in which that works */
 import { Realm } from './realm.js'; import { everyTap } from './tap.js';
 const post = m => { try { if (window.SPHost) window.SPHost.postMessage(m); else window.webkit?.messageHandlers?.realm?.postMessage(m); } catch { /* nobody listens */ } }; let R = null;
 window.SPRealm = { start(o = {}) { if (R) R.end(); const u = document.getElementById('ui'); u.replaceChildren(); document.getElementById('tags').replaceChildren(); document.getElementById('world').replaceChildren(); R = new Realm(document.getElementById('realm'), post, o.base ?? './'); window.SPRealm.now = R; return R.start(o).catch(e => post({ t: 'trouble', why: String(e?.stack ?? e).slice(0, 400) })); }, learn: d => R?.learn(d), merge: l => R?.merge(l), rest: () => R?.rest(), wake: () => R?.wake(), keys: px => R?.ui?.keys(px), lang: l => R?.speak(l) };

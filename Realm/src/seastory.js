@@ -1,6 +1,6 @@
 // The second story, told by the water: it begins when the first valley stands and runs beside the other one. Its marks are s0, s1 ... ; a device with the older version pays the same reward and shows nothing.
-import { STATES, SHIPS } from './seas.js'; import { yard } from './sea.js'; import { some } from './words.js';
-const STATE = Object.keys(STATES), G = (k, n = 1, o = {}) => ({ k, n, ...o }), states = (S, f) => STATE.filter(k => f(S.sea.states[k])).length, mine = x => x.fallen || x.pact === 'mine' || x.pact === 'vassal';
+import { SHIPS } from './seas.js'; import { yard } from './sea.js'; import { some } from './words.js';
+const G = (k, n = 1, o = {}) => ({ k, n, ...o }), states = (S, f) => Object.keys(S.sea.states).filter(k => f(S.sea.states[k])).length, mine = x => x.fallen || x.pact === 'mine' || x.pact === 'vassal';
 export const SEAGOAL = {
   yard: { n: S => yard(S), w: g => g.n > 1 ? ['Shipyard level ' + g.n, 'دار الصناعة مستوى ' + g.n] : ['Shipyard', 'دار الصناعة'], go: () => ['build', 'shipyard'] },
   hulls: { n: (S, g) => { let n = 0; for (const q of S.sea.ships.values()) if (!q.site && (!g.kind || q.kind === g.kind)) n++; return n; }, w: g => { const n = g.kind ? SHIPS[g.kind].n : ['Ships afloat', 'سفن على الماء']; return g.n > 1 ? [n[0] + ' × ' + g.n, n[1] + ' × ' + g.n] : n; }, go: () => ['sea', 'fleet'] },

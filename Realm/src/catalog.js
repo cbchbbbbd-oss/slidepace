@@ -1,7 +1,7 @@
 // Everything that can be had in the kingdom, with its price, what it needs and what it gives. All numbers of the game live here.
 // Coins: 10 = one hour of study, so one coin is six minutes of his life. m = minutes of study the builders need. Names: [English, Arabic].
 
-import { OVERSEAS } from './seas.js';
+import { OVERSEAS } from './seas.js'; import { WARES, TOWNS2 } from './wares.js';
 /** What study is worth. Everything he does outside the game pays; what the kingdom earns by itself stays small. */
 export const PAY = { hour: 10, straight: [[120, 0.35], [90, 0.25], [60, 0.15], [45, 0.10]], bell: 1, file: 4, files3: 3, files5: 6, task: 5, tasks: 5, week: 20, read: 1.5, book: 10, award: 15, committee: 40, streak: 0.3 };
 export const FIRST = '2026-12-01';
@@ -12,6 +12,7 @@ export const GOODS = {
   wood: [['Wood', 'خشب'], 0.05, 0], stone: [['Stone', 'حجر'], 0.06, 0], iron: [['Iron', 'حديد'], 0.18, 0], hides: [['Hides', 'جلود خام'], 0.1, 0], wool: [['Wool', 'صوف'], 0.1, 0], herbs: [['Herbs', 'أعشاب'], 0.09, 0], olives: [['Olives', 'زيتون'], 0.07, 0],
   planks: [['Planks', 'ألواح'], 0.12, 0], tools: [['Tools', 'أدوات'], 0.4, 0], leather: [['Leather', 'جلد مدبوغ'], 0.26, 0], cloth: [['Cloth', 'قماش'], 0.28, 0], pottery: [['Pottery', 'فخار'], 0.2, 0], bows: [['Bows', 'أقواس'], 0.4, 0], arms: [['Weapons', 'أسلحة'], 0.55, 0], armour: [['Armour', 'دروع'], 0.9, 0], saddles: [['Saddles', 'سروج'], 1, 0], oil: [['Oil', 'زيت'], 0.26, 0], medicine: [['Medicine', 'دواء'], 0.4, 0], books: [['Books', 'كتب'], 1.2, 0],
   spice: [['Spices', 'بهارات'], 0.9, 0], silk: [['Silk', 'حرير'], 1.4, 0], marble: [['Marble', 'رخام'], 0.8, 0], gold: [['Gold', 'ذهب'], 3, 0], pearls: [['Pearls', 'لؤلؤ'], 2.2, 0], salt: [['Salt', 'ملح'], 0.3, 0],
+  ...WARES,
 };
 export const RARE = ['spice', 'silk', 'marble', 'gold', 'pearls', 'salt'], FOOD = Object.keys(GOODS).filter(g => GOODS[g][2] > 0);
 
@@ -143,4 +144,4 @@ export const SCOUTING = [0, 12, 16, 24, 30, 36, 48, 48, 48, 48], MARCHING = [0, 
 export const FIELD = { forest: [1.2, 1, 0.6, 0.7], steppe: [1, 1.1, 1.35, 1], coast: [1.1, 1.15, 0.9, 0.8], snow: [1.15, 0.9, 0.7, 0.9], desert: [0.85, 1, 1.25, 0.9], marsh: [1, 1.15, 0.5, 0.5], fire: [1, 0.9, 0.9, 1.25] }, ARM = { club: 0, spear: 0, sword: 0, marine: 0, archer: 1, marksman: 1, rider: 2, ridebow: 2, knight: 2, catapult: 3 };
 
 /** Where his own traders ride to: what is cheap there, how many hours the way takes: by the clock, and shorter when he studies. */
-export const CITIES = { Tunis: { g: ['salt', 'pottery', 'olives'], h: 8 }, Fas: { g: ['leather', 'saddles', 'books'], h: 12 }, Qurtuba: { g: ['oil', 'cloth', 'books'], h: 12 }, Damas: { g: ['silk', 'arms', 'medicine'], h: 18 }, Venezia: { g: ['armour', 'tools', 'cloth'], h: 18 }, Basra: { g: ['pearls', 'spice', 'salt'], h: 24 }, Zanzibar: { g: ['spice', 'gold', 'pearls'], h: 30 }, Samarqand: { g: ['silk', 'gold', 'books'], h: 30 } };
+export const CITIES = { Tunis: { g: ['salt', 'pottery', 'olives'], h: 8 }, Fas: { g: ['leather', 'saddles', 'books'], h: 12 }, Qurtuba: { g: ['oil', 'cloth', 'books'], h: 12 }, Damas: { g: ['silk', 'arms', 'medicine'], h: 18 }, Venezia: { g: ['armour', 'tools', 'cloth'], h: 18 }, Basra: { g: ['pearls', 'spice', 'salt'], h: 24 }, Zanzibar: { g: ['spice', 'gold', 'pearls'], h: 30 }, Samarqand: { g: ['silk', 'gold', 'books'], h: 30 }, ...Object.fromEntries(Object.entries(TOWNS2).map(([k, c]) => [k, { g: c.g, h: c.h }])) };
