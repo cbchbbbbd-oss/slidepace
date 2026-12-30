@@ -1,5 +1,5 @@
 // The people of a siege: bowmen up on the walls, on both sides; whoever comes out under a white flag; and two who fight it out between the lines.
-import * as THREE from 'three'; import { at } from './city.js';
+import * as THREE from 'three'; import { at } from './city.js'; import { clothe, peopleOf } from './dress.js';
 const hyp = Math.hypot, WHITE = [9, new THREE.Color(0.86, 0.84, 0.78)], bow = a => a.trade === 'archer' || a.trade === 'marksman' || a.trade === 'ridebow', BLOWS = ['strike', 'parry', 'slash', 'thrust', 'cut'];
 /** How high one stands: on the stones of a wall, on the roof of a gate, on the ground behind a fence of posts. */
 const HIGH = { wall: 5, ironwall: 5, gate: 8 };
@@ -12,7 +12,7 @@ export function stands(items, to, most = 24, reach = 1e9) {
 /** They stand up there: `n` of them, the first on the gate. Fewer than before: the last ones go. */
 export function defend(L, p, n, dye) {
   const key = p ? p.id + '|' + p.key : null; if (key !== L.wallKey) { L.wallKey = key; L.wall = []; L.posts0 = p ? stands(p.items, [p.x + Math.sin(p.a) * 400, p.z + Math.cos(p.a) * 400], 40).filter(s => Math.cos(Math.atan2(s[0] - p.x, s[1] - p.z) - p.a) > 0.1).slice(0, 22) : []; } if (!p) return; n = Math.min(n, L.posts0.length);
-  for (let k = L.wall.length; k < n; k++) { const s = L.posts0[k], a = L.born('wm' + p.id + k, 'archer', 0.35); a.g = { ...a.g, dyes: dye.slice(0, 3) }; a.foe = true; a.post = s; a.nr = k; a.p = { id: a.id, trade: 'archer' }; a.x = s[0]; a.z = s[1]; a.y0 = s[2]; a.y = L.land.at(s[0], s[1]) + s[2]; a.yaw = s[3]; a.wait = a.seed; L.wall.push(a); } if (L.wall.length > n && !L.fight) for (const a of L.wall.splice(n)) L.gone(a); }
+  for (let k = L.wall.length; k < n; k++) { const s = L.posts0[k], a = L.born('wm' + p.id + k, 'archer', 0.35); a.g = { ...a.g, dyes: dye.slice(0, 3) }; { const w = peopleOf(p.id); if (w) a.g = clothe(a.g, a.id, w, true, dye); } a.foe = true; a.post = s; a.nr = k; a.p = { id: a.id, trade: 'archer' }; a.x = s[0]; a.z = s[1]; a.y0 = s[2]; a.y = L.land.at(s[0], s[1]) + s[2]; a.yaw = s[3]; a.wait = a.seed; L.wall.push(a); } if (L.wall.length > n && !L.fight) for (const a of L.wall.splice(n)) L.gone(a); }
 /** One picture further up there. */
 export function onPost(L, a) { const [x, z, y, turn] = a.post, h = L.clock, dark = h > 18.8 || h < 5.6, r = L.roll(a), quiet = !L.fight && !L.alarm; a.turns++; a.hidden = false; L.go(a, { x, z, y, jump: true, turn: turn + (r - 0.5) * 0.5, clip: dark ? (a.nr % 4 === 0 ? 'torch' : r < 0.5 ? 'scan' : 'lean') : quiet || r > 0.8 ? 'scan' : 'shoot', stay: 4 + 6 * r }, 'watch'); a.path = [[x, z, 0]]; a.k = 0; }
 /** Arrows from up there and back again. While they only lie there it is one now and then; in a battle it is rain. */

@@ -29,6 +29,8 @@ export const WISHES = {
 /** His marriages: the one with a house over the sea that was there before, and those that came after. Never more than four. */
 export const FOUR = 4, wives = S => { const k = S.sea.wed.king; return [...(k ? [{ id: 'first', to: k, who: S.sea.states[k].kin.theirs, s: S.sea.states[k].kin.s }] : []), ...S.house.wives]; };
 const houseOf = to => STATES[to] ?? TRIBES[to];
+/** The painted face of somebody one may marry; the tribe of Suhail had his name first. */
+export const portrait = id => [...Object.values(STATES), ...Object.values(TRIBES)].some(q => q.match?.some(x => x.id === id)) ? 'p-' + (id === 'suhail' ? 'suhail2' : id) : null;
 export const person = (to, who) => houseOf(to)?.match.find(x => x.id === who) ?? null;
 /** Minutes of study from the cradle to the day on which nobody can tell them what to do any more; without a teacher they stay twelve. */
 export const GROWN = 120 * 60, ADULT = 22, SCHOOL = 12 / ADULT * GROWN, BIRTHS = [60 * 60, 150 * 60];

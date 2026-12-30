@@ -1,5 +1,5 @@
 // The ruler in his own valley: he leaves the palace in the morning, looks at the ranks, goes to the market, prays, hears people in front of his house, and two of his soldiers go with him, one of them with the flag. His children play in the yard.
-import { wear } from './folk.js'; import { body, DRESS, garb } from './life.js'; import { TROOPS } from './catalog.js'; import { family, ADULT } from './house.js'; import { at } from './city.js';
+import { wear } from './folk.js'; import { body, DRESS, garb } from './life.js'; import { TROOPS } from './catalog.js'; import { family, ADULT } from './house.js'; import { at } from './city.js'; import { FOLKS, SENDER, clothe } from './dress.js';
 const TAU = Math.PI * 2;
 /** The four ways he may dress, in the order of LOOKS in house.js; the last two numbers of the dyes are cloth and coat. */
 const ROBES = [{ wear: ['turban', 'beard', 'robe', 'coat'], dyes: [14, 14] }, { wear: ['ghutra', 'beard', 'coat', 'sword'], dyes: [7, 14] }, { wear: ['helmet', 'beard', 'mail', 'tabard', 'coat', 'sword'], dyes: [8, 8] }, { wear: ['turban', 'beard', 'robe'], dyes: [14, 14], book: true }];
@@ -10,7 +10,7 @@ const TRIBAL = { sanobar: 12, jabal: 11, rih: 2, qasab: 6, lulu: 4, ramla: 10, s
 const SPECIAL = { engineer: [['cap', 'beard', 'vest', 'apron', 'hammer'], 7], sapper: [['turban', 'beard', 'apron', 'pick'], 7], naphtha: [['turban', 'beard', 'apron', 'lantern'], 3], pine: [['cap', 'beard', 'vest', 'bow'], 12], fen: [['straw', 'beard', 'vest', 'bow'], 6], reef: [['cap', 'beard', 'vest', 'sword', 'shield'], 4], crag: [['turban', 'beard', 'mail', 'coat', 'spear', 'shield'], 11], mare: [['ghutra', 'beard', 'coat', 'bow'], 2], lancer: [['ghutra', 'beard', 'coat', 'spear'], 10] };
 const ARMS = ['spear', 'sword', 'shield', 'bow', 'hammer', 'pick', 'lantern'];
 /** A soldier in the colours he fights for: his ruler's, or those of the tribe that sent him. */
-export function uniform(p, g, own) { const q = SPECIAL[p?.unit], c = TRIBAL[p?.from] ?? (q ? q[1] : null); if (c === null) return { ...g, dyes: own }; const out = { ...g, dyes: q ? [own[2], c, c] : [own[0], own[1], c] }; if (q) { out.mask = wear(...q[0]); out.bare = wear(...q[0].filter(k => !ARMS.includes(k))); } return out; }
+export function uniform(p, g, own) { const q = SPECIAL[p?.unit], people = p?.from in FOLKS ? p.from : SENDER[p?.unit]; if (people && FOLKS[people]) { const held = q ? { mask: wear(...q[0].filter(k => ARMS.includes(k))), bare: 0 } : null, out = clothe({ ...g, dyes: own, ...held }, p.id, people, true, own); return { ...out, dyes: [own[0], own[1], own[2], out.dyes[3]] }; } const c = TRIBAL[p?.from] ?? (q ? q[1] : null); if (c === null) return { ...g, dyes: own }; const out = { ...g, dyes: q ? [own[2], c, c] : [own[0], own[1], c] }; if (q) { out.mask = wear(...q[0]); out.bare = wear(...q[0].filter(k => !ARMS.includes(k))); } return out; }
 /** Who lives in the palace: called whenever the kingdom has changed. */
 export function court(life) {
   const S = life.S, p = [...life.city.items.values()].find(i => i.kind === 'palace' && !(i.t.site && (i.t.level === 1 || i.t.whole))); if (!p || !S.house) { life.court = []; return; }

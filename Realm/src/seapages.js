@@ -77,7 +77,7 @@ export const SeaPages = {
   // ---- the house of the ruler
   kinName(id) { return id === 'king' ? t('you') : id === 'sultan' ? nm(H.TITLES[this.R.S.house.title]) : nm(H.relative(this.R.S, id)?.n); },
   /** The face of one of the house, or of a match: a young one as they run in the streets, later a grown man or woman. */
-  likeness(p, cls = 'pf') { const trade = p.age < H.ADULT ? 'child' : p.sex === 'f' ? 'merchant' : (p.pic ?? H.CALLINGS[p.calling]?.pic ?? 'p-merchant').slice(2), id = Array.from({ length: 24 }, (_, i) => p.id + '-' + i).find(x => (garb(x, trade).kind === 'woman') === (p.sex === 'f')) ?? p.id, c = this.bust({ id, trade }); c.className = cls; return c; },
+  likeness(p, cls = 'pf') { const own = H.portrait(p.id); if (own) return im(own, cls); const trade = p.age < H.ADULT ? 'child' : p.sex === 'f' ? 'merchant' : (p.pic ?? H.CALLINGS[p.calling]?.pic ?? 'p-merchant').slice(2), id = Array.from({ length: 24 }, (_, i) => p.id + '-' + i).find(x => (garb(x, trade).kind === 'woman') === (p.sex === 'f')) ?? p.id, c = this.bust({ id, trade }); c.className = cls; return c; },
   bride(to, who, cls = 'pf') { const w = STATES[to]?.who; return w?.pic === who ? im(w.stand, cls) : this.likeness(H.person(to, who), cls); },
   /** Why somebody cannot be asked now. */
   whyAsk(l) { return ['greet', 'runs', 'far'].includes(l[0]) ? t('s_' + l[0]) : l[0] === 'skill' ? t('l_skill', nm(skill(l[1]).n)) : t('s_' + l[0], l[1]); },

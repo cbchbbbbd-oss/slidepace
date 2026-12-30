@@ -3,7 +3,8 @@ export const WIDEWORDS = {
   // MARK: news
   c_wide: ['Travellers bring news: there are thirty tribes and ten states in the world', 'المسافرين جابوا خبر: في الدنيا 30 قبيلة و10 دول'], c_tale: ['{0}: a part of their story is told', '{0}: خلص جزء من حكايتهم'], c_taleend: ['{0}: you know their whole story now', '{0}: صرت تعرف حكايتهم كاملة'], c_shelf: ['{0} is complete', 'اكتملت {0}'],
   // MARK: tribes
-  tribesD2: ['Thirty tribes, near and far. They come closer with your hours and with your army, one after the other. Each has a story of its own, a gift, and something it is afraid of.', '30 قبيلة، قريبة وبعيدة. تقرب لك وحدة وحدة مع ساعاتك وقوة جيشك. وكل وحدة لها حكاية وهدية وشي تخاف منه.'],
+  tribesD2: ['Peoples from the whole world, near and far. They come closer with your hours and with your army, one after the other. Each has a story of its own, a gift, and something it is afraid of.', 'شعوب من كل العالم، قريبة وبعيدة. تقرب لك وحدة وحدة مع ساعاتك وقوة جيشك. وكل وحدة لها حكاية وهدية وشي تخاف منه.'],
+  isleP: ['{0} peoples live there', 'يسكنها {0} شعوب'], beyond: ['Beyond the edge of the map', 'ورا حدود الخريطة'], beyondD: ['{0} peoples nobody here has heard of', '{0} شعب ما أحد عندنا سمع عنهم'],
   tgOurs: ['Under your flag', 'تحت علمك'], tgKnown: ['You know each other', 'تعرفون بعض'], tgNext: ['Keeping their distance', 'لسه بعيدين عنك'], tgFar: ['Not found yet', 'ما لقيتهم للحين'],
   shyS: ['Come closer after {0} more hours of study', 'يقربون بعد {0} ساعة مذاكرة'], shyF: ['Come closer when your army attacks with {0}', 'يقربون لما يصير هجوم جيشك {0}'], shyB: ['{0} more hours of study, and an army that attacks with {1}', 'باقي {0} ساعة مذاكرة، وجيش هجومه {1}'],
   shyT: ['They are watching you from afar', 'يراقبونك من بعيد'], shyD: ['Nobody opens the door to a stranger. Study, train your men, and they will send somebody.', 'محد يفتح الباب لغريب. ذاكر ودرّب جنودك، وهم بيرسلون لك.'],
