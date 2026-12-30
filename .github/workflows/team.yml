@@ -17,7 +17,10 @@ jobs:
           New-Item -ItemType Directory -Force C:\workspace\SlidePace\team | Out-Null
           Copy-Item team.mjs C:\workspace\SlidePace\team\
           cd C:\workspace\SlidePace
+          git init -q repo
+          'ref: refs/heads/.invalid' | Set-Content -Encoding ascii repo\.git\HEAD
           node team/team.mjs setup
+          Get-ChildItem -Name
           echo "setup ended with $LASTEXITCODE (sign-ins are missing here, so 1 is right)"
           git -C repo log -1 --format="%H on %D"
           git -C repo status --short | Select-Object -First 5

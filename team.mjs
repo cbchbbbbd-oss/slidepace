@@ -338,10 +338,17 @@ function doctor() {
 }
 const live = (cmd, args, opt = {}) => { const r = spawnSync(cmd, args, { stdio: 'inherit', ...opt }); if (r.error) stop(r.error.message); return r.status }
 function setup() {
-  if (!fs.existsSync(path.join(REPO, '.git'))) {
-    say('Getting the code…')
-    if (live('git', ['clone', '-q', '-c', 'core.longpaths=true', '--no-checkout', '--branch', FROM, URL_REPO, REPO])) stop('the code could not be downloaded')
-    git(['switch', '-q', '-c', WORK, '--no-track', START])
+  // one branch only: the whole history with its test pictures is 1.9 GB, this is about 70 MB.
+  // It is made next to repo/ and moved in when complete, so a broken download is never taken for the code.
+  if (!fs.existsSync(path.join(REPO, '.git')) || git(['rev-parse', '-q', '--verify', WORK], REPO, true).status) {
+    const at = Date.now().toString(36), fresh = path.join(ROOT, 'repo-new-' + at)
+    say('Getting the code (about 70 MB)…')
+    if (live('git', ['clone', '-q', '-c', 'core.longpaths=true', '--no-checkout', '--single-branch', '--branch', FROM, URL_REPO, fresh])) stop('the code could not be downloaded')
+    git(['switch', '-q', '-c', WORK, '--no-track', START], fresh)
+    try {
+      if (fs.existsSync(REPO)) fs.renameSync(REPO, path.join(ROOT, 'repo-unfinished-' + at))
+      fs.renameSync(fresh, REPO)
+    } catch { stop(`the new code is complete in ${path.basename(fresh)}, but repo/ is still in use by the old download. End that git process, then run setup again.`) }
   }
   if (!helper('astra')) {
     say('Installing Codex (OpenAI)…'); fs.mkdirSync(TOOLS, { recursive: true })
