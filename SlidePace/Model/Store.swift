@@ -553,7 +553,7 @@ final class Store: ObservableObject {
     func files(for subjectID: UUID) -> [FileTotal] {
         struct Acc { var secs = 0.0; var slides = 0; var laps = 0.0; var last = Date.distantPast; var pages = 0; var pagedSecs = 0.0; var count = 0 }
         var map: [String: Acc] = [:]
-        for s in sessions where s.subjectID == subjectID {
+        for s in StudySession.withWords(sessions) where s.subjectID == subjectID {
             let shares = s.shares
             for part in shares {
                 let key = part.name.isEmpty ? Lang.t("Untitled") : part.name
@@ -581,10 +581,18 @@ final class Store: ObservableObject {
             guard pages >= 3 else { return nil }
             return paged.reduce(0) { $0 + $1.1 } / Double(pages)
         }
-        let shares = sessions.filter { $0.subjectID == subjectID }.flatMap(\.shares)
+        let shares = StudySession.withWords(sessions).filter { $0.subjectID == subjectID }.flatMap(\.shares)
         if let file, !file.isEmpty, let r = rate(shares.filter { $0.name == file }) { return r }
         return rate(shares)
     }
+
+    /// Who gives each lecture, by the timetables of every committee so far.
+    var teachers: [String: String] {
+        var out: [String: String] = [:]
+        for p in lessons where !p.dropped { if let who = p.lecturer, !who.isEmpty { out[PaceModel.key(p.subjectID, p.name)] = who.lowercased() } }
+        return out
+    }
+    func teacherOf(_ file: String, subjectID: UUID) -> String { teachers[PaceModel.key(subjectID, file)] ?? "" }
 
     func estimate(pages: Int, subjectID: UUID, file: String?) -> Double? {
         guard pages > 0, let r = secondsPerPage(subjectID: subjectID, file: file) else { return nil }
@@ -600,7 +608,9 @@ final class Store: ObservableObject {
     /// Slides of a file already done in earlier sessions.
     func pagesDone(of name: String, subjectID: UUID) -> Int {
         sessions.filter { $0.subjectID == subjectID && $0.source != .forest }.reduce(0) { sum, s in
-            s.parts == nil ? sum + (s.fileName.caseInsensitiveCompare(name) == .orderedSame ? s.pagesDone ?? 0 : 0) : sum + (s.share(of: name)?.pages ?? 0)
+            // a word that takes slides back counts as well
+            if s.about != nil, let p = s.parts { return sum + p.filter { Store.same($0.name, name) }.reduce(0) { $0 + ($1.done ?? 0) } }
+            return s.parts == nil ? sum + (s.fileName.caseInsensitiveCompare(name) == .orderedSame ? s.pagesDone ?? 0 : 0) : sum + (s.share(of: name)?.pages ?? 0)
         }
     }
 

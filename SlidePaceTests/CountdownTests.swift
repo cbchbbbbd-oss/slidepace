@@ -473,9 +473,167 @@ final class CountdownTests: XCTestCase {
         t.advance(3600); c.engine.tick()
         XCTAssertTrue(c.engine.isComplete)
         await SessionActions.more?()
-        XCTAssertFalse(c.engine.isComplete); XCTAssertFalse(c.engine.isPaused); XCTAssertEqual(c.engine.target, 4500, accuracy: 0.01)
-        t.advance(900); c.engine.tick()
-        XCTAssertTrue(c.engine.isComplete); XCTAssertEqual(c.engine.activeSeconds, 4500, accuracy: 0.01)
-        c.end(syncAfter: false)
+        XCTAssertEqual(store.sessions.map(\.activeSeconds), [3600], "the hour is written down first")
+        XCTAssertFalse(c.engine.isComplete); XCTAssertFalse(c.engine.isPaused); XCTAssertEqual(c.engine.target, 900, accuracy: 0.01)
+        t.advance(900); c.tick()
+        XCTAssertEqual(store.sessions.map(\.activeSeconds), [900, 3600], "a sitting of its own, beside the first")
+        XCTAssertEqual(store.sessions[0].startedAt, store.sessions[1].endedAt)
+        c.leave()
+    }
+
+    // MARK: The time is up
+
+    func countdown(_ minutes: Int = 60, of s: Subject? = nil, parts: [StudyPart] = [], pomodoro: Pomodoro? = nil, time: FakeTime) -> SessionController {
+        SessionController(subject: s ?? subject, mode: .countdown, countdown: minutes * 60, parts: parts, pomodoro: pomodoro, store: store, settings: settings, sound: SoundPlayer(), time: time, startTimer: false)
+    }
+
+    func testTheBellWritesItDownWithoutATouchAndNothingGoesOn() throws {
+        let t = FakeTime(), began = t.now(), c = countdown(parts: [StudyPart(name: "Neoplasia", pages: 40)], time: t)
+        t.advance(3590); c.tick()
+        XCTAssertEqual(store.sessions.count, 0); XCTAssertFalse(c.ends)
+        t.advance(25); c.tick()
+        let s = try XCTUnwrap(store.sessions.first, "nobody pressed anything, and there it is")
+        XCTAssertEqual(s.activeSeconds, 3600); XCTAssertEqual(s.startedAt, began); XCTAssertEqual(s.endedAt, began.addingTimeInterval(3600)); XCTAssertEqual(s.fileName, "Neoplasia"); XCTAssertTrue(s.finishedCountdown)
+        XCTAssertTrue(c.ends); XCTAssertEqual(c.banked?.records, [s])
+        XCTAssertNil(Store(directory: dir, exportURL: nil).resumable, "there is nothing left to pick up")
+        // neither the time nor the button of the floating window sets the clock going again
+        t.advance(5000); c.tick(); c.togglePause(); c.floating.handleWindowPlayPause(); c.tick()
+        XCTAssertEqual(c.engine.activeSeconds, 3600); XCTAssertTrue(c.engine.isComplete); XCTAssertEqual(c.today, c.todayBefore + 3600, accuracy: 0.01)
+        XCTAssertFalse(c.canDiscard); c.discard()
+        XCTAssertEqual(store.sessions, [s])
+        c.leave()
+        XCTAssertTrue(c.isOver); XCTAssertNil(SessionController.current); XCTAssertEqual(store.sessions, [s])
+    }
+
+    func testGoingOnIsHisOwnWordAndASittingOfItsOwn() throws {
+        let t = FakeTime(), c = countdown(25, parts: [StudyPart(name: "A", pages: 20), StudyPart(name: "B", pages: 10)], time: t)
+        t.advance(600); c.tally(to: 5)
+        t.advance(900); c.tick()
+        let first = try XCTUnwrap(store.sessions.first)
+        t.advance(300)
+        c.more()
+        XCTAssertTrue(c.engine.isStopwatch, "without an end"); XCTAssertFalse(c.ends); XCTAssertEqual(c.engine.activeSeconds, 0, accuracy: 0.01)
+        XCTAssertEqual(c.today, c.todayBefore + 1500, accuracy: 0.01, "today goes on from where it was")
+        XCTAssertEqual(c.parts.map(\.pages), [15, 10], "what was done is behind him"); XCTAssertEqual(c.parts.map(\.done), [nil, nil])
+        t.advance(700)
+        let second = c.end(syncAfter: false)
+        XCTAssertEqual(second.activeSeconds, 700, accuracy: 0.01); XCTAssertEqual(store.sessions, [second, first], "the first one is as it was")
+        // for so many minutes, as often as he wants; three hours are the most a countdown has
+        let d = countdown(25, time: t)
+        t.advance(1500); d.tick(); d.extendCountdown(minutes: 30)
+        XCTAssertTrue(d.engine.isCountdown); XCTAssertEqual(d.engine.target, 1800)
+        t.advance(1800); d.tick(); d.more(minutes: 999)
+        XCTAssertEqual(d.engine.target, 180 * 60); XCTAssertEqual(store.sessions.prefix(2).map(\.activeSeconds), [1800, 1500])
+        d.discard()
+        XCTAssertEqual(store.sessions.count, 4)
+        // before the bell more minutes still make the same countdown longer
+        let e = countdown(25, time: t)
+        t.advance(600); e.extendCountdown(minutes: 5)
+        XCTAssertEqual(e.engine.target, 1800); XCTAssertEqual(store.sessions.count, 4)
+        e.end(syncAfter: false)
+    }
+
+    func testStudyWithoutASubjectWaitsTwoMinutesForItsName() {
+        let g = store.generalSubject(), t = FakeTime(), c = countdown(25, of: g, time: t)
+        t.advance(1500); c.tick()
+        XCTAssertTrue(c.ends); XCTAssertTrue(c.wantsSubject); XCTAssertEqual(store.sessions.count, 0)
+        t.advance(100); c.tick()
+        XCTAssertNil(c.banked, "he can still say what it was")
+        XCTAssertTrue(c.bank(subject))
+        XCTAssertEqual(store.sessions.map(\.subjectName), ["Pathology"]); XCTAssertEqual(store.sessions[0].subjectID, subject.id); XCTAssertEqual(store.sessions[0].activeSeconds, 1500)
+        c.leave()
+        // he says nothing: then it is written down as it is
+        let d = countdown(25, of: g, time: t)
+        t.advance(1500); d.tick(); t.advance(121); d.tick()
+        XCTAssertEqual(store.sessions.count, 2); XCTAssertEqual(store.sessions[0].subjectID, Subject.generalID); XCTAssertEqual(store.sessions[0].activeSeconds, 1500)
+        d.leave()
+        // he leaves at once: it is not lost
+        let e = countdown(25, of: g, time: t)
+        t.advance(1500); e.tick(); e.leave()
+        XCTAssertEqual(store.sessions.count, 3)
+    }
+
+    func testATimeThatRanOutWhileTheAppWasClosedIsWrittenDownOnce() throws {
+        let t = FakeTime()
+        t.advance(0.7)          // the safety copy keeps whole seconds only
+        let c = countdown(parts: [StudyPart(name: "Neoplasia", pages: 40)], time: t)
+        t.advance(600); c.tally(to: 7)
+        let live = dir.appendingPathComponent("live.json"), copy = try Data(contentsOf: live)
+        t.advance(9000)
+        func reopen() throws -> (Store, SessionController) {
+            let s = Store(directory: dir, exportURL: nil)
+            return (s, SessionController(resuming: try XCTUnwrap(s.resumable), store: s, settings: settings, sound: SoundPlayer(), time: t, startTimer: false))
+        }
+        let (again, d) = try reopen()
+        XCTAssertEqual(again.sessions.count, 1, "written down at the next start, without a touch")
+        let s = again.sessions[0]
+        XCTAssertEqual(s.activeSeconds, 3600); XCTAssertEqual(s.pagesDone, 7); XCTAssertEqual(s.endedAt.timeIntervalSince(s.startedAt), 3600, accuracy: 1.1, "it ended at its bell, not when the app was opened")
+        XCTAssertNotNil(d.banked); XCTAssertNil(Store(directory: dir, exportURL: nil).resumable)
+        // closed once more before it could say that it is written down
+        try copy.write(to: live)
+        let (third, e) = try reopen()
+        XCTAssertEqual(third.sessions.map(\.id), [s.id], "it stands there already"); XCTAssertEqual(e.banked?.records.map(\.id), [s.id])
+        e.leave()
+        // and the clock that was never closed gives it the same name
+        c.tick()
+        XCTAssertEqual(store.sessions.map(\.id), [s.id])
+        XCTAssertEqual(Store(directory: dir, exportURL: nil).sessions.count, 1)
+    }
+
+    func testTwoDevicesThatSawTheSameEndWriteItOnce() throws {
+        let other = store.addSubject(name: "Physiology", colorIndex: 5, secondsPerSlide: 300)
+        let t = FakeTime(), c = countdown(90, parts: [StudyPart(name: "A", pages: 20)], time: t)
+        t.advance(1800); c.turn(to: StudyPart(name: "P"), of: other)
+        let snap = try XCTUnwrap(Store(directory: dir, exportURL: nil).resumable)
+        t.advance(9000)
+        let both = ["one", "two"].map { Store(directory: dir.appendingPathComponent($0), exportURL: nil) }
+        for s in both { SessionController(resuming: snap, store: s, settings: settings, sound: SoundPlayer(), time: t, startTimer: false).leave() }
+        XCTAssertEqual(both.map { $0.sessions.map(\.activeSeconds) }, [[3600, 1800], [3600, 1800]], "each subject its own time")
+        both[0].merge(try Store.decodeBackup(both[1].backupData(settings: [:])))
+        XCTAssertEqual(both[0].sessions.count, 2); XCTAssertEqual(both[0].seconds(in: nil), 5400, accuracy: 0.01)
+        _ = c
+    }
+
+    func testOnlyTheLastRoundIsWrittenDownByItself() {
+        let t = FakeTime(), c = countdown(parts: [StudyPart(name: "A", pages: 20)], pomodoro: Pomodoro(focus: 1500, rest: 300, rounds: 2), time: t)
+        t.advance(1500); c.tick()
+        XCTAssertNotNil(c.rest); XCTAssertFalse(c.ends); XCTAssertNil(c.banked); XCTAssertEqual(store.sessions.count, 0, "with a round still to come the break is as it was")
+        t.advance(300); c.tick()
+        XCTAssertEqual(c.round, 2); XCTAssertEqual(store.sessions.count, 1)
+        t.advance(1500); c.tick()
+        XCTAssertNil(c.rest); XCTAssertTrue(c.ends); XCTAssertEqual(store.sessions.map(\.activeSeconds), [1500, 1500])
+        c.more(minutes: 5)
+        t.advance(300); c.tick()
+        XCTAssertNil(c.pomodoro); XCTAssertNil(c.rest, "five more minutes are no round"); XCTAssertEqual(store.sessions.map(\.activeSeconds), [300, 1500, 1500])
+        c.leave()
+    }
+
+    func testABookAStopwatchAndTheTimeBeyondTheBellStayAsTheyWere() {
+        let t = FakeTime(), c = SessionController(reading: Book(title: "The Island"), countdown: 1800, store: store, settings: settings, sound: SoundPlayer(), time: t, startTimer: false)
+        t.advance(1800); c.tick()
+        XCTAssertTrue(c.engine.isComplete); XCTAssertFalse(c.ends); XCTAssertNil(c.banked); XCTAssertEqual(store.readings, [], "the page still has to be said")
+        XCTAssertFalse(c.canTally)
+        c.extendCountdown(minutes: 15)
+        XCTAssertEqual(c.engine.target, 2700, "the same clock goes on")
+        t.advance(900); c.tick(); c.endReading(page: 30, syncAfter: false)
+        XCTAssertEqual(store.readings.map(\.seconds), [2700]); XCTAssertEqual(store.sessions, [])
+        let d = SessionController(subject: subject, mode: .stopwatch, store: store, settings: settings, sound: SoundPlayer(), time: t, startTimer: false)
+        t.advance(9000); d.tick()
+        XCTAssertFalse(d.ends); XCTAssertEqual(store.sessions, [])
+        XCTAssertEqual(d.end(syncAfter: false).activeSeconds, 9000, accuracy: 0.01)
+        let f = PaceModel.Forecast(seconds: 1200, low: 1000, high: 1500, slides: 10, learned: 0, seen: 0)
+        let e = SessionController(subject: subject, mode: .countdown, countdown: 1200, parts: [StudyPart(name: "A", pages: 10)], forecast: f, goesPast: true, store: store, settings: settings, sound: SoundPlayer(), time: t, startTimer: false)
+        t.advance(1500); e.tick()
+        XCTAssertTrue(e.engine.isPast); XCTAssertFalse(e.ends); XCTAssertEqual(store.sessions.count, 1)
+        e.end(syncAfter: false)
+    }
+
+    func testTheWordsAtTheBellSayThatItIsSaved() {
+        let bell = Pomodoro.Bell(date: Date(), kind: .end, round: 1)
+        XCTAssertEqual(SessionController.words(for: bell, plan: nil, length: 3600).body, "Your time is up, and it is saved. Go on only if you want to.")
+        let aim = PrayerAim(call: PrayerCall(kind: .asr, day: "2026-12-28", at: Date()), early: 0)
+        XCTAssertEqual(SessionController.words(for: bell, plan: nil, length: 3600, aim: aim).body, "You studied 1h. It is saved.")
+        XCTAssertEqual(SessionController.words(for: bell, plan: nil, length: 3600, reading: true).body, "Your reading time is over. Which page did you get to?")
+        XCTAssertEqual(SessionCardCenter.words["save"], "Saved"); XCTAssertEqual(SessionCardCenter.words(reading: true)["save"], "Save it")
     }
 }

@@ -10,6 +10,8 @@ struct NowBar: View {
     @ObservedObject var engine: SessionEngine
     var tint: Color
     let compact: Bool
+    /// The slides are counted in this line too, where there is room for it.
+    var counts = false
     let onFinish: () -> Void
     let onChange: () -> Void
     @Environment(\.theme) private var theme
@@ -27,6 +29,7 @@ struct NowBar: View {
                     .accessibilityIdentifier("nowTime")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            if counts { SlideStepper(controller: controller, engine: engine, tint: tint) }
             if let now, !now.finished {
                 button("Finished", "checkmark", strong: true, action: onFinish).accessibilityIdentifier("nowFinished")
                 button("Change", "arrow.left.arrow.right", strong: false, action: onChange).accessibilityIdentifier("nowChange")
@@ -35,7 +38,7 @@ struct NowBar: View {
             }
         }
         .padding(.leading, compact ? 9 : 11).padding(.trailing, compact ? 9 : 12).padding(.vertical, compact ? 7 : 8)
-        .frame(maxWidth: 680)
+        .frame(maxWidth: counts ? 780 : 680)
         .background(CardBackground(radius: min(24, theme.radius)))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("nowBar")

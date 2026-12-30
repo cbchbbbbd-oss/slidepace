@@ -40,26 +40,123 @@ final class SittingTests: XCTestCase {
         XCTAssertEqual(c.stage.subject, "Pharmacology", "the card and the floating window follow")
         t.advance(19 * 60); c.tick()
         XCTAssertTrue(c.engine.isComplete)
+        let saved = store.sessions
+        XCTAssertEqual(saved.count, 2, "at the bell both are written down")
         XCTAssertEqual(c.asked.map(\.name), ["Neoplasia", "Beta blockers"]); XCTAssertEqual(c.subjects, 2)
         c.say(done: 9, finished: false)
         c.end(note: "Good evening", syncAfter: false)
 
-        XCTAssertEqual(store.sessions.count, 2)
-        let a = try XCTUnwrap(store.sessions.first { $0.subjectID == path.id }), b = try XCTUnwrap(store.sessions.first { $0.subjectID == pharma.id })
+        XCTAssertEqual(store.sessions.filter { $0.about == nil }, saved, "and stay as they are")
+        let a = try XCTUnwrap(store.sessions.first { $0.subjectID == path.id }), b = try XCTUnwrap(saved.first { $0.subjectID == pharma.id })
         XCTAssertEqual(a.activeSeconds, 9660, accuracy: 0.01); XCTAssertEqual(b.activeSeconds, 1140, accuracy: 0.01)
-        XCTAssertEqual(a.fileName, "Neoplasia"); XCTAssertEqual(a.pagesDone, 60); XCTAssertEqual(b.pagesDone, 9); XCTAssertEqual(b.pagesPlanned, 30)
+        XCTAssertEqual(a.fileName, "Neoplasia"); XCTAssertEqual(a.pagesDone, 60); XCTAssertNil(b.pagesDone); XCTAssertEqual(b.pagesPlanned, 30)
+        // what he said after the bell stands beside it
+        XCTAssertEqual(store.sessions.count, 3)
+        let word = try XCTUnwrap(store.sessions.first { $0.about != nil })
+        XCTAssertEqual(word.about, b.id); XCTAssertEqual(word.pagesDone, 9); XCTAssertEqual(word.activeSeconds, 0); XCTAssertEqual(store.pagesDone(of: "Beta blockers", subjectID: pharma.id), 9)
         XCTAssertEqual(a.startedAt, began); XCTAssertEqual(a.endedAt, began.addingTimeInterval(9660)); XCTAssertEqual(b.startedAt, a.endedAt)
-        XCTAssertEqual(a.note, ""); XCTAssertEqual(b.note, "Good evening")
+        XCTAssertEqual(a.note, ""); XCTAssertEqual(b.note, ""); XCTAssertEqual(store.notes(for: b.id).map(\.text), ["Good evening"])
         XCTAssertEqual(store.lessons.filter(\.isDone).map(\.name), ["Neoplasia"])
         // awards: one countdown of three hours, not two short ones
         XCTAssertEqual(a.sitting, b.sitting); XCTAssertEqual(a.finishedLength, 3 * 3600); XCTAssertTrue(b.finishedCountdown)
         XCTAssertEqual(a.sittingSeconds, 10800, accuracy: 0.01)
         // Forest: one stay of three hours
-        let jobs = ForestSync.together(store.sessions)
+        let jobs = ForestSync.together(saved)
         XCTAssertEqual(jobs.count, 1); XCTAssertEqual(jobs[0].reduce(0) { $0 + $1.activeSeconds }, 10800, accuracy: 0.01)
         // the pace of each subject learns from its own part
         XCTAssertEqual(store.paceModel.learned(subject: pharma.id), 1140, accuracy: 0.01)
         XCTAssertEqual(store.secondsPerPage(subjectID: path.id) ?? 0, 161, accuracy: 0.1)
+    }
+
+    // MARK: What he says after the bell
+
+    func testWhatIsSaidAfterTheBellStandsBesideTheRecord() throws {
+        let t = FakeTime()
+        store.addCommittee(name: "304")
+        let c = start([StudyPart(name: "A", pages: 20), StudyPart(name: "B")], minutes: 60, time: t)
+        t.advance(600); c.tally(to: 5)
+        t.advance(3000); c.tick()
+        let first = try XCTUnwrap(store.sessions.first)
+        XCTAssertEqual(first.parts?.map(\.done), [5, nil])
+        c.remarks.parts[0].done = 12
+        c.remarks.parts[1].done = 30; c.remarks.parts[1].finished = true
+        c.remarks.note = "Ask about B"
+        c.leave()
+        XCTAssertEqual(store.sessions.count, 2); XCTAssertEqual(store.sessions.last, first, "the first is neither changed nor deleted")
+        let word = store.sessions[0]
+        XCTAssertEqual(word.about, first.id); XCTAssertEqual(word.activeSeconds, 0); XCTAssertEqual(word.mode, .stopwatch); XCTAssertEqual(word.startedAt, first.endedAt); XCTAssertEqual(word.endedAt, first.endedAt)
+        XCTAssertEqual(word.parts?.map(\.name), ["A", "B"]); XCTAssertEqual(word.parts?.map(\.done), [7, 30], "only what came on top"); XCTAssertEqual(word.pagesDone, 37); XCTAssertEqual(word.committeeID, first.committeeID)
+        XCTAssertEqual(store.notes(for: first.id).map(\.text), ["Ask about B"])
+        XCTAssertEqual(store.lessons.filter(\.isDone).map(\.name), ["B"]); XCTAssertEqual(store.knownPages("B", subjectID: path.id), 30)
+        XCTAssertEqual(store.pagesDone(of: "A", subjectID: path.id), 12); XCTAssertEqual(store.seconds(in: nil), 3600, accuracy: 0.01)
+        // for the pace the two are one
+        let whole = StudySession.withWords(store.sessions)
+        XCTAssertEqual(whole.map(\.id), [first.id]); XCTAssertEqual(whole[0].parts?.map(\.done), [12, 30]); XCTAssertEqual(whole[0].pagesDone, 42); XCTAssertEqual(whole[0].activeSeconds, 3600)
+        XCTAssertEqual(store.files(for: path.id).map(\.sessions), [1, 1])
+        XCTAssertEqual(Store(directory: dir, exportURL: nil).sessions.map(\.about), [first.id, nil], "it is kept")
+    }
+
+    func testAWordCanTakeSlidesBackAndIsWrittenBeforeTheAppGoesAway() {
+        let t = FakeTime(), c = start([StudyPart(name: "C", pages: 40)], minutes: 25, time: t)
+        c.tally(to: 10)
+        t.advance(1500); c.tick()
+        c.remarks.parts[0].done = 8
+        c.scenePhaseChanged(.background)
+        XCTAssertEqual(store.sessions.map(\.pagesDone), [-2, 10]); XCTAssertEqual(store.pagesDone(of: "C", subjectID: path.id), 8)
+        c.leave()
+        XCTAssertEqual(store.sessions.count, 2, "it is said once")
+        // a thought after the bell goes to the record too
+        t.advance(60)
+        let d = start(minutes: 25, time: t)
+        t.advance(1500); d.tick(); d.park("Buy pens"); d.leave()
+        XCTAssertTrue(store.notes(for: store.sessions[0].id).first?.text.hasSuffix("Buy pens") ?? false)
+    }
+
+    func testAFileFinishedAfterTheBellIsFinished() {
+        let t = FakeTime(), c = start([StudyPart(name: "Only")], minutes: 25, time: t)       // it stands in no plan
+        t.advance(1500); c.tick()
+        XCTAssertFalse(store.fileMark("Only", subjectID: path.id).done)
+        c.remarks.parts[0].finished = true
+        c.leave()
+        XCTAssertEqual(store.sessions.count, 2); XCTAssertNil(store.sessions[0].pagesDone)
+        XCTAssertTrue(store.fileMark("Only", subjectID: path.id).done)
+    }
+
+    // MARK: Slides on every clock
+
+    func testSlidesAreCountedOnEveryClock() throws {
+        let t = FakeTime()
+        // without a file, and the app is closed in between
+        let a = start(mode: .stopwatch, minutes: nil, time: t)
+        XCTAssertTrue(a.canTally); XCTAssertEqual(a.counted, 0)
+        t.advance(600); a.tally(to: 4); a.tally(to: a.counted + 1)
+        let back = Store(directory: dir, exportURL: nil), snap = try XCTUnwrap(back.resumable)
+        XCTAssertEqual(snap.loose, 5)
+        XCTAssertEqual(SessionController(resuming: snap, store: back, settings: settings, sound: SoundPlayer(), time: t, startTimer: false).counted, 5)
+        a.tally(to: -3); XCTAssertEqual(a.counted, 0); a.tally(to: 6)
+        XCTAssertEqual(a.end(syncAfter: false).pagesDone, 6)
+        // one file: never more than it has, and the last slide finishes it; the bell stays where it is
+        let b = start([StudyPart(name: "A", pages: 10)], minutes: 60, time: t)
+        b.tally(to: 99); XCTAssertEqual(b.counted, 10); XCTAssertTrue(b.parts[0].finished); XCTAssertEqual(b.justFinished?.name, "A")
+        b.tally(to: 9); XCTAssertFalse(b.parts[0].finished); XCTAssertEqual(b.engine.target, 3600)
+        t.advance(3600); b.tick(); XCTAssertEqual(store.sessions.first?.pagesDone, 9); b.leave()
+        // several files: the one that is on, and the time without a file for itself
+        let d = start([StudyPart(name: "X", pages: 10), StudyPart(name: "Y")], mode: .stopwatch, minutes: nil, time: t)
+        t.advance(600); d.tally(to: 3); d.turn(to: d.parts[1]); XCTAssertEqual(d.counted, 0)
+        t.advance(600); d.tally(to: 8); d.turn(to: nil)
+        t.advance(600); d.tally(to: 2)
+        let s = d.end(syncAfter: false)
+        XCTAssertEqual(s.parts?.map(\.name), ["X", "Y", ""]); XCTAssertEqual(s.parts?.map(\.done), [3, 8, 2]); XCTAssertEqual(s.pagesDone, 13)
+        // finished without a known number: what was counted is all of it
+        let e = start([StudyPart(name: "Z")], minutes: 60, time: t)
+        t.advance(600); e.tally(to: 12); XCTAssertTrue(e.finishFile()); XCTAssertEqual(e.parts[0].done, 12); e.end(syncAfter: false)
+        XCTAssertEqual(store.knownPages("Z", subjectID: path.id), 12)
+        // by his own pace the end still moves with them, and the slide timer counts by itself
+        let f = PaceModel.Forecast(seconds: 1200, low: 1000, high: 1500, slides: 10, learned: 0, seen: 0)
+        let g = SessionController(subject: path, mode: .countdown, countdown: 1200, parts: [StudyPart(name: "Q", pages: 10)], forecast: f, store: store, settings: settings, sound: SoundPlayer(), time: t, startTimer: false)
+        t.advance(100); g.tally(to: 5); XCTAssertEqual(g.count, 5); XCTAssertLessThan(g.engine.target, 1100); g.end(syncAfter: false)
+        let h = start(mode: .slides, minutes: nil, time: t)
+        h.tally(to: 5); XCTAssertFalse(h.canTally); XCTAssertEqual(h.counted, 0); h.discard()
     }
 
     func testFilesThatWaitFollowByThemselves() {
@@ -285,10 +382,16 @@ final class SittingTests: XCTestCase {
         let stop = StudyPause(start: t.now().addingTimeInterval(-720), seconds: 720, after: 2410)
         let paused = start([StudyPart(name: "Beta blockers", pages: 24)], time: t)
         t.advance(900); paused.togglePause(); paused.stopFor("prayer")
+        let done = start([StudyPart(name: "Neoplasia", pages: 40), StudyPart(name: "Shock")], minutes: 25, time: t), unnamed = SessionController(subject: store.generalSubject(), mode: .countdown, countdown: 1500, store: store, settings: settings, sound: SoundPlayer(), time: t, startTimer: false)
+        done.tally(to: 12)
+        t.advance(1500); done.tick(); unnamed.tick()
         let views: [(String, AnyView, CGFloat)] = [
             ("now", AnyView(VStack(spacing: 16) { NowBar(controller: c, engine: c.engine, tint: path.color, compact: false, onFinish: {}, onChange: {}); FileRail(controller: c, tint: path.color); FinishLine(text: FinishLine.words(c.parts[0], seconds: 2410, usual: 70)) }), 720),
             ("paused", AnyView(PausePanel(controller: paused, engine: paused.engine, tint: pharma.color)), 720),
             ("question", AnyView(StopQuestion(controller: c, stop: stop, tint: path.color)), 720),
+            ("counter", AnyView(VStack(spacing: 16) { NowBar(controller: c, engine: c.engine, tint: path.color, compact: false, counts: true, onFinish: {}, onChange: {}); SlideStepper(controller: c, engine: c.engine, tint: path.color) }), 780),
+            ("saved", AnyView(VStack(spacing: 16) { SavedCard(controller: done, tint: path.color); GoOnRow(controller: done, tint: path.color) }), 720),
+            ("unnamed", AnyView(SavedCard(controller: unnamed, tint: path.color)), 720),
         ]
         for (name, view, width) in views {
             for theme in ["gruvbox", "light"] {
@@ -298,6 +401,6 @@ final class SittingTests: XCTestCase {
                 let a = XCTAttachment(image: try XCTUnwrap(r.uiImage)); a.name = "now-\(name)-\(theme)"; a.lifetime = .keepAlways; add(a)
             }
         }
-        paused.discard(); c.discard()
+        paused.discard(); c.discard(); done.leave(); unnamed.leave()
     }
 }

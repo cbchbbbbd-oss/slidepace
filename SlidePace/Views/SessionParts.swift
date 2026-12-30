@@ -451,6 +451,115 @@ struct AddPartMenu: View {
     }
 }
 
+// MARK: The time is up
+
+/// The time is up, and it is written down. What you still want to say about it, if anything.
+/// Studied without a subject, it is first asked what it was: that can be said for two minutes, or left as it is.
+struct SavedCard: View {
+    @ObservedObject var controller: SessionController
+    var tint: Color
+    @EnvironmentObject private var store: Store
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            if controller.wantsSubject { question } else { saved }
+        }
+        .padding(20)
+        .frame(maxWidth: 580, alignment: .leading)
+        .background(CardBackground())
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("savedCard")
+    }
+
+    @ViewBuilder private var question: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text("What was it?").font(theme.titleFont(24))
+            Text("It is saved as general study if you say nothing.").font(.subheadline).foregroundStyle(.secondary)
+        }
+        FlowLayout(spacing: 8) {
+            ForEach(store.activeSubjects) { s in
+                Button { withAnimation(.snappy(duration: 0.25)) { _ = controller.bank(s) } } label: {
+                    HStack(spacing: 7) {
+                        ArtIcon(name: Art.subject(s), size: 24)
+                        Text(verbatim: s.name).font(.system(size: 15, weight: .medium)).lineLimit(1)
+                    }
+                    .padding(.leading, 8).padding(.trailing, 14).frame(height: 40)
+                    .background(Capsule().fill(s.color.opacity(0.20))).contentShape(Capsule())
+                }
+                .buttonStyle(.plain).accessibilityIdentifier("was-\(s.name)")
+            }
+        }
+    }
+
+    @ViewBuilder private var saved: some View {
+        HStack(spacing: 14) {
+            ArtIcon(name: "medal", size: 44)
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Saved").font(theme.titleFont(24)).accessibilityIdentifier("savedTitle")
+                Text(controller.perSlide != nil ? SlideCounter.verdict(controller.engine) : Lang.t("You went all the way. This one counts for your awards."))
+                    .font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("countdownDone")
+            }
+        }
+        Text("Nothing more to press. You can still say how far you got.").font(.system(size: 16, weight: .medium)).fixedSize(horizontal: false, vertical: true)
+        ForEach(Array(controller.remarks.parts.enumerated()), id: \.element.id) { i, p in
+            let s = p.subject.flatMap { store.subject($0) }
+            if i > 0 { Divider() }
+            PartRow(part: part(i), index: i, tint: s?.color ?? tint, seconds: controller.measured ? controller.seconds(on: p) : nil, subject: controller.subjects > 1 ? s?.name : nil)
+        }
+        if controller.remarks.parts.isEmpty {
+            HStack(spacing: 10) {
+                Text("Slides done").font(.system(size: 16, weight: .medium))
+                PagesField(pages: $controller.remarks.loose, id: "savedSlides")
+                Text("optional").font(.subheadline).foregroundStyle(.secondary)
+            }
+        }
+        TextField("A note about it, if you like", text: $controller.remarks.note).field().submitLabel(.done)
+            .accessibilityIdentifier("savedNote")
+    }
+
+    private func part(_ i: Int) -> Binding<StudyPart> {
+        Binding(get: { controller.remarks.parts.indices.contains(i) ? controller.remarks.parts[i] : StudyPart(name: "") }, set: { if controller.remarks.parts.indices.contains(i) { controller.remarks.parts[i] = $0 } })
+    }
+}
+
+/// Going on is always your own word: without an end, or for so many minutes.
+struct GoOnRow: View {
+    @ObservedObject var controller: SessionController
+    var tint: Color
+    @State private var own: Int?
+
+    var body: some View {
+        VStack(spacing: 9) {
+            Text("Go on, if you want").font(.system(size: 15, weight: .medium)).foregroundStyle(.secondary)
+            FlowLayout(spacing: 8) {
+                PickChip(title: Lang.t("Keep counting"), symbol: "stopwatch", on: false, tint: tint, height: 40) { go(nil) }.accessibilityIdentifier("moreOpen")
+                ForEach([5, 30, 60], id: \.self) { m in
+                    PickChip(title: "\(Fmt.num(m)) \(Lang.t("min"))", symbol: "plus", on: false, tint: tint, height: 40) { go(m) }
+                        .accessibilityLabel(Text(Lang.f("%@ more {minute|minutes}", Fmt.num(m)))).accessibilityIdentifier("more-\(m)")
+                }
+                HStack(spacing: 8) {
+                    PagesField(pages: $own, id: "moreMinutes")
+                    Text("min").font(.subheadline).foregroundStyle(.secondary)
+                    if let own, own > 0 {
+                        Button { go(own) } label: { RoundIcon(symbol: "plus", size: 40, fill: tint, ink: .white) }
+                            .buttonStyle(PressScaleStyle()).accessibilityLabel(Text("Go on")).accessibilityIdentifier("moreGo")
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: 680)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("goOnRow")
+    }
+
+    private func go(_ minutes: Int?) {
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        withAnimation(.snappy(duration: 0.3)) { controller.more(minutes: minutes) }
+    }
+}
+
 // MARK: Study and rest by turns
 
 /// Your own Pomodoro: the break, the number of rounds, and what happens after a break.

@@ -3,7 +3,7 @@ import Foundation
 /// Learns how long a slide takes you, from every session where you said how many slides you did, and says how long the next ones will take.
 ///
 /// It thinks in proportions (twice as slow counts as much as twice as fast), trusts what you did lately more than what you did long ago,
-/// and starts from what it knows best: this file, then this subject and way of studying, then all your subjects.
+/// and starts from what it knows best: this file, then this lecturer, then this subject and way of studying, then all your subjects.
 struct PaceModel {
     struct Seen: Equatable {
         var subject: UUID
@@ -12,6 +12,8 @@ struct PaceModel {
         var date: Date
         var pages: Double
         var seconds: Double
+        /// Who gave that lecture (empty: not known).
+        var who = ""
         /// Log of the seconds one slide took.
         var log: Double { Foundation.log(seconds / pages) }
     }
@@ -41,23 +43,33 @@ struct PaceModel {
 
     let seen: [Seen]
     let now: Date
+    /// Who gives each lecture, by its `key`, as the timetables say.
+    let teachers: [String: String]
 
-    init(seen: [Seen], now: Date = Date()) {
+    init(seen: [Seen], now: Date = Date(), teachers: [String: String] = [:]) {
         // less than 4 seconds or more than an hour a slide is a slip of the finger, not a pace
-        self.seen = seen.filter { $0.pages > 0 && $0.seconds > 0 && (4...3600).contains($0.seconds / $0.pages) }
+        self.seen = seen.filter { $0.pages > 0 && $0.seconds > 0 && (4...3600).contains($0.seconds / $0.pages) }.map { s in
+            var s = s
+            s.who = teachers[Self.key(s.subject, s.file)] ?? ""
+            return s
+        }
         self.now = now
+        self.teachers = teachers
     }
 
-    init(sessions: [StudySession], now: Date = Date()) {
-        self.init(seen: sessions.flatMap { s -> [Seen] in
+    init(sessions: [StudySession], now: Date = Date(), teachers: [String: String] = [:]) {
+        self.init(seen: StudySession.withWords(sessions).flatMap { s -> [Seen] in
             guard s.source != .forest else { return [] }
             let ways = Set((s.method ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) })
             return s.shares.compactMap { p in p.pages.map { Seen(subject: s.subjectID, file: p.name.lowercased(), ways: ways, date: s.startedAt, pages: Double($0), seconds: p.seconds) } }
-        }, now: now)
+        }, now: now, teachers: teachers)
     }
 
-    /// Slides count, up to a point; and half as much for every month that has passed.
-    private func weight(_ s: Seen) -> Double { min(60, s.pages) * pow(0.5, max(0, now.timeIntervalSince(s.date)) / (30 * 86400)) }
+    /// A lecture in the timetables: its subject, and its name in small letters.
+    static func key(_ subject: UUID, _ file: String) -> String { subject.uuidString + file.lowercased() }
+
+    /// Slides count, up to a point. What you did long ago counts less than last week, but it is never forgotten: a quarter of it still speaks.
+    private func weight(_ s: Seen) -> Double { min(60, s.pages) * (0.25 + 0.75 * pow(0.5, max(0, now.timeIntervalSince(s.date)) / (45 * 86400))) }
 
     /// The mean of what was seen, pulled towards `prior` as if that had been seen `strength` slides long.
     private func mean(_ l: [(x: Double, w: Double)], prior: Double, strength: Double) -> Double {
@@ -79,6 +91,11 @@ struct PaceModel {
         let w = here.reduce(0) { $0 + weight($1) }
         let usual = 0.32, strength = 25.0
         let variance = (here.reduce(usual * usual * strength) { $0 + weight($1) * pow(held($1, mine) - mine, 2) }) / (w + strength)
+        // each lecturer has slides of their own kind, in every committee
+        if !file.isEmpty, let who = teachers[Self.key(subject, file)], !who.isEmpty {
+            let theirs = here.filter { $0.who == who }
+            mine += mean(theirs.map { (held($0, mine) - mine, weight($0)) }, prior: 0, strength: 10)
+        }
         // questions take longer than reading: how far this way of studying lies from the rest
         if !ways.isEmpty {
             let same = here.filter { !$0.ways.isDisjoint(with: ways) }
@@ -130,7 +147,7 @@ struct PaceModel {
 }
 
 extension Store {
-    var paceModel: PaceModel { PaceModel(sessions: sessions) }
+    var paceModel: PaceModel { PaceModel(sessions: sessions, teachers: teachers) }
 
     /// How far off the last forecasts were, on average (0.1 = 10 %). nil until there are a few that were finished.
     func forecastMiss(subjectID: UUID? = nil, last n: Int = 8) -> (share: Double, count: Int)? {

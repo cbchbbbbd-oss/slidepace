@@ -114,7 +114,62 @@ final class StudyRulesTests: XCTestCase {
         XCTAssertEqual(settings.streakRule, StreakRule())
     }
 
+    func testAWordAboutARecordChangesTheSlidesOfItsDay() {
+        let s = study("A", done: 14)
+        func say(_ n: Int) {
+            var w = StudySession(subjectID: subject.id, subjectName: subject.name, fileName: "A", startedAt: s.endedAt, endedAt: s.endedAt, activeSeconds: 0, laps: [], targetSeconds: 0, mode: .stopwatch, pagesDone: n)
+            w.about = s.id
+            store.addSession(w)
+        }
+        say(-4); XCTAssertEqual(store.slides(on: s.endedAt), 10, "taken back")
+        say(6); XCTAssertEqual(store.slides(on: s.endedAt), 16)
+        XCTAssertEqual(store.secondsPerPage(subjectID: subject.id) ?? 0, 150, accuracy: 0.01, "40 minutes for 16 slides"); XCTAssertEqual(store.files(for: subject.id).map(\.pages), [16])
+    }
+
+    // MARK: The pace of a lecturer
+
+    func testSlidesOfOneLecturerCountTogetherInEveryCommittee() throws {
+        let old = store.addCommittee(name: "Committee 303"), new = store.addCommittee(name: "Committee 304")
+        for (c, name, who) in [(old, "Shock", "Dr Kaya"), (old, "Edema", "Dr Demir"), (new, "Necrosis", "dr kaya"), (new, "Fever", "Dr Demir"), (new, "Nobody's", "")] {
+            var p = try XCTUnwrap(store.addLesson(subjectID: subject.id, committeeID: c.id, name: name))
+            p.lecturer = who
+            store.updateLesson(p)
+        }
+        XCTAssertEqual(store.teacherOf("necrosis", subjectID: subject.id), "dr kaya"); XCTAssertEqual(store.teacherOf("Nobody's", subjectID: subject.id), ""); XCTAssertEqual(store.teacherOf("Shock", subjectID: UUID()), "")
+        study("Shock", minutes: 200, done: 20); study("Edema", minutes: 40, done: 20)          // ten minutes a slide, and two
+        let m = store.paceModel
+        func log(_ file: String) -> Double { m.pace(subject: subject.id, file: file, fallback: 300).log }
+        XCTAssertGreaterThan(log("Necrosis"), log("Nobody's") + 0.3, "the slow one of last committee"); XCTAssertLessThan(log("Fever"), log("Nobody's") - 0.3)
+        XCTAssertEqual(log("Never seen"), log("Nobody's"), accuracy: 0.000001)
+    }
+
+    func testWhatHeDidLongAgoNeverCountsLessThanAQuarter() {
+        let now = Date()
+        func slide(_ daysAgo: Double) -> Double {
+            exp(PaceModel(seen: [PaceModel.Seen(subject: subject.id, file: "", ways: [], date: now.addingTimeInterval(-daysAgo * 86400), pages: 20, seconds: 12000)], now: now).pace(subject: subject.id, fallback: 60).log)
+        }
+        XCTAssertGreaterThan(slide(1), slide(45)); XCTAssertGreaterThan(slide(45), slide(400))
+        XCTAssertEqual(slide(3000), slide(5000), accuracy: 0.01, "a quarter stays for good"); XCTAssertGreaterThan(slide(5000), 280, "and still says more than the limit of a minute")
+    }
+
     // MARK: Until the adhan
+
+    func testTheAdhanThatComesWhileTheLastStepIsOpenIsWrittenDownOnce() {
+        let t = FakeTime(), aim = PrayerAim(call: PrayerCall(kind: .asr, day: "2026-12-28", at: t.now().addingTimeInterval(3600)), early: 0)
+        func sit() -> SessionController { SessionController(subject: subject, mode: .countdown, countdown: 3600, aim: aim, store: store, settings: settings, sound: SoundPlayer(), time: t, startTimer: false) }
+        let c = sit()
+        t.advance(600); c.holdForEnding()
+        t.advance(4000); c.tick()
+        XCTAssertTrue(c.engine.isComplete); XCTAssertEqual(store.sessions.count, 0, "he is just saying how it went")
+        c.end(note: "x", syncAfter: false)
+        XCTAssertEqual(store.sessions.map(\.note), ["x"])
+        // he closes the last step again: then it is written down as at any bell
+        t.current = aim.until.addingTimeInterval(-1800)
+        let d = sit()
+        t.advance(600); d.holdForEnding(); t.advance(4000); d.tick(); d.goOn(resume: true)
+        XCTAssertNotNil(d.banked); XCTAssertEqual(store.sessions.count, 2); d.leave()
+        XCTAssertEqual(store.sessions.count, 2)
+    }
 
     func testTheOfficesPageIsRead() {
         func row(_ d: String, _ l: String) -> String { "<tr><td>\(d)</td>\(l.split(separator: " ").map { "<td class=\"x\">\($0)</td>" }.joined())</tr>" }

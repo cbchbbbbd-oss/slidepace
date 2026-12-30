@@ -145,6 +145,8 @@ struct StudySession: Identifiable, Codable, Hashable {
     var pauses: [StudyPause]? = nil
     /// It was one stretch of a longer sitting (another subject came before or after it, on the same clock).
     var sitting: Sitting? = nil
+    /// Said about another record after that one was written down: its slides are the ones that came on top of it.
+    var about: UUID? = nil
 
     /// The subject's name as shown on screen.
     var shownSubject: String { subjectID == Subject.generalID ? Lang.t(Subject.generalName) : subjectName }
@@ -174,7 +176,7 @@ struct StudySession: Identifiable, Codable, Hashable {
 
     enum CodingKeys: String, CodingKey {
         case id, subjectID, subjectName, fileName, startedAt, endedAt, activeSeconds, laps, targetSeconds
-        case mode, pagesPlanned, pagesDone, note, source, forestPlantID, withered, recovered, committeeID, method, parts, expectedSeconds, pauses, sitting
+        case mode, pagesPlanned, pagesDone, note, source, forestPlantID, withered, recovered, committeeID, method, parts, expectedSeconds, pauses, sitting, about
     }
 
     init(from d: Decoder) throws {
@@ -202,6 +204,7 @@ struct StudySession: Identifiable, Codable, Hashable {
         expectedSeconds = try c.decodeIfPresent(Int.self, forKey: .expectedSeconds)
         pauses = try c.decodeIfPresent([StudyPause].self, forKey: .pauses)
         sitting = try c.decodeIfPresent(Sitting.self, forKey: .sitting)
+        about = try c.decodeIfPresent(UUID.self, forKey: .about)
     }
 
     func encode(to e: Encoder) throws {
@@ -228,6 +231,7 @@ struct StudySession: Identifiable, Codable, Hashable {
         try c.encodeIfPresent(expectedSeconds, forKey: .expectedSeconds)
         try c.encodeIfPresent(pauses, forKey: .pauses)
         try c.encodeIfPresent(sitting, forKey: .sitting)
+        try c.encodeIfPresent(about, forKey: .about)
     }
 }
 
@@ -273,6 +277,8 @@ struct LiveSnapshot: Codable, Equatable {
     var pausedAt: Date? = nil
     var pausedFor: String? = nil
     var jots: [Jot]? = nil
+    /// Slides counted while no file was on.
+    var loose: Int? = nil
     /// The book that is being read, and the page it was opened at.
     var book: UUID? = nil
     var fromPage: Int? = nil

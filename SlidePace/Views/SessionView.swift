@@ -35,16 +35,21 @@ struct SessionScreen: View {
     private var accent: Color { engine.subject.color }
 
     /// What stands under the clock at this moment.
-    private enum Row { case pace, countdown, stopwatch, limit, paused, question, now, files, rounds, laps, praise, book }
-    private var lines: [Row] {
+    private enum Row { case pace, countdown, stopwatch, limit, paused, question, now, count, files, rounds, laps, praise, book, goOn }
+    /// The clock that turns with the slides counts them itself, and so does the row of your own pace.
+    private var counts: Bool { controller.canTally && !engine.isComplete && (controller.perSlide == nil || controller.slides == 0) }
+    /// `wide`: the slides are counted in the line of the file that is on, and need no row of their own.
+    private func lines(wide: Bool) -> [Row] {
         var l: [Row] = []
         guard controller.rest == nil else { return controller.pomodoro == nil ? [] : [.rounds] }
+        if controller.ends { return controller.pomodoro == nil ? [.goOn] : [.goOn, .rounds] }
         let paused = engine.pausedAt != nil && !engine.isComplete
         if controller.perSlide != nil { l.append(.pace) }
         if paused { l.append(.paused) } else if controller.question != nil { l.append(.question) } else if controller.perSlide == nil { l.append(engine.isCountdown ? .countdown : engine.isStopwatch ? .stopwatch : .limit) }
         if praise != nil && !paused { l.append(.praise) }
         if controller.book != nil { l.append(.book); return l }
         if !(engine.isComplete && controller.perSlide != nil) { l.append(.now) }
+        if counts && !wide && !paused && controller.question == nil { l.append(.count) }
         if controller.parts.count > 1 && !paused { l.append(.files) }
         if controller.pomodoro != nil { l.append(.rounds) }
         if engine.hasSlides && !engine.completedLaps.isEmpty { l.append(.laps) }
@@ -59,10 +64,12 @@ struct SessionScreen: View {
         case .paused: return 128
         case .question: return 132
         case .now: return 66
+        case .count: return 56
         case .files: return 38
         case .rounds, .laps: return 32
         case .praise: return 24
         case .book: return 92
+        case .goOn: return 118       // two lines of buttons in a narrow window
         }
     }
     private var targetBinding: Binding<Int> {
@@ -71,8 +78,8 @@ struct SessionScreen: View {
 
     var body: some View {
         GeometryReader { geo in
-            let compact = geo.size.width < 520, gap: CGFloat = compact ? 12 : 16
-            let rows = lines
+            let compact = geo.size.width < 520, gap: CGFloat = compact ? 12 : 16, roomy = geo.size.width >= 740
+            let rows = lines(wide: roomy)
             // the clock takes the room that the lines under it leave
             let room = geo.size.height - (compact ? 20 : 36) - (compact ? 92 : 98) - (compact ? 60 : 74) - rows.reduce(0) { $0 + height($1) + gap } - gap * 2
             let dial = min(geo.size.width - (compact ? 40 : 120), geo.size.height * (compact ? 0.46 : 0.54), controller.rest == nil ? room : .infinity, 560)
@@ -81,6 +88,8 @@ struct SessionScreen: View {
                 Spacer(minLength: 0)
                 if let rest = controller.rest {
                     restPanel(rest, dial: max(180, dial), wide: geo.size.width >= 940)
+                } else if controller.ends {
+                    savedPanel(dial: max(180, dial), wide: geo.size.width >= 940)
                 } else {
                     TimerDial(engine: engine, color: accent, diameter: max(180, dial), pulse: tapPulse,
                               onTap: tapDial, onLongPress: { controller.toggleFloating() })
@@ -92,12 +101,17 @@ struct SessionScreen: View {
                     if rows.contains(.limit) { paceRow(compact: compact) }
                     if let praise, rows.contains(.praise) { FinishLine(text: praise).transition(.opacity) }
                     if rows.contains(.now) {
-                        NowBar(controller: controller, engine: engine, tint: accent, compact: compact, onFinish: finishFile) { next = controller.current?.finished == true ? .finished : .change }
+                        NowBar(controller: controller, engine: engine, tint: accent, compact: compact, counts: counts && roomy, onFinish: finishFile) { next = controller.current?.finished == true ? .finished : .change }
+                    }
+                    if rows.contains(.count) {
+                        SlideStepper(controller: controller, engine: engine, tint: accent)
+                            .padding(.horizontal, 12).padding(.vertical, 8).background(CardBackground(radius: min(28, theme.radius * 2)))
                     }
                     if rows.contains(.files) { FileRail(controller: controller, tint: accent) }
                     if rows.contains(.book) { ReadingBar(controller: controller, engine: engine, compact: compact) }
                 }
                 Spacer(minLength: 0)
+                if rows.contains(.goOn) { GoOnRow(controller: controller, tint: accent) }
                 if !writing {
                     if let plan = controller.pomodoro { roundsRow(plan) }
                     if engine.hasSlides { LapStrip(laps: engine.completedLaps, target: engine.target) }
@@ -110,7 +124,7 @@ struct SessionScreen: View {
         }
         .onChange(of: controller.askedToEnd, initial: true) { _, _ in endAsAsked() }
         .onChange(of: engine.isComplete) { _, _ in endAsAsked() }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in writing = controller.rest != nil && !confirmEnd }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in writing = (controller.rest != nil || controller.ends && !parking) && !confirmEnd }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in writing = false }
         .background(background.ignoresSafeArea())
         .overlay { if engine.isComplete && controller.pomodoro.map({ $0.isLast(controller.round) }) ?? true { Burst(colors: [accent]).ignoresSafeArea() } }
@@ -322,6 +336,9 @@ struct SessionScreen: View {
                     .accessibilityIdentifier("restSkip")
                 ControlButton(title: "End", symbol: "stop.fill", tint: Palette.over, compact: compact, action: end)
                     .accessibilityIdentifier("endButton")
+            } else if controller.ends {
+                ControlButton(title: "Done", symbol: "checkmark", tint: accent, prominent: true, compact: compact) { controller.leave() }
+                    .accessibilityIdentifier("savedDone")
             } else if engine.isComplete {
                 if engine.canExtend && controller.perSlide == nil {
                     ControlButton(title: "15 more minutes", symbol: "plus", tint: .primary, compact: compact) { SoundPlayer.shared.stopRinging(); controller.extendCountdown(minutes: 15) }
@@ -341,13 +358,14 @@ struct SessionScreen: View {
     }
 
     private func end() {
+        guard !controller.ends else { return }
         SoundPlayer.shared.stopRinging()
         pausedBeforeEnd = engine.isPaused
         controller.holdForEnding()
         confirmEnd = true
     }
 
-    /// The notification that your time is up was tapped: straight to saving. What is open closes first.
+    /// The notification that your time is up was tapped: straight to what was saved, or to saving where that is still to do. What is open closes first.
     private func endAsAsked() {
         guard controller.askedToEnd, engine.isComplete || engine.isPast, controller.rest == nil else { return }
         controller.askedToEnd = false
@@ -355,6 +373,7 @@ struct SessionScreen: View {
         let open = next != nil || parking
         next = nil
         parking = false
+        guard !controller.ends else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + (open ? 0.8 : 0.2)) { if !confirmEnd { end() } }
     }
 
@@ -433,6 +452,19 @@ struct SessionScreen: View {
             // one card that scrolls when it has to: two to choose from would forget what is being typed when they change places
             SnugScroll { RestCard(controller: controller, tint: accent) }
         }
+    }
+
+    /// Like the break: the clock as it stands, and a card beside it or under it.
+    private func savedPanel(dial: CGFloat, wide: Bool) -> some View {
+        let layout = wide ? AnyLayout(HStackLayout(alignment: .center, spacing: 34)) : AnyLayout(VStackLayout(spacing: 18))
+        return layout {
+            TimerDial(engine: engine, color: accent, diameter: wide ? dial : max(180, dial * 0.72), pulse: tapPulse, onTap: tapDial, onLongPress: { controller.toggleFloating() })
+            SnugScroll { SavedCard(controller: controller, tint: accent) }
+        }
+        // the time is up: nothing comes next on this clock
+        .onAppear { next = nil }
+        // closed here, or from the notification
+        .onChange(of: controller.isOver, initial: true) { _, over in if over { onClose() } }
     }
 
     private var stopwatchRow: some View {
@@ -720,7 +752,7 @@ struct EndSessionSheet: View {
         self.accent = accent
         self.onSave = onSave
         self.onKeepStudying = onKeepStudying
-        let said = parts.count == 1 ? parts[0].done : nil
+        let said = parts.count == 1 ? parts[0].done : parts.isEmpty && controller.loose > 0 ? controller.loose : nil
         let guess = said ?? engine.pagesPlanned ?? (!engine.hasSlides || engine.slideNumber <= 1 ? nil : engine.slideNumber)
         // by your own pace the number is what it learns from: stopped before the end, it is not taken for granted
         let unsure = engine.expected != nil && engine.missing > 0 && said == nil
@@ -729,6 +761,8 @@ struct EndSessionSheet: View {
     }
 
     private var pages: Int? { Int(pagesText.trimmed).flatMap { $0 >= 0 ? $0 : nil } }
+    /// The number as it is written down. What the clock had counted and he took out of the field is none.
+    private var counted: Int? { several ? nil : pages ?? (controller.loose > 0 ? 0 : nil) }
     /// The files with what was said about them.
     private var said: [StudyPart] {
         guard !several, var only = parts.first else { return parts }
@@ -966,7 +1000,7 @@ struct EndSessionSheet: View {
                 }
             }
             .safeAreaInset(edge: .bottom) {
-                Button { onSave(EndResult(pages: several ? nil : pages, note: note, finishedLesson: finishedLesson, subject: chosen, lesson: lesson, ways: ways, parts: said, leaveOutPast: engine.isPast && !countPast, reasons: reasons)) } label: {
+                Button { onSave(EndResult(pages: counted, note: note, finishedLesson: finishedLesson, subject: chosen, lesson: lesson, ways: ways, parts: said, leaveOutPast: engine.isPast && !countPast, reasons: reasons)) } label: {
                     Label(engine.missing > 0 ? "Stop and save the time" : "Save session", systemImage: "checkmark")
                         .font(.headline)
                         .frame(maxWidth: .infinity, minHeight: 34)
