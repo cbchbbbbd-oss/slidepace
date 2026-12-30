@@ -1,12 +1,13 @@
 // The things that can stand on his desktop and tell the time: a kitchen timer, a flip clock, an hourglass, a candle, a slab of slate,
-// a record player, the moon, a glass of coffee, a sky of brass planets and a cherry tree.
+// a record player, the moon, a glass of coffee, a sky of brass planets and a cherry tree. Five more are in minimore.jsx.
 // The body of each is a photograph-like picture (mini/*.webp); what moves in it is drawn here, to the measures of that picture.
-import { useEffect, useRef, useState } from 'preact/hooks'; import { Fmt } from '../model/lang.js';
+import { useEffect, useRef, useState } from 'preact/hooks'; import { Fmt } from '../model/lang.js'; import { Song, Tape, Drip, Ship, Jar } from './minimore.jsx';
 
-/** id, name, width and height at normal size. A `free` thing has no fixed shape. Nothing is written on it: the words stand beside it. */
+/** id, name, width and height at normal size. A `free` thing has no fixed shape. Nothing is written on it: the words stand beside it. Only the player of songs has them `inside`. */
 export const FACES = [
   { id: 'timer', name: 'Timer', w: 224, h: 224 }, { id: 'flip', name: 'Flip clock', w: 316, h: 173 }, { id: 'hourglass', name: 'Hourglass', w: 166, h: 270 }, { id: 'candle', name: 'Candle', w: 190, h: 264 }, { id: 'slate', name: 'Slate', w: 300, h: 100, free: true },
   { id: 'record', name: 'Record player', w: 264, h: 233 }, { id: 'moon', name: 'Moon', w: 210, h: 210 }, { id: 'coffee', name: 'Coffee', w: 232, h: 238 }, { id: 'planets', name: 'Planets', w: 226, h: 226 }, { id: 'tree', name: 'Cherry tree', w: 212, h: 261 },
+  { id: 'song', name: 'Now playing', w: 236, h: 438, inside: true }, { id: 'tape', name: 'Cassette', w: 284, h: 181 }, { id: 'drip', name: 'Infusion', w: 100, h: 289 }, { id: 'ship', name: 'Ship in a bottle', w: 306, h: 146 }, { id: 'jar', name: 'Jar of fireflies', w: 135, h: 272 },
 ];
 /** What he chose among the faces of before becomes the thing that is nearest to it. */
 const BEFORE = { disc: 'timer', ring: 'timer', water: 'timer', sand: 'hourglass', flip: 'flip', led: 'flip', neon: 'flip', pixel: 'flip', scene: 'timer', glass: 'slate', clear: 'slate', pill: 'slate', bar: 'slate', note: 'slate', term: 'slate' };
@@ -15,7 +16,7 @@ export const faceOf = id => FACES.find(x => x.id === id) ?? FACES.find(x => x.id
 export const LOOK = { face: 'timer', time: true, name: true, faint: false, info: 'always', side: 'auto', w: 300, h: 100 };
 /** The room for the words beside the thing, the air between the two, and the height they need. */
 export const PLATE = 172, AIR = 14, TALL = 214;
-export const sizeOf = look => { const F = faceOf(look.face); return { ...(F.free ? { w: look.w ?? F.w, h: look.h ?? F.h, free: true } : { w: F.w, h: F.h }), wing: PLATE + AIR, tall: TALL }; };
+export const sizeOf = look => { const F = faceOf(look.face); return { ...(F.free ? { w: look.w ?? F.w, h: look.h ?? F.h, free: true } : { w: F.w, h: F.h }), ...(F.inside ? { wing: 0, tall: 0 } : { wing: PLATE + AIR, tall: TALL }) }; };
 
 /** The state from the main window, as it is at this moment. */
 export function moment(s) {
@@ -39,7 +40,7 @@ function Timer({ m, quiet }) {
       {turn >= 3600 && Array.from({ length: 12 }, (_, i) => { const q = -i * TAU / 12; return <text x={50 + 29.4 * Math.sin(q)} y={50 - 29.4 * Math.cos(q) + 1.75} class="num" fill={i > 0 && i / 12 < k - 0.004 || (i === 0 && k > 0.93) ? '#fff' : '#26231e'}>{i * every}</text>; })}</g>
     <circle cx="50" cy="50" r="20.5" fill="url(#thub)" filter="url(#tsoft)" /><circle cx="50" cy="50" r="20.2" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width=".35" /><g transform={`rotate(${-360 * k} 50 50)`}><path d="M50 32.5v9" stroke="#26231e" stroke-width="1.5" stroke-linecap="round" /><path d="M50.7 32.7v8.7" stroke="#fff" stroke-opacity=".7" stroke-width=".35" /></g><circle cx="50" cy="50" r="12.5" fill="url(#thub)" stroke="#000" stroke-opacity=".07" stroke-width=".4" /></svg></>;
 }
-const Digits = ({ quiet, demo, text, cls = '' }) => quiet ? <div class="n dots" id={demo ? undefined : 'miniTime'} aria-label="…"><i /><i /><i /></div> : <div class={'n ' + cls} id={demo ? undefined : 'miniTime'} dir="ltr">{text}</div>;
+export const Digits = ({ quiet, demo, text, cls = '' }) => quiet ? <div class="n dots" id={demo ? undefined : 'miniTime'} aria-label="…"><i /><i /><i /></div> : <div class={'n ' + cls} id={demo ? undefined : 'miniTime'} dir="ltr">{text}</div>;
 
 /** One leaf of the flip clock. The upper half falls, the lower half lands. */
 function Leaf({ v, still }) {
@@ -94,7 +95,7 @@ function Candle({ m, quiet }) {
 const Slate = ({ m, quiet }) => <><div class="stone" /><i class="tint" /><div class="cut"><Digits quiet={quiet} demo text={m.text} /></div>{!quiet && <div class="groove"><i style={{ width: (m.up ? 1 : m.left) * 100 + '%' }} /></div>}</>;
 
 /** The part of a thing that takes the colour of his theme: the same picture as a stencil, over it. `cls` says which part. */
-const Tint = ({ of, cls = '' }) => <i class={'tint ' + cls} style={{ '--of': `url(mini/${of}.webp)` }} />;
+export const Tint = ({ of, cls = '' }) => <i class={'tint ' + cls} style={{ '--of': `url(mini/${of}.webp)` }} />;
 
 /** A record that plays while he studies. The arm wanders from the first groove to the last; paused, it goes back to its rest. */
 function Record({ m, quiet, demo }) {
@@ -148,7 +149,7 @@ function Tree({ m, quiet, demo }) {
   return <div class={'plant ' + (m.still || m.up || demo ? 'calm' : '')}><img class="body pot" src={young ? 'mini/pot.webp' : 'mini/treefull.webp'} alt="" draggable={false} /><Tint of="treefull" /><div class="grow" style={{ transform: `scale(${size})`, opacity: young ? 0 : 1 }}><canvas ref={ref} /></div>{!demo && k > 0.72 && !m.still && Array.from({ length: m.up ? 7 : 2 }, (_, i) => <i class="petal" key={i} style={{ left: 22 + i * 37 % 58 + '%', top: 16 + i * 23 % 34 + '%', animationDelay: -i * 2.7 + 's', animationDuration: 6.5 + i % 3 * 1.7 + 's' }} />)}</div>;
 }
 
-const THINGS = { timer: Timer, flip: Flip, hourglass: Hourglass, candle: Candle, slate: Slate, record: Record, moon: Moon, coffee: Coffee, planets: Planets, tree: Tree };
+const THINGS = { timer: Timer, flip: Flip, hourglass: Hourglass, candle: Candle, slate: Slate, record: Record, moon: Moon, coffee: Coffee, planets: Planets, tree: Tree, song: Song, tape: Tape, drip: Drip, ship: Ship, jar: Jar };
 const tone = (s, m) => m.over && !m.up ? '#e0523f' : m.rest ? '#3fae97' : s.accent ?? s.color, light = c => { const [r, g, b] = (/^#?(..)(..)(..)/.exec(c) ?? [0, '80', '80', '80']).slice(1).map(x => parseInt(x, 16)); return r * 0.299 + g * 0.587 + b * 0.114; };
 /** What stands beside the thing: the time, what he is studying, and its few buttons (`children`). It wears the colours of his theme. */
 export function Plate({ s, look, demo, children }) {
@@ -156,9 +157,9 @@ export function Plate({ s, look, demo, children }) {
   return <div class="plate" dir={s.dir} data-dark={dark ? 1 : undefined} style={{ '--back': back, '--ink': dark ? '#f3f3f5' : '#191a1f', '--c': tone(s, m), '--onc': light(tone(s, m)) > 140 ? '#17151a' : '#fff' }}><Digits quiet={quiet} demo={demo} text={m.text} cls={(m.text.length > 7 ? 'xl' : m.text.length > 5 ? 'long' : '') + (m.over && !m.up ? ' late' : '') + (m.still ? ' halted' : '')} />
     {(state || look.name) && <div class="who">{state && <em>{state}</em>}{look.name && <b dir="auto">{s.name}</b>}{look.name && B.lecture && <span dir="auto">{B.lecture}</span>}</div>}{rows.length > 0 && <dl>{rows.map(([k, v, d]) => <div><dt>{k}</dt><dd dir={d ?? 'ltr'}>{v}</dd></div>)}</dl>}{children}</div>;
 }
-/** `s`: what the main window says. `look`: his choices. `demo`: a picture in the settings. */
-export function Face({ s, look, demo }) {
+/** `s`: what the main window says. `look`: his choices. `demo`: a picture in the settings. `act`: what the buttons do that a thing has on itself. */
+export function Face({ s, look, demo, act }) {
   const m = moment(s), F = faceOf(look.face), Thing = THINGS[F.id], quiet = !look.time && !m.up;
   const c = tone(s, m);
-  return <div class="mfbox"><div class={`mf f-${F.id} ${m.over && !m.up ? 'over' : ''} ${m.up ? 'up' : ''} ${m.still ? 'still' : ''} ${quiet ? 'quiet' : ''} ${demo ? 'demo' : ''}`} style={{ '--c': c, '--on': light(c) > 140 ? '#17151a' : '#fff' }}><Thing m={m} quiet={quiet} demo={demo} /></div></div>;
+  return <div class="mfbox"><div class={`mf f-${F.id} ${m.over && !m.up ? 'over' : ''} ${m.up ? 'up' : ''} ${m.still ? 'still' : ''} ${quiet ? 'quiet' : ''} ${demo ? 'demo' : ''}`} style={{ '--c': c, '--on': light(c) > 140 ? '#17151a' : '#fff' }}><Thing m={m} quiet={quiet} demo={demo} s={s} look={look} act={act} /></div></div>;
 }
