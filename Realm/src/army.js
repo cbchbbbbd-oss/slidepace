@@ -1,6 +1,6 @@
 // The army: where every man comes from and who leads him, what the beaten leave behind, and the ten ways to fight. Nothing here moves by the clock, only by hours of study.
 // Every event is a new kind, so that an older version of the kingdom on the other device passes over it and goes on as before.
-import { TROOPS, FIELD, ARM, REGIONS } from './catalog.js'; import { fx } from './wide.js'; import { UNITS2 } from './tribes2.js'; import { STATES2 } from './states2.js'; import { SHIPS } from './seas.js';
+import { TROOPS, FIELD, ARM, REGIONS } from './catalog.js'; import { fx } from './wide.js'; import { UNITS2 } from './peoples2.js'; import { STATES2 } from './states2.js'; import { SHIPS } from './seas.js';
 import { HOUR, sum, luck, knows, totals, worth, weather, free, note, spend, settle, stock } from './rules.js'; import { moored } from './sea.js'; import { boon, TRIBES } from './tribes.js'; import { scholars } from './house.js';
 
 const now = S => S.h * HOUR - (S.tz ?? 0) * 60e3, pickOf = (l, ...k) => l[Math.floor(luck(...k) * l.length)];
@@ -11,14 +11,14 @@ export const freshWar = () => ({ loot: new Map(), claims: new Set(), pen: [], ca
 /** Soldiers with a craft of their own. trade: the figure they wear in the world, and what the older rules take them for. arm: 0 on foot, 1 bow, 2 horse, 3 engines. br: their branch. p: [defence, attack]. best, k: the ground they know, and what it is worth. */
 export const UNITS = Object.assign({
   engineer: { n: ['Engineer', 'مهندس حصار'], trade: 'club', pic: 'p-builder', br: 'eng', arm: 0, p: [5, 8], c: 28, g: { tools: 2, planks: 4, leather: 1 }, s: 'siege', d: ['Four of them do in three nights what others do in four.', 'أربعة منهم يخلّصون في ثلاث ليالي شغل أربع.'] },
-  pine: { n: ['Pine marksman', 'رامي الصنوبر'], trade: 'archer', br: 'foot', arm: 1, p: [9, 8], best: 'forest', k: 1.2, d: ['Nobody sees him before the arrow.', 'محد يشوفه قبل السهم.'] },
-  crag: { n: ['Crag pikeman', 'رمّاح الجبل'], trade: 'spear', br: 'foot', arm: 0, p: [9, 9], best: 'snow', k: 1.2, pike: 1, d: ['Horses turn round when they see the points.', 'الخيل ترجع لما تشوف أسنّة رماحهم.'] },
-  mare: { n: ['Steppe horse archer', 'رامي السهوب'], trade: 'ridebow', br: 'horse', arm: 2, p: [10, 15], best: 'steppe', k: 1.15, light: 1, d: ['Shoots backwards, and hits.', 'يرمي وهو معطيك ظهره، ويصيب.'] },
-  fen: { n: ['Fen skirmisher', 'مناوش القصب'], trade: 'archer', br: 'foot', arm: 1, p: [8, 8], best: 'marsh', k: 1.4, d: ['Knows which ground carries.', 'يعرف أي أرض تشيل وأي أرض تبلع.'] },
+  pine: { n: ['Cherokee marksman', 'رامي الشيروكي'], trade: 'archer', br: 'foot', arm: 1, p: [9, 8], best: 'forest', k: 1.2, d: ['Nobody sees him before the arrow.', 'محد يشوفه قبل السهم.'] },
+  crag: { n: ['Gurkha', 'محارب الغوركا'], trade: 'spear', br: 'foot', arm: 0, p: [9, 9], best: 'snow', k: 1.2, pike: 1, d: ['Horses turn round when they see the points.', 'الخيل ترجع لما تشوف أسنّة رماحهم.'] },
+  mare: { n: ['Lakota horse archer', 'خيّال اللاكوتا'], trade: 'ridebow', br: 'horse', arm: 2, p: [10, 15], best: 'steppe', k: 1.15, light: 1, d: ['Shoots backwards, and hits.', 'يرمي وهو معطيك ظهره، ويصيب.'] },
+  fen: { n: ['Khmer bowman', 'رامي الخمير'], trade: 'archer', br: 'foot', arm: 1, p: [8, 8], best: 'marsh', k: 1.4, d: ['Knows which ground carries.', 'يعرف أي أرض تشيل وأي أرض تبلع.'] },
   reef: { n: ['Reef marine', 'بحّار الشعاب'], trade: 'marine', br: 'sea', arm: 0, p: [8, 10], best: 'coast', k: 1.25, sea: 1.25, d: ['First over the rail, first on the sand.', 'أول واحد ينط على سفينتهم، وأول واحد على الرمل.'] },
-  lancer: { n: ['Camel lancer', 'رمّاح الهجن'], trade: 'rider', br: 'horse', arm: 2, p: [12, 16], best: 'desert', k: 1.2, pike: 1, light: 1, d: ['Horses cannot stand the smell of his camel.', 'الخيل ما تتحمل ريحة ناقته.'] },
-  sapper: { n: ['Master sapper', 'نقّاب'], trade: 'club', pic: 'p-mason', br: 'eng', arm: 3, p: [6, 18], d: ['Knocks on a wall and knows where it is hollow.', 'يدق على السور ويعرف وين الفراغ.'] },
-  naphtha: { n: ['Naphtha thrower', 'رامي النفط'], trade: 'archer', pic: 'p-smith', br: 'eng', arm: 3, p: [8, 19], best: 'fire', k: 1.3, d: ['Shields burn, gates burn, and he goes home.', 'التروس تحترق والبوابة تحترق، وهو يرجع بيته.'] },
+  lancer: { n: ['Tuareg lancer', 'فارس الطوارق'], trade: 'rider', br: 'horse', arm: 2, p: [12, 16], best: 'desert', k: 1.2, pike: 1, light: 1, d: ['Horses cannot stand the smell of his camel.', 'الخيل ما تتحمل ريحة ناقته.'] },
+  sapper: { n: ['Inca sapper', 'مهندس الإنكا'], trade: 'club', pic: 'p-mason', br: 'eng', arm: 3, p: [6, 18], d: ['Knocks on a wall and knows where it is hollow.', 'يدق على السور ويعرف وين الفراغ.'] },
+  naphtha: { n: ['Māori fire thrower', 'رامي النار الماوري'], trade: 'archer', pic: 'p-smith', br: 'eng', arm: 3, p: [8, 19], best: 'fire', k: 1.3, d: ['Shields burn, gates burn, and he goes home.', 'التروس تحترق والبوابة تحترق، وهو يرجع بيته.'] },
 }, UNITS2);
 /** The four branches, and which soldier belongs where. */
 export const BRANCHES = { foot: { n: ['Foot', 'المشاة'], pic: 'p-spear' }, horse: { n: ['Horse', 'الفرسان'], pic: 'p-rider' }, sea: { n: ['Sea', 'البحرية'], pic: 'p-marine' }, eng: { n: ['Engineers', 'المهندسين'], pic: 's-treb' } };

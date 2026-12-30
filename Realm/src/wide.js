@@ -1,6 +1,6 @@
 // The wide world: ten states beyond the sea and thirty tribes, found one after the other. Each has a gate (hours of study, an army, something that stands), a story of its own, and a gift that grows when the story has ended.
 // All of it begins with one deed, `wide`: what had happened before stays as it was, on this device and on the other. Whatever names one of the new places travels inside one deed, `far`, so that an older version passes over it.
-import { STATES } from './seas.js'; import { STATES2, ISLES2 } from './states2.js'; import { TRIBES2 } from './tribes2.js'; import { TALES, BY } from './tales.js'; import { WARE, ALSO, TOWNS2, SHELF, SHELVES } from './wares.js'; import { TROOPS, GOODS, CITIES } from './catalog.js';
+import { STATES } from './seas.js'; import { STATES2, ISLES2 } from './states2.js'; import { EIGHT } from './peoples.js'; import { TRIBES2 } from './peoples2.js'; import { TALES, BY } from './tales.js'; import { WARE, ALSO, TOWNS2, SHELF, SHELVES } from './wares.js'; import { TROOPS, GOODS, CITIES } from './catalog.js';
 import { ACT, clamp, sum, luck, note, worth, stock, knows, today } from './rules.js'; import { TRIBES, freshTribe, met } from './tribes.js'; import { freshState, feel, landed } from './sea.js'; import { kit } from './army.js'; import { GOAL } from './story.js';
 
 /** The order in which the ten are found, and how many hours of study each chart takes. */
@@ -10,7 +10,7 @@ const G = (k, n = 1, o = {}) => ({ k, n, ...o });
 const GATE3 = { samar: [G('hulls', 2), G('force', 80)], bells: [G('force', 380), G('know', 1, { skill: 'siegecraft' })], ash: [G('force', 950), G('crowns', 2)] };
 export const gateOf = k => GATE3[k] ?? STATES2[k].gate;
 /** When a tribe lets him come near: hours of study since the founding, and the strength of his army. */
-export const NEAR = { nahr: [25, 40], sunbul: [45, 70], qamar: [75, 100], nakhl: [110, 140], drums: [130, 150], saqr: [160, 200], herds: [180, 190], thalj: [220, 260], zahr: [240, 260], suhail: [290, 330], bear: [300, 320], raven: [360, 370], chisel: [420, 420], wool: [470, 470], pepper: [540, 540], elephants: [610, 600], reedpen: [680, 660], stonewards: [740, 720], bluewind: [820, 800], tea: [890, 870], moonsilk: [950, 930], mist: [1000, 1000] };
+export const NEAR = Object.fromEntries(Object.entries(TRIBES2).map(([k, x]) => [k, x.near]));
 export const isWide = S => S.wide !== undefined;
 export const statesOf = S => Object.keys(S.sea.states), tribesOf = S => Object.keys(S.tribes);
 /** Those who take any notice of him: whoever he has found, and the three who come next. */
@@ -49,7 +49,8 @@ export const fx = (S, k, none = 1) => S.fx?.[k] ?? none;
 
 // MARK: stories
 export const isTribe = id => id in TRIBES;
-export const taleOf = id => TALES[id] ?? TRIBES2[id]?.tale ?? STATES2[id]?.tale ?? [], teller = id => BY[id] ?? STATES2[id]?.by ?? 'nura';
+const told = id => EIGHT[id] ?? TRIBES2[id] ?? STATES2[id];
+export const taleOf = id => TALES[id] ?? told(id)?.tale ?? [], teller = id => BY[id] ?? told(id)?.by ?? 'nura';
 /** What is counted from the moment the scene was heard; the rest is simply there or not. */
 /** Study is read from what the kingdom has been given so far, not from the calendar: when everything is played through again the calendar already knows the days to come. */
 const reached = (S, g, W) => g.k === 'study' ? Math.floor(S.studied / 60 + 1e-6) : GOAL[g.k].n(S, g, W);
