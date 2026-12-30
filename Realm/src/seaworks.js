@@ -4,13 +4,13 @@ import { SKILLS } from './skills.js'; import { haven, tided } from './tide.js';
 
 // most counts places, needs is the level of the harbour.
 export const WORKS7 = {
-  light: { n: ['Lighthouse', 'منارة'], d: ['Each storey gives eight hours of warning and guides the ships home.', 'كل طابق ينبهك قبل بثمان ساعات زيادة ويدل سفنك على الديرة.'], c: 120, g: { stone: 60, planks: 12, oil: 6 }, m: 360, most: 1, skill: 'boats', needs: 0 },
-  chain: { n: ['Harbour chain', 'سلسلة المينا'], d: ['An iron chain across the harbour mouth. Thicker at the second level.', 'سلسلة حديد تسد مدخل المينا. بالمستوى الثاني تصير أسمك.'], c: 160, g: { iron: 30, tools: 6 }, m: 300, most: 1, skill: 'ships', needs: 2 },
-  stakes: { n: ['Hidden stakes', 'خوازيق مخفية'], d: ['Iron tips just under the water. Small boats often pass over them.', 'روسها حديد وتحت الماي بشوي. القوارب الصغيرة غالبًا تعدّي فوقها.'], c: 35, g: { planks: 15, iron: 5 }, m: 90, most: 4, skill: 'iron', needs: 0 },
-  pots: { n: ['Naphtha pots', 'جرار نفط'], d: ['They float until they burn. One raid apiece.', 'تطفو على الماي لين تشبّ. كل جرّة لغارة وحدة.'], c: 20, g: { oil: 10, cloth: 5 }, m: 45, most: 4, skill: 'marines', needs: 0 },
+  light: { n: ['Lighthouse', 'منارة'], d: ['Each storey gives eight hours of warning and guides the ships home.', 'كل طابق ينبّهك قبل بثمان ساعات زيادة، ويدلّ سفنك على البيت.'], c: 120, g: { stone: 60, planks: 12, oil: 6 }, m: 360, most: 1, skill: 'boats', needs: 0 },
+  chain: { n: ['Harbour chain', 'سلسلة الميناء'], d: ['An iron chain across the harbour mouth. Thicker at the second level.', 'سلسلة حديد تسدّ مدخل الميناء. في المستوى الثاني تصير أسمك.'], c: 160, g: { iron: 30, tools: 6 }, m: 300, most: 1, skill: 'ships', needs: 2 },
+  stakes: { n: ['Hidden stakes', 'خوازيق مخفية'], d: ['Iron tips just under the water. Small boats often pass over them.', 'روسها حديد وتحت الماء بشوي. القوارب الصغيرة غالبًا تعدّي فوقها.'], c: 35, g: { planks: 15, iron: 5 }, m: 90, most: 4, skill: 'iron', needs: 0 },
+  pots: { n: ['Naphtha pots', 'جرار النفط'], d: ['They float until they burn. One raid apiece.', 'تطفو على الماء لحد ما تشبّ. كل جرّة لغارة وحدة.'], c: 20, g: { oil: 10, cloth: 5 }, m: 45, most: 4, skill: 'marines', needs: 0 },
   nets: { n: ['Rudder nets', 'شباك الدفّة'], d: ['Heavy nets catch the rudders of passing ships.', 'شباك ثقيلة تمسك دفّة السفينة اللي تمرّ.'], c: 25, g: { cloth: 10, stone: 5 }, m: 60, most: 4, skill: 'fish', needs: 0 },
-  decoy: { n: ['False lights', 'فوانيس خدّاعة'], d: ['At night or in fog the lights lead them onto the rocks.', 'بالليل أو بالضباب يحسبونها المينا وهي تدلّهم على الصخر.'], c: 45, g: { planks: 10, oil: 5 }, m: 120, most: 3, skill: 'watch', needs: 0 },
-  buoys: { n: ['Bell buoys', 'عوّامات بأجراس'], d: ['No lighthouse yet? The bells give four hours of warning.', 'ما عندك منارة للحين؟ الأجراس تنبّهك قبل بأربع ساعات.'], c: 30, g: { planks: 10, iron: 5 }, m: 75, most: 1, skill: 'boats', needs: 0 },
+  decoy: { n: ['False lights', 'فوانيس خدّاعة'], d: ['At night or in fog the lights lead them onto the rocks.', 'في الليل أو الضباب يحسبونها الميناء، وهي توديهم على الصخر.'], c: 45, g: { planks: 10, oil: 5 }, m: 120, most: 3, skill: 'watch', needs: 0 },
+  buoys: { n: ['Bell buoys', 'عوّامات بأجراس'], d: ['No lighthouse yet? The bells give four hours of warning.', 'ما عندك منارة إلى الآن؟ الأجراس تنبّهك قبل بأربع ساعات.'], c: 30, g: { planks: 10, iron: 5 }, m: 75, most: 1, skill: 'boats', needs: 0 },
 };
 
 const kindOf = k => typeof k === 'string' && Object.hasOwn(WORKS7, k) ? WORKS7[k] : null;
@@ -44,25 +44,26 @@ export function mendPrice(S, w) {
 
 // Keep the receipt even after the pots have burnt or the same net needs mending again.
 const fresh = (S, id) => typeof id === 'string' && id.length > 0 && !S.sea.workDeeds?.has(id) && !S.sea.works?.has(id);
-function pay(S, e, p, W) {
-  if (!p || e.c !== p.coins || e.m !== p.minutes || !e.g || typeof e.g !== 'object' || Array.isArray(e.g)) return false;
-  if ((W ? coins(S, W) : S.purse) < p.coins || Object.keys(e.g).length !== Object.keys(p.goods).length) return false;
-  for (const [g, n] of Object.entries(p.goods)) if (!Object.hasOwn(e.g, g) || e.g[g] !== n || stock(S, g) < n) return false;
-  spend(S, { c: p.coins, g: p.goods }); return true;
+function pay(S, p, W) {
+  // The price is worked out here, never taken from the order: a second device may have built something in between.
+  if (!p || (W ? coins(S, W) : S.purse) < p.coins) return false;
+  for (const [g, n] of Object.entries(p.goods)) if (stock(S, g) < n) return false;
+  spend(S, { c: p.coins, g: p.goods }); return p.minutes;
 }
 function change(S, e, W, up) {
   const w = S.sea.works?.get(e?.id); if (!w || !fresh(S, e.eid)) return;
-  if (!pay(S, e, up ? upPrice(S, w) : mendPrice(S, w), W)) return;
+  const m = pay(S, up ? upPrice(S, w) : mendPrice(S, w), W); if (!m) return;
   (S.sea.workDeeds ??= new Set()).add(e.eid);
   if (up) w.lv++;
-  w.hurt = 0; w.need = e.m; w.done = 0; w.h = S.h;
+  w.hurt = 0; w.need = m; w.done = 0; w.h = S.h;
 }
 export const SEAWORKS = {
   seawork(S, e, W) {
-    if (!fresh(S, e?.id) || lackWork(S, e.kind, e.x, e.z) || !pay(S, e, price(S, e.kind), W)) return;
+    if (!fresh(S, e?.id) || lackWork(S, e.kind, e.x, e.z)) return;
+    const m = pay(S, price(S, e.kind), W); if (!m) return;
     const { id, kind, x, z } = e;
     (S.sea.workDeeds ??= new Set()).add(id);
-    (S.sea.works ??= new Map()).set(id, { id, kind, x, z, lv: 1, need: e.m, done: 0, hurt: 0, h: S.h });
+    (S.sea.works ??= new Map()).set(id, { id, kind, x, z, lv: 1, need: m, done: 0, hurt: 0, h: S.h });
   },
   seaup(S, e, W) { change(S, e, W, true); },
   seamend(S, e, W) { change(S, e, W, false); },
@@ -98,7 +99,7 @@ export function calmer(S) {
 
 export const REASONS7 = {
   held: ['Chain held', 'السلسلة صدّتهم'], caught: ['Keels caught', 'علقت سفنهم'], burnt: ['Pots flared', 'شبّت الجرار'],
-  tangled: ['Rudders tangled', 'نشبت الدفّات'], rocks: ['Wrong harbour', 'غلطوا بالمينا'],
+  tangled: ['Rudders tangled', 'نشبت الدفّات'], rocks: ['Wrong harbour', 'غلطوا في الميناء'],
 };
 
 // All shares are of the fleet that set out, even for the last net.

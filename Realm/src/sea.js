@@ -1,6 +1,6 @@
 // The rules of the sea: the yard, voyages, the states over there, letters and treaties, landings and sieges. Only study moves anything here: a way of ten hours is ten hours of study.
 // Every event is a new kind, so that an older version of the kingdom on the other device passes over it and goes on as before.
-import { statesOf, near, locked, fx, ended, soldIn, cravings, isWide, CRAVE } from './wide.js'; import { SHIPS, REFIT, REFITC, PORTS, STATES, FIRST3, KIN, TALKS, WORKS, STORES, RATION, ISLES, capitalOf } from './seas.js';
+import * as SW from './seaworks.js'; import { statesOf, near, locked, fx, ended, soldIn, cravings, isWide, CRAVE } from './wide.js'; import { SHIPS, REFIT, REFITC, PORTS, STATES, FIRST3, KIN, TALKS, WORKS, STORES, RATION, ISLES, capitalOf } from './seas.js';
 import { GOODS, CITIES, REGIONS, TROOPS } from './catalog.js';
 import { HOUR, weather, clamp, sum, luck, knows, totals, rank, threat, coins, note, spend, settle, fall, strength, chance, hoursOf, worth, camp, take, stock, foodIn } from './rules.js'; import { kit, orders, stance, sailWay, leave, fought, pioneers, schemes, screened } from './army.js'; import { boon } from './tribes.js'; import { wives, FOUR } from './house.js'; import { isNew, pressed, shooting, wordKept } from './parley.js'; import * as B from './boats.js'; import * as T from './tide.js'; import { patrol } from './shores.js'; import { tend } from './colony.js';
 
@@ -33,7 +33,7 @@ export const landed = (S, isle) => [...S.people.values()].filter(p => p.isle ===
 
 // MARK: ways
 /** Minutes of study to a port or a state, one way. */
-export const sailing = (S, to, l) => Math.round((STATES[to] ? STATES[to].way : PORTS[to]) * 60 * fx(S, 'sail') / fleet(S, l).speed);
+export const sailing = (S, to, l) => SW.shine(S, Math.round((STATES[to] ? STATES[to].way : PORTS[to]) * 60 * fx(S, 'sail') / fleet(S, l).speed));
 /** Which way is charted now, and which one could be next: they are found one after the other, the nearest first. */
 export const nextRoute = S => statesOf(S).find(k => S.sea.states[k].open === null) ?? null;
 export const routeOn = S => statesOf(S).find(k => S.sea.states[k].on && S.sea.states[k].open === null) ?? null;
@@ -43,7 +43,7 @@ export function cargoWorth(S, to, load, crave = cravings(S, to)) { const h = POR
 /** What a piece costs over there, when his captain buys. */
 export const buyThere = (to, g) => GOODS[g][1] * 1.25;
 /** How likely pirates or hostile sails are on that way. */
-export const danger = (S, to, l) => { const h = STATES[to] ? STATES[to].way : PORTS[to], foes = Math.min(4, near(S).filter(k => S.sea.states[k].pact === 'war' && !truced(S, k)).length), guard = fleet(S, l).power; return clamp((0.06 + 0.012 * h + 0.05 * foes) * 60 / (60 + guard * 1.6) * (boon(S, 'lulu') ? 0.7 : 1) * (l.some(q => SHIPS[q.kind].cls === 'scout') ? 0.6 : 1) * patrol(S), 0.01, 0.5); };
+export const danger = (S, to, l) => { const h = STATES[to] ? STATES[to].way : PORTS[to], foes = Math.min(4, near(S).filter(k => S.sea.states[k].pact === 'war' && !truced(S, k)).length), guard = fleet(S, l).power; return clamp((0.06 + 0.012 * h + 0.05 * foes) * 60 / (60 + guard * 1.6) * (boon(S, 'lulu') ? 0.7 : 1) * (l.some(q => SHIPS[q.kind].cls === 'scout') ? 0.6 : 1) * patrol(S) * SW.calmer(S), 0.01, 0.5); };
 
 // MARK: how they stand to each other
 const now = S => S.h * HOUR - (S.tz ?? 0) * 60e3;
@@ -105,7 +105,7 @@ function besiege(S, q, h) {
 // MARK: everything that moves while he studies
 /** m minutes of study: ships grow in the yard, sails come nearer, envoys speak, a ring tightens. */
 export function voyage(S, m, W) {
-  const E = S.sea; T.drink(S, per(m)); if (E.colonies) tend(S, per(m), W); if (!E.ships.size && !statesOf(S).some(k => E.states[k].on || E.states[k].talk) && !S.trips.some(q => isNew(q.siege))) return; const h = per(m);
+  const E = S.sea; T.drink(S, per(m)); if (E.works) SW.build(S, m); if (E.colonies) tend(S, per(m), W); if (!E.ships.size && !statesOf(S).some(k => E.states[k].on || E.states[k].talk) && !S.trips.some(q => isNew(q.siege))) return; const h = per(m);
   const l = inYard(S).slice(0, Math.max(0, slips(S))); for (const q of l) { q.site.done += m; if (q.site.done >= q.site.need - 1e-6) { const s = q.site; q.site = null; if (s.up) q.lv++; if (s.mend) q.hurt = 0; note(S, s.up ? 'refitted' : s.mend ? 'mended' : 'launched', q.kind, q.id); } }
   const k = routeOn(S); if (k) { const x = E.states[k]; x.done += m * B.quicker(S); if (x.done >= x.need - 1e-6) { x.open = S.h; x.on = false; for (const id of Object.keys(ISLES[k])) S.regions.set(id, found(S, id)); S.sum = null; note(S, 'charted', k); } }
   B.water(S, h);
@@ -158,7 +158,7 @@ export function seaDawn(S, W, n) {
   // a letter lies on the table now and then
   for (const [id, a] of E.letters) if (!a.done && n - a.day >= 4) { a.done = 'late'; if (a.k === 'tribute') feel(S, a.state, -4); } if (E.letters.size > 24) for (const [id, a] of E.letters) if (a.done && a.day < n - 12) E.letters.delete(id);
   if (![...E.letters.values()].some(a => !a.done) && key('letter') < 0.16) { const l = near(S).filter(k => !E.states[k].fallen && !E.states[k].talk), k = l[Math.floor(key('who') * l.length)]; if (k) { const x = E.states[k], kinds = x.pact === 'war' && !truced(S, k) ? x.mood < -20 ? ['tribute'] : ['tribute', 'offer'] : ['present', 'help']; const kind = kinds[Math.floor(key('what') * kinds.length)], r = rank(S); E.letters.set('l' + n, { id: 'l' + n, state: k, k: kind, day: n, c: plain((kind === 'tribute' ? 12 : kind === 'help' ? 15 : 10) * 1.35 ** r * STATES[k].rich) }); note(S, 'letter', k); } }
-  if (!E.raid && n - (E.lastRaid ?? -9) >= 6) { const l = near(S).filter(k => hostile(S, k)); if (l.length && key('raid') < 0.10 + 0.02 * Math.min(5, l.length)) { const k = l[Math.floor(key('raider') * l.length)], x = E.states[k], early = (knows(S, 'spies') ? 3 : 2) + fx(S, 'watch', 0) + (B.lookouts(S).length ? 1 : 0) + (T.tided(S) && T.haven(S) >= 2 ? 1 : 0), own = threat(rank(S), S.wins + S.losses) * 0.45 + 12 + guardAtSea(S) * 0.45; E.raid = { id: 'w' + n, state: k, h: (n + early) * 24 + 6 + Math.floor(key('hour') * 5), power: Math.round(Math.min(x.navy * 0.8, own * (0.6 + 0.7 * key('power')))) }; E.lastRaid = n + early; x.raids++; note(S, 'sails', k, E.raid.power); } }
+  if (!E.raid && n - (E.lastRaid ?? -9) >= 6) { const l = near(S).filter(k => hostile(S, k)); if (l.length && key('raid') < 0.10 + 0.02 * Math.min(5, l.length)) { const k = l[Math.floor(key('raider') * l.length)], x = E.states[k], early = (knows(S, 'spies') ? 3 : 2) + fx(S, 'watch', 0) + (B.lookouts(S).length ? 1 : 0) + (T.tided(S) && T.haven(S) >= 2 ? 1 : 0), own = threat(rank(S), S.wins + S.losses) * 0.45 + 12 + guardAtSea(S) * 0.45; E.raid = { id: 'w' + n, state: k, h: (n + early) * 24 + 6 + Math.floor(key('hour') * 5) + SW.warning(S), power: Math.round(Math.min(x.navy * 0.8, own * (0.6 + 0.7 * key('power')))) }; E.lastRaid = n + early; x.raids++; note(S, 'sails', k, E.raid.power); } }
 }
 
 // MARK: what he orders
