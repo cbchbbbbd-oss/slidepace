@@ -2,7 +2,7 @@
 import { execFile } from 'child_process'; import { fileURLToPath } from 'url'; import inspector from 'inspector/promises'; import { code, town, walls, soles, feet, posed, days } from './walks.mjs';
 const DAYS = 10, SLOW = 30, DT = 1 / 15;
 /** The movements that belong to a trade. Four of them at least have to be seen. */
-const OWN = { smith: ['forge', 'bellows', 'quench', 'file'], farmer: ['hoe', 'sow', 'harvest', 'water', 'tote'], builder: ['hammer', 'lay', 'saw', 'measure', 'kneel'], guard: ['guard', 'scan', 'lean', 'salute'], merchant: ['call', 'weigh', 'count', 'offer'], scholar: ['read', 'write', 'lecture', 'ponder'], fisher: ['cast', 'angle', 'haul', 'mend', 'tote'], rider: ['watchride', 'pat', 'sweep', 'gallop'], soldier: ['thrust', 'parry', 'forward', 'back', 'shoot'] };
+const OWN = { smith: ['forge', 'bellows', 'quench', 'file'], farmer: ['hoe', 'sow', 'harvest', 'water', 'tote'], builder: ['hammer', 'lay', 'saw', 'measure', 'kneel'], guard: ['guard', 'scan', 'lean', 'salute'], merchant: ['call', 'weigh', 'count', 'offer'], scholar: ['read', 'write', 'lecture', 'ponder'], fisher: ['cast', 'angle', 'haul', 'mend', 'tote'], rider: ['watchride', 'pat', 'sweep', 'gallop'], soldier: ['guard', 'thrust', 'parry', 'shoot'] };
 /** Two centimetres for a foot that carries; how fast somebody on foot, on a horse or on four legs may turn, in a second; nobody waits on his way longer than this. */
 const SLIP = 0.02, TURN = 3.5, REIN = 1.5, WAIT = 12;
 const near = v => v - Math.round(v / (2 * Math.PI)) * 2 * Math.PI;
@@ -21,7 +21,7 @@ async function live(name) {
       const w = Math.abs(near(a.yaw - e.yaw)) / DT; e.yaw = a.yaw; r.turn = Math.max(r.turn, w); if (w > (a.ride ? REIN : TURN)) r.turns++;
       /* on his way, and not a hand's breadth further */ if (a.do === 'way' && Math.hypot(a.x - e.x, a.z - e.z) < 0.1) e.stood += DT; else { e.stood = 0; e.x = a.x; e.z = a.z; } r.still = Math.max(r.still, e.stood); if (a.ride || a.clip === 'fall') continue;
       /* A foot stands as long as heel or ball lie on the ground; once the heel is higher than a hand it only rolls off its toes. */
-      posed(L, a, p); feet(t.folk, S, p, o); for (let k = 0; k < 4; k++) { const h = o[k * 3 + 1], x = o[k * 3], z = o[k * 3 + 2]; if (h < (k % 2 ? 0.0075 : 0.0135) && !(k % 2 && o[k * 3 - 2] > 0.1)) { if (e.on[k]) e.d[k] = Math.max(e.d[k], Math.hypot(x - e.on[k][0], z - e.on[k][1])); else { e.on[k] = [x, z]; e.d[k] = 0; } } else if (e.on[k]) { e.on[k] = null; r.steps++; r.slip = Math.max(r.slip, e.d[k]); if (e.d[k] > SLIP) r.slips++; } }
+      posed(L, a, p); feet(t.folk, S, p, o); for (let k = 0; k < 4; k++) { const h = o[k * 3 + 1], x = o[k * 3], z = o[k * 3 + 2]; if (h < (k % 2 ? 0.0064 : 0.0115) * p.size && !(k % 2 && o[k * 3 - 2] > 0.1)) { if (e.on[k]) e.d[k] = Math.max(e.d[k], Math.hypot(x - e.on[k][0], z - e.on[k][1])); else { e.on[k] = [x, z]; e.d[k] = 0; } } else if (e.on[k]) { e.on[k] = null; r.steps++; r.slip = Math.max(r.slip, e.d[k]); if (e.d[k] > SLIP) r.slips++; } }
     }
     for (const b of t.life.herd.values()) { if (b.hidden || b.local) continue; r.herdLooks++; if (wall(b.x, b.z)) r.herdInside++; const c = b.low > 0.9 || b.clip === 'sit' ? 'sleeps' : b.tx !== null && b.tx !== undefined ? b.fast ? 'flees' : 'walks' : b.clip === 'graze' || b.clip === 'peck' ? 'grazes' : 'looks up'; herd[c] = 1; if (b.kind === 'dog' && b.tx !== null && all.some(a => Math.hypot(a.x - b.x, a.z - b.z) < 3)) herd.follows = 1; }
     /* twice a second: who stands in whom, and whether those who drill look the same way */
