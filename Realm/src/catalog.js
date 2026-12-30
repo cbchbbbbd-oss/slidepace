@@ -125,6 +125,15 @@ export const REGIONS = {
 };
 /** The lands on his own island, and those beyond the sea. */
 export const HOMELANDS = Object.keys(REGIONS); Object.assign(REGIONS, OVERSEAS);
+/** Forts at the narrow places. `bars`: the lands nobody enters as long as the gate is shut. It opens to whoever takes it, starves it, or is its friend. */
+export const FORTS = {
+  snowgate: { n: ['Gate of the north', 'درب الشمال'], at: [-120, -560], r: 150, need: 2, key: 'maps', kind: 'snow', fort: 1, bars: ['snowpass', 'northcoast'], site: [-120, -560, 50], gift: { arms: 14, iron: 20 }, more: { stone: 4 }, v: { n: ['Snow Gate', 'قلعة الثلج'], who: [['Warden Thabit', 'الحارس ثابت'], 'p-spear'], lv: 4, p: 72, c: 60, herd: { dog: 2 } } },
+  reedgate: { n: ['Edge of the marsh', 'طرف المستنقع'], at: [-1165, 515], r: 150, need: 2, key: 'maps', kind: 'forest', fort: 1, bars: ['marsh'], site: [-1165, 515, 50], gift: { arms: 12, herbs: 20 }, more: { herbs: 0.9 }, v: { n: ['Reed Gate', 'قلعة القصب'], who: [['Warden Rima', 'الحارسة ريما'], 'p-archer'], lv: 4, p: 62, c: 55, herd: { duck: 4 } } },
+  woodgate: { n: ['The dark road', 'الدرب المظلم'], at: [-1270, -25], r: 160, need: 3, key: 'maps', kind: 'forest', fort: 1, bars: ['silent', 'highlake'], site: [-1270, -25, 52], gift: { arms: 18, wood: 90 }, more: { wood: 6 }, v: { n: ['Wood Gate', 'قلعة الغابة'], who: [['Warden Sakhr', 'الحارس صخر'], 'p-sword'], lv: 4, p: 88, c: 80, herd: { dog: 3 } } },
+  sandgate: { n: ['Mouth of the desert', 'فم الصحراء'], at: [870, 640], r: 150, need: 3, key: 'maps', kind: 'desert', fort: 1, bars: ['oasis', 'redrocks', 'lastoasis'], site: [870, 640, 52], gift: { arms: 22, spice: 6 }, more: { spice: 0.3 }, v: { n: ['Sand Gate', 'قلعة الرمال'], who: [['Warden Hazim', 'الحارس حازم'], 'p-rider'], lv: 4, p: 125, c: 110, herd: { horse2: 2 } } },
+  ashgate: { n: ['Last green hill', 'آخر تل أخضر'], at: [950, -430], r: 160, need: 4, key: 'maps', kind: 'steppe', fort: 1, bars: ['blackland'], site: [950, -430, 54], gift: { arms: 40, iron: 40 }, more: { iron: 1.5 }, v: { n: ['Ash Gate', 'قلعة الرماد'], who: [['Warden Najm', 'الحارس نجم'], 'p-knight'], lv: 5, p: 220, c: 180, herd: { horse: 2, dog: 2 } } },
+};
+export const BARRED = Object.fromEntries(Object.entries(FORTS).flatMap(([f, r]) => r.bars.map(id => [id, f]))); Object.assign(REGIONS, FORTS);
 /** How many live in a village of level 1..6, and what a land brings in coins every six hours, by how far it is. */
 export const FOLK = [0, 9, 14, 22, 36, 54, 80, 110, 140], TITHE = [0, 0.25, 0.4, 0.6, 0.8, 1, 1.25, 1.4, 1.6, 1.9];
 /** Hours by the real clock: scouts, the army one way. And hours of study for friendship, alliance and union. All by how far a land is. */

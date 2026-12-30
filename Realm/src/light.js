@@ -3,7 +3,7 @@ import * as THREE from 'three';
 export const U = {
   uTime: { value: 0 }, uSun: { value: new THREE.Vector3(0.45, 0.78, 0.36).normalize() }, uSunC: { value: new THREE.Color(1, 1, 1) }, uSky: { value: new THREE.Color() }, uGround: { value: new THREE.Color() }, uFog: { value: new THREE.Color() }, uFogN: { value: new THREE.Vector2(200, 900) },
   uNight: { value: 0 }, uWet: { value: 0 }, uSnow: { value: 0 }, uWind: { value: new THREE.Vector4(0.8, 0.6, 0.35, 0) }, uShade: { value: null }, uShadeM: { value: new THREE.Matrix4() }, uShadeT: { value: new THREE.Vector4(1 / 2048, 0.05, 0, 0) }, uCloud: { value: null }, uClouds: { value: 0.35 }, uCold: { value: new THREE.Vector4(-830, -985, 760, 980) }, uExpose: { value: 0.56 }, uEye: { value: new THREE.Vector3() },
-  uH: { value: null }, uN: { value: null }, uP: { value: null }, uR: { value: null }, uW: { value: null }, uWN: { value: null }, uS: { value: null }, uQ: { value: null }, uQC: { value: Array.from({ length: 25 }, () => new THREE.Vector2(9e4, 9e4)) }, uFar: { value: 0 }, // the land fills these in
+  uH: { value: null }, uN: { value: null }, uP: { value: null }, uR: { value: null }, uW: { value: null }, uWN: { value: null }, uS: { value: null }, uQ: { value: null }, uQC: { value: Array.from({ length: 36 }, () => new THREE.Vector2(9e4, 9e4)) }, uFar: { value: 0 }, // the land fills these in
 };
 /** Which way of looking up a shadow this device really masters. A small picture is drawn and looked at: some drivers, and the iPad of Apple's own simulator, promise the quick way and then leave the whole valley in the dark. */
 function probe() {

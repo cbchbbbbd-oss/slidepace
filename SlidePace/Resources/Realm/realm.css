@@ -161,3 +161,11 @@ h1,h2,h3{font-family:Title;font-weight:700;margin:0;letter-spacing:.02em;line-he
 [dir=rtl] .meter i,[dir=rtl] .bar i,[dir=rtl] .load i,[dir=rtl] .gb i{transform:scaleX(-1)}
 /* the old letters are for big titles: small ones have to be read at a glance */
 [dir=rtl] .sec h3,[dir=rtl] .side h3{font-family:Ui;font-size:14px}[dir=rtl] .page>.h h2{font-size:27px;line-height:1.25}
+/* armies in the field: the card at the finger, the flag on the map, the dotted roads */
+.routes{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.routes polyline{fill:none;stroke:#fff3d2;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:.1 11;filter:drop-shadow(0 1px 1.5px rgba(4,14,15,.7))}.routes .b{opacity:.6}.routes .r{stroke:#ffb59c}.routes .p{stroke:#fff;stroke-width:5.5}
+.pin.hst{padding:4px 10px 4px 7px}[dir=rtl] .pin.hst{padding:4px 7px 4px 10px}.pin .pen{width:20px;height:20px}.pin.hst small{font-variant-numeric:tabular-nums}
+.spotpin{transform:translate(-25%,-86%)}.spotpin .i{width:38px;height:38px;filter:drop-shadow(0 3px 4px rgba(4,14,15,.6));animation:plant .32s cubic-bezier(.2,.9,.3,1.25)}@keyframes plant{from{transform:translateY(-26px);opacity:0}}
+.war.spotc{width:min(560px,calc(100% - 24px));padding:12px 14px;gap:4px 12px;flex-wrap:wrap}.spotc .wt{flex:1;min-width:0;text-align:start}.spotc .wt b{font-size:17px;line-height:1.3}.spotc .wt small{display:block;color:var(--brass2);line-height:1.45}.spotc .tools{justify-content:flex-start}.pn{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(180deg,#2b5a5c,#153739);flex:none;box-shadow:inset 0 0 0 1px var(--line)}.pn .i{width:25px;height:25px}
+.hrow .pn{width:38px;height:38px;border-radius:10px}.hrow em{width:auto;font-style:normal;color:var(--ink2)}
+.needs{display:grid;gap:1px;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(117,99,72,.22)}.need{display:flex;align-items:center;gap:10px;min-height:42px;padding:0 13px;background:rgba(255,255,255,.38);color:var(--red)}.need .i{width:18px;height:18px}.need span{flex:1;color:var(--ink)}.need b{font-variant-numeric:tabular-nums}.need.ok{color:var(--ok)}
+#ui .dock,#ui .earn{transition:opacity .2s}#ui.spotting .dock,#ui.spotting .earn{opacity:0;pointer-events:none}#ui.spotting .dock *,#ui.spotting .earn *{pointer-events:none}

@@ -12,7 +12,7 @@ export const GOAL = {
   men: { n: S => S.men, w: g => ['Soldiers × ' + g.n, 'جنود × ' + g.n], go: () => ['army', 'spear'] },
   def: { n: S => Math.round(totals(S).def), w: g => ['Defence ' + g.n, 'دفاع ' + g.n], go: () => ['army', 'spear'] },
   mood: { n: S => Math.round(S.mood), w: g => ['Happiness ' + g.n + '%', 'رضا الشعب ' + g.n + '%'], go: () => ['book', 'mood'] },
-  regions: { n: S => { let n = 0; for (const id of S.regions.keys()) if (!REGIONS[id].isle) n++; return n; }, w: g => ['Discover ' + (g.n > 1 ? g.n + ' regions' : 'a region'), g.n > 1 ? 'اكتشف ' + g.n + ' مناطق' : 'اكتشف منطقة'], go: () => ['map'] },
+  regions: { n: S => { let n = 0; for (const id of S.regions.keys()) if (!REGIONS[id].isle && !REGIONS[id].fort) n++; return n; }, w: g => ['Discover ' + (g.n > 1 ? g.n + ' regions' : 'a region'), g.n > 1 ? 'اكتشف ' + g.n + ' مناطق' : 'اكتشف منطقة'], go: () => ['map'] },
   wins: { n: S => S.wins + (S.took ?? 0), w: g => [g.n > 1 ? 'Win ' + g.n + ' battles' : 'Win a battle', g.n > 1 ? 'اكسب ' + g.n + ' معارك' : 'اكسب معركة'], go: () => ['army', 'spear'] },
 took: { n: S => S.took ?? 0, w: g => [g.n > 1 ? 'Take ' + g.n + ' villages' : 'Take a village', g.n > 1 ? 'خذ ' + g.n + ' قرى بجيشك' : 'خذ قرية بجيشك'], go: () => ['map'] },
   begin: { n: S => S.skills.size, w: g => ['Choose ' + g.n + ' things to learn', 'اختر ' + g.n + ' ميزات تتعلمها'], go: () => ['learn'] },
