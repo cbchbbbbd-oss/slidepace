@@ -52,7 +52,7 @@ for (const k of kinds) {
     const p = price(S, k), before = structuredClone(S.goods), purse = S.purse, spent = S.spent, scale = n => Math.round(n * 1.2 ** i);
     assert.equal(p.coins, scale(b.c)); assert.equal(p.minutes, scale(b.m));
     const w = put(S, k, k + i);
-    assert.deepEqual(w, { id: k + i, kind: k, x: i * 40, z: 600, lv: 1, need: p.minutes, done: 0, hurt: 0, h: S.h });
+    assert.deepEqual(w, { id: k + i, kind: k, x: i * 40, z: 600, turn: 0, lv: 1, need: p.minutes, done: 0, hurt: 0, h: S.h });
     assert.equal(S.purse, purse - p.coins); assert.equal(S.spent, spent + p.coins);
     for (const [g, n] of Object.entries(b.g)) before[g] -= scale(n);
     assert.deepEqual(S.goods, before); assert.equal(upPrice(S, w), null); assert.equal(mendPrice(S, w), null);
