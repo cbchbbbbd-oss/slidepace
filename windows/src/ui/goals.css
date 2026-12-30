@@ -1,0 +1,36 @@
+/* The page of his goals. One thing on top, and below it one line of time that all goals share. */
+.goals{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:26px;padding-bottom:30px}.goals.none{max-width:860px;padding-top:9vh}.goals.none .card{padding:6px 0}
+
+/* orange that can be read on white */
+:root.light .goals,:root.light .sheet:is(#goalAskSheet,#goalBackSheet){--warn:#a85c00}
+
+/* what comes first */
+.goalfirst>.grow{animation:come .35s ease-out}.goalfirst{display:flex;align-items:flex-end;gap:40px;padding:22px 6px 0}.goalfirst h1{font-size:clamp(32px,3.3vw,46px);line-height:1.12;text-wrap:balance;overflow-wrap:anywhere}.goalfirst p{font-size:16.5px;line-height:1.5;color:var(--ink);opacity:.86;max-width:66ch;margin-top:10px;text-wrap:pretty}
+.goalfirst ul{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:9px}.goalfirst li{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink2);flex-wrap:wrap}.goalfirst .acts{display:flex;flex-direction:column;align-items:flex-end;gap:12px;flex:none}.goalfirst .btn{text-shadow:none}.goalfirst .btn.small:not(.plain){background:var(--glass);max-width:320px;overflow:hidden}
+
+/* a new one */
+.goalcard{padding:0;overflow:clip}.goaladd{padding:10px 22px}.goaladd .field.wish,.field.wish{background:none;height:46px;padding:0;font-size:17px;border-radius:0}.field.wish:focus{box-shadow:none}.sheet .field.wish{font:400 23px/1.3 var(--face),Alex,Bric;box-shadow:0 1px 0 var(--line)}.sheet .field.wish:focus{box-shadow:0 1.6px 0 var(--accent)}
+.fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s cubic-bezier(.2,.8,.3,1)}.fold.on{grid-template-rows:1fr}.fold>div{overflow:hidden;min-height:0}.picks{display:flex;flex-wrap:wrap;gap:9px;align-items:center;padding:4px 0 10px}.goaladd .picks{padding-inline-start:32px}.sheet .picks{padding:0}
+
+/* the line of time */
+.lanes{position:relative;border-top:1px solid var(--line);--name:300px;--tell:196px;padding-bottom:10px}.scale,.goalrow{display:grid;grid-template-columns:var(--name) minmax(0,1fr) var(--tell);align-items:center}.scale{height:58px}.scale .zoom{padding-inline:22px 26px}.scale .seg button{padding:0 4px;height:30px;font-size:12.5px}
+.axis{position:relative;height:40px}.axis>*{position:absolute;white-space:nowrap;padding-inline-start:5px}.axis span{top:3px}.axis b{bottom:1px;font-weight:600;max-width:140px}
+.grid_{position:absolute;inset:58px 0 0;display:grid;grid-template-columns:var(--name) minmax(0,1fr) var(--tell);pointer-events:none}.grid_>div{grid-column:2;position:relative}.grid_ i{position:absolute;inset-block:0;width:1px;background:var(--line)}.grid_ .now{min-width:2px;background:color-mix(in srgb,var(--accent) 15%,transparent);border-inline-start:2px solid var(--accent)}.grid_ .exam{width:0;background:none;border-inline-start:1.6px dashed var(--ink3)}
+.lanes section{position:relative}.lanes h2{font-size:13px;font-weight:600;color:var(--ink2);padding:15px 22px 5px}.goal{position:relative;animation:come .3s ease-out}@keyframes come{from{opacity:0}}
+.goalrow{min-height:62px;transition:background .15s}.goalrow:hover{background:var(--soft)}.goal .what{padding:10px 26px 10px 22px;min-width:0;display:grid;gap:2px;height:100%;align-content:center}:root[dir=rtl] .goal .what{padding:10px 22px 10px 26px}.goal .what b{font-size:15px;font-weight:600;line-height:1.3}.track{height:100%;min-width:0;display:grid;align-items:center}.goaltell{display:flex;align-items:center;justify-content:flex-end;gap:4px;padding-inline:12px 14px}.goaltell .btn{max-width:150px;overflow:hidden}.told{display:flex;align-items:center;gap:6px;min-width:0;color:var(--ok);font-size:13px}.told b{font-weight:600}
+.lane{position:relative;height:46px}.lane i{position:absolute;top:28px;height:6px;border-radius:3px;transition:width .5s cubic-bezier(.2,.8,.3,1),inset-inline-start .5s cubic-bezier(.2,.8,.3,1)}.lane .way{background:var(--soft2)}.lane .come{background:var(--hue)}.lane .nap{height:0;top:30px;border-radius:0;border-top:2px dotted var(--ink3)}.lane .ends{top:24px;height:14px;border-radius:7px;min-width:14px;background:color-mix(in srgb,var(--hue) 42%,transparent);box-shadow:inset 0 0 0 1.6px var(--hue)}.lane .ends.late{background:color-mix(in srgb,var(--warn) 30%,transparent);box-shadow:inset 0 0 0 1.6px var(--warn)}
+.lane .due{top:21px;width:2px;height:20px;border-radius:1px;background:var(--ink)}.lane .week{overflow:hidden;background:var(--soft2);border-inline-end:2px solid transparent;background-clip:padding-box}.lane .week.nap{background:none;border-inline-end:0}.lane .week b{display:block;height:100%;border-radius:3px;background:var(--hue);transition:width .5s}.lane .when{position:absolute;top:1px;text-shadow:0 0 3px var(--card),0 0 6px var(--card),0 0 9px var(--card);font-size:12px;white-space:nowrap;display:flex;align-items:center;gap:4px;justify-content:center}
+.goal.sleeps .what b,.goal.sleeps .lane{opacity:.62}
+
+/* one of them, opened */
+.unfold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .26s cubic-bezier(.2,.8,.3,1)}.unfold>div{overflow:hidden;min-height:0}.goal.open .unfold{grid-template-rows:1fr}.goal.open .goalrow{background:var(--soft)}.inside{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:38px;padding:20px 22px 24px;background:var(--sheet)}.course{width:100%;display:block;overflow:visible}.inside .saying{font-size:19px}
+.goalstep{display:flex;align-items:center;gap:11px;min-height:34px}.goalstep .rnd{opacity:0}.goalstep:hover .rnd,.goalstep .rnd:focus-visible{opacity:1}.goalweeks{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;height:150px}.goalweeks>div{display:grid;grid-template-rows:minmax(0,1fr) 16px;gap:5px;justify-items:center}.goalweeks i{width:100%;max-width:26px;border-radius:7px;background:var(--soft);display:flex;align-items:flex-end;overflow:hidden}.goalweeks i b{display:block;width:100%;background:var(--hue);border-radius:7px;transition:height .4s}
+
+/* what waits, what is reached, what he let go */
+.goalrest>button{padding:4px 6px}.goalrest>button b{font-weight:600}.goalrest ul{list-style:none;padding:6px 0 0;margin:0}.goalrest li{display:flex;align-items:center;gap:14px;min-height:42px;padding:0 6px;border-top:1px solid var(--line)}
+
+/* in the sheets */
+.goallines>div{display:flex;align-items:center;gap:14px;min-height:52px;padding:8px 0;border-top:1px solid var(--line)}.goalmoved{display:grid;grid-template-columns:minmax(0,1fr) 150px 110px;gap:16px;align-items:center;min-height:36px}.goalmoved i{height:6px;border-radius:3px;background:var(--soft2);overflow:hidden}.goalmoved i b{display:block;height:100%;border-radius:3px;background:var(--hue)}
+.trouble{display:flex;align-items:center;gap:12px}.found{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}.found b{font-weight:600}
+@media (max-width:1180px){.lanes{--name:230px;--tell:170px}.scale .zoom{padding-inline:12px}.scale .seg button{font-size:11.5px;padding:0 2px}.goalfirst{gap:24px}.inside{gap:24px}}
+@media (max-width:860px){.goalfirst{flex-direction:column;align-items:flex-start}.goalfirst .acts{align-items:flex-start}.inside{grid-template-columns:minmax(0,1fr)}.lanes{--name:180px;--tell:140px}}
