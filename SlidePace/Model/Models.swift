@@ -277,6 +277,8 @@ struct LiveSnapshot: Codable, Equatable {
     var pausedAt: Date? = nil
     var pausedFor: String? = nil
     var jots: [Jot]? = nil
+    /// The one line he wrote before the start: what will be done when it rings.
+    var intent: String? = nil
     /// Slides counted while no file was on.
     var loose: Int? = nil
     /// The book that is being read, and the page it was opened at.

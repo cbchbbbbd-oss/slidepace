@@ -36,6 +36,8 @@ final class SessionController: ObservableObject, Identifiable {
     @Published private(set) var question: StudyPause?
     /// Thoughts you parked. They end up in the session's note.
     @Published private(set) var jots: [Jot] = []
+    /// One line written before the start: what will be done when it rings. It is only shown, never put into a record.
+    @Published var intent = "" { didSet { if intent != oldValue { changed() } } }
     /// Slides counted while no file was on.
     @Published private(set) var loose = 0
     /// What was written down when the time was up, until you go on or leave.
@@ -131,6 +133,7 @@ final class SessionController: ObservableObject, Identifiable {
                   seen: snap.savedAt, book: book, fromPage: snap.fromPage, store: store, settings: settings, sound: sound, time: time, startTimer: startTimer)
         byItself = snap.byItself ?? false
         jots = snap.jots ?? []
+        intent = snap.intent ?? ""
         loose = snap.loose ?? 0
         catchUp()
         seen = time.now()
@@ -1079,6 +1082,7 @@ final class SessionController: ObservableObject, Identifiable {
         if let pomodoro { s.pomodoro = pomodoro; s.round = round; s.rest = rest; s.byItself = byItself }
         s.legs = legs
         s.jots = jots.isEmpty ? nil : jots
+        s.intent = intent.isEmpty ? nil : intent
         s.loose = loose > 0 ? loose : nil
         s.book = book?.id
         s.fromPage = fromPage

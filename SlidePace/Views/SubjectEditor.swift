@@ -125,6 +125,7 @@ struct StartSessionSheet: View {
     @State private var kind: StartKind
     @State private var minutes = AppSettings.shared.countdownMinutes
     @State private var ways: [StudyWay] = []
+    @State private var intent = ""
     /// By your own pace: minutes you added or took away.
     @State private var nudge = 0
     @State private var model: PaceModel
@@ -163,7 +164,7 @@ struct StartSessionSheet: View {
         let aim = kind == .prayer ? PrayerChoice.aim(call, settings: settings) : nil
         onStart(StartRequest(subject: subject, file: StudyPart.title(files), mode: kind.mode, seconds: seconds, pages: pages,
                              minutes: foreseen.map { PaceCard.minutes($0, nudge: nudge) } ?? minutes, aim: aim, parts: files, ways: ways,
-                             pomodoro: kind == .pomodoro ? settings.plan(minutes: minutes) : nil, forecast: foreseen))
+                             pomodoro: kind == .pomodoro ? settings.plan(minutes: minutes) : nil, forecast: foreseen, intent: String(intent.trimmed.prefix(90))))
         dismiss()
     }
 
@@ -202,6 +203,7 @@ struct StartSessionSheet: View {
                         }
                         WayPicker(chosen: $ways, tint: subject.color)
                     }
+                    TextField("What will be done when it rings?", text: $intent).field().submitLabel(.done).accessibilityIdentifier("startIntent")
                 }
                 .padding(24)
             }

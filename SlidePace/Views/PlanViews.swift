@@ -2,6 +2,41 @@ import SwiftUI
 
 // MARK: Plan: committees and the lessons / PDFs of each subject
 
+/// The committees of the year, one after the other: what is over, where you are, and how long to each exam. A touch goes to that one.
+struct YearStrip: View {
+    let year: [YearPart]
+    let onPick: (UUID) -> Void
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        GeometryReader { g in
+            let w = YearPart.widths(year), room = g.size.width - 6 * CGFloat(year.count - 1)
+            HStack(alignment: .top, spacing: 6) {
+                ForEach(Array(year.enumerated()), id: \.element.id) { i, x in
+                    Button { onPick(x.id) } label: {
+                        VStack(alignment: .leading, spacing: 3) {
+                            GeometryReader { b in
+                                Capsule().fill(Color.primary.opacity(0.10))
+                                if x.share > 0 { Capsule().fill(x.now ? theme.accent : Color.secondary.opacity(0.55)).frame(width: max(5, b.size.width * x.share)) }
+                            }
+                            .frame(height: 5).padding(.bottom, 4)
+                            Text(verbatim: x.name).font(.subheadline.weight(x.now ? .semibold : .regular)).lineLimit(1)
+                            Text(verbatim: x.days > 0 ? Lang.f("%@ days", Fmt.num(x.days)) : x.days == 0 ? Lang.t("Exam today") : Heat.formatter("dMMM").string(from: x.to))
+                                .font(.caption.monospacedDigit()).foregroundStyle(x.now ? theme.accent : .secondary).lineLimit(1)
+                        }
+                        .frame(width: room * w[i], alignment: .leading).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(x.now ? .isSelected : [])
+                    .accessibilityIdentifier("year-\(x.name)")
+                }
+            }
+        }
+        .frame(height: 54).padding(.vertical, 6)
+        .accessibilityIdentifier("yearStrip")
+    }
+}
+
 struct PlanScreen: View {
     @EnvironmentObject private var store: Store
     @EnvironmentObject private var settings: AppSettings
@@ -21,6 +56,8 @@ struct PlanScreen: View {
                     Text("A committee is one exam block. Every subject shares it, so you set it once and each session counts toward it.")
                         .font(.subheadline).foregroundStyle(.secondary)
                 }
+                let year = YearPart.line(store.committees, lessons: store.lessons, current: store.currentCommitteeID, now: Date())
+                if !year.isEmpty { YearStrip(year: year) { store.setCurrentCommittee($0) } }
                 ForEach(Array(store.committees.reversed())) { c in committeeRow(c) }
                 Button { newCommittee = true } label: { Label("New committee", systemImage: "plus.circle.fill") }
                     .accessibilityIdentifier("newCommittee")

@@ -27,6 +27,8 @@ struct StartRequest {
     var forecast: PaceModel.Forecast? = nil
     /// Keep the mode and pace as this subject's own.
     var remember = true
+    /// One line: what will be done when it rings.
+    var intent = ""
 }
 
 struct RootView: View {
@@ -212,6 +214,7 @@ struct RootView: View {
         if let short = LaunchOptions.restSeconds { plan?.rest = Double(short) }
         activeSession = SessionController(subject: s, fileName: p.file, mode: p.mode, pagesPlanned: p.pages, countdown: p.aim.map { max(1, Int($0.until.timeIntervalSinceNow)) } ?? p.minutes.map { LaunchOptions.countdownSeconds ?? $0 * 60 },
                                           parts: p.parts, ways: p.ways, pomodoro: plan, forecast: p.forecast, goesPast: p.forecast != nil && settings.paceGoesPast, aim: p.aim, store: store, settings: settings)
+        activeSession?.intent = p.intent
     }
 }
 
