@@ -1,4 +1,6 @@
-// Run with node Realm/bench/colony.mjs. Call the deeds directly until they join ACT.
+// Run with node Realm/bench/colony.mjs.
+import { readFileSync } from 'node:fs'; import { registerHooks } from 'node:module';
+import { dry, shoreNear, findSea } from '../src/way.js';
 import assert from 'assert/strict'; import * as Q from '../src/rules.js'; import * as M from '../src/sea.js';
 import { GOODS, FOOD } from '../src/catalog.js'; import { SHIPS, PORTS } from '../src/seas.js';
 import { COLONYWORDS } from '../src/colonywords.js'; import * as C from '../src/colony.js';
@@ -26,9 +28,31 @@ function sound(x) {
   else if (x && typeof x === 'object') for (const y of x instanceof Map ? x.values() : Object.values(x)) sound(y);
 }
 assert.equal(spots.length, 8);
+{
+  // Use the bench's copy of three and the same home heights as the game.
+  const three = import.meta.resolve('three'), hook = registerHooks({ resolve(k, ctx, next) { return k === 'three' ? { url: three, shortCircuit: true } : next(k, ctx); } });
+  const { Land, SITES } = await import('../src/land.js'); hook.deregister();
+  const L = new Land(), fetch = globalThis.fetch;
+  globalThis.fetch = async k => new Response(readFileSync(new URL('../../SlidePace/Resources/Realm/' + k, import.meta.url)));
+  try { await L.load(''); } finally { globalThis.fetch = fetch; }
+  const home = shoreNear(L, 0, 320), quarters = new Set(), taken = SITES.map(s => [s.x, s.z]);
+  for (const { id, at: [x, z] } of spots) {
+    assert.ok(dry(L, x, z) && Math.max(Math.abs(x), Math.abs(z)) < 2048, id);
+    // Across the whole 28 m clearing, at most one metre of rise in eight.
+    const heights = [];
+    for (let i = -14; i <= 14; i++) for (let j = -14; j <= 14; j++) if (i * i + j * j <= 196) heights.push(L.at(x + i, z + j));
+    assert.ok(Math.min(...heights) > 1 && Math.max(...heights) - Math.min(...heights) <= 3.5, id);
+    const s = shoreNear(L, x, z, 60);
+    assert.ok(s && Math.hypot(s.x - x, s.z - z) <= 60 && L.at(s.x, s.z) <= -2.6, id);
+    assert.ok(findSea(L, [home.x, home.z], [s.x, s.z]), id);
+    assert.ok(taken.every(([a, b]) => Math.hypot(a - x, b - z) >= 170), id); taken.push([x, z]);
+    if (Math.abs(x) > 1000 && Math.abs(z) > 1000) quarters.add([Math.sign(x), Math.sign(z)].join());
+  }
+  assert.equal(quarters.size, 4);
+}
 for (const [k, l] of Object.entries(COLONYWORDS)) assert.ok(l.length === 2 && /[a-z]/i.test(l[0]) && /[ء-ي]/.test(l[1]), k);
 for (const p of spots) {
-  assert.ok(p.way >= 3 && p.way <= 24 && p.at === null && p.near.every(k => PORTS[k]) && p.gives.every(g => GOODS[g]));
+  assert.ok(p.way >= 3 && p.way <= 24 && p.near.every(k => PORTS[k]) && p.gives.every(g => GOODS[g]));
   const S = kingdom(), e = { ...first, spot: p.id };
   if (p.isle) { assert.deepEqual(C.lackSettle(S, e), ['cChart']); S.sea.states[p.isle].open = 0; }
   assert.equal(C.lackSettle(S, e), null);
