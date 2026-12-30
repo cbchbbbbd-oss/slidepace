@@ -5,7 +5,7 @@ import { clamp, luck, sum } from './rules.js'; import { SHIPS, REFIT } from './s
 export const FORMS = {
   line: { h: 0, s: 'boats', ask: {}, over: ['feint', 'soap', 'circle'], under: ['crescent', 'wedge', 'reserve'], n: ['Line abreast', 'صف واحد'], d: ['Bow beside bow. Keep your place and let them come within bowshot.', 'مقدمة جنب مقدمة. خلك في صفّك لين يقربون للرماة.'], w: ['Known from the start', 'تعرفها من البداية'], x: ['A wedge through the middle, ships round the ends or a second line', 'وتد يشق الوسط أو لفّة على الأطراف أو صف ثاني'] },
   crescent: { h: 24, s: 'ships', ask: { fighting: 4 }, over: ['line', 'reserve', 'firefirst'], under: ['circle', 'feint', 'soap'], n: ['Crescent', 'الهلال'], d: ['Bows turned in, the heaviest ship on each horn. Let the middle give way and close round their sides.', 'المقدّمات للداخل والثقال على الطرفين. خلّ الوسط يتراجع ولفّ عليهم.'], w: ['Four warships', 'أربع سفن حربية'], x: ['A circle, a false retreat or soap on the decks', 'دائرة أو انسحاب كاذب أو صابون على السطح'] },
-  wedge: { h: 20, s: 'ships', ask: { heavy: 2 }, over: ['line', 'firefirst', 'circle'], under: ['reserve', 'feint', 'soap'], n: ['Wedge', 'الوتد'], d: ['The heaviest ram first. The column follows through the gap before the line can close.', 'أثقل منطح قدّام والباقي وراه، يعدّون من الفتحة قبل ما يتسكر الصف.'], w: ['Two war galleys or heavier ships', 'شينيّتين أو أثقل'], x: ['Another line behind the first, a false retreat or soap', 'صف ورا الأول أو انسحاب كاذب أو صابون'] },
+  wedge: { h: 20, s: 'ships', ask: { heavy: 2 }, over: ['line', 'firefirst', 'circle'], under: ['reserve', 'feint', 'soap'], n: ['Wedge', 'الوتد'], d: ['The heaviest ram first. The column follows through the gap before the line can close.', 'أثقل منطح قدّام والباقي وراه، يعدّون من الفتحة قبل ما يتسكر الصف.'], w: ['Two war galleys or heavier ships', 'سفينتين حربية ثقيلة'], x: ['Another line behind the first, a false retreat or soap', 'صف ورا الأول أو انسحاب كاذب أو صابون'] },
   reserve: { h: 28, s: 'fleet', ask: { ships: 5 }, over: ['wedge', 'feint', 'line'], under: ['crescent', 'firefirst', 'soap'], n: ['Two lines', 'صفّين'], d: ['Keep a second line a little way back. Whoever breaks through the first meets fresh oars.', 'خلّ صف ورا شوي. اللي يخترق الأول يلقى مجاديف مرتاحة.'], w: ['Five ships', 'خمس سفن'], x: ['Ships round both ends, fire or soap', 'لفّة على الطرفين أو نار أو صابون'] },
   circle: { h: 12, s: 'marines', ask: {}, over: ['crescent', 'feint', 'soap'], under: ['line', 'wedge', 'firefirst'], n: ['Circle', 'الدائرة'], d: ['Sterns together, bows out. Few ships go down, but there is no chase and no prize.', 'المؤخّرات سوا والمقدّمات برّا. الغرق قليل بس ما فيه مطاردة ولا غنيمة.'], w: ['Best when fewer or slower', 'تنفع إذا سفنك أقل أو أبطأ'], x: ['A line of bows, a wedge or fire from afar', 'صف رماة أو وتد أو نار من بعيد'] },
   feint: { h: 26, s: 'marines', ask: { speed: 1.2 }, over: ['crescent', 'wedge', 'firefirst'], under: ['line', 'reserve', 'circle'], n: ['Feigned retreat', 'الانسحاب الكاذب'], d: ['Row away until the quick ships leave the slow ones behind. Turn on the first to catch up.', 'جدّف بعيد لين السريع يخلّي البطيء وراه. لفّ على أول واحد يلحقك.'], w: ['Average speed of at least 1.2', 'متوسط السرعة 1.2 أو أكثر'], x: ['A line, a reserve or a circle that stays put', 'صف أو احتياط أو دائرة ما تلحقك'] },
@@ -72,6 +72,7 @@ function close(u, v) {
   // A line or circle can stand off, and fire keeps the pots at a distance.
   if (v.soap) add('board', 'slip', -men * (1 - u.thin) * (X.ok && FORMS.soap.under.includes(c.form) ? 0.04 : 0.15));
   for (const [, w, k] of X.why) if (!w.startsWith('ask_') && k !== 1) scale(w, k);
+  for (const [w, k] of c.more ?? []) scale(w, k);
   scale('stroke', u.roll);
 }
 const strength = u => sum(PHASES, k => u.p[k]);
@@ -117,11 +118,12 @@ const REASONS = {
   rain: ['Rain put out the fire', 'المطر طفّى النار'], storm: ['The storm scattered the fire pots', 'العاصفة فرّقت جرار النار'], fog: ['Fog hid the mark', 'الضباب غطّى الهدف'],
   bows: ['Archers', 'الرماة'], pipes: ['Fire ships', 'الحرّاقات'], towers: ['Harbour towers', 'أبراج الميناء'], pots: ['Fire arrows and oil pots', 'سهام النار وجرار الزيت'],
   hulls: ['Ships fit to ram', 'قوة السفن عند الصدم'], refit: ['Refitted hulls', 'تقوية السفن'], damage: ['Damage from earlier fights', 'ضرر من معارك سابقة'], speed: ['Speed under oars', 'سرعة التجديف'], weight: ['Weight of the hulls', 'ثقل السفن'], wind: ['Wind at the clash', 'الريح وقت الصدم'], rowers: ['Oars lost to the volley', 'مجاديف وقفت من الرمي'], stroke: ['Timing of the last stroke', 'توقيت آخر ضربة مجداف'],
+  craft: ['Seamanship', 'خبرة البحّارة'], hunger: ['Hungry crews', 'بحّارة جوعانين'], caught: ['Surprised at anchor', 'تفاجأوا وهم راسين'],
   marines: ['Marines', 'جنود البحر'], rail: ['Boarders hit on the way in', 'جنود انصابوا قبل الصعود'], slip: ['Men slipped on soap', 'رجال زلقوا على الصابون'],
 };
 export const SEAFIGHTWORDS = {
   ...Object.fromEntries(Object.entries(FORMS).map(([k, t]) => [k, t.n])),
-  arrows: ['Opening volleys', 'أول الرمي'], clash: ['The clash', 'الصدام'], board: ['Boarding', 'الصعود على السفن'], rams: ['Rams struck home', 'المناطح ضربت السفن'], prizes: ['Ships taken whole', 'سفن أخذناها سليمة'],
-  ask_fighting: ['Warships', 'سفن حربية'], ask_heavy: ['War galleys or heavier', 'شينيّات أو أثقل'], ask_ships: ['Ships', 'سفن'], ask_speed: ['Average speed', 'متوسط السرعة'], ask_fire: ['Oil and archers or a fire ship', 'زيت ورماة أو حرّاقة'], ask_soap: ['Pots of soap', 'جرار صابون'],
-  ...REASONS, ...Object.fromEntries(Object.entries(REASONS).map(([k, [en, ar]]) => ['foe_' + k, ['Enemy · ' + en, 'الخصم · ' + ar]])),
+  arrows: ['Opening volleys', 'أول الرمي'], clash: ['The clash', 'الصدام'], board: ['Boarding', 'القتال على السطح'], rams: ['Rams struck home', 'المناطح ضربت السفن'], prizes: ['Ships taken whole', 'سفن أخذناها سليمة'],
+  ask_fighting: ['Warships', 'سفن حربية'], ask_heavy: ['War galleys or heavier', 'سفن حربية ثقيلة'], ask_ships: ['Ships', 'سفن'], ask_speed: ['Average speed', 'متوسط السرعة'], ask_fire: ['Oil and archers or a fire ship', 'زيت ورماة أو حرّاقة'], ask_soap: ['Pots of soap', 'جرار صابون'],
+  ...REASONS, ...Object.fromEntries(Object.entries(REASONS).map(([k, [en, ar]]) => ['foe_' + k, ['Them: ' + en[0].toLowerCase() + en.slice(1), 'عندهم: ' + ar]])),
 };

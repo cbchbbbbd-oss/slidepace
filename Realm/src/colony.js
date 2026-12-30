@@ -1,6 +1,6 @@
 // A quarter of an hour of study at a time, both at sea and ashore.
 import { GOODS, FOOD, TROOPS } from './catalog.js'; import { SHIPS, PORTS } from './seas.js';
-import { clamp, luck, sum, stock, foodIn, coins, spend, note, knows, strength, recount, settle } from './rules.js'; import { fleet, hostile } from './sea.js';
+import { clamp, luck, sum, stock, foodIn, coins, spend, note, knows, strength, recount, settle } from './rules.js'; import { fleet, hostile } from './sea.js'; import { tided, haven, skins } from './tide.js';
 import { COLONYWORDS as W } from './colonywords.js';
 
 const STEP = 0.25;
@@ -66,11 +66,13 @@ function lackPassage(S, e, c) {
   if (!count(folk) || (!c && !folk) || folk > villagers(S).length) return ['cFolk'];
   const beds = c ? homes(c) : Math.floor(SPOTS[e.spot].folk / 4);
   if (folk + (c?.folk ?? 0) > beds) return ['cRoom', beds];
+  if (Number.isFinite(water) && water > skins(S) + 1e-6) return ['cSkins', Math.floor(skins(S))];
   const a = pack(S, e.food ?? 0), f = fleet(S, ships.map(id => S.sea.ships.get(id)));
   if (!a || !Number.isFinite(water) || water < 0 || !(folk || men.length || water || a.food)) return ['cLoad'];
   return folk + men.length > f.men || (men.some(id => TROOPS[S.people.get(id).trade].ride) && !f.ride) || water + sum(Object.values(a.load)) > f.hold + 1e-9 ? ['cDeck'] : null;
 }
 export function lackSettle(S, e, w) {
+  if (!tided(S) || !haven(S)) return ['cHaven'];
   const p = typeof e.spot === 'string' && Object.hasOwn(SPOTS, e.spot) && SPOTS[e.spot];
   if (!p || [...S.sea.colonies?.values() ?? []].some(c => c.spot === e.spot)) return ['cSpot'];
   if (p.isle && S.sea.states[p.isle].open === null) return ['cChart'];
@@ -132,6 +134,7 @@ export function lackLine(S, e) {
   const c = here(S, e); if (ashore(c)) return ashore(c);
   if (e.ship === null) return null;
   if (c.line) return ['cLine'];
+  if (!haven(S)) return ['cHaven'];
   if (!ready(S.sea.ships.get(e.ship))) return ['cShip'];
   return (e.out != null && !FOOD.includes(e.out)) || (e.want != null && !shore(c).gives.includes(e.want)) ? ['cLoad'] : null;
 }
@@ -170,6 +173,7 @@ function depart(S, c, w) {
   const q = S.sea.ships.get(l.ship); if (!q || q.trip !== c.id) { c.line = null; return; }
   if (l.done) return;
   const a = crossing(S, c, q, l.out); if (money(S, w) < a.coins) return;
+  a.water = Math.min(a.water, skins(S)); S.sea.skins = Math.max(0, skins(S) - a.water);
   S.purse -= a.coins; spend(S, { g: a.load });
   Object.assign(l, { way: a.way, hold: a.hold, food: a.food, water: a.water });
 }
@@ -190,7 +194,7 @@ function sail(S, c) {
 // MARK: the crossing
 function send(S, c, e) {
   const { ships, folk = 0, men = [], water = 0 } = e, a = pack(S, e.food ?? 0), people = villagers(S).slice(0, folk), l = ships.map(id => S.sea.ships.get(id));
-  spend(S, { g: a.load });
+  spend(S, { g: a.load }); S.sea.skins = Math.max(0, skins(S) - water);
   for (const p of people) S.people.delete(p.id);
   for (const id of men) S.people.get(id).trip = c.id;
   for (const q of l) q.trip = c.id;

@@ -9,6 +9,7 @@ function kingdom() {
   S.purse = 5000; Object.assign(S.goods, { grain: 600, stone: 900, planks: 900, wood: 900, cloth: 900 });
   for (let i = 0; i < 20; i++) Q.settle(S, 'f' + i, 'villager', start);
   for (let i = 0; i < 8; i++) Q.settle(S, 'm' + i, 'sword', start);
+  S.sea.since = S.h; S.sea.since0 = S.studied; S.sea.old = 1; S.sea.skins = 400; // a harbour of old and water skins enough
   for (const [i, kind] of ['dhow', 'dhow', 'tarida', 'royal'].entries()) S.sea.ships.set('s' + i, { id: 's' + i, kind, lv: 1, hurt: 0, trip: null, isle: null, site: null });
   return S;
 }

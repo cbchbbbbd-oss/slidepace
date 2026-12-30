@@ -1,7 +1,7 @@
 // Armies in the field. He sends them wherever he likes, they put up their tents there, and they stay until he says where to next. They walk only while he studies: the clock on the wall takes nobody a step further.
 // Every order is a deed of a new kind, and the road stands in the deed itself: another device never has to find it again, and an older version passes over it.
 import { REGIONS, TROOPS } from './catalog.js';
-import { clamp, note, camp, take, strength, rank, swift, lackWay, discover, recount } from './rules.js'; import { hasty } from './army.js'; import { meetings, enemies, route, nearest } from './bands.js'; import { boon } from './tribes.js';
+import { clamp, note, camp, take, strength, rank, swift, lackWay, discover, recount } from './rules.js'; import { hasty } from './army.js'; import { meetings, enemies, route, nearest } from './bands.js'; import { boon } from './tribes.js'; import { blockade } from './shores.js';
 
 const hyp = Math.hypot, EDGE = 2040;
 /** Metres of road in an hour of study, how close two camps have to be to become one, and how far from a town its ring lies. */
@@ -28,7 +28,7 @@ export const guards = (S, id) => resting(S).filter(h => rings(id, h.x, h.z));
 /** Study in front of the wall until a town gives up by itself, and how much stronger than they one has to be for that. */
 export const patience = id => 6 + 3 * REGIONS[id].v.lv, awe = id => REGIONS[id].fort ? 1 : 1.25;
 /** A ring has to be closed: so many men it takes to watch every path out of that town. */
-export const watchers = id => 4 + 4 * REGIONS[id].v.lv, closed = (S, id) => clamp(around(S, id).reduce((n, h) => n + troop(S, h).length, 0) / watchers(id));
+export const watchers = id => 4 + 4 * REGIONS[id].v.lv, closed = (S, id) => clamp(around(S, id).reduce((n, h) => n + troop(S, h).length, around(S, id).length ? blockade(S, id) : 0) / watchers(id));
 /** What an army near the capital adds to its defence when somebody comes: two thirds of what it could do in the open. And a castle that is ringed cannot send everybody. */
 export const posted = S => { if (!S.hosts.size) return 0; const [x, z] = palace(S), l = resting(S).filter(h => hyp(h.x - x, h.z - z) < 420).flatMap(h => troop(S, h)); return l.length ? Math.round(strength(S, l) * 0.66) : 0; };
 export const pinned = (S, who) => S.hosts.size && resting(S).some(h => h.ring && REGIONS[h.ring].v.foe === who) ? 0.75 : 1;
@@ -58,6 +58,9 @@ function march(S, m) {
     const q = l[0]; take(S, { id: q.id + 'k' + id, kind: 'march', region: id, men: q.men.slice(), host: { ...q } }, L, { yielded: 1 }); for (const x of S.hosts.values()) if (x.ring === id) x.ring = null; } }
 /** After a battle, or after the keys: whoever is still there goes back to the tents. */
 export function regroup(S, t) { const k = S.trips.indexOf(t); if (k >= 0) S.trips.splice(k, 1); const men = t.men.filter(id => S.people.has(id)); S.sum = null; if (!men.length) { S.hosts.delete(t.host.id); return; } for (const id of men) S.people.get(id).trip = t.host.id; S.hosts.set(t.host.id, { ...t.host, men, way: null, need: 0, done: 0, h: 0, ring: null, want: null, back: false }); }
+
+/** Men who come over the water: their tents stand on the beach at once. */
+export function landHost(S, id, men, x, z, ring = null) { if (!men.length || S.hosts.has(id)) return; const h = { id, nr: ++S.hostNr, men: men.map(p => p.id), way: [[x, z], [x, z]], x, z, need: 1, done: 1, h: 0, back: false, ring: null, want: ring }; for (const p of men) p.trip = id; S.hosts.set(id, h); S.sum = null; arrive(S, h); }
 
 export const HOSTS = {
   /** An army leaves the capital. */

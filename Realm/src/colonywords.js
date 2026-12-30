@@ -19,6 +19,7 @@ export const COLONYWORDS = {
   l_cRoom: ['There are only {0} beds ashore.', 'ما عندهم إلا {0} فراش.'], l_cDeck: ['There is no room aboard.', 'ما فيه مكان بالسفينة.'], l_cLoad: ['Check the supplies on board.', 'شيّك على حمولة السفينة.'],
   l_cCoins: ['You need {0} coins.', 'تحتاج {0} عملة.'], l_cGoods: ['You need {1} of {0}.', 'تحتاج {1} من {0}.'], l_cSite: ['Finish the work under way first.', 'خلّهم يخلّصون الشغل أول.'], l_cWork: ['There is nothing more to build here.', 'ما بقى شي تبنيه هني.'],
   l_cLine: ['End the old line first.', 'وقّف الخط القديم أول.'], l_cName: ['Give the place a name.', 'سمّ الديرة.'],
+  l_cHaven: ['You need a harbour first.', 'تحتاج ميناء أول.'], l_cSkins: ['There are only {0} skins of water. They fill while you study.', 'ما عندك إلا {0} قربة ماء. تنملي وأنت تذاكر.'],
   l_cPrice: ['Check the price again.', 'شيّك على السعر مرّة ثانية.'],
   c_cSailed: ['The settlers have set sail for {0}', 'أهل الديرة أبحروا صوب {0}'], c_cLanded: ['The first homes stand at {0}', 'قامت أول بيوت في {0}'], c_cSent: ['Help has reached {0}', 'وصل المدد لـ{0}'], c_cBuilt: ['At {0} the {1} is now level {2}', 'في {0} وصل {1} للمستوى {2}'],
   c_cHungry: ['Food or water has run short at {0}', 'نقص الأكل أو الماي في {0}'], c_cLeft: ['One family has left {0}', 'طلعت عايلة من {0}'], c_cGrew: ['A new family has settled at {0}', 'سكنت عايلة يديدة في {0}'],
