@@ -485,7 +485,7 @@ final class SessionController: ObservableObject, Identifiable {
             } else {
                 engine.tick()
                 guard engine.isComplete, !plan.isLast(round), let bell = engine.completedAt else { return }
-                rest = Rest(startedAt: bell, length: plan.rest)
+                rest = Rest(startedAt: bell, length: plan.rest(after: round))
                 changed()
             }
         }
@@ -976,7 +976,7 @@ final class SessionController: ObservableObject, Identifiable {
         case .past:
             return (Lang.f("%@ complete", Fmt.duration(length)), Lang.t("Finished? Save it. If not, the clock goes on until you stop."))
         case .rest:
-            return (Lang.f("Round %@ is done", Fmt.num(b.round)), Lang.f("Rest for %@.", Fmt.duration(plan?.rest ?? 0)))
+            return (Lang.f("Round %@ is done", Fmt.num(b.round)), Lang.f("Rest for %@.", Fmt.duration(plan?.rest(after: b.round) ?? 0)))
         case .study:
             return (Lang.t("The break is over"), Lang.f("Round %@ has begun.", Fmt.num(b.round)))
         case .ready:

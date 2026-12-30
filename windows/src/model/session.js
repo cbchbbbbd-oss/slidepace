@@ -1,7 +1,7 @@
 // Runs one study session: the clock, the files on it, stops, thoughts, and study and rest by turns.
 import { Engine } from './engine.js';
 import { PaceModel } from './pace.js';
-import { bells as ahead, isLast } from './pomodoro.js';
+import { bells as ahead, isLast, restAfter } from './pomodoro.js';
 import { clock, ms, iso, hhmm, day, uuid } from './time.js';
 import { part, partID, partsPages, same, split, clean, wake, has, low, GENERAL } from './records.js';
 
@@ -135,7 +135,7 @@ export class Session {
     for (let i = 0; i < 50; i++) {
       if (this.ending || this.engine.finished) return; const now = clock.now(), r = this.rest;
       if (r) { const over = r.startedAt + r.length * 1000; if (r.over || now < over) return; if (plan.goesOn && over - this.seen < TOO_LONG_ALONE) this.nextRound(over, true); else { r.over = true; this.ring(over, 'ready'); this.changed(); return; } }
-      else { this.engine.tick(); if (!this.engine.complete || isLast(plan, this.round) || !this.engine.completedAt) return; this.rest = { startedAt: this.engine.completedAt, length: plan.rest, over: false }; this.changed(); }
+      else { this.engine.tick(); if (!this.engine.complete || isLast(plan, this.round) || !this.engine.completedAt) return; this.rest = { startedAt: this.engine.completedAt, length: restAfter(plan, this.round), over: false }; this.changed(); }
     }
   }
   nextRound(at, byItself) {

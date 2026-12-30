@@ -25,6 +25,24 @@ final class RoundsTests: XCTestCase {
 
     // MARK: Pomodoro
 
+    func testEveryFewRoundsALongerBreak() {
+        var plan = Pomodoro(focus: 1500, rest: 300, rounds: 5)
+        XCTAssertEqual(plan.whole, 1500 * 5 + 300 * 4)
+        plan.longRest = 1800; plan.every = 2
+        XCTAssertEqual((1...5).map { plan.rest(after: $0) }, [300, 1800, 300, 1800, 300])
+        XCTAssertEqual(plan.whole, 1500 * 5 + 300 * 2 + 1800 * 2)
+        let t = FakeTime(), start = t.now(), l = plan.bells(round: 1, studyEnds: start.addingTimeInterval(1500))
+        XCTAssertEqual(l.map { $0.date.timeIntervalSince(start) }, [1500, 1800, 3300, 5100, 6600, 6900, 8400, 10200, 11700])
+        let c = rounds(plan, time: t)
+        t.advance(1500); c.tick(); XCTAssertEqual(c.restLeft, 300, accuracy: 0.01)
+        t.advance(300); c.tick(); t.advance(1500); c.tick(); XCTAssertEqual(c.restLeft, 1800, accuracy: 0.01)
+        // what an older version wrote down has no longer break
+        let old = try? JSONDecoder().decode(Pomodoro.self, from: Data(#"{"focus":1500,"rest":300,"rounds":3,"goesOn":true}"#.utf8))
+        XCTAssertEqual(old, Pomodoro(focus: 1500, rest: 300, rounds: 3))
+        settings.longRestEvery = 0; XCTAssertNil(settings.plan(minutes: 25).every)
+        settings.longRestEvery = 3; settings.longRestMinutes = 45; XCTAssertEqual(settings.plan(minutes: 25).rest(after: 3), 2700)
+    }
+
     func testTheBreakIsCountedNowhere() {
         let t = FakeTime(), sound = SoundPlayer(), start = t.now()
         let c = rounds(ninety, sound: sound, time: t)

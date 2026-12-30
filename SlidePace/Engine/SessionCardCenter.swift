@@ -66,7 +66,7 @@ final class SessionCardCenter: ObservableObject {
             s.goesPast = e.goesPast
             s.past = e.isPast
             if let plan = stage.plan, stage.breakFollows {
-                s.next = plan.rest
+                s.next = plan.rest(after: stage.round)
                 s.nextPlace = SessionStage.round(stage.round + 1, of: stage.rounds)
             }
         }

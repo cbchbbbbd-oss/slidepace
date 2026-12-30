@@ -585,6 +585,7 @@ struct PomodoroSetup: View {
             }
             RoundsStrip(plan: plan, tint: tint).frame(height: compact ? 10 : 14)
             if !compact {
+                longBreak
                 Toggle(isOn: $settings.roundsGoOn) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("The next round starts by itself").font(.system(size: 16, weight: .medium))
@@ -594,6 +595,19 @@ struct PomodoroSetup: View {
                 .tint(tint)
                 .accessibilityIdentifier("roundsGoOn")
                 Label("Only the study counts. The breaks go nowhere: not into your hours, not into Forest.", systemImage: "leaf").font(.subheadline).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    /// Every so many rounds a longer break, and how long it is.
+    private var longBreak: some View {
+        let every = Pomodoro.everys, k = every.firstIndex(of: settings.longRestEvery) ?? 0, longs = Pomodoro.longs, j = longs.firstIndex(of: settings.longRestMinutes) ?? 2
+        return HStack(spacing: 10) {
+            stepper("A longer break", k == 0 ? Lang.t("Off") : Lang.f("every %@ rounds", Fmt.num(every[k])), id: "longRestEvery",
+                    less: k > 0 ? { settings.longRestEvery = every[k - 1] } : nil, more: k < every.count - 1 ? { settings.longRestEvery = every[k + 1] } : nil)
+            if k > 0 {
+                stepper("How long", Fmt.duration(Double(longs[j]) * 60), id: "longRestMinutes",
+                        less: j > 0 ? { settings.longRestMinutes = longs[j - 1] } : nil, more: j < longs.count - 1 ? { settings.longRestMinutes = longs[j + 1] } : nil)
             }
         }
     }
