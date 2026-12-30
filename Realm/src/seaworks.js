@@ -61,9 +61,9 @@ export const SEAWORKS = {
   seawork(S, e, W) {
     if (!fresh(S, e?.id) || lackWork(S, e.kind, e.x, e.z)) return;
     const m = pay(S, price(S, e.kind), W); if (!m) return;
-    const { id, kind, x, z } = e;
+    const { id, kind, x, z } = e, turn = Number.isFinite(e.turn) ? e.turn : 0;
     (S.sea.workDeeds ??= new Set()).add(id);
-    (S.sea.works ??= new Map()).set(id, { id, kind, x, z, lv: 1, need: m, done: 0, hurt: 0, h: S.h });
+    (S.sea.works ??= new Map()).set(id, { id, kind, x, z, turn, lv: 1, need: m, done: 0, hurt: 0, h: S.h });
   },
   seaup(S, e, W) { change(S, e, W, true); },
   seamend(S, e, W) { change(S, e, W, false); },
