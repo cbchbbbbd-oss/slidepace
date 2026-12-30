@@ -1,5 +1,5 @@
 // All words of the game, English and Arabic side by side.
-import { TOWNS2 } from './wares.js'; import { WIDEWORDS } from './widewords.js'; import { SEAWORDS } from './seawords.js'; import { SIEGEWORDS } from './siegewords.js'; import { FIELDWORDS } from './fieldwords.js'; import { ROADWORDS } from './roadwords.js'; import { BOATWORDS } from './boatwords.js'; import { COLONYWORDS } from './colonywords.js'; import { TIDEWORDS } from './tidewords.js'; import { SHOREWORDS } from './shorewords.js'; import { SEAFIGHTWORDS } from './seafight.js';
+import { TOWNS2 } from './wares.js'; import { WIDEWORDS } from './widewords.js'; import { SEAWORDS } from './seawords.js'; import { SIEGEWORDS } from './siegewords.js'; import { FIELDWORDS } from './fieldwords.js'; import { ROADWORDS } from './roadwords.js'; import { BOATWORDS } from './boatwords.js'; import { COLONYWORDS } from './colonywords.js'; import { TIDEWORDS } from './tidewords.js'; import { EARNWORDS } from './earnwords.js'; import { SHOREWORDS } from './shorewords.js'; import { SEAFIGHTWORDS } from './seafight.js';
 export let AR = false; export const setLang = l => { AR = l === 'ar'; document.documentElement.lang = AR ? 'ar' : 'en'; document.documentElement.dir = AR ? 'rtl' : 'ltr'; };
 /** A name out of the catalogue: [English, Arabic]. */
 export const nm = l => l ? l[AR ? 1 : 0] : '';
@@ -93,7 +93,7 @@ export const some = (n, one, few) => n === 1 ? one + (/ة$/.test(one) ? ' وحد
 const HER = new Set(['نار', 'دار', 'بير', 'أرض', 'قرية']);
 const single = s => { const [a, b] = s.split(' '), one = /ة$/.test(a) || HER.has(a) ? 'وحدة' : 'واحد'; return !b ? a + ' ' + one : /^صغير/.test(b) ? s + ' ' + one : a + ' ' + one + ' ' + b; };
 const form = (v, l) => { const n = parseFloat(String(v ?? '').replace(/[^\d.]/g, '')) || 0, k = n % 100; return n === 1 ? l[0] : !AR || n === 0 || n === 2 || (k >= 3 && k <= 10) ? l[1] : l[2]; };
-Object.assign(W, SEAWORDS, SIEGEWORDS, FIELDWORDS, ROADWORDS, BOATWORDS, COLONYWORDS, TIDEWORDS, WIDEWORDS, SHOREWORDS, Object.fromEntries(Object.entries(SEAFIGHTWORDS).map(([k, v]) => ['sf_' + k, v])));
+Object.assign(W, SEAWORDS, SIEGEWORDS, FIELDWORDS, ROADWORDS, BOATWORDS, COLONYWORDS, TIDEWORDS, WIDEWORDS, SHOREWORDS, EARNWORDS, Object.fromEntries(Object.entries(SEAFIGHTWORDS).map(([k, v]) => ['sf_' + k, v])));
 /** What an order of battle at sea is called. */
 export const SEAFORM = k => nm(SEAFIGHTWORDS[k] ?? ['', '']);
  export const t = (k, ...a) => { const e = W[k]; if (!e) return k; return e[AR ? 1 : 0].replace(/\{(\d)\} \{\1:([^|}]*)([^}]*)\}/g, (x, i, one) => { const n = AR ? String(a[i] ?? '').replace(/[^\d.]/g, '') : ''; return n === '2' && DUAL[one] ? DUAL[one] : n === '1' && /[ء-ي]/.test(one) ? single(one) : x; }).replace(/\{(\d):([^}]*)\}/g, (_, i, o) => form(a[i], o.split('|'))).replace(/\{(\d)\}/g, (_, i) => a[i] ?? ''); }, has = k => k in W;
