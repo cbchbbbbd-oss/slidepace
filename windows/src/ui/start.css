@@ -1,1 +1,44 @@
 /* The window "New session". */
+#newSheet{border-radius:20px;animation-duration:.25s;--c:8px}
+#newSheet .top{padding:20px 20px 12px}
+#newSheet .top h2{font:600 20px/25px var(--text);letter-spacing:-.023em}
+#newSheet .in{padding-top:8px;gap:28px}
+#newSheet .in>*{flex:none}
+#newSheet .foot{justify-content:flex-end;gap:8px;padding:16px 20px 20px;border:0}
+#newSheet .foot .btn{height:36px;border-radius:8px;padding:0 16px;font:600 14px/18px var(--text)}
+#newSheet .seg button{padding:0 8px;min-width:0;letter-spacing:-.006em}
+#newSheet .ruler text{font-size:11px;letter-spacing:.006em}
+#newSheet .t.num{font-size:28px!important;line-height:34px!important}
+#newSheet .t.num small{font-size:14px!important}
+.start-subjects{display:flex;justify-content:safe center;gap:8px;overflow-x:auto;padding:8px 0 4px;scrollbar-width:thin}
+.start-subject{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1 0 92px;max-width:128px;min-width:0;font:400 13px/18px var(--text);letter-spacing:-.006em}
+.start-subject .tile{border-radius:50%;box-shadow:none}
+.start-subject .one{max-width:100%}
+.start-subject.on{font-weight:700}
+.start-subject.on .tile{outline:2px solid var(--ink);outline-offset:3px}
+.start-subject:hover .tile{filter:brightness(1.09)}
+.start-presets{display:flex;gap:8px}
+.start-presets button{height:32px;text-align:center;color:var(--ink2);font:500 13px/18px var(--text);letter-spacing:-.006em}
+.start-presets button:hover,.start-presets button.on{color:var(--accent)}
+.start-presets button.on{font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.start-label{font:600 14px/18px var(--text);letter-spacing:-.011em;margin-bottom:8px}
+.start-note,.start-finished{font:400 12px/16px var(--text);color:var(--ink2);letter-spacing:0}
+.start-note{margin-top:8px}
+.start-group{background:var(--soft);border-radius:12px;overflow:hidden}
+.start-row{display:flex;align-items:center;gap:8px;position:relative;width:100%;min-height:44px;padding:4px 16px;border-radius:0;font:400 14px/20px var(--text);letter-spacing:-.011em}
+.start-row+.start-row::before,.start-list::before,.start-finished::before{content:"";position:absolute;inset:0 0 auto;inset-inline-start:16px;height:var(--hair);background:var(--line)}
+.start-group button.start-row:hover{background:var(--soft)}
+.start-group .field{height:32px;border-radius:8px}
+.start-group #fileName,.start-group #wayName{background:none;padding:0;box-shadow:none}
+.start-group .start-row:has(.field:focus-visible){background:var(--soft)}
+.start-group .btn{color:var(--accent);padding:0 4px}
+.start-list{position:relative;max-height:176px;overflow-y:auto;scroll-snap-type:y mandatory}
+.start-list>*{scroll-snap-align:start}
+#newSheet:has(.start-presets) .start-list{max-height:88px}
+@media (min-height:920px){#newSheet:has(.start-presets) .start-list{max-height:132px}}
+.start-list .done{color:var(--ink2)}
+.start-finished{position:relative;padding:12px 16px 4px;font-weight:600}
+.start-summary{text-align:end;color:var(--ink2)}
+:root[dir=rtl] #newSheet *,:root[dir=rtl] .start-row{letter-spacing:0;line-height:1.55}
+:root[dir=rtl] #newSheet .top h2,:root[dir=rtl] #newSheet .seg button,:root[dir=rtl] #newSheet .ruler text{letter-spacing:0}
+@media (prefers-reduced-motion:reduce){#newSheet .seg .thumb{transition:none}}
