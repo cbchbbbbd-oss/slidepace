@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 
 /// Several sessions on one clock: 2 hours of pathology and 1 of pharmacology in a countdown of 3. Each subject keeps its own record;
 /// for Forest and for the awards they are one.
@@ -43,7 +44,20 @@ struct StudyPause: Codable, Hashable, Identifiable {
     static let shortest = 10.0
 }
 
+extension UUID {
+    /// The same words always give the same name: whoever writes the same thing down, here or on another device, writes it once.
+    init(naming words: String) {
+        var b = Array(SHA256.hash(data: Data(words.utf8)).prefix(16))
+        b[6] = b[6] & 0x0F | 0x80
+        b[8] = b[8] & 0x3F | 0x80
+        self.init(uuid: (b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7], b[8], b[9], b[10], b[11], b[12], b[13], b[14], b[15]))
+    }
+}
+
 extension StudySession {
+    /// The name of the record of a countdown that began at this moment. The safety copy keeps whole seconds, so nothing finer counts.
+    static func bellID(startedAt: Date) -> UUID { UUID(naming: "bell \(Int(startedAt.timeIntervalSince1970.rounded(.down)))") }
+
     /// Cuts a finished sitting into one record for each subject, in the order they were studied. One subject: one record.
     /// `parts` are the files with what was said about them, `legs` when each was studied.
     func split(legs: [StudyLeg], parts said: [StudyPart]) -> [StudySession] {
@@ -81,7 +95,7 @@ extension StudySession {
         let whole = runs.count > 1 ? Sitting(id: id, seconds: activeSeconds, target: targetSeconds) : nil
         return runs.enumerated().map { i, r in
             var s = self
-            if i > 0 { s.id = UUID() }
+            if i > 0 { s.id = UUID(naming: "\(id.uuidString) \(i)") }
             s.subjectID = r.subject
             s.subjectName = r.name
             s.startedAt = r.start

@@ -225,4 +225,28 @@ final class StopwatchTests: XCTestCase {
         e.pause()
         XCTAssertNil(e.expectedFinish)
     }
+
+    // MARK: What stands on disk
+
+    func testAWordAboutARecordAndLooseSlidesKeepTheirNames() throws {
+        func json<T: Encodable>(_ x: T) throws -> [String: Any] { try XCTUnwrap(JSONSerialization.jsonObject(with: Store.makeEncoder().encode(x)) as? [String: Any]) }
+        let (e, t) = makeEngine()
+        t.advance(60)
+        var live = e.snapshot()
+        XCTAssertNil(try json(live)["loose"], "a clock without them is written as before")
+        live.loose = 7
+        XCTAssertEqual(try json(live)["loose"] as? Int, 7); XCTAssertEqual(try Store.makeDecoder().decode(LiveSnapshot.self, from: Store.makeEncoder().encode(live)).loose, 7)
+        var s = e.finish()
+        XCTAssertNil(try json(s)["about"], "an ordinary record is written as before")
+        let first = UUID()
+        s.about = first; s.pagesDone = 4; s.activeSeconds = 0
+        let word = try json(s)
+        XCTAssertEqual(word["about"] as? String, first.uuidString)
+        // an older app passes over the one name it does not know, and finds every other one it needs
+        for k in ["id", "subjectID", "subjectName", "fileName", "startedAt", "endedAt", "activeSeconds", "laps", "targetSeconds", "mode", "pagesDone", "note", "source", "withered"] { XCTAssertNotNil(word[k], k) }
+        // as the laptop writes it
+        let laptop = #"{"id":"5C1DE9AC-0000-4000-8000-0000000000AA","about":"5C1DE9AC-0000-4000-8000-0000000000BB","subjectID":"5C1DE9AC-0000-4000-8000-0000000000AB","subjectName":"P","fileName":"L3","startedAt":"2026-12-01T09:00:00Z","endedAt":"2026-12-01T09:00:00Z","activeSeconds":0,"laps":[],"targetSeconds":0,"mode":"stopwatch","pagesDone":-2,"note":"","source":"app","withered":false}"#
+        let read = try Store.makeDecoder().decode(StudySession.self, from: Data(laptop.utf8))
+        XCTAssertEqual(read.about?.uuidString, "5C1DE9AC-0000-4000-8000-0000000000BB"); XCTAssertEqual(read.pagesDone, -2)
+    }
 }

@@ -35,7 +35,7 @@ final class LaptopTests: XCTestCase {
         same("longest", store.longestStreak(days: store.daySeconds())); same("cups", store.coffeeCount(on: now)); same("daysToExam", c.daysToExam(from: now)); same("best", store.bestHours().map(\.hour))
         same("awardToday", store.todayAwardSeconds(now: now)); same("awardWeek", store.weekAwardSeconds(now: now)); same("miss", store.forecastMiss()?.share)
 
-        let model = PaceModel(sessions: store.sessions, now: now)
+        let model = PaceModel(sessions: store.sessions, now: now, teachers: store.teachers)
         for s in store.subjects {
             let k = s.name + ".", f = store.forecast(subjectID: s.id, committeeID: c.id, defaultHours: 2, now: now), cal = store.calibration(for: s.id)
             same(k + "seconds", store.seconds(in: nil, subjectID: s.id)); same(k + "today", store.todaySeconds(subjectID: s.id, now: now)); same(k + "perPage", store.secondsPerPage(subjectID: s.id))
@@ -89,6 +89,25 @@ final class LaptopTests: XCTestCase {
 
         XCTAssertEqual(Set(want.keys).subtracting(seen).sorted(), [], "never compared")
         XCTAssertGreaterThan(seen.count, 200)
+    }
+
+    /// Old records, the lecturers and what was said about a record later: the numbers are those of `windows/src/model/pace.js` for the same five records.
+    func testTheLaptopKnowsTheSamePaceOfALecturer() throws {
+        let now = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-12-29T18:30:00Z")), subject = UUID()
+        func study(_ daysAgo: Double, _ file: String, _ slides: Int?, minutes: Double) -> StudySession {
+            let start = now.addingTimeInterval(-daysAgo * 86400)
+            return StudySession(subjectID: subject, subjectName: "Pathology", fileName: file, startedAt: start, endedAt: start.addingTimeInterval(minutes * 60), activeSeconds: minutes * 60, laps: [], targetSeconds: 300, mode: .stopwatch, pagesDone: slides)
+        }
+        let kinetics = study(2, "Kinetics", nil, minutes: 60)
+        var word = study(2, "Kinetics", 30, minutes: 0)
+        word.about = kinetics.id
+        let teachers = ["Shock": "kaya", "Edema": "demir", "Neoplasia": "demir", "Necrosis": "kaya"].reduce(into: [String: String]()) { $0[PaceModel.key(subject, $1.key)] = $1.value }
+        let m = PaceModel(sessions: [study(400, "Shock", 20, minutes: 200), study(30, "Edema", 24, minutes: 60), study(3, "Neoplasia", 10, minutes: 50), kinetics, word], now: now, teachers: teachers)
+        XCTAssertEqual(m.seen.count, 4); XCTAssertEqual(m.learned(subject: subject), 22200, accuracy: 0.01)
+        for (file, log) in [("", 5.121362033), ("Necrosis", 5.489572403), ("neoplasia", 5.485346939), ("Unknown", 5.121362033)] {
+            let p = m.pace(subject: subject, file: file, fallback: 300)
+            XCTAssertEqual(p.log, log, accuracy: 0.000001, file); XCTAssertEqual(p.spread, 0.459962118, accuracy: 0.000001, file)
+        }
     }
 
     /// The very file the laptop writes in Google Drive, after an evening on which everything was done there that can be done.

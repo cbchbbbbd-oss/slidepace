@@ -129,6 +129,8 @@ extension Store {
         for s in sessions where s.subjectID == subjectID {
             let finished: Bool
             if let parts = s.parts { guard let q = parts.first(where: { Self.same($0.name, name) }) else { continue }; finished = q.finished } else { guard Self.same(s.fileName, name) else { continue }; finished = false }
+            // what he said about a record later speaks only when it says that the file is finished
+            if s.about != nil, !finished { continue }
             if finished || (pages.map { $0 > 0 && before >= $0 } ?? false) { m.done = true; m.at = s.endedAt }
             break
         }
@@ -197,7 +199,7 @@ extension Store {
     func slidesByDay(calendar: Calendar = AppCalendar.current) -> [Date: Int] {
         if let c = slidesCache, c.count == sessions.count { return c.days }
         var out: [Date: Int] = [:]
-        for s in sessions { let n = s.slidesStudied; if n > 0 { out[calendar.startOfDay(for: s.endedAt), default: 0] += n } }
+        for s in sessions { let n = s.slidesStudied; if n != 0 { out[calendar.startOfDay(for: s.endedAt), default: 0] += n } }
         slidesCache = (sessions.count, out)
         return out
     }

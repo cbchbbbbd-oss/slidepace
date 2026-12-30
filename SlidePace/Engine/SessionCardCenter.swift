@@ -94,8 +94,9 @@ final class SessionCardCenter: ObservableObject {
     }
 
     static var words: [String: String] { words(reading: false) }
+    /// At the bell what was studied is written down by itself, so the button only opens it. How far a book was read still has to be said.
     static func words(reading: Bool) -> [String: String] {
-        ["done": Lang.t("Complete"), "save": Lang.t("Save it"), "more": Lang.t("15 more minutes"), "paused": Lang.t("Paused"), "flip": Lang.t("Flip the slide"), "h": Lang.t("unit.hours"), "m": Lang.t("unit.minutes"),
+        ["done": Lang.t("Complete"), "save": Lang.t(reading ? "Save it" : "Saved"), "more": Lang.t("15 more minutes"), "paused": Lang.t("Paused"), "flip": Lang.t("Flip the slide"), "h": Lang.t("unit.hours"), "m": Lang.t("unit.minutes"),
          "rest": Lang.t("Break"), "restOver": Lang.t("The break is over"), "restAt": Lang.t("Break at"), "backAt": Lang.t("Back at"), "goOn": Lang.t("Go on"), "start": Lang.t("Start"), "longer": Lang.t("5 more minutes"),
          "extra": Lang.t("Extra time"), "expected": Lang.t("Expected"), "studied": Lang.t(reading ? "Read so far" : "Studied"), "today": Lang.t("Today"), "slidesDone": Lang.t("Slides done"), "rings": Lang.t("Rings at"),
          "rang": Lang.t("Rang at"), "since": Lang.t("Since"), "doneAround": Lang.t("Done around"), "next": Lang.t("Next slide"), "pause": Lang.t("Pause"), "resume": Lang.t("Resume")]
@@ -201,6 +202,16 @@ private struct Handed<T>: @unchecked Sendable { let it: T }
 final class NotificationHandler: NSObject, UNUserNotificationCenterDelegate {
     static let shared = NotificationHandler()
 
+    /// The time is up and it is written down: close it, half an hour more, or go on without an end.
+    static let saved = BellNotice.category + ".saved"
+
+    @MainActor static func know() {
+        let done = UNNotificationAction(identifier: "done", title: Lang.t("Done"), options: [])
+        let longer = UNNotificationAction(identifier: "longer", title: Lang.t("30 more minutes"), options: [])
+        let on = UNNotificationAction(identifier: "on", title: Lang.t("Keep counting"), options: [])
+        Notices.know(UNNotificationCategory(identifier: saved, actions: [done, longer, on], intentIdentifiers: []))
+    }
+
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler done: @escaping () -> Void) {
         let tap = Handed(it: response), over = Handed(it: done)
         Task { @MainActor in
@@ -214,7 +225,9 @@ final class NotificationHandler: NSObject, UNUserNotificationCenterDelegate {
         switch response.actionIdentifier {
         case "next": await SessionActions.next?()
         case "pause": await SessionActions.pause?()
-        case "longer": await SessionController.fromOutside { if $0.engine.canExtend { $0.extendCountdown(minutes: 15) } }
+        case "longer": await SessionController.fromOutside { if $0.ends { $0.more(minutes: 30) } else if $0.engine.canExtend { $0.extendCountdown(minutes: 15) } }
+        case "on": await SessionController.fromOutside { if $0.ends { $0.more() } }
+        case "done": await SessionController.fromOutside { if $0.ends { $0.leave() } }
         case let a where response.notification.request.content.categoryIdentifier.hasPrefix(BellNotice.category) && (a == "save" || a == UNNotificationDefaultActionIdentifier): SessionController.openToSave()
         case let a where a.hasPrefix(CallBack.answer): await CallBack.answered(String(a.dropFirst(CallBack.answer.count)))
         default: await LibraryBell.opened(response)

@@ -233,16 +233,54 @@ struct SlideCounter: View {
     }
 
     private var line: String {
-        if engine.isComplete { return done }
+        if engine.isComplete { return Self.verdict(engine) }
         if engine.isPast { return Lang.f("%@ were expected. The clock goes on until you stop.", Fmt.duration(engine.target)) }
         guard let at = engine.ringsAt else { return Lang.t("The bell waits while you pause") }
         return Lang.f(controller.count > 0 ? "At today's pace you are done around %@" : "Done around %@", Fmt.time(at))
     }
 
-    private var done: String {
+    /// How it went, against what was expected.
+    @MainActor static func verdict(_ engine: SessionEngine) -> String {
         let gap = (engine.expected ?? engine.target) - engine.activeSeconds
         if abs(gap) < 60 { return Lang.t("Right on time.") }
         return gap > 0 ? Lang.f("%@ faster than expected.", Fmt.duration(gap)) : Lang.f("%@ longer than expected. Next time it will know better.", Fmt.duration(-gap))
+    }
+}
+
+/// On every other clock: how many slides are behind you, if you want to say it. With a file, without one, or with several: the one that is on.
+struct SlideStepper: View {
+    @ObservedObject var controller: SessionController
+    @ObservedObject var engine: SessionEngine
+    var tint: Color
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        let n = controller.counted, all = controller.slides
+        HStack(spacing: 9) {
+            Button { controller.tally(to: n - 1) } label: { RoundIcon(symbol: "minus", size: 36, fill: tint.opacity(0.15), ink: tint) }
+                .buttonStyle(.plain).disabled(n == 0).opacity(n == 0 ? 0.4 : 1)
+                .accessibilityLabel(Text("One slide back")).accessibilityIdentifier("countMinus")
+            VStack(spacing: 0) {
+                (Text(verbatim: Fmt.num(n)).font(theme.numberFont(21)) + Text(verbatim: all > 0 ? " / \(Fmt.num(all))" : "").font(theme.numberFont(14)).foregroundStyle(.secondary))
+                    .contentTransition(.numericText()).lineLimit(1)
+                    .accessibilityIdentifier("countLabel")
+                Text(hint(n, of: all)).font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
+                    .accessibilityIdentifier("countHint")
+            }
+            .frame(minWidth: 76)
+            Button {
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                withAnimation(.snappy(duration: 0.2)) { controller.tally(to: n + 1) }
+            } label: { RoundIcon(symbol: "plus", size: 40, fill: tint, ink: .white) }
+                .buttonStyle(PressScaleStyle()).disabled(all > 0 && n >= all).opacity(all > 0 && n >= all ? 0.4 : 1)
+                .accessibilityLabel(Text("One slide done")).accessibilityIdentifier("countPlus")
+        }
+        .environment(\.layoutDirection, .leftToRight)
+    }
+
+    /// What one of them takes, as soon as there is something to go by.
+    private func hint(_ n: Int, of all: Int) -> String {
+        n > 0 && controller.secondsHere >= 60 ? Lang.f("about %@ each", Fmt.clock(controller.secondsHere / Double(n))) : Lang.t(all > 0 ? "slides done" : "slides")
     }
 }
 

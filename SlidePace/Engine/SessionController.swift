@@ -19,7 +19,7 @@ final class SessionController: ObservableObject, Identifiable {
     /// Chosen in a break, for the round after it.
     @Published var coming: [StudyPart] = []
     /// Study and rest by turns (nil: just one session).
-    let pomodoro: Pomodoro?
+    private(set) var pomodoro: Pomodoro?
     @Published private(set) var round = 1
     /// The break that is on now. The round before it is not saved until the break ends, so you can still say how far you got.
     @Published private(set) var rest: Rest?
@@ -36,6 +36,29 @@ final class SessionController: ObservableObject, Identifiable {
     @Published private(set) var question: StudyPause?
     /// Thoughts you parked. They end up in the session's note.
     @Published private(set) var jots: [Jot] = []
+    /// Slides counted while no file was on.
+    @Published private(set) var loose = 0
+    /// What was written down when the time was up, until you go on or leave.
+    @Published private(set) var banked: Banked?
+    /// What you are saying about it on the page after the bell. It is written down when you go on, leave, or put the app away.
+    @Published var remarks = Remarks()
+    /// The page can go: everything is written down.
+    @Published private(set) var isOver = false
+
+    struct Banked {
+        var seconds: Double
+        var records: [StudySession]
+        /// What was said about the files and the slides without one, up to now.
+        var parts: [StudyPart]
+        var loose: Int
+    }
+    struct Remarks: Equatable {
+        var parts: [StudyPart] = []
+        var loose: Int?
+        var note = ""
+    }
+    /// Studying without a subject: so long he can still say what it was before it is written down as it is.
+    static let askFirst: Double = 120
     /// Study time of the rounds saved so far.
     private(set) var earlier = 0.0
     private(set) var savedRounds = 0
@@ -108,8 +131,10 @@ final class SessionController: ObservableObject, Identifiable {
                   seen: snap.savedAt, book: book, fromPage: snap.fromPage, store: store, settings: settings, sound: sound, time: time, startTimer: startTimer)
         byItself = snap.byItself ?? false
         jots = snap.jots ?? []
-        advance()
+        loose = snap.loose ?? 0
+        catchUp()
         seen = time.now()
+        saveLive()
     }
 
     private init(engine: SessionEngine, parts: [StudyPart], legs: [StudyLeg]? = nil, pomodoro: Pomodoro?, round: Int = 1, rest: Rest? = nil, seen: Date? = nil,
@@ -173,12 +198,18 @@ final class SessionController: ObservableObject, Identifiable {
         return r.over || ending ? nil : 1 - max(0, time.now().timeIntervalSince(r.startedAt)).truncatingRemainder(dividingBy: 1)
     }
 
+    /// Until there is something to do again: the next second, or the moment at which what was studied is written down.
+    private var untilNextLook: Double? {
+        guard rangOut else { return untilNextSecond }
+        return wantsSubject ? max(0, Self.askFirst - (engine.sinceCompletion ?? 0)) : 0
+    }
+
     /// Wakes up when the second on screen changes, and not once more: nothing runs in between, and nothing at all while paused.
     /// Only the floating window wants a frame twice as often, paused or not.
     private func tickLater() {
         timer?.invalidate()
         timer = nil
-        guard ticking, !engine.isFinished, let wait = floating.isActive ? min(0.5, untilNextSecond ?? 0.5) : untilNextSecond else { return }
+        guard ticking, !engine.isFinished || banked != nil, let wait = floating.isActive ? min(0.5, untilNextLook ?? 0.5) : untilNextLook else { return }
         let t = Timer(timeInterval: wait + 0.004, repeats: false) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick(); self?.tickLater() }
         }
@@ -190,6 +221,7 @@ final class SessionController: ObservableObject, Identifiable {
     func tick() {
         if rest == nil { engine.tick() } else { beat &+= 1 }
         advance()
+        bank()
         // no frames are drawn for a window nobody sees
         if floating.autoFloat || floating.isActive { floating.refresh() }
         if !engine.isPaused, Date().timeIntervalSince(lastLiveSave) > 30 { saveLive() }
@@ -233,6 +265,11 @@ final class SessionController: ObservableObject, Identifiable {
         parts[i].done = finished ? parts[i].pages ?? done : done
         parts[i].finished = finished
         if finished, !parts[i].name.isEmpty { justFinished = parts[i] }
+        if banked != nil {
+            // written down already: then it is a word about it
+            for j in remarks.parts.indices where remarks.parts[j].id == parts[i].id { remarks.parts[j] = parts[i] }
+            settle(parts: [parts[i]])
+        }
         changed()
     }
     /// The file that is on is done. With others waiting the next one begins at once; otherwise you are asked what comes next (true).
@@ -240,7 +277,7 @@ final class SessionController: ObservableObject, Identifiable {
         guard let now = current else { return true }
         seen = time.now()
         if perSlide != nil, slides > 0 { count(to: slides); return false }
-        say(done: nil, finished: true)
+        say(done: now.done, finished: true)
         guard let next = queue.first else { return true }
         turn(to: next)
         if now.name == justFinished?.name { UINotificationFeedbackGenerator().notificationOccurred(.success) }
@@ -363,6 +400,32 @@ final class SessionController: ObservableObject, Identifiable {
         changed()
     }
 
+    // MARK: Slides on every clock
+
+    /// The slide timer counts by itself; on every other clock you say how many are behind you, with a file or without one.
+    var canTally: Bool { !engine.hasSlides && book == nil && !engine.isFinished }
+    /// Slides done of the file that is on, or of what has no file.
+    var counted: Int { engine.hasSlides ? engine.lapMarks.count : current.map { $0.done ?? 0 } ?? loose }
+
+    /// So many slides are done. By your own pace the end of the clock moves with them; on the other clocks they are only counted.
+    func tally(to n: Int) {
+        guard perSlide == nil || slides == 0 else { count(to: n); return }
+        guard canTally else { return }
+        seen = time.now()
+        let to = max(0, min(slides > 0 ? slides : 9999, n))
+        if let i = here {
+            parts[i].done = to > 0 ? to : nil
+            if slides > 0 {
+                let all = to == slides
+                if all, !parts[i].finished, !parts[i].name.isEmpty { justFinished = parts[i] }
+                parts[i].finished = all
+            }
+        } else {
+            loose = to
+        }
+        changed()
+    }
+
     // MARK: Stops
 
     /// What you are doing now, said before you leave or on the notification that calls you back. The same one again takes it back.
@@ -393,7 +456,10 @@ final class SessionController: ObservableObject, Identifiable {
 
     func park(_ text: String) {
         guard !text.trimmed.isEmpty else { return }
-        jots.append(Jot(text: text.trimmed, at: time.now()))
+        let j = Jot(text: text.trimmed, at: time.now())
+        // the session is written down already: then it is a word about it
+        if banked != nil { settle(note: j.line); return }
+        jots.append(j)
         changed()
     }
     func drop(_ j: Jot) { jots.removeAll { $0.id == j.id }; changed() }
@@ -430,6 +496,7 @@ final class SessionController: ObservableObject, Identifiable {
         guard let plan = pomodoro else { return }
         let s = engine.finish()
         keep(s, parts: parts)
+        loose = 0
         savedRounds += 1
         earlier += s.activeSeconds
         // the file that was on goes on, or the next one if it is finished; what is finished stays behind, and the rest starts with a clean count
@@ -463,9 +530,13 @@ final class SessionController: ObservableObject, Identifiable {
 
     /// Writes a finished session down: one record for each subject that was studied in it.
     @discardableResult
-    private func keep(_ s: StudySession, parts said: [StudyPart]) -> StudySession {
+    private func keep(_ s: StudySession, parts said: [StudyPart]) -> [StudySession] {
         if realmBefore == nil, !LaunchOptions.isUnitTest { realmBefore = RealmBell.stand(store, now: time.now()) }
-        var records = s.split(legs: legs, parts: said)
+        // slides counted without a file belong to the stretch that had none
+        var s = s, files = said
+        if loose > 0, said.isEmpty, s.pagesDone == nil { s.pagesDone = loose }
+        if loose > 0, legs.count > 1, let l = legs.last(where: { $0.file.isEmpty }) { files.append(StudyPart(name: "", done: loose, subject: l.subject, subjectName: l.subjectName)) }
+        var records = s.split(legs: legs, parts: files)
         // each thought goes to what was being studied when it came
         for j in jots {
             let i = records.lastIndex { $0.startedAt <= j.at } ?? 0
@@ -478,7 +549,132 @@ final class SessionController: ObservableObject, Identifiable {
         }
         for r in records { store.addSession(r) }
         for p in said where p.finished && !p.name.isEmpty { store.completeLesson(named: p.name, subjectID: p.subject ?? s.subjectID, pages: p.pages) }
-        return records[0]
+        return records
+    }
+
+    // MARK: The time is up
+
+    /// A countdown that has run out, with nothing more to come by itself. Not while the last step is open: that one saves it.
+    var rangOut: Bool { engine.isCountdown && engine.isComplete && !engine.isFinished && !ending && book == nil && rest == nil && (pomodoro?.isLast(round) ?? true) }
+    /// It has run out, whether it is written down by now or not. Going on is only his word from here on.
+    var ends: Bool { banked != nil || rangOut }
+    /// Studying without a subject: for two minutes he can still say what it was.
+    var wantsSubject: Bool { banked == nil && engine.subject.isGeneral && parts.isEmpty && (engine.sinceCompletion ?? 0) < Self.askFirst }
+
+    /// What was studied is written down at once, sent to the other device and planted. Nothing has to be pressed for it, and nothing goes on by itself.
+    /// `subject`: what it was, when it began without one. `now`: whatever it was, it waits no longer.
+    @discardableResult
+    func bank(_ subject: Subject? = nil, now: Bool = false) -> Bool {
+        guard banked == nil, rangOut, subject != nil || now || !wantsSubject else { return false }
+        if let subject {
+            for i in legs.indices where legs[i].subject == Subject.generalID { legs[i].subject = subject.id; legs[i].subjectName = subject.name }
+            engine.change(subject: subject, file: engine.fileName, pages: engine.pagesPlanned)
+        }
+        var s = engine.finish()
+        s.id = StudySession.bellID(startedAt: s.startedAt)
+        // the app was closed between writing it down and saying so, or the other device was first: it stands there already
+        var records = store.sessions.filter { $0.id == s.id || $0.sitting?.id == s.id }.sorted { $0.startedAt < $1.startedAt }
+        if records.isEmpty { records = keep(s, parts: parts) } else { jots = []; earlier -= s.activeSeconds }
+        savedRounds += 1
+        remarks = Remarks(parts: asked, loose: loose > 0 ? loose : nil)
+        banked = Banked(seconds: s.activeSeconds, records: records, parts: parts, loose: loose)
+        store.clearLive()
+        changed()
+        sendOff()
+        return true
+    }
+
+    /// What he says about it afterwards. What was written down stays as it is: what is new stands beside it, as a word about that record.
+    func settle(parts said: [StudyPart]? = nil, loose all: Int? = nil, note: String = "") {
+        guard var b = banked, let first = b.records.first, let last = b.records.last else { return }
+        var extra: [UUID: [StudyPart]] = [:], told = false
+        for p in said ?? [] {
+            let subject = p.subject ?? first.subjectID
+            func isIt(_ q: StudyPart) -> Bool { (q.subject ?? first.subjectID) == subject && Store.same(q.name, p.name) }
+            let was = b.parts.first(where: isIt), n = (p.done ?? 0) - (was?.done ?? 0), finished = p.finished && was?.finished != true
+            guard n != 0 || finished else { continue }
+            told = true
+            if let i = b.parts.firstIndex(where: isIt) { b.parts[i].done = p.done; b.parts[i].finished = p.finished } else { b.parts.append(p) }
+            if let i = parts.firstIndex(where: isIt) { parts[i].done = p.done; parts[i].finished = p.finished }
+            // studied twice in one sitting: it is said where he left it
+            let r = b.records.last { r in r.subjectID == subject && (r.parts?.map(\.name) ?? [r.fileName]).contains { Store.same($0, p.name) } } ?? last
+            extra[r.id, default: []].append(StudyPart(name: p.name, done: n != 0 ? n : nil, finished: finished, seconds: 0))
+            guard finished, !p.name.isEmpty else { continue }
+            if (p.pages ?? 0) == 0, let d = p.done, d > 0 { store.setPages(p.name, subjectID: subject, store.pagesDone(of: p.name, subjectID: subject) + n) }
+            store.completeLesson(named: p.name, subjectID: subject, pages: p.pages)
+        }
+        if let all, all != b.loose {
+            told = true
+            let r = b.records.last { r in r.parts?.contains { $0.name.isEmpty } ?? r.fileName.isEmpty } ?? last
+            extra[r.id, default: []].append(StudyPart(name: "", done: all - b.loose, seconds: 0))
+            b.loose = all
+        }
+        store.addSessions(b.records.compactMap { r -> StudySession? in
+            guard let l = extra[r.id] else { return nil }
+            var s = StudySession(subjectID: r.subjectID, subjectName: r.subjectName, fileName: r.fileName, startedAt: r.endedAt, endedAt: r.endedAt, activeSeconds: 0, laps: [],
+                                 targetSeconds: 0, mode: .stopwatch, pagesDone: StudyPart.done(l))
+            s.about = r.id
+            s.committeeID = r.committeeID
+            // a record of a single file has no list of them, unless there is more to say than a number
+            s.parts = r.parts != nil || l.contains(where: \.finished) ? l : nil
+            return s
+        })
+        if !note.trimmed.isEmpty { store.addNote(note, to: last.id); told = true }
+        banked = b
+        if told { sendOff() }
+    }
+
+    /// What stands on the page after the bell is written down.
+    private func settleRemarks() {
+        settle(parts: remarks.parts, loose: remarks.loose ?? 0, note: remarks.note)
+        remarks.note = ""
+    }
+
+    /// He goes on, because he said so: for so many minutes, or without an end. It is a sitting of its own; the one before stays as it is.
+    func more(minutes: Int? = nil) {
+        if banked == nil { bank(now: true) } else { settleRemarks() }
+        guard let b = banked else { return }
+        sound.stopRinging()
+        seen = time.now()
+        earlier += b.seconds
+        // the file that was on goes on, or the next one if it is finished; what was done of each is behind him
+        let was = engine, on = current.flatMap { $0.finished ? nil : $0.id }
+        parts = parts.filter { !$0.finished }.map { p in StudyPart(name: p.name, pages: p.pages.map { $0 > 0 ? max(1, $0 - (p.done ?? 0)) : $0 }, subject: p.subject, subjectName: p.subjectName) }
+        let next = parts.first { $0.id == on } ?? parts.first
+        let subject = next?.subject.flatMap { store.subject($0) } ?? was.subject
+        let e = SessionEngine(subject: subject, fileName: next?.name ?? "", mode: minutes == nil ? .stopwatch : .countdown, pagesPlanned: StudyPart.pages(parts),
+                              countdown: minutes.map { Double(min(Countdown.range.upperBound, max(1, $0)) * 60) }, time: time)
+        e.committeeID = was.committeeID
+        e.ways = was.ways
+        legs = [StudyLeg(subject: subject.id, subjectName: subject.name, file: next?.name ?? "", from: 0, startedAt: e.startedAt)]
+        passed = []
+        question = nil
+        justFinished = nil
+        pomodoro = nil
+        perSlide = nil
+        loose = 0
+        byItself = false
+        remarks = Remarks()
+        banked = nil
+        engine = e
+        hook(e)
+        changed()
+    }
+
+    /// Everything is written down already: the page is only closed.
+    func leave() {
+        if banked == nil { bank(now: true) } else { settleRemarks() }
+        guard banked != nil, !isOver else { return }
+        shutDown()
+        RealmBell.shared.tell(since: realmBefore, store: store, aloud: settings.realmNews, now: time.now())
+        isOver = true
+    }
+
+    /// The moment may have passed while the iPad slept: the break, the next round, or the end of it all.
+    private func catchUp() {
+        if rest == nil { engine.tick() }
+        advance()
+        bank()
     }
 
     /// Back to work before the break is over, or when it waits for you.
@@ -536,7 +732,8 @@ final class SessionController: ObservableObject, Identifiable {
         if rest != nil || engine.isPaused || !engine.hasSlides { togglePause() } else { engine.nextSlide() }
     }
 
-    func extendCountdown(minutes: Int) { engine.extendCountdown(by: minutes * 60) }
+    /// Before the bell the countdown gets longer. After it, more minutes are a sitting of their own.
+    func extendCountdown(minutes: Int) { if ends { more(minutes: minutes) } else { engine.extendCountdown(by: minutes * 60) } }
 
     func setTarget(_ seconds: Int) {
         guard engine.hasSlides else { return }
@@ -555,6 +752,7 @@ final class SessionController: ObservableObject, Identifiable {
         ending = false
         if resume && rest == nil { engine.resume() }
         advance()
+        bank()
         tickLater()
     }
 
@@ -564,16 +762,24 @@ final class SessionController: ObservableObject, Identifiable {
     func end(pagesDone: Int? = nil, note: String = "", finishedLesson: Bool = false, subject: Subject? = nil,
              lesson: String? = nil, method: StudyMethod? = nil, parts: [StudyPart]? = nil, ways: [StudyWay]? = nil,
              leaveOutPast: Bool = false, reasons: [Date: String] = [:], syncAfter: Bool = true) -> StudySession {
-        if leaveOutPast { engine.leaveOutPast() }
+        if banked == nil, leaveOutPast { engine.leaveOutPast() }
         for (stop, reason) in reasons { engine.say(reason, for: stop) }
         var said = parts ?? self.parts
         // the only file, without a word about it from the last step
         if said.count == 1, let pagesDone, said[0].done == nil { said[0].done = pagesDone }
         if said.count == 1, finishedLesson { said[0].finished = true }
+        // the bell has rung and it is written down: what is said now stands beside it
+        if let b = banked {
+            settle(parts: said, loose: said.isEmpty ? pagesDone ?? loose : nil, note: note)
+            shutDown()
+            RealmBell.shared.tell(since: realmBefore, store: store, aloud: settings.realmNews, now: time.now())
+            return b.records[0]
+        }
         // by your own pace, being done is what counts, not the clock
         if perSlide != nil, !said.isEmpty, said.allSatisfy({ $0.finished || ($0.pages ?? 0) > 0 && ($0.done ?? 0) >= $0.pages! }) { engine.completeNow() }
         if let ways = ways ?? method.map({ [StudyWay($0)] }) { engine.ways = ways }
         var session = engine.finish()
+        if engine.isCountdown, engine.isComplete { session.id = StudySession.bellID(startedAt: session.startedAt) }
         session.pagesDone = pagesDone
         session.note = note.trimmed
         if let subject {
@@ -588,7 +794,7 @@ final class SessionController: ObservableObject, Identifiable {
             session.fileName = lesson.trimmed
             if said.isEmpty { said = [StudyPart(name: lesson.trimmed, pages: session.pagesPlanned, done: pagesDone, finished: finishedLesson, subject: session.subjectID, subjectName: session.subjectName)] }
         }
-        let first = keep(session, parts: said)
+        let first = keep(session, parts: said)[0]
         shutDown()
         RealmBell.shared.tell(since: realmBefore, store: store, aloud: settings.realmNews, now: time.now())
         if syncAfter { sendOff() }
@@ -637,7 +843,7 @@ final class SessionController: ObservableObject, Identifiable {
     }
 
     /// Started by mistake, or a round that began without you: leaves without a record of it. Otherwise only possible in the first minute.
-    var canDiscard: Bool { byItself || (engine.activeSeconds < 60 && !engine.isComplete) }
+    var canDiscard: Bool { banked == nil && (byItself || (engine.activeSeconds < 60 && !engine.isComplete)) }
     func discard() {
         guard canDiscard else { return }
         _ = engine.finish()
@@ -649,6 +855,7 @@ final class SessionController: ObservableObject, Identifiable {
         timer?.invalidate()
         timer = nil
         if SessionController.current === self { SessionController.current = nil }
+        if SessionController.waiting === self { SessionController.waiting = nil }
         floating.detach()
         card.end()
         card.removeQuiet()
@@ -666,6 +873,7 @@ final class SessionController: ObservableObject, Identifiable {
         case .background:
             inBackground = true
             askedToEnd = false
+            if banked != nil { settleRemarks() }
             saveLive()
             tellOutside()
         case .active:
@@ -673,8 +881,7 @@ final class SessionController: ObservableObject, Identifiable {
             cancelReminder()
             UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: Self.reminderIDs)
             card.removeQuiet()
-            if rest == nil { engine.tick() }
-            advance()
+            catchUp()
             seen = time.now()
             tellOutside()
             tickLater()
@@ -718,7 +925,7 @@ final class SessionController: ObservableObject, Identifiable {
     /// What drops down at a bell.
     private func notice(_ b: Pomodoro.Bell, sound: Bool) -> UNMutableNotificationContent {
         let text = Self.words(for: b, plan: pomodoro, length: lengthAtBell, reading: book != nil, aim: engine.aim)
-        return BellNotice.content(title: text.title, body: text.body, stage: stage, category: b.kind == .end ? BellNotice.category : b.kind == .past ? BellNotice.past : nil, sound: sound)
+        return BellNotice.content(title: text.title, body: text.body, stage: stage, category: b.kind == .end ? (book == nil ? NotificationHandler.saved : BellNotice.category) : b.kind == .past ? BellNotice.past : nil, sound: sound)
     }
 
     /// The bells while you are not looking: a notification for each, and where the iPad allows it a real alarm that does the ringing.
@@ -728,6 +935,7 @@ final class SessionController: ObservableObject, Identifiable {
         let ahead = engine.isFinished ? [] : bells.map { (bell: $0, wait: $0.date.timeIntervalSince(now) + late) }.filter { $0.wait > 1 }
         guard !ahead.isEmpty else { return }
         BellNotice.know()
+        NotificationHandler.know()
         let loud = !muted && settings.sound != .none
         for (id, b) in zip(Self.reminderIDs, ahead) {
             UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: notice(b.bell, sound: loud), trigger: UNTimeIntervalNotificationTrigger(timeInterval: b.wait, repeats: false)))
@@ -759,12 +967,12 @@ final class SessionController: ObservableObject, Identifiable {
     /// What a bell says.
     static func words(for b: Pomodoro.Bell, plan: Pomodoro?, length: Double, reading: Bool = false, aim: PrayerAim? = nil) -> (title: String, body: String) {
         if let aim, b.kind == .end {
-            return (aim.early > 0 ? Lang.f("%@ in %@ minutes", aim.call.name, Fmt.num(aim.early)) : Lang.f("The adhan of %@", aim.call.name), Lang.f("You studied %@. Tap to save it.", Fmt.duration(max(60, length))))
+            return (aim.early > 0 ? Lang.f("%@ in %@ minutes", aim.call.name, Fmt.num(aim.early)) : Lang.f("The adhan of %@", aim.call.name), Lang.f("You studied %@. It is saved.", Fmt.duration(max(60, length))))
         }
         if reading { return (Lang.f("%@ complete", Fmt.duration(length)), Lang.t("Your reading time is over. Which page did you get to?")) }
         switch b.kind {
         case .end:
-            return (Lang.f("%@ complete", Fmt.duration(plan.map { $0.rounds > 1 ? $0.focus * Double($0.rounds) : length } ?? length)), Lang.t("Your time is up. Tap to save it."))
+            return (Lang.f("%@ complete", Fmt.duration(plan.map { $0.rounds > 1 ? $0.focus * Double($0.rounds) : length } ?? length)), Lang.t("Your time is up, and it is saved. Go on only if you want to."))
         case .past:
             return (Lang.f("%@ complete", Fmt.duration(length)), Lang.t("Finished? Save it. If not, the clock goes on until you stop."))
         case .rest:
@@ -794,7 +1002,7 @@ final class SessionController: ObservableObject, Identifiable {
             return
         }
         if c.engine.gap != nil { c.engine.keepGap() }   // you are clearly still studying
-        c.advance()
+        c.catchUp()
         c.seen = c.time.now()
         action(c)
         await SessionCardCenter.shared.flush()
@@ -803,13 +1011,14 @@ final class SessionController: ObservableObject, Identifiable {
     static func connectOutside() {
         SessionActions.next = { await fromOutside { if $0.engine.hasSlides { $0.nextSlide() } else { $0.togglePause() } } }
         SessionActions.pause = { await fromOutside { $0.togglePause() } }
-        SessionActions.more = { await fromOutside { if $0.engine.canExtend { $0.extendCountdown(minutes: 15) } } }
+        SessionActions.more = { await fromOutside { if $0.ends || $0.engine.canExtend { $0.extendCountdown(minutes: 15) } } }
         SessionActions.longer = { await fromOutside { if $0.rest != nil { $0.extendRest(minutes: 5) } else { $0.extendCountdown(minutes: 5) } } }
         BellNotice.know()
+        NotificationHandler.know()
         UNUserNotificationCenter.current().delegate = NotificationHandler.shared
     }
 
-    /// The word that your time is up was tapped, or the card after it: the app opens with the saving sheet.
+    /// The word that your time is up was tapped, or the card after it: the app opens with what was saved, or with the saving sheet where that is still to do.
     @Published var askedToEnd = false
     static func openToSave() {
         guard let c = current ?? resume(store: .shared, settings: .shared), c.engine.isComplete || c.engine.isPast || c.engine.ringsAt.map({ $0 <= c.time.now() }) ?? false else { return }
@@ -870,6 +1079,7 @@ final class SessionController: ObservableObject, Identifiable {
         if let pomodoro { s.pomodoro = pomodoro; s.round = round; s.rest = rest; s.byItself = byItself }
         s.legs = legs
         s.jots = jots.isEmpty ? nil : jots
+        s.loose = loose > 0 ? loose : nil
         s.book = book?.id
         s.fromPage = fromPage
         store.saveLive(s)

@@ -91,6 +91,27 @@ extension StudySession {
         guard parts != nil else { return fileName.caseInsensitiveCompare(name) == .orderedSame ? StudyShare(name: fileName, seconds: activeSeconds, pages: pagesForPace) : nil }
         return shares.first { $0.name.caseInsensitiveCompare(name) == .orderedSame }
     }
+
+    /// What he said about a record after it was written down stands beside it. Here each record has its words in it, and the words are no records of their own.
+    static func withWords(_ sessions: [StudySession]) -> [StudySession] {
+        var words: [UUID: [StudySession]] = [:]
+        for s in sessions { if let id = s.about { words[id, default: []].append(s) } }
+        guard !words.isEmpty else { return sessions }
+        return sessions.filter { $0.about == nil }.map { s -> StudySession in
+            guard let said = words[s.id] else { return s }
+            var out = s
+            let slides = said.compactMap(\.pagesDone)
+            if !slides.isEmpty { out.pagesDone = max(0, (s.pagesDone ?? 0) + slides.reduce(0, +)) }
+            out.parts = s.parts?.map { p -> StudyPart in
+                let more = said.flatMap { $0.parts ?? [] }.filter { Store.same($0.name, p.name) }.reduce(0) { $0 + ($1.done ?? 0) }
+                guard more != 0 else { return p }
+                var q = p
+                q.done = max(0, (p.done ?? 0) + more)
+                return q
+            }
+            return out
+        }
+    }
 }
 
 // MARK: How you study
