@@ -55,8 +55,27 @@ export class Shade {
     list.length = 0; U.uShadeM.value.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); U.uShadeT.value.set(1.35 / this.size, 0.045 + step * 1.6, 1, step * (1 - s.y) * U.uNight.value / (c.far - c.near));
   }
 }
+/** The graphics chip that holds the pictures; the world puts it here. */
+export const chip = { gl: null };
+/** The chip makes the smaller sizes of a sheet itself. One in about thirty times an Intel chip leaves those of the first layer black: the first layer is the grass, and the ground was gone for the whole visit. So the smallest size of every layer is read back, and made again until it is what was sent. */
+function settle(want, size) {
+  const gl = chip.gl; if (!gl) return true; const A = gl.TEXTURE_2D_ARRAY, F = gl.FRAMEBUFFER, held = gl.getParameter(gl.TEXTURE_BINDING_2D_ARRAY), was = gl.getParameter(gl.FRAMEBUFFER_BINDING), f = gl.createFramebuffer(), px = new Uint8Array(4), top = Math.round(Math.log2(size)); if (!held) return true;
+  const black = () => want.some((w, k) => { if (w < 24) return false; gl.framebufferTextureLayer(F, gl.COLOR_ATTACHMENT0, held, top, k); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return Math.max(px[0], px[1], px[2]) < w * 0.5; });
+  gl.bindFramebuffer(F, f); let bad = black(); for (let go = 0; bad && go < 12; go++) { gl.generateMipmap(A); bad = black(); } gl.bindFramebuffer(F, was); gl.deleteFramebuffer(f); return !bad;
+}
+/** How bright a layer is on the whole, 0 to 255, the way the chip adds it up. */
+const glow = (d, srgb) => { const m = [0, 0, 0]; let q = 0; for (let i = 0; i < d.length; i += 28, q++) for (let e = 0; e < 3; e++) { const v = d[i + e] / 255; m[e] += !srgb ? v : v < 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; } const v = Math.max(...m) / q; return 255 * (!srgb ? v : v < 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055); };
+/** A sheet that is looked at once the chip has it; then its bytes are let go. */
+export function checked(t, data, size, n, srgb) { const bytes = size * size * 4, want = Array.from({ length: n }, (_, k) => glow(data.subarray(k * bytes, (k + 1) * bytes), srgb)); t.onUpdate = () => { if (!settle(want, size)) console.warn('a layer stayed black'); t.image.data = null; t.onUpdate = null; }; }
+/** Is anything on it? */
+export const seen = d => { for (let i = 3; i < d.length; i += 4) if (d[i]) return true; return false; };
 /** Pictures as layers of one texture: a sheet of `cols` x `rows` fields. */
 export async function layers(url, cols, rows, size, { srgb = true, aniso = 4, mean = false } = {}) {
-  const img = await createImageBitmap(await (await fetch(url)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = new OffscreenCanvas(size, size), x = c.getContext('2d', { willReadFrequently: true }), w = img.width / cols, h = img.height / rows, data = new Uint8Array(size * size * 4 * cols * rows); for (let k = 0; k < cols * rows; k++) { x.clearRect(0, 0, size, size); x.drawImage(img, (k % cols) * w, Math.floor(k / cols) * h, w, h, 0, 0, size, size); data.set(x.getImageData(0, 0, size, size).data, k * size * size * 4); } img.close();
-  const t = new THREE.DataArrayTexture(data, size, size, cols * rows); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true; t.onUpdate = () => { t.image.data = null; t.onUpdate = null; }; if (mean) t.mean = Array.from({ length: cols * rows }, (_, k) => { const m = [0, 0, 0], at = k * size * size * 4, n = size * size; let q = 0; for (let i = 0; i < n; i += 7, q++) for (let e = 0; e < 3; e++) { const v = data[at + i * 4 + e] / 255; m[e] += v < 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; } return new THREE.Vector3(...m.map(v => v / q)); }); return t;
+  // Under load a field now and then comes back empty from the canvas, and the grass then stayed black for the whole visit. So every field is looked at before it is used, and an empty one is read again, from a fresh picture.
+  const blob = await (await fetch(url)).blob(), open = () => createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), n = cols * rows, bytes = size * size * 4, data = new Uint8Array(bytes * n), rest = ms => new Promise(ok => setTimeout(ok, ms));
+  let left = Array.from({ length: n }, (_, k) => k); for (let go = 0; left.length && go < 5; go++) {
+    if (go) await rest(40 * go); const img = await open(), c = new OffscreenCanvas(size, size), x = c.getContext('2d', { willReadFrequently: true }), w = img.width / cols, h = img.height / rows;
+    left = left.filter(k => { x.clearRect(0, 0, size, size); x.drawImage(img, (k % cols) * w, Math.floor(k / cols) * h, w, h, 0, 0, size, size); const d = x.getImageData(0, 0, size, size).data; data.set(d, k * bytes); return !seen(d); }); img.close();
+  }
+  const t = new THREE.DataArrayTexture(data, size, size, cols * rows); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true; checked(t, data, size, n, srgb); if (mean) t.mean = Array.from({ length: cols * rows }, (_, k) => { const m = [0, 0, 0], at = k * size * size * 4, n = size * size; let q = 0; for (let i = 0; i < n; i += 7, q++) for (let e = 0; e < 3; e++) { const v = data[at + i * 4 + e] / 255; m[e] += v < 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; } return new THREE.Vector3(...m.map(v => v / q)); }); return t;
 }

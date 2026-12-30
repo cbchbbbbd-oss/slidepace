@@ -80,7 +80,7 @@ vec3 chart(vec2 p,float h){ vec4 nn=slope(p); vec3 n; n.xz=nn.rg*2.-1.004; n.y=s
   float w=mix(.12,1.15,uFar); c=mix(c,vec3(.10,.055,.025),falloff(w,w*.35,abs(h+.1))*.8); return c*mix(1.,.40,uNight)*.92; }
 vec4 unknown(vec3 w,float h){ vec4 m=mist(w); if(uFar>.02&&m.a>.004) m.rgb=mix(m.rgb,chart(w.xz,h)+m.rgb*.05,smoothstep(.02,.7,uFar)); return m; }
 // Scattered moonlight under the grass, even where the direct light is gone.
-vec3 moon(){ return vec3(.022,.028,.041)*uNight; }
+vec3 moon(vec3 c){ return (c*vec3(.055,.070,.105)+vec3(.0022,.0030,.0052))*uNight; }
 vec3 veil(vec3 c,vec3 w){ vec4 m=uFar>.02?unknown(w,max(w.y,.4)):mist(w); return mix(air(c,w),m.rgb,m.a); }
 `;
 const RING = /* glsl */`in vec3 grid; uniform vec3 uRing; vec2 spot(){ float c=uRing.z*exp2(grid.z); vec2 s=floor(uRing.xy/(2.*c)+.5)*2.*c, g=grid.xy; float m=max(abs(g.x),abs(g.y)), t=clamp((m-30.)/11.,0.,1.); // Meet the next ring at its snapped centre. Shift before the odd points fold away.
@@ -110,8 +110,8 @@ void main(){ vec2 p=vW.xz; vec3 ax=dFdx(vW),ay=dFdy(vW); bool even=uFar>.02||dis
   float ice=cold(p); c=mix(c,vec3(.80,.86,.95),smoothstep(62.-64.*ice,84.-75.*ice,h+mid*30.-(1.-n.y)*46.-15.)*(1.-smoothstep(.1,.4,ash))*(1.-smoothstep(.1,.5,sand))*(1.-ice*.80*max(pt.r,max(pt.g,pt.b))));
   if(uSnow>.003) c=mix(c,vec3(.60,.67,.78),uSnow*smoothstep(.5,.9,n.y)*smoothstep(.2,.7,mid+.35)*.92*(1.-smoothstep(.3,.6,sand)));
   float woods=smoothstep(.10,.55,sp.r+(fine-.5)*.25)*smoothstep(.0,.8,uFar); if(woods>.01){ vec3 fo=mix(vec3(.030,.065,.022),vec3(.070,.125,.036),texture(uCloud,p*.05).r); c=mix(c,fo,woods*.80); vec2 k=vec2(texture(uCloud,p*.05+.02).r-texture(uCloud,p*.05-.02).r,texture(uCloud,p*.05+vec2(-.02,.02)).r-texture(uCloud,p*.05-vec2(-.02,.02)).r); n=safeUnit(n+vec3(k.x,0.,k.y)*1.1*woods); }
-  c*=mix(1.,.60,falloff(.28,-.1,h)); c*=1.-uWet*(.24-.15*uNight); float sh=sunlit(vW,n)*cloudy(vW); vec3 l=lit(c,n,vW,ao,sh,0.)+moon();
-  if(uWet*uNight>.001){ float edge=1.-clamp(dot(n,safeUnit(uEye-vW)),0.,1.); l+=uSky*(uWet*uNight*(.06+.42*edge*edge)*(.3+fine+pt.r*.5)*max(n.y,0.)); }
+  c*=mix(1.,.60,falloff(.28,-.1,h)); c*=1.-uWet*(.24-.15*uNight); float sh=sunlit(vW,n)*cloudy(vW); vec3 l=lit(c,n,vW,ao,sh,0.)+moon(c);
+  if(uWet*uNight>.001){ float edge=1.-clamp(dot(n,safeUnit(uEye-vW)),0.,1.); l+=uSky*(uWet*uNight*(.012+.30*edge*edge)*(.3+fine+pt.r*.5)*max(n.y,0.)); }
   if(h<0.&&uFar<.9){ vec2 q=p*.16; float a=texture(uCloud,q+uTime*.02).r, b=texture(uCloud,q*1.3-uTime*.017).r; l+=uSunC*c*pow(clamp(1.-abs(a-b)*7.,0.,1.),4.)*.55*falloff(0.,-.5,h)*sh; }
   if(lava>.01){ // plates of crust that drift on the glow: dark and cold at the banks, torn open in the middle of the stream
     vec2 q=p+vec2(texture(uCloud,p*.021).r,texture(uCloud,p.yx*.019).r)*9.+vec2(0.,uTime*.35); float rk=dot(textureLod(uG,vec3(q/19.,5.),max(0.,L0-4.2)).rgb,vec3(.3,.55,.15)), b=texture(uCloud,p*.034-uTime*.004).r, heat=smoothstep(.25,.95,lava)*.55+(b-.5)*1.5, open=falloff(.135,.055,rk-heat*.045), pl=smoothstep(.62,1.05,heat+(.16-rk)*1.4);
