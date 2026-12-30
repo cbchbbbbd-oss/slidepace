@@ -3,8 +3,8 @@
 
 /** Ships. cls: trade, war, carry, fish or scout. yard: how large the shipyard must be. hold: goods, men: soldiers, power: at sea, speed: 1 = as the way is written. */
 export const SHIPS = {
-  dhow: { n: ['Dhow', 'داو'], cls: 'trade', yard: 1, s: 'boats', c: 45, g: { planks: 10, cloth: 2 }, m: 90, hold: 60, men: 6, power: 3, speed: 1.1, d: ['Small, quick and cheap. Every fortune at sea began with one of these.', 'صغيرة وسريعة ورخيصة. كل ثروة في البحر بدت بوحدة منها.'] },
-  fisher: { n: ['Fishing boat', 'سنبوك صيد'], cls: 'fish', yard: 1, s: 'boats', c: 28, g: { planks: 6, cloth: 1 }, m: 55, hold: 14, men: 3, power: 1, speed: 0.9, d: ['Three men, a net and a lamp. For as long as you study they stand in the current and fill the baskets.', 'ثلاث رجال وشبكة وفانوس. طول ما أنت تذاكر هم في الماء يعبّون السلال.'] },
+  dhow: { n: ['Dhow', 'داو'], cls: 'trade', yard: 1, s: 'boats', c: 45, g: { planks: 10, cloth: 2 }, m: 90, hold: 60, men: 6, power: 3, speed: 1.1, d: ['Small, quick and cheap. Every fortune at sea began with one of these.', 'صغير وسريع ورخيص. كل ثروة في البحر بدت بواحد منه.'] },
+  fisher: { n: ['Fishing boat', 'سنبوك صيد'], cls: 'fish', yard: 1, s: 'boats', c: 28, g: { planks: 6, cloth: 1 }, m: 55, hold: 14, men: 3, power: 1, speed: 0.9, d: ['Three men, a net and a lamp. For as long as you study they stand in the current and fill the baskets.', 'ثلاثة رجال وشبكة وفانوس. طول ما أنت تذاكر هم في الماء يعبّون السلال.'] },
   scout: { n: ['Scout boat', 'طرّاد استطلاع'], cls: 'scout', yard: 1, s: 'boats', c: 42, g: { planks: 9, cloth: 3 }, m: 80, hold: 6, men: 5, power: 4, speed: 1.75, d: ['Slim as a needle, with a man up in the mast. She sees strange sails a day earlier, and at night she slips into other people\'s harbours.', 'نحيف مثل الإبرة، وفي صاريه رجّال يراقب. يشوف الأشرعة الغريبة قبلها بيوم، وبالليل يتسلل لموانئ غيرنا.'] },
   patrol: { n: ['Patrol galley', 'شونة'], cls: 'war', yard: 1, s: 'marines', c: 95, g: { planks: 18, cloth: 4, arms: 2 }, m: 160, hold: 10, men: 14, power: 18, speed: 1.35, d: ['Twenty oars and a sharp nose. It guards the traders and chases whoever follows them.', 'عشرين مجداف ومقدمة حادة. تحرس التجّار وتطارد اللي يلحقهم.'] },
   baghlah: { n: ['Baghlah', 'بغلة'], cls: 'trade', yard: 2, s: 'ships', c: 210, g: { planks: 45, cloth: 10, iron: 4 }, m: 420, hold: 240, men: 12, power: 8, speed: 0.9, d: ['Two masts and a belly like a storehouse.', 'صاريين وبطن مثل المخزن.'] },
@@ -35,7 +35,7 @@ export const STATES = {
     who: { n: ['Emperor Khamid', 'الإمبراطور خامد'], sex: 'm', age: 58, pic: 'khamid', stand: 'p-khamid' },
     d: ['It took everybody who wanted too much at once and forgot to rest. The mountain smokes, the fields are grey, and the army never asks why. No one has ever come back from there with a flag.', 'أخذت كل واحد بغى كل شي مرة وحدة ونسى يرتاح. الجبل يدخّن، والحقول رمادية، والجيش ما يسأل ليش. محد رجع من هناك براية.'],
     say: ['Everything burns out. You will too.', 'كل شي ينطفي، وأنت بعد.'],
-    match: [{ id: 'jamra', n: ['Queen Jamra, widow of his brother', 'الملكة جمرة أرملة أخيه'], sex: 'f', age: 38, to: 'king' }, { id: 'wahj', n: ['Prince Wahj, his nephew', 'الأمير وهج ابن أخيه'], sex: 'm', age: 27, to: 'f' }, { id: 'laila', n: ['Princess Laila, his niece', 'الأميرة ليلى بنت أخيه'], sex: 'f', age: 27, to: 'm' }] },
+    match: [{ id: 'jamra', n: ['Queen Jamra, widow of his brother', 'الملكة جمرة أرملة أخوه'], sex: 'f', age: 38, to: 'king' }, { id: 'wahj', n: ['Prince Wahj, his nephew', 'الأمير وهج ابن أخيه'], sex: 'm', age: 27, to: 'f' }, { id: 'laila', n: ['Princess Laila, his niece', 'الأميرة ليلى بنت أخيه'], sex: 'f', age: 27, to: 'm' }] },
 };
 /** The sons and daughters of the king: grown up, and asked before anything is written. */
 export const KIN = [{ id: 'qais', n: ['Prince Qais', 'الأمير قيس'], sex: 'm', age: 28 }, { id: 'hind', n: ['Princess Hind', 'الأميرة هند'], sex: 'f', age: 27 }, { id: 'badr', n: ['Prince Badr', 'الأمير بدر'], sex: 'm', age: 25 }, { id: 'reem', n: ['Princess Reem', 'الأميرة ريم'], sex: 'f', age: 24 }];
@@ -44,7 +44,7 @@ export const KIN = [{ id: 'qais', n: ['Prince Qais', 'الأمير قيس'], sex
 export const TALKS = {
   gift: { n: ['Send a gift', 'أرسل هدية'], h: 0, c: 40, base: 1, d: ['Silk, spices and a kind word. They will think better of you.', 'حرير وبهارات وكلمة طيبة. نظرتهم لك تتحسن.'] },
   truce: { n: ['A truce of thirty days', 'هدنة ثلاثين يوم'], h: 0, c: 25, base: 0.62, d: ['No sails before your shore for thirty days.', 'ولا شراع قدّام ساحلك ثلاثين يوم.'] },
-  trade: { n: ['A trade treaty', 'معاهدة تجارة'], h: 5, c: 50, s: 'court', base: 0.42, d: ['Their ports buy from you at a good price, and coins come in every day.', 'موانيهم تشتري منك بسعر زين، ويدخل لك ذهب كل يوم.'] },
+  trade: { n: ['A trade treaty', 'معاهدة تجارة'], h: 5, c: 50, s: 'court', base: 0.42, d: ['Their ports buy from you at a good price, and coins come in every day.', 'موانيهم تشتري منك بسعر زين، وتدخل لك فلوس كل يوم.'] },
   peace: { n: ['A peace treaty', 'معاهدة سلام'], h: 10, c: 90, s: 'court', base: 0.28, d: ['Neither attacks the other. Whoever breaks it is never quite trusted again.', 'محد يهجم على الثاني. واللي ينقضها ما عاد أحد يثق فيه مثل أول.'] },
   marry: { n: ['A royal marriage', 'زواج ملكي'], h: 40, c: 220, s: 'dynasty', base: 0.16, d: ['Two houses become one family. The war ends, their guard serves you, and one day the crowns may be one.', 'بيتين يصيرون عائلة وحدة. الحرب تخلص، وحرسهم يخدمك، ويمكن يوم التاجين يصيرون واحد.'] },
   ally: { n: ['An alliance', 'حلف'], h: 20, c: 160, s: 'dynasty', base: 0.02, d: ['Their soldiers stand at your walls, and their ships beside yours.', 'جنودهم عند أسوارك، وسفنهم جنب سفنك.'] },
