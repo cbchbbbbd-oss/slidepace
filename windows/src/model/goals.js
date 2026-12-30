@@ -2,18 +2,19 @@
 // Nothing here keeps anything, looks at a clock or asks anybody. The events, the day of today and what is known of his studying go in; what to show, and the events to add, come out.
 // Events are only ever added, and the same ones in any order, also twice, give the same on every device. The day that something belongs to stands in it as "2026-12-31": two devices need not live in the same time zone.
 //
-//   goal    { goal, day, name, unit, target, due, subject, part, why, rest, minutes, auto }   a new one
-//   change  { goal, and any of those fields }, or without a goal { free }: the hours a day he has for all of them
+//   goal    { goal, day, name, unit, target, due, subject, part, why, rest, minutes, most, days, auto }   a new one
+//   change  { goal, and any of those fields }
+//   time    { week: the hours he is free, from Sunday to Saturday }, { day, hours } for one day only (null: like every such weekday), { keep }: his free time is for everything, and his lectures come first in it
 //   step    { goal, step, name, done: the day or null, gone }
 //   did     { goal, day, amount }, or { goal, of, amount }: puts right what was said in the event `of`
 //   sleep   { goal, day, until }: set aside, with or without a day on which it comes back      wake { goal, day }
 //   off     { day, to, on }: days without any goal (on: false takes them back)
 //   drop, back   { goal, day }
 import { ms, fromStamp } from './time.js'; import { sum, has } from './records.js'; import { small } from './twin.js'; import { t, f, Fmt } from './lang.js';
-import { rx, fold, dates, weekday, plain, keyFor, mentioned } from './timetable/words.js';
+import { planOf } from './goalplan.js'; import { rx, fold, dates, weekday, plain, keyFor, mentioned } from './timetable/words.js';
 
 export const UNITS = ['pages', 'lectures', 'hours', 'weekly', 'money', 'done'], PARTS = ['study', 'body', 'faith', 'people', 'money', 'self'], SPANS = ['week', 'month', 'quarter', 'year'];
-const KINDS = new Set(['goal', 'change', 'step', 'did', 'sleep', 'wake', 'off', 'drop', 'back']), DAY = 864e5, FAR = 1100;
+const KINDS = new Set(['goal', 'change', 'time', 'step', 'did', 'sleep', 'wake', 'off', 'drop', 'back']), DAY = 864e5, FAR = 1100;
 /** How many minutes one of them takes, as long as he has not said it. */
 const MINUTES = { pages: 3, lectures: 120, hours: 60, weekly: 45, money: 0, done: 60 };
 /** The smallest amount worth a word. */
@@ -36,7 +37,7 @@ const nth = (naps, from, n) => { const x = walk(naps, from, n - 0.5); return x =
 // MARK: from events to goals
 
 const words = (v, n) => typeof v === 'string' ? v.trim().slice(0, n) : undefined, above = (v, most) => Number.isFinite(v) && v > 0 && v <= most ? v : undefined, or = check => v => v === null ? null : check(v);
-const FIELDS = { name: v => words(v, 200) || undefined, unit: v => UNITS.includes(v) ? v : undefined, target: or(v => above(v, 1e9)), due: or(v => num(v) === null ? undefined : v), subject: or(v => words(v, 80) || undefined), part: or(v => PARTS.includes(v) ? v : undefined), why: v => words(v, 600), rest: v => Number.isInteger(v) && v >= 0 && v <= 90 ? v : undefined, minutes: or(v => above(v, 6000)), auto: v => typeof v === 'boolean' ? v : undefined };
+const FIELDS = { name: v => words(v, 200) || undefined, unit: v => UNITS.includes(v) ? v : undefined, target: or(v => above(v, 1e9)), due: or(v => num(v) === null ? undefined : v), subject: or(v => words(v, 80) || undefined), part: or(v => PARTS.includes(v) ? v : undefined), why: v => words(v, 600), rest: v => Number.isInteger(v) && v >= 0 && v <= 90 ? v : undefined, minutes: or(v => above(v, 6000)), most: or(v => above(v, 960)), days: or(v => { const l = Array.isArray(v) ? [...new Set(v)].filter(x => Number.isInteger(x) && x >= 1 && x <= 7).sort() : []; return l.length ? l.length === 7 ? null : l : undefined; }), auto: v => typeof v === 'boolean' ? v : undefined };
 /** Every event once, in the order in which things were said. Of two with one name the earlier one counts, whichever came in first. */
 function inOrder(events) {
   const m = new Map(); for (const e of events ?? []) { if (!e || typeof e.id !== 'string' || !e.id || !KINDS.has(e.kind)) continue; const at = ms(e.at); if (!Number.isFinite(at)) continue; const x = { e, at, s: small(e) }, o = m.get(e.id); if (!o || at < o.at || (at === o.at && x.s < o.s)) m.set(e.id, x); }
@@ -44,12 +45,13 @@ function inOrder(events) {
 }
 /** What was said about each goal; the last word on a thing counts. */
 function gather(events) {
-  const goals = new Map(), offs = new Set(); let free = null, last = 0;
+  const goals = new Map(), offs = new Set(), time = { week: null, days: new Map(), keep: null }, hours = v => Number.isFinite(v) && v >= 0 && v <= 24; let last = 0;
   for (const e of inOrder(events)) {
     last = Math.max(last, ms(e.at)); const day = num(e.day);
     if (e.kind === 'off') { const to = Math.min(num(e.to) ?? day, day + 370); if (day !== null) for (let d = day; d <= to; d++) e.on === false ? offs.delete(d) : offs.add(d); continue; }
-    if (typeof e.goal !== 'string' || !e.goal) { if (e.kind === 'change') free = above(e.free, 24) ?? free; continue; }
-    let g = goals.get(e.goal); if (!g) goals.set(e.goal, g = { id: e.goal, born: null, name: '', unit: 'done', target: null, due: null, subject: null, part: null, why: '', rest: 0, minutes: null, auto: false, dids: [], right: new Map(), steps: new Map(), sleeps: [], wakes: [], dropped: null });
+    if (e.kind === 'time') { if (Array.isArray(e.week) && e.week.length === 7 && e.week.every(hours)) time.week = e.week; if (day !== null && 'hours' in e) hours(e.hours) ? time.days.set(day, e.hours) : time.days.delete(day); if (typeof e.keep === 'boolean') time.keep = e.keep; continue; }
+    if (typeof e.goal !== 'string' || !e.goal) continue;
+    let g = goals.get(e.goal); if (!g) goals.set(e.goal, g = { id: e.goal, born: null, name: '', unit: 'done', target: null, due: null, subject: null, part: null, why: '', rest: 0, minutes: null, most: null, days: null, auto: false, dids: [], right: new Map(), steps: new Map(), sleeps: [], wakes: [], dropped: null });
     if (e.kind === 'goal' || e.kind === 'change') { for (const [k, check] of Object.entries(FIELDS)) if (k in e) { const v = check(e[k]); if (v !== undefined) g[k] = v; } if (e.kind === 'goal') g.born ??= day; }
     else if (e.kind === 'step' && typeof e.step === 'string' && e.step) { let s = g.steps.get(e.step); if (!s) g.steps.set(e.step, s = { id: e.step, name: '', done: null, gone: false }); if ('name' in e) s.name = words(e.name, 200) || s.name; if ('done' in e) s.done = num(e.done); if ('gone' in e) s.gone = !!e.gone; }
     else if (e.kind === 'did' && Number.isFinite(e.amount)) { if (e.of) g.right.set(e.of, Math.max(0, e.amount)); else if (day !== null && e.amount > 0) g.dids.push({ id: e.id, day, amount: e.amount }); }
@@ -57,7 +59,7 @@ function gather(events) {
     else if (e.kind === 'wake' && day !== null) { for (const s of g.sleeps) if (s[0] <= day && day < s[1]) s[1] = day; g.wakes.push(day); }
     else if (e.kind === 'drop') g.dropped = day; else if (e.kind === 'back') g.dropped = null;
   }
-  return { goals: [...goals.values()].filter(g => g.born !== null && g.name), offs: [...offs].sort((a, b) => a - b), free, last };
+  return { goals: [...goals.values()].filter(g => g.born !== null && g.name), offs: [...offs].sort((a, b) => a - b), time, last };
 }
 
 // MARK: where a goal stands
@@ -118,13 +120,15 @@ function stand(g, { today, offs, exams, study, weekStart, lecture }) {
  * Everything there is to show on one day.
  * @param events the list of all events, in any order
  * @param day today, as "2026-12-31"
- * @param facts { exams: [{ id, name, day }], study: [{ day, subject, hours, lectures }], subjects: [{ id, name }], free: hours a day, lecture: hours for one, weekStart }
+ * @param facts { exams: [{ id, name, day }], study: [{ day, subject, hours, lectures }], subjects: [{ id, name }], week: the hours he is free from Sunday to Saturday as long as he has not said it, studyHours: day => hours of it for his lectures, lecture: hours for one, weekStart }
  */
 export function goalsOf(events, day, facts = {}) {
-  const today = num(day), { goals, offs, free, last } = gather(events), exams = (facts.exams ?? []).map(x => ({ id: x.id, name: x.name, day: num(x.day) })).filter(x => x.day !== null).sort((a, b) => a.day - b.day), box = { today, offs, exams, study: facts.study ?? [], weekStart: facts.weekStart ?? 2, lecture: facts.lecture ?? 2 };
+  const today = num(day), { goals, offs, time, last } = gather(events), exams = (facts.exams ?? []).map(x => ({ id: x.id, name: x.name, day: num(x.day) })).filter(x => x.day !== null).sort((a, b) => a.day - b.day), box = { today, offs, exams, study: facts.study ?? [], weekStart: facts.weekStart ?? 2, lecture: facts.lecture ?? 2 };
   const all = goals.map(g => stand(g, box)).sort((a, b) => SPANS.indexOf(a.span) - SPANS.indexOf(b.span) || (a.end ?? Infinity) - (b.end ?? Infinity) || a.start - b.start || (a.id < b.id ? -1 : 1)), of = (...l) => all.filter(g => l.includes(g.state)), on = of('late', 'behind', 'ahead', 'on', 'open', 'exam'), up = on.filter(g => g.state !== 'exam');
-  const first = asleep(offs.map(d => [d, d + 1]), today) ? null : up.filter(g => g.wants > 0).sort((a, b) => b.press - a.press || (a.end ?? Infinity) - (b.end ?? Infinity) || (a.id < b.id ? -1 : 1))[0] ?? null, next = exams.find(x => x.day >= today) ?? null, past = exams.filter(x => x.day < today && x.day >= today - 5).at(-1) ?? null, slept = x => on.filter(g => g.rest && g.state !== 'exam' && g.start < x.day);
-  const S = { today, day, on, later: of('later'), done: of('done').sort((a, b) => b.doneOn - a.doneOn), dropped: of('dropped'), first, exams, exam: next && { ...next, days: next.day - today, asleep: on.filter(g => g.exam?.day === next.day) }, over: past && slept(past).length ? { ...past, woke: slept(past) } : null, offs, free: free ?? facts.free ?? 3, weekStart: box.weekStart, subjects: facts.subjects ?? [], last };
+  const next = exams.find(x => x.day >= today) ?? null, past = exams.filter(x => x.day < today && x.day >= today - 5).at(-1) ?? null, slept = x => on.filter(g => g.rest && g.state !== 'exam' && g.start < x.day);
+  const S = { today, day, on, later: of('later'), done: of('done').sort((a, b) => b.doneOn - a.doneOn), dropped: of('dropped'), first: null, exams, exam: next && { ...next, days: next.day - today, asleep: on.filter(g => g.exam?.day === next.day) }, over: past && slept(past).length ? { ...past, woke: slept(past) } : null, offs, time: { said: !!time.week, week: time.week ?? facts.week ?? Array(7).fill(3), days: time.days, keep: time.keep ?? false }, studyHours: facts.studyHours ?? (() => 0), weekStart: box.weekStart, subjects: facts.subjects ?? [], last };
+  // what today asks of a goal is its share of the day, and nothing else
+  S.plan = planOf(S); for (const g of on) { const p = S.plan.by.get(g.id); g.wants = p?.now ?? 0; if (p?.now) g.tap = tidy(Math.min(p.now, g.left ?? Infinity)); } S.first = asleep(offs.map(d => [d, d + 1]), today) ? null : up.filter(g => g.wants > 0).sort((a, b) => b.press - a.press || (a.end ?? Infinity) - (b.end ?? Infinity) || (a.id < b.id ? -1 : 1))[0] ?? null;
   S.load = loadOf(S); S.back = ['month', 'week'].find(k => { const p = period(k, S); return today >= p.to && today - p.to <= 2 && all.some(g => g.start <= p.to - (k === 'week' ? 2 : 13)); }) ?? null; return S;
 }
 
@@ -136,15 +140,13 @@ export function courseOf(g) {
 
 // MARK: too much at once
 
-/** The first week in which the goals want more hours than he has, and which of them could wait. */
+/** The first goal that does not fit into his days, how many minutes are missing, and which other goal would make room if it waited. */
 function loadOf(S) {
-  const l = S.on.filter(g => g.hours > 0), H = Math.min(370, Math.max(7, ...l.map(g => (g.end ?? 0) - S.today + 1))), off = new Set(S.offs), at = (g, i) => { const d = S.today + i; return (g.end === null || d <= g.end || (g.end < S.today && i < 14)) && !asleep(g.naps, d) ? g.hours : 0; }, week = (g, i) => { let n = 0; for (let k = i; k < i + 7; k++) n += at(g, k); return n; }, now = sum(l, g => at(g, 0));
-  for (let i = 0; i + 7 <= H; i++) {
-    let days = 0; for (let k = i; k < i + 7; k++) if (!off.has(S.today + k)) days++; if (!days) continue; const need = sum(l, g => week(g, i)) / days; if (need <= S.free * 1.05 + 1e-9) continue;
-    // what comes first today does not wait, then studying, then what he does for his faith and for the people he loves; of the rest the one with the most time left that alone makes room, or else the one that makes the most of it
-    const keep = g => g === S.first ? 3 : g.subject || g.part === 'study' ? 2 : ['faith', 'people'].includes(g.part) ? 1 : 0, all = l.map(g => ({ g, n: week(g, i) / days, keep: keep(g) })).filter(x => x.n > 0).sort((a, b) => a.keep - b.keep || (b.g.end ?? Infinity) - (a.g.end ?? Infinity) || b.n - a.n || (a.g.id < b.g.id ? -1 : 1)), some = all.filter(x => x.keep === all[0].keep);
-    return { need, now, free: S.free, from: S.today + i, wait: (some.find(x => need - x.n <= S.free * 1.05) ?? some.reduce((a, x) => x.n > a.n ? x : a)).g };
-  } return { need: null, now, free: S.free, from: null, wait: null };
+  const p = S.plan.short.find(p => p.ways) ?? S.plan.short[0]; if (!p) return { plan: null, wait: null };
+  // what comes first today never waits, and studying never does. what he does for his faith and for the people he loves waits last; of the rest the one with the most time left that alone makes room, or else the one that makes the most of it
+  const never = g => g === S.first || g.subject || g.part === 'study', keep = g => ['faith', 'people'].includes(g.part) ? 1 : 0, till = Math.max(p.g.end ?? S.today + 6, S.today + 6), all = S.on.filter(g => g !== p.g && !never(g)).map(g => ({ g, n: sum(S.plan.days.filter(x => x.day <= till).flatMap(x => x.items).filter(i => i.g === g), i => i.minutes), keep: keep(g) })).filter(x => x.n > 0).sort((a, b) => a.keep - b.keep || (b.g.end ?? Infinity) - (a.g.end ?? Infinity) || b.n - a.n || (a.g.id < b.g.id ? -1 : 1)), some = all.filter(x => x.keep === all[0].keep);
+  // if his own limit for it is what stands in the way, no other goal can help
+  return { plan: p, wait: !some.length || p.ways?.most ? null : (some.find(x => x.n >= p.short) ?? some.reduce((a, x) => x.n > a.n ? x : a)).g };
 }
 
 // MARK: looking back
@@ -156,7 +158,7 @@ export function lookBack(S, kind) {
   const { from, to } = period(kind, S), all = [...S.on, ...S.done].filter(g => g.start <= to && (g.doneOn ?? Infinity) >= from), moved = [], still = [];
   for (const g of all) { let n = 0; for (const [d, x] of g.byDay) if (d >= from && d <= to) n += x; if (n > 0) moved.push({ g, amount: tidy(n), share: g.whole ? n / g.whole : 0, reached: g.doneOn !== null && g.doneOn >= from && g.doneOn <= to }); else if (g.doneOn === null && awake(g.naps, Math.max(from, g.start), Math.min(to, S.today)) >= (kind === 'week' ? 3 : 10)) still.push(g); }
   moved.sort((a, b) => b.reached - a.reached || b.share - a.share || (a.g.id < b.g.id ? -1 : 1)); still.sort((a, b) => (a.last ?? a.start) - (b.last ?? b.start) || (a.id < b.id ? -1 : 1));
-  const old = still.find(g => g.finish?.why === 'still'), late = S.on.find(g => g.finish?.low && g.end !== null && g.finish.low > g.end && g.state !== 'exam'), advice = old ? { kind: 'wait', g: old } : S.load.wait ? { kind: 'full', g: S.load.wait } : late ? { kind: 'move', g: late, to: text(late.finish.high) } : S.later.length && S.load.now < S.free * 0.6 ? { kind: 'take', g: S.later[0] } : still.length ? { kind: 'small', g: still[0] } : { kind: 'on', g: null };
+  const old = still.find(g => g.finish?.why === 'still'), late = S.on.find(g => g.finish?.low && g.end !== null && g.finish.low > g.end && g.state !== 'exam'), advice = old ? { kind: 'wait', g: old } : S.load.wait ? { kind: 'full', g: S.load.wait } : late ? { kind: 'move', g: late, to: text(late.finish.high) } : S.later.length && !S.plan.short.length && sum(S.plan.days.slice(0, 7), x => x.left) > 0.4 * sum(S.plan.days.slice(0, 7), x => x.open) ? { kind: 'take', g: S.later[0] } : still.length ? { kind: 'small', g: still[0] } : { kind: 'on', g: null };
   return { kind, from, to, moved, still, advice };
 }
 
@@ -167,7 +169,7 @@ export const penOf = (S, now, id) => ({ now: S.last < now + DAY ? Math.max(now, 
 const write = (pen, l) => l.map((e, i) => ({ id: pen.id(), at: new Date(pen.now + i).toISOString(), ...e }));
 export const say = {
   goal(fields, steps, pen) { const goal = pen.id(); return write(pen, [{ kind: 'goal', goal, day: pen.day, ...fields }, ...steps.map(name => ({ kind: 'step', goal, step: pen.id(), name }))]); },
-  change: (goal, fields, pen) => write(pen, [{ kind: 'change', goal, ...fields }]), free: (hours, pen) => write(pen, [{ kind: 'change', free: hours }]),
+  change: (goal, fields, pen) => write(pen, [{ kind: 'change', goal, ...fields }]), week: (hours, pen) => write(pen, [{ kind: 'time', week: hours }]), hours: (day, hours, pen) => write(pen, [{ kind: 'time', day, hours }]), keep: (keep, pen) => write(pen, [{ kind: 'time', keep }]),
   step: (goal, name, pen) => write(pen, [{ kind: 'step', goal, step: pen.id(), name }]), tick: (goal, step, on, pen) => write(pen, [{ kind: 'step', goal, step, done: on ? pen.day : null }]), unstep: (goal, step, pen) => write(pen, [{ kind: 'step', goal, step, gone: true }]),
   did: (goal, amount, pen, day = pen.day) => write(pen, [{ kind: 'did', goal, day, amount }]), undo: (goal, of, pen) => write(pen, [{ kind: 'did', goal, of, amount: 0 }]),
   /** A goal that is done was not done after all: its last amount or its last step is taken back. */
@@ -188,9 +190,34 @@ const named = s => '\u2068' + s + '\u2069';
 const said = (g, n) => g.unit === 'money' ? moneyText(n) : amountText(g.unit, g.unit === 'hours' ? n : Math.ceil(n - 1e-6));
 /** "6 Mar", with its year when that is not plain. */
 export const dayText = (n, today = n) => whole(Fmt.date(fromStamp(text(n)), { day: 'numeric', month: 'short', ...(Math.abs(n - today) > 330 ? { year: 'numeric' } : {}) }));
+/** An amount in a small square of the page: "14", "1:30", "½". The row says what it counts. */
+export const shortText = (unit, n) => unit === 'hours' ? clockText(n * 60) : unit === 'money' ? moneyText(n) : Fmt.num(Number.isInteger(n) ? n : Math.round(n * 10) / 10);
+/** Minutes as "0:45" or "1:30". */
+export const clockText = m => `${Math.floor(Math.round(m) / 60)}:${String(Math.round(m) % 60).padStart(2, '0')}`;
+
+/** What the plan does with a goal, in one or two sentences: so much a day, how long that takes, when it is done, and how much air there is. */
+export function planLine(g, S) {
+  const p = S.plan.by.get(g.id); if (g.doneOn !== null) return f('Reached on %@.', dayText(g.doneOn, S.today)); if (!p || !p.amounts.size) return g.state === 'exam' ? f('It sleeps until %@.', dayText(g.until, S.today)) : p && !p.fits ? missing(p, S) : t('Say how much it is and by when, and it gets its place in your days.');
+  const days = [...p.amounts.keys()].sort((a, b) => a - b), l = days.map(d => p.amounts.get(d)).sort((a, b) => a - b), mid = l[l.length >> 1], low = l[Math.floor(l.length * 0.15)], high = l[Math.floor(l.length * 0.85)], long = n => Fmt.duration(Math.max(1, Math.round(n * g.minutesEach)) * 60), every = days.length >= (days.at(-1) - days[0] + 1) * 0.85;
+  const much = g.unit === 'weekly' ? f('%@ a week, %@ each.', amountText('weekly', g.target ?? 1), long(1)) : g.unit === 'money' ? f('%@ a week.', moneyText(mid)) : g.unit === 'done' ? f('It takes about %@.', long(l.reduce((a, b) => a + b, 0))) : g.unit === 'hours' ? high > low * 1.25 ? f(every ? 'Between %@ and %@ a day.' : 'Between %@ and %@ on %@ days.', long(low), long(high), Fmt.num(days.length)) : f(every ? 'About %@ a day.' : 'About %@ on %@ days.', long(mid), Fmt.num(days.length))
+    : high > low * 1.25 ? f(every ? 'Between %@ and %@ a day, %@ to %@.' : 'Between %@ and %@ on %@ days, %@ to %@.', ...(every ? [shortText(g.unit, low), amountText(g.unit, high), long(low), long(high)] : [shortText(g.unit, low), amountText(g.unit, high), Fmt.num(days.length), long(low), long(high)])) : f(every ? 'About %@ a day, %@.' : 'About %@ on %@ days, %@ each time.', ...(every ? [amountText(g.unit, mid), long(mid)] : [amountText(g.unit, mid), Fmt.num(days.length), long(mid)]));
+  if (!p.fits) return missing(p, S); if (g.unit === 'weekly' || p.ends === null) return much; const air = p.spare ?? 0;
+  return much + ' ' + (p.late ? f('It is late, and done on %@ like this.', dayText(p.ends, S.today)) : f('Done on %@.', dayText(p.ends, S.today))) + (air >= 7 ? ' ' + t('A few missed days do no harm.') : air >= 1 ? ' ' + f('There is room for %@ missed {day|days}.', Fmt.num(air)) : g.end !== null && !p.late ? ' ' + t('There is no room for a missed day.') : '');
+}
+const missing = (p, S) => { const n = Fmt.duration(p.short * 60), g = p.g; return g.unit === 'weekly' ? t('Not every week has room for it.') : g.unit === 'money' ? t('There is no day left for it.') : p.late ? f('It is late, and the next two weeks have no room for all of it. %@ are missing.', n) : f('It does not fit before %@. %@ are missing.', dayText(g.end, S.today), n); };
+/** The ways out of a goal that does not fit, each with what it changes in the goal. */
+export function waysOut(p, S) {
+  const w = p?.ways, g = p?.g; if (!w) return []; const cap = g.most;
+  return [w.later && { text: f('Finish on %@ instead', dayText(w.later, S.today)), change: { due: text(w.later) } }, w.most && { text: f('Take up to %@ of it a day instead of %@', Fmt.duration(w.most * 60), Fmt.duration(cap * 60)), change: { most: w.most } }, w.less && { text: f('Make it %@ instead of %@', said(g, w.less), said(g, g.whole)), change: { target: w.less } }].filter(Boolean);
+}
+/** Today in one sentence. */
+export function todayLine(S) {
+  const l = S.on.filter(g => g.wants > 0), m = l.reduce((n, g) => n + g.wants * (g.unit === 'money' ? 0 : g.minutesEach), 0), done = S.on.filter(g => g.today > 0).length; if (S.offs.includes(S.today)) return t('Today is a day off.'); if (!l.length) return done ? t('Today is done. The rest can wait until tomorrow.') : S.on.length ? t('Nothing has to be done today.') : '';
+  const g = S.first ?? l[0], begin = g.unit === 'done' ? f('Start with “%@”.', named(g.name)) : f('Start with “%@”: %@.', named(g.name), said(g, g.wants)); return begin + (m >= 1 ? ' ' + f('%@ in all today, and you are free for %@.', Fmt.duration(Math.round(m) * 60), Fmt.duration(S.plan.today.open * 60)) : '');
+}
 /** Where he is. */
 export function whereText(g) {
-  if (g.unit === 'weekly' && g.week) return !g.week.of && !g.week.done ? t('Not this week') : f('%@ of %@ this week', Fmt.num(g.week.done), Fmt.num(g.week.of)); if (g.unit === 'done') return g.steps.length ? f('%@ of %@ {step|steps}', Fmt.num(g.done), Fmt.num(g.target)) : t('Not done yet'); if (g.whole === null) return f('%@ so far', said(g, g.done));
+  if (g.unit === 'weekly' && g.week) return !g.week.of ? t('Not this week') : f('%@ of %@ this week', Fmt.num(g.week.done), Fmt.num(g.week.of)); if (g.unit === 'done') return g.steps.length ? f('%@ of %@ {step|steps}', Fmt.num(g.done), Fmt.num(g.target)) : t('Not done yet'); if (g.whole === null) return f('%@ so far', said(g, g.done));
   return f('%@ of %@', g.unit === 'hours' ? Fmt.duration(g.done * 3600) : g.unit === 'money' ? moneyText(g.done) : Fmt.num(Math.floor(g.done + 1e-6)), said(g, g.whole));
 }
 /** And where he should be by now: it goes on after the text above. */
@@ -213,7 +240,7 @@ export function firstLine(g, S) {
 /** The exam that is near, in one sentence. */
 export function examLine(S) { const x = S.exam, n = x?.asleep.length; if (!n) return ''; const until = dayText(x.day + 1, S.today); return x.days === 0 ? f('%@ is today. %@ {goal sleeps|goals sleep} until tomorrow.', named(x.name), Fmt.num(n)) : f('%@ is in %@ {day|days}.', named(x.name), Fmt.num(x.days)) + ' ' + f('%@ {goal sleeps|goals sleep} until %@.', Fmt.num(n), until); }
 /** Too much, in one sentence. */
-export function loadLine(S) { const L = S.load; if (!L.wait) return ''; const a = Fmt.duration(Math.round(L.need * 12) * 300), b = Fmt.duration(L.free * 3600); return L.from <= S.today + 1 ? f('Your goals need %@ a day, and you have %@.', a, b) : f('From %@ your goals need %@ a day, and you have %@.', dayText(L.from, S.today), a, b); }
+export function loadLine(S) { const p = S.load.plan; if (!p) return ''; const n = Fmt.duration(p.short * 60); return p.g.unit === 'weekly' ? f('“%@” does not find a place in every week.', named(p.g.name)) : p.late ? f('“%@” is late, and the next two weeks have no room for all of it. %@ are missing.', named(p.g.name), n) : f('“%@” does not fit before %@. %@ are missing.', named(p.g.name), dayText(p.g.end, S.today), n); }
 export function adviceLine(A, S) {
   const g = A.g; return A.kind === 'wait' ? f('“%@” has stood still since %@. Let it wait until you have room for it.', named(g.name), dayText(g.last ?? g.start, S.today)) : A.kind === 'full' ? loadLine(S) + ' ' + f('“%@” could wait.', named(g.name)) : A.kind === 'move' ? f('“%@” will hardly be done by %@. At your pace it needs until %@.', named(g.name), dayText(g.end, S.today), dayText(num(A.to), S.today)) : A.kind === 'take' ? f('There is room in your days. You could take “%@” back.', named(g.name)) : A.kind === 'small' ? f('Begin “%@” with something very small this week.', named(g.name)) : t('Everything moves. Change nothing.');
 }
@@ -256,11 +283,14 @@ export function readLine(line, S) {
 
 // MARK: with ChatGPT's help
 
-const SHAPE = '{"goals":[{"name":"Read Robbins","unit":"pages","amount":600,"by":"2027-03-01","part":"study","subject":"Pathology","why":"The exam leans on it","minutes":3,"rests":false,"steps":["Chapter 1","Chapter 2"]}]}';
+/** The name of a weekday; Sunday is 1. */
+export const weekdayName = (w, o = { weekday: 'long' }) => Fmt.date(Date.UTC(2023, 0, w, 12), o);
+
+const SHAPE = '{"goals":[{"name":"Read Robbins","unit":"pages","amount":600,"by":"2027-03-01","part":"study","subject":"Pathology","why":"The exam leans on it","minutes":3,"most":60,"rests":false,"steps":["Chapter 1","Chapter 2"]}]}';
 /** What he gives to ChatGPT: today, his free time, the exams, what he has already, and the exact form of the answer. */
 export function askText(S, wish = '') {
-  const l = [t('Help me turn what I want into clear goals. Be honest about what fits into my days.'), '', f('Today is %@.', S.day), f('I have about %@ a day for all my goals together.', Fmt.duration(S.free * 3600)), S.load.now > 0 ? f('My goals so far need %@ of it.', Fmt.duration(Math.round(S.load.now * 12) * 300)) : null, ...S.exams.filter(x => x.day >= S.today).slice(0, 6).map(x => f('Exam: %@ on %@. The two weeks before it belong to studying.', x.name, text(x.day))), S.offs.some(d => d >= S.today) ? f('Days off: %@.', S.offs.filter(d => d >= S.today).slice(0, 40).map(text).join(', ')) : null, S.subjects.length ? f('My subjects: %@.', S.subjects.map(x => x.name).join(', ')) : null, S.on.length + S.later.length ? f('I have these goals already, do not repeat them: %@.', [...S.on, ...S.later].map(g => g.name).join('; ')) : null, '', t('What I want:'), wish.trim() || t('(I write it here)'), '', t('Ask me first if something important is missing. Then answer with JSON only, exactly in this form:'), SHAPE, '',
-    t('unit is one of: pages, lectures, hours, weekly (times a week), money, done (only done or not, without an amount).'), t('by is a date like 2027-03-01, or null. part is one of: study, body, faith, people, money, self. subject is one of my subjects, or null.'), t('minutes is how long one page, lecture or time takes. rests is true if the goal can sleep in the two weeks before an exam. steps can be empty. Write name, why and steps in my language.')]; return l.filter(has).join('\n');
+  const l = [t('Help me turn what I want into clear goals. Be honest about what fits into my days.'), '', f('Today is %@.', S.day), f('My free time: %@.', S.time.week.map((h, i) => weekdayName(i + 1) + ' ' + Fmt.duration(h * 3600)).join(', ')), S.plan.days.slice(0, 7).some(x => x.study) ? f('Of the next seven days, %@ belong to my lectures and %@ to the goals I have.', Fmt.duration(sum(S.plan.days.slice(0, 7), x => x.study) * 60), Fmt.duration(sum(S.plan.days.slice(0, 7), x => x.used) * 60)) : null, ...S.exams.filter(x => x.day >= S.today).slice(0, 6).map(x => f('Exam: %@ on %@. The two weeks before it belong to studying.', x.name, text(x.day))), S.offs.some(d => d >= S.today) ? f('Days off: %@.', S.offs.filter(d => d >= S.today).slice(0, 40).map(text).join(', ')) : null, S.subjects.length ? f('My subjects: %@.', S.subjects.map(x => x.name).join(', ')) : null, S.on.length + S.later.length ? f('I have these goals already, do not repeat them: %@.', [...S.on, ...S.later].map(g => g.name).join('; ')) : null, '', t('What I want:'), wish.trim() || t('(I write it here)'), '', t('Ask me first if something important is missing. Then answer with JSON only, exactly in this form:'), SHAPE, '',
+    t('unit is one of: pages, lectures, hours, weekly (times a week), money, done (only done or not, without an amount).'), t('by is a date like 2027-03-01, or null. part is one of: study, body, faith, people, money, self. subject is one of my subjects, or null.'), t('minutes is how long one page, lecture or time takes. most is the most minutes a day I should give it, or null. rests is true if the goal can sleep in the two weeks before an exam. steps can be empty. Write name, why and steps in my language.')]; return l.filter(has).join('\n');
 }
 /** Asked for when an answer was cut off or did not keep to the form. */
 export const againText = after => after ? f('Your answer was cut off after “%@”. Give me the goals after it, as JSON in the same form.', after) : t('I could not read your answer. Give me the goals once more, as JSON only and exactly in the form I sent you.');
@@ -336,8 +366,6 @@ export const arabic = {
   "%@ is today. %@ {goal sleeps|goals sleep} until tomorrow.": "%@ اليوم. %@ {هدف نايم|هدفين نايمين|أهداف نايمة|هدف نايم} لين بكرة.",
   "%@ is in %@ {day|days}.": "%@ بعد %@ {يوم|يومين|أيام|يوم}.",
   "%@ {goal sleeps|goals sleep} until %@.": "%@ {هدف نايم|هدفين نايمين|أهداف نايمة|هدف نايم} لين %@.",
-  "Your goals need %@ a day, and you have %@.": "أهدافك تحتاج %@ في اليوم، وأنت عندك %@.",
-  "From %@ your goals need %@ a day, and you have %@.": "من %@ أهدافك تحتاج %@ في اليوم، وأنت عندك %@.",
   "“%@” has stood still since %@. Let it wait until you have room for it.": "«%@» واقف من %@. خلّه ينتظر لين يصير عندك وقت له.",
   "“%@” could wait.": "«%@» يقدر ينتظر.",
   "“%@” will hardly be done by %@. At your pace it needs until %@.": "«%@» صعب يخلص قبل %@. على سرعتك يحتاج لين %@.",
@@ -346,8 +374,6 @@ export const arabic = {
   "Everything moves. Change nothing.": "كل شي ماشي. لا تغيّر شي.",
   "Help me turn what I want into clear goals. Be honest about what fits into my days.": "ساعدني أحوّل اللي أبيه إلى أهداف واضحة، وكن صريح معي في اللي يكفيه وقتي.",
   "Today is %@.": "اليوم %@.",
-  "I have about %@ a day for all my goals together.": "عندي تقريبًا %@ في اليوم لكل أهدافي مع بعض.",
-  "My goals so far need %@ of it.": "أهدافي الحالية تاخذ منها %@.",
   "Exam: %@ on %@. The two weeks before it belong to studying.": "اختبار: %@ يوم %@. الأسبوعين اللي قبله للمذاكرة.",
   "Days off: %@.": "أيام الإجازة: %@.",
   "My subjects: %@.": "موادي: %@.",
@@ -357,7 +383,6 @@ export const arabic = {
   "Ask me first if something important is missing. Then answer with JSON only, exactly in this form:": "اسألني أول إذا ناقصك شي مهم. بعدها جاوب بـ JSON فقط، وبهذا الشكل بالضبط:",
   "unit is one of: pages, lectures, hours, weekly (times a week), money, done (only done or not, without an amount).": "unit واحد من: pages (صفحات)، lectures (محاضرات)، hours (ساعات)، weekly (مرات في الأسبوع)، money (مال)، done (خلص أو ما خلص، بدون كمية).",
   "by is a date like 2027-03-01, or null. part is one of: study, body, faith, people, money, self. subject is one of my subjects, or null.": "by تاريخ مثل 2027-03-01 أو null. part واحد من: study, body, faith, people, money, self. subject واحدة من موادي أو null.",
-  "minutes is how long one page, lecture or time takes. rests is true if the goal can sleep in the two weeks before an exam. steps can be empty. Write name, why and steps in my language.": "minutes كم دقيقة تاخذ الصفحة أو المحاضرة أو المرة الوحدة. rests تكون true إذا الهدف يقدر ينام في الأسبوعين اللي قبل الاختبار. steps ممكن تكون فاضية. اكتب name و why و steps بالعربي.",
   "Your answer was cut off after “%@”. Give me the goals after it, as JSON in the same form.": "جوابك انقطع بعد «%@». أعطني الأهداف اللي بعده بـ JSON وبنفس الشكل.",
   "I could not read your answer. Give me the goals once more, as JSON only and exactly in the form I sent you.": "ما قدرت أقرأ جوابك. أعطني الأهداف مرة ثانية بـ JSON فقط، وبنفس الشكل اللي أرسلته لك بالضبط.",
   "“%@” cannot be counted here, so it is only done or not done.": "«%@» ما ينعدّ هنا، فصار الهدف خلص أو ما خلص فقط.",
@@ -370,33 +395,21 @@ export const arabic = {
   "There is no goal in this text that can be read. Your text stays here; ask ChatGPT to answer in the form it was given.": "ما في هذا النص هدف ينقرأ. نصك باقي هنا، واطلب من ChatGPT يجاوب بالشكل المطلوب.",
   "The answer was cut off at the end. What came before is here; ask ChatGPT for the rest.": "الجواب مقطوع من آخره. اللي قبله موجود هنا، واطلب الباقي من ChatGPT.",
   "The answer stops in the middle of this goal. Look at it before you add it.": "الجواب انقطع في نص هذا الهدف. شيّك عليه قبل تضيفه.",
-  "Hours": "الساعات",
-  "Times a week": "مرات في الأسبوع",
   "Money": "المال",
-  "Only done or not": "خلص أو ما خلص",
   "Health": "الصحة",
   "Faith": "العبادة",
   "Family and friends": "الأهل والأصحاب",
   "For myself": "لنفسي",
   "This month": "هذا الشهر",
-  "These three months": "هذه الثلاثة أشهر",
-  "This year": "هذه السنة",
   "Wake it": "صحّه",
   "Take it back": "رجّعه",
-  "Step done": "خلصت الخطوة",
   "Let it wait": "خلّه ينتظر",
   "Until I take it back": "لين أرجّعه",
   "For a week": "أسبوع",
   "For a month": "شهر",
   "Until %@ is over": "لين يخلص %@",
-  "Another amount or day": "كمية ثانية أو يوم ثاني",
-  "Change the goal": "عدّل الهدف",
   "Let it go": "اتركه",
-  "Beginning": "البداية",
   "The week of %@": "أسبوع %@",
-  "Lately %@ a week.": "مؤخرًا %@ في الأسبوع.",
-  "Lately %@ a day.": "مؤخرًا %@ في اليوم.",
-  "Today asks for %@.": "اليوم يحتاج %@.",
   "Give it until %@": "أعطه لين %@",
   "Another step": "خطوة ثانية",
   "Split it into steps": "قسّمه خطوات",
@@ -404,58 +417,125 @@ export const arabic = {
   "The end of %@": "نهاية %@",
   "Before %@": "قبل %@",
   "How much": "الكمية",
-  "By when": "لين متى",
   "Another day": "يوم ثاني",
   "Without a day": "بدون موعد",
-  "What it belongs to": "يتبع إيش",
-  "A new goal, like: read Robbins, 600 pages by 1 March": "هدف جديد، مثل: أقرأ روبنز، 600 صفحة قبل 1 مارس",
-  "A new goal": "هدف جديد",
   "With ChatGPT": "مع ChatGPT",
-  "Why it matters to you": "ليش يهمك",
   "Sleeps before exams": "ينام قبل الاختبارات",
-  "Add it": "أضفه",
-  "A day off": "يوم إجازة",
-  "Nothing has to be done today": "ما عليك شي اليوم",
-  "No goal waits for you today, and none of them counts this day.": "ما في هدف ينتظرك اليوم، وهذا اليوم ما ينحسب على أي واحد منها.",
-  "You have done what today asked for. The rest can wait until tomorrow.": "خلصت اللي يحتاجه اليوم. والباقي يقدر ينتظر لين بكرة.",
-  "Every goal is on time. Whatever you do today brings you ahead.": "كل أهدافك على الموعد. وأي شي تسويه اليوم يقدّمك.",
   "Let “%@” wait": "خلّ «%@» ينتظر",
   "The week is over.": "خلص الأسبوع.",
   "The month is over.": "خلص الشهر.",
   "Look back": "نظرة للوراء",
-  "Time and days off": "الوقت والإجازات",
   "What do you want to reach?": "وش تبي توصل له؟",
-  "Write it in one line. Say how much and by when if you like, and this page tells you when it will really be done.": "اكتبه في سطر واحد. وإذا ودك قل كم ولين متى، وهذه الصفحة تقول لك متى بيخلص فعلًا.",
-  "Waiting for later": "مؤجلة لبعدين",
   "Comes back on %@": "يرجع %@",
   "Reached": "تحققت",
   "Let go": "تركتها",
-  "Minutes for one step": "كم دقيقة للخطوة الوحدة",
-  "Minutes for one time": "كم دقيقة للمرة الوحدة",
-  "Minutes for one page": "كم دقيقة للصفحة الوحدة",
-  "Minutes for one lecture": "كم دقيقة للمحاضرة الوحدة",
-  "Counted by itself from what I study": "ينحسب لحاله من مذاكرتي",
-  "It sleeps %@ {day|days} before each exam, and the day it is done moves by exactly that long.": "ينام %@ {يوم|يومين|أيام|يوم} قبل كل اختبار، ويوم نهايته يتأخر بنفس المدة بالضبط.",
-  "Hours a day for all goals together": "كم ساعة في اليوم لكل أهدافك",
-  "They need %@ now.": "تحتاج الحين %@.",
   "Days off": "أيام الإجازة",
-  "No goal counts on these days, and every end moves by as many.": "هذه الأيام ما تنحسب على أي هدف، ونهاية كل هدف تتأخر بقدرها.",
   "To": "إلى",
-  "Take them off": "خلها إجازة",
   "Looking back": "نظرة للوراء",
   "Leave it as it is": "خلّه مثل ما هو",
-  "What moved": "اللي تحرك",
-  "What stood still": "اللي وقف مكانه",
   "There was no goal yet at that time.": "ما كان عندك أهداف وقتها.",
   "Goals with ChatGPT": "أهداف مع ChatGPT",
   "Add %@ {goal|goals}": "أضف %@ {هدف|هدفين|أهداف|هدف}",
-  "Write it as it comes. ChatGPT makes goals of it.": "اكتبها مثل ما تجي على بالك، وChatGPT يرتبها أهداف.",
   "Paste it into ChatGPT, and bring the answer back here.": "الصقه في ChatGPT، وجيب الجواب هنا.",
   "Copy the request": "انسخ الطلب",
-  "Today, your free time, your exams and your goals so far are in it.": "فيه تاريخ اليوم ووقتك الفاضي واختباراتك وأهدافك الحالية.",
   "The answer": "الجواب",
   "Paste it here": "الصقه هنا",
   "Ask for it again": "اطلبه مرة ثانية",
-  "This would be added": "هذا اللي بينضاف",
   "%@ a week": "%@ في الأسبوع",
+  "It sleeps until %@.": "ينام إلى %@.",
+  "Say how much it is and by when, and it gets its place in your days.": "اكتب كم هو وإلى متى، وياخذ مكانه في أيامك.",
+  "%@ a week, %@ each.": "%@ في الأسبوع، كل مرة %@.",
+  "%@ a week.": "%@ في الأسبوع.",
+  "It takes about %@.": "ياخذ منك تقريبًا %@.",
+  "Between %@ and %@ a day.": "بين %@ و%@ في اليوم.",
+  "Between %@ and %@ on %@ days.": "بين %@ و%@ في اليوم، على %@ من الأيام.",
+  "About %@ a day.": "تقريبًا %@ في اليوم.",
+  "About %@ on %@ days.": "تقريبًا %@ في اليوم، على %@ من الأيام.",
+  "Between %@ and %@ a day, %@ to %@.": "بين %@ و%@ في اليوم، يعني من %@ إلى %@.",
+  "Between %@ and %@ on %@ days, %@ to %@.": "بين %@ و%@ في اليوم، على %@ من الأيام، من %@ إلى %@ كل يوم.",
+  "About %@ a day, %@.": "تقريبًا %@ في اليوم، يعني %@.",
+  "About %@ on %@ days, %@ each time.": "تقريبًا %@ في اليوم، على %@ من الأيام، كل مرة %@.",
+  "It is late, and done on %@ like this.": "تأخر، وعلى هذا التوزيع يخلص يوم %@.",
+  "Done on %@.": "يخلص يوم %@.",
+  "A few missed days do no harm.": "لو فاتتك كم يوم ما يضر.",
+  "There is room for %@ missed {day|days}.": "فيه مجال يفوتك %@ {يوم|يومين|أيام|يوم}.",
+  "There is no room for a missed day.": "ما فيه مجال يفوتك ولا يوم.",
+  "Not every week has room for it.": "مو كل أسبوع فيه وقت له.",
+  "There is no day left for it.": "ما بقى له يوم.",
+  "It is late, and the next two weeks have no room for all of it. %@ are missing.": "تأخر، والأسبوعين الجايين ما يكفونه كله. ينقصه %@.",
+  "It does not fit before %@. %@ are missing.": "ما يلحق قبل %@. ينقصه %@.",
+  "Finish on %@ instead": "خلّه يخلص يوم %@",
+  "Take up to %@ of it a day instead of %@": "خذ منه إلى %@ في اليوم بدل %@",
+  "Make it %@ instead of %@": "خلّه %@ بدل %@",
+  "Today is a day off.": "اليوم إجازة.",
+  "Today is done. The rest can wait until tomorrow.": "خلصت شغل اليوم. الباقي ينتظر لبكرة.",
+  "Nothing has to be done today.": "ما عليك شي اليوم.",
+  "Start with “%@”.": "ابدأ بـ«%@».",
+  "Start with “%@”: %@.": "ابدأ بـ«%@»: %@.",
+  "%@ in all today, and you are free for %@.": "كل شغل اليوم %@، وأنت فاضي %@.",
+  "“%@” does not find a place in every week.": "«%@» ما يلقى وقت في كل أسبوع.",
+  "“%@” is late, and the next two weeks have no room for all of it. %@ are missing.": "«%@» تأخر، والأسبوعين الجايين ما يكفونه كله. ينقصه %@.",
+  "“%@” does not fit before %@. %@ are missing.": "«%@» ما يلحق قبل %@. ينقصه %@.",
+  "My free time: %@.": "وقتي الفاضي: %@.",
+  "Of the next seven days, %@ belong to my lectures and %@ to the goals I have.": "من السبعة أيام الجاية، %@ لمحاضراتي و%@ لأهدافي الحالية.",
+  "minutes is how long one page, lecture or time takes. most is the most minutes a day I should give it, or null. rests is true if the goal can sleep in the two weeks before an exam. steps can be empty. Write name, why and steps in my language.": "minutes كم دقيقة تاخذ الصفحة أو المحاضرة أو المرة الوحدة. most أكثر دقايق أعطيها له في اليوم، أو null. rests تكون true إذا الهدف يقدر ينام في الأسبوعين اللي قبل الاختبار. steps ممكن تكون فاضية. اكتب name و why و steps بالعربي.",
+  "Free time on %@": "وقتي الفاضي يوم %@",
+  "off": "إجازة",
+  "I am free for": "أنا فاضي",
+  "%@ of it are planned.": "منها %@ موزعة على أهدافك.",
+  "Only this day": "هذا اليوم بس",
+  "Again like every %@": "رجّعه مثل كل يوم %@",
+  "Not a day off after all": "ألغِ الإجازة",
+  "Take the whole day off": "خلّ اليوم كله إجازة",
+  "It counts by itself from what you study.": "ينحسب لحاله من مذاكرتك.",
+  "I did": "سويت",
+  "It is done": "خلصته",
+  "Write it down": "سجّلها",
+  "Asleep": "نايم",
+  "Does not fit": "ما يلحق",
+  "%@ missing": "ينقصه %@",
+  "The plan counts on three free hours a day. Say how long you are really free, and it fits you.": "التوزيع حاسب إنك فاضي ثلاث ساعات كل يوم. اكتب كم أنت فاضي فعلًا، ويصير على قدّك.",
+  "Set my free time": "أكتب وقتي الفاضي",
+  "New goal": "هدف جديد",
+  "Write a goal, for example: read Robbins, 600 pages by 1 March": "اكتب هدف، مثل: أقرأ روبنز 600 صفحة قبل 1 مارس",
+  "My free time": "وقتي الفاضي",
+  "A week earlier": "الأسبوع اللي قبل",
+  "Back to today": "ارجع لليوم",
+  "A week later": "الأسبوع اللي بعد",
+  "Done on": "يخلص يوم",
+  "Left over": "الباقي لك",
+  "full": "مليان",
+  "pages": "صفحات",
+  "hours": "ساعات",
+  "times a week": "مرات في الأسبوع",
+  "money": "فلوس",
+  "just done or not": "يخلص أو ما يخلص",
+  "Goal": "هدف",
+  "Add goal": "أضف الهدف",
+  "Until": "إلى يوم",
+  "One page takes me": "الصفحة تاخذ مني",
+  "One lecture takes me": "المحاضرة تاخذ مني",
+  "One time takes me": "المرة الوحدة تاخذ مني",
+  "It takes me": "ياخذ مني",
+  "Most I can do in a day": "أكثر شي أقدر عليه في اليوم",
+  "No limit": "بدون حد",
+  "As much as fits": "كل اللي يكفيه وقتي",
+  "On these days": "في هذي الأيام",
+  "Belongs to": "يتبع",
+  "Counts by itself from what I study": "ينحسب لحاله من مذاكرتي",
+  "Its last day moves by exactly as long as it sleeps.": "يومه الأخير يتأخر بقد ما نام بالضبط.",
+  "Why it matters to me": "ليش يهمني",
+  "A few words": "كم كلمة",
+  "Say how much it is, and the plan for your days stands here.": "اكتب كم هو، ويطلع لك هنا كم عليك كل يوم.",
+  "How long are you free on each day? The goals are laid out over exactly this time.": "كم أنت فاضي كل يوم؟ الأهداف تتوزع على هذا الوقت بالضبط.",
+  "My lectures are in it too": "ومنه وقت محاضراتي",
+  "They get their %@ first, and the goals get the rest.": "المحاضرات تاخذ %@ أول، والأهداف لها الباقي.",
+  "This time is for the goals alone. Studying stands beside it.": "هذا الوقت للأهداف بس، والمذاكرة لها وقتها.",
+  "No goal counts on these days.": "ما ينحسب عليك هدف في هذي الأيام.",
+  "Stood still: %@.": "ما تحرك: %@.",
+  "Add goals": "أضف الأهداف",
+  "Write it as it comes.": "اكتبه مثل ما يجي في بالك.",
+  "The request carries today, your free time, your exams and the goals you have.": "الطلب فيه تاريخ اليوم ووقتك الفاضي واختباراتك وأهدافك الحالية.",
+  "at most %@ a day": "بالكثير %@ في اليوم",
+  "sleeps before exams": "ينام قبل الاختبارات"
 };
