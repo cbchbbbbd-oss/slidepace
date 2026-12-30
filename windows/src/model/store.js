@@ -1,5 +1,5 @@
 // Everything he has studied. Records are only ever added; a line in the ledger is written before anything else.
-import { clock, ms, iso, dayOf, hourOf, day, week, stamp, inside, uuid, DAY } from './time.js';
+import { clock, ms, iso, dayOf, hourOf, day, week, stamp, fromStamp, inside, uuid, DAY } from './time.js';
 import { wake, start, end, spread, shares, share, withWords, fileNames, same, low, sum, has, slides, clampTarget, clean, newSubject, GENERAL, GENERAL_NAME, knowsStops } from './records.js';
 import { PaceModel } from './pace.js';
 import { t, f, Fmt } from './lang.js'; import { thoughts } from './thoughts.js';
@@ -110,6 +110,8 @@ export class Store {
 
   // MARK: counting
 
+  /** How many lectures the days to come bring: day -> number. */
+  coming(now, id = null) { return this.once(`coming${dayOf(now)}${id ?? ''}`, () => { const m = new Map(), today = dayOf(now); for (const p of this.lessons) { if (!p.day || p.dropped || p.cancelled || p.doneAt || (id && p.subjectID !== id)) continue; const d = fromStamp(p.day); if (d > today) m.set(d, (m.get(d) ?? 0) + 1); } return m; }); }
   /** What he wrote down while studying, to look after later. */
   thoughts(now) { return this.once('thoughts' + dayOf(now), () => thoughts(this.sittings, now)); }
   /** The sittings, each with what he said about it later. A remark is no sitting of its own. */
