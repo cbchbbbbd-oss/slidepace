@@ -1,6 +1,6 @@
 // SlidePace for Windows: the windows, the files on this laptop, the tray, the keys, and the way to Google Drive.
 import { app, BrowserWindow, Menu, Notification, Tray, dialog, globalShortcut, ipcMain, nativeImage, nativeTheme, net, powerMonitor, powerSaveBlocker, protocol, safeStorage, screen, session, shell } from 'electron';
-import { forest } from './forest.js'; import fs from 'node:fs'; import path from 'node:path'; import { Readable } from 'node:stream'; import { pathToFileURL, fileURLToPath } from 'node:url';
+import { forest } from './forest.js'; import { Place } from './place.js'; import fs from 'node:fs'; import path from 'node:path'; import { Readable } from 'node:stream'; import { pathToFileURL, fileURLToPath } from 'node:url';
 
 const here = import.meta.dirname ?? path.dirname(fileURLToPath(import.meta.url)), args = process.argv, testing = args.includes('--sp-test'), quiet = testing && args.includes('--sp-quiet'), flag = n => args.find(a => a.startsWith(`--${n}=`))?.slice(n.length + 3);
 app.setAppUserModelId('io.github.slidepace.windows'); if (flag('data')) app.setPath('userData', path.resolve(flag('data')));
@@ -79,7 +79,7 @@ forest({ file, replace, testing, flag, parent: () => main });
 const web = { preload: path.join(here, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required', additionalArguments: testing ? ['--sp-test', `--sp-dir=${home}`] : [] };
 function guard(w) { w.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; }); w.webContents.on('will-navigate', (e, url) => { if (!url.startsWith(ORIGIN)) { e.preventDefault(); if (/^https:\/\//.test(url)) shell.openExternal(url); } }); }
 const bounds = k => { try { const b = JSON.parse(read(file('windows.json')))[k], d = screen.getDisplayMatching(b).workArea; return b.x + b.width > d.x + 40 && b.y > d.y - 10 && b.x < d.x + d.width - 40 && b.y < d.y + d.height - 40 ? b : null; } catch { return null; } };
-const remember = (k, w) => { if (!w || w.isDestroyed() || w.isMinimized()) return; let o = {}; try { o = JSON.parse(read(file('windows.json'))) ?? {}; } catch { /* first time */ } o[k] = { ...w.getNormalBounds(), full: w.isMaximized() }; try { replace(file('windows.json'), JSON.stringify(o)); } catch { /* only a comfort */ } };
+const remember = (k, w) => { if (!w || w.isDestroyed() || w.isMinimized()) return; let o = {}; try { o = JSON.parse(read(file('windows.json'))) ?? {}; } catch { /* first time */ } o[k] = { ...w.getNormalBounds(), full: w.isMaximized(), ...(k === 'mini' ? spot.drawn : {}) }; try { replace(file('windows.json'), JSON.stringify(o)); } catch { /* only a comfort */ } };
 function open() {
   const b = bounds('main'), size = flag('size')?.split('x').map(Number); main = new BrowserWindow({ width: size?.[0] ?? b?.width ?? 1380, height: size?.[1] ?? b?.height ?? 880, ...(b && !size ? { x: b.x, y: b.y } : {}), minWidth: 940, minHeight: 620, show: false, frame: false, titleBarStyle: 'hidden', backgroundColor: '#0c0d14', icon: path.join(UI, 'icon.png'), webPreferences: web }); unseen(main);
   if (b?.full && !size) main.maximize(); guard(main); main.loadURL(ORIGIN + '/index.html'); // it is shown when its first picture stands, not before: no white flash, no empty window
@@ -90,41 +90,38 @@ function open() {
 /** Tried out on a computer that somebody is working at: nothing is seen, heard or in the way. */
 const unseen = w => { if (quiet) { w.setOpacity(0); w.setIgnoreMouseEvents(true); w.setSkipTaskbar(true); w.webContents.setAudioMuted(true); } };
 function show() { if (!main) return open(); if (main.isMinimized()) main.restore(); if (quiet) return main.showInactive(); main.show(); main.focus(); }
-/** The small window: a thing of a certain size, how many times that size he wants it, and a margin around it for its shadow. A slab of slate (`free`) can have any width and height. */
-const EDGE = 16, shape = { w: 224, h: 224, scale: 1, free: false }, within = (x, a, b) => Math.min(b, Math.max(a, x)), clampScale = x => within(x || 1, 0.5, 3), sizeOf = () => ({ width: Math.round(shape.w * shape.scale) + 2 * EDGE, height: Math.round(shape.h * shape.scale) + 2 * EDGE });
-/** Another size: the corner that is nearest to a corner of the screen stays where it is. */
-function beside(b, z) { const a = screen.getDisplayMatching(b).workArea, right = b.x + b.width / 2 > a.x + a.width / 2, low = b.y + b.height / 2 > a.y + a.height / 2; return inside({ x: right ? b.x + b.width - z.width : b.x, y: low ? b.y + b.height - z.height : b.y, ...z }, a); }
-/** The thing itself stays on the screen; only its shadow may hang over the edge. */
-const inside = (b, a) => ({ ...b, x: Math.round(within(b.x, a.x - EDGE, a.x + a.width - b.width + EDGE)), y: Math.round(within(b.y, a.y - EDGE, a.y + a.height - b.height + EDGE)) });
-function reshape() { if (!mini || mini.isDestroyed()) return; const z = sizeOf(), b = mini.getBounds(); if (b.width === z.width && b.height === z.height) return; clearInterval(glide); mini.setBounds(beside(b, z)); remember('mini', mini); }
+/** The small window: where it stands and how big it is (place.js). */
+const spot = new Place(), shape = spot.shape, area = b => screen.getDisplayMatching(b).workArea, side = () => mini?.webContents.send('mini:side', spot.hand);
+function reshape() { if (!mini || mini.isDestroyed()) return; const b = mini.getBounds(), to = spot.beside(b, area(b)); side(); watch(); if (['x', 'y', 'width', 'height'].every(k => Math.abs(b[k] - to[k]) < 1)) return; clearInterval(glide); mini.setBounds(to); remember('mini', mini); }
 const sized = () => main?.webContents.send('mini:scale', { scale: shape.scale, ...(shape.free ? { w: shape.w, h: shape.h } : {}) });
-ipcMain.on('mini:shape', (_, s) => { if (!(s?.w >= 40 && s.w <= 1000 && s.h >= 20 && s.h <= 700)) return; Object.assign(shape, { w: s.w, h: s.h, scale: s.free ? 1 : clampScale(s.scale), free: !!s.free }); reshape(); });
+ipcMain.on('mini:shape', (_, s) => { if (spot.take(s)) reshape(); });
+/** On the empty parts of that window a click goes to whatever lies behind it. `said`: the words are out, whether the mouse is there or not. */
+let eyes = 0, near = null, said = false; ipcMain.on('mini:said', (_, v) => { said = !!v; });
+function watch() {
+  clearInterval(eyes); near = null; if (!mini || quiet) return; if (!spot.wing) return mini.setIgnoreMouseEvents(false);
+  const look = () => { if (!mini || mini.isDestroyed()) return clearInterval(eyes); const on = !!held_ || spot.over(screen.getCursorScreenPoint(), mini.getBounds(), shape.always || said || near); if (on === near) return; near = on; mini.setIgnoreMouseEvents(!on); mini.webContents.send('mini:near', on); }; eyes = setInterval(look, 50); look();
+}
 /** He carries it, or pulls it by a corner. Let go near an edge of the screen, it glides the rest of the way and rests there. */
 let held_ = null, glide = 0; ipcMain.on('mini:move', (_, what, corner) => {
-  if (!mini || mini.isDestroyed()) return; if (what === 'bigger' || what === 'smaller') { const k = what === 'bigger' ? 1.08 : 1 / 1.08; if (shape.free) Object.assign(shape, { w: Math.round(within(shape.w * k, 130, 900)), h: Math.round(within(shape.h * k, 48, 420)) }); else shape.scale = clampScale(Math.round(shape.scale * k * 100) / 100); reshape(); sized(); return; }
-  const c = screen.getCursorScreenPoint(); if (what === 'take') { clearInterval(glide); held_ = { c, b: mini.getBounds(), corner: ['nw', 'ne', 'sw', 'se'].includes(corner) ? corner : null, was: { ...shape } }; return; } if (!held_) return;
+  if (!mini || mini.isDestroyed()) return; if (what === 'bigger' || what === 'smaller') { spot.step(what === 'bigger'); reshape(); sized(); return; }
+  const c = screen.getCursorScreenPoint(); if (what === 'take') { clearInterval(glide); held_ = { c, b: mini.getBounds(), corner: ['nw', 'ne', 'sw', 'se'].includes(corner) ? corner : null, was: { ...shape, ...spot.frame } }; return; } if (!held_) return;
   const { b, was } = held_, dx = c.x - held_.c.x, dy = c.y - held_.c.y;
-  if (held_.corner) {
-    if (what === 'put') { held_ = null; remember('mini', mini); sized(); return; } const e = held_.corner.includes('e') ? 1 : -1, d = held_.corner.includes('s') ? 1 : -1;
-    if (shape.free) Object.assign(shape, { w: Math.round(within(was.w + dx * e, 130, 900)), h: Math.round(within(was.h + dy * d, 48, 420)) }); else { const w = was.w * was.scale, h = was.h * was.scale; shape.scale = clampScale(was.scale * (1 + (dx * e * w + dy * d * h) / (w * w + h * h))); }
-    const z = sizeOf(); mini.setBounds({ x: e > 0 ? b.x : b.x + b.width - z.width, y: d > 0 ? b.y : b.y + b.height - z.height, ...z }); return;
-  }
-  const to = { ...b, x: b.x + dx, y: b.y + dy }, a = screen.getDisplayNearestPoint(c).workArea; if (what === 'go') { mini.setBounds(to); return; } held_ = null; settle(to, a);
+  if (held_.corner) { if (what === 'put') { held_ = null; reshape(); remember('mini', mini); sized(); return; } mini.setBounds(spot.pulled(b, was, held_.corner, dx, dy)); return; }
+  const to = { ...b, x: b.x + dx, y: b.y + dy }; if (what === 'go') { mini.setBounds(to); return; } held_ = null; const end = spot.rest(to, screen.getDisplayNearestPoint(c).workArea); side(); settle(to, end);
 });
-function settle(from, a) {
-  const near = 34, gap = 10 - EDGE, end = { ...from }, ends = [[a.x + gap, a.x + a.width - from.width - gap], [a.y + gap, a.y + a.height - from.height - gap]]; for (const [k, [lo, hi]] of [['x', ends[0]], ['y', ends[1]]]) { if (from[k] < lo + near) end[k] = lo; else if (from[k] > hi - near) end[k] = hi; }
-  const to = inside(end, a); if (Math.hypot(to.x - from.x, to.y - from.y) < 1 || quiet) { mini.setBounds(to); remember('mini', mini); return; }
+function settle(from, to) {
+  if (Math.hypot(to.x - from.x, to.y - from.y) < 1 || quiet) { mini.setBounds(to); remember('mini', mini); return; }
   const w = mini, t0 = Date.now(), long = 320; glide = setInterval(() => { if (w.isDestroyed()) return clearInterval(glide); const t = Math.min(1, (Date.now() - t0) / long), k = 1 - Math.exp(-6 * t) * (1 + 6 * t) * (1 - t); w.setBounds({ ...to, x: Math.round(from.x + (to.x - from.x) * k), y: Math.round(from.y + (to.y - from.y) * k) }); if (t === 1) { clearInterval(glide); remember('mini', w); } }, 8);
 }
 /** What a click with the other button offers. The words come from the page; what he picks goes back to it. */
 ipcMain.handle('mini:menu', (_, list) => new Promise(done => { if (!mini || mini.isDestroyed()) return done(null); let got = null; const build = l => l.slice(0, 24).map(x => x === '-' ? { type: 'separator' } : { label: String(x.label), enabled: x.off !== true, ...(x.sub ? { submenu: build(x.sub) } : { type: x.on === undefined ? 'normal' : x.one ? 'radio' : 'checkbox', checked: !!x.on, click: () => { got = x.id; } }) }); const m = Menu.buildFromTemplate(build(list)); if (testing) global.sp.menu = { items: list, pick: id => { got = id; done(got); } }; if (!quiet) m.popup({ window: mini, callback: () => setTimeout(() => done(got), 30) }); }));
 function floating(on) {
-  if (!on) { if (mini) { remember('mini', mini); const w = mini; mini = null; held_ = null; clearInterval(glide); w.webContents.send('mini:leave'); setTimeout(() => { if (!w.isDestroyed()) w.destroy(); }, 170); } main?.webContents.send('mini', false); return; } if (mini) { mini.showInactive(); return; }
-  const a = screen.getPrimaryDisplay().workArea, was = bounds('mini'), z = sizeOf(), b = was ? was.width === z.width && was.height === z.height ? inside(was, screen.getDisplayMatching(was).workArea) : beside(was, z) : { x: a.x + a.width - z.width - 10 + EDGE, y: a.y + 10 - EDGE, ...z }; const w = mini = new BrowserWindow({ ...b, frame: false, transparent: true, resizable: false, maximizable: false, minimizable: false, fullscreenable: false, skipTaskbar: true, alwaysOnTop: true, hasShadow: false, show: false, webPreferences: web }); unseen(w);
-  w.setAlwaysOnTop(true, 'screen-saver'); w.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true }); guard(w); w.loadURL(ORIGIN + '/mini.html'); w.once('ready-to-show', () => { if (mini !== w) return; w.showInactive(); main?.webContents.send('mini', true); }); w.on('closed', () => { if (mini !== w) return; mini = null; main?.webContents.send('mini', false); });
+  if (!on) { if (mini) { remember('mini', mini); const w = mini; mini = null; held_ = null; said = false; clearInterval(glide); clearInterval(eyes); w.webContents.send('mini:leave'); setTimeout(() => { if (!w.isDestroyed()) w.destroy(); }, 170); } main?.webContents.send('mini', false); return; } if (mini) { mini.showInactive(); return; }
+  const was = bounds('mini'); if (was) spot.drawn = { wing: was.wing || 0, rise: was.rise || 0 }; const { x, y, width, height } = was ? spot.beside(was, area(was)) : spot.first(screen.getPrimaryDisplay().workArea), b = { x, y, width, height }; const w = mini = new BrowserWindow({ ...b, frame: false, transparent: true, resizable: false, maximizable: false, minimizable: false, fullscreenable: false, skipTaskbar: true, alwaysOnTop: true, hasShadow: false, show: false, webPreferences: web }); unseen(w);
+  w.setAlwaysOnTop(true, 'screen-saver'); w.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true }); guard(w); w.loadURL(ORIGIN + '/mini.html'); w.once('ready-to-show', () => { if (mini !== w) return; w.showInactive(); watch(); main?.webContents.send('mini', true); }); w.on('closed', () => { if (mini !== w) return; mini = null; main?.webContents.send('mini', false); });
 }
 ipcMain.on('window:do', (_, what) => { if (!main) return; ({ min: () => main.minimize(), max: () => main.isMaximized() ? main.unmaximize() : main.maximize(), close: () => main.close(), full: () => main.setFullScreen(!main.isFullScreen()), show, quit: () => { quitting = true; app.quit(); } })[what]?.(); });
-ipcMain.on('mini:show', (_, on) => floating(on)); ipcMain.on('mini:state', (_, s) => mini?.webContents.send('state', s)); ipcMain.on('mini:ready', () => main?.webContents.send('mini', true)); ipcMain.on('mini:do', (_, what) => { if (['show', 'end', 'look'].includes(what)) { show(); floating(false); } if (what !== 'show') main?.webContents.send('do', what); });
+ipcMain.on('mini:show', (_, on) => floating(on)); ipcMain.on('mini:state', (_, s) => mini?.webContents.send('state', s)); ipcMain.on('mini:ready', () => { side(); main?.webContents.send('mini', true); }); ipcMain.on('mini:do', (_, what) => { if (['show', 'end', 'look'].includes(what)) { show(); floating(false); } if (what !== 'show') main?.webContents.send('do', what); });
 
 // MARK: tray, taskbar, keys, messages
 
