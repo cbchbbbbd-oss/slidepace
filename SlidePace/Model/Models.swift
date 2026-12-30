@@ -321,9 +321,19 @@ enum Palette {
         (0.22, 0.68, 0.34), // green
         (0.92, 0.32, 0.55), // rose
         (0.16, 0.58, 0.93), // sky
+        (0.66, 0.44, 0.29), // clay
+        (0.54, 0.62, 0.15), // olive
+        (0.45, 0.53, 0.66), // slate
+        (0.76, 0.31, 0.80), // orchid
     ]
     static var count: Int { rgb.count }
     static func wrap(_ i: Int) -> Int { ((i % count) + count) % count }
+    /// For a new subject: the colour that is worn least.
+    static func free(_ subjects: [Subject]) -> Int {
+        var n = Array(repeating: 0, count: count)
+        for s in subjects where s.id != Subject.generalID { n[wrap(s.colorIndex)] += s.archived ? 1 : 100 }
+        return n.firstIndex(of: n.min() ?? 0) ?? 0
+    }
     static func color(_ i: Int) -> Color { let c = rgb[wrap(i)]; return Color(red: c.0, green: c.1, blue: c.2) }
     static func uiColor(_ i: Int) -> UIColor { let c = rgb[wrap(i)]; return UIColor(red: c.0, green: c.1, blue: c.2, alpha: 1) }
     /// The colour of a book's cloth, light enough to write and draw with on a dark screen.

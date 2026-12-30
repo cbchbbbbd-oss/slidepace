@@ -23,7 +23,7 @@ struct SubjectEditor: View {
                 } header: { Text("Name") }
 
                 Section {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: Palette.count), spacing: 10) {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 6), spacing: 14) {
                         ForEach(0..<Palette.count, id: \.self) { i in
                             Button { colorIndex = i } label: {
                                 Circle()

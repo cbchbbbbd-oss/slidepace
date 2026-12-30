@@ -413,7 +413,7 @@ final class Store: ObservableObject {
     func subjectNamed(_ name: String) -> Subject {
         let clean = name.trimmed.isEmpty ? "Forest" : name.trimmed
         if let s = subjects.first(where: { $0.name.caseInsensitiveCompare(clean) == .orderedSame }) { return s }
-        let s = Subject(name: clean, colorIndex: subjects.count % Palette.count, secondsPerSlide: 300, preferredMode: .stopwatch)
+        let s = Subject(name: clean, colorIndex: Palette.free(subjects), secondsPerSlide: 300, preferredMode: .stopwatch)
         subjects.append(s)
         save()
         return s
@@ -431,7 +431,7 @@ final class Store: ObservableObject {
     /// Re-creates a subject with its original id (restoring from the Drive log).
     func adoptSubject(id: UUID, name: String) {
         guard subject(id) == nil else { return }
-        subjects.append(Subject(id: id, name: name.isEmpty ? "Subject" : name, colorIndex: subjects.count % Palette.count, secondsPerSlide: 300))
+        subjects.append(Subject(id: id, name: name.isEmpty ? "Subject" : name, colorIndex: Palette.free(subjects), secondsPerSlide: 300))
         save()
     }
 

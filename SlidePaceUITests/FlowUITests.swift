@@ -196,7 +196,7 @@ final class FlowUITests: SlidePaceUITestCase {
         sleep(1)
         XCTAssertTrue(el("subjectNameField").exists, "the editor stays open while the name is empty")
         type(into: "subjectNameField", "Pathology")
-        for i in 0..<8 { tap("color-\(i)") }
+        for i in 0..<12 { tap("color-\(i)") }
         tap("color-2")
         wait("secondsValue")          // below the pictures
         waitLabel("secondsValue", equals: "5:00")

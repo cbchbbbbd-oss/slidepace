@@ -323,7 +323,7 @@ struct HomeView: View {
             Group {
                 switch target {
                 case .new:
-                    SubjectEditor(isNew: true, name: "", colorIndex: store.subjects.count % Palette.count, seconds: 300) { name, color, secs, icon in
+                    SubjectEditor(isNew: true, name: "", colorIndex: Palette.free(store.subjects), seconds: 300) { name, color, secs, icon in
                         var s = store.addSubject(name: name, colorIndex: color, secondsPerSlide: secs)
                         if let icon { s.icon = icon; store.updateSubject(s) }
                     }
