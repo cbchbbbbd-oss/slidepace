@@ -65,6 +65,8 @@ const more = {
 
   // MARK: day by day
 
+  /** The subjects of now, the one with the most lectures in this committee first, then the one with the most hours. */
+  get bySize() { return this.once('bySize', () => { const c = this.currentCommitteeID; return this.activeSubjects.map((s, i) => [s, i, this.planned(s.id, c).length, this.committeeSeconds(s.id, c)]).sort((a, b) => b[2] - a[2] || Math.round(b[3] / 60) - Math.round(a[3] / 60) || a[1] - b[1]).map(x => x[0]); }); },
   get timetable() { const c = this.currentCommitteeID; return c ? this.lessons.filter(p => p.committeeID === c && p.scheduled && !p.dropped) : []; },
   lecturesOn(d) { return this.timetable.filter(p => p.day === d).sort((a, b) => cmp(a.start ?? '', b.start ?? '')); },
   /** Lectures of earlier days that are not studied yet, subject by subject, the biggest pile first. */
