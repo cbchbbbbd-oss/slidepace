@@ -440,9 +440,9 @@ def india(m, q, s):
     if s == 'm': base(m, 3, 3, .5, ASHLAR, q, step=False); lathe(m, [(.9, .4), (.6, .8), (.35, 1.1), (.28, 1.6)] + [(r, 1.6 + i * .95 + dy) for i in range(5) for r, dy in ((.75 - i * .09, .5), (.75 - i * .09, .62), (.2, .72), (.18, .95))] + [(.02, 7.0)], ASHLAR, q, 18, OCHRE, uv=.4); return
     if s < 3:
         w, d, h = ((6, 5, 2.5), (9, 6.2, 2.7))[s - 1]; body(m, w + 1.4, d + 2, .5, BRICK, lid=BRICK); body(m, w, d - .4, h + .4, WHITE, (0, LEMON)[s - 1], y0=.5, at=(0, -.6)); [column(m, x, d / 2 + .5, .5, h + .3, .13, q, BEAM) for x in np.linspace(-w / 2, w / 2, 4 + s)]; door(m, 0, .5, d / 2 - .8, 1.1, 1.8, q, coat=OWN); [win(m, e, 1.9, d / 2 - .8, .7, .9, q, shut=OWN) for e in (-w * .33, w * .33)]; hip(m, w, d + .6, h + .3, 2.0, q, TILE, over=.9, ridge=w * .5, curve=1.25, horn=.18, cap=BEAM); q < 3 and [saddle(m, q, 1.5, 1.2, h + 1.5, .9, TILE, over=.3, end=.3, wallmat=LATTICE if False else PLANK, wallcoat=RED, at=(e * w * .25, 0), turn=e * pi / 2) for e in (1, -1)]; jar(m, w / 2 + .2, d / 2 + 1.3, 1.1, q, BRASS); return
-    body(m, 15, 11, .9, ASHLAR, OCHRE, lid=ASHLAR); stairs(m, 0, 5.5, 4, .9, q, ASHLAR); body(m, 12.6, 8.4, 5.4, WHITE, PINK, y0=.9, lid=WHITE); rim(m, 12.9, 8.7, 5.4, .6, .3, CARVED, PINK); iwan(m, 0, .9, 4.2, 3.0, 2.6, 1.4, q, WHITE, PINK, tile=CARVED); [iwan(m, e * 4.4, .9, 4.15, 1.4, 1.6, .8, q, WHITE, PINK, tile=CARVED) for e in (1, -1)]; k_ = np.linspace(0, 1, [10, 7, 5, 3][q]); bulb = lambda r, y, x, z, c=0: lathe(m, [(r * (1 + .12 * np.sin(t * pi * 1.2)) * np.cos(t * pi / 2) ** .7 if t < 1 else .02, y + r * 1.35 * np.sin(t * pi / 2) ** 1.2) for t in k_], WHITE, q, 20, c, at=(x, 0, z)); lathe(m, [(2.3, 5.3), (2.3, 6.6)], WHITE, q, 20, PINK); bulb(2.35, 6.6, 0, 0)
-    for a in (1, -1):
-        for b in (1, -1): [post(m, a * 5.6 + i * .6, b * 3.6 + j * .6, 5.9, 7.3, .1, q, WHITE) for i in (1, -1) for j in (1, -1)]; m.box((a * 5.6, 7.4, b * 3.6), (2.0, .2, 2.0), WHITE, coat=PINK); bulb(.8, 7.5, a * 5.6, b * 3.6, OWN)
+    base(m, 15.6, 12, .9, ASHLAR, q, OCHRE, ws=5); body(m, 14, 9.4, 4.3, WHITE, LEMON, y0=.9, at=(0, -.8)); [column(m, x, 5.2, .9, 4.0, .2, q, BEAM, TEAK) for x in np.linspace(-6.6, 6.6, 8)]                      # a merchant's mansion: a long veranda under tiles, an upper floor of white arches with a balustrade
+    hip(m, 14, 11.6, 4.2, 1.5, q, TILE, 0, over=1.0, ridge=10.4, top=0, curve=1.2, cap=TILE); body(m, 10.4, 5.6, 8.6, WHITE, 0, y0=4.4, at=(0, -.8), foot=.9); f = 2.0; [win(m, x, 7.0, f, .95, 1.4, q, arch=.45, fcoat=TEAK, shut=OWN if q == 0 else None) for x in np.linspace(-4.1, 4.1, 5)]; q < 3 and [m.box((0, y, -.8), (10.8, .22, 6.0), WHITE, coat=c) for y, c in ((8.6, LEMON), (5.9, OWN))]; rim(m, 10.6, 5.8, 8.7, .7, .22, LATTICE, TEAK, at=(0, -.8))
+    q < 3 and [lathe(m, [(.34, 8.7), (.34, 9.5), (.42, 9.6), (.3, 9.9), (.02, 10.4)], WHITE, q, 10, OWN if a > 0 else OWN, at=(a * 5.1, 0, z)) for a in (1, -1) for z in (1.9, -3.5)]; t = np.linspace(-1, 1, 9); m.poly([(-1.9, 8.7, 2.12), (1.9, 8.7, 2.12)] + [(-a * 1.9, 9.4 + 1.3 * (1 - abs(a) ** 1.7), 2.12) for a in t], WHITE, .3, LEMON, 1, V(0, 0, 1)); m.poly(([(-1.9, 8.7, 1.9), (1.9, 8.7, 1.9)] + [(-a * 1.9, 9.4 + 1.3 * (1 - abs(a) ** 1.7), 1.9) for a in t])[::-1], WHITE, .3, LEMON, 1, V(0, 0, -1)); door(m, 0, .9, 3.9, 1.7, 2.3, q, coat=OWN, frame=CARVED, fcoat=TEAK, t=.3); [win(m, x, 2.7, 3.9, .8, 1.3, q, fcoat=TEAK, shut=OWN) for x in (-5.2, -3, 3, 5.2)]
 def kerala(m, q, s):
     if s != 3: return india(m, q, s)
     base(m, 15.6, 12, .9, ASHLAR, q, ws=4); [column(m, x, 5.0, .9, 3.6, .17, q, BEAM, TEAK) for x in np.linspace(-6.6, 6.6, 8)]                      # long tiled roofs one over the other, gables of carved wood
@@ -620,6 +620,11 @@ def bugis(m, q, s): stilt(m, q, s, 0, None, 1.3, 1) if s != 'm' else stilt(m, q,
 # ---- shelters for the workshops: four posts and a roof of the country --------------------------------------------------
 def shade(kind):
     def f(m, q, s):
+        if kind == 'pillar': m.box((0, 2.95, 0), (2.3, 6.5, 2.3), ASHLAR, uv=.3); m.box((0, 6.3, 0), (2.7, .34, 2.7), ASHLAR, uv=.3); q < 2 and [m.box((a * .95, 6.75, b * .95), (.7, .6, .7), ASHLAR, uv=.3) for a in (1, -1) for b in (1, -1)]; return
+        if kind == 'gate':                      # a plain gate of dressed stone, as it stands in many lands: two towers and a beam of wood
+            for a in (1, -1):
+                m.box((a * 3.5, 3.2, 0), (2.5, 7.0, 4.6), ASHLAR, uv=.3); m.box((a * 3.5, 6.85, 0), (2.9, .34, 5.0), ASHLAR, uv=.3); q < 3 and [m.box((a * 3.5 + x, 7.4, z), (.72, .8, .72), ASHLAR, uv=.3) for x in (-1.05, 1.05) for z in (-2.1, -.7, .7, 2.1)]; q < 3 and m.box((a * 3.5, 4.4, 2.34), (1.1, 2.7, .05), CLOTH, coat=OWN)
+            m.box((0, 4.75, 0), (4.6, .55, 3.2), BEAM); m.box((0, 5.6, 0), (4.6, 1.2, 3.0), PLANK, coat=TEAK); q < 3 and m.box((0, 6.3, 0), (4.6, .22, 3.6), BEAM); return
         w, d, h = 4.4, 3.4, 2.4; [post(m, a * w / 2, b * d / 2, -.3, h + .06, .12, q, coat=RED if kind == 'tile' else 0) for a in (1, -1) for b in (1, -1)]; q < 3 and [m.box((0, h, b * d / 2), (w + .4, .16, .14), BEAM, coat=RED if kind == 'tile' else 0) for b in (1, -1)]
         if kind == 'thatch': hip(m, w, d, h + .06, 1.5, q, THATCH, over=.55, ridge=1.8, thick=.3, cap=BEAM)
         if kind == 'plank': saddle(m, q, d, w, h + .06, 1.1, PLANK, GREY, over=.5, end=.4, turn=pi / 2, thick=.12)
@@ -630,7 +635,7 @@ def shade(kind):
     return f
 
 KITS = dict(maya=maya, azteca=azteca, inca=inca, amazon=amazon, tipi=tipi, lavvu=lavvu, wickiup=wickiup, log=log, haida=haida, poly=poly, rapanui=rapanui, maori=maori, igloo=igloo, hut=hut, kuba=kuba, beehive=beehive, manyatta=lambda m, q, s: beehive(m, q, s, SAND, TEAK, True), tukul=tukul, banco=banco, tuareg=tuareg, kasbah=kasbah, qala=qala, terrace=terrace, persia=persia, gulf=gulf, nile=nile, stonenile=stonenile, nubia=nubia, aegean=aegean, spartan=spartan, phoen=phoen, olive=olive, long=long, raven=raven_, celt=celt, gaul=gaul, irish=irish, black=black, castra=castra, yurt=yurt, scyth=scyth, konak=konak, izba=izba, tatar=tatar, india=india, kerala=kerala, china=china, tea=lambda m, q, s: china(m, q, s, MOSS, 0, 0, .75), haenyeo=haenyeo, japan=japan, mist=mist, himal=himal, bough=bough, ranch=ranch, pirate=pirate, roma=roma, dutch=dutch, alpine=alpine, coral=coral, bahia=bahia, bali=bali, stilt=stilt, viet=viet, thai=thai, bajau=bajau, bugis=bugis)
-SHADES = ('thatch', 'plank', 'tile', 'cloth', 'hide', 'flat')
+SHADES = ('thatch', 'plank', 'tile', 'cloth', 'hide', 'flat', 'gate', 'pillar')
 
 def main():
     dry = '--dry' in sys.argv; only = [a for a in sys.argv[1:] if not a.startswith('--')]

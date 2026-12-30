@@ -1,7 +1,7 @@
 // The wide world: ten states beyond the sea and thirty tribes, found one after the other. Each has a gate (hours of study, an army, something that stands), a story of its own, and a gift that grows when the story has ended.
 // All of it begins with one deed, `wide`: what had happened before stays as it was, on this device and on the other. Whatever names one of the new places travels inside one deed, `far`, so that an older version passes over it.
 import { STATES } from './seas.js'; import { STATES2, ISLES2 } from './states2.js'; import { EIGHT } from './peoples.js'; import { TRIBES2 } from './peoples2.js'; import { TALES, BY } from './tales.js'; import { WARE, ALSO, TOWNS2, SHELF, SHELVES } from './wares.js'; import { TROOPS, GOODS, CITIES } from './catalog.js';
-import { ACT, clamp, sum, luck, note, worth, stock, knows, today } from './rules.js'; import { TRIBES, freshTribe, met } from './tribes.js'; import { freshState, feel, landed } from './sea.js'; import { kit } from './army.js'; import { GOAL } from './story.js';
+import { ACT, clamp, sum, luck, note, worth, stock, knows, today } from './rules.js'; import { TRIBES, freshTribe, met, settleIn } from './tribes.js'; import { freshState, feel, landed } from './sea.js'; import { kit } from './army.js'; import { GOAL } from './story.js';
 
 /** The order in which the ten are found, and how many hours of study each chart takes. */
 export const ORDER10 = ['kilima', 'samar', 'norvik', 'thalassa', 'bells', 'malabar', 'kemt', 'orda', 'longjing', 'ash'], CHART = { samar: 90, bells: 110, ash: 140 };
@@ -88,7 +88,7 @@ export const WIDE = {
   /** The map is larger than he thought. */
   wide(S) {
     if (isWide(S)) return; S.wide = S.h; const old = S.sea.states; S.sea.states = Object.fromEntries(ORDER10.map(k => [k, old[k] ?? freshState(k)])); for (const [k, h] of Object.entries(CHART)) { const x = old[k]; if (x.open === null && !x.done) x.need = h * 60; }
-    for (const id of Object.keys(TRIBES2)) S.tribes[id] = freshTribe(); S.tales = new Map(); S.shelves = new Set(); refx(S); note(S, 'wide');
+    for (const id of Object.keys(TRIBES2)) S.tribes[id] = freshTribe(); S.tales = new Map(); S.shelves = new Set(); settleIn(S); refx(S); note(S, 'wide');
   },
   /** Something that names one of the new places. */
   far(S, e, W) { if (!isWide(S) || e.d === 'far' || !ACT[e.d]) return; ACT[e.d](S, { ...e, k: e.d }, W); },

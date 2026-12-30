@@ -1,7 +1,7 @@
 // Words, arrows and fire before a wall. A ring around a town is more than waiting: they shoot from the wall, they send somebody out under a white flag, and he may do the same.
 // All of it belongs to sieges that began with this version (v: 2), so that an older story stays word for word the same. What was put to him, and how likely an answer was, stands in the deed itself: it can never turn out differently on the other device.
 import { GOODS, REGIONS, TROOPS } from './catalog.js';
-import { clamp, sum, luck, knows, totals, note, spend, stock, camp, take, home, fall } from './rules.js'; import { menOf, termsFor } from './sea.js'; import { UNITS, screened } from './army.js'; import { boon } from './tribes.js';
+import { makes, clamp, sum, luck, knows, totals, note, spend, stock, camp, take, home, fall } from './rules.js'; import { menOf, termsFor } from './sea.js'; import { UNITS, screened } from './army.js'; import { boon } from './tribes.js';
 
 const plain = v => { const k = v < 40 ? 1 : v < 200 ? 5 : 10; return Math.max(1, Math.round(v / k) * k); }, lvOf = q => REGIONS[q.region].v.lv, per = lv => 1.35 ** lv;
 export const isNew = s => s?.v === 2;
@@ -29,7 +29,7 @@ export const willing = (S, q, ask) => { const p = press(S, q); return ask === 'k
 /** What a word is worth: the keys of the town, so much a day for two weeks, or a chest at once and everybody goes home. */
 export function offerOf(S, q, kind) {
   const r = REGIONS[q.region], lv = r.v.lv, L = S.regions.get(q.region), less = 0.6 ** (L.paid ?? 0), o = { kind }; if (kind === 'tribute') { o.c = Math.max(1, Math.round(3 * per(lv) * less)); o.d = 14; }
-  if (kind === 'ransom') { o.c = plain(28 * per(lv) * (0.7 + press(S, q)) * less); const l = Object.keys({ ...r.gift, ...r.more }).filter(g => GOODS[g]).slice(0, 2); o.g = Object.fromEntries(l.map(g => [g, Math.max(2, Math.round(5 * lv * less))])); } return o; }
+  if (kind === 'ransom') { o.c = plain(28 * per(lv) * (0.7 + press(S, q)) * less); const l = Object.keys({ ...makes(S, q.region).gift, ...makes(S, q.region).more }).filter(g => GOODS[g]).slice(0, 2); o.g = Object.fromEntries(l.map(g => [g, Math.max(2, Math.round(5 * lv * less))])); } return o; }
 export const LADDER = ['ransom', 'tribute', 'keys'];
 
 /** What an hour of study does to the wall and to those behind it. */
