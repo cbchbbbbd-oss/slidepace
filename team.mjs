@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// One small runner for both helpers. Claude leads; Codex (Astra) and Antigravity (Carbon) work in
-// their own git worktree, may change only the files their card names, and never push or merge.
+// One small runner for the three helpers. Claude Code leads. Codex (Astra) and Antigravity (Carbon) work
+// here, each in its own git worktree. Claude Duet works in its own cloud and hands its work back on a
+// branch named duet-<card>. Each may change only the files its card names, and none of them merges.
 import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
@@ -17,7 +18,7 @@ const CODEX = '0.180.0', WIN = process.platform === 'win32', TASK = '.team-task.
 const DEPS = ['Realm/bench/node_modules', 'windows/node_modules']
 // built or shared by everything: only the leader touches these
 const LEADER = ['SlidePace/Resources/Realm/realm.js', 'SlidePace/Resources/Realm/brain.js', 'project.yml', '.github/', '.gitignore']
-const EFFORTS = { astra: ['low', 'medium', 'high', 'xhigh'], carbon: ['low', 'medium', 'high'] }
+const EFFORTS = { duet: ['medium', 'high', 'xhigh', 'max'], astra: ['low', 'medium', 'high', 'xhigh'], carbon: ['low', 'medium', 'high'] }
 
 class Stop extends Error {}
 const stop = m => { throw new Stop(m) }
@@ -86,7 +87,7 @@ function card(id) {
   const h = Object.fromEntries(m[1].split('\n').filter(Boolean).map(l => { const i = l.indexOf(':'); return [l.slice(0, i).trim(), l.slice(i + 1).trim()] }))
   const c = { id, to: h.to, effort: h.effort || 'medium', mode: h.mode || 'write', check: h.check || '', timeout: Number(h.timeout || 30), body: m[2].trim(),
     owns: (h.owns || '').split(',').map(s => slash(s.trim()).replace(/^\.\//, '')).filter(Boolean) }
-  if (!EFFORTS[c.to]) stop('card "to" must be astra or carbon')
+  if (!EFFORTS[c.to]) stop('card "to" must be duet, astra or carbon')
   if (!EFFORTS[c.to].includes(c.effort)) stop(`effort for ${c.to}: ${EFFORTS[c.to].join(', ')}`)
   if (!['read', 'write'].includes(c.mode)) stop('mode is read or write')
   if (!(c.timeout >= 1 && c.timeout <= 120)) stop('timeout is 1 to 120 minutes')
@@ -120,7 +121,7 @@ const save = r => { fs.mkdirSync(path.join(RUNS, r.id), { recursive: true }); co
 const alive = pid => { try { process.kill(pid, 0); return true } catch (e) { return e.code === 'EPERM' } }
 const runs = () => (fs.existsSync(RUNS) ? fs.readdirSync(RUNS) : []).map(load).filter(Boolean)
   .map(r => r.state === 'running' && !alive(r.pid) ? { ...r, state: 'stopped' } : r)
-const OPEN = ['running', 'stopped', 'ready', 'problem', 'limit']
+const OPEN = ['running', 'away', 'stopped', 'ready', 'problem', 'limit']
 
 // ---------- worktrees
 const tree = id => path.join(TREES, id)
@@ -154,11 +155,11 @@ const changed = id => {
 // ---------- nothing private may enter the public code
 const SECRETS = [/-----BEGIN [A-Z ]*PRIVATE KEY/, /\bgh[pousr]_[A-Za-z0-9]{30,}/, /\bgithub_pat_[A-Za-z0-9_]{30,}/, /\bsk-[A-Za-z0-9_-]{24,}/, /\bAIza[0-9A-Za-z_-]{30,}/,
   /\bya29\.[0-9A-Za-z_-]{20,}/, /script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}/, /[A-Z]:[\\/]+Users[\\/]+[^\\/\s"']+/i]
-function secrets(id, files) {
+function secrets(files, base, dir) {
   const words = read(path.join(ROOT, 'private', 'never-public.txt')).split(/\r?\n/).map(s => s.trim()).filter(s => s && !s.startsWith('#'))
-  const bad = [], base = load(id).base
+  const bad = []
   for (const f of files) {
-    const abs = path.join(tree(id), f)
+    const abs = path.join(dir, f)
     if (!fs.existsSync(abs)) continue
     if (fs.lstatSync(abs).isSymbolicLink()) { bad.push(f + ': is a link'); continue }
     const now = fs.readFileSync(abs, 'latin1'), utf = fs.readFileSync(abs, 'utf8'), before = git(['show', `${base}:${f}`], REPO, true).stdout || ''
@@ -185,20 +186,84 @@ ${c.body}
 `
 
 // ---------- commands
+// the same examination for everyone: only owned files, nothing private, the check passes; then one commit
+function judge(r, c, problems, limit) {
+  const { id, base } = r, files = changed(id), outside = c.mode === 'read' ? files : files.filter(f => !owned(f, c.owns))
+  if (outside.length) problems.push('changed files it does not own: ' + outside.slice(0, 8).join(', '))
+  problems.push(...secrets(files, base, tree(id)))
+  if (c.mode === 'write' && !files.length && !problems.length) problems.push('changed nothing')
+  r.check = ''
+  if (c.check && !problems.length) {
+    const k = spawnSync(c.check, { cwd: tree(id), shell: true, encoding: 'utf8', timeout: 20 * 60000, windowsHide: true, env: cleanEnv(), maxBuffer: 1 << 28 })
+    fs.writeFileSync(path.join(RUNS, id, `check-${r.turn}.txt`), (k.stdout || '') + (k.stderr || ''))
+    r.check = k.status === 0 ? 'passed' : 'FAILED'
+    if (k.status !== 0) problems.push('the check failed: ' + ((k.stdout || '') + (k.stderr || '')).trim().slice(-900))
+  }
+  r.files = files; r.problems = problems
+  r.state = limit ? 'limit' : problems.length ? 'problem' : 'ready'
+  if (r.state === 'ready' && c.mode === 'write') {
+    git(['add', '-A', '--', ...files], tree(id))
+    if (git(['diff', '--cached', '--quiet'], tree(id), true).status) git(['commit', '-q', '--no-verify', '-m', `${id} (${c.to})`], tree(id))
+    r.commit = git(['rev-parse', 'HEAD'], tree(id)).trim()
+  }
+  if (c.mode === 'read' && r.state === 'ready') { removeTree(id); git(['branch', '-q', '-D', 'team/' + id]); r.state = 'done' }
+}
+function claim(c, old) {
+  const { id } = c
+  const others = runs().filter(r => r.id !== id && OPEN.includes(r.state) && r.mode === 'write')
+  if (c.mode === 'write') for (const r of others) for (const a of c.owns) for (const b of r.owns)
+    if (meets(a, b)) stop(`${a} meets ${b}, which "${r.id}" (${r.to}, ${r.state}) still owns. Merge or drop that one first.`)
+  fs.mkdirSync(path.join(RUNS, id), { recursive: true }); fs.mkdirSync(TREES, { recursive: true })
+  return old?.base || git(['rev-parse', WORK]).trim()
+}
+
+// ---------- Claude Duet: the task goes out as text, the work comes back as a branch
+const BRIEF = (c, base, notes) => `You are Claude Duet, a helper on the public repository ${URL_REPO.replace(/\.git$/, '')}.
+Do this in a task of your own. Do not start a Claude Code session for it: those are not covered by the Duet credit.
+
+1. Clone the repository. ${notes ? `Continue on the branch duet-${c.id}.` : `Make a branch named duet-${c.id} from commit ${base}.`}
+2. Do the task below and nothing else.
+3. Commit and push only the branch duet-${c.id}. Never touch another branch, never open or merge a pull request, never make a release.
+4. End with the report.
+
+${RULES(c).replace('- Do not commit, push, switch branches, install packages or use the network. Do not open files outside this folder.', '- Install only what the repository already lists. Put nothing about the owner in the code, the commit message or the branch: no names, addresses, tokens, study data or chat text.')}${c.check ? `\nBefore you push, this must pass: ${c.check}\n` : ''}${notes ? `\n# Sent back by the lead\n${notes}\n` : ''}`
+function send(c, old, notes) {
+  if (c.mode === 'read') stop('Duet cards are write cards; for a second opinion use astra')
+  const base = claim(c, old), id = c.id
+  if (!old) {
+    // Duet can only start from what GitHub has, so the current state goes up first, after the same private-data scan
+    if (git(['status', '--porcelain', '--untracked-files=no']).trim()) stop('the repo has unsaved changes: commit them first')
+    const files = git(['diff', '--name-only', '-z', '--no-renames', START, base], REPO, true).stdout.split('\0').filter(Boolean)
+    const bad = secrets(files, START, REPO); if (bad.length) stop('not sent, the code holds something private: ' + bad.slice(0, 5).join('; '))
+    git(['push', '-q', 'origin', `${base}:refs/heads/team-work`])
+  }
+  const r = { id, to: c.to, effort: c.effort, mode: c.mode, owns: c.owns, base, state: 'away', turn: (old?.turn || 0) + 1, at: new Date().toISOString(), seen: old?.seen || '' }
+  const f = path.join(RUNS, id, `for-duet-${r.turn}.txt`)
+  fs.writeFileSync(f, BRIEF(c, base, notes)); save(r)
+  say(`${id}: for Duet. Give Duet the text in ${slash(path.relative(ROOT, f))}\nWhen it says it is finished: node team/team.mjs take ${id}`)
+}
+function take(id) {
+  const c = card(id), r = load(id), ref = 'refs/remotes/origin/duet-' + id
+  if (r?.to !== 'duet' || !['away', 'problem', 'ready'].includes(r.state)) stop(id + ' is not with Duet')
+  if (git(['fetch', '-q', 'origin', `+refs/heads/duet-${id}:${ref}`], REPO, true).status) stop(`Duet has not pushed duet-${id} yet`)
+  const head = git(['rev-parse', ref]).trim()
+  if (git(['merge-base', '--is-ancestor', r.base, head], REPO, true).status) stop(`duet-${id} does not start from the agreed commit`)
+  removeTree(id); fs.mkdirSync(TREES, { recursive: true })
+  git(['worktree', 'add', '-q', '-B', 'team/' + id, tree(id), head]); join(id)
+  r.seen = head; r.minutes = Math.round((Date.now() - Date.parse(r.at)) / 60000)
+  judge(r, c, [], false); save(r)
+  show(r, git(['log', '--format=%s%n%b', `${r.base}..${head}`]).trim(), '')
+}
 async function run(id, notes) {
-  const c = card(id), h = helper(c.to), old = runs().find(r => r.id === id)
-  if (!h) stop(`${c.to} is not installed yet: node team/team.mjs setup`)
+  const c = card(id), old = runs().find(r => r.id === id), h = c.to !== 'duet' && helper(c.to)
+  if (c.to !== 'duet' && !h) stop(`${c.to} is not installed yet: node team/team.mjs setup`)
   if (!fs.existsSync(REPO)) stop('no code yet: node team/team.mjs setup')
   if (old?.state === 'running') stop(id + ' is already running')
   if (old && ['merged', 'dropped', 'done'].includes(old.state)) stop(id + ' is finished; give the new job a new name')
   if (old && !notes && old.state !== 'limit' && old.state !== 'stopped') stop(`${id} already ran (${old.state}). To send it back: again ${id} "what to fix"`)
-  const others = runs().filter(r => r.id !== id && OPEN.includes(r.state) && r.mode === 'write')
-  if (c.mode === 'write') for (const r of others) for (const a of c.owns) for (const b of r.owns)
-    if (meets(a, b)) stop(`${a} meets ${b}, which "${r.id}" (${r.to}, ${r.state}) still owns. Merge or drop that one first.`)
+  if (c.to === 'duet') return send(c, old, notes)
   if (runs().filter(r => r.state === 'running' && r.to === c.to && r.id !== id).length >= 2) stop(c.to + ' already has two jobs running')
-
-  fs.mkdirSync(path.join(RUNS, id), { recursive: true }); fs.mkdirSync(TREES, { recursive: true })
-  const base = old?.base || git(['rev-parse', WORK]).trim()
+  const base = claim(c, old)
   const r = { id, to: c.to, effort: c.effort, mode: c.mode, owns: c.owns, base, state: 'running', pid: process.pid, turn: (old?.turn || 0) + 1, at: new Date().toISOString() }
   save(r)
   try {
@@ -210,7 +275,6 @@ async function run(id, notes) {
     r.minutes = Math.round((Date.now() - t0) / 6000) / 10
     fs.rmSync(path.join(tree(id), TASK), { force: true })
     const out = read(log), report = (read(last) || out).trim()
-    const files = changed(id), outside = c.mode === 'read' ? files : files.filter(f => !owned(f, c.owns))
     const problems = []
     // only the end of a failed run counts, so a report that merely mentions limits is not mistaken for one
     const limit = e.code !== 0 && /usage limit|rate.?limit|quota|too many requests|resource.?exhausted/i.test(out.slice(-3000))
@@ -218,24 +282,7 @@ async function run(id, notes) {
     else if (e.late) problems.push(`stopped after ${c.timeout} minutes`)
     else if (e.code !== 0) problems.push(limit ? `${c.to} reached its usage limit` : `ended with code ${e.code}`)
     if (!e.err && !e.late && e.code === 0 && !report) problems.push('gave no report')
-    if (outside.length) problems.push('changed files it does not own: ' + outside.slice(0, 8).join(', '))
-    problems.push(...secrets(id, files))
-    if (c.mode === 'write' && !files.length && !problems.length) problems.push('changed nothing')
-    let test = ''
-    if (c.check && !problems.length) {
-      const k = spawnSync(c.check, { cwd: tree(id), shell: true, encoding: 'utf8', timeout: 20 * 60000, windowsHide: true, env: cleanEnv(), maxBuffer: 1 << 28 })
-      fs.writeFileSync(path.join(RUNS, id, `check-${r.turn}.txt`), (k.stdout || '') + (k.stderr || ''))
-      test = k.status === 0 ? 'passed' : 'FAILED'
-      if (k.status !== 0) problems.push('the check failed: ' + ((k.stdout || '') + (k.stderr || '')).trim().slice(-900))
-    }
-    r.files = files; r.problems = problems; r.check = test
-    r.state = limit ? 'limit' : problems.length ? 'problem' : 'ready'
-    if (r.state === 'ready' && c.mode === 'write') {
-      git(['add', '-A', '--', ...files], tree(id))
-      if (git(['diff', '--cached', '--quiet'], tree(id), true).status) git(['commit', '-q', '--no-verify', '-m', `${id} (${c.to})`], tree(id))
-      r.commit = git(['rev-parse', 'HEAD'], tree(id)).trim()
-    }
-    if (c.mode === 'read' && r.state === 'ready') { removeTree(id); git(['branch', '-q', '-D', 'team/' + id]); r.state = 'done' }
+    judge(r, c, problems, limit)
     save(r); show(r, report, out)
   } catch (e) { r.state = 'problem'; r.problems = [e.message]; save(r); throw e }
 }
@@ -331,8 +378,8 @@ async function test() {
 }
 
 const [cmd, id, ...rest] = process.argv.slice(2)
-const all = { setup, login, doctor, test, list, run: () => run(id), again: () => rest.length ? run(id, rest.join(' ')) : stop('say what to fix'), merge: () => merge(id), drop: () => drop(id) }
+const all = { setup, login, doctor, test, list, run: () => run(id), again: () => rest.length ? run(id, rest.join(' ')) : stop('say what to fix'), take: () => take(id), merge: () => merge(id), drop: () => drop(id) }
 try {
-  if (!all[cmd]) { say('team.mjs setup | login | doctor | test | run <card> | again <card> "what to fix" | list | merge <card> | drop <card>'); process.exitCode = 2 }
+  if (!all[cmd]) { say('team.mjs setup | login | doctor | test | run <card> | take <card> | again <card> "what to fix" | list | merge <card> | drop <card>'); process.exitCode = 2 }
   else if (await all[cmd]() === false) process.exitCode = 1
 } catch (e) { if (!(e instanceof Stop)) throw e; console.error('STOP ' + e.message); process.exitCode = 1 }
