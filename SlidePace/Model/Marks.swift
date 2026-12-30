@@ -61,6 +61,16 @@ struct StreakRule: Equatable {
     var kind = Kind.time
     var seconds = 15.0 * 60
     var slides = 20
+    /// The days off in his week, 0 for Sunday. Without study such a day neither counts nor breaks the row.
+    var rest: [Int] = []
+
+    /// "5,6" as it is kept. Two at most, so that a row stays a row.
+    static func restDays(_ s: String) -> [Int] {
+        var out: [Int] = []
+        for p in s.split(separator: ",") where p.count == 1 { if let n = Int(p), (0...6).contains(n), !out.contains(n) { out.append(n) } }
+        return out.prefix(2).sorted()
+    }
+    func isOff(_ day: Date, calendar cal: Calendar) -> Bool { !rest.isEmpty && rest.contains(cal.component(.weekday, from: day) - 1) }
 }
 
 /// Where a day stands on its way to count.
@@ -218,14 +228,19 @@ extension Store {
         let time = daySeconds(calendar: cal), slides = slidesByDay(calendar: cal)
         var day = cal.startOfDay(for: now), n = 0
         if !counts(day, rule, time, slides) { day = cal.date(byAdding: .day, value: -1, to: day)! }
-        while counts(day, rule, time, slides) { n += 1; day = cal.date(byAdding: .day, value: -1, to: day)! }
+        while true {
+            if counts(day, rule, time, slides) { n += 1 } else if !rule.isOff(day, calendar: cal) { break }
+            day = cal.date(byAdding: .day, value: -1, to: day)!
+        }
         return n
     }
     func longestRun(rule: StreakRule, calendar cal: Calendar = AppCalendar.current) -> Int {
         let time = daySeconds(calendar: cal), slides = slidesByDay(calendar: cal)
         var best = 0, n = 0, last: Date?
         for d in Set(time.keys).union(slides.keys).sorted() where counts(d, rule, time, slides) {
-            n = last.map { cal.date(byAdding: .day, value: 1, to: $0) == d } == true ? n + 1 : 1
+            var next = last.map { cal.date(byAdding: .day, value: 1, to: $0)! }
+            while let x = next, x < d, rule.isOff(x, calendar: cal) { next = cal.date(byAdding: .day, value: 1, to: x)! }
+            n = next == d ? n + 1 : 1
             last = d
             best = max(best, n)
         }
