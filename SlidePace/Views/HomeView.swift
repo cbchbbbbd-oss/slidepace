@@ -277,7 +277,7 @@ struct HomeView: View {
                                 challenges.fixedSize(horizontal: false, vertical: true)
                                 SubjectsPanel(onStart: onStart, editor: $editor, fills: true)
                             }
-                            WeeklyChallengeCard(fills: true)
+                            weekly(fills: true)
                             CoffeeCard(fills: true)
                         }
                     } else {
@@ -286,7 +286,7 @@ struct HomeView: View {
                         challenges
                         SubjectsPanel(onStart: onStart, editor: $editor)
                         lectures
-                        WeeklyChallengeCard()
+                        weekly(fills: false)
                         CoffeeCard()
                         HeatCard(width: main)
                     }
@@ -353,8 +353,25 @@ struct HomeView: View {
 
     /// Top right: what there is to win today.
     @ViewBuilder private var challenges: some View {
-        ChallengesPanel(onStartLesson: startLesson)
+        VStack(spacing: 0) {
+            TodayGoals(onStart: onStart)
+            Divider().padding(.leading, 20)
+            ChallengesPanel(onStartLesson: startLesson)
+        }
+        .background(CardBackground())
         if !content.activeChallenges().isEmpty { SpecialChallengesCard() }
+    }
+
+    @ViewBuilder private func weekly(fills: Bool) -> some View {
+        if store.goalEvents.isEmpty {
+            WeeklyChallengeCard(fills: fills)
+        } else {
+            VStack(spacing: 0) {
+                WeeklyChallengeCard(fills: fills)
+                WeekGoals(onStart: onStart)
+            }
+            .background(CardBackground())
+        }
     }
 
     private var needsBackup: Bool {
