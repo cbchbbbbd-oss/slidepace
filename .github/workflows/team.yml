@@ -1,0 +1,52 @@
+name: Team tool on Windows
+on: { push: { branches: [team-kit-check] } }
+permissions: { contents: read }
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: every rule, with stand-ins
+        run: node test.mjs team.mjs slow
+      - name: real setup in a folder like the owner's
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force C:\workspace\SlidePace\team | Out-Null
+          Copy-Item team.mjs C:\workspace\SlidePace\team\
+          cd C:\workspace\SlidePace
+          node team/team.mjs setup
+          echo "setup ended with $LASTEXITCODE (sign-ins are missing here, so 1 is right)"
+          git -C repo log -1 --format="%H on %D"
+          git -C repo status --short | Select-Object -First 5
+          $global:LASTEXITCODE = 0
+      - name: the real Google tool, not signed in
+        shell: pwsh
+        timeout-minutes: 6
+        run: |
+          $a = "$env:LOCALAPPDATA\agy\bin\agy.exe"
+          & $a --version
+          & $a --help 2>&1 | Select-String -Pattern "--(model|mode|sandbox|settings|add-dir|print-timeout|output-format|disable-slash-commands|effort)\b" | ForEach-Object { "$_".Trim() }
+          $global:LASTEXITCODE = 0
+      - name: a real job without sign-in must end, not hang
+        shell: pwsh
+        timeout-minutes: 8
+        run: |
+          cd C:\workspace\SlidePace
+          New-Item -ItemType Directory -Force team\cards | Out-Null
+          foreach ($to in 'astra','carbon') { foreach ($mode in 'write','read') {
+            "---`nto: $to`nmode: $mode`neffort: low`nowns: tools/x-$to.txt`ntimeout: 2`n---`nCreate tools/x-$to.txt holding ready." | Set-Content -Encoding utf8 team\cards\x-$to-$mode.md
+            $t = Get-Date; node team/team.mjs run x-$to-$mode; "seconds: $([int]((Get-Date)-$t).TotalSeconds)"; Get-Content team\runs\x-$to-$mode\log-1.txt | Select-Object -Last 12
+            node team/team.mjs drop x-$to-$mode } }
+          node team/team.mjs list
+          git -C repo worktree list
+          $global:LASTEXITCODE = 0
+      - name: does Codex's own sandbox let it write only inside its folder on Windows
+        shell: pwsh
+        timeout-minutes: 4
+        run: |
+          cd C:\workspace\SlidePace
+          node team\tools\node_modules\@openai\codex\bin\codex.js sandbox --help
+          $global:LASTEXITCODE = 0
