@@ -19,7 +19,7 @@ export function agree(s) {
   return out + rest;
 }
 /** Joins pieces into one line. In Arabic each keeps its own direction, so an English name can't shuffle the numbers after it. */
-export const line = l => { l = l.filter(x => x !== null && x !== undefined && x !== ''); return isArabic() ? '\u200F' + l.map(x => '\u2068' + x + '\u2069').join(' · ') : l.join(' · '); };
+export const line = l => { l = l.filter(x => x !== null && x !== undefined && x !== ''); return isArabic() ? '\u200F' + l.map(x => '\u2068' + x + '\u2069').join('، ') : l.join(', '); };
 
 const two = n => String(n).padStart(2, '0');
 export const Fmt = {

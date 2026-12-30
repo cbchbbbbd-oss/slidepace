@@ -132,6 +132,21 @@ export function goalsOf(events, day, facts = {}) {
   S.load = loadOf(S); S.back = ['month', 'week'].find(k => { const p = period(k, S); return today >= p.to && today - p.to <= 2 && all.some(g => g.start <= p.to - (k === 'week' ? 2 : 13)); }) ?? null; return S;
 }
 
+/**
+ * What this week asks of every goal, as it stood on its first morning (or on the day the goal was made), and what of it is done.
+ * A missed day does not make the week smaller, and neither does "not today".
+ */
+export function weekGoals(events, S, facts = {}) {
+  const from = weekOf(S.today, S.weekStart), later = d => num(d) !== null && num(d) >= from, at = new Map(), before = (events ?? []).filter(e => e && !(e.kind === 'did' && !e.of && later(e.day)) && !(e.kind === 'sleep' && later(e.day) && num(e.until) !== null && num(e.until) - num(e.day) <= 1)).map(e => { if (e.kind !== 'step' || !later(e.done)) return e; const { done, ...x } = e; return x; }), out = [];
+  const stood = d => { let x = at.get(d); if (!x) at.set(d, x = goalsOf(before, new Date(d * DAY).toISOString().slice(0, 10), { ...facts, study: (facts.study ?? []).filter(x => num(x.day) < d) })); return x; };
+  for (const g of [...S.on, ...S.later.filter(g => g.until !== null && g.until <= from + 7), ...S.done.filter(g => g.doneOn >= from)]) {
+    let done = 0, of = 0; for (let d = from; d <= S.today; d++) done += g.byDay.get(d) ?? 0; done = tidy(done);
+    if (g.unit === 'weekly') of = g.week?.of ?? g.target ?? 0; else { const p = stood(Math.max(from, Math.min(g.start, S.today))).plan.by.get(g.id); if (p) for (const [d, n] of p.amounts) if (d >= from && d <= from + 6) of += n; of = tidy(of); }
+    if (of > 0 || done > 0) out.push({ g, done, of: of || null, over: of > 0 && done >= of - 1e-6 });
+  }
+  const order = [...S.plan.by.keys()], place = x => order.indexOf(x.g.id) + 1 || 99; return out.sort((a, b) => a.over - b.over || place(a) - place(b) || (a.g.id < b.g.id ? -1 : 1));
+}
+
 /** The way of a goal, for drawing: the line he set himself, and what he has really done, each as [day, amount]. */
 export function courseOf(g) {
   const all = g.end === null ? 0 : awake(g.naps, g.start, g.end), edges = !all || g.whole === null ? [] : [g.start, ...g.naps.flat().filter(d => d > g.start && d <= g.end), g.end + 1], done = []; let n = 0; for (const [d, x] of [...g.byDay].sort((a, b) => a[0] - b[0])) { done.push([d, n]); n += x; done.push([d + 1, n]); }
@@ -537,5 +552,19 @@ export const arabic = {
   "Write it as it comes.": "اكتبه مثل ما يجي في بالك.",
   "The request carries today, your free time, your exams and the goals you have.": "الطلب فيه تاريخ اليوم ووقتك الفاضي واختباراتك وأهدافك الحالية.",
   "at most %@ a day": "بالكثير %@ في اليوم",
-  "sleeps before exams": "ينام قبل الاختبارات"
+  "sleeps before exams": "ينام قبل الاختبارات",
+  "Today's goals": "أهداف اليوم",
+  "This week's goals": "أهداف الأسبوع",
+  "%@ of %@ done": "خلصت %@ من %@",
+  "%@ of %@ studied": "ذاكرت %@ من %@",
+  "Not today": "مو اليوم",
+  "It goes to the other days.": "ينتقل لباقي الأيام.",
+  "“%@” went to the other days.": "«%@» انتقل لباقي الأيام.",
+  "No goal asks for anything today.": "ما عليك شيء من أهدافك اليوم.",
+  "Write down what you want to reach, and its part for each day stands here.": "اكتب وش تبي توصل له، ونصيب كل يوم منه يطلع لك هنا.",
+  "%@ {goal is|goals are} left for today": "باقي لك اليوم %@ {هدف|هدفين|أهداف|هدف}",
+  "and %@ more": "و%@ غيرها",
+  "How much of “%@” today": "كم من «%@» اليوم",
+  "%@ more": "%@ غيرها",
+  "%@ done already": "خلصت %@"
 };

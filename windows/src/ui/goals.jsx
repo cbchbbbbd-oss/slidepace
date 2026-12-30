@@ -1,6 +1,6 @@
 // His goals as a page of a planner: a column for every day with the time he is free on it, a line for every goal with what it asks of that day, and at the end of the line the day on which it is done.
 // The records are the store's (`goalEvents`, `addGoalEvents`); every rule is in model/goals.js and model/goalplan.js. What opens over the page is in goalsheets.jsx.
-import { useApp, Icon, Btn, Round, Menu, useState } from './kit.jsx'; import { t, f, Fmt, clock } from './core.js'; import { Amount, Time, Link, Quiet, Pop, timeText } from './parts.jsx'; import { Head } from './pages.jsx'; import { color, isDone } from '../model/records.js'; import { ms, stamp, fromStamp, uuid } from '../model/time.js'; import { lang, isArabic } from '../model/lang.js';
+import { useApp, Icon, Btn, Round, Menu, useState } from './kit.jsx'; import { t, f, Fmt, clock } from './core.js'; import { Amount, Time, Link, Quiet, Pop, timeText } from './parts.jsx'; import { Head } from './pages.jsx'; import { goalsNow } from './mygoals.js'; import { color, isDone } from '../model/records.js'; import { ms, stamp, fromStamp, uuid } from '../model/time.js'; import { lang, isArabic } from '../model/lang.js';
 import { arabic, goalsOf, penOf, say, amountText, moneyText, shortText, dayText, whereText, lineText, loadLine, todayLine, waysOut, weekdayName } from '../model/goals.js';
 
 for (const [k, v] of Object.entries(arabic)) lang.ar[k] ??= v;
@@ -9,14 +9,9 @@ const DAY = 864e5; export const dayAt = n => new Date(n * DAY).toISOString().sli
 const HUES = { body: '#e0795a', faith: '#5fa777', people: '#d9a441', money: '#8a97a8', self: '#6c9bd1', study: 'var(--accent)' };
 export const hue = (app, g) => g.subject && app.store.subject(g.subject) ? color(app.store.colorIndex(g.subject)) : HUES[g.part] ?? 'var(--accent)', amountOf = (g, n) => g.unit === 'money' ? moneyText(n) : amountText(g.unit, n);
 
-/** What his studying says to the goals: the exams, the hours and lectures of every day, his subjects and the hours his lectures take. */
-export function factsOf(app) {
-  const S = app.store, s = app.settings, days = new Map(), at = (ms, id) => { const day = stamp(ms), k = day + id; let x = days.get(k); if (!x) days.set(k, x = { day, subject: id, hours: 0, lectures: 0 }); return x; }; for (const [h, o] of S.hours) for (const [id, v] of o) at(h, id).hours += v / 3600; for (const p of S.lessons) if (isDone(p) && !p.dropped) at(ms(p.doneAt), p.subjectID).lectures++;
-  return { exams: S.committees.filter(c => c.examDate).map(c => ({ id: c.id, name: c.name, day: stamp(ms(c.examDate)) })), study: [...days.values()], subjects: S.activeSubjects.map(x => ({ id: x.id, name: x.name })), studyHours: () => s.dailyGoalHours, lecture: s.defaultLessonHours, weekStart: s.weekStart };
-}
 /** The goals as they stand, and the way to write something down. */
 export function useGoals() {
-  const app = useApp(), S = app.store, day = stamp(app.now), s = app.settings, k = `${day} ${s.dailyGoalHours} ${s.defaultLessonHours} ${s.weekStart}`, facts = S.once('goalfacts' + k, () => factsOf(app)), G = S.once('goals' + k, () => goalsOf(S.goalEvents, day, facts)), pen = () => penOf(G, clock.now(), uuid);
+  const app = useApp(), S = app.store, { G, day, facts } = goalsNow(app), pen = () => penOf(G, clock.now(), uuid);
   return { app, G, pen, write: make => S.addGoalEvents(make(pen())), asIf: events => goalsOf([...S.goalEvents, ...events], day, facts) };
 }
 
@@ -37,10 +32,15 @@ function FreePanel({ d, G, write, shut, name, own, off, x }) {
 
 const single = g => g.unit === 'weekly' || (g.unit === 'done' && g.target === 1), amountInput = g => g.unit === 'hours' ? { C: Time, to: n => n * 60, from: m => m / 60 } : { C: Amount, to: n => n, from: n => n };
 /** What was done on a day: more of it, or something of it taken back. */
-function DidPanel({ g, d, G, write, shut }) {
+export function DidPanel({ g, d, G, write, shut }) {
   const { C, to, from } = amountInput(g), l = g.dids.filter(x => x.day === d && x.amount > 0), [n, set] = useState(single(g) ? 1 : to(d === G.today && g.tap ? g.tap : g.usual ?? g.tap ?? 1));
   return <form onSubmit={e => { e.preventDefault(); if (n > 0) write(p => say.did(g.id, from(n), p, dayAt(d))); shut(); }}><p class="g-poptitle">{date(d, { weekday: 'long', day: 'numeric', month: 'long' })}</p>{l.map(x => <div class="p-line"><span class="grow num">{single(g) ? t('Done') : amountOf(g, x.amount)}</span><Link onClick={() => write(p => say.undo(g.id, x.id, p))}>{t('Take it back')}</Link></div>)}
     {g.auto && g.subject ? <p class="p-note">{t('It counts by itself from what you study.')}</p> : !(single(g) && l.length) && <><div class="p-line"><span class="grow">{single(g) ? g.name : t('I did')}</span>{!single(g) && <C value={n} onChange={set} auto step={g.unit === 'lectures' ? 0.5 : g.unit === 'hours' ? 15 : 1} max={g.unit === 'hours' ? 960 : 99999} id="didAmount" />}</div><div class="p-acts"><button type="submit" class="p-do" id="didSave">{single(g) ? t('It is done') : t('Write it down')}</button></div></>}</form>;
+}
+/** What today asks of a goal, and one press for it: done, or taken back. */
+export function turnOf(g, G, write) {
+  const next = g.unit === 'done' ? g.steps.find(s => s.done === null) : null, want = g.wants > 0 ? g.wants : 0, did = g.today, over = did > 0 && !want;
+  return { next, want, did, over, auto: g.auto && !!g.subject, single: single(g), tell: () => over ? g.unit === 'done' && !g.said ? write(p => { const s = g.steps.findLast(s => s.done === G.today); return s ? say.tick(g.id, s.id, false, p) : []; }) : g.said && write(p => say.undo(g.id, g.said.id, p)) : write(p => next ? say.tick(g.id, next.id, true, p) : say.did(g.id, g.unit === 'done' ? 1 : g.tap, p)) };
 }
 function Cell({ g, d, G, app, write }) {
   const p = G.plan.by.get(g.id), did = g.byDay.get(d) ?? 0, asleep = g.naps.some(([a, b]) => a <= d && d < b), cls = 'g-cell ' + (d === G.today ? 'now ' : '') + (asleep ? 'nap ' : ''), day = date(d, { weekday: 'long', day: 'numeric', month: 'long' });
@@ -48,7 +48,7 @@ function Cell({ g, d, G, app, write }) {
   const face = did ? single(g) ? <Icon n="check" s={16} w={2.6} /> : <span class="num did">{shortText(g.unit, did)}</span> : <Icon n="plus" s={13} />;
   if (d < G.today) return <div class={cls}><Pop cls={'g-did ' + (did ? 'has' : '')} label={`${g.name}, ${day}`} face={face} id={`did-${g.id}-${G.today - d}`}>{shut => <DidPanel {...{ g, d, G, write, shut }} />}</Pop></div>;
   // today: one press says that it is done, another takes it back
-  const next = g.unit === 'done' ? g.steps.find(s => s.done === null) : null, want = g.wants > 0 ? g.wants : 0, over = did > 0 && !want, auto = g.auto && g.subject, tell = () => over ? g.said && write(p => say.undo(g.id, g.said.id, p)) : write(p => next ? say.tick(g.id, next.id, true, p) : say.did(g.id, g.unit === 'done' ? 1 : g.tap, p));
+  const { next, want, over, auto, tell } = turnOf(g, G, write);
   if (!want && !did) return <div class={cls}>{!asleep && <Pop cls="g-did" label={`${g.name}, ${day}`} face={face} id={`did-${g.id}-0`}>{shut => <DidPanel {...{ g, d, G, write, shut }} />}</Pop>}</div>;
   return <div class={cls}>{auto ? <button type="button" class={'g-tick play ' + (over ? 'on' : '')} title={t('Study')} aria-label={t('Study')} onClick={() => app.open('new', { subject: g.subject })}><Icon n={over ? 'check' : 'play'} s={over ? 13 : 10} w={3} fill={!over} /></button> : <button type="button" class={'g-tick ' + (over ? 'on' : '')} role="checkbox" aria-checked={over} aria-label={next ? next.name : g.name} title={next?.name} onClick={tell} id={'tick-' + g.id}><svg width="13" height="13" viewBox="0 0 13 13"><path d="M2.800 6.900l2.600 2.600 4.900-5.800" /></svg></button>}
     {!single(g) && <Pop cls="g-today" label={`${g.name}, ${day}`} id={`did-${g.id}-0`} face={<b class="num">{shortText(g.unit, want || did)}</b>}>{shut => <DidPanel {...{ g, d, G, write, shut }} />}</Pop>}</div>;
