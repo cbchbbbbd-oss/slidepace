@@ -23,6 +23,26 @@ final class SittingTests: XCTestCase {
         SessionController(subject: path, mode: mode, countdown: minutes.map { $0 * 60 }, parts: parts, store: store, settings: settings, sound: SoundPlayer(), time: time, startTimer: false)
     }
 
+    /// What was jotted down waits as a short list. The records are only read.
+    func testThoughtsWaitToBeTickedOff() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000), id = UUID(uuidString: "ABCDEF01-0000-4000-8000-000000000001")!
+        func sitting(_ id: UUID, days: Double, _ note: String) -> StudySession {
+            StudySession(id: id, subjectID: path.id, subjectName: "Pathology", fileName: "", startedAt: now.addingTimeInterval(-days * 86400 - 3600), endedAt: now.addingTimeInterval(-days * 86400),
+                         activeSeconds: 3600, laps: [], targetSeconds: 0, mode: .stopwatch, note: note)
+        }
+        let all = Thought.all([sitting(id, days: 1, "my note\n11:20 Ask about the biopsy\n11:41 Call home"), sitting(UUID(), days: 20, "10:00 too old"), sitting(UUID(), days: 2, "nothing")], now: now)
+        XCTAssertEqual(all.map(\.id), ["abcdef01.1", "abcdef01.2"], "the same names as on the laptop")
+        XCTAssertEqual(all.map(\.text), ["Ask about the biopsy", "Call home"])
+        let done = Thought.ticked(all, done: "12345678.4", "abcdef01.1", on: true)
+        XCTAssertEqual(done, "abcdef01.1", "what is no longer there is forgotten")
+        XCTAssertEqual(Thought.waiting(all, done: done).map(\.text), ["Call home"])
+        XCTAssertEqual(Thought.ticked(all, done: done, "abcdef01.1", on: false), "")
+    }
+
+    func testAFractionTakesTheFormOfTheRest() {
+        XCTAssertEqual(Lang.agree("2.5 {a|b|c|d}"), "2.5 d"); XCTAssertEqual(Lang.agree("3 {a|b|c|d}"), "3 c"); XCTAssertEqual(Lang.agree("1 {day|days}"), "1 day"); XCTAssertEqual(Lang.agree("1.1 {day|days}"), "1.1 days")
+    }
+
     // MARK: Going over to something else
 
     /// 3 hours chosen, pathology done after 2:41, pharmacology for the rest: the clock never stops, each subject gets its own time, Forest sees 3 hours.

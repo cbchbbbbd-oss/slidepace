@@ -17,6 +17,7 @@ final class AppSettings: ObservableObject {
         static let restMinutes = "restMinutes"
         static let longRestEvery = "longRestEvery"
         static let longRestMinutes = "longRestMinutes"
+        static let thoughtsDone = "thoughtsDone"
         static let rounds = "pomodoroRounds"
         static let roundsGoOn = "pomodoroGoesOn"
         static let ownWays = "ownStudyWays"
@@ -72,7 +73,7 @@ final class AppSettings: ObservableObject {
         static let foldSubjects = "foldSubjects"
         static let alarm = "alarm"
         static let alarmVolume = "alarmVolume"
-        static let all = [sound, repeatSeconds, autoFloat, sessionCard, bellBreaksThrough, countdownMinutes, pomodoroOn, restMinutes, longRestEvery, longRestMinutes, rounds, roundsGoOn, ownWays, sheetKind, paceGoesPast, askAfterMinutes, callBackMinutes, ownReasons, ownerName, reviewOn, reviewHour, readBooks, weekStart, quickMode, keepAwake, webhookURL, webhookSecret, autoSend,
+        static let all = [sound, repeatSeconds, autoFloat, sessionCard, bellBreaksThrough, countdownMinutes, pomodoroOn, restMinutes, longRestEvery, longRestMinutes, thoughtsDone, rounds, roundsGoOn, ownWays, sheetKind, paceGoesPast, askAfterMinutes, callBackMinutes, ownReasons, ownerName, reviewOn, reviewHour, readBooks, weekStart, quickMode, keepAwake, webhookURL, webhookSecret, autoSend,
                           appearance, language, heatColor, dailyGoalHours, forestPush, forestAutoImport,
                           theme, plannedHours, plannedHoursDay, weeklyGoalHours, lessonHours, contentURL,
                           worldOn, worldMotion, worldInSession, worldGrows, worldRests, artStyle, scheduleOn, realmNews, revisionSpeed, shelf,
@@ -96,6 +97,8 @@ final class AppSettings: ObservableObject {
     @Published var restMinutes: Int { didSet { defaults.set(restMinutes, forKey: Key.restMinutes) } }
     /// Every so many rounds a longer break. 0: never.
     @Published var longRestEvery: Int { didSet { defaults.set(longRestEvery, forKey: Key.longRestEvery) } }
+    /// Thoughts written down while studying that are looked after (see Thought).
+    @Published var thoughtsDone: String { didSet { defaults.set(thoughtsDone, forKey: Key.thoughtsDone) } }
     @Published var longRestMinutes: Int { didSet { defaults.set(longRestMinutes, forKey: Key.longRestMinutes) } }
     @Published var rounds: Int { didSet { defaults.set(rounds, forKey: Key.rounds) } }
     @Published var roundsGoOn: Bool { didSet { defaults.set(roundsGoOn, forKey: Key.roundsGoOn) } }
@@ -191,7 +194,7 @@ final class AppSettings: ObservableObject {
     /// Nobody has ever chosen this here: it is as it came.
     func isUntouched(_ key: String) -> Bool { defaults.object(forKey: key) == nil }
     /// Settings that came with version 5.4.
-    static let later = [Key.streakKind, Key.streakMinutes, Key.streakSlides, Key.streakRest, Key.longRestEvery, Key.longRestMinutes, Key.heatSpan, Key.heatSubject, Key.heatTint, Key.heatPlace, Key.heatFrom, Key.heatTo, Key.prayerOn, Key.prayerEarly]
+    static let later = [Key.streakKind, Key.streakMinutes, Key.streakSlides, Key.streakRest, Key.longRestEvery, Key.longRestMinutes, Key.thoughtsDone, Key.heatSpan, Key.heatSubject, Key.heatTint, Key.heatPlace, Key.heatFrom, Key.heatTo, Key.prayerOn, Key.prayerEarly]
     /// Hours to study this week (the weekly challenge).
     @Published var weeklyGoalHours: Int { didSet { defaults.set(weeklyGoalHours, forKey: Key.weeklyGoalHours) } }
     /// Hours a lesson / PDF takes before the app has learned your pace.
@@ -215,6 +218,7 @@ final class AppSettings: ObservableObject {
         pomodoroOn = defaults.bool(forKey: Key.pomodoroOn)
         restMinutes = Pomodoro.clampRest(defaults.object(forKey: Key.restMinutes) as? Int ?? 20)
         longRestEvery = defaults.object(forKey: Key.longRestEvery) as? Int ?? 0
+        thoughtsDone = defaults.string(forKey: Key.thoughtsDone) ?? ""
         longRestMinutes = defaults.object(forKey: Key.longRestMinutes) as? Int ?? 30
         rounds = Pomodoro.clampRounds(defaults.object(forKey: Key.rounds) as? Int ?? 4)
         roundsGoOn = defaults.object(forKey: Key.roundsGoOn) as? Bool ?? true

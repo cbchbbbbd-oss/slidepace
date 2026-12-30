@@ -31,10 +31,6 @@ enum GoalText {
     }
 
     static func amount(_ unit: GoalUnit, _ n: Double) -> String {
-        if Lang.isArabic && n != n.rounded() && (unit == .pages || unit == .lectures) {
-            // Choose the noun before inserting a fraction. The last digit alone is not the count.
-            return String(format: Lang.agree(Lang.t(unit == .pages ? "%@ pages" : "%@ lectures")), number(n))
-        }
         switch unit {
         case .pages: return Lang.f("%@ pages", number(n))
         case .lectures: return Lang.f("%@ lectures", number(n))
@@ -89,6 +85,8 @@ struct TodayGoals: View {
             let facts = store.goalFacts(settings)
             let goals = Goals(store.goalEvents, today: today, facts: facts, trial: true)
             let moved = goals.later.filter { $0.until == today + 1 && $0.sleeps.contains { $0.lowerBound == today } }
+            // in the evening, one press takes everything that is still open
+            let left = Calendar.current.component(.hour, from: clock.now) >= 20 ? goals.daily.filter { $0.wants > 0 } : []
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
                     NavigationLink { GoalsView(onStart: onStart) } label: {
@@ -109,6 +107,13 @@ struct TodayGoals: View {
                 ForEach(goals.daily) { g in
                     Divider().padding(.leading, 50)
                     row(g, today)
+                }
+                if left.count > 1 {
+                    HStack {
+                        Text("What is left today can go to the other days.").font(.subheadline).foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Move them") { for g in left { store.sayGoal(g.skip(today)) } }.frame(minHeight: 44).accessibilityIdentifier("moveLeft")
+                    }
                 }
                 ForEach(moved) { g in
                     HStack {
@@ -159,6 +164,48 @@ struct TodayGoals: View {
             }
         }
         .accessibilityIdentifier("today-" + g.id)
+    }
+}
+
+/// What came to your mind while you studied and could wait. Not there at all when nothing waits; one press ticks a line off, and it can be taken back until the page is left.
+struct LaterCard: View {
+    @EnvironmentObject private var store: Store
+    @EnvironmentObject private var settings: AppSettings
+    @ObservedObject private var clock = MinuteClock.shared
+    @State private var just: Set<String> = []
+
+    var body: some View {
+        let all = Thought.all(store.sittings, now: clock.now), done = Thought.done(settings.thoughtsDone)
+        let rows = Array(all.filter { !done.contains($0.id) || just.contains($0.id) }.prefix(Thought.most))
+        if !rows.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Thoughts for later").font(.title3.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                ForEach(rows) { x in
+                    let on = done.contains(x.id)
+                    if x.id != rows.first?.id { Divider().padding(.leading, 50) }
+                    Button {
+                        if !on { just.insert(x.id) }
+                        settings.thoughtsDone = Thought.ticked(all, done: settings.thoughtsDone, x.id, on: !on)
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.title2).frame(width: 44, height: 44)
+                                .foregroundStyle(store.subject(x.subject).map { Palette.color($0.colorIndex) } ?? Color.accentColor)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(verbatim: x.text).foregroundStyle(on ? .secondary : .primary)
+                                Text(verbatim: Calendar.current.isDate(x.at, inSameDayAs: clock.now) ? Lang.t("Today") : x.at.formatted(.dateTime.weekday(.wide).locale(Lang.locale)))
+                                    .font(.footnote).foregroundStyle(.secondary)
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : []).accessibilityIdentifier("thought-" + x.id)
+                }
+            }
+            .padding(.horizontal, 16).padding(.vertical, 8)
+            .background(CardBackground())
+            .accessibilityIdentifier("thoughtsCard")
+        }
     }
 }
 

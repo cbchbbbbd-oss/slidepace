@@ -42,7 +42,9 @@ enum Lang {
             while end > head.startIndex, head[head.index(before: end)] == " " { end = head.index(before: end) }
             var start = end
             while start > head.startIndex, head[head.index(before: start)].isNumber { start = head.index(before: start) }
-            let n = Int(head[start..<end]) ?? 0
+            // the digits after a point are no count of their own: 2.5 takes the form of "the rest"
+            let part = start > head.startIndex && ".\u{066B}".contains(head[head.index(before: start)]) && head[..<head.index(before: start)].last?.isNumber == true
+            let n = part ? 0 : Int(head[start..<end]) ?? 0
             if forms.count == 4 {
                 out += n == 1 || n == 2 ? String(head[..<start]) + forms[n - 1] : head + forms[(3...10).contains(n % 100) ? 2 : 3]
             } else {

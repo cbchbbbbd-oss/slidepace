@@ -104,7 +104,7 @@ extension AppSettings {
     /// What came with version 5.4 (in a dictionary of its own: one long one takes the compiler too much time).
     private var laterValues: [String: String] {
         [Key.streakKind: streakKind.rawValue, Key.streakMinutes: String(streakMinutes), Key.streakSlides: String(streakSlides), Key.streakRest: streakRest,
-         Key.longRestEvery: String(longRestEvery), Key.longRestMinutes: String(longRestMinutes),
+         Key.longRestEvery: String(longRestEvery), Key.longRestMinutes: String(longRestMinutes), Key.thoughtsDone: thoughtsDone,
          Key.heatSpan: heatSpan.rawValue, Key.heatSubject: heatSubject, Key.heatTint: heatBySubject ? "subject" : "theme", Key.heatPlace: heatOutside ? "outside" : "inside", Key.heatFrom: heatFrom, Key.heatTo: heatTo,
          Key.prayerOn: prayerOn ? "1" : "0", Key.prayerEarly: String(prayerEarly), Key.alarm: alarm.rawValue, Key.alarmVolume: String(alarmVolume)]
     }
@@ -115,6 +115,7 @@ extension AppSettings {
         if let n = v[Key.streakSlides].flatMap(Int.init), n > 0 { streakSlides = n }
         if let n = v[Key.longRestEvery].flatMap(Int.init), Pomodoro.everys.contains(n) { longRestEvery = n }
         if let n = v[Key.longRestMinutes].flatMap(Int.init), (5...120).contains(n) { longRestMinutes = n }
+        if let s = v[Key.thoughtsDone] { thoughtsDone = Thought.done(s).sorted().joined(separator: ",") }
         if let s = v[Key.streakRest] { streakRest = StreakRule.restDays(s).map(String.init).joined(separator: ",") }
         if let k = v[Key.heatSpan].flatMap(HeatSpan.init(rawValue:)) { heatSpan = k }
         if let s = v[Key.heatSubject] { heatSubject = s }

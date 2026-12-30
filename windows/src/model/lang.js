@@ -12,7 +12,7 @@ export function f(k, ...a) {
 export function agree(s) {
   let out = '', rest = s, m;
   while ((m = /\{([^}]*)\}/.exec(rest))) {
-    const head = rest.slice(0, m.index), forms = m[1].split('|'), q = /(\d*)( *)$/.exec(head), n = +(q[1] || 0); rest = rest.slice(m.index + m[0].length);
+    const head = rest.slice(0, m.index), forms = m[1].split('|'), q = /([\d.٫]*)( *)$/.exec(head), n = /^\d+$/.test(q[1]) ? +q[1] : 0; rest = rest.slice(m.index + m[0].length);
     if (forms.length === 4) out += n === 1 || n === 2 ? head.slice(0, head.length - q[0].length) + forms[n - 1] : head + forms[n % 100 >= 3 && n % 100 <= 10 ? 2 : 3];
     else out += head + (n === 1 ? forms[0] : forms[forms.length - 1]);
   }

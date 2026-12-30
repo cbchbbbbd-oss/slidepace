@@ -359,6 +359,7 @@ struct HomeView: View {
             ChallengesPanel(onStartLesson: startLesson)
         }
         .background(CardBackground())
+        LaterCard()
         if !content.activeChallenges().isEmpty { SpecialChallengesCard() }
     }
 

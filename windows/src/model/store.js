@@ -2,7 +2,7 @@
 import { clock, ms, iso, dayOf, hourOf, day, week, stamp, inside, uuid, DAY } from './time.js';
 import { wake, start, end, spread, shares, share, withWords, fileNames, same, low, sum, has, slides, clampTarget, clean, newSubject, GENERAL, GENERAL_NAME, knowsStops } from './records.js';
 import { PaceModel } from './pace.js';
-import { t, f, Fmt } from './lang.js';
+import { t, f, Fmt } from './lang.js'; import { thoughts } from './thoughts.js';
 
 export class Store {
   /** disk: { append(text), save(text), live(text|null) } */
@@ -110,6 +110,8 @@ export class Store {
 
   // MARK: counting
 
+  /** What he wrote down while studying, to look after later. */
+  thoughts(now) { return this.once('thoughts' + dayOf(now), () => thoughts(this.sittings, now)); }
   /** The sittings, each with what he said about it later. A remark is no sitting of its own. */
   get sittings() { return this.once('sittings', () => withWords(this.sessions)); }
   within(r) { return r ? this.sittings.filter(s => inside(r, s._s)) : this.sittings; }

@@ -1,5 +1,5 @@
 // The first page: today, what is waiting, and everything at a glance.
-import { useApp, Icon, Art, Btn, Round, Step, Menu, Tile, Bar, Big, useState, useMemo, useRef, useLayoutEffect } from './kit.jsx'; import { t, f, Fmt, line } from './core.js'; import { StartPanel } from './start.jsx'; import { DayCard, WeekCard } from './today.jsx'; import { HeatCard } from './heatcard.jsx'; import { flameOf, todayText } from './streak.jsx'; import { color, isDone, GENERAL } from '../model/records.js';
+import { useApp, Icon, Art, Btn, Round, Step, Menu, Tile, Bar, Big, useState, useMemo, useRef, useLayoutEffect } from './kit.jsx'; import { t, f, Fmt, line } from './core.js'; import { StartPanel } from './start.jsx'; import { DayCard, LaterCard, WeekCard } from './today.jsx'; import { HeatCard } from './heatcard.jsx'; import { flameOf, todayText } from './streak.jsx'; import { color, isDone, GENERAL } from '../model/records.js';
 import { stamp, fromStamp, dayOf, addDays, week, hour, DAY, ms } from '../model/time.js'; import { book, nameOf, clothOf, monthOf, chapterName, chapters, tale } from './books.js'; import { isArabic, locale } from '../model/lang.js';
 
 const P = (cx, cy, r, a) => [cx + r * Math.sin(a), cy - r * Math.cos(a)], arc = (r, a, b, w) => { const [x0, y0] = P(150, 150, r, a), [x1, y1] = P(150, 150, r, b), l = b - a > Math.PI ? 1 : 0, q = r - w, [x2, y2] = P(150, 150, q, b), [x3, y3] = P(150, 150, q, a); return `M${x0} ${y0}A${r} ${r} 0 ${l} 1 ${x1} ${y1}L${x2} ${y2}A${q} ${q} 0 ${l} 0 ${x3} ${y3}Z`; };
@@ -77,12 +77,12 @@ export function Home() {
       <button type="button" class="stat press row" style="gap:10px" onClick={() => app.open('streak')} id="streak" title={todayText(S, app.now)}><span style="position:relative;width:44px;height:44px;display:grid;place-items:center;flex:none"><svg viewBox="0 0 44 44" width="44" height="44" style="position:absolute;inset:0"><circle cx="22" cy="22" r="20" fill="none" stroke="var(--soft2)" stroke-width="3" />{still.share > 0.01 && <circle cx="22" cy="22" r="20" fill="none" stroke={still.done ? 'var(--ok)' : '#ffa24d'} stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray={`${still.share * 100} 200`} transform="rotate(-90 22 22)" />}</svg><Art name={flameOf(streak)} s={28} style={{ filter: streak ? undefined : 'grayscale(1)', opacity: streak ? 1 : 0.5 }} /></span><span><b class="num">{f('%@ {day|days}', Fmt.num(streak))}</b><span class="xs sec">{t('Streak')}</span></span></button></div>
     <div class="today"><DayClock app={app} /><StartPanel /></div>
     {shares.length > 0 && <div class="wrap" style="margin-top:-6px">{shares.map(s => <span class="chip" style="background:var(--glass)"><i style={{ width: 9, height: 9, borderRadius: 5, background: color(s.colorIndex) }} />{s.name}<b class="num">{Fmt.duration(s.seconds)}</b></span>)}</div>}
-    {one && <><DayCard /><WeekCard /></>}
+    {one && <><DayCard /><LaterCard /><WeekCard /></>}
     <Lectures app={app} />
     {app.settings.heatSpan === 'year' && !app.settings.heatSubject && app.settings.heatTint !== 'subject'
       ? <div id="heatCard" data-span="year" style="display:grid"><button type="button" class="card" onClick={() => app.go('heat')} id="heatmap"><div class="row" style="margin-bottom:12px"><h2 class="h grow">{t('Your year')}</h2><span class="s sec">{f('%@ in total', Fmt.duration(app.store.seconds()))}</span><Icon n="right" s={16} style={{ opacity: 0.5, marginInlineStart: 8 }} /></div><Heatmap app={app} /></button></div>
       : <HeatCard app={app} />}</div>
     {!B && library}{C ? tail('c', <Cups app={app} />) : null}
-  </div><div class="col"><div class="col" style="gap:20px" data-b="right">{!one && <><DayCard /><WeekCard /></>}<Special app={app} /><Subjects app={app} /></div>{B && library}{!C && (one ? <Cups app={app} /> : tail('c', <Cups app={app} />))}</div></div></div>;
+  </div><div class="col"><div class="col" style="gap:20px" data-b="right">{!one && <><DayCard /><LaterCard /><WeekCard /></>}<Special app={app} /><Subjects app={app} /></div>{B && library}{!C && (one ? <Cups app={app} /> : tail('c', <Cups app={app} />))}</div></div></div>;
 }
 export { GENERAL, ms, locale, monthOf };
