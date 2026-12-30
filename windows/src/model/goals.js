@@ -141,8 +141,8 @@ function loadOf(S) {
   const l = S.on.filter(g => g.hours > 0), H = Math.min(370, Math.max(7, ...l.map(g => (g.end ?? 0) - S.today + 1))), off = new Set(S.offs), at = (g, i) => { const d = S.today + i; return (g.end === null || d <= g.end || (g.end < S.today && i < 14)) && !asleep(g.naps, d) ? g.hours : 0; }, week = (g, i) => { let n = 0; for (let k = i; k < i + 7; k++) n += at(g, k); return n; }, now = sum(l, g => at(g, 0));
   for (let i = 0; i + 7 <= H; i++) {
     let days = 0; for (let k = i; k < i + 7; k++) if (!off.has(S.today + k)) days++; if (!days) continue; const need = sum(l, g => week(g, i)) / days; if (need <= S.free * 1.05 + 1e-9) continue;
-    // studying waits last of all; of the rest the one that has the most time left
-    const wait = l.filter(g => week(g, i) > 0).map(g => ({ g, n: week(g, i) / days, study: g.subject || g.part === 'study' ? 1 : 0 })).sort((a, b) => a.study - b.study || (b.g.end ?? Infinity) - (a.g.end ?? Infinity) || b.n - a.n || (a.g.id < b.g.id ? -1 : 1)); return { need, now, free: S.free, from: S.today + i, wait: (wait.find(x => need - x.n <= S.free * 1.05) ?? wait[0]).g };
+    // studying waits last of all; of the rest the one that has the most time left, if it alone makes room, or at least a good part of it
+    const wait = l.filter(g => week(g, i) > 0).map(g => ({ g, n: week(g, i) / days, study: g.subject || g.part === 'study' ? 1 : 0 })).sort((a, b) => a.study - b.study || (b.g.end ?? Infinity) - (a.g.end ?? Infinity) || b.n - a.n || (a.g.id < b.g.id ? -1 : 1)); return { need, now, free: S.free, from: S.today + i, wait: (wait.find(x => need - x.n <= S.free * 1.05) ?? wait.find(x => x.n >= (need - S.free) / 4) ?? wait[0]).g };
   } return { need: null, now, free: S.free, from: null, wait: null };
 }
 
