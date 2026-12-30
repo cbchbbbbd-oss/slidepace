@@ -56,6 +56,7 @@ export const WORKS = {
   treb: { n: ['Great catapult', 'منجنيق كبير'], h: 10, g: { planks: 25, iron: 5 }, many: 4, d: ['Throws at the walls as long as you study.', 'يرمي على السور طول ما أنت تذاكر.'] },
   ram: { n: ['Battering ram', 'كبش النطح'], h: 6, g: { planks: 14, iron: 6 }, d: ['For the gate, on the day of the storm.', 'للبوابة، يوم الاقتحام.'] },
   tower: { n: ['Siege tower', 'برج الحصار'], h: 14, g: { planks: 45, hides: 6 }, d: ['Your men step onto the wall instead of climbing it.', 'رجالك يخطون على السور بدل ما يتسلقونه.'] },
+  fire: { v: 2, s: 'olives', n: ['Pots of fire', 'جرار النار'], h: 5, g: { oil: 8, pottery: 6 }, d: ['The catapults throw fire: bread burns, and nobody stays on the wall. But you will rule over the ashes.', 'المنجنيق يرمي نار: خبزهم يحترق ومحد يوقف على السور. بس الرماد اللي يبقى أنت اللي بتحكمه.'] },
   mine: { n: ['Tunnel', 'نفق'], h: 22, g: { wood: 40, tools: 6 }, d: ['Under the wall, quietly. One day a piece of it is simply gone.', 'من تحت السور وبهدوء. وفجأة قطعة منه تختفي.'] },
 };
 /** The stores of a besieged place in hours of study, by its size: a castle holds out for days, a capital for seven days and nights. */

@@ -1,5 +1,5 @@
 // All words of the game, English and Arabic side by side.
-import { SEAWORDS } from './seawords.js';
+import { SEAWORDS } from './seawords.js'; import { SIEGEWORDS } from './siegewords.js';
 export let AR = false; export const setLang = l => { AR = l === 'ar'; document.documentElement.lang = AR ? 'ar' : 'en'; document.documentElement.dir = AR ? 'rtl' : 'ltr'; };
 /** A name out of the catalogue: [English, Arabic]. */
 export const nm = l => l ? l[AR ? 1 : 0] : '';
@@ -86,7 +86,7 @@ const W = {
 };
 /** One, a few, many: {0:house|houses|houses}. In Arabic a few are 2 to 10, and from 11 on the single word comes back. */
 const form = (v, l) => { const n = parseFloat(String(v ?? '').replace(/[^\d.]/g, '')) || 0, k = n % 100; return n === 1 ? l[0] : !AR || n === 0 || n === 2 || (k >= 3 && k <= 10) ? l[1] : l[2]; };
-Object.assign(W, SEAWORDS); export const t = (k, ...a) => { const e = W[k]; if (!e) return k; return e[AR ? 1 : 0].replace(/\{(\d):([^}]*)\}/g, (_, i, o) => form(a[i], o.split('|'))).replace(/\{(\d)\}/g, (_, i) => a[i] ?? ''); }, has = k => k in W;
+Object.assign(W, SEAWORDS, SIEGEWORDS); export const t = (k, ...a) => { const e = W[k]; if (!e) return k; return e[AR ? 1 : 0].replace(/\{(\d):([^}]*)\}/g, (_, i, o) => form(a[i], o.split('|'))).replace(/\{(\d)\}/g, (_, i) => a[i] ?? ''); }, has = k => k in W;
 /** Towns the caravans come from. */
 export const TOWNS = { Fas: ['Fez', 'فاس'], Damas: ['Damascus', 'دمشق'], Venezia: ['Venice', 'البندقية'], Tunis: ['Tunis', 'تونس'], Basra: ['Basra', 'البصرة'], Samarqand: ['Samarkand', 'سمرقند'], Zanzibar: ['Zanzibar', 'زنجبار'], Qurtuba: ['Cordoba', 'قرطبة'] };
 /** The enemies: everything that keeps him from studying. */

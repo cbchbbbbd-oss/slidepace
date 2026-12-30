@@ -2,7 +2,7 @@
 // Every event is a new kind, so that an older version of the kingdom on the other device passes over it and goes on as before.
 import { SHIPS, REFIT, REFITC, PORTS, STATES, KIN, TALKS, WORKS, STORES, RATION, ISLES, capitalOf } from './seas.js';
 import { GOODS, CITIES, REGIONS, TROOPS } from './catalog.js';
-import { HOUR, clamp, sum, luck, knows, totals, rank, threat, coins, note, spend, settle, fall, strength, chance, hoursOf, worth, camp, take, stock, foodIn } from './rules.js'; import { kit, orders, stance, sailWay, leave, fought, pioneers, schemes, screened } from './army.js'; import { boon } from './tribes.js'; import { wives, FOUR } from './house.js';
+import { HOUR, clamp, sum, luck, knows, totals, rank, threat, coins, note, spend, settle, fall, strength, chance, hoursOf, worth, camp, take, stock, foodIn } from './rules.js'; import { kit, orders, stance, sailWay, leave, fought, pioneers, schemes, screened } from './army.js'; import { boon } from './tribes.js'; import { wives, FOUR } from './house.js'; import { isNew, pressed, shooting, wordKept } from './parley.js';
 
 const STATE = Object.keys(STATES), per = m => m / 60;
 /** How the sea begins: nothing built, three neighbours who do not like him much. */
@@ -77,7 +77,7 @@ export const grip = (S, q) => { const r = REGIONS[q.region], s = q.siege; let k 
 /** What stands between him and the gate on the day of the storm: 0 = nothing. */
 export const cover = s => clamp((s?.walls ?? 100) / 100 - (s?.works.ram === true ? 0.15 : 0) - (s?.works.tower === true ? 0.25 : 0) - (s?.plans?.path === true ? 0.2 : 0), 0, 1);
 /** A storm, thought through before anybody runs: strength against strength, how likely, and which part of the men will not get up again. */
-export function storm(S, q) { const f = camp(S, q.region), r = REGIONS[q.region], men = menOf(S, q), X = orders(S, q, men), a = strength(S, men, q.region) * (q.isle && hungry(S, q.isle) ? 0.7 : 1) * (X?.k ?? 1), w = (q.siege ? cover(q.siege) : r.v.lv >= 4 ? 1 : 0) * (X?.half ? 0.5 : 1), p = Math.round((f?.power ?? 0) * (1 + (r.v.lv >= 6 ? 1.1 : r.v.lv >= 4 ? 0.8 : 0) * w)), won = a / Math.max(1, p); return { a: Math.round(a), p, c: chance(a, p), loss: clamp(0.42 * won ** -1.3 * (0.75 + 0.9 * w) * (X?.loss ?? 1), 0.04, 0.95), wall: w }; }
+export function storm(S, q) { const B = shooting(q), f = camp(S, q.region), r = REGIONS[q.region], men = menOf(S, q), X = orders(S, q, men), a = strength(S, men, q.region) * (q.isle && hungry(S, q.isle) ? 0.7 : 1) * (X?.k ?? 1), w = (q.siege ? cover(q.siege) : r.v.lv >= 4 ? 1 : 0) * (X?.half ? 0.5 : 1), p = Math.round((f?.power ?? 0) * (1 + (r.v.lv >= 6 ? 1.1 : r.v.lv >= 4 ? 0.8 : 0) * w) * (1 + 0.18 * B)), won = a / Math.max(1, p); return { a: Math.round(a), p, c: chance(a, p), loss: clamp(0.42 * won ** -1.3 * (0.75 + 0.9 * w) * (X?.loss ?? 1) * (1 + 0.35 * B), 0.04, 0.95), wall: w, bows: B }; }
 /** Soldiers eat so much in an hour of study. */
 export const ration = S => RATION * (boon(S, 'ramla') ? 0.75 : 1);
 export const hungry = (S, isle) => (S.sea.camps[isle]?.food ?? 0) <= 0;
@@ -86,6 +86,9 @@ export const starveIn = (S, q) => q.siege.food / Math.max(0.05, grip(S, q));
 /** Hours the men over there can still eat. */
 export const lasts = (S, isle) => { const n = sum(S.people.values(), p => p.isle === isle ? 1 : 0); return n ? (S.sea.camps[isle]?.food ?? 0) / (n * ration(S)) : Infinity; };
 const loseSome = (S, men, key, share) => { const l = men.filter(p => luck(key, p.id) < share); return l.length ? fall(S, l, key + 'x', 1) : { dead: [], sore: 0 }; };
+/** A quarter of an hour of study: the newer kind of siege goes on in whole steps of this, so that it comes out the same however the study was counted. */
+const STEP = 0.25;
+function steps(S, q, h) { const s = q.siege; if (!isNew(s)) return besiege(S, q, h); s.rest = (s.rest ?? 0) + h; while (s.rest > STEP - 1e-6 && q.siege === s && !q.back) { s.rest -= STEP; besiege(S, q, STEP); } }
 function besiege(S, q, h) {
   const s = q.siege, r = REGIONS[q.region], L = S.regions.get(q.region), men = menOf(S, q); if (!men.length || !camp(S, q.region)) { q.siege = null; return; } const was = s.h, quick = pioneers(S, men), screen = screened(S, q, men); s.h += h; if (s.plans) schemes(S, q, h);
   for (const [k, w] of Object.entries(s.works)) { if (w === true || typeof w !== 'object') continue; w.done += h * 60 * (knows(S, 'siegecraft') ? 1.3 : 1) * quick; if (w.done >= w.need) { if (k === 'treb') { s.engines++; delete s.works.treb; } else s.works[k] = true; if (k === 'mine') s.walls = Math.max(0, s.walls - 38); note(S, 'work', k, q.region); } }
@@ -94,20 +97,21 @@ function besiege(S, q, h) {
   for (let d = Math.floor(was / 24) + 1; d <= Math.floor(s.h / 24); d++) { const key = q.id + 's' + d; if (luck(key, 'out') < 0.42 && s.food > 0) { const a = strength(S, menOf(S, q), q.region), won = a * (0.8 + 0.4 * luck(key, 'day')) > L.p * 0.6, x = loseSome(S, menOf(S, q), key, (won ? 0.04 : 0.13) * (screen ? 0.6 : 1)); if (won) L.p = Math.round(L.p * 0.94); else if (!screen) { const w = Object.keys(s.works).find(k => typeof s.works[k] === 'object'); if (w) s.works[w].done *= 0.4; else if (s.engines) s.engines--; } note(S, won ? 'sortieheld' : 'sortie', q.region, x.dead.length); } else if (!boon(S, 'qasab') && luck(key, 'ill') < (knows(S, 'healing') ? 0.12 : 0.3)) { const x = loseSome(S, menOf(S, q), key + 'i', 0.07); if (x.dead.length + x.sore) note(S, 'ill', q.region, x.dead.length); } }
   if (r.capital && !s.relief && s.h > 40 && !blocked(S, q.region) && r.port) { s.relief = 1; s.food = Math.min(s.food0, s.food + s.food0 * 0.25); note(S, 'relief', q.region); }
   if (had > s.food0 * 0.3 && s.food <= s.food0 * 0.3) note(S, 'thin', q.region);
+  if (isNew(s)) pressed(S, q, h, was);
   if (s.food <= 0) { take(S, q, L, { yielded: 1 }); }
 }
 
 // MARK: everything that moves while he studies
 /** m minutes of study: ships grow in the yard, sails come nearer, envoys speak, a ring tightens. */
 export function voyage(S, m, W) {
-  const E = S.sea; if (!E.ships.size && !STATE.some(k => E.states[k].on || E.states[k].talk)) return; const h = per(m);
+  const E = S.sea; if (!E.ships.size && !STATE.some(k => E.states[k].on || E.states[k].talk) && !S.trips.some(q => isNew(q.siege))) return; const h = per(m);
   const l = inYard(S).slice(0, Math.max(0, slips(S))); for (const q of l) { q.site.done += m; if (q.site.done >= q.site.need - 1e-6) { const s = q.site; q.site = null; if (s.up) q.lv++; if (s.mend) q.hurt = 0; note(S, s.up ? 'refitted' : s.mend ? 'mended' : 'launched', q.kind, q.id); } }
   const k = routeOn(S); if (k) { const x = E.states[k]; x.done += m; if (x.done >= x.need - 1e-6) { x.open = S.h; x.on = false; for (const id of Object.keys(ISLES[k])) S.regions.set(id, found(S, id)); S.sum = null; note(S, 'charted', k); } }
   for (const k of STATE) { const x = E.states[k], q = x.talk; if (!q) continue; q.done += m; if (q.done >= q.need - 1e-6) { x.talk = null; answered(S, k, q); } }
   // armies on an island: food first, then the ways and the sieges
   const over = {}; if (STATE.some(k => E.camps[k])) for (const p of S.people.values()) if (p.isle) over[p.isle] = (over[p.isle] ?? 0) + 1;
   for (const isle of STATE) { const n = over[isle]; if (!n) continue; const c = E.camps[isle] ??= { food: 0, h: 0 }, own = sum(Object.keys(ISLES[isle]), id => S.regions.get(id)?.own ? 0.5 + (ISLES[isle][id].food ?? 0) * 4 : 0); c.food = Math.max(0, c.food + (own - n * ration(S)) * h); if (c.food <= 0) { c.h += h; while (c.h >= 12) { c.h -= 12; const men = [...S.people.values()].filter(p => p.isle === isle), x = loseSome(S, men, isle + S.h + 'hunger' + Math.round(c.h * 10), 0.09); note(S, 'starving', isle, x.dead.length); } } else c.h = 0; }
-  for (const q of S.trips.slice()) if (q.siege && !q.back) besiege(S, q, h);
+  for (const q of S.trips.slice()) if (q.siege && !q.back) steps(S, q, h);
   for (const t of E.trips.slice()) { t.done += m; if (t.done < t.need) continue; const over = t.done - t.need; if (t.back) { E.trips.splice(E.trips.indexOf(t), 1); landAt(S, t); } else { arrive(S, t, W); if (t.back) t.done = Math.min(over, t.need - 1); } }
 }
 /** A land over there as it is found: like `place` at home. */
@@ -174,8 +178,8 @@ export const SEA = {
   breaks(S, e) { if (S.sea.states[e.state] && !S.sea.states[e.state].fallen) betray(S, e.state); },
   reply(S, e) { const a = S.sea.letters.get(e.id); if (!a || a.done) return; a.done = e.how; const x = S.sea.states[a.state], yes = e.how === 'yes'; if (a.k === 'tribute') { if (yes) { spend(S, { c: a.c }); S.spent -= a.c; x.truce = Math.max(x.truce, now(S) + 12 * 24 * HOUR); feel(S, a.state, 4); } else { feel(S, a.state, -6); S.mood = clamp(S.mood + 2, 5, 100); } } else if (a.k === 'offer') { if (yes) { x.truce = Math.max(x.truce, now(S) + 20 * 24 * HOUR); feel(S, a.state, 10); } else feel(S, a.state, -5); } else if (a.k === 'present') { S.purse += a.c; feel(S, a.state, 3); } else if (yes) { spend(S, { c: a.c }); S.spent -= a.c; feel(S, a.state, 16); } else feel(S, a.state, -9); },
   /** The army that lies before a place digs in instead of running at it. */
-  siege(S, e) { const q = S.trips.find(x => x.id === e.trip && x.there !== undefined && !x.back); if (!q || q.siege || !camp(S, q.region)) return; const n = STORES[Math.min(7, S.regions.get(q.region).lv)] * (0.9 + 0.2 * luck(q.id, 'stores')); q.siege = { h: 0, food: n, food0: n, walls: 100, engines: 0, works: {}, relief: 0 }; note(S, 'siege', q.region); },
-  works(S, e) { const q = S.trips.find(x => x.id === e.trip && x.siege && !x.back), w = WORKS[e.kind]; if (!q || !w || q.siege.works[e.kind]) return; if (w.many && q.siege.engines >= w.many) return; spend(S, e); q.siege.works[e.kind] = { need: w.h * 60, done: 0 }; },
+  siege(S, e) { const q = S.trips.find(x => x.id === e.trip && x.there !== undefined && !x.back); if (!q || q.siege || !camp(S, q.region)) return; const n = STORES[Math.min(7, S.regions.get(q.region).lv)] * (0.9 + 0.2 * luck(q.id, 'stores')); q.siege = { h: 0, food: n, food0: n, walls: 100, engines: 0, works: {}, relief: 0, ...(e.v === 2 ? { v: 2, bows: 1, burnt: 0, env: 0, next: 8 } : {}) }; wordKept(S, q.region); note(S, 'siege', q.region); },
+  works(S, e) { const q = S.trips.find(x => x.id === e.trip && x.siege && !x.back), w = WORKS[e.kind]; if (!q || !w || q.siege.works[e.kind] || (w.v === 2 && !isNew(q.siege))) return; if (w.many && q.siege.engines >= w.many) return; spend(S, e); q.siege.works[e.kind] = { need: w.h * 60, done: 0 }; },
   /** The gate is open: the hand of a king, or of a robber. Said once, within two days, and heard on every island. */
   treat(S, e) { const L = S.regions.get(e.region), r = REGIONS[e.region]; if (!canTreat(S, e.region)) return; L.treat = e.how; if (e.how === 'spare') { spend(S, e); S.spent -= e.c ?? 0; L.loyal = Math.max(L.loyal, 80); S.mood = clamp(S.mood + 4, 5, 100); for (const k of STATE) if (!S.sea.states[k].fallen) feel(S, k, k === r.isle ? 12 : 6); } else { S.purse += spoils(S, e.region); L.loyal = Math.min(L.loyal, 16); L.folk = Math.max(3, Math.round(L.folk * 0.7)); S.mood = clamp(S.mood - 6, 5, 100); for (const k of STATE) if (!S.sea.states[k].fallen) feel(S, k, k === r.isle ? -20 : -10); } note(S, e.how === 'spare' ? 'spared' : 'sacked', e.region); },
   /** Come out with your swords and your flag, and nobody is harmed. Whoever is hungry says yes. */
