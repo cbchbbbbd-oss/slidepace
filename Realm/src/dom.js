@@ -25,6 +25,12 @@ export const im = (n, cls = '') => h('img' + (cls ? '.' + cls : ''), { src: pic(
 /** The face of somebody from the council, or of an enemy. */
 export const face = (who, cls = 'f') => h('img.' + cls, { src: art.has('f-' + who) ? base2 + 'f-' + who + '.webp' : base + 'pics/' + ({ idris: 'p-merchant', tariq: 'p-sword', maryam: 'p-herder', zahra: 'p-weaver', ilyas: 'p-scholar', layth: 'p-scout', nura: 'p-merchant', juhayna: 'p-juhayna', later: 'p-player', noise: 'p-knight', whisper: 'p-hunter', night: 'p-weaver', fog: 'p-healer' }[who] ?? 'p-villager') + '.webp', alt: '' });
 export const house = (kind, level, most) => kind === 'manor' ? house('palace', Math.min(level, most) + 1, 9) : `url("${base}pics/b-${kind}-${Math.min(level, most)}.webp")`;
+/** All nine of them, white on black, side by side on one page: for the flags in the valley. */
+export async function emblems(g, size) {
+  const cell = n => [n % 3 * size, Math.floor(n / 3) * size], m = size * 0.06, k = (size - 2 * m) / 64, clean = (x, y) => { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; g.fillRect(x, y, size, size); g.fillStyle = '#fff'; };
+  for (let n = 0; n < 9; n++) { const [x, y] = cell(n); clean(x, y); g.setTransform(k, 0, 0, k, x + m, y + m); g.fill(new Path2D(/ d="([^"]+)"/.exec(EMBLEM[n])[1]), /evenodd/.test(EMBLEM[n]) ? 'evenodd' : 'nonzero'); } g.setTransform(1, 0, 0, 1, 0, 0);
+  await Promise.all(EMBLEM.map(async (_, n) => { if (!art.has('e-' + n)) return; try { const p = await createImageBitmap(await (await fetch(base2 + 'e-' + n + '.webp')).blob()), [x, y] = cell(n); clean(x, y); g.drawImage(p, x + m, y + m, size - 2 * m, size - 2 * m); p.close(); } catch { /* then the drawn one stays */ } }));
+}
 export const seal = (n, c, size) => h('div.seal', size ? { style: `width:${size}px;height:${size}px` } : null, h('i', { style: '--c:' + c }, emblem(n)));
 /** The seven colours of a kingdom. */
 export const COLOURS = ['#a3302b', '#1f5f7d', '#c08a2a', '#2f6b49', '#67407a', '#c25f2b', '#7c1f33']; void luck;

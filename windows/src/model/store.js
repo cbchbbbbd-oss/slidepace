@@ -110,7 +110,9 @@ export class Store {
 
   // MARK: counting
 
-  within(r) { return r ? this.sessions.filter(s => inside(r, s._s)) : this.sessions; }
+  /** The sittings, each with what he said about it later. A remark is no sitting of its own. */
+  get sittings() { return this.once('sittings', () => withWords(this.sessions)); }
+  within(r) { return r ? this.sittings.filter(s => inside(r, s._s)) : this.sittings; }
   seconds(r = null, id = null) { return sum(this.within(r).filter(s => !id || s.subjectID === id), s => s.activeSeconds); }
   /** Study seconds by hour and subject. */
   get hours() { return this.once('hours', () => { const m = new Map(); for (const s of this.sessions) spread(s, (h, x) => { let o = m.get(h); if (!o) m.set(h, o = new Map()); o.set(s.subjectID, (o.get(s.subjectID) ?? 0) + x); }); return m; }); }
@@ -122,19 +124,19 @@ export class Store {
   sharesOf(d) { const r = day(d), m = new Map(); for (const [h, o] of this.hours) if (inside(r, h)) for (const [i, v] of o) m.set(i, (m.get(i) ?? 0) + v); return [...m].filter(x => x[1] >= 1).map(([id, seconds]) => ({ id, seconds, name: this.displayName(id, this.sessions.find(s => s.subjectID === id)?.subjectName ?? '?'), colorIndex: this.colorIndex(id) })).sort((a, b) => b.seconds - a.seconds || (a.name < b.name ? -1 : 1)); }
   totals(r = null) { const m = new Map(); for (const s of this.within(r)) { let o = m.get(s.subjectID); if (!o) m.set(s.subjectID, o = { id: s.subjectID, name: this.displayName(s.subjectID, s.subjectName), colorIndex: this.colorIndex(s.subjectID), seconds: 0, slides: 0, sessions: 0 }); o.seconds += s.activeSeconds; o.slides += slides(s); o.sessions++; } return [...m.values()].sort((a, b) => b.seconds - a.seconds); }
   files(id) {
-    const m = new Map(); for (const s of this.sessions) { if (s.subjectID !== id) continue; const l = shares(s); for (const p of l) { const k = p.name || t('Untitled'); let a = m.get(k); if (!a) m.set(k, a = { name: k, seconds: 0, slides: 0, laps: 0, last: 0, pages: 0, paged: 0, sessions: 0 }); a.seconds += p.seconds; a.last = Math.max(a.last, s._s); if (l.length === 1) { a.slides += slides(s); a.laps += sum(s.laps); } a.sessions++; if (p.pages > 0) { a.pages += p.pages; a.paged += p.seconds; } } } return [...m.values()].sort((a, b) => b.last - a.last);
+    const m = new Map(); for (const s of this.sittings) { if (s.subjectID !== id) continue; const l = shares(s); for (const p of l) { const k = p.name || t('Untitled'); let a = m.get(k); if (!a) m.set(k, a = { name: k, seconds: 0, slides: 0, laps: 0, last: 0, pages: 0, paged: 0, sessions: 0 }); a.seconds += p.seconds; a.last = Math.max(a.last, s._s); if (l.length === 1) { a.slides += slides(s); a.laps += sum(s.laps); } a.sessions++; if (p.pages > 0) { a.pages += p.pages; a.paged += p.seconds; } } } return [...m.values()].sort((a, b) => b.last - a.last);
   }
   get paceModel() { return this.once('pace' + dayOf(clock.now()), () => PaceModel.of(this.sessions, clock.now(), (subject, file) => this.teacherOf(subject, file))); }
   /** Who gives this lecture, by the timetables of every committee so far. */
   teacherOf(subject, file) { const m = this.once('teachers', () => { const m = new Map(); for (const p of this.lessons) if (p.lecturer && !p.dropped) m.set(p.subjectID + low(p.name), low(p.lecturer)); return m; }); return m.get(subject + low(file)) ?? ''; }
   /** Seconds per page from recent sessions that recorded pages (this lesson first, then the subject). */
   secondsPerPage(id, file = null) {
-    const l = this.once('shares' + id, () => withWords(this.sessions).filter(s => s.subjectID === id).flatMap(shares)), rate = l => { const p = l.filter(x => x.pages > 0 && x.seconds > 0).slice(0, 40), n = sum(p, x => x.pages); return n >= 3 ? sum(p, x => x.seconds) / n : null; }; return (file ? rate(l.filter(x => x.name === file)) : null) ?? rate(l);
+    const l = this.once('shares' + id, () => this.sittings.filter(s => s.subjectID === id).flatMap(shares)), rate = l => { const p = l.filter(x => x.pages > 0 && x.seconds > 0).slice(0, 40), n = sum(p, x => x.pages); return n >= 3 ? sum(p, x => x.seconds) / n : null; }; return (file ? rate(l.filter(x => x.name === file)) : null) ?? rate(l);
   }
   estimatePages(pages, id, file) { const r = pages > 0 ? this.secondsPerPage(id, file) : null; return r ? r * pages : null; }
   estimateParts(l, id) { const e = l.map(p => p.pages ? this.estimatePages(p.pages, id, p.name) : null).filter(has); return e.length ? sum(e) : null; }
-  pagesDone(name, id) { return sum(this.sessions.filter(s => s.subjectID === id && s.source !== 'forest'), s => !s.parts ? (same(s.fileName, name) ? s.pagesDone ?? 0 : 0) : share(s, name)?.pages ?? 0); }
-  overlapping(r) { return this.sessions.filter(s => s._s < r.end && Math.max(s._e, s._s + 1000) > r.start).sort((a, b) => a._s - b._s); }
+  pagesDone(name, id) { return sum(this.sessions.filter(s => s.subjectID === id && s.source !== 'forest'), s => !s.parts ? (same(s.fileName, name) ? s.pagesDone ?? 0 : 0) : s.about ? sum(s.parts.filter(p => same(p.name, name)), p => p.done ?? 0) : share(s, name)?.pages ?? 0); }
+  overlapping(r) { return this.sittings.filter(s => s._s < r.end && Math.max(s._e, s._s + 1000) > r.start).sort((a, b) => a._s - b._s); }
   /** Suggests a time per slide: the one that covers 3 out of 4 of the last slides. */
   calibration(id) { const l = this.sessions.filter(s => s.subjectID === id && s.mode === 'slides').slice(0, 30).flatMap(s => s.laps).filter(x => x >= 3 && x <= 3600).sort((a, b) => a - b); if (l.length < 8) return null; const suggested = clampTarget(Math.round(percentile(l, 0.75) / 15) * 15), now = this.subject(id)?.secondsPerSlide ?? suggested; return { median: percentile(l, 0.5), suggested, size: l.length, within: l.filter(x => x <= now).length / l.length }; }
   weekSeconds(now = clock.now()) { return this.seconds(week(now)); }
