@@ -83,4 +83,4 @@ export function surprise(S, m) {
   const F = S.finds; if (!F || !(m > 0)) return; F.m += m; while (F.m >= EVERY - 1e-6) { F.m -= EVERY; const x = pick(S); F.n++; if (!x) continue; F.last.push(x.id); if (F.last.length > APART) F.last.shift(); S.purse += x.coins; F.joy = (F.joy ?? 0) + x.joy; note(S, 'surprise', x.id); } }
 /** What people smiled about today they still feel at dawn: taken once a day, so that a mood never changes in the middle of the minutes. */
 export const smiles = S => { const j = S.finds?.joy ?? 0; if (j) S.finds.joy = 0; return j; };
-export const FINDS = { finds(S) { if (!S.founded || S.finds) return; S.finds = { m: 0, n: 0, last: [] }; } };
+export const FINDS = { finds(S) { if (!S.founded || S.finds) return; S.finds = { m: 0, n: 0, last: [] }; S.gold = { run: 0, idle: 0, weeks: 0 }; } };

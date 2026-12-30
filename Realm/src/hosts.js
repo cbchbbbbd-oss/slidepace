@@ -74,5 +74,5 @@ export const HOSTS = {
   hostpass(S, e) { const h = S.hosts.get(e.host); if (h) h.pass = e.pass ? 1 : 0; },
   hostname(S, e) { const h = S.hosts.get(e.host); if (h) h.name = String(e.name ?? '').slice(0, 24); },
   /** Out of the tents and against the wall. The camp stays, and whoever lives comes back to it. */
-  hostfight(S, e) { const h = S.hosts.get(e.host), men = h ? troop(S, h) : []; if (!h || h.way || !men.length || !REGIONS[e.region] || !rings(e.region, h.x, h.z) || !camp(S, e.region)) return; S.hosts.delete(h.id); for (const p of men) p.trip = e.id; S.trips.push({ kind: 'march', id: e.id, region: e.region, men: men.map(p => p.id), at: e.at, need: 10, done: 10, there: S.h, study: 1, host: { ...h, men: [] } }); S.sum = null; note(S, 'arrived', e.region, e.id); },
+  hostfight(S, e) { const h = S.hosts.get(e.host), men = h ? troop(S, h) : []; if (!h || h.way || !men.length || !REGIONS[e.region] || !rings(e.region, h.x, h.z) || !camp(S, e.region)) return; S.hosts.delete(h.id); for (const p of men) p.trip = e.id; S.trips.push({ kind: 'march', id: e.id, region: e.region, men: men.map(p => p.id), at: e.at, need: 10, done: 10, there: S.h, study: 1, host: { ...h, men: [] } }); S.sum = null; note(S, 'arrived', e.region, e.id, 1); },
 };

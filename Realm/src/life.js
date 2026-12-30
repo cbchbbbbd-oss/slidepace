@@ -74,7 +74,7 @@ export class Life {
   /** Sends somebody somewhere: {to: building, x, z, clip, turn, stay, hide, y}, and says what for. */
   go(a, o, why = o.why ?? a.phase ?? 'work') { if (!o.hide && !o.jump && !o.y) { const r = a.ride ? 2.4 : 0.95; [o.x, o.z] = this.clear(a, o.x, o.z); if (HOLD[o.clip] === 'rest' && this.taken(a, o.x, o.z, r)) o.clip = 'talk'; for (let k = 0; k < 9 && this.taken(a, o.x, o.z, r); k++) { const e = a.seed * TAU + k * 2.4, [x, z] = this.clear(a, o.x + Math.cos(e) * r * (1.15 + 0.25 * k), o.z + Math.sin(e) * r * (1.15 + 0.25 * k)); if (!this.taken(a, x, z, r)) { o.x = x; o.z = z; break; } } } a.next = o; a.path = null; a.do = 'way'; a.why = why; a.stuck = 0; a.by = null; }
   /** A place at a building. Whoever sits down stands before the bench and lets himself down on it. */
-  spot(i, s) { const turn = i.turn + s[2] * D, clip = SEATS[s[3]] ?? OLDER[s[3]] ?? s[3], bench = s[4] === 0.46 || clip === 'chat', [x, z] = at(i, s[0], s[1]), f = bench ? 0.46 : 0; return { to: i, x: x + Math.sin(turn) * f, z: z + Math.cos(turn) * f, turn, clip, y: bench ? undefined : s[4] === 'deck' ? 0.78 : s[4] }; }
+  spot(i, s) { const turn = i.turn + s[2] * D, clip = SEATS[s[3]] ?? OLDER[s[3]] ?? s[3], bench = s[4] === 0.46 || clip === 'chat', [x, z] = at(i, s[0], s[1]), f = bench ? 0.46 : 0; return { to: i, x: x + Math.sin(turn) * f, z: z + Math.cos(turn) * f, turn, clip, y: bench ? undefined : s[4] === 'deck' ? 0.78 + (i.bank?.lift ?? 0) : s[4] }; }
 
   // ---- the gates: shut at night where they close something, as soon as everybody is where he belongs
   /** Which gates there are, and what lies behind each. */
