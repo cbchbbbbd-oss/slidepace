@@ -1,6 +1,6 @@
 // Any shore. He points at a beach, and ships of his go there: they put his men ashore, lie at anchor before it, keep watch over the water, and fetch the men again when he says so.
 // The way over the sea stands in the order itself, as with the armies, and nobody comes nearer without study.
-import { SHIPS } from './seas.js'; import { REGIONS, TROOPS } from './catalog.js'; import { clamp, note, sum, rank, discover, lackWay } from './rules.js'; import { fleet } from './sea.js'; import { along, lengthOf, road, hostRoom, landHost, where as campOf } from './hosts.js'; import { tided, haven, shut, crewOf, kit4, carries, load, small } from './tide.js';
+import { SHIPS } from './seas.js'; import { REGIONS, TROOPS } from './catalog.js'; import { clamp, note, sum, rank, discover, lackWay } from './rules.js'; import { fleet } from './sea.js'; import { along, lengthOf, road, hostRoom, landHost, where as campOf } from './hosts.js'; import { tided, shut, crewOf, kit4, carries, load, small } from './tide.js';
 
 const hyp = Math.hypot, on = p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]);
 /** Metres over the water in an hour of study, for a ship of middling speed: three times as far as on foot. */
@@ -37,7 +37,7 @@ function embark(S, f, id) { const h = S.hosts.get(id); if (!h || h.way || !waiti
 function set(S, f, e, back = false) { const from = whereAt(f), way = road(e.way, from); if (way.length < 2) way.push(from); f.way = way; f.need = shoreTime(S, lengthOf(way), hulls(S, f)); f.done = 0; f.h = 0; f.back = back; f.beach = !back && on(e.beach) ? [clamp(e.beach[0], -2040, 2040), clamp(e.beach[1], -2040, 2040)] : null; f.ring = !back && REGIONS[e.ring] && !REGIONS[e.ring].isle ? e.ring : null; }
 /** They are there: the men wade ashore, the ships drop anchor. */
 function arrive(S, f) {
-  const [x, z] = f.way.at(-1); f.x = x; f.z = z; f.way = null; f.need = f.done = f.h = 0; if (f.back) { note(S, 'fleethome', f.nr, f.ships.length, riders(S, f).length); return release(S, f); }
+  const [x, z] = f.way.at(-1); f.x = x; f.z = z; f.way = null; f.need = f.done = f.h = 0; if (f.back) { note(S, 'squadhome', f.nr, f.ships.length, riders(S, f).length); return release(S, f); }
   for (const [id, r] of Object.entries(REGIONS)) if (!r.isle && !S.regions.has(id) && hyp(r.at[0] - x, r.at[1] - z) < r.r * 0.95 && !lackWay(S, id)) discover(S, id);
   const men = riders(S, f); if (f.beach && men.length) { const [a, b] = f.beach, d = hyp(a - x, b - z), k = d > 260 ? 260 / d : 1; f.men = []; note(S, 'fleetlands', f.nr, men.length); landHost(S, f.id + 'h' + ++f.landed, men, x + (a - x) * k, z + (b - z) * k, f.ring); } else note(S, 'fleetlies', f.nr); f.beach = f.ring = null; }
 /** So many minutes of study on the water. */
@@ -54,4 +54,3 @@ export const SHORES = {
   /** Home, with whoever is to come along. */
   shoreback(S, e) { const f = squad(S, e.squad); if (!f || f.back || !hulls(S, f).length) return; if (e.host) embark(S, f, e.host); set(S, f, { way: Array.isArray(e.way) ? e.way : [] }, true); note(S, 'fleetback', f.nr); },
 };
-void haven;
