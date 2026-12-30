@@ -78,7 +78,7 @@ const more = {
 
   // MARK: slides of a day
 
-  slidesByDay() { return this.once('slidesByDay', () => { const m = new Map(); for (const s of this.sessions) { const n = slidesOf(s); if (n > 0) { const d = dayOf(s._e); m.set(d, (m.get(d) ?? 0) + n); } } return m; }); },
+  slidesByDay() { return this.once('slidesByDay', () => { const m = new Map(); for (const s of this.sessions) { const n = slidesOf(s); if (n) { const d = dayOf(s._e); m.set(d, (m.get(d) ?? 0) + n); } } return m; }); },
   slidesOn(at = clock.now()) { return this.slidesByDay().get(dayOf(at)) ?? 0; },
 
   // MARK: which day counts

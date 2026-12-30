@@ -1,16 +1,20 @@
 // Learns how long a slide takes him, and says how long the next ones will take. The same mathematics as on the iPad.
 import { clock, ms, dayOf, DAY } from './time.js';
-import { low, sum, shares, start, partID, has } from './records.js';
+import { low, sum, shares, start, partID, has, withWords } from './records.js';
+
+/** What he did long ago counts less than last week, but it is never forgotten: after a year away from a lecturer a quarter of it still speaks. */
+const worth = age => 0.25 + 0.75 * Math.pow(0.5, Math.max(0, age) / (45 * DAY));
 
 export const levelOf = s => s >= 20 * 3600 ? 'sharp' : s >= 10 * 3600 ? 'good' : 'rough';
 const mean = (l, prior, strength) => l.reduce((n, [x, w]) => n + x * w, prior * strength) / l.reduce((n, [, w]) => n + w, strength);
 
 export class PaceModel {
   /** seen: { subject, file, ways:Set, date, pages, seconds } */
-  constructor(seen, now = clock.now()) { this.seen = seen.filter(s => s.pages > 0 && s.seconds > 0 && s.seconds / s.pages >= 4 && s.seconds / s.pages <= 3600); for (const s of this.seen) { s.log = Math.log(s.seconds / s.pages); s.w = Math.min(60, s.pages) * Math.pow(0.5, Math.max(0, now - s.date) / (30 * DAY)); } this.by = new Map(); for (const s of this.seen) { if (!this.by.has(s.subject)) this.by.set(s.subject, []); this.by.get(s.subject).push(s); } this.general = new Map(); }
-  static of(sessions, now = clock.now()) {
-    const seen = []; for (const s of sessions) { if (s.source === 'forest') continue; const w = new Set(String(s.method ?? '').split(',').map(x => x.trim())); for (const p of shares(s)) if (has(p.pages)) seen.push({ subject: s.subjectID, file: low(p.name), ways: w, date: start(s), pages: p.pages, seconds: p.seconds }); }
-    return new PaceModel(seen, now);
+  constructor(seen, now = clock.now(), teacher = null) { this.teacher = teacher ?? (() => ''); this.seen = seen.filter(s => s.pages > 0 && s.seconds > 0 && s.seconds / s.pages >= 4 && s.seconds / s.pages <= 3600); for (const s of this.seen) { s.log = Math.log(s.seconds / s.pages); s.w = Math.min(60, s.pages) * worth(now - s.date); s.who = this.teacher(s.subject, s.file); } this.by = new Map(); for (const s of this.seen) { if (!this.by.has(s.subject)) this.by.set(s.subject, []); this.by.get(s.subject).push(s); } this.general = new Map(); }
+  /** `teacher(subject, file)`: who gave that lecture, as the timetables say. */
+  static of(sessions, now = clock.now(), teacher = null) {
+    const seen = []; for (const s of withWords(sessions)) { if (s.source === 'forest') continue; const w = new Set(String(s.method ?? '').split(',').map(x => x.trim())); for (const p of shares(s)) if (has(p.pages)) seen.push({ subject: s.subjectID, file: low(p.name), ways: w, date: start(s), pages: p.pages, seconds: p.seconds }); }
+    return new PaceModel(seen, now, teacher);
   }
   learned(subject) { return sum(this.by.get(subject) ?? [], s => s.seconds); }
   /** Log-seconds a slide takes, and how much that varies from one sitting to the next. */
@@ -20,6 +24,8 @@ export class PaceModel {
     // one odd evening must not bend everything: what lies far off counts as if it lay at the edge
     const held = (s, m) => Math.min(m + 1.1, Math.max(m - 1.1, s.log)), m0 = mine; mine = mean(here.map(s => [held(s, m0), s.w]), general, 12);
     const w = sum(here, s => s.w), m1 = mine, variance = here.reduce((n, s) => n + s.w * Math.pow(held(s, m1) - m1, 2), 0.32 * 0.32 * 25) / (w + 25);
+    // each lecturer has slides of his own kind, in every committee
+    const who = file ? this.teacher(subject, low(file)) : ''; if (who) { const m = mine; mine += mean(here.filter(s => s.who === who).map(s => [held(s, m) - m, s.w]), 0, 10); }
     // questions take longer than reading: how far this way of studying lies from the rest
     if (ways.size) { const m = mine; mine += mean(here.filter(s => [...s.ways].some(x => ways.has(x))).map(s => [held(s, m) - m, s.w]), 0, 30); }
     // and what it already knows about this very file

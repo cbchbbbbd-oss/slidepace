@@ -1,6 +1,6 @@
 // Everything he has studied. Records are only ever added; a line in the ledger is written before anything else.
 import { clock, ms, iso, dayOf, hourOf, day, week, stamp, inside, uuid, DAY } from './time.js';
-import { wake, start, end, spread, shares, share, fileNames, same, low, sum, has, slides, clampTarget, clean, newSubject, GENERAL, GENERAL_NAME, knowsStops } from './records.js';
+import { wake, start, end, spread, shares, share, withWords, fileNames, same, low, sum, has, slides, clampTarget, clean, newSubject, GENERAL, GENERAL_NAME, knowsStops } from './records.js';
 import { PaceModel } from './pace.js';
 import { t, f, Fmt } from './lang.js';
 
@@ -120,10 +120,12 @@ export class Store {
   files(id) {
     const m = new Map(); for (const s of this.sessions) { if (s.subjectID !== id) continue; const l = shares(s); for (const p of l) { const k = p.name || t('Untitled'); let a = m.get(k); if (!a) m.set(k, a = { name: k, seconds: 0, slides: 0, laps: 0, last: 0, pages: 0, paged: 0, sessions: 0 }); a.seconds += p.seconds; a.last = Math.max(a.last, s._s); if (l.length === 1) { a.slides += slides(s); a.laps += sum(s.laps); } a.sessions++; if (p.pages > 0) { a.pages += p.pages; a.paged += p.seconds; } } } return [...m.values()].sort((a, b) => b.last - a.last);
   }
-  get paceModel() { return this.once('pace' + dayOf(clock.now()), () => PaceModel.of(this.sessions)); }
+  get paceModel() { return this.once('pace' + dayOf(clock.now()), () => PaceModel.of(this.sessions, clock.now(), (subject, file) => this.teacherOf(subject, file))); }
+  /** Who gives this lecture, by the timetables of every committee so far. */
+  teacherOf(subject, file) { const m = this.once('teachers', () => { const m = new Map(); for (const p of this.lessons) if (p.lecturer && !p.dropped) m.set(p.subjectID + low(p.name), low(p.lecturer)); return m; }); return m.get(subject + low(file)) ?? ''; }
   /** Seconds per page from recent sessions that recorded pages (this lesson first, then the subject). */
   secondsPerPage(id, file = null) {
-    const l = this.once('shares' + id, () => this.sessions.filter(s => s.subjectID === id).flatMap(shares)), rate = l => { const p = l.filter(x => x.pages > 0 && x.seconds > 0).slice(0, 40), n = sum(p, x => x.pages); return n >= 3 ? sum(p, x => x.seconds) / n : null; }; return (file ? rate(l.filter(x => x.name === file)) : null) ?? rate(l);
+    const l = this.once('shares' + id, () => withWords(this.sessions).filter(s => s.subjectID === id).flatMap(shares)), rate = l => { const p = l.filter(x => x.pages > 0 && x.seconds > 0).slice(0, 40), n = sum(p, x => x.pages); return n >= 3 ? sum(p, x => x.seconds) / n : null; }; return (file ? rate(l.filter(x => x.name === file)) : null) ?? rate(l);
   }
   estimatePages(pages, id, file) { const r = pages > 0 ? this.secondsPerPage(id, file) : null; return r ? r * pages : null; }
   estimateParts(l, id) { const e = l.map(p => p.pages ? this.estimatePages(p.pages, id, p.name) : null).filter(has); return e.length ? sum(e) : null; }

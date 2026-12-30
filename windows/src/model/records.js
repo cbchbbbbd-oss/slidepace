@@ -54,6 +54,12 @@ export function shares(s) {
 }
 export const share = (s, name) => !s.parts ? (same(s.fileName, name) ? { name: s.fileName, seconds: s.activeSeconds, pages: pagesForPace(s) } : null) : shares(s).find(x => same(x.name, name)) ?? null;
 
+/** What he said about a record after it was written down stands beside it: `about` names the record, and its slides are the ones that came on top. */
+export function withWords(sessions) {
+  const words = new Map(); for (const s of sessions) if (s.about) { if (!words.has(s.about)) words.set(s.about, []); words.get(s.about).push(s); } if (!words.size) return sessions;
+  return sessions.filter(s => !s.about).map(s => { const l = words.get(s.id); if (!l) return s; const q = Object.create(s, { pagesDone: { value: Math.max(0, (s.pagesDone ?? 0) + sum(l, w => w.pagesDone ?? 0)), enumerable: true } }); if (s.parts) Object.defineProperty(q, 'parts', { value: s.parts.map(p => { const n = sum(l, w => sum((w.parts ?? []).filter(x => same(x.name, p.name)), x => x.done ?? 0)); return n ? { ...p, done: Math.max(0, (p.done ?? 0) + n) } : p; }), enumerable: true }); return q; });
+}
+
 /** The hours it really was on: from start to end, without the stops. */
 export function spans(s) {
   const a = start(s), b = end(s); if (!(b > a)) return []; const out = []; let at = a;
