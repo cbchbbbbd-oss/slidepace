@@ -26,7 +26,7 @@ struct YearPart: Identifiable, Equatable {
             if let f = first[p.committeeID], f <= day { continue }
             first[p.committeeID] = day
         }
-        var l: [(c: Committee, to: Date)] = committees.compactMap { c in c.examDate.map { (c, cal.startOfDay(for: $0)) } }
+        var l: [(c: Committee, to: Date)] = committees.compactMap { c in c.examDate.map { (c: c, to: cal.startOfDay(for: $0)) } }
             .filter { gap(today, $0.to) >= -back && gap(today, $0.to) <= ahead }
             .sorted { $0.to != $1.to ? $0.to < $1.to : $0.c.name < $1.c.name }
         while l.count > most { if l[0].to < today { l.removeFirst() } else { l.removeLast() } }

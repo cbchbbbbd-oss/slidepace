@@ -694,7 +694,7 @@ final class SoundTests: XCTestCase {
         for (n, text) in [(0, "0 يوم"), (1, "يوم"), (2, "يومين"), (3, "3 أيام"), (10, "10 أيام"), (11, "11 يوم"), (31, "31 يوم"), (100, "100 يوم"), (103, "103 أيام")] {
             XCTAssertEqual(Lang.f("%@ days", Fmt.num(n)), text)
         }
-        XCTAssertEqual(Lang.f("Exam in %@ days", "2"), "الامتحان بعد يومين")
+        XCTAssertEqual(Lang.f("Exam in %@ days", "2"), "الاختبار بعد يومين")
         XCTAssertEqual(Lang.f("%@ times · last %@", "2", "24"), "مرتين · آخرها 24")
         XCTAssertEqual(Lang.f("%@ pages · %@ per page · %@ sessions", "1305", "3:32", "64"), "1305 صفحات · 3:32 للصفحة · 64 جلسة")
         XCTAssertEqual(Lang.f("Brought back: %@ sessions, %@ lessons, %@ coffees, %@ achievements", "721", "2", "5", "1"), "رجع: 721 جلسة، درسين، 5 قهوات، إنجاز")
