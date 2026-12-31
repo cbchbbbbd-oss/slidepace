@@ -167,6 +167,8 @@ final class RealmUITests: SlidePaceUITestCase {
         at(0.7, 0.6).press(forDuration: 0.05, thenDragTo: at(0.4, 0.45), withVelocity: 500, thenHoldForDuration: 0); sleep(3); shot("town-moved")
         page.rotate(0.9, withVelocity: 1); sleep(3); shot("town-turned")
         page.pinch(withScale: 0.3, velocity: -1.2); sleep(3); shot("town-far")
+        // a very slow Mac takes the pull for a long press, and the house is in his hand: he puts it back
+        if !button("Build").exists || !button("Build").isHittable, button("Cancel").exists { button("Cancel").tap(); sleep(2) }
         for (b, n) in [("Build", "build"), ("People", "people"), ("Army", "army"), ("Market", "market")] { press(b, until: button("Close")); sleep(3); shot("town-\(n)"); press("Close"); sleep(1) }
         press("Royal book", until: button("Close")); sleep(3); shot("town-book"); press("Close"); sleep(1)
         // what the kingdom learns: he chooses, and it begins to count
