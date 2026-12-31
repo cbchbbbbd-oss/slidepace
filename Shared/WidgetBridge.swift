@@ -20,6 +20,65 @@ enum WidgetBridge {
         var seconds: Double
     }
 
+    /// One of the day's challenges: what it asks, how far he is, and its picture.
+    struct Quest: Codable, Equatable, Identifiable {
+        var id: String
+        var title: String
+        /// "2 of 4", "1h 20m of 3h". Empty when there is nothing to count.
+        var standing = ""
+        var share: Double = 0
+        var done = false
+        var image = "target"
+    }
+
+    /// A call to prayer to come.
+    struct Call: Codable, Equatable {
+        var name: String
+        var at: Date
+    }
+
+    /// The long journey he is on.
+    struct Journey: Codable, Equatable {
+        var name: String
+        var stage: Int
+        var of: Int
+        /// Its picture among the roads.
+        var picture: String
+    }
+
+    /// The session that is on now. Its clock moves by itself: only dates are handed over.
+    struct Running: Codable, Equatable {
+        var title: String
+        var place = ""
+        var colorHex = "#2F6FB2"
+        /// "countdown", "slides", "stopwatch" or "rest"
+        var mode = "countdown"
+        var paused = false
+        /// The clock counts down to the end, or up from the start when there is none.
+        var start = Date()
+        var end: Date? = nil
+        /// What stands on the clock while it is stopped.
+        var stands: Double = 0
+        /// The break after this round, in seconds.
+        var next: Double = 0
+        /// At zero the clock goes on.
+        var goesPast = false
+
+        /// How it stands at that moment, also when the app has slept meanwhile. nil: it is over.
+        func at(_ t: Date) -> Running? {
+            guard !paused, let end, t >= end else { return self }
+            var r = self
+            if goesPast, next <= 0 { r.end = nil; return r }
+            if next > 0, t < end.addingTimeInterval(next) {
+                r.mode = mode == "rest" ? "countdown" : "rest"; r.start = end; r.end = end.addingTimeInterval(next); r.next = 0
+                return r
+            }
+            // after a break nothing goes on by itself: the clock waits for him
+            if mode == "rest" { r.paused = true; r.stands = 0; r.end = nil; return r }
+            return nil
+        }
+    }
+
     struct Snapshot: Codable, Equatable {
         var updatedAt = Date()
         var todaySeconds: Double = 0
@@ -40,18 +99,47 @@ enum WidgetBridge {
         var achievementsToday: [String] = []
         /// Pixel pictures instead of painted ones.
         var pixel: Bool? = nil
+        // since 5.6. All of it may be missing in a file written by an older version.
+        var arabic: Bool? = nil
+        var quests: [Quest]? = nil
+        var calls: [Call]? = nil
+        var journey: Journey? = nil
+        var running: Running? = nil
+        var examAt: Date? = nil
+        /// The lectures of the committee: how many are done, and how many there are.
+        var lecturesDone: Int? = nil
+        var lecturesAll: Int? = nil
+        /// Cups of the last seven days, today last.
+        var cups: [Int]? = nil
+        var lastCup: Date? = nil
     }
 
     /// Something done on a widget, waiting for the app to record it.
     struct Event: Codable, Equatable, Identifiable {
         var id = UUID()
-        var kind: String            // "coffee" or "lesson"
+        var kind: String            // "coffee", "uncoffee" or "lesson"
         var date = Date()
         var lessonID: String? = nil
         var done: Bool? = nil
     }
 
-    static var container: URL? { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group) }
+    /// The folder the app and its widgets share. Who signs the app may have given the group another name: then it stands in the profile beside the program.
+    static let container: URL? = ([group] + signedGroups()).lazy.compactMap { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0) }.first
+
+    private static func signedGroups() -> [String] {
+        let here = Bundle.main.bundleURL, app = here.pathExtension == "appex" ? here.deletingLastPathComponent().deletingLastPathComponent() : here
+        func groups(_ u: URL) -> [String] { (try? Data(contentsOf: u.appendingPathComponent("embedded.mobileprovision"))).map(groups(inProfile:)) ?? [] }
+        let own = groups(here), theirs = Set(groups(app)), both = own.filter(theirs.contains)
+        return both.filter { $0.contains("slidepace") } + both
+    }
+
+    /// The names of the groups in a signing profile: a property list in the middle of a signed file.
+    static func groups(inProfile d: Data) -> [String] {
+        guard let a = d.range(of: Data("<?xml".utf8)), let b = d.range(of: Data("</plist>".utf8), in: a.lowerBound..<d.endIndex),
+              let p = try? PropertyListSerialization.propertyList(from: d.subdata(in: a.lowerBound..<b.upperBound), format: nil) as? [String: Any],
+              let e = p["Entitlements"] as? [String: Any] else { return [] }
+        return (e["com.apple.security.application-groups"] as? [String] ?? []).filter { !$0.contains("*") }
+    }
     static var isAvailable: Bool { container != nil }
 
     static func snapshotURL(in dir: URL) -> URL { dir.appendingPathComponent("widget-snapshot.json") }

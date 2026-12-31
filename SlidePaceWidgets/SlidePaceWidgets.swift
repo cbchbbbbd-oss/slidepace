@@ -1,226 +1,164 @@
-import WidgetKit
-import SwiftUI
 import AppIntents
+import SwiftUI
+import WidgetKit
 
 // MARK: Data
 
 struct StudyEntry: TimelineEntry {
     let date: Date
-    let data: WidgetBridge.Snapshot?
-    /// false when the signing gives no App Group: buttons then open the app to record the tap.
-    let shared: Bool
+    let m: WidgetMoment
+    var kind = BeginKind.pomodoro
+    var minutes = 90
+}
+
+/// The moments at which something on a widget changes by itself: a round ends, a call to prayer passes, a day is over.
+private enum Moments {
+    static func now(_ date: Date = Date(), preview: Bool = false) -> StudyEntry {
+        if preview { return StudyEntry(date: date, m: WidgetMoment(data: .preview(date), shared: true, now: date)) }
+        return entry(WidgetBridge.readSnapshot(), at: date)
+    }
+
+    private static func entry(_ data: WidgetBridge.Snapshot?, at date: Date) -> StudyEntry {
+        let d = data.map { $0.coffeeDay == WidgetBridge.dayStamp(date) ? $0 : $0.nextDay(date) }
+        return StudyEntry(date: date, m: WidgetMoment(data: d, shared: WidgetBridge.isAvailable, now: date))
+    }
+
+    static func ahead(_ from: Date = Date()) -> Timeline<StudyEntry> {
+        let data = WidgetBridge.readSnapshot(), midnight = Calendar.current.startOfDay(for: from.addingTimeInterval(86400))
+        var at: Set<Date> = [from, midnight]
+        for c in data?.calls ?? [] where c.at > from && c.at < from.addingTimeInterval(86400) { at.insert(c.at.addingTimeInterval(1)) }
+        if let r = data?.running, !r.paused, let end = r.end {
+            for t in [end, end.addingTimeInterval(r.next)] where t > from { at.insert(t.addingTimeInterval(0.5)) }
+        }
+        let l = at.sorted().map { entry(data, at: $0) }
+        return Timeline(entries: l, policy: .after(min(from.addingTimeInterval(30 * 60), midnight.addingTimeInterval(1))))
+    }
 }
 
 struct StudyProvider: TimelineProvider {
-    func placeholder(in context: Context) -> StudyEntry { StudyEntry(date: Date(), data: .preview, shared: true) }
+    func placeholder(in context: Context) -> StudyEntry { Moments.now(preview: true) }
+    func getSnapshot(in context: Context, completion: @escaping (StudyEntry) -> Void) { completion(Moments.now(preview: context.isPreview)) }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<StudyEntry>) -> Void) { completion(Moments.ahead()) }
+}
 
-    func getSnapshot(in context: Context, completion: @escaping (StudyEntry) -> Void) {
-        completion(context.isPreview ? placeholder(in: context) : current())
-    }
+/// What the small start widget begins: he chooses it with a long touch.
+struct StartChoice: WidgetConfigurationIntent {
+    static let title: LocalizedStringResource = "Start studying"
+    static let description = IntentDescription("One touch, and it begins.")
+    @Parameter(title: "What begins", default: .pomodoro) var kind: BeginKind
+    @Parameter(title: "Minutes", default: 90, inclusiveRange: (5, 180)) var minutes: Int
+    init() {}
+}
 
-    func getTimeline(in context: Context, completion: @escaping (Timeline<StudyEntry>) -> Void) {
-        let now = Date()
-        let midnight = Calendar.current.startOfDay(for: now.addingTimeInterval(86400))
-        let next = min(now.addingTimeInterval(30 * 60), midnight)
-        completion(Timeline(entries: [current()], policy: .after(next)))
-    }
-
-    private func current() -> StudyEntry {
-        var data = WidgetBridge.readSnapshot()
-        // a new day: today's numbers start from zero until the app updates them
-        if var d = data, d.coffeeDay != WidgetBridge.dayStamp() {
-            d.coffeeToday = 0; d.todaySeconds = 0; d.subjects = []; d.lessons = []; d.achievementsToday = []
-            data = d
-        }
-        return StudyEntry(date: Date(), data: data, shared: WidgetBridge.isAvailable)
+struct StartProvider: AppIntentTimelineProvider {
+    private func chosen(_ e: StudyEntry, _ c: StartChoice) -> StudyEntry { StudyEntry(date: e.date, m: e.m, kind: c.kind, minutes: c.minutes) }
+    func placeholder(in context: Context) -> StudyEntry { Moments.now(preview: true) }
+    func snapshot(for c: StartChoice, in context: Context) async -> StudyEntry { chosen(Moments.now(preview: context.isPreview), c) }
+    func timeline(for c: StartChoice, in context: Context) async -> Timeline<StudyEntry> {
+        let t = Moments.ahead()
+        return Timeline(entries: t.entries.map { chosen($0, c) }, policy: t.policy)
     }
 }
 
 extension WidgetBridge.Snapshot {
-    static var preview: Self {
+    /// What the gallery shows: nothing of his.
+    static func preview(_ now: Date) -> Self {
         var s = Self()
+        s.arabic = Locale.preferredLanguages.first?.hasPrefix("ar") ?? false
+        let ar = s.arabic == true
+        s.coffeeDay = WidgetBridge.dayStamp(now)
         s.todaySeconds = 3.5 * 3600; s.streak = 12; s.coffeeToday = 2; s.weekSeconds = 18 * 3600
         s.heat = (0..<126).map { [0, 1, 2, 3, 4, 2, 3][$0 % 7] }
-        s.lessons = [.init(id: "1", name: "Renal.pdf", subject: "Physiology", colorHex: "#38AD57", done: false),
-                     .init(id: "2", name: "Neoplasia I.pdf", subject: "Pathology", colorHex: "#F27059", done: true)]
-        s.committee = "Committee 304"; s.examInDays = 12
+        s.lessons = [.init(id: "1", name: "Renal.pdf", subject: "Physiology", colorHex: "#38AD57", done: false), .init(id: "2", name: "Neoplasia I.pdf", subject: "Pathology", colorHex: "#F27059", done: true)]
+        s.quests = [.init(id: "a", title: ar ? "ذاكر 6 س" : "Study 6 hours", standing: ar ? "3 س 30 د من 6 س" : "3h 30m of 6h", share: 0.58, image: "hourglass"),
+                    .init(id: "b", title: ar ? "ذاكر 40 سلايد" : "Study 40 slides", standing: "24 / 40", share: 0.6, image: "notebook"),
+                    .init(id: "c", title: ar ? "عداد كامل ساعة" : "One countdown of 1h", share: 1, done: true, image: "bell")]
+        s.committee = ar ? "لجنة" : "Committee"; s.examAt = now.addingTimeInterval(12 * 86400); s.lecturesDone = 18; s.lecturesAll = 42
+        s.cups = [1, 2, 0, 3, 2, 1, 2]
+        s.journey = .init(name: ar ? "طريق الحرير" : "The Silk Road", stage: 3, of: 6, picture: "silk3")
+        s.calls = [.init(name: ar ? "المغرب" : "Maghrib", at: now.addingTimeInterval(5400))]
         return s
     }
 }
 
-// MARK: Buttons (run inside the widget, no app needed)
+// MARK: The widgets
 
-struct AddCoffeeIntent: AppIntent {
-    static var title: LocalizedStringResource = "Log a coffee"
-    static var description = IntentDescription("Adds one cup of coffee to today in Trace.")
-
-    func perform() async throws -> some IntentResult {
-        WidgetBridge.append(.init(kind: "coffee"))
-        if var s = WidgetBridge.readSnapshot() {
-            if s.coffeeDay != WidgetBridge.dayStamp() { s.coffeeToday = 0; s.coffeeDay = WidgetBridge.dayStamp() }
-            s.coffeeToday += 1
-            WidgetBridge.write(s)
-        }
-        return .result()
-    }
-}
-
-struct ToggleLessonIntent: AppIntent {
-    static var title: LocalizedStringResource = "Mark a lesson done"
-    static var isDiscoverable = false
-
-    @Parameter(title: "Lesson") var lessonID: String
-
-    init() {}
-    init(lessonID: String) { self.lessonID = lessonID }
-
-    func perform() async throws -> some IntentResult {
-        var s = WidgetBridge.readSnapshot()
-        let done = !(s?.lessons.first { $0.id == lessonID }?.done ?? false)
-        WidgetBridge.append(.init(kind: "lesson", lessonID: lessonID, done: done))
-        if let i = s?.lessons.firstIndex(where: { $0.id == lessonID }) {
-            s?.lessons[i].done = done
-            if let s { WidgetBridge.write(s) }
-        }
-        return .result()
-    }
-}
-
-// MARK: Pieces
-
-private extension Color {
-    init(hexString: String) {
-        var s = hexString; if s.hasPrefix("#") { s.removeFirst() }
-        let v = UInt32(s, radix: 16) ?? 0x888888
-        self.init(red: Double((v >> 16) & 0xFF) / 255, green: Double((v >> 8) & 0xFF) / 255, blue: Double(v & 0xFF) / 255)
-    }
-}
-
-private func duration(_ seconds: Double) -> String {
-    let m = Int(seconds / 60); return m >= 60 ? "\(m / 60)h \(m % 60)m" : "\(m)m"
-}
-
-/// One of the app's little pictures, in the style chosen in the app.
-struct ArtImage: View {
-    let name: String
+private struct Placed<Face: View, Back: View>: View {
     let entry: StudyEntry
-    var size: CGFloat
+    @ViewBuilder var face: Face
+    @ViewBuilder var back: Back
     var body: some View {
-        let pixel = entry.data?.pixel ?? false
-        Group {
-            if let i = ArtFiles.small(name, pixel: pixel, points: size) {
-                Image(uiImage: i).resizable().interpolation(pixel && i.size.width < size * 2 ? .none : .high).scaledToFit()
-            } else {
-                Image(systemName: "star.fill").resizable().scaledToFit()
-            }
-        }
-        .frame(width: size, height: size)
+        face
+            .environment(\.layoutDirection, entry.m.arabic ? .rightToLeft : .leftToRight)
+            .containerBackground(for: .widget) { back }
     }
 }
 
-struct CoffeeButton: View {
+private struct Paper: View { var body: some View { Color(uiColor: .secondarySystemGroupedBackground) } }
+
+struct StartWidgetView: View {
+    @Environment(\.widgetFamily) private var family
     let entry: StudyEntry
-    var big = false
     var body: some View {
-        let label = HStack(spacing: 6) {
-            ArtImage(name: "coffee", entry: entry, size: big ? 48 : 32)
-            VStack(alignment: .leading, spacing: 0) {
-                Text("\(entry.data?.coffeeToday ?? 0)").font(.system(size: big ? 30 : 22, weight: .bold, design: .rounded))
-                Text("+ coffee").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
-            }
-        }
-        if entry.shared {
-            Button(intent: AddCoffeeIntent()) { label }.buttonStyle(.plain)
-        } else {
-            Link(destination: URL(string: "slidepace://coffee")!) { label }
-        }
-    }
-}
-
-struct LessonRow: View {
-    let entry: StudyEntry
-    let lesson: WidgetBridge.Lesson
-    var body: some View {
-        let row = HStack(spacing: 6) {
-            Image(systemName: lesson.done ? "checkmark.circle.fill" : "circle")
-                .foregroundStyle(lesson.done ? Color.green : Color(hexString: lesson.colorHex))
-            Text(lesson.name).font(.caption.weight(.semibold)).strikethrough(lesson.done).lineLimit(1)
-            Spacer(minLength: 0)
-            Text(lesson.subject).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
-        }
-        if entry.shared {
-            Button(intent: ToggleLessonIntent(lessonID: lesson.id)) { row }.buttonStyle(.plain)
-        } else {
-            Link(destination: URL(string: "slidepace://lesson/\(lesson.id)")!) { row }
-        }
-    }
-}
-
-struct MiniHeat: View {
-    let levels: [Int]
-    let color: Color
-    var weeks = 18
-    var body: some View {
-        GeometryReader { geo in
-            let gap: CGFloat = 2
-            let cell = min((geo.size.width - gap * CGFloat(weeks - 1)) / CGFloat(weeks), (geo.size.height - gap * 6) / 7)
-            let start = max(0, levels.count / 7 - weeks)
-            HStack(alignment: .top, spacing: gap) {
-                ForEach(0..<weeks, id: \.self) { w in
-                    VStack(spacing: gap) {
-                        ForEach(0..<7, id: \.self) { d in
-                            let i = (start + w) * 7 + d
-                            let l = i < levels.count ? levels[i] : -1
-                            RoundedRectangle(cornerRadius: cell * 0.25)
-                                .fill(l < 0 ? Color.clear : l == 0 ? Color.primary.opacity(0.08) : color.opacity([0, 0.3, 0.5, 0.75, 1][min(4, l)]))
-                                .frame(width: cell, height: cell)
-                        }
+        let m = entry.m, to = m.running == nil ? entry.kind.url(minutes: entry.minutes) : WidgetBridge.link("session")
+        switch family {
+        case .accessoryCircular:
+            Placed(entry: entry) {
+                ZStack {
+                    AccessoryWidgetBackground()
+                    VStack(spacing: 0) {
+                        Image(systemName: m.running == nil ? entry.kind.symbol : "arrow.uturn.forward").font(.system(size: 17, weight: .bold))
+                        Text(verbatim: m.running == nil && (entry.kind == .pomodoro || entry.kind == .countdown) ? m.clock(entry.minutes) : m.t("Start")).font(.system(size: 12, weight: .bold, design: .rounded)).lineLimit(1).minimumScaleFactor(0.6)
                     }
                 }
-            }
+            } back: { Color.clear }
+            .widgetURL(to)
+        case .systemMedium:
+            Placed(entry: entry) { StartWideFace(m: m, minutes: entry.minutes) } back: { WidgetPainting(name: BeginKind.journey.painting(m)) }
+                .widgetURL(m.running == nil ? WidgetBridge.link("home") : to)
+        default:
+            Placed(entry: entry) { StartSmallFace(m: m, kind: entry.kind, minutes: entry.minutes) } back: { WidgetPainting(name: entry.kind.painting(m)) }
+                .widgetURL(to)
         }
     }
 }
 
-struct TodayNumbers: View {
-    let entry: StudyEntry
-    let data: WidgetBridge.Snapshot
-    var body: some View {
-        HStack(alignment: .center, spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Today").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
-                Text(duration(data.todaySeconds)).font(.system(size: 22, weight: .bold, design: .rounded))
-                ProgressView(value: min(1, data.todaySeconds / max(1, data.goalSeconds))).tint(Color(hexString: data.heatHex))
-            }
-            HStack(spacing: 3) {
-                ArtImage(name: data.streak >= 7 ? "cat" : "flame", entry: entry, size: 26)
-                    .saturation(data.streak > 0 ? 1 : 0)
-                Text("\(data.streak)").font(.system(size: 20, weight: .bold, design: .rounded))
-            }
-        }
+struct StartWidget: Widget {
+    var body: some WidgetConfiguration {
+        AppIntentConfiguration(kind: "SlidePaceStart", intent: StartChoice.self, provider: StartProvider()) { StartWidgetView(entry: $0) }
+            .configurationDisplayName("Start studying")
+            .description("One touch and a Pomodoro of an hour and a half begins. Hold it to choose something else.")
+            .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular])
     }
 }
 
-private struct OpenApp: View {
+struct ChallengeWidgetView: View {
+    @Environment(\.widgetFamily) private var family
     let entry: StudyEntry
     var body: some View {
-        VStack(spacing: 6) {
-            ArtImage(name: "alarm", entry: entry, size: 40)
-            Text("Open Trace once").font(.caption.weight(.semibold)).multilineTextAlignment(.center)
-        }
+        Placed(entry: entry) { ChallengeFace(m: entry.m, room: family == .systemSmall ? .small : family == .systemLarge ? .large : .medium) } back: { Paper() }
+            .widgetURL(WidgetBridge.link("home"))
     }
 }
 
-// MARK: Widgets
+struct ChallengeWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "SlidePaceChallenge", provider: StudyProvider()) { ChallengeWidgetView(entry: $0) }
+            .configurationDisplayName("Today's challenges")
+            .description("What there is to win today, and how far you are.")
+            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+    }
+}
 
 struct CoffeeWidgetView: View {
+    @Environment(\.widgetFamily) private var family
     let entry: StudyEntry
     var body: some View {
-        VStack(spacing: 8) {
-            CoffeeButton(entry: entry, big: true)
-            Text("Tap to log a cup").font(.caption2).foregroundStyle(.secondary)
-        }
-        .containerBackground(for: .widget) { Color(hexString: "#FFF7EE") }
+        Placed(entry: entry) {
+            if family == .systemMedium { CoffeeWideFace(m: entry.m) } else { CoffeeFace(m: entry.m) }
+        } back: { Color("Cream") }
+        // without the shared folder a touch opens the app, which writes it down
+        .widgetURL(entry.m.shared ? nil : WidgetBridge.link("coffee"))
     }
 }
 
@@ -229,7 +167,7 @@ struct CoffeeWidget: Widget {
         StaticConfiguration(kind: "SlidePaceCoffee", provider: StudyProvider()) { CoffeeWidgetView(entry: $0) }
             .configurationDisplayName("Coffee")
             .description("Log a coffee with one tap.")
-            .supportedFamilies([.systemSmall])
+            .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
 
@@ -237,47 +175,28 @@ struct TodayWidgetView: View {
     @Environment(\.widgetFamily) private var family
     let entry: StudyEntry
     var body: some View {
-        Group {
-            if let d = entry.data {
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(alignment: .top) {
-                        TodayNumbers(entry: entry, data: d)
-                        Spacer()
-                        CoffeeButton(entry: entry)
-                    }
-                    if let c = d.committee {
-                        Text(d.examInDays.map { "\(c) · exam in \($0)d" } ?? c).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
-                    }
-                    let lessons = Array(d.lessons.prefix(family == .systemLarge ? 5 : 2))
-                    if lessons.isEmpty {
-                        Text("No lessons in today's challenge").font(.caption).foregroundStyle(.secondary)
-                    } else {
-                        ForEach(lessons) { LessonRow(entry: entry, lesson: $0) }
-                    }
-                    if family == .systemLarge {
-                        MiniHeat(levels: d.heat, color: Color(hexString: d.heatHex)).frame(height: 70)
-                        if !d.achievementsToday.isEmpty {
-                            HStack(spacing: 6) {
-                                ArtImage(name: "medal", entry: entry, size: 20)
-                                Text(d.achievementsToday.joined(separator: " · ")).font(.caption2.weight(.semibold)).lineLimit(2)
-                            }
-                        }
-                        ForEach(d.subjects.prefix(4)) { s in
-                            HStack {
-                                Circle().fill(Color(hexString: s.colorHex)).frame(width: 7, height: 7)
-                                Text(s.name).font(.caption2)
-                                Spacer()
-                                Text(duration(s.seconds)).font(.caption2.monospacedDigit())
-                            }
-                        }
-                    }
-                    Spacer(minLength: 0)
+        let m = entry.m
+        switch family {
+        case .accessoryRectangular:
+            Placed(entry: entry) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: m.t("Today")).font(.caption.weight(.semibold))
+                    Text(verbatim: m.time(m.data?.todaySeconds ?? 0)).font(.system(size: 20, weight: .bold, design: .rounded))
+                    ProgressView(value: min(1, (m.data?.todaySeconds ?? 0) / max(1, m.data?.goalSeconds ?? 1)))
                 }
-            } else {
-                OpenApp(entry: entry)
-            }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } back: { Color.clear }
+        case .accessoryCircular:
+            Placed(entry: entry) {
+                Gauge(value: min(1, (m.data?.todaySeconds ?? 0) / max(1, m.data?.goalSeconds ?? 1))) { Image(systemName: "book.fill") } currentValueLabel: {
+                    Text(verbatim: "\(Int((m.data?.todaySeconds ?? 0) / 3600))").font(.system(size: 17, weight: .bold, design: .rounded))
+                }
+                .gaugeStyle(.accessoryCircular)
+            } back: { Color.clear }
+        default:
+            Placed(entry: entry) { TodayFace(m: m, room: family == .systemMedium ? .medium : family == .systemExtraLarge ? .huge : .large) } back: { Paper() }
+                .widgetURL(WidgetBridge.link(m.running == nil ? "home" : "session"))
         }
-        .containerBackground(for: .widget) { Color(uiColor: .systemBackground) }
     }
 }
 
@@ -285,8 +204,58 @@ struct TodayWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "SlidePaceToday", provider: StudyProvider()) { TodayWidgetView(entry: $0) }
             .configurationDisplayName("Today")
-            .description("Today's hours, streak, coffee and the lessons of today's challenge.")
-            .supportedFamilies([.systemMedium, .systemLarge])
+            .description("Today's hours, a button to begin, your coffee, the lectures and the heatmap.")
+            .supportedFamilies([.systemMedium, .systemLarge, .systemExtraLarge, .accessoryRectangular, .accessoryCircular])
+    }
+}
+
+struct ExamWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: StudyEntry
+    var body: some View {
+        let m = entry.m, n = m.examIn
+        switch family {
+        case .accessoryInline:
+            Text(verbatim: n.map { $0 > 0 ? "\(m.t("Exam")): \($0) \(m.days($0))" : m.t("The exam is today") } ?? m.t("Exam")).containerBackground(for: .widget) { Color.clear }
+        case .accessoryCircular:
+            Placed(entry: entry) {
+                ZStack {
+                    AccessoryWidgetBackground()
+                    VStack(spacing: -1) {
+                        Text(verbatim: n.map { "\(max(0, $0))" } ?? "–").font(.system(size: 22, weight: .bold, design: .rounded))
+                        Text(verbatim: m.days(n ?? 0)).font(.system(size: 10, weight: .semibold))
+                    }
+                }
+            } back: { Color.clear }
+        default:
+            Placed(entry: entry) { ExamFace(m: m) } back: { Paper() }
+        }
+    }
+}
+
+struct ExamWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "SlidePaceExam", provider: StudyProvider()) { ExamWidgetView(entry: $0) }
+            .configurationDisplayName("Exam")
+            .description("The days that are left, and the lectures behind you.")
+            .supportedFamilies([.systemSmall, .accessoryCircular, .accessoryInline])
+    }
+}
+
+struct PrayerWidgetView: View {
+    let entry: StudyEntry
+    var body: some View {
+        Placed(entry: entry) { PrayerFace(m: entry.m) } back: { PrayerSky() }
+            .widgetURL(entry.m.running == nil ? BeginKind.prayer.url() : WidgetBridge.link("session"))
+    }
+}
+
+struct PrayerWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "SlidePacePrayer", provider: StudyProvider()) { PrayerWidgetView(entry: $0) }
+            .configurationDisplayName("Next prayer")
+            .description("How long it is until the next prayer. A touch studies until then.")
+            .supportedFamilies([.systemSmall])
     }
 }
 
@@ -294,22 +263,7 @@ struct HeatWidgetView: View {
     @Environment(\.widgetFamily) private var family
     let entry: StudyEntry
     var body: some View {
-        Group {
-            if let d = entry.data {
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack {
-                        Text("Heatmap").font(.caption.weight(.bold))
-                        Spacer()
-                        ArtImage(name: "flame", entry: entry, size: 16)
-                        Text("\(d.streak)").font(.caption.weight(.bold))
-                    }
-                    MiniHeat(levels: d.heat, color: Color(hexString: d.heatHex), weeks: family == .systemSmall ? 8 : 18)
-                }
-            } else {
-                OpenApp(entry: entry)
-            }
-        }
-        .containerBackground(for: .widget) { Color(uiColor: .systemBackground) }
+        Placed(entry: entry) { HeatFace(m: entry.m, weeks: family == .systemSmall ? 8 : 18) } back: { Paper() }
     }
 }
 
@@ -322,12 +276,44 @@ struct HeatWidget: Widget {
     }
 }
 
+// MARK: Control Center, the Lock Screen's corners and the Action button (iPadOS 18)
+
+@available(iOS 18.0, *)
+struct StartControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "SlidePaceStartControl") {
+            ControlWidgetButton(action: BeginStudyIntent(.pomodoro)) { Label("Pomodoro 1:30", systemImage: "timer") }
+        }
+        .displayName("Start a Pomodoro")
+        .description("An hour and a half, at once.")
+    }
+}
+
+@available(iOS 18.0, *)
+struct CoffeeControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "SlidePaceCoffeeControl") {
+            ControlWidgetButton(action: AddCoffeeIntent()) { Label("Coffee", systemImage: "cup.and.saucer.fill") }
+        }
+        .displayName("Coffee")
+        .description("Log a coffee with one tap.")
+    }
+}
+
 @main
 struct SlidePaceWidgets: WidgetBundle {
     var body: some Widget {
-        TodayWidget()
+        StartWidget()
+        ChallengeWidget()
         CoffeeWidget()
+        TodayWidget()
+        ExamWidget()
+        PrayerWidget()
         HeatWidget()
         SessionCardWidget()
+        if #available(iOS 18.0, *) {
+            StartControl()
+            CoffeeControl()
+        }
     }
 }

@@ -138,8 +138,7 @@ struct RootView: View {
         }
         .onOpenURL { url in
             if url.isFileURL { openFile(url) } else if url.host == "start" {
-                let m = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "minutes" }?.value.flatMap(Int.init)
-                quick.countdown(minutes: m ?? settings.countdownMinutes)
+                quick.open(url, store: store, settings: settings)
             } else if url.host == "session" { SessionController.openToSave() } else { WidgetSync.handle(url, store: store) }
         }
         .onReceive(quick.$request) { r in if let r { beginNow(r) } }
@@ -158,6 +157,7 @@ struct RootView: View {
             // a session that was running when the iPad closed the app opens again by itself
             if activeSession == nil, let c = SessionController.takeWaiting(store: store, settings: settings) { c.setOff(); activeSession = c }
             if activeSession == nil { SessionCardCenter.shared.end() }
+            WidgetDoor.go = { QuickStart.shared.open($0, store: .shared, settings: .shared) }
             await NoticePermission.shared.look()
             WidgetSync.collect(store: store)
             WidgetSync.publish(store: store, settings: settings)
@@ -202,6 +202,8 @@ struct RootView: View {
     private func beginNow(_ r: StartRequest) {
         Task { @MainActor in
             quick.request = nil
+            // a session that was on when the iPad closed the app goes before anything new
+            if activeSession == nil, let c = SessionController.takeWaiting(store: store, settings: settings) { c.setOff(); activeSession = c }
             guard activeSession == nil else { return }
             pendingStart = r
             if startingSubject != nil { startingSubject = nil } else if realm.open { realm.open = false } else if library != nil { library = nil } else { beginPendingSession() }

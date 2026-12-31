@@ -160,7 +160,16 @@ struct CommitteeBar: View {
 
 // MARK: Challenges
 
-private extension Store {
+extension Quest {
+    /// How far he is: "2 of 4", "1h 20m of 3h".
+    func standing(_ value: Double) -> String {
+        if kind == .beatSelf { return Lang.f("%@ left", Fmt.duration(max(1, Double(target) - value) * 60)) }
+        if isTime { return Lang.f("%@ of %@", Fmt.duration(value * 60), Fmt.duration(Double(target) * 60)) }
+        return Lang.f("%@ of %@", Fmt.num(min(Int(value), target)), Fmt.num(target))
+    }
+}
+
+extension Store {
     func questRows(_ c: DailyChallenge) -> [(q: Quest, value: Double, done: Bool)] {
         (c.quests ?? []).map { q in
             let v = progress(q, in: c)
@@ -209,11 +218,7 @@ private struct QuestRow: View {
     var lessonsOpen = false
     var toggle: (() -> Void)? = nil
 
-    private var standing: String {
-        if q.kind == .beatSelf { return Lang.f("%@ left", Fmt.duration(max(1, Double(q.target) - value) * 60)) }
-        if q.isTime { return Lang.f("%@ of %@", Fmt.duration(value * 60), Fmt.duration(Double(q.target) * 60)) }
-        return Lang.f("%@ of %@", Fmt.num(min(Int(value), q.target)), Fmt.num(q.target))
-    }
+    private var standing: String { q.standing(value) }
 
     var body: some View {
         let share = min(1, max(0, value / Double(max(1, q.target))))

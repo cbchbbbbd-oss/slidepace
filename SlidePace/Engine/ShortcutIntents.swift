@@ -129,6 +129,8 @@ struct SlidePaceShortcuts: AppShortcutsProvider {
                     shortTitle: "Pause or resume", systemImageName: "playpause.fill")
         AppShortcut(intent: StartCountdownIntent(), phrases: ["Start studying in \(.applicationName)", "Start a countdown in \(.applicationName)"],
                     shortTitle: "Start a countdown", systemImageName: "hourglass")
+        AppShortcut(intent: BeginStudyIntent(), phrases: ["Start a Pomodoro in \(.applicationName)", "\(.applicationName) Pomodoro"],
+                    shortTitle: "Start a Pomodoro", systemImageName: "timer")
         AppShortcut(intent: GetBackupIntent(), phrases: ["Back up \(.applicationName)"],
                     shortTitle: "Get backup", systemImageName: "externaldrive.badge.checkmark")
         AppShortcut(intent: RestoreBackupIntent(), phrases: ["Restore \(.applicationName)"],

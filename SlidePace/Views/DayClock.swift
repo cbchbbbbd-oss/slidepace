@@ -12,6 +12,27 @@ final class QuickStart: ObservableObject {
                                minutes: Countdown.clamp(minutes), ways: ways, pomodoro: pomodoro, remember: false)
     }
 
+    /// What a widget, a control or a link asks for: slidepace://start?what=pomodoro&minutes=90. Without a word it is the countdown.
+    func open(_ url: URL, store: Store, settings: AppSettings) {
+        let q = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        let asked = q.first { $0.name == "minutes" }?.value.flatMap(Int.init)
+        func pomodoro(_ s: Subject? = nil) { let m = Countdown.clamp(asked ?? 90); countdown(minutes: m, subject: s, pomodoro: settings.plan(minutes: m)) }
+        switch q.first(where: { $0.name == "what" })?.value.flatMap(BeginKind.init) {
+        case .pomodoro: pomodoro()
+        case .lecture:
+            guard let p = WidgetSync.lectures(store: store, settings: settings).first(where: { !$0.isDone }), let s = store.subject(p.subjectID) else { return pomodoro() }
+            let m = Countdown.clamp(asked ?? 90)
+            request = StartRequest(subject: s, file: p.name, mode: .countdown, seconds: 300, pages: p.pages, minutes: m,
+                                   parts: [StudyPart(name: p.name, pages: p.pages)], pomodoro: settings.plan(minutes: m), remember: false)
+        case .prayer: if let aim = PrayerChoice.aim(nil, settings: settings) { adhan(aim) } else { pomodoro() }
+        case .journey:
+            let plan = JourneyPanel.plan(store, settings, anew: false)
+            countdown(minutes: Int(plan.focus(of: 1) / 60), pomodoro: plan)
+        case .stopwatch: stopwatch()
+        case .countdown, nil: countdown(minutes: asked ?? settings.countdownMinutes)
+        }
+    }
+
     /// Until a call to prayer.
     func adhan(_ aim: PrayerAim, subject: Subject? = nil, ways: [StudyWay] = []) {
         request = StartRequest(subject: subject ?? Store.shared.generalSubject(), file: "", mode: .countdown, seconds: 300, pages: nil,
@@ -356,7 +377,7 @@ struct DayClock: View {
         }
     }
 
-    private var kind: StartKind { .usual(settings.quickMode, settings: settings) }
+    private var kind: BeginKind { .usual(settings.quickMode, settings: settings) }
 
     private var launcher: some View {
         VStack(spacing: 12) {
@@ -415,7 +436,7 @@ struct DayClock: View {
 
     private func shape(_ r: CGFloat) -> AnyShape { theme.pixel ? AnyShape(Rectangle()) : AnyShape(RoundedRectangle(cornerRadius: min(r, theme.radius), style: .continuous)) }
 
-    private func modeButton(_ k: StartKind, id: String) -> some View {
+    private func modeButton(_ k: BeginKind, id: String) -> some View {
         let on = kind == k
         return Button {
             withAnimation(.snappy(duration: 0.22)) {

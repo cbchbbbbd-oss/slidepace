@@ -179,6 +179,7 @@ final class SessionController: ObservableObject, Identifiable {
         saveLive()
         if startTimer { ticking = true; tickLater() }
         card.begin(self, enabled: settings.sessionCard)
+        WidgetSync.soon()
         if (!LaunchOptions.isUITest || LaunchOptions.realNotices) && !LaunchOptions.isUnitTest {
             let asksForAlarm = engine.isCountdown && settings.bellBreaksThrough
             Task { [weak self] in
@@ -902,6 +903,7 @@ final class SessionController: ObservableObject, Identifiable {
         floating.detach()
         card.end()
         card.removeQuiet()
+        WidgetSync.soon()
         sound.stopRinging()
         store.clearLive()
         UIApplication.shared.isIdleTimerDisabled = false
@@ -1060,6 +1062,7 @@ final class SessionController: ObservableObject, Identifiable {
         c.catchUp()
         c.seen = c.time.now()
         action(c)
+        WidgetSync.publish(store: .shared, settings: .shared)   // the app may sleep again at once
         await SessionCardCenter.shared.flush()
     }
 
@@ -1133,6 +1136,7 @@ final class SessionController: ObservableObject, Identifiable {
         saveLive()
         floating.refresh(force: true)
         card.update(self)
+        WidgetSync.soon()
         stayAwake()
         tellOutside()   // changed from the card, the notification or the floating window
         tickLater()

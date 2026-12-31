@@ -4,6 +4,7 @@ import UIKit
 enum ArtFiles {
     static let folder: URL? = find("Art")
     private static let worlds: URL? = find("Worlds")
+    private static let roads: URL? = find("Roads")
 
     private static func find(_ name: String) -> URL? {
         if let u = Bundle.main.url(forResource: name, withExtension: nil) { return u }
@@ -38,6 +39,12 @@ enum ArtFiles {
             c.cgContext.interpolationQuality = .high
             i.draw(in: CGRect(origin: .zero, size: size))
         }
+    }
+
+    /// The small painting of a road, for a widget.
+    static func road(_ name: String) -> UIImage? {
+        guard !name.isEmpty, !name.contains("/"), let roads else { return nil }
+        return UIImage(contentsOfFile: roads.appendingPathComponent("\(name)-small.webp").path)
     }
 
     /// A narrow view of a world, for the session's card. Small on purpose: the system takes no picture larger than the card.

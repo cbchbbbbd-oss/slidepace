@@ -18,6 +18,7 @@ enum WidgetSync {
         for e in events.sorted(by: { $0.date < $1.date }) {
             switch e.kind {
             case "coffee": store.addCoffee(id: e.id, at: e.date)
+            case "uncoffee": store.undoCoffee(id: e.id, at: e.date)
             case "lesson":
                 if let s = e.lessonID, let id = UUID(uuidString: s) {
                     let done = e.done ?? !(store.lesson(id)?.isDone ?? false)
@@ -70,10 +71,7 @@ enum WidgetSync {
             return d > now ? -1 : Heat.level(days[d] ?? 0, full: settings.dailyGoalSeconds)
         }
         let challenge = store.todaysChallenge(now: now)
-        // the day's lectures (and what piled up) when there is a timetable, otherwise today's challenge
-        let stamp = AppSettings.dayStamp(now)
-        let due = settings.scheduleOn ? store.lectures(on: stamp).filter(\.counts) + store.piledUp(before: stamp) : []
-        let shown = due.isEmpty ? (challenge?.lessonIDs ?? []).compactMap { store.lesson($0) }.filter(\.counts) : Array(due.prefix(8))
+        let shown = lectures(store: store, settings: settings, now: now)
         s.lessons = shown.map { p in
             let subj = store.subject(p.subjectID)
             return .init(id: p.id.uuidString, name: p.name, subject: subj?.name ?? "", colorHex: subj?.color.hexString ?? "#888888", done: p.isDone)
@@ -81,6 +79,26 @@ enum WidgetSync {
         s.subjects = store.todayShares(now: now).map {
             .init(id: $0.id.uuidString, name: $0.name, colorHex: Palette.color($0.colorIndex).hexString, seconds: $0.seconds)
         }
+        s.arabic = Lang.isArabic
+        s.quests = challenge.map { c in
+            store.questRows(c).map { r in
+                WidgetBridge.Quest(id: r.q.id, title: r.q.title(in: store, challenge: c), standing: r.done ? "" : r.q.standing(r.value),
+                                   share: min(1, max(0, r.value / Double(max(1, r.q.target)))), done: r.done, image: r.q.image)
+            }
+        }
+        s.calls = settings.prayerOn ? PrayerBook.shared.coming(now, count: 12).map { .init(name: $0.name, at: whole($0.at)) } : nil
+        if let j = Roads.long(settings.longPick) ?? Roads.longs.first, !j.stages.isEmpty {
+            let i = store.longAt(j.id).stage % j.stages.count
+            s.journey = .init(name: j.name, stage: i + 1, of: j.stages.count, picture: j.stages[i].id.replacingOccurrences(of: ".", with: ""))
+        }
+        s.running = SessionController.current.flatMap { running($0.stage, now: now) }
+        s.examAt = store.currentCommittee?.examDate.map(whole)
+        let plan = store.lessons.filter { $0.committeeID == store.currentCommitteeID && store.currentCommitteeID != nil && $0.counts }
+        s.lecturesAll = plan.count
+        s.lecturesDone = plan.filter(\.isDone).count
+        let cups = store.coffeeByDay(calendar: cal), today = cal.startOfDay(for: now)
+        s.cups = (-6...0).map { cal.date(byAdding: .day, value: $0, to: today).flatMap { cups[$0] } ?? 0 }
+        s.lastCup = store.coffee.filter { $0.delta > 0 && $0.date <= now }.map(\.date).max().map(whole)
         s.committee = store.currentCommittee?.name
         s.examInDays = store.currentCommittee?.daysToExam(from: now)
         s.achievementsToday = store.achievements.filter { cal.isDate($0.date, inSameDayAs: now) && !$0.key.hasPrefix(Quest.prefix) }
@@ -88,8 +106,51 @@ enum WidgetSync {
         return s
     }
 
+    /// The day's lectures (and what piled up) when there is a timetable, otherwise those of today's challenge.
+    static func lectures(store: Store, settings: AppSettings, now: Date = Date()) -> [PlannedLesson] {
+        let stamp = AppSettings.dayStamp(now)
+        let due = settings.scheduleOn ? store.lectures(on: stamp).filter(\.counts) + store.piledUp(before: stamp) : []
+        return due.isEmpty ? (store.todaysChallenge(now: now)?.lessonIDs ?? []).compactMap { store.lesson($0) }.filter(\.counts) : Array(due.prefix(8))
+    }
+
+    /// The file keeps whole seconds, so nothing finer is handed over: otherwise every look would find a change.
+    private static func whole(_ d: Date) -> Date { Date(timeIntervalSince1970: d.timeIntervalSince1970.rounded(.down)) }
+
+    /// The session that is on, as a widget needs it. nil when it is over.
+    static func running(_ stage: SessionStage, now: Date = Date()) -> WidgetBridge.Running? {
+        let s = SessionCardCenter.state(stage, today: 0, now: now)
+        guard !s.finished || s.mode == "rest" else { return nil }
+        var r = WidgetBridge.Running(title: s.lesson.isEmpty ? s.subject : s.lesson, place: s.place, colorHex: s.colorHex, mode: s.mode)
+        let up = s.mode == "stopwatch" || s.past
+        r.paused = s.paused || s.finished
+        // a slide that takes longer than its time is no end
+        r.goesPast = s.goesPast || s.mode == "slides"
+        r.next = s.next
+        if r.paused {
+            r.start = Date(timeIntervalSince1970: 0)
+            r.stands = s.finished ? 0 : (up ? s.studied : max(0, s.partLeft)).rounded()
+        } else {
+            r.start = whole(up ? s.studyStart : s.partStart)
+            r.end = up ? nil : whole(s.partEnd)
+        }
+        return r
+    }
+
+    private static var later: Task<Void, Never>?
+    /// The session began, stopped or ended: the widgets hear of it a moment later, once for many changes.
+    static func soon() {
+        guard !LaunchOptions.isUnitTest, later == nil else { return }
+        later = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(400))
+            later = nil
+            publish(store: .shared, settings: .shared)
+        }
+    }
+
     static func publish(store: Store, settings: AppSettings, dir: URL? = WidgetBridge.container) {
         guard let dir else { return }
+        // what was touched on a widget meanwhile must not be written over
+        collect(store: store, dir: dir)
         let new = snapshot(store: store, settings: settings)
         if let old = WidgetBridge.readSnapshot(in: dir), equalIgnoringTime(old, new) { return }
         WidgetBridge.write(new, in: dir)
@@ -102,6 +163,10 @@ enum WidgetSync {
         // seconds change every moment while studying; a minute's difference is not worth a reload
         a.todaySeconds = (a.todaySeconds / 60).rounded(); b.todaySeconds = (b.todaySeconds / 60).rounded()
         a.weekSeconds = (a.weekSeconds / 60).rounded(); b.weekSeconds = (b.weekSeconds / 60).rounded()
+        // the same clock, looked at twice
+        if let x = a.running, let y = b.running, (x.end == nil) == (y.end == nil), abs(x.start.timeIntervalSince(y.start)) <= 2, abs((x.end ?? x.start).timeIntervalSince(y.end ?? y.start)) <= 2 {
+            a.running?.start = y.start; a.running?.end = y.end
+        }
         return a == b
     }
 }
