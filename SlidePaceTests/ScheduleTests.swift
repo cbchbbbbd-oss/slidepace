@@ -173,6 +173,21 @@ final class ScheduleTests: XCTestCase {
         XCTAssertTrue(c.lessonIDs.allSatisfy { (store.lesson($0)?.day ?? "") <= today })
     }
 
+    func testLecturesAheadAreCountedOnTheirDays() async throws {
+        _ = try await load()
+        let now = try XCTUnwrap(AppSettings.date(from: today)).addingTimeInterval(10 * 3600)
+        let ahead = store.lessons.filter { $0.counts && !$0.isDone && ($0.day ?? "") > today }
+        XCTAssertFalse(ahead.isEmpty)
+        let load = store.comingLectures(after: now)
+        XCTAssertEqual(load.values.reduce(0, +), ahead.count, "today's and earlier ones are not ahead")
+        for (day, n) in load { XCTAssertEqual(n, store.lectures(on: AppSettings.dayStamp(day)).filter(\.counts).count) }
+        // one subject alone, and a lecture taken off no longer waits
+        let one = ahead[0]
+        XCTAssertEqual(store.comingLectures(after: now, subjectID: one.subjectID).values.reduce(0, +), ahead.filter { $0.subjectID == one.subjectID }.count)
+        store.dropLesson(one.id)
+        XCTAssertEqual(store.comingLectures(after: now).values.reduce(0, +), ahead.count - 1)
+    }
+
     func testRevisionCost() async throws {
         let c = try await load()
         let ps = Array(store.lectures(on: "2026-12-21").prefix(4))

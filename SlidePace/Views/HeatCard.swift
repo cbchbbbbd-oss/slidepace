@@ -26,6 +26,8 @@ struct HomeHeat {
     let days: [Date: Double]
     let range: DateInterval
     let goal: Double
+    /// How many lectures wait on each day still to come.
+    let load: [Date: Int]
     private let tops: [Date: Color]
     private let base: Color
 
@@ -34,6 +36,7 @@ struct HomeHeat {
         subject = UUID(uuidString: settings.heatSubject).flatMap { store.subject($0) }
         bySubject = settings.heatBySubject && subject == nil
         days = store.daySeconds(subjectID: subject?.id)
+        load = store.comingLectures(after: now, subjectID: subject?.id)
         range = settings.heatSpan.range(now: now, from: settings.heatFrom, to: settings.heatTo)
         goal = subject == nil ? settings.dailyGoalSeconds : min(3 * 3600, settings.dailyGoalSeconds)
         base = subject?.color ?? settings.heatColor
@@ -269,9 +272,18 @@ private struct DayCell<Face: View>: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .opacity(later ? 0.4 : 1)
-        .accessibilityLabel(Text(verbatim: "\(Heat.formatter("EEEdMMM").string(from: day)): \(Fmt.duration(seconds))"))
+        .opacity(later ? heat.load[day] == nil ? 0.4 : 0.82 : 1)
+        .accessibilityLabel(Text(verbatim: "\(Heat.formatter("EEEdMMM").string(from: day)): \(heat.load[day].map { Lang.f("%@ lectures", Fmt.num($0)) } ?? Fmt.duration(seconds))"))
         .accessibilityIdentifier("cell-\(AppSettings.dayStamp(day))")
+    }
+}
+
+/// The lectures of a day to come: a dot for each, five at most.
+private struct LectureDots: View {
+    let count: Int
+    @Environment(\.theme) private var theme
+    var body: some View {
+        HStack(spacing: 3) { ForEach(0..<min(count, 5), id: \.self) { _ in Circle().fill(theme.accent).frame(width: 5, height: 5) } }
     }
 }
 
@@ -303,7 +315,11 @@ private struct MonthDays: View {
                     if small { Color.clear } else {
                         VStack(spacing: 0) {
                             Text(verbatim: String(cal.component(.day, from: d))).font(.system(size: 14, weight: .semibold).monospacedDigit())
-                            Text(verbatim: v < 60 ? " " : v < 3600 ? "\(Int(v / 60))\(Lang.isArabic ? "د" : "m")" : "\(Int(v) / 3600):\(String(format: "%02d", Int(v) / 60 % 60))").font(.system(size: 10).monospacedDigit()).opacity(0.85)
+                            if let n = heat.load[d] {
+                                LectureDots(count: n).frame(height: 12)
+                            } else {
+                                Text(verbatim: v < 60 ? " " : v < 3600 ? "\(Int(v / 60))\(Lang.isArabic ? "د" : "m")" : "\(Int(v) / 3600):\(String(format: "%02d", Int(v) / 60 % 60))").font(.system(size: 10).monospacedDigit()).opacity(0.85)
+                            }
                         }
                     }
                 }
@@ -324,7 +340,11 @@ private struct WeekRow: View {
                     VStack(spacing: 3) {
                         Text(verbatim: Heat.formatter("EEE").string(from: d)).font(.caption).opacity(0.85)
                         Text(verbatim: String(cal.component(.day, from: d))).font(.system(size: 19, weight: .bold).monospacedDigit())
-                        Text(verbatim: v >= 60 ? Fmt.duration(v) : "–").font(.system(size: 12, weight: .semibold).monospacedDigit())
+                        if let n = heat.load[d] {
+                            LectureDots(count: n).frame(height: 15)
+                        } else {
+                            Text(verbatim: v >= 60 ? Fmt.duration(v) : "–").font(.system(size: 12, weight: .semibold).monospacedDigit())
+                        }
                     }
                     .lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 3)
                 }
@@ -518,7 +538,11 @@ private struct DayLine: View {
                         Text(verbatim: Fmt.duration(v)).font(.subheadline.weight(.semibold).monospacedDigit())
                     }
                 }
-                if list.isEmpty { Text("Nothing studied here.").font(.subheadline).foregroundStyle(.secondary) }
+                if let n = heat.load[day] {
+                    Text(verbatim: Lang.f("%@ lectures", Fmt.num(n))).font(.subheadline).foregroundStyle(.secondary)
+                } else if list.isEmpty, day <= Date() {
+                    Text("Nothing studied here.").font(.subheadline).foregroundStyle(.secondary)
+                }
                 if slides > 0, heat.subject == nil { Text(verbatim: Lang.f("%@ slides", Fmt.num(slides))).font(.subheadline).foregroundStyle(.secondary) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

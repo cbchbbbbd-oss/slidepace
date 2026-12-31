@@ -102,6 +102,18 @@ extension Store {
             }
     }
 
+    /// How many lectures wait on each day after today, as on the laptop (`coming` in store.js).
+    func comingLectures(after now: Date, subjectID: UUID? = nil) -> [Date: Int] {
+        let today = AppCalendar.current.startOfDay(for: now)
+        var out: [Date: Int] = [:]
+        for p in lessons where p.counts && !p.isDone && (subjectID == nil || p.subjectID == subjectID) {
+            guard let stamp = p.day, let d = AppSettings.date(from: stamp) else { continue }
+            let day = AppCalendar.current.startOfDay(for: d)
+            if day > today { out[day, default: 0] += 1 }
+        }
+        return out
+    }
+
     /// Postponed with no new date yet.
     var undated: [PlannedLesson] {
         lessons.filter { $0.committeeID == currentCommitteeID && currentCommitteeID != nil && $0.scheduled && $0.counts && !$0.isDone && $0.day == nil }
