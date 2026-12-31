@@ -2,10 +2,12 @@ import XCTest
 
 class SlidePaceUITestCase: XCTestCase {
     var app: XCUIApplication!
+    /// He studies with the iPad lying on its long side: that is how it is tried. One class holds it upright.
+    class var way: UIDeviceOrientation { .landscapeLeft }
 
     override func setUp() {
         continueAfterFailure = false
-        XCUIDevice.shared.orientation = .portrait   // whatever the test before left behind
+        XCUIDevice.shared.orientation = Self.way   // whatever the test before left behind
         app = XCUIApplication()
     }
 
@@ -192,6 +194,7 @@ class SlidePaceUITestCase: XCTestCase {
 }
 
 final class FlowUITests: SlidePaceUITestCase {
+    override class var way: UIDeviceOrientation { .portrait }
 
     func testSubjectsEditorButtons() {
         launch()

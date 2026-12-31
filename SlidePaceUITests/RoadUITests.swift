@@ -117,6 +117,24 @@ final class RoadUITests: SlidePaceUITestCase {
         wait("arrival")
     }
 
+    /// A camp and the sheet of a long journey, written from the right.
+    func testALongJourneyInArabic() {
+        launch(extra: ["-studyLook", "road", "-countdownSeconds", "15", "-restSeconds", "300"], language: "ar")
+        tap("settingsButton")
+        tap("openRoads")
+        wait("roadSheet")
+        tap("long-summit")
+        wait("journeyPanel")
+        shot("long-start-ar")
+        tap("journeyStart")
+        wait("hudTime", timeout: 15)
+        waitLabel("resting", equals: "yes", timeout: 150)
+        shot("long-camp-ar")
+        touch("restSkip")
+        waitLabel("roundsSaved", equals: "1")
+        shot("long-second-ar")
+    }
+
     func testInArabic() {
         launch(extra: ["-studyLook", "sky", "-roadPick", "orion", "-countdownSeconds", "15"], language: "ar")
         tap("dayStart")
