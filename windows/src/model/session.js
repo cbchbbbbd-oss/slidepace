@@ -7,6 +7,8 @@ import { part, partID, partsPages, same, split, clean, wake, has, low, GENERAL }
 
 const TOO_LONG_ALONE = 8 * 3600e3, ASK_FIRST = 120e3;
 
+/** The next sitting goes on to the next road. */
+const onward = l => l?.length ? [...l.slice(1), l[0]] : null;
 export class Session {
   /** o: { subject, mode, parts, pages, countdown, ways, pomodoro, forecast, goesPast, intent } */
   constructor({ store, settings, outside = {} }, o) {
@@ -115,7 +117,7 @@ export class Session {
   /** He goes on, because he said so: for so many minutes, or without an end. It is a sitting of its own; the one before stays as it is. */
   more(minutes = null) {
     if (!this.banked && !this.bank(null, true)) return false; this.out.quiet?.(); const was = this.engine, now = clock.now(), on = this.current && !this.current.finished ? partID(this.current) : null; this.earlier += this.banked.seconds;
-    this.parts = this.parts.filter(p => !p.finished).map(p => part(p.name, { pages: p.pages > 0 ? Math.max(1, p.pages - (p.done ?? 0)) : null, subject: p.subject, subjectName: p.subjectName })); const next = this.parts.find(p => partID(p) === on) ?? this.parts[0] ?? null, subject = this.store.subject(next?.subject) ?? was.subject, e = new Engine({ subject, file: next?.name ?? '', mode: minutes ? 'countdown' : 'stopwatch', pages: partsPages(this.parts), countdown: minutes ? minutes * 60 : null, from: now }); e.committeeID = was.committeeID; e.ways = was.ways;
+    this.parts = this.parts.filter(p => !p.finished).map(p => part(p.name, { pages: p.pages > 0 ? Math.max(1, p.pages - (p.done ?? 0)) : null, subject: p.subject, subjectName: p.subjectName })); const next = this.parts.find(p => partID(p) === on) ?? this.parts[0] ?? null, subject = this.store.subject(next?.subject) ?? was.subject, e = new Engine({ subject, file: next?.name ?? '', mode: minutes ? 'countdown' : 'stopwatch', pages: partsPages(this.parts), countdown: minutes ? minutes * 60 : null, from: now }); e.road = onward(was.road); e.committeeID = was.committeeID; e.ways = was.ways;
     this.banked = null; this.pomodoro = null; this.perSlide = null; this.loose = 0; this.passed = new Set(); this.question = null; this.justFinished = null; this.extra++; this.seen = now; this.legs = [{ subject: subject.id, subjectName: subject.name, file: next?.name ?? '', from: 0, startedAt: iso(now) }]; this.engine = e; this.hook(e); this.changed(); return true;
   }
   /** Everything is written down already: the page is only closed. */
@@ -148,7 +150,7 @@ export class Session {
   nextRound(at, byItself) {
     const plan = this.pomodoro, was = this.engine, s = was.finish(); this.keep(s, this.parts); this.saved++; this.earlier += s.activeSeconds; const on = this.current && !this.current.finished ? partID(this.current) : null;
     this.parts = this.parts.filter(p => !p.finished).map(p => part(p.name, { pages: p.pages, subject: p.subject, subjectName: p.subjectName })); for (const c of this.coming) { const p = part(c.name, { pages: c.pages, subject: c.subject ?? was.subject.id, subjectName: c.subjectName ?? was.subject.name }); if (!this.parts.some(q => partID(q) === partID(p))) this.parts.push(p); } this.coming = [];
-    const next = this.parts.find(p => partID(p) === on) ?? this.parts[0] ?? null, subject = this.store.subject(next?.subject) ?? was.subject, e = new Engine({ subject, file: next?.name ?? '', mode: 'countdown', pages: partsPages(this.parts), countdown: plan.focus, from: at }); e.committeeID = was.committeeID; e.ways = was.ways;
+    const next = this.parts.find(p => partID(p) === on) ?? this.parts[0] ?? null, subject = this.store.subject(next?.subject) ?? was.subject, e = new Engine({ subject, file: next?.name ?? '', mode: 'countdown', pages: partsPages(this.parts), countdown: plan.focus, from: at }); e.road = plan.road ? this.store.roadsFor('road', at, plan.road) : onward(was.road); e.committeeID = was.committeeID; e.ways = was.ways;
     this.legs = [{ subject: subject.id, subjectName: subject.name, file: next?.name ?? '', from: 0, startedAt: iso(at) }]; this.passed = new Set(); this.question = null; this.round++; this.rest = null; this.byItself = byItself; this.engine = e; this.hook(e); if (byItself) this.ring(at, 'study'); this.changed(); this.out.sent?.();
   }
   get restLeft() { const r = this.rest; return !r || r.over ? 0 : Math.max(0, (r.startedAt + r.length * 1000 - clock.now()) / 1000); }
