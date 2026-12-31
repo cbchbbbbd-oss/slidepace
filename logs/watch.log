@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/runner/work/slidepace/slidepace/ci/watch_hangs.py", line 46, in <module>
+    cpu.write(f'{stamp()} TOP ' + ' | '.join(' '.join(x.split()[:1] + [str(int(x.split()[1]) // 1024) + 'M'] + x.split()[2:]) for x in busy if len(x.split()) > 2) + ' | ' + sh('sysctl', '-n', 'vm.swapusage').strip() + '\n')
+                                  ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/runner/work/slidepace/slidepace/ci/watch_hangs.py", line 46, in <genexpr>
+    cpu.write(f'{stamp()} TOP ' + ' | '.join(' '.join(x.split()[:1] + [str(int(x.split()[1]) // 1024) + 'M'] + x.split()[2:]) for x in busy if len(x.split()) > 2) + ' | ' + sh('sysctl', '-n', 'vm.swapusage').strip() + '\n')
+                                                                           ~~~^^^^^^^^^^^^^^
+ValueError: invalid literal for int() with base 10: "'('ps',"
