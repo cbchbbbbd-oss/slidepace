@@ -5,15 +5,15 @@ const { hyphenateSync } = hyphenate;
 export const INK = '#2a201a', PAPER = '#f8efde', NEWS = '#f2ecdf';
 export const W = 600, H = 800;
 
-// face: [latin, arabic, how much larger the arabic one is set]
+// face: [latin, arabic, how much larger the arabic one is set, how much larger the latin one: Garamond is small on its body]
 const FACES = {
-  text: ['SPBook', 'SPNaskh', 1.14], bold: ['SPBookBold', 'SPNaskhBold', 1.14], italic: ['SPBookItalic', 'SPNaskh', 1.10],
+  text: ['SPBook', 'SPNaskh', 1.14, 1.19], bold: ['SPBookBold', 'SPNaskhBold', 1.14, 1.19], italic: ['SPBookItalic', 'SPNaskh', 1.10, 1.19],
   title: ['SPFraunces', 'SPKufi', 0.94], figure: ['SPFraunces', 'SPNaskhBold', 1.05], num: ['SPFraunces', 'SPFraunces', 1],
   caps: ['SPCinzel', 'SPAlexandria', 0.98], head: ['SPHeadline', 'SPNaskhBold', 1.04], sub: ['SPHeadlineItalic', 'SPNaskhBold', 1.0],
   mast: ['SPMasthead', 'SPKufi', 0.86], code: ['SPChakra', 'SPChakra', 1],
 };
 export const FONTS = ['SPBook', 'SPBookBold', 'SPBookItalic', 'SPNaskh', 'SPNaskhBold', 'SPFraunces', 'SPKufi', 'SPCinzel', 'SPAlexandria', 'SPHeadline', 'SPHeadlineItalic', 'SPMasthead', 'SPChakra'];
-export const loadFonts = () => Promise.all(FONTS.map(f => document.fonts.load(`20px ${f}`, 'Aa1ابج')));
+export const loadFonts = () => Promise.all(FONTS.map(f => document.fonts.load(`20px ${f}`, 'Aa1²ابج')));
 
 export const rgba = (hex, a = 1) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
 export const soft = (a = 0.66) => rgba(INK, a);
@@ -24,7 +24,7 @@ export class Type {
 
   /** Logical x (from the edge where reading begins) to a place on the page. */
   X(x) { return this.rtl ? this.left + this.width - x : this.left + x; }
-  face(f, s) { const [l, a, k] = FACES[f]; return this.rtl ? `${s * k}px ${a}` : `${s}px ${l}`; }
+  face(f, s) { const [l, a, k, n = 1] = FACES[f]; return this.rtl ? `${s * k}px ${a}` : `${s * n}px ${l}`; }
 
   measure(t, f, s, track = 0) {
     this.c.font = this.face(f, s);
