@@ -282,7 +282,7 @@ struct StartSessionSheet: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])
-                .accessibilityIdentifier("subject-\(x.name)")
+                .accessibilityIdentifier("startSubject-\(x.name)")
             }
             Button { withAnimation(.snappy(duration: 0.2)) { revising = true } } label: {
                 HStack(spacing: 7) {

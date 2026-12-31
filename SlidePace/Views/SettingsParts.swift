@@ -57,6 +57,7 @@ enum SettingsIndex {
             SettingsRowKey(key: "While studying too"),
             SettingsRowKey(key: "Rests when you don't touch the screen"),
             SettingsRowKey(key: "Grows with today's hours"),
+            SettingsRowKey(key: "The study page", words: ["Journeys", "Night sky", "The dial", "Where to?", "The timer"]),
             SettingsRowKey(key: "See the worlds full screen"),
         ]),
         SettingsGroupKey(pane: .look, key: "Heatmap", rows: [

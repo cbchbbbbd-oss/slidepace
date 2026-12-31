@@ -18,9 +18,14 @@ final class StudyUITests: SlidePaceUITestCase {
         waitLabel("partsDone", contains: "Finished")
         wait("finishedFile-Inflammation – Lecture 3.pdf")
         shot("54-files")
-        tap("finishedFile-Inflammation – Lecture 3.pdf")
+        // it is behind him: taken up again only as revision
+        tap("toRevision")
+        tap("revise-Inflammation – Lecture 3.pdf")
+        waitLabel("part-0-note", contains: "Revision")
         waitLabel("part-0-note", contains: "Finished on")
+        shot("54-revision")
         tap("part-0-remove")
+        tap("startSubject-Pathology")
         // the slides of a file are said once
         tap("plannedFile-Neoplasia I.pdf")
         type(into: "pagesField", "31", clear: true)
