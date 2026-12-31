@@ -135,7 +135,7 @@ final class LibraryTests: XCTestCase {
     }
 
     func testThePagesGetTheirFilesAndNothingElse() {
-        for p in ["/index.html", "/library.js", "/names.json", "/paper.jpg", "/cloth.jpg", "/fonts/SPBook-Regular.ttf", "/fonts/SPFraunces-SemiBold.ttf", "/fonts/SPNaskh-Bold.ttf", "/fonts/SPChakra-SemiBold.ttf", "/art/painted/owl.webp", "/art/pixel/owl.webp", "/sounds/pull.m4a", "/sounds/riffle.m4a"] {
+        for p in ["/index.html", "/library.js", "/names.json", "/paper.jpg", "/cloth.jpg", "/fonts/SPGaramond.ttf", "/fonts/SPFraunces-SemiBold.ttf", "/fonts/SPNaskh-Bold.ttf", "/fonts/SPChakra-SemiBold.ttf", "/art/painted/owl.webp", "/art/pixel/owl.webp", "/sounds/pull.m4a", "/sounds/riffle.m4a"] {
             XCTAssertNotNil(LibraryFiles.file(p), p)
         }
         for p in ["/../Info.plist", "/art/../../Info.plist", "/art/painted/../../Info.plist", "/Info.plist", "/.hidden", "/covers/../Library/names.json", "/worlds/../Info.plist", "/", "", "/embedded.mobileprovision", "/fonts/../Info.plist", "/data/x/y"] {
