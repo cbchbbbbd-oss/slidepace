@@ -208,7 +208,8 @@ final class FloatingFaceTests: XCTestCase {
                 XCTAssertEqual(FloatingChoice.thing(face).size, CGSize(width: 480, height: 270))
             }
             let page = NavigationStack { FloatingChoice() }.environment(\.layoutDirection, Lang.direction).frame(width: 834, height: 1194)
-            let host = UIHostingController(rootView: page), w = UIWindow(frame: CGRect(x: 0, y: 0, width: 834, height: 1194))
+            let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene), host = UIHostingController(rootView: page), w = UIWindow(windowScene: scene)
+            w.frame = CGRect(x: 0, y: 0, width: 834, height: 1194)
             w.rootViewController = host
             w.makeKeyAndVisible()
             let end = Date().addingTimeInterval(6)

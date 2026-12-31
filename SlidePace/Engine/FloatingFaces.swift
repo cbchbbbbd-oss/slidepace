@@ -157,9 +157,10 @@ extension FaceState {
         left = isUp ? 0 : isStopwatch ? done : 1 - done
 
         let runs = moving && !isStill && !isUp && !UIAccessibility.isReduceMotionEnabled
-        rate = !runs ? 0 : ProcessInfo.processInfo.isLowPowerModeEnabled ? min(3, face.rate) : face.rate
+        let saves = ProcessInfo.processInfo.isLowPowerModeEnabled
+        rate = !runs ? 0 : saves ? min(2, face.rate) : face.rate
         moved = rate > 0 ? (gone * rate).rounded(.down) / rate : gone.rounded(.down)
-        if face == .flip, runs {
+        if face == .flip, runs, !saves {
             let since = isRest ? gone.truncatingRemainder(dividingBy: 1) : 1 - (e.untilNextSecond ?? 0)
             turn = since < 0.4 ? CGFloat((since * 10).rounded(.down) / 4) : 1
         }
@@ -314,7 +315,7 @@ enum Outline {
 final class Brush {
     typealias Stop = (CGFloat, UIColor)
     /// The window in its own units.
-    static let window = CGSize(width: 960, height: 540)
+    nonisolated static let window = CGSize(width: 960, height: 540)
 
     /// The colour of his theme.
     private(set) var tone = UIColor.gray
@@ -401,9 +402,9 @@ final class Brush {
         context?.restoreGState()
     }
 
-    /// Something that stays the same while `key` does: drawn once, a little larger than its place, and from then on only copied.
-    func baked(_ name: String, _ key: String = "", mode: CGBlendMode = .normal, shadow: Bool = false, _ work: () -> Void) {
-        let edge = (min(width, height) * 0.14 * unit).rounded(.up)
+    /// Something that stays the same while `key` does: drawn once, a little larger than its place (unless it is `tight`), and from then on only copied.
+    func baked(_ name: String, _ key: String = "", mode: CGBlendMode = .normal, shadow: Bool = false, tight: Bool = false, _ work: () -> Void) {
+        let edge = tight ? 0 : (min(width, height) * 0.14 * unit).rounded(.up)
         let size = CGSize(width: (width * unit).rounded() + 2 * edge, height: (height * unit).rounded() + 2 * edge)
         if layers[name]?.key != key {
             let r = UIGraphicsImageRenderer(size: size, format: Self.format(opaque: false)), old = unit
@@ -469,7 +470,7 @@ final class Brush {
 
     // MARK: Pictures (only inside `baked`, so that each is opened once)
 
-    private func open(_ name: String) -> UIImage? {
+    private func load(_ name: String) -> UIImage? {
         if let i = pictures[name] { return i }
         let i = Mini.picture(name)
         pictures[name] = i
@@ -479,7 +480,7 @@ final class Brush {
     /// A picture over the whole place, or over a part of it.
     func picture(_ name: String, in r: CGRect? = nil, _ mode: CGBlendMode = .normal, alpha: CGFloat = 1) {
         context?.interpolationQuality = .high
-        open(name)?.draw(in: r ?? CGRect(x: 0, y: 0, width: width, height: height), blendMode: mode, alpha: alpha)
+        load(name)?.draw(in: r ?? CGRect(x: 0, y: 0, width: width, height: height), blendMode: mode, alpha: alpha)
     }
 
     /// Colours the picture that was just drawn (in a shape, or all of it), and never what is around it.
@@ -517,6 +518,13 @@ final class Brush {
         return p
     }
 
+    /// How many lines words need in this width.
+    func lines(_ text: String, _ size: CGFloat, _ weight: UIFont.Weight, _ width: CGFloat) -> Int {
+        let font = UIFont.systemFont(ofSize: size, weight: weight), room = CGSize(width: width, height: 10000)
+        let tall = NSAttributedString(string: text, attributes: [.font: font]).boundingRect(with: room, options: .usesLineFragmentOrigin, context: nil).height
+        return Int((tall / font.lineHeight).rounded())
+    }
+
     /// Words in a rectangle, in the middle of its height. A time gets smaller until it fits; anything else ends in three points. Gives the height they took.
     @discardableResult
     func say(_ text: String, _ size: CGFloat, _ weight: UIFont.Weight, _ color: UIColor, in r: CGRect, _ side: NSTextAlignment = .center, time: Bool = false, lines: Int = 1) -> CGFloat {
@@ -531,7 +539,9 @@ final class Brush {
         var t = dressed(size)
         if time, t.size().width > r.width { t = dressed(size * r.width / t.size().width) }
         let options: NSStringDrawingOptions = [.usesLineFragmentOrigin, .truncatesLastVisibleLine]
-        let needed = min(r.height, t.boundingRect(with: r.size, options: options, context: nil).height.rounded(.up))
+        // one line is never cut in its height: it may stand out a little above and below
+        let room = CGSize(width: r.width, height: lines > 1 ? r.height : 10000)
+        let needed = t.boundingRect(with: room, options: options, context: nil).height.rounded(.up)
         t.draw(with: CGRect(x: r.minX, y: r.midY - needed / 2, width: r.width, height: needed), options: options, context: nil)
         return needed
     }

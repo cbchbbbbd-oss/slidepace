@@ -22,8 +22,8 @@ extension Brush {
         let gap: CGFloat = 48, words = min(420, width - 88 - gap - w), left = ((width - w - gap - words) / 2).rounded(), top = ((height - h) / 2).rounded()
         let place = CGRect(x: s.arabic ? width - left - w : left, y: top, width: w, height: h)
         let beside = CGRect(x: s.arabic ? left : left + w + gap, y: 0, width: words, height: height)
-        baked("words", "\(s.time)|\(s.subject)|\(s.lecture)|\(s.place)|\(s.foot)|\(s.isStill)") {
-            fill(box(-width, -height, width * 3, height * 3), s.ground)
+        baked("words", "\(s.time)|\(s.subject)|\(s.lecture)|\(s.place)|\(s.foot)|\(s.isStill)", tight: true) {
+            fill(box(0, 0, width, height), s.ground)
             details(s, in: beside)
         }
         stand(in: place) { thing(s) }
@@ -34,8 +34,8 @@ extension Brush {
         let side: NSTextAlignment = s.arabic ? .right : .left, state = s.isStill || s.isUp || s.isRest, tint = tone.mixed(0.72, with: s.ink)
         var rows: [(String, CGFloat, UIFont.Weight, UIColor, CGFloat, Int)] = []
         if !s.face.tellsTime { rows.append((s.time, 128, .semibold, s.isOver ? tint : s.isStill ? s.ink.faded(0.5) : s.ink, 134, 1)) }
-        if !s.subject.isEmpty { rows.append((s.subject, 45, .semibold, s.isRest ? tint : s.ink, 60, 1)) }
-        if !s.lecture.isEmpty { rows.append((s.lecture, 35, .regular, s.ink.faded(0.72), s.lecture.count > 22 ? 88 : 46, 2)) }
+        if !s.subject.isEmpty { rows.append((s.subject, 45, .semibold, s.isRest ? tint : s.ink, lines(s.subject, 45, .semibold, r.width) > 1 ? 116 : 60, 2)) }
+        if !s.lecture.isEmpty { rows.append((s.lecture, 35, .regular, s.ink.faded(0.72), lines(s.lecture, 35, .regular, r.width) > 1 ? 96 : 48, 2)) }
         let above = rows.count
         if !s.place.isEmpty { rows.append((s.place, 34, .semibold, s.ink.faded(0.9), 46, 1)) }
         if !s.foot.isEmpty { rows.append((s.foot, 34, .regular, state ? tint : s.ink.faded(0.72), 46, 1)) }
@@ -70,6 +70,9 @@ extension Brush {
         case .ring, .song: break
         }
     }
+
+    /// The figures on a thing when the time is up: his colour, light enough for a dark ground.
+    private var lit: UIColor { tone.mixed(0.35, with: .white) }
 
     // MARK: A kitchen timer
 
@@ -127,7 +130,7 @@ extension Brush {
             tint("flip", tone.mixed(0.3, with: .black), .screen)
         }
         let old = max(0, s.isStopwatch || s.isOver ? s.seconds - 1 : s.seconds + 1), now = leaves(s.seconds), before = leaves(s.turn < 1 ? old : s.seconds)
-        let ink = s.isOver ? UIColor(0xff8a76) : s.isStill ? UIColor(0xa9a6a0) : UIColor(0xf2efe8), places: [CGFloat] = [5.6, 36.5, 67.5]
+        let ink = s.isUp ? lit : s.isOver ? UIColor(0xff8a76) : s.isStill ? UIColor(0xa9a6a0) : UIColor(0xf2efe8), places: [CGFloat] = [5.6, 36.5, 67.5]
         for i in 0..<3 {
             stand(in: CGRect(x: places[i], y: height * 0.134, width: 26.4, height: height * 0.624), width: 26.4) {
                 let mid = height / 2, turning = now[i] != before[i]
@@ -276,7 +279,7 @@ extension Brush {
 
     /// It burns down while he studies. Paused it is out, and smokes a little.
     private func candle(_ s: FaceState) {
-        let k = s.isStopwatch ? 1 - s.done * 0.5 : s.left, lit = !s.isStill && !s.isUp, wax = tone.mixed(0.42, with: .white)
+        let k = s.isStopwatch ? 1 - s.done * 0.5 : s.left, burns = !s.isStill && !s.isUp, wax = tone.mixed(0.42, with: .white)
         stand(in: CGRect(x: 0, y: height * 0.204, width: 100, height: height * 0.796)) {
             let h = height / 100, down = (1 - k) * 0.6 * 72 * h
             baked("dish", shadow: true) { clip(box(-20, 76.6 * h, 140, 40 * h)) { picture("candle") } }
@@ -295,7 +298,7 @@ extension Brush {
                     fade(from: 16 * h, to: 22 * h)
                 }
             }
-            if lit {
+            if burns {
                 // the wax is bright under the flame
                 let y = 4 * h + down, warm = box(14, y + h, 71.4, 33 * h)
                 glow(warm, [(0, UIColor(0xffc45c, 0.62)), (0.52, UIColor(0xffa032, 0.25)), (1, UIColor(0xffa032, 0))], at: at(49.7, y + 4.8 * h), 43, flat: 0.49 * h, .multiply)
@@ -337,7 +340,7 @@ extension Brush {
             picture("slate")
             tint("slate", tone, .color, alpha: 0.42)
         }
-        let h = height / 100, ink = s.isOver ? UIColor(0xffb3a3) : s.isStill ? UIColor(0xaebac5) : UIColor(0xe9eef2), r = CGRect(x: 7, y: 10 * h, width: 86, height: 66 * h)
+        let h = height / 100, ink = s.isUp ? lit : s.isOver ? UIColor(0xffb3a3) : s.isStill ? UIColor(0xaebac5) : UIColor(0xe9eef2), r = CGRect(x: 7, y: 10 * h, width: 86, height: 66 * h)
         say(s.time, 60 * h, .semibold, UIColor(0x080e14, 0.75), in: r.offsetBy(dx: 0, dy: -0.35), time: true)
         say(s.time, 60 * h, .semibold, .white.faded(0.22), in: r.offsetBy(dx: 0, dy: 0.3), time: true)
         say(s.time, 60 * h, .semibold, ink, in: r, time: true)
@@ -401,7 +404,7 @@ extension Brush {
     /// A thin crescent when he begins, and full when the time is up.
     private func moon(_ s: FaceState) {
         let f = s.isUp ? 1 : 0.03 + 0.97 * s.done, halo = 0.25 + 0.75 * f
-        glow(disc(50, 50, 60), [(0, tone.faded(halo * 0.7)), (0.8, tone.faded(halo * 0.7)), (1, tone.faded(0))], at: at(50, 50), 60)
+        glow(disc(50, 50, 57), [(0, tone.faded(halo * 0.7)), (0.84, tone.faded(halo * 0.7)), (1, tone.faded(0))], at: at(50, 50), 57)
         baked("body") {
             picture("moon")
             tint("moon", tone, .color, alpha: 0.3)
@@ -465,7 +468,7 @@ extension Brush {
         for (i, long) in times.enumerated() {
             let f = part(now / long + CGFloat(i) * 0.37), base = y - 20 - 170 * f, x = 330 + CGFloat(i) * 145, fades = step(0, 0.2, f) * (1 - step(0.45, 1, f)), p = UIBezierPath()
             for q in 0...14 {
-                let t = CGFloat(q) / 14, spot = at(x + sin(t * 5.2 + f * 4 + CGFloat(i) * 2) * (12 + 26 * f), base - t * 190)
+                let t = CGFloat(q) / 14, bend = sin(t * 5.2 + f * 4 + CGFloat(i) * 2), spot = at(x + bend * (12 + 26 * f), base - t * 190)
                 if q == 0 { p.move(to: spot) } else { p.addLine(to: spot) }
             }
             for (w, a) in widths { stroke(p, UIColor(0xdfe2e8, a * fades), w, round: true) }
@@ -529,14 +532,14 @@ extension Brush {
     private func song(_ s: FaceState) {
         let arabic = s.arabic, side: NSTextAlignment = arabic ? .right : .left, x: CGFloat = arabic ? 52 : 508, w: CGFloat = 400, white = UIColor.white, late = UIColor(0xffb4a4)
         let title = s.lecture.isEmpty ? s.subject : s.lecture, artist = s.lecture.isEmpty ? "" : s.subject
-        baked("words", "\(s.time)|\(title)|\(artist)|\(s.place)|\(s.foot)|\(s.isStill)|\(s.done)|\(s.moved)") {
-            let all = box(-width, -height, width * 3, height * 3)
+        baked("words", "\(s.time)|\(title)|\(artist)|\(s.place)|\(s.foot)|\(s.isStill)|\(s.done)|\(s.moved)", tight: true) {
+            let all = box(0, 0, width, height)
             shade(all, [(0, tone.mixed(0.5, with: UIColor(0x1b1b1f))), (0.62, tone.mixed(0.26, with: UIColor(0x141417))), (1, tone.mixed(0.14, with: UIColor(0x101013)))], from: .zero, to: at(0, height))
             stand(in: CGRect(x: arabic ? 508 : 52, y: 70, width: 400, height: 400)) { cover(s.cover, small: s.isStill) }
             say(s.place, 28, .medium, white.faded(0.72), in: CGRect(x: x, y: 74, width: w, height: 40), side)
-            let two = title.count > 17, top: CGFloat = two ? 128 : 154
-            say(title, 45, .bold, white, in: CGRect(x: x, y: top, width: w, height: two ? 112 : 60), side, lines: 2)
-            say(artist, 32, .regular, white.faded(0.74), in: CGRect(x: x, y: top + (two ? 114 : 62), width: w, height: 44), side)
+            let two = lines(title, 45, .bold, w) > 1, top: CGFloat = two ? 118 : 154
+            say(title, 45, .bold, white, in: CGRect(x: x, y: top, width: w, height: two ? 124 : 62), side, lines: 2)
+            say(artist, 32, .regular, white.faded(0.74), in: CGRect(x: x, y: top + (two ? 122 : 62), width: w, height: 44), side)
             let y: CGFloat = 322, part = s.isUp ? 1 : s.done
             fill(box(x, y, w, 9, 4.5), white.faded(0.24))
             fill(box(x, y, max(9, w * part), 9, 4.5), white)
@@ -602,8 +605,8 @@ extension Brush {
         shade(box(48.4, 261, 3.2, 28), [(0, tone.faded(0.66)), (1, tone.faded(0))], from: at(0, 261), to: at(0, 289))
         if s.rate > 0 {
             // it gathers, hangs, and falls
-            let f = part(CGFloat(s.moved)), size = 0.3 + 0.7 * step(0, 0.38, f), fall = f < 0.38 ? 0 : 15 * pow((f - 0.38) / 0.5, 2)
-            if f < 0.9 { moved(50, 229.5 + min(15, fall), scale: size) { fill(Outline.path("M0 0c1 1.9 1.7 2.9 1.7 4 0 2.27-3.4 2.27-3.4 0 0-1.1.7-2.1 1.7-4Z"), tone.mixed(0.85, with: .white)) } }
+            let f = part(CGFloat(s.moved)), size = 0.3 + 0.7 * step(0, 0.38, f), away = max(0, f - 0.38) * 2, fall = 15 * away * away
+            if f < 0.9 { moved(50, 229.5 + fall, scale: size) { fill(Outline.path("M0 0c1 1.9 1.7 2.9 1.7 4 0 2.27-3.4 2.27-3.4 0 0-1.1.7-2.1 1.7-4Z"), tone.mixed(0.85, with: .white)) } }
         }
         baked("body", shadow: true) { picture("drip") }
     }
@@ -614,14 +617,14 @@ extension Brush {
 
     /// The water rises while he studies and lifts the ship, which has reached the neck when the time is up.
     private func ship(_ s: FaceState) {
-        let k = s.isUp ? 1 : s.done, rise = 178 * k, now = CGFloat(s.moved), sea = tone.mixed(0.62, with: UIColor(0x0e4a66)), deep = tone.mixed(0.34, with: UIColor(0x071c2c))
+        let k = s.isUp ? 1 : s.done, rise = 178 * k, now = CGFloat(s.moved), rock = cos(now * circle / 5.4), tide = part(now / 7) * 300 - 300, sea = tone.mixed(0.62, with: UIColor(0x0e4a66)), deep = tone.mixed(0.34, with: UIColor(0x071c2c))
         stand(in: CGRect(x: 0, y: 0, width: 100, height: height), width: 1673) {
             clip(Self.bottle) {
                 shade(box(0, 0, 1400, 640), [(0, tone.faded(0.26)), (0.62, .white.faded(0.2)), (1, .white.faded(0.2))], from: .zero, to: at(0, 640))
                 fill(wave(486 - rise, 16, -part(now / 11) * 300), deep.faded(0.85))
                 moved(92 + 640 * k, 166 - rise, scale: 0.76) {
                     // it rocks around its keel
-                    moved(310, 470 + 3.5 * (1 - cos(now * circle / 5.4)), turn: s.rate > 0 ? -1.4 * cos(now * circle / 5.4) : 0) {
+                    moved(310, 473.5 - 3.5 * rock, turn: -1.4 * rock) {
                         moved(-310, -470) {
                             stand(in: CGRect(x: 0, y: 84, width: 620, height: 424.5), width: 620) {
                                 baked("sails") {
@@ -633,8 +636,8 @@ extension Brush {
                         }
                     }
                 }
-                shade(wave(508 - rise, 20, part(now / 7) * 300 - 300), [(0, sea), (1, deep)], from: at(0, 480 - rise), to: at(0, 640))
-                stroke(wave(511 - rise, 20, part(now / 7) * 300 - 300), .white.faded(0.5), 5)
+                shade(wave(508 - rise, 20, tide), [(0, sea), (1, deep)], from: at(0, 480 - rise), to: at(0, 640))
+                stroke(wave(511 - rise, 20, tide), .white.faded(0.5), 5)
             }
         }
         baked("body", shadow: true) { picture("bottle") }
@@ -668,8 +671,10 @@ extension Brush {
             glow(all, [(0, light.faded(0.62 * air)), (1, light.faded(0))], at: at(50, height * 0.62), 60, flat: height / 100)
         }
         for i in 0..<count {
-            let n = CGFloat(i), long = 8 + CGFloat(i % 5) * 1.6, a = (now / long + n * 0.21) * circle, b = (now / (2.6 + CGFloat(i % 4) * 0.7) + n * 0.35) * circle
-            let x = Self.flies[i].0 + 7.5 * sin(a) * (i % 2 == 0 ? 1 : -1), y = Self.flies[i].1 + 8 * sin(a * 2 + n), wink = 0.675 + 0.325 * cos(b)
+            // each flies its own round, and glows up and down in its own time
+            let n = CGFloat(i), way: CGFloat = i % 2 == 0 ? 7.5 : -7.5, long = 8 + CGFloat(i % 5) * 1.6, short = 2.6 + CGFloat(i % 4) * 0.7
+            let a = (now / long + n * 0.21) * circle, b = (now / short + n * 0.35) * circle, wink = 0.675 + 0.325 * cos(b)
+            let x = Self.flies[i].0 + way * sin(a), y = Self.flies[i].1 + 8 * sin(a * 2 + n)
             moved(x, y, scale: 0.72 + 0.28 * (wink - 0.35) / 0.65) {
                 stand(in: CGRect(x: -11, y: -11, width: 22, height: 22), width: 22) {
                     baked("fly", s.isStill ? "asleep" : "") {

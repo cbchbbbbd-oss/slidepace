@@ -96,8 +96,8 @@ enum FrameRenderer {
             kCVPixelBufferCGBitmapContextCompatibilityKey as String: true,
             kCVPixelBufferIOSurfacePropertiesKey as String: [String: Any](),
         ]
-        var made: CVPixelBufferPool?
-        guard CVPixelBufferPoolCreate(kCFAllocatorDefault, nil, attrs as CFDictionary, &made) == kCVReturnSuccess, let made else { return nil }
+        var new: CVPixelBufferPool?
+        guard CVPixelBufferPoolCreate(kCFAllocatorDefault, nil, attrs as CFDictionary, &new) == kCVReturnSuccess, let made = new else { return nil }
         pool = (size: size, frames: made)
         return made
     }
@@ -314,7 +314,10 @@ final class FloatingTimer: NSObject, ObservableObject {
             timebase = tb
         }
         refresh(force: true)
-        choice = FloatingLook.shared.$face.dropFirst().receive(on: DispatchQueue.main).sink { [weak self] _ in self?.refresh(force: true) }
+        choice = FloatingLook.shared.$face.dropFirst().receive(on: DispatchQueue.main).sink { [weak self] _ in
+            self?.brush = Brush()   // what was kept for the last thing goes
+            self?.refresh(force: true)
+        }
         isSupported = AVPictureInPictureController.isPictureInPictureSupported()
         guard isSupported else { return }
         let source = AVPictureInPictureController.ContentSource(sampleBufferDisplayLayer: displayLayer, playbackDelegate: self)

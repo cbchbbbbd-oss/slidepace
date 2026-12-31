@@ -78,19 +78,19 @@ struct FloatingChoice: View {
     // MARK: The pictures
 
     /// An hour of study, a little more than half of it done.
-    static func sample() -> SessionStage {
+    @MainActor static func sample() -> SessionStage {
         let subject = Subject(name: "Pathology", colorIndex: 0, secondsPerSlide: 300)
         return SessionStage(engine: SessionEngine(subject: subject, fileName: Lang.t("Hepatic failure"), mode: .countdown, countdown: 3600, from: Date().addingTimeInterval(-2100)))
     }
 
     /// The whole window, as it floats.
-    static func window(_ face: FloatingFace) -> UIImage {
+    @MainActor static func window(_ face: FloatingFace) -> UIImage {
         let stage = sample()
         return face == .ring ? FrameRenderer.image(FrameState(stage)) : Brush().image(FaceState(stage, face: face, moving: false))
     }
 
     /// Only the thing, at the size of the small pictures.
-    static func thing(_ face: FloatingFace) -> UIImage {
+    @MainActor static func thing(_ face: FloatingFace) -> UIImage {
         let stage = sample(), size = CGSize(width: 480, height: 270)
         return face == .ring ? FrameRenderer.image(FrameState(stage), size: size) : Brush().portrait(FaceState(stage, face: face, moving: false), size: size)
     }
