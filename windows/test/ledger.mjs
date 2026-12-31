@@ -22,8 +22,8 @@ let n = 0; for (const c of table) {
   if (c.year) for (const l of [committees, [...committees].reverse()]) { const y = yearLine(now, { committees: l, lessons, sessions, current: c.current ?? null }); assert.deepEqual({ ...y, start: stamp(y.start), bars: y.bars.map(b => [b.id, b.from, b.to, b.exam, b.done, b.total, b.lane]) }, c.year, why); n++; }
   if (c.names) { assert.deepEqual(brief(c.names), c.brief, why); n++; }
   if (c.coming) {
-    const x = ahead(now, { lessons, committees, left: takes }), pick = (f, keep) => Object.fromEntries(x.days.map((d, i) => [i + 1, f(d)]).filter(([, v]) => keep(v)));
-    assert.deepEqual({ days: x.days.length, all: [x.seconds, x.lessons.length], work: pick(d => [d.seconds, d.lessons.length], v => v[1]), exams: pick(d => d.exams, v => v.length), heaviest: x.heaviest && stamp(x.heaviest), waiting: [x.waiting.seconds, x.waiting.lessons.length] }, c.coming, why);
+    const x = ahead(now, { lessons, committees, left: takes }), ids = l => l.map(p => p.id), pick = (f, keep) => Object.fromEntries(x.days.map((d, i) => [i + 1, f(d)]).filter(([, v]) => keep(v)));
+    assert.deepEqual({ days: x.days.length, all: [x.seconds, ids(x.lessons)], work: pick(d => [d.seconds, ids(d.lessons)], v => v[1].length), exams: pick(d => d.exams, v => v.length), heaviest: x.heaviest && stamp(x.heaviest), waiting: [x.waiting.seconds, ids(x.waiting.lessons)] }, c.coming, why);
     assert.deepEqual(x.days.map(d => d.day), x.days.map((_, i) => addDays(dayOf(now), i + 1)), why); n++;
   }
 }

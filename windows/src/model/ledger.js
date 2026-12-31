@@ -65,7 +65,7 @@ export function yearLine(now, { committees, lessons, sessions, current }) {
   const y = yearOf(now), days = daysBetween(y.start, y.end), today = daysBetween(y.start, now), at = t => daysBetween(y.start, t), bars = [], ends = [];
   for (const c of committees) {
     const mine = lessons.filter(p => p.committeeID === c.id && counts(p)), taught = mine.map(p => fromStamp(p.day)).filter(d => d !== null).map(at), studied = sessions.filter(s => s.committeeID === c.id).map(s => at(start(s))), known = taught.length ? taught : studied.length ? studied : [at(ms(c.createdAt))];
-    const exam = c.examDate ? at(ms(c.examDate)) : null, last = exam ?? Math.max(...taught, ...studied, ...known, ...(c.id === current ? [today] : [])), from = Math.min(last, ...known), to = last + 1;
+    const exam = c.examDate ? at(ms(c.examDate)) : null, last = exam ?? Math.max(...known, ...studied, ...(c.id === current ? [today] : [])), from = Math.min(last, ...known), to = last + 1;
     if (to > 0 && from < days) bars.push({ id: c.id, from, to, exam: exam < days ? exam : null, done: mine.filter(isDone).length, total: mine.length, lane: 0 });
   }
   bars.sort((a, b) => a.to - b.to || a.from - b.from || ordered(a.id, b.id));

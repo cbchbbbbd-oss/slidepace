@@ -188,7 +188,8 @@ enum Ledger {
             let studied = sessions.filter { $0.committeeID == c.id }.map { at($0.startedAt) }
             let known = !taught.isEmpty ? taught : !studied.isEmpty ? studied : [at(c.createdAt)]
             let exam = c.examDate.map(at)
-            let last = exam ?? (taught + studied + known + (c.id == current ? [today] : [])).max()!
+            let seen = known + studied
+            let last = exam ?? max(seen.max()!, c.id == current ? today : seen[0])
             let from = min(last, known.min()!), to = last + 1
             guard to > 0, from < days else { continue }
             bars.append(Bar(id: c.id, from: from, to: to, exam: exam.flatMap { $0 < days ? $0 : nil }, done: mine.filter(\.isDone).count, total: mine.count))
