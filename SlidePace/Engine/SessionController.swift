@@ -231,7 +231,7 @@ final class SessionController: ObservableObject, Identifiable {
         bank()
         // no frames are drawn for a window nobody sees
         if floating.autoFloat || floating.isActive { floating.refresh() }
-        if !engine.isPaused, Date().timeIntervalSince(lastLiveSave) > 30 { saveLive() }
+        if !engine.isPaused, Date().timeIntervalSince(lastLiveSave) > 30 { saveLive(); calm() }
     }
 
     // MARK: The road
@@ -421,7 +421,7 @@ final class SessionController: ObservableObject, Identifiable {
             turn(to: next)
         } else if to == slides {
             engine.completeNow()
-            if !muted, settings.sound != .none { sound.ring() }
+            if !muted, settings.sound != .none { sound.ring(tune(at: time.now())) }
         } else if engine.isComplete {
             sound.stopRinging()
             engine.reopen(end: engine.activeSeconds + (left ?? 0))
@@ -699,6 +699,7 @@ final class SessionController: ObservableObject, Identifiable {
         if banked == nil { bank(now: true) } else { settleRemarks() }
         guard banked != nil, !isOver else { return }
         shutDown()
+        NoticeDesk.shared.saved(banked?.seconds ?? 0, store: store, settings: settings, now: time.now())
         RealmBell.shared.tell(since: realmBefore, store: store, aloud: settings.realmNews, now: time.now())
         isOver = true
     }
@@ -730,7 +731,7 @@ final class SessionController: ObservableObject, Identifiable {
     /// The bell of a break. Not when its moment passed long ago: then it has already rung outside.
     private func ring(for date: Date) {
         guard !muted, settings.sound != .none, abs(time.now().timeIntervalSince(date)) < 5, !(inBackground && !floating.isActive) else { return }
-        sound.ring()
+        sound.ring(tune(at: date))
     }
 
     /// Every bell still ahead.
@@ -805,6 +806,7 @@ final class SessionController: ObservableObject, Identifiable {
         if let b = banked {
             settle(parts: said, loose: said.isEmpty ? pagesDone ?? loose : nil, note: note)
             shutDown()
+            NoticeDesk.shared.saved(b.seconds, store: store, settings: settings, now: time.now())
             RealmBell.shared.tell(since: realmBefore, store: store, aloud: settings.realmNews, now: time.now())
             return b.records[0]
         }
@@ -829,6 +831,7 @@ final class SessionController: ObservableObject, Identifiable {
         }
         let first = keep(session, parts: said)[0]
         shutDown()
+        NoticeDesk.shared.saved(first.activeSeconds, store: store, settings: settings, now: time.now())
         RealmBell.shared.tell(since: realmBefore, store: store, aloud: settings.realmNews, now: time.now())
         if syncAfter { sendOff() }
         return first
@@ -963,8 +966,15 @@ final class SessionController: ObservableObject, Identifiable {
     /// What drops down at a bell.
     private func notice(_ b: Pomodoro.Bell, sound: Bool) -> UNMutableNotificationContent {
         let text = Self.words(for: b, plan: pomodoro, length: lengthAtBell, reading: book != nil, aim: engine.aim)
-        return BellNotice.content(title: text.title, body: text.body, stage: stage, category: b.kind == .end ? (book == nil ? NotificationHandler.saved : BellNotice.category) : b.kind == .past ? BellNotice.past : nil, sound: sound)
+        return BellNotice.content(title: text.title, body: text.body, stage: stage, category: b.kind == .end ? (book == nil ? NotificationHandler.saved : BellNotice.category) : b.kind == .past ? BellNotice.past : nil, sound: sound ? tune(at: b.date) : nil)
     }
+
+    /// The hour of prayer: the clock stops for it, or it is called just then. No tune is played, only drops of water, and what sounds under the study is still.
+    func atCall(_ date: Date) -> Bool {
+        if let aim = engine.aim, engine.isComplete || date >= aim.until.addingTimeInterval(-1) { return true }
+        return settings.prayerOn && PrayerBook.shared.calls(at: date)
+    }
+    private func tune(at date: Date) -> AlarmTune { atCall(date) ? .call : .chosen }
 
     /// The bells while you are not looking: a notification for each, and where the iPad allows it a real alarm that does the ringing.
     /// While the app is awake (in front, or in the floating window) it rings by itself; the others then wait two seconds longer and are taken back.
@@ -982,7 +992,7 @@ final class SessionController: ObservableObject, Identifiable {
         // setting an alarm takes a moment; the iPad waits for it before the app goes to sleep
         var token = UIBackgroundTaskIdentifier.invalid
         token = UIApplication.shared.beginBackgroundTask { UIApplication.shared.endBackgroundTask(token); token = .invalid }
-        let list = ahead.map { (date: Date().addingTimeInterval($0.wait), title: Self.words(for: $0.bell, plan: pomodoro, length: lengthAtBell, aim: engine.aim).title) }, tint = engine.subject.color
+        let list = ahead.map { (date: Date().addingTimeInterval($0.wait), title: Self.words(for: $0.bell, plan: pomodoro, length: lengthAtBell, aim: engine.aim).title, tune: tune(at: $0.bell.date)) }, tint = engine.subject.color
         let earlier = bellTask
         bellTask = Task { [weak self] in
             await earlier?.value
@@ -1091,7 +1101,7 @@ final class SessionController: ObservableObject, Identifiable {
                 if !LaunchOptions.isUnitTest, inBackground || UIApplication.shared.applicationState != .active {
                     UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: Self.reminderID, content: notice(Pomodoro.Bell(date: time.now(), kind: engine.isPast ? .past : .end, round: round), sound: false), trigger: nil))
                 }
-                if !muted, settings.sound != .none { sound.ring() }
+                if !muted, settings.sound != .none { sound.ring(tune(at: time.now())) }
             }
             return
         }
@@ -1103,7 +1113,7 @@ final class SessionController: ObservableObject, Identifiable {
     /// The calm sound under the study, as it is chosen: softer in a break and while the clock stands still. Said again it does nothing, so it stays silent once the headphones were pulled out.
     private func calm() {
         guard SessionController.current === self else { return }
-        let kind = muted ? nil : settings.calmSound, now = "\(kind?.rawValue ?? "") \(settings.calmVolume)"
+        let kind = muted || atCall(time.now()) ? nil : settings.calmSound, now = "\(kind?.rawValue ?? "") \(settings.calmVolume)"
         if now != calmSaid {
             calmSaid = now
             if let kind { CalmSound.shared.play(kind, volume: Double(settings.calmVolume) / 100) } else { CalmSound.shared.stop() }

@@ -430,9 +430,12 @@ enum SoundOption: String, CaseIterable, Identifiable, Codable {
 /// What rings when the time is up. The laptop has the same ones (windows/src/ui/sound.js).
 enum AlarmTune: String, CaseIterable, Identifiable {
     case marimba, kalimba, harp, orbit, pulse, wood, birds, bell
+    /// Drops of water and no tune: what sounds at the hour of prayer. He cannot choose it, and it cannot be chosen away.
+    case call
+    static let allCases: [AlarmTune] = [.marimba, .kalimba, .harp, .orbit, .pulse, .wood, .birds, .bell]
     var id: String { rawValue }
     /// Without ".wav".
-    var resource: String { self == .bell ? "bell" : "alarm-" + rawValue }
+    var resource: String { self == .bell || self == .call ? rawValue : "alarm-" + rawValue }
     var title: LocalizedStringKey {
         switch self {
         case .marimba: return "Marimba"
@@ -443,6 +446,7 @@ enum AlarmTune: String, CaseIterable, Identifiable {
         case .wood: return "Wood blocks"
         case .birds: return "Birds"
         case .bell: return "The old bell"
+        case .call: return "The adhan"
         }
     }
     /// The one he has chosen, for whoever only needs the name of the file.

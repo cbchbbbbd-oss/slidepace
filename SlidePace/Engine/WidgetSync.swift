@@ -35,11 +35,11 @@ enum WidgetSync {
         switch url.host {
         case "coffee":
             store.addCoffee()
-            store.notice = Lang.t("Coffee logged ☕")
+            NoticeDesk.shared.say(Notice(mark: .sign("cup.and.saucer.fill", .brown), title: Lang.t("Coffee logged")))
         case "lesson":
             guard let s = url.pathComponents.dropFirst().first, let id = UUID(uuidString: s), let p = store.lesson(id) else { return false }
             store.setLessonDone(id, done: !p.isDone)
-            store.notice = p.isDone ? Lang.f("Marked not done: %@", p.name) : Lang.f("Done: %@", p.name)
+            NoticeDesk.shared.say(Notice(mark: p.isDone ? .sign("arrow.uturn.backward", .orange) : .sign("checkmark", .green), title: p.isDone ? Lang.f("Marked not done: %@", p.name) : Lang.f("Done: %@", p.name)))
         default:
             return false
         }

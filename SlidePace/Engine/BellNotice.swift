@@ -7,12 +7,12 @@ enum BellNotice {
     /// The time is up; and the bell after which the clock goes on by itself.
     nonisolated static let category = "slidepace.bell", past = "slidepace.bell.past"
 
-    static func content(title: String, body: String, stage: SessionStage, category: String?, sound: Bool) -> UNMutableNotificationContent {
+    static func content(title: String, body: String, stage: SessionStage, category: String?, sound: AlarmTune?) -> UNMutableNotificationContent {
         let n = UNMutableNotificationContent()
         n.title = title
         n.subtitle = Lang.line([stage.subject, stage.lesson].filter { !$0.isEmpty })
         n.body = body
-        if sound { n.sound = UNNotificationSound(named: UNNotificationSoundName(SoundPlayer.bellFile)) }
+        if let sound { n.sound = UNNotificationSound(named: UNNotificationSoundName(sound.resource + ".wav")) }
         n.interruptionLevel = .timeSensitive
         n.relevanceScore = 1
         n.threadIdentifier = Self.category

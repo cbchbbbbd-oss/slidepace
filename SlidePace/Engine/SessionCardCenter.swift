@@ -282,19 +282,19 @@ enum BellAlarm {
     }
 
     /// Sets one alarm after the other. Returns how many the system took.
-    static func set(_ list: [(date: Date, title: String)], tint: Color) async -> Int {
+    static func set(_ list: [(date: Date, title: String, tune: AlarmTune)], tint: Color) async -> Int {
         cancel()
         var n = 0
         for bell in list {
             let id = UUID()
-            guard !Task.isCancelled, await set(id, at: bell.date, title: bell.title, tint: tint) else { break }
+            guard !Task.isCancelled, await set(id, at: bell.date, title: bell.title, tune: bell.tune, tint: tint) else { break }
             ringing.append(id)
             n += 1
         }
         return n
     }
 
-    private static func set(_ id: UUID, at date: Date, title: String, tint: Color) async -> Bool {
+    private static func set(_ id: UUID, at date: Date, title: String, tune: AlarmTune, tint: Color) async -> Bool {
         #if canImport(AlarmKit)
         guard #available(iOS 26.0, *), allowed else { return false }
         guard AlarmManager.shared.authorizationState == .authorized, date > Date() else { return false }
@@ -303,7 +303,7 @@ enum BellAlarm {
                                             secondaryButton: AlarmButton(text: LocalizedStringResource(stringLiteral: Lang.t("Open")), textColor: .white, systemImageName: "arrow.up.forward.app"),
                                             secondaryButtonBehavior: .custom)
         let attributes = AlarmAttributes<Info>(presentation: AlarmPresentation(alert: alert), metadata: Info(), tintColor: tint)
-        let config = AlarmManager.AlarmConfiguration<Info>.alarm(schedule: .fixed(date), attributes: attributes, secondaryIntent: OpenSessionIntent(), sound: .named(SoundPlayer.bellFile))
+        let config = AlarmManager.AlarmConfiguration<Info>.alarm(schedule: .fixed(date), attributes: attributes, secondaryIntent: OpenSessionIntent(), sound: .named(tune.resource + ".wav"))
         return (try? await AlarmManager.shared.schedule(id: id, configuration: config)) != nil
         #else
         return false

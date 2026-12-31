@@ -1,3 +1,4 @@
+import BackgroundTasks
 import Foundation
 
 /// A call to prayer.
@@ -85,6 +86,8 @@ enum PrayerTimes {
 
     static func isRamadan(_ day: String) -> Bool { var c = Calendar(identifier: .islamicUmmAlQura); c.timeZone = TimeZone(identifier: "UTC")!; return c.component(.month, from: noon(day)) == 9 }
     static func isFriday(_ day: String) -> Bool { utc.component(.weekday, from: noon(day)) == 6 }
+    /// The next midnight there.
+    static func midnight(after d: Date) -> Date { var c = Calendar(identifier: .gregorian); c.timeZone = zone; return c.date(byAdding: .day, value: 1, to: c.startOfDay(for: d)) ?? d.addingTimeInterval(86400) }
     static func dayThere(_ d: Date) -> String { var c = Calendar(identifier: .gregorian); c.timeZone = zone; return stamp(d, c) }
     static func add(_ n: Int, to day: String) -> String { stamp(noon(day).addingTimeInterval(Double(n) * 86400), utc) }
 
@@ -146,7 +149,7 @@ enum PrayerTimes {
     static func keep(_ old: Table, _ fresh: Table, now: Date = Date()) -> Table { let first = add(-14, to: dayThere(now)); return old.merging(fresh) { $1 }.filter { $0.key >= first } }
 }
 
-/// The table on this iPad, asked for only by somebody who studies until the adhan: when tomorrow is missing in it, and otherwise every three days.
+/// The table on this iPad. The office's page is read anew every day as soon as midnight has passed there, all by itself: at once while the app is awake, otherwise when the iPad next wakes it. If the page does not answer it is asked again every ten minutes; the times already known, and the sun beyond them, go on meanwhile.
 @MainActor
 final class PrayerBook: ObservableObject {
     static let shared = PrayerBook()
@@ -172,16 +175,43 @@ final class PrayerBook: ObservableObject {
 
     func lookUp(now: Date = Date()) async {
         guard now >= next else { return }
-        next = now.addingTimeInterval(1800)
+        let day = PrayerTimes.dayThere(now)
         let got = Date(timeIntervalSince1970: defaults.double(forKey: Self.gotKey))
-        if now.timeIntervalSince(got) < 3 * 86400, table[PrayerTimes.add(1, to: PrayerTimes.dayThere(now))] != nil { return }
+        if got <= now, PrayerTimes.dayThere(got) == day, table[day] != nil { return }
+        next = now.addingTimeInterval(600)
         guard let page = await load() else { return }
         let days = PrayerTimes.read(page, now: now)
         guard !days.isEmpty else { return }
         table = PrayerTimes.keep(table, days, now: now)
         defaults.set(try? JSONEncoder().encode(table), forKey: Self.key)
         defaults.set(now.timeIntervalSince1970, forKey: Self.gotKey)
-        next = now.addingTimeInterval(6 * 3600)
+        next = .distantPast
+    }
+
+    /// Whether a prayer was called within the last five minutes before this moment, or is called just then.
+    func calls(at date: Date) -> Bool { coming(date.addingTimeInterval(-300), count: 1).first.map { $0.at <= date.addingTimeInterval(1) } ?? false }
+
+    // MARK: Every day, by itself
+
+    /// What the iPad knows the daily question by (Info.plist has it too).
+    nonisolated static let task = "slidepace.prayers"
+    private var watch: Task<Void, Never>?
+    /// While the app is awake it looks every minute whether a new day has begun there.
+    func begin() {
+        guard watch == nil, !LaunchOptions.isUnitTest, !LaunchOptions.isUITest else { return }
+        watch = Task { [weak self] in
+            while !Task.isCancelled {
+                await self?.lookUp()
+                try? await Task.sleep(for: .seconds(60))
+            }
+        }
+    }
+    /// Asks the iPad to wake the app after the next midnight there. When exactly is up to the iPad.
+    nonisolated static func askForTomorrow(_ now: Date = Date()) {
+        guard !LaunchOptions.isUnitTest, !LaunchOptions.isUITest else { return }
+        let r = BGAppRefreshTaskRequest(identifier: task)
+        r.earliestBeginDate = PrayerTimes.midnight(after: now).addingTimeInterval(60)
+        try? BGTaskScheduler.shared.submit(r)
     }
 }
 

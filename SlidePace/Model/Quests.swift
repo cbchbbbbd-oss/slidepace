@@ -76,25 +76,25 @@ extension Quest {
 
     @MainActor func title(in store: Store, challenge c: DailyChallenge) -> String {
         let n = Fmt.num(target), d = Fmt.duration(Double(target) * 60)
-        func two(_ pair: String, _ many: String) -> String { target == 2 ? Lang.t(pair) : Lang.f(many, n) }
+        func two(_ pair: String, _ many: @autoclosure () -> String) -> String { target == 2 ? Lang.t(pair) : many() }
         switch kind {
-        case .lessons: return target == 1 ? Lang.t("Finish today's lecture") : two("Finish 2 lectures", "Finish %@ lectures")
+        case .lessons: return target == 1 ? Lang.t("Finish today's lecture") : two("Finish 2 lectures", Lang.f("Finish %@ lectures", n))
         case .hours: return Lang.f("Study %@", d)
         case .countdown: return Lang.f("One countdown of %@", d)
-        case .bells: return two("Reach the bell twice", "Reach the bell %@ times")
-        case .subjects: return two("Study 2 subjects", "Study %@ subjects")
+        case .bells: return two("Reach the bell twice", Lang.f("Reach the bell %@ times", n))
+        case .subjects: return two("Study 2 subjects", Lang.f("Study %@ subjects", n))
         case .early: return Lang.f("%@ in the morning", d)
         case .slides: return Lang.f("Study %@ slides", n)
         case .evening: return Lang.f("%@ in the evening", d)
         case .half: return Lang.f("%@ before %@", d, "\(at ?? 0):00")
         case .stretch: return Lang.f("%@ in one go", d)
-        case .sittings: return two("Sit down twice", "Sit down %@ times")
+        case .sittings: return two("Sit down twice", Lang.f("Sit down %@ times", n))
         case .both: return Lang.t("Morning and evening")
         case .subject: return Lang.f("%@ of %@", d, of.map { store.displayName($0, fallback: "?") } ?? "?")
         case .questions: return Lang.f("%@ of questions", d)
         case .more: return Lang.t((self.each ?? 0) != 0 ? "More than last week" : "More than yesterday")
         case .read: return Lang.f("Read a book for %@", d)
-        case .pile: return target == 1 ? Lang.t("One lecture off the pile") : two("Two lectures off the pile", "%@ lectures off the pile")
+        case .pile: return target == 1 ? Lang.t("One lecture off the pile") : two("Two lectures off the pile", Lang.f("%@ lectures off the pile", n))
         case .same: return Lang.t("Finish one of today's lectures today")
         case .beatSelf:
             switch c.span {
@@ -103,13 +103,13 @@ extension Quest {
             case .month: return Lang.t("Beat this month a year ago")
             }
         case .days: return Lang.f("Study on %@ days", n)
-        case .mornings: return two("Two early mornings", "%@ early mornings")
-        case .evenings: return two("Two evenings", "%@ evenings")
+        case .mornings: return two("Two early mornings", Lang.f("%@ early mornings", n))
+        case .evenings: return two("Two evenings", Lang.f("%@ evenings", n))
         case .best: return Lang.f("One day of %@", d)
-        case .stretches: return two("Two long stretches", "%@ long stretches")
-        case .wins: return two("Win two whole days", "Win %@ whole days")
+        case .stretches: return two("Two long stretches", Lang.f("%@ long stretches", n))
+        case .wins: return two("Win two whole days", Lang.f("Win %@ whole days", n))
         case .weekend: return Lang.f("%@ on the last two days of the week", d)
-        case .finish: return two("Finish 2 lectures", "Finish %@ lectures")
+        case .finish: return two("Finish 2 lectures", Lang.f("Finish %@ lectures", n))
         }
     }
 

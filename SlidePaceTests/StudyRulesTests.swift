@@ -195,6 +195,33 @@ final class StudyRulesTests: XCTestCase {
         XCTAssertEqual(PrayerTimes.coming(now, table: r).first?.kind, .dhuhr)
     }
 
+    func testTheTableIsReadAnewEveryDayAndAskedForAgainWhenNobodyAnswers() async {
+        let d = UserDefaults(suiteName: "prayer-day")!; d.removePersistentDomain(forName: "prayer-day")
+        let book = PrayerBook(defaults: d), now = Date(timeIntervalSince1970: 1_798_441_200)   // 28 December 2026, 9:00 there
+        var asked = 0, page: String? = nil
+        book.load = { asked += 1; return page }
+        func row(_ d: String) -> String { "<tr><td>\(d)</td>" + "05:25 06:49 11:55 14:30 16:51 18:10".split(separator: " ").map { "<td>\($0)</td>" }.joined() + "</tr>" }
+        await book.lookUp(now: now); await book.lookUp(now: now.addingTimeInterval(300))
+        XCTAssertEqual(asked, 1, "not every minute"); XCTAssertTrue(book.table.isEmpty)
+        page = "<table>" + row("28.12.2026") + row("29.12.2026") + "</table>"
+        await book.lookUp(now: now.addingTimeInterval(601)); XCTAssertEqual(asked, 2); XCTAssertEqual(book.table.count, 2)
+        await book.lookUp(now: now.addingTimeInterval(9 * 3600)); XCTAssertEqual(asked, 2, "once a day is enough")
+        let midnight = PrayerTimes.midnight(after: now)
+        XCTAssertEqual(midnight.timeIntervalSince(now), 15 * 3600, accuracy: 1)
+        await book.lookUp(now: midnight.addingTimeInterval(1)); XCTAssertEqual(asked, 3, "a new day has begun there")
+        XCTAssertTrue(book.calls(at: now.addingTimeInterval((11 * 60 + 57 - 540) * 60))); XCTAssertFalse(book.calls(at: now.addingTimeInterval((12 * 60 + 30 - 540) * 60)))
+    }
+
+    func testNoTuneAtTheHourOfPrayer() {
+        let t = FakeTime(), aim = PrayerAim(call: PrayerCall(kind: .asr, day: "2026-12-28", at: t.now().addingTimeInterval(3600)), early: 0), player = SoundPlayer()
+        let c = SessionController(subject: subject, mode: .countdown, countdown: 3600, aim: aim, store: store, settings: settings, sound: player, time: t, startTimer: false)
+        XCTAssertFalse(c.atCall(t.now()))
+        t.advance(3601); c.tick()
+        XCTAssertTrue(c.engine.isComplete); XCTAssertEqual(player.lastTune, .call); XCTAssertTrue(c.atCall(t.now()))
+        XCTAssertNotNil(Bundle.main.url(forResource: AlarmTune.call.resource, withExtension: "wav")); XCTAssertFalse(AlarmTune.allCases.contains(.call))
+        c.leave()
+    }
+
     func testStudyingStopsWithTheAdhanAlsoAfterAPause() throws {
         let t = FakeTime(), call = PrayerCall(kind: .asr, day: "2026-12-28", at: t.now().addingTimeInterval(3600))
         let e = SessionEngine(subject: subject, fileName: "", mode: .countdown, countdown: 3600, time: t)

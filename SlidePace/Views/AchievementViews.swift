@@ -2,59 +2,7 @@ import SwiftUI
 
 // MARK: The banner
 
-/// Slides in at the top when something is won: a painted card, or the pixel box in the pixel style.
-struct AchievementToast: View {
-    let achievement: UnlockedAchievement
-    @Environment(\.theme) private var theme
-    @ObservedObject private var settings = AppSettings.shared
-    @State private var shine = false
-
-    var body: some View {
-        let info = AchievementInfo.info(achievement.key), pixel = Art.pixel(settings.artStyle, theme: theme)
-        HStack(spacing: 16) {
-            ArtIcon(name: info?.image ?? "medal", size: pixel ? 50 : 66)
-                .shadow(color: pixel ? .clear : AchievementToast.gold.opacity(0.55), radius: 14)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(achievement.key.hasPrefix(Quest.prefix) ? "Challenge complete!" : "Achievement Made!")
-                    .font(pixel ? .custom("Silkscreen-Regular", size: 21) : .subheadline.weight(.heavy))
-                    .foregroundStyle(pixel ? Color(red: 1, green: 1, blue: 0.33) : AchievementToast.gold)
-                Text(verbatim: Lang.t(info?.title ?? achievement.key))
-                    .font(pixel ? .custom("Silkscreen-Regular", size: 18) : theme.titleFont(24))
-                    .foregroundStyle(.white)
-                    .accessibilityIdentifier("achievementTitle")
-                if let d = info?.detail, !d.isEmpty {
-                    Text(verbatim: Lang.t(d)).font(.caption).foregroundStyle(.white.opacity(0.75))
-                }
-            }
-            .lineLimit(2)
-            .minimumScaleFactor(0.7)
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, 20).padding(.vertical, 14)
-        .frame(maxWidth: 520)
-        .background { if pixel { PixelFrame() } else { plate } }
-        .environment(\.layoutDirection, Lang.direction)
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("achievementBanner")
-        .onAppear { withAnimation(.easeInOut(duration: 1.1).delay(0.35)) { shine = true } }
-    }
-
-    static let gold = Color(red: 1, green: 0.80, blue: 0.38)
-
-    private var plate: some View {
-        let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
-        return shape.fill(LinearGradient(colors: [Color(red: 0.17, green: 0.12, blue: 0.09), Color(red: 0.08, green: 0.06, blue: 0.06)], startPoint: .top, endPoint: .bottom))
-            .overlay {
-                GeometryReader { g in
-                    LinearGradient(colors: [.clear, .white.opacity(0.22), .clear], startPoint: .leading, endPoint: .trailing)
-                        .frame(width: 90).rotationEffect(.degrees(18)).offset(x: shine ? g.size.width + 60 : -160).frame(height: g.size.height * 1.6).offset(y: -g.size.height * 0.3)
-                }
-                .clipShape(shape)
-            }
-            .overlay(shape.strokeBorder(LinearGradient(colors: [AchievementToast.gold, AchievementToast.gold.opacity(0.25)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1.5))
-            .shadow(color: .black.opacity(0.45), radius: 24, y: 10)
-    }
-}
+enum AchievementToast { static let gold = Color(red: 1, green: 0.80, blue: 0.38) }
 
 /// Black outer line, grey inner line, near-black fill: a pixel box.
 struct PixelFrame: View {
@@ -92,87 +40,47 @@ struct PixelCorners: Shape {
     }
 }
 
-/// Shows queued achievements one at a time over any screen.
+/// Gives what was won, and what a sitting has brought the kingdom, to the notices.
 struct AchievementOverlay: ViewModifier {
     @ObservedObject var store: Store
+    let active: Bool
+    let onGo: (Notice.Way) -> Void
     @ObservedObject private var realm = RealmBell.shared
-    @State private var showing: UnlockedAchievement?
-    /// What a sitting has brought the kingdom: after everything else that is to be told.
-    @State private var coins: RealmBell.News?
-    @State private var hideTask: Task<Void, Never>?
 
     /// Won once in a long while: these get sparks.
     static func great(_ key: String) -> Bool { ["quest-day", "quest-7", "day-12", "goal-month", "run-60", "pile-0", "eve"].contains(key) || key.hasPrefix("home-") }
 
     func body(content: Content) -> some View {
         content
-            .overlay(alignment: .top) {
-                if let a = showing, AchievementOverlay.great(a.key) {
-                    Burst(colors: [ChallengesPanel.gold]).ignoresSafeArea()
-                }
-            }
-            .overlay(alignment: .top) {
-                if let a = showing {
-                    AchievementToast(achievement: a)
-                        .padding(.top, 12)
-                        .padding(.horizontal, 20)
-                        .transition(.move(edge: .top).combined(with: .opacity))
-                        .allowsHitTesting(false)
-                        .zIndex(10)
-                }
-            }
-            .overlay(alignment: .top) {
-                if let n = coins {
-                    RealmToast(news: n)
-                        .padding(.top, 12)
-                        .padding(.horizontal, 20)
-                        .transition(.move(edge: .top).combined(with: .opacity))
-                        .allowsHitTesting(false)
-                        .zIndex(10)
-                }
-            }
-            .onChange(of: store.celebrations) { _, _ in showNextIfIdle() }
-            .onChange(of: realm.news) { _, _ in showNextIfIdle() }
-            .onAppear { showNextIfIdle() }
+            .notices(active: active, onGo: onGo)
+            .onChange(of: store.celebrations) { _, _ in tell() }
+            .onChange(of: realm.news) { _, _ in tell() }
+            .onAppear { tell() }
     }
 
-    private func showNextIfIdle() {
-        guard showing == nil, coins == nil else { return }
-        // the castle and its like belong to the kingdom: they are won in silence and stand on the page of achievements
-        if !AppSettings.shared.realmNews { store.celebrations.removeAll { $0.key.hasPrefix("home-") } }
-        if store.celebrations.isEmpty, let n = realm.news {
+    private func tell() {
+        // what a sitting has brought the kingdom lies behind what he has won
+        if let n = realm.news {
             realm.news = nil
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.8)) { coins = n }
-            hideTask?.cancel()
-            hideTask = Task {
-                try? await Task.sleep(for: .seconds(5))
-                if !Task.isCancelled { dismiss() }
-            }
-            return
+            NoticeDesk.shared.say(Notice(mark: .art("castle"), title: n.title, text: n.text, won: true, way: .kingdom, name: ("realmNewsBox", "realmNews")))
         }
-        guard let next = store.celebrations.first else { return }
-        store.celebrations.removeFirst()
-        withAnimation(.spring(response: 0.45, dampingFraction: 0.8)) { showing = next }
+        guard !store.celebrations.isEmpty else { return }
+        // the castle and its like belong to the kingdom: they are won in silence and stand on the page of achievements
+        let won = store.celebrations.filter { AppSettings.shared.realmNews || !$0.key.hasPrefix("home-") }
+        store.celebrations.removeAll()
+        guard !won.isEmpty else { return }
+        for a in won {
+            let info = AchievementInfo.info(a.key)
+            NoticeDesk.shared.say(Notice(mark: .art(info?.image ?? "medal"), label: a.key.hasPrefix(Quest.prefix) ? Lang.t("Challenge complete") : Lang.t("Achievement unlocked"), title: Lang.t(info?.title ?? a.key), text: Lang.t(info?.detail ?? ""),
+                                         won: true, great: AchievementOverlay.great(a.key), way: a.key.hasPrefix(Quest.prefix) ? nil : .achievements, name: ("achievementBanner", "achievementTitle")))
+        }
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         if AppSettings.shared.sound != .none && !LaunchOptions.isUITest { SoundPlayer.shared.play(.chime) }
-        hideTask?.cancel()
-        hideTask = Task {
-            try? await Task.sleep(for: .seconds(4))
-            if !Task.isCancelled { dismiss() }
-        }
-    }
-
-    private func dismiss() {
-        withAnimation(.easeIn(duration: 0.25)) { showing = nil; coins = nil }
-        Task {
-            try? await Task.sleep(for: .milliseconds(450))
-            showNextIfIdle()
-        }
     }
 }
 
 extension View {
-    func achievementBanners(_ store: Store) -> some View { modifier(AchievementOverlay(store: store)) }
+    func achievementBanners(_ store: Store, active: Bool = true, onGo: @escaping (Notice.Way) -> Void = { _ in }) -> some View { modifier(AchievementOverlay(store: store, active: active, onGo: onGo)) }
 }
 
 // MARK: The screen

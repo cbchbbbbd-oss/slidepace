@@ -18,6 +18,12 @@ struct SlidePaceApp: App {
                 .environmentObject(store)
                 .environmentObject(settings)
                 .appEnvironment(settings, root: true)
+                .task { PrayerBook.shared.begin() }
+                .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in PrayerBook.askForTomorrow() }
+        }
+        .backgroundTask(.appRefresh(PrayerBook.task)) {
+            PrayerBook.askForTomorrow()
+            await PrayerBook.shared.lookUp()
         }
     }
 }

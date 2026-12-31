@@ -46,6 +46,8 @@ struct RootView: View {
     /// He leaves the kingdom to study: a new number brings him back to the first page.
     @State private var toStudy = false
     @State private var walk = 0
+    /// A medal was tapped where it was announced.
+    @State private var medals = false
     /// The library is open: which book it takes from the shelf ("": none).
     @State private var library: Door? = nil
     /// A book you sit down with: its sheet, and what it was closed with.
@@ -86,7 +88,19 @@ struct RootView: View {
                 if activeSession == nil, startingSubject == nil, library == nil, !realm.open { library = Door(book: b) }
             }
         }
-        .achievementBanners(store)
+        .achievementBanners(store, active: activeSession == nil && library == nil && !realm.open) { way in
+            switch way {
+            case .kingdom: realm.open = true
+            case .achievements: medals = true
+            }
+        }
+        .onChange(of: library != nil || realm.open) { _, v in NoticeDesk.shared.covered = v }
+        .sheet(isPresented: $medals) {
+            NavigationStack { AchievementsScreen() }
+                .environmentObject(store)
+                .environmentObject(settings)
+                .appEnvironment(settings)
+        }
         .modifier(WorldDriver(store: store, settings: settings))
         .sheet(item: $startingSubject, onDismiss: beginPendingSession) { t in
             StartSessionSheet(subject: t.subject, file: t.file, pages: t.pages) { pendingStart = $0 }.modifier(PageSized())

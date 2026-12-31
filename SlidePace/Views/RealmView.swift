@@ -305,34 +305,3 @@ struct KingdomCard: View {
         }
     }
 }
-
-/// What a sitting has brought the kingdom, for a few seconds at the top of the screen.
-struct RealmToast: View {
-    let news: RealmBell.News
-    @Environment(\.theme) private var theme
-    @ObservedObject private var settings = AppSettings.shared
-
-    var body: some View {
-        let pixel = Art.pixel(settings.artStyle, theme: theme)
-        HStack(spacing: 16) {
-            ArtIcon(name: "castle", size: pixel ? 48 : 58)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: news.title).font(pixel ? .custom("Silkscreen-Regular", size: 18) : theme.titleFont(22)).foregroundStyle(AchievementToast.gold).accessibilityIdentifier("realmNews")
-                if !news.text.isEmpty { Text(verbatim: news.text).font(.subheadline).foregroundStyle(.white.opacity(0.85)) }
-            }
-            .lineLimit(2).minimumScaleFactor(0.7)
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, 20).padding(.vertical, 14)
-        .frame(maxWidth: 520)
-        .background {
-            if pixel { PixelFrame() } else {
-                RoundedRectangle(cornerRadius: 24, style: .continuous).fill(LinearGradient(colors: [Color(red: 0.17, green: 0.12, blue: 0.09), Color(red: 0.08, green: 0.06, blue: 0.06)], startPoint: .top, endPoint: .bottom))
-                    .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(LinearGradient(colors: [AchievementToast.gold, AchievementToast.gold.opacity(0.25)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1.5))
-                    .shadow(color: .black.opacity(0.45), radius: 24, y: 10)
-            }
-        }
-        .environment(\.layoutDirection, Lang.direction)
-        .accessibilityElement(children: .contain)
-    }
-}
