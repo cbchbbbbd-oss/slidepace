@@ -1,7 +1,7 @@
 // The things that can stand on his desktop and tell the time: a kitchen timer, a flip clock, an hourglass, a candle, a slab of slate,
 // a record player, the moon, a glass of coffee, a sky of brass planets and a cherry tree. Five more are in minimore.jsx.
 // The body of each is a photograph-like picture (mini/*.webp); what moves in it is drawn here, to the measures of that picture.
-import { useEffect, useRef, useState } from 'preact/hooks'; import { Fmt } from '../model/lang.js'; import { Song, Tape, Drip, Ship, Jar } from './minimore.jsx';
+import { useEffect, useRef, useState } from 'preact/hooks'; import { Fmt } from '../model/lang.js'; import { Song, Tape, Drip, Ship, Jar } from './minimore.jsx'; import { World, WORLDS, worldOf, boxOf } from './miniworlds.jsx';
 
 /** id, name, width and height at normal size. A `free` thing has no fixed shape. Nothing is written on it: the words stand beside it. Only the player of songs has them `inside`. */
 export const FACES = [
@@ -11,9 +11,12 @@ export const FACES = [
 ];
 /** What he chose among the faces of before becomes the thing that is nearest to it. */
 const BEFORE = { disc: 'timer', ring: 'timer', water: 'timer', sand: 'hourglass', flip: 'flip', led: 'flip', neon: 'flip', pixel: 'flip', scene: 'timer', glass: 'slate', clear: 'slate', pill: 'slate', bar: 'slate', note: 'slate', term: 'slate' };
-export const faceOf = id => FACES.find(x => x.id === id) ?? FACES.find(x => x.id === BEFORE[id]) ?? FACES[0];
+/** On a journey, unless he wants it otherwise, the thing is the small world of that journey (`world:sea`). */
+export const faceOn = (look, road) => { const w = look.journey !== false && worldOf(road); return w ? 'world:' + w : look.face; };
+const worldFace = id => { const w = String(id ?? '').startsWith('world:') && id.slice(6); return w && WORLDS[w] ? { id, world: w, name: 'The journey', ...boxOf(w) } : null; };
+export const faceOf = id => worldFace(id) ?? FACES.find(x => x.id === id) ?? FACES.find(x => x.id === BEFORE[id]) ?? FACES[0];
 /** What he can choose, and what it is at first. `w` and `h` belong to the slate. */
-export const LOOK = { face: 'timer', time: true, name: true, faint: false, info: 'always', side: 'auto', w: 300, h: 100 };
+export const LOOK = { face: 'timer', journey: true, time: true, name: true, faint: false, info: 'always', side: 'auto', w: 300, h: 100 };
 /** The room for the words beside the thing, the air between the two, and the height they need. */
 export const PLATE = 172, AIR = 14, TALL = 214;
 export const sizeOf = look => { const F = faceOf(look.face); return { ...(F.free ? { w: look.w ?? F.w, h: look.h ?? F.h, free: true } : { w: F.w, h: F.h }), ...(F.inside ? { wing: 0, tall: 0 } : { wing: PLATE + AIR, tall: TALL }) }; };
@@ -149,6 +152,8 @@ function Tree({ m, quiet, demo }) {
   return <div class={'plant ' + (m.still || m.up || demo ? 'calm' : '')}><img class="body pot" src={young ? 'mini/pot.webp' : 'mini/treefull.webp'} alt="" draggable={false} /><Tint of="treefull" /><div class="grow" style={{ transform: `scale(${size})`, opacity: young ? 0 : 1 }}><canvas ref={ref} /></div>{!demo && k > 0.72 && !m.still && Array.from({ length: m.up ? 7 : 2 }, (_, i) => <i class="petal" key={i} style={{ left: 22 + i * 37 % 58 + '%', top: 16 + i * 23 % 34 + '%', animationDelay: -i * 2.7 + 's', animationDuration: 6.5 + i % 3 * 1.7 + 's' }} />)}</div>;
 }
 
+/** How much of the road he is on lies behind him, carried on from what the main window said last. */
+const wayOf = (s, m) => { const w = s.way; if (!w) return undefined; const gone = m.rest || !s.live.running ? 0 : Math.max(0, m.act - s.live.active); return w.each > 0 ? Math.min(1, w.share + gone / w.each) : w.share; };
 const THINGS = { timer: Timer, flip: Flip, hourglass: Hourglass, candle: Candle, slate: Slate, record: Record, moon: Moon, coffee: Coffee, planets: Planets, tree: Tree, song: Song, tape: Tape, drip: Drip, ship: Ship, jar: Jar };
 const tone = (s, m) => m.over && !m.up ? '#e0523f' : m.rest ? '#3fae97' : s.accent ?? s.color, light = c => { const [r, g, b] = (/^#?(..)(..)(..)/.exec(c) ?? [0, '80', '80', '80']).slice(1).map(x => parseInt(x, 16)); return r * 0.299 + g * 0.587 + b * 0.114; };
 /** What stands beside the thing: the time, what he is studying, and its few buttons (`children`). It wears the colours of his theme. */
@@ -159,7 +164,7 @@ export function Plate({ s, look, demo, children }) {
 }
 /** `s`: what the main window says. `look`: his choices. `demo`: a picture in the settings. `act`: what the buttons do that a thing has on itself. */
 export function Face({ s, look, demo, act }) {
-  const m = moment(s), F = faceOf(look.face), Thing = THINGS[F.id], quiet = !look.time && !m.up;
+  const m = moment(s), F = faceOf(look.face), Thing = F.world ? World : THINGS[F.id], quiet = !look.time && !m.up;
   const c = tone(s, m);
-  return <div class="mfbox"><div class={`mf f-${F.id} ${m.over && !m.up ? 'over' : ''} ${m.up ? 'up' : ''} ${m.still ? 'still' : ''} ${quiet ? 'quiet' : ''} ${demo ? 'demo' : ''}`} style={{ '--c': c, '--on': light(c) > 140 ? '#17151a' : '#fff' }}><Thing m={m} quiet={quiet} demo={demo} s={s} look={look} act={act} /></div></div>;
+  return <div class="mfbox"><div class={`mf ${F.world ? 'f-world w-' + F.world : 'f-' + F.id} ${m.over && !m.up ? 'over' : ''} ${m.up ? 'up' : ''} ${m.still ? 'still' : ''} ${quiet ? 'quiet' : ''} ${demo ? 'demo' : ''}`} style={{ '--c': c, '--on': light(c) > 140 ? '#17151a' : '#fff' }}><Thing m={m} quiet={quiet} demo={demo} s={s} look={look} act={act} {...(F.world ? { id: F.world, road: s.way?.id, share: wayOf(s, m) } : {})} /></div></div>;
 }

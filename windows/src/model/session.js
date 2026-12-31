@@ -1,7 +1,7 @@
 // Runs one study session: the clock, the files on it, stops, thoughts, and study and rest by turns.
 import { Engine } from './engine.js';
 import { PaceModel } from './pace.js';
-import { bells as ahead, isLast, restAfter } from './pomodoro.js';
+import { bells as ahead, isLast, restAfter, focusOf, stagesOf } from './pomodoro.js';
 import { clock, ms, iso, hhmm, day, uuid } from './time.js';
 import { part, partID, isAgain, AGAIN, partsPages, same, split, clean, wake, has, low, GENERAL } from './records.js';
 
@@ -18,7 +18,7 @@ export class Session {
     if (o.live) return this.wakeUp(o.live); if (o.reading) return this.sit(o.reading, o);
     const { subject, mode = 'slides', ways = [], pomodoro = null, forecast = null, goesPast = false } = o; let files = (o.parts ?? []).map(p => ({ ...p })); if (!files.length && forecast && o.pages) files = [part('', { pages: o.pages })];
     for (const p of files) { p.subject = p.subject ?? subject.id; p.subjectName = p.subjectName ?? subject.name; } const pages = partsPages(files) ?? o.pages ?? null;
-    const e = new Engine({ subject, file: files[0]?.name ?? '', mode, pages, estimate: files.length > 1 ? store.estimateParts(files, subject.id) : pages ? store.estimatePages(pages, subject.id, files[0]?.name) : null, countdown: pomodoro?.focus ?? o.countdown ?? null });
+    const e = new Engine({ subject, file: files[0]?.name ?? '', mode, pages, estimate: files.length > 1 ? store.estimateParts(files, subject.id) : pages ? store.estimatePages(pages, subject.id, files[0]?.name) : null, countdown: pomodoro ? focusOf(pomodoro, 1) : o.countdown ?? null });
     e.committeeID = store.currentCommitteeID; e.ways = ways; if (forecast && mode === 'countdown') { e.expected = forecast.seconds; e.goesPast = goesPast; }
     if (o.until && mode === 'countdown') e.aim(o.until, o.prayer);
     this.begin(e, files, null, mode === 'countdown' ? pomodoro : null); if (this.perSlide) for (const p of files) this.paces.set(partID(p), this.perSlide);
@@ -152,7 +152,7 @@ export class Session {
   nextRound(at, byItself) {
     const plan = this.pomodoro, was = this.engine, s = was.finish(); this.keep(s, this.parts); this.saved++; this.earlier += s.activeSeconds; const on = this.current && !this.current.finished ? partID(this.current) : null;
     this.parts = this.parts.filter(p => !p.finished).map(p => part(p.name, { pages: p.pages, subject: p.subject, subjectName: p.subjectName, again: p.again })); for (const c of this.coming) { const p = part(c.name, { pages: c.pages, subject: c.subject ?? was.subject.id, subjectName: c.subjectName ?? was.subject.name }); if (!this.parts.some(q => partID(q) === partID(p))) this.parts.push(p); } this.coming = [];
-    const next = this.parts.find(p => partID(p) === on) ?? this.parts[0] ?? null, subject = this.store.subject(next?.subject) ?? was.subject, e = new Engine({ subject, file: next?.name ?? '', mode: 'countdown', pages: partsPages(this.parts), countdown: plan.focus, from: at }); e.road = plan.road ? this.store.roadsFor('road', at, plan.road) : onward(was.road); e.committeeID = was.committeeID; e.ways = was.ways;
+    const next = this.parts.find(p => partID(p) === on) ?? this.parts[0] ?? null, subject = this.store.subject(next?.subject) ?? was.subject, e = new Engine({ subject, file: next?.name ?? '', mode: 'countdown', pages: partsPages(this.parts), countdown: focusOf(plan, this.round + 1), from: at }); e.road = plan.road ? this.store.roadsFor('road', at, plan.road) : onward(was.road); if (plan.road) e.stages = stagesOf(plan, this.round + 1); e.committeeID = was.committeeID; e.ways = was.ways;
     this.legs = [leg(subject, next, 0, iso(at))]; this.passed = new Set(); this.question = null; this.round++; this.rest = null; this.byItself = byItself; this.engine = e; this.hook(e); if (byItself) this.ring(at, 'study'); this.changed(); this.out.sent?.();
   }
   get restLeft() { const r = this.rest; return !r || r.over ? 0 : Math.max(0, (r.startedAt + r.length * 1000 - clock.now()) / 1000); }
