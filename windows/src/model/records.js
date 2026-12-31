@@ -21,8 +21,13 @@ export const newSubject = (name, colorIndex, secondsPerSlide = 300, o = {}) => (
 // MARK: files of a session
 
 /** One file: { name, pages?, done?, finished, subject?, subjectName?, seconds? } */
-export const part = (name, o = {}) => { const p = { name, finished: false }; for (const k of ['pages', 'done', 'finished', 'subject', 'subjectName', 'seconds']) if (has(o[k])) p[k] = o[k]; return p; };
-export const partID = p => (p.subject ?? '') + low(p.name);
+export const part = (name, o = {}) => { const p = { name, finished: false }; for (const k of ['pages', 'done', 'finished', 'subject', 'subjectName', 'seconds', 'again']) if (has(o[k])) p[k] = o[k]; return p; };
+/** A file that is gone through once more stands beside its first time: finishing it and going over it are two things. */
+export const partID = p => (p.subject ?? '') + low(p.name) + (p.again ? '|again' : '');
+/** The method that says "this was revision". It is written on the record by itself. */
+export const AGAIN = 'revision';
+export const isAgain = s => !!s.method && String(s.method).split(',').some(x => x.trim() === AGAIN);
+const asAgain = s => { if (!isAgain(s)) s.method = s.method ? s.method + ',' + AGAIN : AGAIN; return s; };
 export const partsTitle = l => l.map(p => p.name).filter(Boolean).join(' + ');
 export const partsPages = l => add(l.map(p => p.pages).filter(has));
 export const partsDone = l => add(l.map(p => p.done).filter(has));
@@ -81,6 +86,7 @@ export function stretches(s) { const out = []; let before = 0; for (const p of [
 /** Writes down what was said about the files. */
 export function fill(s, files) {
   files = files.filter(p => (p.subject ?? s.subjectID) === s.subjectID).map(p => { const q = { ...p }; delete q.subject; delete q.subjectName; return q; }); if (!files.length) return s;
+  if (files.every(p => p.again)) asAgain(s); files.forEach(p => delete p.again);
   if (files.length > 1) { s.parts = files; s.fileName = partsTitle(files); s.pagesPlanned = partsPages(files); s.pagesDone = partsDone(files); } else { s.fileName = files[0].name; s.pagesPlanned = files[0].pages ?? s.pagesPlanned ?? null; s.pagesDone = files[0].done ?? s.pagesDone ?? null; }
   return s;
 }
@@ -91,14 +97,14 @@ export function split(s, legs, said) {
   let runs = [];
   legs.forEach((l, i) => {
     const last = i === legs.length - 1, to = last ? s.activeSeconds : Math.max(l.from, legs[i + 1].from), fin = last ? s.endedAt : legs[i + 1].startedAt, sec = Math.max(0, to - l.from), r = runs.at(-1);
-    if (r && r.subject === l.subject) { r.to = to; r.end = fin; const q = r.files.find(x => same(x.name, l.file)); if (q) q.seconds += sec; else r.files.push({ name: l.file, seconds: sec }); }
-    else runs.push({ subject: l.subject, name: l.subjectName, from: l.from, to, start: l.startedAt, end: fin, files: [{ name: l.file, seconds: sec }] });
+    if (r && r.subject === l.subject && r.again === !!l.again) { r.to = to; r.end = fin; const q = r.files.find(x => same(x.name, l.file)); if (q) q.seconds += sec; else r.files.push({ name: l.file, seconds: sec }); }
+    else runs.push({ subject: l.subject, again: !!l.again, name: l.subjectName, from: l.from, to, start: l.startedAt, end: fin, files: [{ name: l.file, seconds: sec }] });
   });
   // a wrong tap that was put right at once is no study
   const real = runs.filter(r => r.to - r.from >= 5); if (real.length) runs = real;
   const whole = runs.length > 1 ? { id: s.id, seconds: s.activeSeconds, target: s.targetSeconds } : null, bell = finishedCountdown(s);
   return runs.map((r, i) => {
-    const x = { ...s, id: i ? uuid() : s.id, subjectID: r.subject, subjectName: r.name, startedAt: r.start, endedAt: r.end, activeSeconds: r.to - r.from }; delete x._s; delete x._e;
+    const x = { ...s, id: i ? uuid() : s.id, subjectID: r.subject, subjectName: r.name, startedAt: r.start, endedAt: r.end, activeSeconds: r.to - r.from }; delete x._s; delete x._e; if (r.again) asAgain(x);
     if (whole) {
       x.sitting = whole; x.targetSeconds = bell ? Math.trunc(x.activeSeconds) : s.mode === 'countdown' ? Math.max(s.targetSeconds, Math.trunc(x.activeSeconds) + 2) : s.targetSeconds; x.expectedSeconds = null;
       let mark = 0; x.laps = s.laps.filter(l => { mark += l; return mark > r.from && mark <= r.to + 0.5; });
@@ -106,7 +112,7 @@ export function split(s, legs, said) {
     x.note = i === runs.length - 1 ? s.note : '';
     if (s.pauses) x.pauses = s.pauses.filter(p => p.after >= r.from && (p.after < r.to || i === runs.length - 1)).map(p => ({ ...p, after: p.after - r.from }));
     const files = r.files.filter(q => q.seconds >= 1 || r.files.length === 1).map(q => {
-      const p = said.find(p => (p.subject ?? s.subjectID) === r.subject && same(p.name, q.name)), later = runs.slice(i + 1).some(n => n.subject === r.subject && n.files.some(z => same(z.name, q.name)));
+      const p = said.find(p => (p.subject ?? s.subjectID) === r.subject && !!p.again === r.again && same(p.name, q.name)), later = runs.slice(i + 1).some(n => n.subject === r.subject && n.again === r.again && n.files.some(z => same(z.name, q.name)));
       return part(q.name, { pages: p?.pages, done: later ? null : p?.done, finished: later ? false : p?.finished ?? false, seconds: q.seconds });
     });
     if (files.length === 1) { delete x.parts; x.fileName = files[0].name; x.pagesPlanned = files[0].pages ?? null; x.pagesDone = files[0].done ?? null; } else { x.parts = files; x.fileName = partsTitle(files); x.pagesPlanned = partsPages(files); x.pagesDone = partsDone(files); }

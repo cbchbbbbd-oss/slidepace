@@ -1,6 +1,6 @@
 // Learns how long a slide takes him, and says how long the next ones will take. The same mathematics as on the iPad.
 import { clock, ms, dayOf, DAY } from './time.js';
-import { low, sum, shares, start, partID, has, withWords } from './records.js';
+import { low, sum, shares, start, partID, has, withWords, AGAIN } from './records.js';
 
 /** What he did long ago counts less than last week, but it is never forgotten: after a year away from a lecturer a quarter of it still speaks. */
 const worth = age => 0.25 + 0.75 * Math.pow(0.5, Math.max(0, age) / (45 * DAY));
@@ -20,14 +20,14 @@ export class PaceModel {
   /** Log-seconds a slide takes, and how much that varies from one sitting to the next. */
   pace(subject, file = '', ways = new Set(), fallback = 300) {
     const first = Math.log(Math.max(4, fallback)); if (!this.general.has(first)) this.general.set(first, mean(this.seen.map(s => [s.log, s.w]), first, 4)); const general = this.general.get(first);
-    const here = this.by.get(subject) ?? []; let mine = mean(here.map(s => [s.log, s.w]), general, 12);
+    const all = this.by.get(subject) ?? [], again = ways.has(AGAIN), here = again ? all : all.filter(s => !s.ways.has(AGAIN)); let mine = mean(here.map(s => [s.log, s.w]), general, 12);
     // one odd evening must not bend everything: what lies far off counts as if it lay at the edge
     const held = (s, m) => Math.min(m + 1.1, Math.max(m - 1.1, s.log)), m0 = mine; mine = mean(here.map(s => [held(s, m0), s.w]), general, 12);
     const w = sum(here, s => s.w), m1 = mine, variance = here.reduce((n, s) => n + s.w * Math.pow(held(s, m1) - m1, 2), 0.32 * 0.32 * 25) / (w + 25);
     // each lecturer has slides of his own kind, in every committee
     const who = file ? this.teacher(subject, low(file)) : ''; if (who) { const m = mine; mine += mean(here.filter(s => s.who === who).map(s => [held(s, m) - m, s.w]), 0, 10); }
     // questions take longer than reading: how far this way of studying lies from the rest
-    if (ways.size) { const m = mine; mine += mean(here.filter(s => [...s.ways].some(x => ways.has(x))).map(s => [held(s, m) - m, s.w]), 0, 30); }
+    if (ways.size) { const m = mine; mine += mean(here.filter(s => [...s.ways].some(x => ways.has(x))).map(s => [held(s, m) - m, s.w]), again ? Math.log(0.5) : 0, 30); }
     // and what it already knows about this very file
     if (file) { const m = mine, q = low(file); mine += mean(here.filter(s => s.file === q).map(s => [held(s, m) - m, s.w]), 0, 8); }
     return { log: mine, spread: Math.sqrt(variance * (1 + 14 / (w + 14))) };
@@ -35,7 +35,7 @@ export class PaceModel {
   /** How long these files will take. Files without a number of slides can't be foreseen. */
   forecast(subject, parts, { loose = null, ways = [], fallback = 300 } = {}) {
     const files = parts.length ? parts : [{ name: '', pages: loose }], set = new Set(ways.map(w => w.name)); let seconds = 0, lo = 0, hi = 0, slides = 0;
-    for (const f of files) { const n = f.pages; if (!(n > 0)) continue; const p = this.pace(subject, f.name, set, fallback), typical = n * Math.exp(p.log); seconds += typical * Math.exp(p.spread * p.spread / 2); lo += typical * Math.exp(-0.84 * p.spread); hi += typical * Math.exp(0.84 * p.spread); slides += n; }
+    for (const f of files) { const n = f.pages; if (!(n > 0)) continue; const p = this.pace(f.subject ?? subject, f.name, f.again ? new Set([...set, AGAIN]) : set, fallback), typical = n * Math.exp(p.log); seconds += typical * Math.exp(p.spread * p.spread / 2); lo += typical * Math.exp(-0.84 * p.spread); hi += typical * Math.exp(0.84 * p.spread); slides += n; }
     if (!slides) return null; const here = this.by.get(subject) ?? [], learned = sum(here, s => s.seconds);
     return { seconds, low: lo, high: hi, slides, perSlide: seconds / slides, learned, seen: Math.trunc(sum(here, s => s.pages)), level: levelOf(learned), minutes: Math.max(1, Math.ceil(seconds / 60)) };
   }

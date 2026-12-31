@@ -3,12 +3,14 @@ import { Engine } from './engine.js';
 import { PaceModel } from './pace.js';
 import { bells as ahead, isLast, restAfter } from './pomodoro.js';
 import { clock, ms, iso, hhmm, day, uuid } from './time.js';
-import { part, partID, partsPages, same, split, clean, wake, has, low, GENERAL } from './records.js';
+import { part, partID, isAgain, AGAIN, partsPages, same, split, clean, wake, has, low, GENERAL } from './records.js';
 
 const TOO_LONG_ALONE = 8 * 3600e3, ASK_FIRST = 120e3;
 
 /** The next sitting goes on to the next road. */
 const onward = l => l?.length ? [...l.slice(1), l[0]] : null;
+/** One stretch of the sitting: this file, from here on. */
+const leg = (s, p, from, startedAt) => ({ subject: s.id, subjectName: s.name, file: p?.name ?? '', ...(p?.again ? { again: true } : {}), from, startedAt });
 export class Session {
   /** o: { subject, mode, parts, pages, countdown, ways, pomodoro, forecast, goesPast, intent } */
   constructor({ store, settings, outside = {} }, o) {
@@ -29,7 +31,7 @@ export class Session {
     this.round = s.round ?? 1; this.rest = s.rest ? { startedAt: ms(s.rest.startedAt), length: s.rest.length, over: !!s.rest.over } : null; this.begin(Engine.resume(s, subject, this.settings.ownWays), files, s.legs, s.pomodoro ?? null); this.seen = ms(s.savedAt); this.byItself = !!s.byItself; this.jots = s.jots ?? []; this.intent = s.intent ?? ''; this.loose = s.loose ?? 0; this.saved = this.round - 1; this.advance(); if (this.rangOut) this.bank(); this.seen = clock.now();
   }
   begin(e, parts, legs, pomodoro) {
-    this.engine = e; this.parts = parts; this.legs = legs ?? [{ subject: e.subject.id, subjectName: e.subject.name, file: parts[0]?.name ?? '', from: 0, startedAt: iso(e.startedAt) }]; this.pomodoro = pomodoro; this.seen = clock.now(); const n = partsPages(parts) ?? e.pages; this.perSlide = e.expected && n > 0 ? e.expected / n : null; this.todayBefore = this.reading ? this.store.readingSeconds(day(clock.now())) : this.store.todaySeconds(); this.hook(e); this.save();
+    this.engine = e; this.parts = parts; this.legs = legs ?? [leg(e.subject, parts[0], 0, iso(e.startedAt))]; this.pomodoro = pomodoro; this.seen = clock.now(); const n = partsPages(parts) ?? e.pages; this.perSlide = e.expected && n > 0 ? e.expected / n : null; this.todayBefore = this.reading ? this.store.readingSeconds(day(clock.now())) : this.store.todaySeconds(); this.hook(e); this.save();
   }
   hook(e) { e.repeat = this.settings.repeatSeconds || 0; e.onAlert = () => this.alert(); e.onChange = () => this.changed(); }
   get today() { return this.todayBefore + this.earlier + this.engine.active; }
@@ -38,7 +40,7 @@ export class Session {
 
   // MARK: the file that is on
 
-  at(l) { const i = this.parts.findIndex(p => (p.subject ?? l.subject) === l.subject && same(p.name, l.file)); return i; }
+  at(l) { const i = this.parts.findIndex(p => (p.subject ?? l.subject) === l.subject && !!p.again === !!l.again && same(p.name, l.file)); return i; }
   get here() { return this.at(this.legs.at(-1)); }
   get current() { return this.parts[this.here] ?? null; }
   /** Files he chose and has not come to yet. */
@@ -59,11 +61,11 @@ export class Session {
   hadSlides(n) { const p = this.current; if (!(n > 0) || !p) return; p.pages = n; if (p.finished) { p.done = n; this.justFinished = p; } this.changed(); }
   /** Goes over to another file, of the same subject or another one, or to none. The clock never stops for it. */
   turn(next, other = null) {
-    const e = this.engine; if (e.finished) return; this.seen = clock.now(); const s = other ?? this.store.subject(next?.subject) ?? e.subject; let file = '';
-    if (next && next.name.trim()) { const n = { ...next, name: next.name.trim(), subject: s.id, subjectName: s.name }, q = this.parts.find(p => partID(p) === partID(n)); if (q) { q.finished = false; if (n.pages) q.pages = n.pages; file = q.name; } else { this.parts.push(n); file = n.name; } }
-    const l = this.legs.at(-1); if (l.subject === s.id && same(l.file, file)) return; const active = e.active, leg = { subject: s.id, subjectName: s.name, file, from: active, startedAt: iso(clock.now()) };
+    const e = this.engine; if (e.finished) return; this.seen = clock.now(); const s = other ?? this.store.subject(next?.subject) ?? e.subject; let file = '', again = false;
+    if (next && next.name.trim()) { again = !!next.again; const n = { ...next, name: next.name.trim(), subject: s.id, subjectName: s.name }, q = this.parts.find(p => partID(p) === partID(n)); if (q) { q.finished = false; if (n.pages) q.pages = n.pages; file = q.name; } else { this.parts.push(n); file = n.name; } }
+    const here = x => x.subject === s.id && !!x.again === again && same(x.file, file), l = this.legs.at(-1); if (here(l)) return; const active = e.active, on = leg(s, { name: file, again }, active, iso(clock.now()));
     // nothing was studied since the last change: this one takes its place
-    if (active - l.from < 1) { this.legs[this.legs.length - 1] = { ...leg, from: l.from, startedAt: l.startedAt }; const q = this.legs.at(-2); if (q && q.subject === s.id && same(q.file, file)) this.legs.pop(); } else this.legs.push(leg);
+    if (active - l.from < 1) { this.legs[this.legs.length - 1] = { ...on, from: l.from, startedAt: l.startedAt }; const q = this.legs.at(-2); if (q && here(q)) this.legs.pop(); } else this.legs.push(on);
     // a file he only opened by mistake leaves no trace
     const now = this.current; this.parts = this.parts.filter((p, i) => !( !p.finished && !has(p.done) && p !== now && !this.legs.some(l => this.at(l) === i) && this.passed.has(partID(p)))); if (this.current) this.passed.add(partID(this.current));
     e.change(s, file, partsPages(this.parts)); const left = this.left; if (e.stopwatch) e.estimate = left !== null ? active + left : null;
@@ -71,7 +73,7 @@ export class Session {
   }
   /** Time the slides still to do will take, over all files that aren't finished (null: no slides were given). */
   get left() { let n = 0, any = false; const h = this.here; this.parts.forEach((p, i) => { if (p.finished || !(p.pages > 0)) return; any = true; const per = this.pace(p); n += i === h ? PaceModel.left(per, p.done ?? 0, p.pages, this.secondsOn(p)) : Math.max(0, p.pages - (p.done ?? 0)) * per; }); return any ? n : null; }
-  pace(p) { const k = partID(p); if (!this.paces.has(k)) { const s = this.store.subject(p.subject) ?? this.engine.subject; this.paces.set(k, Math.exp(this.store.paceModel.pace(s.id, p.name, new Set(this.engine.ways.map(w => w.name)), s.secondsPerSlide).log)); } return this.paces.get(k); }
+  pace(p) { const k = partID(p); if (!this.paces.has(k)) { const s = this.store.subject(p.subject) ?? this.engine.subject; this.paces.set(k, Math.exp(this.store.paceModel.pace(s.id, p.name, new Set([...this.engine.ways.map(w => w.name), ...(p.again ? [AGAIN] : [])]), s.secondsPerSlide).log)); } return this.paces.get(k); }
 
   // MARK: by his own pace
 
@@ -109,7 +111,7 @@ export class Session {
   settle({ parts = null, loose = null, note = '' } = {}) {
     const b = this.banked; if (!b) return; const said = parts ?? this.parts, words = [], now = clock.now();
     for (const r of b.records) {
-      const files = (r.parts ?? [{ name: r.fileName }]).map(q => { const id = p => (p.subject ?? r.subjectID) === r.subjectID && same(p.name, q.name), a = said.find(id), was = b.parts.find(id), more = (a?.done ?? 0) - (was?.done ?? 0); if (a?.finished && !was?.finished && a.name) this.store.completeLesson(a.name, r.subjectID, a.pages); return { name: q.name, more }; }).filter(x => x.more), extra = !b.parts.length && loose !== null ? loose - b.loose : 0; if (!files.length && !extra) continue;
+      const files = (r.parts ?? [{ name: r.fileName }]).map(q => { const id = p => (p.subject ?? r.subjectID) === r.subjectID && same(p.name, q.name), its = l => l.find(p => id(p) && !!p.again === isAgain(r)) ?? l.find(id), a = its(said), was = its(b.parts), more = (a?.done ?? 0) - (was?.done ?? 0); if (a?.finished && !was?.finished && a.name) this.written(a, r.subjectID); return { name: q.name, more }; }).filter(x => x.more), extra = !b.parts.length && loose !== null ? loose - b.loose : 0; if (!files.length && !extra) continue;
       const at = iso(ms(r.endedAt ?? r.startedAt)), many = !!r.parts; words.push(wake(clean({ id: uuid(), about: r.id, subjectID: r.subjectID, subjectName: r.subjectName, fileName: r.fileName, startedAt: at, endedAt: at, activeSeconds: 0, laps: [], targetSeconds: 0, mode: 'stopwatch', pagesDone: extra || files.reduce((n, x) => n + x.more, 0), parts: many ? files.map(x => part(x.name, { done: x.more, seconds: 0 })) : null, note: '', source: 'app', withered: false, committeeID: r.committeeID })));
     }
     if (words.length) this.store.addSessions(words); if (note.trim()) this.store.addNote(note, b.records.at(-1).id); b.parts = said.map(p => ({ ...p })); if (loose !== null) b.loose = loose; if (parts) this.parts = parts; if (words.length || note.trim()) this.out.sent?.(); this.out.changed?.(); return now;
@@ -117,8 +119,8 @@ export class Session {
   /** He goes on, because he said so: for so many minutes, or without an end. It is a sitting of its own; the one before stays as it is. */
   more(minutes = null) {
     if (!this.banked && !this.bank(null, true)) return false; this.out.quiet?.(); const was = this.engine, now = clock.now(), on = this.current && !this.current.finished ? partID(this.current) : null; this.earlier += this.banked.seconds;
-    this.parts = this.parts.filter(p => !p.finished).map(p => part(p.name, { pages: p.pages > 0 ? Math.max(1, p.pages - (p.done ?? 0)) : null, subject: p.subject, subjectName: p.subjectName })); const next = this.parts.find(p => partID(p) === on) ?? this.parts[0] ?? null, subject = this.store.subject(next?.subject) ?? was.subject, e = new Engine({ subject, file: next?.name ?? '', mode: minutes ? 'countdown' : 'stopwatch', pages: partsPages(this.parts), countdown: minutes ? minutes * 60 : null, from: now }); e.road = onward(was.road); e.committeeID = was.committeeID; e.ways = was.ways;
-    this.banked = null; this.pomodoro = null; this.perSlide = null; this.loose = 0; this.passed = new Set(); this.question = null; this.justFinished = null; this.extra++; this.seen = now; this.legs = [{ subject: subject.id, subjectName: subject.name, file: next?.name ?? '', from: 0, startedAt: iso(now) }]; this.engine = e; this.hook(e); this.changed(); return true;
+    this.parts = this.parts.filter(p => !p.finished).map(p => part(p.name, { pages: p.pages > 0 ? Math.max(1, p.pages - (p.done ?? 0)) : null, subject: p.subject, subjectName: p.subjectName, again: p.again })); const next = this.parts.find(p => partID(p) === on) ?? this.parts[0] ?? null, subject = this.store.subject(next?.subject) ?? was.subject, e = new Engine({ subject, file: next?.name ?? '', mode: minutes ? 'countdown' : 'stopwatch', pages: partsPages(this.parts), countdown: minutes ? minutes * 60 : null, from: now }); e.road = onward(was.road); e.committeeID = was.committeeID; e.ways = was.ways;
+    this.banked = null; this.pomodoro = null; this.perSlide = null; this.loose = 0; this.passed = new Set(); this.question = null; this.justFinished = null; this.extra++; this.seen = now; this.legs = [leg(subject, next, 0, iso(now))]; this.engine = e; this.hook(e); this.changed(); return true;
   }
   /** Everything is written down already: the page is only closed. */
   leave(said = {}) { if (!this.banked) this.bank(null, true); this.settle(said); this.shut(); }
@@ -149,9 +151,9 @@ export class Session {
   }
   nextRound(at, byItself) {
     const plan = this.pomodoro, was = this.engine, s = was.finish(); this.keep(s, this.parts); this.saved++; this.earlier += s.activeSeconds; const on = this.current && !this.current.finished ? partID(this.current) : null;
-    this.parts = this.parts.filter(p => !p.finished).map(p => part(p.name, { pages: p.pages, subject: p.subject, subjectName: p.subjectName })); for (const c of this.coming) { const p = part(c.name, { pages: c.pages, subject: c.subject ?? was.subject.id, subjectName: c.subjectName ?? was.subject.name }); if (!this.parts.some(q => partID(q) === partID(p))) this.parts.push(p); } this.coming = [];
+    this.parts = this.parts.filter(p => !p.finished).map(p => part(p.name, { pages: p.pages, subject: p.subject, subjectName: p.subjectName, again: p.again })); for (const c of this.coming) { const p = part(c.name, { pages: c.pages, subject: c.subject ?? was.subject.id, subjectName: c.subjectName ?? was.subject.name }); if (!this.parts.some(q => partID(q) === partID(p))) this.parts.push(p); } this.coming = [];
     const next = this.parts.find(p => partID(p) === on) ?? this.parts[0] ?? null, subject = this.store.subject(next?.subject) ?? was.subject, e = new Engine({ subject, file: next?.name ?? '', mode: 'countdown', pages: partsPages(this.parts), countdown: plan.focus, from: at }); e.road = plan.road ? this.store.roadsFor('road', at, plan.road) : onward(was.road); e.committeeID = was.committeeID; e.ways = was.ways;
-    this.legs = [{ subject: subject.id, subjectName: subject.name, file: next?.name ?? '', from: 0, startedAt: iso(at) }]; this.passed = new Set(); this.question = null; this.round++; this.rest = null; this.byItself = byItself; this.engine = e; this.hook(e); if (byItself) this.ring(at, 'study'); this.changed(); this.out.sent?.();
+    this.legs = [leg(subject, next, 0, iso(at))]; this.passed = new Set(); this.question = null; this.round++; this.rest = null; this.byItself = byItself; this.engine = e; this.hook(e); if (byItself) this.ring(at, 'study'); this.changed(); this.out.sent?.();
   }
   get restLeft() { const r = this.rest; return !r || r.over ? 0 : Math.max(0, (r.startedAt + r.length * 1000 - clock.now()) / 1000); }
   get nextOne() { return this.rest ? this.round + 1 : this.round; }
@@ -190,8 +192,12 @@ export class Session {
   keep(s, said) {
     this.out.before?.();
     const l = split(s, this.legs, said); for (const j of this.jots) { let i = l.findLastIndex(r => ms(r.startedAt) <= ms(j.at)); if (i < 0) i = 0; const x = `${hhmm(ms(j.at))} ${j.text}`; l[i].note = l[i].note ? l[i].note + '\n' + x : x; } this.jots = [];
-    const out = l.map(r => wake(clean(r))); this.store.addSessions(out); for (const p of said) if (p.finished && p.name) this.store.completeLesson(p.name, p.subject ?? s.subjectID, p.pages); return out;
+    const out = l.map(r => wake(clean(r))); this.store.addSessions(out); for (const p of said) if (p.finished && p.name) this.written(p, p.subject ?? s.subjectID); return out;
   }
+  /** Finished for the first time, or gone through once more. */
+  written(p, subject) { if (p.again) this.store.revisedFile(p.name, subject); else this.store.completeLesson(p.name, subject, p.pages); }
+  /** What he finished in this sitting and what is not in his records yet: it is finished all the same. */
+  finishedHere(subject) { return this.parts.filter(p => p.finished && p.name && !p.again && (p.subject ?? this.engine.subject.id) === subject); }
   /** Started by mistake, or a round that began without him: leaves without a record of it. */
   get canDiscard() { return this.byItself || (this.engine.active < 60 && !this.engine.complete); }
   discard() { if (!this.canDiscard) return false; this.engine.finish(); this.shut(); return true; }

@@ -1,6 +1,6 @@
 // Everything he has studied. Records are only ever added; a line in the ledger is written before anything else.
 import { clock, ms, iso, dayOf, hourOf, day, week, stamp, fromStamp, inside, uuid, DAY } from './time.js';
-import { wake, start, end, spread, shares, share, withWords, fileNames, same, low, sum, has, slides, clampTarget, clean, newSubject, GENERAL, GENERAL_NAME, knowsStops } from './records.js';
+import { wake, start, end, spread, shares, share, withWords, fileNames, same, low, sum, has, slides, clampTarget, clean, newSubject, GENERAL, GENERAL_NAME, knowsStops, isAgain } from './records.js';
 import { PaceModel } from './pace.js';
 import { t, f, Fmt } from './lang.js'; import { thoughts } from './thoughts.js'; import { isHardEvent } from './hard.js';
 
@@ -138,11 +138,14 @@ export class Store {
   teacherOf(subject, file) { const m = this.once('teachers', () => { const m = new Map(); for (const p of this.lessons) if (p.lecturer && !p.dropped) m.set(p.subjectID + low(p.name), low(p.lecturer)); return m; }); return m.get(subject + low(file)) ?? ''; }
   /** Seconds per page from recent sessions that recorded pages (this lesson first, then the subject). */
   secondsPerPage(id, file = null) {
-    const l = this.once('shares' + id, () => this.sittings.filter(s => s.subjectID === id).flatMap(shares)), rate = l => { const p = l.filter(x => x.pages > 0 && x.seconds > 0).slice(0, 40), n = sum(p, x => x.pages); return n >= 3 ? sum(p, x => x.seconds) / n : null; }; return (file ? rate(l.filter(x => x.name === file)) : null) ?? rate(l);
+    const l = this.once('shares' + id, () => this.sittings.filter(s => s.subjectID === id)), first = l.filter(s => !isAgain(s)).flatMap(shares), rate = l => { const p = l.filter(x => x.pages > 0 && x.seconds > 0).slice(0, 40), n = sum(p, x => x.pages); return n >= 3 ? sum(p, x => x.seconds) / n : null; }; return (file ? rate(first.filter(x => x.name === file)) : null) ?? rate(first) ?? rate(l.flatMap(shares));
   }
+  /** Going over it again takes less: what he said, what his own revisions show, or half. */
+  get revisionSpeed() { return this.settings.revisionSpeed > 0 ? this.settings.revisionSpeed : this.once('revisionSpeed', () => this.learnedRevision()) ?? 0.5; }
   estimatePages(pages, id, file) { const r = pages > 0 ? this.secondsPerPage(id, file) : null; return r ? r * pages : null; }
-  estimateParts(l, id) { const e = l.map(p => p.pages ? this.estimatePages(p.pages, id, p.name) : null).filter(has); return e.length ? sum(e) : null; }
-  pagesDone(name, id) { return sum(this.sessions.filter(s => s.subjectID === id && s.source !== 'forest'), s => !s.parts ? (same(s.fileName, name) ? s.pagesDone ?? 0 : 0) : s.about ? sum(s.parts.filter(p => same(p.name, name)), p => p.done ?? 0) : share(s, name)?.pages ?? 0); }
+  estimateParts(l, id) { const e = l.map(p => { const n = p.pages ? this.estimatePages(p.pages, p.subject ?? id, p.name) : null; return n && p.again ? n * this.revisionSpeed : n; }).filter(has); return e.length ? sum(e) : null; }
+  /** `first`: without what was only gone over again. */
+  pagesDone(name, id, first = false) { return sum(this.sessions.filter(s => s.subjectID === id && s.source !== 'forest' && !(first && isAgain(s))), s => !s.parts ? (same(s.fileName, name) ? s.pagesDone ?? 0 : 0) : s.about ? sum(s.parts.filter(p => same(p.name, name)), p => p.done ?? 0) : share(s, name)?.pages ?? 0); }
   overlapping(r) { return this.sittings.filter(s => s._s < r.end && Math.max(s._e, s._s + 1000) > r.start).sort((a, b) => a._s - b._s); }
   /** Suggests a time per slide: the one that covers 3 out of 4 of the last slides. */
   calibration(id) { const l = this.sessions.filter(s => s.subjectID === id && s.mode === 'slides').slice(0, 30).flatMap(s => s.laps).filter(x => x >= 3 && x <= 3600).sort((a, b) => a - b); if (l.length < 8) return null; const suggested = clampTarget(Math.round(percentile(l, 0.75) / 15) * 15), now = this.subject(id)?.secondsPerSlide ?? suggested; return { median: percentile(l, 0.5), suggested, size: l.length, within: l.filter(x => x <= now).length / l.length }; }

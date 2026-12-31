@@ -37,6 +37,8 @@ const more = {
   setLessonDone(id, done, at = clock.now()) { const p = this.lesson(id); if (!p || isDone(p) === done) return; this.updateLesson(id, { doneAt: done ? iso(at) : null }); },
   dropLesson(id) { this.updateLesson(id, { dropped: true }); },
   completeLesson(name, subjectID, pages = null, at = clock.now()) { if (!this.currentCommitteeID || !name.trim()) return; const p = this.addLesson(subjectID, name, this.knownPages(name, subjectID) ?? pages); if (p) this.setLessonDone(p.id, true, at); },
+  /** Gone through once more: one more word about the lecture, the day it was finished stays. */
+  revisedFile(name, subjectID, at = clock.now()) { const p = this.lectureOf(name, subjectID); if (p && isDone(p)) this.updateLesson(p.id, { revisedAt: [...(p.revisedAt ?? []), iso(at)] }); },
   matches(s, p) { return s.subjectID === p.subjectID && fileNames(s).some(n => same(n, p.name)) && (!s.committeeID || s.committeeID === p.committeeID); },
   studiedSeconds(p) { return sum(this.sessions, s => s.subjectID === p.subjectID && (!s.committeeID || s.committeeID === p.committeeID) ? share(s, p.name)?.seconds ?? 0 : 0); },
   /** What a lecture really cost. */
@@ -68,8 +70,10 @@ const more = {
   // MARK: once more, before the exam
 
   firstTime(p) { if (!p.doneAt) return [this.studiedSeconds(p), 0]; const d = ms(p.doneAt); let a = 0, b = 0; for (const s of this.sessions) if (this.matches(s, p)) s._s <= d ? a += s.activeSeconds : b += s.activeSeconds; return [a, b]; },
+  /** His own speed the second time (0.4 = 40 % of the first), once three lectures were revised. */
+  learnedRevision() { const r = this.lessons.filter(p => counts(p) && p.revisedAt?.length).map(p => { const [a, b] = this.firstTime(p); return a > 300 && b > 60 ? b / p.revisedAt.length / a : null; }).filter(has).sort((a, b) => a - b); return r.length >= 3 ? Math.min(1.5, Math.max(0.05, r[Math.floor((r.length - 1) / 2)] + (r[Math.ceil((r.length - 1) / 2)] - r[Math.floor((r.length - 1) / 2)]) * 0.5)) : null; },
   revision(committeeID = this.currentCommitteeID, speed = null) {
-    const mine = this.lessons.filter(p => p.committeeID === committeeID && counts(p)), r = this.lessons.filter(p => counts(p) && p.revisedAt?.length).map(p => { const [a, b] = this.firstTime(p); return a > 300 && b > 60 ? b / p.revisedAt.length / a : null; }).filter(has).sort((a, b) => a - b), learned = r.length >= 3 ? Math.min(1.5, Math.max(0.05, r[Math.floor((r.length - 1) / 2)] + (r[Math.ceil((r.length - 1) / 2)] - r[Math.floor((r.length - 1) / 2)]) * 0.5)) : null, k = speed ?? learned ?? 0.5, out = { rows: [], lessons: 0, pages: 0, first: 0, again: 0, spent: 0, guessed: 0, learned, speed: k };
+    const mine = this.lessons.filter(p => p.committeeID === committeeID && counts(p)), learned = this.learnedRevision(), k = speed ?? learned ?? 0.5, out = { rows: [], lessons: 0, pages: 0, first: 0, again: 0, spent: 0, guessed: 0, learned, speed: k };
     for (const s of this.subjects) { const l = mine.filter(p => p.subjectID === s.id); if (!l.length) continue; const row = { id: s.id, name: s.name, lessons: l.length, measured: 0, first: 0, again: 0, spent: 0 }; for (const p of l) { const c = this.firstTime(p)[0]; row.spent += c; let x = c; if (c >= 300) row.measured++; else { x = this.estimate(p).total; out.guessed++; } row.first += x; row.again += x * k; out.pages += p.pages ?? 0; } out.rows.push(row); out.lessons += l.length; for (const q of ['first', 'again', 'spent']) out[q] += row[q]; }
     out.rows.sort((a, b) => b.again - a.again); return out;
   },

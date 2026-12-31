@@ -7,8 +7,9 @@ export const PRIZE = { day: 5, week: 25, month: 60 };
 const climb = (S, start, end, until) => { const l = [0]; let sum = 0; for (let h = start; h < end && h < until; h += HOUR) { sum += (S.earnedHours().get(h) ?? 0) / 60; l.push(sum); } return l; };
 const upTo = (l, x) => { const i = Math.max(0, Math.min(l.length - 1, Math.floor(x))), a = l[i], b = l[Math.min(l.length - 1, i + 1)]; return a + (b - a) * Math.min(1, Math.max(0, x - i)); };
 
+let chosen = null; // it may move to the other side of the page, and then still knows what he looked at
 export function YearAgo({ app }) {
-  const S = app.store, all = S.yearAgo(app.now), [picked, pick] = useState(null), some = all.some(x => x.then >= 10), first = all.find(x => x.then >= 10)?.span ?? 'day', span = picked ?? first, x = all.find(y => y.span === span), hourNow = Math.floor(app.now / HOUR);
+  const S = app.store, all = S.yearAgo(app.now), [picked, set] = useState(chosen), pick = v => set(chosen = v), some = all.some(x => x.then >= 10), first = all.find(x => x.then >= 10)?.span ?? 'day', span = picked ?? first, x = all.find(y => y.span === span), hourNow = Math.floor(app.now / HOUR);
   const run = useMemo(() => {
     if (!some) return null; const r = span === 'day' ? { start: dayOf(app.now), end: addDays(dayOf(app.now), 1) } : span === 'week' ? week(app.now) : month(app.now), n = Math.round((r.end - r.start) / HOUR), back = span === 'day' ? addDays(x.from, 1) : span === 'week' ? addDays(x.from, 7) : month(x.from).end;
     const then = climb(S, x.from, back, Infinity), now = climb(S, r.start, r.end, app.now), at = Math.min(n, (app.now - r.start) / HOUR); return { n, then, now, at, by: upTo(then, at) };

@@ -42,3 +42,28 @@
 :root[dir=rtl] #newSheet *,:root[dir=rtl] .start-row{letter-spacing:0;line-height:1.55}
 :root[dir=rtl] #newSheet .top h2,:root[dir=rtl] #newSheet .seg button,:root[dir=rtl] #newSheet .ruler text{letter-spacing:0}
 @media (prefers-reduced-motion:reduce){#newSheet .seg .thumb{transition:none}}
+/* What is finished, and the place where it is gone through again. */
+.start-finished{display:flex;align-items:center;gap:12px;padding-block:8px 4px}
+.start-finished button,.again-top button{font-weight:600}
+.start-finished button:hover,.again-top button:hover{text-decoration:underline;text-underline-offset:3px}
+.filerow.off:hover{background:none}
+.filerow.off{cursor:default}
+.start-subject.revise .tile{width:44px;height:44px;display:grid;place-items:center;background:var(--soft2);color:var(--ink)}
+.again-none{display:grid;gap:4px;justify-items:center;text-align:center;padding:28px 24px;border-radius:12px;background:var(--soft)}
+.start-group[hidden]{display:none}
+.start-group+.start-group.again{margin-top:12px}
+.again-subject+.again-subject{border-top:var(--hair) solid var(--line)}
+.again-subject>.start-row{padding:0}
+.again-head{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:4px 16px;font:600 14px/20px var(--text);text-align:start}
+.again-head:hover{background:var(--soft)}
+.again-head>svg:last-child{color:var(--ink3);transition:transform .22s cubic-bezier(.3,.7,.3,1)}
+.again-subject.on .again-head>svg:last-child{transform:rotate(180deg)}
+.again-list{padding-bottom:8px;animation:again-in .22s cubic-bezier(.2,.7,.3,1)}
+@keyframes again-in{from{opacity:0;transform:translateY(-6px)}}
+.again-top,.again-old{display:flex;align-items:center;gap:12px;padding:0 16px 6px;font:400 12px/16px var(--text);color:var(--ink2)}
+.again-top span{flex:1}
+.again-old{padding-top:12px;font-weight:600}
+.again-file{min-height:52px;gap:12px;text-align:start}
+.again-file .tick.on{background:var(--tint);color:var(--ground,#fff)}
+.again-file .one{display:block}
+@media (prefers-reduced-motion:reduce){.again-list{animation:none}.again-head>svg:last-child{transition:none}}

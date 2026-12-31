@@ -1,7 +1,7 @@
 // Which files are finished, how many slides a file has, how many slides a day had, and which day counts for the streak.
 // The iPad follows the same rules (SlidePace/Model/Marks.swift); test/golden.mjs keeps the two equal.
 import { clock, ms, dayOf, addDays, week, month, fromStamp } from './time.js';
-import { isDone, counts, same, low, part } from './records.js';
+import { isDone, counts, same, low, part, isAgain, fileNames } from './records.js';
 import { Store } from './store.js';
 
 // MARK: names
@@ -37,7 +37,7 @@ const more = {
     return this.once(`mark${subjectID}|${low(name)}`, () => {
       const p = this.lectureOf(name, subjectID), before = this.pagesDone(name, subjectID), pages = this.knownPages(name, subjectID); let done = false, at = null;
       if (p) { done = isDone(p); at = done ? ms(p.doneAt) : null; }
-      else for (const s of this.sessions) { if (s.subjectID !== subjectID) continue; const q = s.parts ? s.parts.find(x => same(x.name, name)) : same(s.fileName, name) ? {} : null; if (!q) continue; if (q.finished || (pages > 0 && before >= pages)) { done = true; at = s._e; } break; }
+      else for (const s of this.sessions) { if (s.subjectID !== subjectID) continue; const q = s.parts ? s.parts.find(x => same(x.name, name)) : same(s.fileName, name) ? {} : null; if (!q) continue; if (q.finished || (pages > 0 && before >= pages)) { done = true; at = s._e; } else if (isAgain(s)) continue; break; }
       return { name, done, at, pages, before, left: leftOf(pages, before) };
     });
   },
@@ -50,6 +50,23 @@ const more = {
     });
   },
 
+  /** How often a file was gone through again, and when last: { times, at }. A day counts once, however it was said. */
+  revisions(name, subjectID) {
+    return this.once(`again${subjectID}|${low(name)}`, () => {
+      const p = this.lectureOf(name, subjectID), first = p?.doneAt ? ms(p.doneAt) : null, l = (p?.revisedAt ?? []).map(ms); for (const s of this.sessions) if (s.subjectID === subjectID && isAgain(s) && (first === null || s._e > first) && (s.parts ? s.parts.some(x => same(x.name, name)) : same(s.fileName, name))) l.push(s._e);
+      return { times: new Set(l.map(dayOf)).size, at: l.length ? l.reduce((a, b) => Math.max(a, b)) : null };
+    });
+  },
+  /** Everything of a subject he has finished, in this committee and the ones before it: the one he has not seen for the longest time first. { ...fileMark, times, seen, now } */
+  finishedOf(subjectID) {
+    return this.once('finishedOf' + subjectID, () => {
+      const seen = new Set(), out = [], take = (name, now) => { const k = low(name); if (!k || seen.has(k)) return; seen.add(k); const m = this.fileMark(name, subjectID); if (!m.done) return; const r = this.revisions(name, subjectID); out.push({ ...m, name, times: r.times, last: r.at, seen: Math.max(m.at ?? 0, r.at ?? 0), now }); };
+      for (const p of this.planned(subjectID)) take(p.name, true); const here = new Set(this.sessions.filter(s => s.subjectID === subjectID && !isAgain(s) && (s.committeeID ?? null) === (this.currentCommitteeID ?? null)).flatMap(fileNames).map(low));
+      for (const n of this.recentFiles(subjectID, 1e4)) take(n, here.has(low(n))); for (const p of this.lessons) if (p.subjectID === subjectID && counts(p)) take(p.name, false);
+      return out.sort((a, b) => b.now - a.now || a.seen - b.seen);
+    });
+  },
+
   // MARK: slides of a file, once and for all
 
   /** How many slides the whole file has: what he said, or what his sessions show. */
@@ -57,7 +74,7 @@ const more = {
     if (!name) return null; const l = this.lessons.filter(p => p.subjectID === subjectID && counts(p) && p.pages > 0 && same(p.name, name)), p = l.find(x => x.committeeID === this.currentCommitteeID) ?? l.at(-1);
     const n = p?.pages ?? this.filePages[subjectID]?.[low(name)] ?? this.pagesSeen(name, subjectID); if (n) return n;
     // finished, and only what was done of it is known: then that was all of it
-    const q = this.lectureOf(name, subjectID); return q && isDone(q) ? this.pagesDone(name, subjectID) || null : null;
+    const q = this.lectureOf(name, subjectID); return q && isDone(q) ? this.pagesDone(name, subjectID, true) || this.pagesDone(name, subjectID) || null : null;
   },
   /** From his sessions. The second time a file was on, he may have written all its slides, or only those that were left. */
   pagesSeen(name, subjectID) {
