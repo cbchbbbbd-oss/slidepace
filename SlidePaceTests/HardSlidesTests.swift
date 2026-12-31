@@ -207,7 +207,7 @@ final class HardSlidesTests: XCTestCase {
     }
 
     /// From the laptop, in the ledger, in the snapshot: each once, and never lost.
-    func testTheyAreKept() throws {
+    @MainActor func testTheyAreKept() throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: dir) }
         let store = Store(directory: dir), size = store.journalSize
