@@ -118,7 +118,7 @@ final class HardSlidesTests: XCTestCase {
     private func id(_ letter: Any?) -> UUID? {
         (letter as? String)?.unicodeScalars.first.map { UUID(uuidString: String(format: "%08X-0000-4000-8000-000000000000", $0.value))! }
     }
-    private func letter(_ id: UUID?) -> Any { id.map { short($0.uuidString) } ?? NSNull() }
+    private func letter(_ id: UUID?) -> Any { orNull(id.map { short($0.uuidString) }) }
     /// "00000053-0000-4000-8000-000000000000:2" is "S:2". Anything else stays as it is.
     private func short(_ s: String) -> String {
         guard s.count >= 36, UUID(uuidString: String(s.prefix(36))) != nil, let n = UInt32(s.prefix(8), radix: 16), let c = Unicode.Scalar(n) else { return s }
