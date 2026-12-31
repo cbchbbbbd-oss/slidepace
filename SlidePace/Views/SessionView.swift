@@ -286,6 +286,22 @@ struct SessionScreen: View {
                     .accessibilityIdentifier("hardButton")
                 }
             }
+            if !compact {
+                Menu {
+                    Picker(selection: $settings.calmSound) {
+                        Text("Silent").tag(CalmNoise.Kind?.none)
+                        ForEach(CalmNoise.Kind.allCases) { k in Text(verbatim: k.title).tag(Optional(k)) }
+                    } label: { Text("Calm sounds") }
+                } label: {
+                    Image(systemName: "water.waves")
+                        .font(.system(size: 16, weight: .semibold))
+                        .frame(width: 42, height: 42)
+                        .background(CardBackground(radius: 21))
+                        .foregroundStyle(settings.calmSound == nil ? Color.secondary : theme.accent)
+                }
+                .accessibilityLabel(Text("Calm sounds"))
+                .accessibilityIdentifier("calmButton")
+            }
             Button { controller.muted.toggle() } label: {
                 Image(systemName: controller.muted ? "speaker.slash.fill" : "speaker.wave.2.fill")
                     .font(.system(size: 17, weight: .semibold))

@@ -230,7 +230,7 @@ final class StopwatchTests: XCTestCase {
 
     func testAWordAboutARecordAndLooseSlidesKeepTheirNames() throws {
         func json<T: Encodable>(_ x: T) throws -> [String: Any] { try XCTUnwrap(JSONSerialization.jsonObject(with: Store.makeEncoder().encode(x)) as? [String: Any]) }
-        let (e, t) = makeEngine()
+        let t = FakeTime(), e = SessionEngine(subject: Subject(name: "P", colorIndex: 0, secondsPerSlide: 300), fileName: "", time: t)
         t.advance(60)
         var live = e.snapshot()
         XCTAssertNil(try json(live)["loose"], "a clock without them is written as before")

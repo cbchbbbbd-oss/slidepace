@@ -122,6 +122,7 @@ struct SettingsView: View {
                 if shows(group: "When a slide's time is up") { soundSection.id(SettingsPane.study) }
                 if shows(group: "Studying") { studyingSection }
                 if shows(group: "The bell") { bellSection }
+                if shows(group: "Calm sounds") { calmSection }
                 if shows(group: "Stops") { stopsSection }
                 if shows(group: "Your goals") { goalsSection.id(SettingsPane.goals) }
                 if shows(group: "Plan and challenges") { planningSection }
@@ -362,6 +363,35 @@ struct SettingsView: View {
                             settings.autoFloat ? Lang.t("On: a small window stays over other apps. It uses more battery.") : Lang.t("Off: nothing follows you. The timer keeps running."),
                             Lang.t("Swipe down from the top of the screen while you study: the card shows the time left, the slides done and today's hours, with buttons for the next slide and pause. You can still float the timer once by hand with the button next to the speaker."),
                             settings.realmNews ? nil : Lang.t("Off: you hear of it only inside the kingdom.")].compactMap { $0 }.joined(separator: " "))
+        }
+    }
+
+    /// Rain or the sea, quietly under the study.
+    private var calmSection: some View {
+        Section {
+            if shows("Under your study") {
+                Picker(selection: $settings.calmSound) {
+                    Text("Silent").tag(CalmNoise.Kind?.none)
+                    ForEach(CalmNoise.Kind.allCases) { k in Text(verbatim: k.title).tag(Optional(k)) }
+                } label: {
+                    Label("Under your study", systemImage: "water.waves")
+                }
+                .accessibilityIdentifier("calmPicker")
+                .onChange(of: settings.calmSound) { _, k in CalmSound.shared.taste(k, volume: Double(settings.calmVolume) / 100) }
+            }
+            if shows("How loud the calm sound is") {
+                HStack(spacing: 14) {
+                    Label("How loud", systemImage: "speaker.wave.2")
+                    Slider(value: Binding(get: { Double(settings.calmVolume) }, set: { settings.calmVolume = Int($0) }), in: 5...100, step: 5) { Text("How loud the calm sound is") } onEditingChanged: { on in
+                        if !on { CalmSound.shared.taste(settings.calmSound, volume: Double(settings.calmVolume) / 100) }
+                    }
+                    .accessibilityIdentifier("calmVolume")
+                }
+            }
+        } header: {
+            Text("Calm sounds")
+        } footer: {
+            Text("Quietly under your study, softer in a break.")
         }
     }
 

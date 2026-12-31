@@ -2,12 +2,12 @@
 import { bell, bellWords } from './notice.js'; import { make, themeOf, cardOf } from './myworld.js';
 import { Store } from '../model/store.js'; import '../model/planning.js'; import '../model/timetable/plan.js'; import '../model/coffee.js'; import '../model/log.js'; import { Session } from '../model/session.js'; import { clock, calendar, stamp, dayOf, ms, iso, DAY, MIN } from '../model/time.js'; import { comingCalls, readTimes, keepTimes, dayThere, addDay } from '../model/prayer.js';
 import { lang, t, f, line, Fmt, isArabic } from '../model/lang.js'; import { GENERAL, ways as allWays, color, has } from '../model/records.js'; import { en, forms, themes as THEMES, faces, lines as LINES } from '../shared.js'; import arAll from '../ar-all.json';
-import { sound } from './sound.js'; import { libraryData, freshBook, ringsToday } from './books.js'; import { standing, brought } from './standing.js'; import { Pair } from './pair.js'; import { Forest } from './forest.js'; import { eveningCall } from './mygoals.js'; import { LOOK, FACES, sizeOf } from './minifaces.jsx'; import { coverOf } from './minimore.jsx';
+import { sound } from './sound.js'; import * as calm from './calm.js'; import { libraryData, freshBook, ringsToday } from './books.js'; import { standing, brought } from './standing.js'; import { Pair } from './pair.js'; import { Forest } from './forest.js'; import { eveningCall } from './mygoals.js'; import { LOOK, FACES, sizeOf } from './minifaces.jsx'; import { coverOf } from './minimore.jsx';
 
 lang.ar = arAll; Object.assign(lang.en, en); lang.forms = forms;
 const pc = window.pc, DEFAULTS = { sound: 'bell', repeatSeconds: 0, countdownMinutes: 60, pomodoroOn: false, restMinutes: 10, longRestEvery: 0, longRestMinutes: 30, thoughtsDone: '', pomodoroRounds: 0, pomodoroGoesOn: true, ownWays: [], sheetKind: 'countdown', paceGoesPast: false, askAfterMinutes: 3, awayMinutes: 20, callBackMinutes: 10, ownReasons: [], ownerName: '', reviewOn: true, reviewHour: 9, readBooks: [], weekStart: 2, quickMode: 'countdown', keepAwake: true, language: 'en', linkLater: false, myWorlds: [], heatColor: '', dailyGoalHours: 6, theme: 'system', weeklyGoalHours: 30, defaultLessonHours: 2, worldOn: true, worldInSession: true, worldRests: true, worldMotion: 'normal', worldGrows: true, artStyle: 'automatic', revisionSpeed: 0, scheduleOn: true, realmNews: false, shelf: {}, streakKind: 'time', streakMinutes: 15, streakSlides: 20, streakRest: '', heatSpan: 'year', heatSubject: '', heatTint: 'theme', heatPlace: 'outside', heatFrom: '', heatTo: '', prayerOn: false, prayerEarly: 0,
   // of this laptop alone
-  forestOn: true, forestSince: 0, forestPlanted: {}, forestShared: false, foldSubjects: false, foldToday: false, foldGoals: false, foldQuests: false, alarm: 'marimba', alarmVolume: 100, miniOnLeave: true, miniLook: {}, miniScale: 1, stay: true, login: false, toasts: true, goalCall: true, goalCallAt: 21 * 60, goalCalled: '', keys: { toggle: 'CommandOrControl+Alt+Space', next: 'CommandOrControl+Alt+N', mini: 'CommandOrControl+Alt+M' }, plannedHours: 0, plannedDay: '', pausesOnSleep: true, changed: {}, first: true };
+  forestOn: true, forestSince: 0, forestPlanted: {}, forestShared: false, foldSubjects: false, foldToday: false, foldGoals: false, foldQuests: false, alarm: 'marimba', alarmVolume: 100, calmSound: 'none', calmVolume: 50, miniOnLeave: true, miniLook: {}, miniScale: 1, stay: true, login: false, toasts: true, goalCall: true, goalCallAt: 21 * 60, goalCalled: '', keys: { toggle: 'CommandOrControl+Alt+Space', next: 'CommandOrControl+Alt+N', mini: 'CommandOrControl+Alt+M' }, plannedHours: 0, plannedDay: '', pausesOnSleep: true, changed: {}, first: true };
 /** What the iPad calls them, and which ones both should have in common. */
 const NAMES = { ownStudyWays: 'ownWays', ownPauseReasons: 'ownReasons', appLanguage: 'language' }, SHARED = new Set(['ownWays', 'ownReasons', 'ownerName', 'weekStart', 'dailyGoalHours', 'weeklyGoalHours', 'defaultLessonHours', 'readBooks', 'reviewOn', 'reviewHour', 'askAfterMinutes', 'callBackMinutes', 'paceGoesPast', 'restMinutes', 'pomodoroRounds', 'pomodoroGoesOn', 'revisionSpeed', 'heatColor', 'artStyle']);
 const LISTS = new Set(['ownWays', 'ownReasons']);
@@ -27,7 +27,7 @@ export class App {
 
   // MARK: settings
 
-  set(k, v) { if (JSON.stringify(this.settings[k]) === JSON.stringify(v)) return; this.settings[k] = v; if (SHARED.has(k)) this.settings.changed = { ...this.settings.changed, [k]: Date.now() }; if (k === 'theme') this.settings.heatColor = ''; this.touchedAt = Date.now(); this.keep(); if (['language', 'theme', 'weekStart', 'heatColor'].includes(k)) { this.dress(); this.store.memo.clear(); this.store.rev++; } if (k === 'keys') this.keys(); if (k === 'login') pc.login(v); if (k === 'dailyGoalHours' || k === 'weeklyGoalHours') this.store.evaluate(true); this.tell(); }
+  set(k, v) { if (JSON.stringify(this.settings[k]) === JSON.stringify(v)) return; this.settings[k] = v; if (SHARED.has(k)) this.settings.changed = { ...this.settings.changed, [k]: Date.now() }; if (k === 'theme') this.settings.heatColor = ''; this.touchedAt = Date.now(); this.keep(); if (k === 'calmSound' || k === 'calmVolume') this.calm(true); if (['language', 'theme', 'weekStart', 'heatColor'].includes(k)) { this.dress(); this.store.memo.clear(); this.store.rev++; } if (k === 'keys') this.keys(); if (k === 'login') pc.login(v); if (k === 'dailyGoalHours' || k === 'weeklyGoalHours') this.store.evaluate(true); this.tell(); }
   keep() { pc.settings(JSON.stringify(this.settings)); }
   async keys() { this.badKeys = pc.testing ? [] : await pc.keys(this.settings.keys); this.tell(); }
   /** The settings of the iPad: all of them the first time, later those that both share, unless this laptop changed one since. */
@@ -91,8 +91,16 @@ export class App {
     if (!this.session && this.settings.toasts && now % MIN < 1000 && !(this.window.focus && this.window.seen)) { const c = this.eveningCall(now); if (c) { this.settings.goalCalled = stamp(now); this.keep(); pc.tell({ ...c, go: { page: 'home' } }); } }
     if (this.settings.prayerOn) this.lookUpCalls(); if (this.forest?.on && now >= this.nextTrees) this.plantNow(); this.pulse();
   }
+  /** Rain or the sea under the study, as he has chosen it: softer in a break and while he has stopped. Without a session a choice is heard for a few seconds. */
+  calm(chosen = false) {
+    const s = this.session, S = this.settings, x = s?.muted ? 'none' : S.calmSound, now = `${x} ${S.calmVolume} ${s?.id ?? ''}`;
+    if (s) { clearTimeout(this.calmEnd); if (now !== this.calmSaid) { this.calmSaid = now; calm.play(x, S.calmVolume / 100); } calm.soften(!!s.rest || s.engine.paused); }
+    else if (chosen) { clearTimeout(this.calmEnd); this.calmSaid = null; calm.play(x, S.calmVolume / 100); this.calmEnd = setTimeout(() => { if (!this.session) calm.stop(); }, 9000); }
+    else if (this.calmSaid) { this.calmSaid = null; calm.stop(); }
+  }
   /** The taskbar, the tray and the small window. */
   push() {
+    this.calm();
     const s = this.session, e = s?.engine, words = { open: t('Open SlidePace'), start: t('New session'), toggle: s && (e.paused || s.rest) ? t('Resume') : t('Pause'), next: t('Next slide'), end: t('End'), mini: t('Small window'), quit: t('Quit') }; if (!s) { pc.state({ session: false, words, title: '', stay: this.settings.stay }); pc.mini(false); return; }
     const rest = s.rest, text = rest ? Fmt.countdown(s.restLeft) : e.text; pc.state({ session: true, paused: e.paused || !!rest, over: e.over || e.past, slides: e.hasSlides, progress: rest ? 1 - s.restLeft / Math.max(1, rest.length) : e.progress, title: `${text}  ${s.reading?.title ?? e.subject.name}`, awake: this.settings.keepAwake && !e.paused && !rest, words, stay: this.settings.stay }); if (this.mini) this.pushMini();
   }

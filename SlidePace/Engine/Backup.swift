@@ -107,7 +107,8 @@ extension AppSettings {
         [Key.streakKind: streakKind.rawValue, Key.streakMinutes: String(streakMinutes), Key.streakSlides: String(streakSlides), Key.streakRest: streakRest,
          Key.longRestEvery: String(longRestEvery), Key.longRestMinutes: String(longRestMinutes), Key.thoughtsDone: thoughtsDone,
          Key.heatSpan: heatSpan.rawValue, Key.heatSubject: heatSubject, Key.heatTint: heatBySubject ? "subject" : "theme", Key.heatPlace: heatOutside ? "outside" : "inside", Key.heatFrom: heatFrom, Key.heatTo: heatTo,
-         Key.prayerOn: prayerOn ? "1" : "0", Key.prayerEarly: String(prayerEarly), Key.alarm: alarm.rawValue, Key.alarmVolume: String(alarmVolume)]
+         Key.prayerOn: prayerOn ? "1" : "0", Key.prayerEarly: String(prayerEarly), Key.alarm: alarm.rawValue, Key.alarmVolume: String(alarmVolume),
+         Key.calmSound: calmSound?.rawValue ?? "none", Key.calmVolume: String(calmVolume)]
     }
 
     private func applyLater(_ v: [String: String]) {
@@ -128,6 +129,8 @@ extension AppSettings {
         if let n = v[Key.prayerEarly].flatMap(Int.init), (0...60).contains(n) { prayerEarly = n }
         if let a = v[Key.alarm].flatMap(AlarmTune.init(rawValue:)) { alarm = a }
         if let n = v[Key.alarmVolume].flatMap(Int.init), (5...100).contains(n) { alarmVolume = n }
+        if let s = v[Key.calmSound] { calmSound = CalmNoise.Kind(rawValue: s) }
+        if let n = v[Key.calmVolume].flatMap(Int.init), (5...100).contains(n) { calmVolume = n }
     }
 
     /// A list as text, always written the same way: without sorted keys the same list looks different every time, and the laptop would be told of a change that never was.

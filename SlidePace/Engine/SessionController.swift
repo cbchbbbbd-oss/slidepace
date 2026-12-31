@@ -11,6 +11,7 @@ final class SessionController: ObservableObject, Identifiable {
     @Published private(set) var engine: SessionEngine
     let floating = FloatingTimer()
     @Published var muted = false
+    private var calmSaid = ""
 
     /// The files of this round, with what you have said about them so far: the ones behind you, the one that is on, and the ones still to come.
     @Published var parts: [StudyPart]
@@ -170,6 +171,9 @@ final class SessionController: ObservableObject, Identifiable {
         settings.$repeatSeconds.sink { [weak self] v in self?.engine.repeatInterval = Double(v) }.store(in: &cancellables)
 
         AudioSessionManager.activate()
+        // told before they change: look when they have
+        settings.$calmSound.map { _ in }.merge(with: settings.$calmVolume.map { _ in }, $muted.map { _ in }, $rest.map { _ in })
+            .receive(on: DispatchQueue.main).sink { [weak self] in self?.calm() }.store(in: &cancellables)
         floating.attach()
         stayAwake()
         saveLive()
@@ -866,7 +870,12 @@ final class SessionController: ObservableObject, Identifiable {
         store.clearLive()
         UIApplication.shared.isIdleTimerDisabled = false
         cancelReminder()
-        AudioSessionManager.deactivate()
+        // the calm sound ends softly, and only then may other apps have the speaker for themselves
+        let quiet = CalmSound.shared.stop()
+        Task { @MainActor in
+            await quiet?.value
+            if SessionController.current == nil { AudioSessionManager.deactivate() }
+        }
     }
 
     // MARK: App going to the background
@@ -1065,7 +1074,19 @@ final class SessionController: ObservableObject, Identifiable {
         sound.play(settings.sound)
     }
 
+    /// The calm sound under the study, as it is chosen: softer in a break and while the clock stands still. Said again it does nothing, so it stays silent once the headphones were pulled out.
+    private func calm() {
+        guard SessionController.current === self else { return }
+        let kind = muted ? nil : settings.calmSound, now = "\(kind?.rawValue ?? "") \(settings.calmVolume)"
+        if now != calmSaid {
+            calmSaid = now
+            if let kind { CalmSound.shared.play(kind, volume: Double(settings.calmVolume) / 100) } else { CalmSound.shared.stop() }
+        }
+        CalmSound.shared.soften(rest != nil || engine.isPaused)
+    }
+
     private func changed() {
+        calm()
         saveLive()
         floating.refresh(force: true)
         card.update(self)

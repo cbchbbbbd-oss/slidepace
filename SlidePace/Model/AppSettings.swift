@@ -73,11 +73,13 @@ final class AppSettings: ObservableObject {
         static let foldSubjects = "foldSubjects"
         static let alarm = "alarm"
         static let alarmVolume = "alarmVolume"
+        static let calmSound = "calmSound"
+        static let calmVolume = "calmVolume"
         static let all = [sound, repeatSeconds, autoFloat, sessionCard, bellBreaksThrough, countdownMinutes, pomodoroOn, restMinutes, longRestEvery, longRestMinutes, thoughtsDone, rounds, roundsGoOn, ownWays, sheetKind, paceGoesPast, askAfterMinutes, callBackMinutes, ownReasons, ownerName, reviewOn, reviewHour, readBooks, weekStart, quickMode, keepAwake, webhookURL, webhookSecret, autoSend,
                           appearance, language, heatColor, dailyGoalHours, forestPush, forestAutoImport,
                           theme, plannedHours, plannedHoursDay, weeklyGoalHours, lessonHours, contentURL,
                           worldOn, worldMotion, worldInSession, worldGrows, worldRests, artStyle, scheduleOn, realmNews, revisionSpeed, shelf,
-                          streakKind, streakMinutes, streakSlides, streakRest, heatSpan, heatSubject, heatTint, heatPlace, heatFrom, heatTo, prayerOn, prayerEarly, foldSubjects, alarm, alarmVolume]
+                          streakKind, streakMinutes, streakSlides, streakRest, heatSpan, heatSubject, heatTint, heatPlace, heatFrom, heatTo, prayerOn, prayerEarly, foldSubjects, alarm, alarmVolume, calmSound, calmVolume]
     }
 
     private let defaults: UserDefaults
@@ -191,6 +193,9 @@ final class AppSettings: ObservableObject {
     /// What rings when the time is up, and how loud (10 to 100). Each device for itself.
     @Published var alarm: AlarmTune { didSet { defaults.set(alarm.rawValue, forKey: Key.alarm) } }
     @Published var alarmVolume: Int { didSet { defaults.set(alarmVolume, forKey: Key.alarmVolume) } }
+    /// What sounds quietly under the study (nil: nothing), and how loud (5 to 100). Each device for itself.
+    @Published var calmSound: CalmNoise.Kind? { didSet { defaults.set(calmSound?.rawValue ?? "none", forKey: Key.calmSound) } }
+    @Published var calmVolume: Int { didSet { defaults.set(calmVolume, forKey: Key.calmVolume) } }
     /// Nobody has ever chosen this here: it is as it came.
     func isUntouched(_ key: String) -> Bool { defaults.object(forKey: key) == nil }
     /// Settings that came with version 5.4.
@@ -280,6 +285,8 @@ final class AppSettings: ObservableObject {
         foldSubjects = defaults.bool(forKey: Key.foldSubjects)
         alarm = AlarmTune(rawValue: defaults.string(forKey: Key.alarm) ?? "") ?? .marimba
         alarmVolume = defaults.object(forKey: Key.alarmVolume) as? Int ?? 100
+        calmSound = CalmNoise.Kind(rawValue: defaults.string(forKey: Key.calmSound) ?? "")
+        calmVolume = defaults.object(forKey: Key.calmVolume) as? Int ?? 50
         let goal = Double(defaults.object(forKey: Key.dailyGoalHours) as? Int ?? 6)
         if defaults.string(forKey: Key.plannedHoursDay) == AppSettings.dayStamp() {
             plannedHoursToday = defaults.object(forKey: Key.plannedHours) as? Double ?? goal

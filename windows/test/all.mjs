@@ -112,6 +112,16 @@ await test('a hard slide: H marks it while the clock runs, and before the exam i
   await s.eval(() => app.go('home')); await s.eval(() => app.go('plan')); await s.tap('#planTab-revise'); await s.page.waitForSelector('#hardSlides .hard-row'); assert.equal(await s.eval(() => document.querySelectorAll('#hardSlides .hard-row').length), 1); await s.eval(() => document.querySelector('.hard-more').click()); await until(s, () => document.querySelectorAll('#hardSlides .hard-row').length === 2);
 });
 
+await test('rain under the study: it comes, bends in a stop, and is gone with the session', async s => {
+  // the graph is watched, nothing is heard: the test program is muted
+  await s.eval(() => { const A = window.AudioContext; window.graphs = []; window.AudioContext = class extends A { constructor(o) { super(o); window.graphs.push(this); } createGain() { return this.g = super.createGain(); } }; });
+  await s.eval(() => app.go('settings')); await s.eval(() => { app.set('calmSound', 'brown'); }); await until(s, () => window.graphs.length === 1, 15000); await s.eval(() => app.set('calmSound', 'none')); await until(s, () => window.graphs[0].state === 'closed', 15000);
+  await s.eval(() => app.go('home')); await s.tap('#quickStart'); await until(s, () => !!document.querySelector('#study')); await s.wait(500); assert.equal(await s.eval(() => window.graphs.length), 1, 'nothing sounds that he has not chosen');
+  await s.tap('#calmMenu'); await s.shot('calm-menu'); await s.pick('Rain'); await until(s, () => window.graphs.length === 2 && window.graphs[1].g.gain.value > 0.245, 20000); const loud = () => s.eval(() => window.graphs[1].g.gain.value); assert.ok(Math.abs(await loud() - 0.25) < 0.03, 'half the slider: ' + await loud());
+  await s.tap('#toggle'); await until(s, () => window.graphs[1].g.gain.value < 0.089, 8000); assert.ok(Math.abs(await loud() - 0.0875) < 0.02); await s.tap('#toggle'); await until(s, () => window.graphs[1].g.gain.value > 0.23, 8000);
+  await s.tap('#end'); await s.tap('#save'); await until(s, () => !document.querySelector('#study')); await until(s, () => window.graphs[1].state === 'closed', 15000); assert.equal(await s.eval(() => window.graphs.length), 2); assert.equal(await s.eval(() => app.settings.calmSound), 'rain', 'the next session has it again');
+});
+
 await test('the small window: it comes when he leaves, and a click brings him back', async s => {
   const pic = async (w, n) => { await s.wait(500); await w.screenshot({ path: path.join(process.env.SP_SHOTS ?? os.tmpdir(), n + '.png'), omitBackground: true }); };
   await s.tap('#quickStart'); await until(s, () => !!document.querySelector('#study')); await s.tap('#miniPrivacy'); await until(s, () => app.settings.miniLook.time === false && !app.mini);

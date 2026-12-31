@@ -8,6 +8,16 @@ enum CalmNoise {
         case rain, brown, sea, cabin, wind
         var id: String { rawValue }
 
+        var title: String {
+            switch self {
+            case .rain: return Lang.t("Rain")
+            case .brown: return Lang.t("Brown noise")
+            case .sea: return Lang.t("The sea")
+            case .cabin: return Lang.t("Aeroplane cabin")
+            case .wind: return Lang.t("Wind in trees")
+            }
+        }
+
         /// The highest peak at full volume. The ceiling is -14 dBFS (0.1995); rain stays further below it, because the ear takes it for louder.
         var peak: Double { self == .rain ? 0.11 : 0.18 }
 
@@ -240,6 +250,7 @@ final class CalmSound: ObservableObject {
     private var turn = 0
     /// Is over when the one before has let go.
     private var gone: Task<Void, Never>?
+    private var tasting: Task<Void, Never>?
     private var cancellables = Set<AnyCancellable>()
 
     private init() {
@@ -285,6 +296,20 @@ final class CalmSound: ObservableObject {
         guard soft != yes else { return }
         soft = yes
         player?.setVolume(strength, fadeDuration: Self.bend)
+    }
+
+    /// A choice in the settings is heard for a few seconds. While a session is on, the session plays it.
+    func taste(_ kind: CalmNoise.Kind?, volume: Double) {
+        guard SessionController.current == nil else { return }
+        guard let kind else { stop(); return }
+        play(kind, volume: volume)
+        tasting?.cancel()
+        tasting = Task {
+            try? await Task.sleep(for: .seconds(9))
+            guard !Task.isCancelled, SessionController.current == nil else { return }
+            await stop()?.value
+            if SessionController.current == nil { AudioSessionManager.deactivate() }
+        }
     }
 
     /// Ends softly and lets everything go. What comes back is over when nothing is left.

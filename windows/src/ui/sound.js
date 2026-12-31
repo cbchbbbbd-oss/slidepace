@@ -2,6 +2,8 @@
 const kept = {}; let on = null;
 /** What can ring when the time is up: his choice, and what each is called. The files are the same on the iPad (tools/make_sounds.py). */
 export const ALARMS = [['marimba', 'Marimba'], ['kalimba', 'Kalimba'], ['harp', 'Harp'], ['orbit', 'Orbit'], ['pulse', 'Clear tones'], ['wood', 'Wood blocks'], ['birds', 'Birds'], ['bell', 'The old bell'], ['none', 'Silent']];
+/** What may sound quietly under the study (calm.js makes them). */
+export const CALMS = [['none', 'Silent'], ['rain', 'Rain'], ['brown', 'Brown noise'], ['sea', 'The sea'], ['cabin', 'Aeroplane cabin'], ['wind', 'Wind in trees']];
 const player = file => kept[file] ?? (kept[file] = new Audio(`sounds/${file}.wav`)), note = name => { window.played = [...(window.played ?? []).slice(-40), name]; };
 export const sound = {
   volume: 1,

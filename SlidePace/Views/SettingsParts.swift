@@ -80,6 +80,10 @@ enum SettingsIndex {
             SettingsRowKey(key: "How loud"),
             SettingsRowKey(key: "Listen"),
         ]),
+        SettingsGroupKey(pane: .study, key: "Calm sounds", rows: [
+            SettingsRowKey(key: "Under your study", words: ["Rain", "Brown noise", "The sea", "Aeroplane cabin", "Wind in trees"]),
+            SettingsRowKey(key: "How loud the calm sound is"),
+        ]),
         SettingsGroupKey(pane: .study, key: "Stops", rows: [
             SettingsRowKey(key: "Ask me what it was"),
             SettingsRowKey(key: "Call me back"),
