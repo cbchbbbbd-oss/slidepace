@@ -1,4 +1,5 @@
 // How a building of a certain level looks: which parts, plants and colours of the ground, where its door is and where people stand at work. x to the right, z to the front, metres.
+import { SITES8 } from './wonders.js';
 // Part: [name, x, z, turn in degrees, {coat, size, wide, y}]   Plant: [name, x, z, size]   Ground: [channel (0 earth, 1 cobbles, 2 field, 3 worn), x, z, w, d, round?]   Spot: [x, z, turn, clip, height]
 const D = Math.PI / 180, own = 'own'; // own = in the colour he chose for it
 const ring = (w, d, gap = 1) => { const l = [], a = Math.round(w / 2), b = Math.round(d / 2); for (const s of [1, -1]) for (let i = 0; i < a; i++) if (!(s === 1 && Math.abs(i - (a - 1) / 2) < gap)) l.push(['fence', -w / 2 + (i + 0.5) * w / a, s * d / 2, 0, { wide: w / a / 2 }]); for (const s of [1, -1]) for (let i = 0; i < b; i++) l.push(['fence', s * w / 2, -d / 2 + (i + 0.5) * d / b, 90, { wide: d / b / 2 }]); return l; };
@@ -74,5 +75,6 @@ function castle(R, front) { const l = [], c = [], k = front / (R * Math.cos(22.5
 /** The palaces of his sons and of his guests look like his own when it was younger. */
 LOOKS.manor = LOOKS.palace.slice(1, 5);
 /** The look of a level; what is beyond the last one keeps its look and gets banners and lanterns. */
+Object.assign(LOOKS, SITES8);
 export function look(kind, level) { const l = LOOKS[kind]; return l[Math.min(level, l.length) - 1]; }
 export { turnBy };

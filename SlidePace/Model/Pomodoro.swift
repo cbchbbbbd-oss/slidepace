@@ -9,9 +9,14 @@ struct Pomodoro: Codable, Equatable {
     var rounds: Int
     /// The next round starts by itself when the break is over. Otherwise it waits for you.
     var goesOn = true
+    /// Every so many rounds a longer break (nil: every break is the same).
+    var longRest: Double? = nil
+    var every: Int? = nil
 
     static let rests = [5, 10, 15, 20, 30]
     static let restRange = 1...60
+    static let longs = [15, 20, 30, 45, 60]
+    static let everys = [0, 2, 3, 4, 5, 6]
     static let mostRounds = 12
     static func clampRest(_ m: Int) -> Int { min(restRange.upperBound, max(restRange.lowerBound, m)) }
     static func clampRounds(_ n: Int) -> Int { min(mostRounds, max(0, n)) }
@@ -19,7 +24,12 @@ struct Pomodoro: Codable, Equatable {
     func isLast(_ round: Int) -> Bool { rounds > 0 && round >= rounds }
 
     /// Everything from the first minute to the last bell.
-    var whole: Double? { rounds > 0 ? focus * Double(rounds) + rest * Double(rounds - 1) : nil }
+    var whole: Double? { rounds > 0 ? focus * Double(rounds) + (1..<max(1, rounds)).reduce(0) { $0 + rest(after: $1) } : nil }
+
+    func rest(after round: Int) -> Double {
+        guard let every, let longRest, every > 1, longRest > 0, round % every == 0 else { return rest }
+        return longRest
+    }
 
     /// A bell still to come.
     struct Bell: Equatable {
@@ -42,7 +52,7 @@ struct Pomodoro: Codable, Equatable {
                 end = nil
                 if isLast(r) { out.append(Bell(date: e, kind: .end, round: r)); break }
                 out.append(Bell(date: e, kind: .rest, round: r))
-                over = e.addingTimeInterval(rest)
+                over = e.addingTimeInterval(rest(after: r))
             } else if let o = over {
                 over = nil
                 r += 1

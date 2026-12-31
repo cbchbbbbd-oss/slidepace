@@ -21,7 +21,7 @@ enum StudyLog {
                 s.pagesPlanned.map(String.init) ?? "", s.pagesDone.map(String.init) ?? "", String(s.slides),
                 String(s.targetSeconds), s.averageLap.map { String(Int($0.rounded())) } ?? "",
                 s.laps.map { String(format: "%.1f", $0) }.joined(separator: "|"), s.withered ? "1" : "0",
-                s.forestPlantID.map(String.init) ?? "", s.note, "", s.subjectID.uuidString,
+                s.forestPlantID.map(String.init) ?? "", s.note, s.about?.uuidString ?? "", s.subjectID.uuidString,
                 s.committeeID.flatMap { committees[$0] } ?? "", s.committeeID?.uuidString ?? "", s.method ?? "",
                 s.parts.flatMap { try? JSONEncoder().encode($0) }.flatMap { String(data: $0, encoding: .utf8) } ?? "",
                 s.expectedSeconds.map(String.init) ?? "", json(s.pauses), json(s.sitting),
@@ -119,6 +119,8 @@ enum StudyLog {
                 source: EntrySource(rawValue: v(r, "source")) ?? .app, forestPlantID: Int(v(r, "forest_id")),
                 withered: v(r, "withered") == "1")
             session.committeeID = committeeID
+            // a remark points to the record it speaks of, as a note does
+            session.about = UUID(uuidString: v(r, "ref_id"))
             session.method = v(r, "method").isEmpty ? nil : v(r, "method")
             session.parts = v(r, "files").isEmpty ? nil : try? JSONDecoder().decode([StudyPart].self, from: Data(v(r, "files").utf8))
             session.expectedSeconds = Int(v(r, "expected_seconds"))

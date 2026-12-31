@@ -106,6 +106,12 @@ final class StudyRulesTests: XCTestCase {
         XCTAssertEqual(streak(.slides, 90, 20), 1)
         XCTAssertEqual(streak(.both, 90, 20), 0)
         XCTAssertEqual(streak(.either, 90, 20), 4)
+        // day 4 is empty: as a day off it no longer breaks the row, and it does not count either
+        let empty = cal.date(byAdding: .day, value: -4, to: noon)!, off = StreakRule(kind: .time, seconds: 900, slides: 20, rest: [cal.component(.weekday, from: empty) - 1])
+        XCTAssertEqual(store.streak(rule: off, now: noon), 5)
+        XCTAssertEqual(store.longestRun(rule: off), 5)
+        XCTAssertEqual(store.longestRun(rule: StreakRule(kind: .time, seconds: 900, slides: 20)), 4)
+        XCTAssertEqual(StreakRule.restDays("6,5,5,x,9,1"), [5, 6])
         let t = store.streakToday(rule: StreakRule(kind: .both, seconds: 90 * 60, slides: 30), now: noon)
         XCTAssertFalse(t.done)
         XCTAssertEqual(t.needsSeconds, 40 * 60, accuracy: 1)

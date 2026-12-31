@@ -262,7 +262,14 @@ struct Balance: View {
         if v / all > 0.005 { RoundedRectangle(cornerRadius: 4, style: .continuous).fill(c).frame(width: max(4, (w - 6) * v / all)) }
     }
     @ViewBuilder private func word(_ v: Double, _ t: LocalizedStringKey, _ c: Color) -> some View {
-        if v >= 1 { (Text(t).foregroundStyle(c) + Text(verbatim: "  " + Fmt.duration(max(60, v))).fontWeight(.semibold)).font(.subheadline.monospacedDigit()) }
+        if v >= 1 {
+            HStack(spacing: 6) {
+                Circle().fill(c).frame(width: 9, height: 9)
+                Text(t).foregroundStyle(.secondary)
+                Text(verbatim: Fmt.duration(max(60, v))).fontWeight(.semibold)
+            }
+            .font(.subheadline.monospacedDigit())
+        }
     }
 }
 

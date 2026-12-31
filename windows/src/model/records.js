@@ -7,8 +7,10 @@ export const same = (a, b) => String(a ?? '').localeCompare(String(b ?? ''), 'en
 const low = s => String(s ?? '').toLowerCase(), sum = (l, k = x => x) => l.reduce((n, x) => n + k(x), 0);
 const add = l => l.length ? sum(l) : null, has = x => x !== null && x !== undefined;
 
-export const PALETTE = ['#5C6BF2', '#0DA399', '#F27059', '#ED9E1A', '#9961EB', '#38AD57', '#EB528C', '#2994ED'];
-export const color = i => PALETTE[(((i ?? 0) % 8) + 8) % 8];
+export const PALETTE = ['#5C6BF2', '#0DA399', '#F27059', '#ED9E1A', '#9961EB', '#38AD57', '#EB528C', '#2994ED', '#A8714A', '#8A9E26', '#7486A8', '#C250CC'], MANY = PALETTE.length;
+export const color = i => PALETTE[(((i ?? 0) % MANY) + MANY) % MANY];
+/** For a new subject: the colour that is worn least. */
+export const freeColor = subjects => { const n = PALETTE.map(() => 0); for (const s of subjects) if (s.id !== GENERAL) n[(((s.colorIndex ?? 0) % MANY) + MANY) % MANY] += s.archived ? 1 : 100; return n.indexOf(Math.min(...n)); };
 export const HEAT = ['#2EA043', '#E5484D', '#3E63DD', '#8E4EC6', '#F76B15', '#12A594', '#D6409F', '#0090FF'];
 
 export const Countdown = { step: 5, min: 5, max: 180, presets: [25, 45, 60, 90, 120, 180], clamp: m => Math.min(180, Math.max(5, Math.round(m / 5) * 5)), covering: s => Countdown.clamp(Math.ceil(s / 300) * 5) };

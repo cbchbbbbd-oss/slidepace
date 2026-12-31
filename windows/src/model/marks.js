@@ -83,12 +83,14 @@ const more = {
 
   // MARK: which day counts
 
-  get streakRule() { const s = this.settings, kind = ['time', 'slides', 'both', 'either'].includes(s.streakKind) ? s.streakKind : 'time'; return { kind, seconds: Math.max(1, s.streakMinutes || 15) * 60, slides: Math.max(1, s.streakSlides || 20) }; },
+  get streakRule() { const s = this.settings, kind = ['time', 'slides', 'both', 'either'].includes(s.streakKind) ? s.streakKind : 'time'; return { kind, seconds: Math.max(1, s.streakMinutes || 15) * 60, slides: Math.max(1, s.streakSlides || 20), rest: restDays(s.streakRest) }; },
+  /** One of the days off in his week: without study it neither counts nor breaks the row. */
+  offDay(d, rule = this.streakRule) { return !!rule.rest?.includes(new Date(d).getDay()); },
   /** Did this day count? `rule`: another rule, to see what it would do. */
   dayCounts(d, rule = this.streakRule) { const time = (this.daySeconds().get(d) ?? 0) >= rule.seconds, slides = (this.slidesByDay().get(d) ?? 0) >= rule.slides; return rule.kind === 'slides' ? slides : rule.kind === 'both' ? time && slides : rule.kind === 'either' ? time || slides : time; },
   /** Days in a row, ending today, or yesterday as long as today is not there yet. */
-  streak(now = clock.now(), rule = this.streakRule) { let x = dayOf(now), n = 0; if (!this.dayCounts(x, rule)) x = addDays(x, -1); while (this.dayCounts(x, rule)) { n++; x = addDays(x, -1); } return n; },
-  longestRun(rule = this.streakRule) { const good = [...new Set([...this.daySeconds().keys(), ...this.slidesByDay().keys()])].filter(d => this.dayCounts(d, rule)).sort((a, b) => a - b); let best = 0, n = 0, last = null; for (const d of good) { n = last !== null && addDays(last, 1) === d ? n + 1 : 1; last = d; best = Math.max(best, n); } return best; },
+  streak(now = clock.now(), rule = this.streakRule) { let x = dayOf(now), n = 0; if (!this.dayCounts(x, rule)) x = addDays(x, -1); for (;; x = addDays(x, -1)) { if (this.dayCounts(x, rule)) n++; else if (!this.offDay(x, rule)) return n; } },
+  longestRun(rule = this.streakRule) { const good = [...new Set([...this.daySeconds().keys(), ...this.slidesByDay().keys()])].filter(d => this.dayCounts(d, rule)).sort((a, b) => a - b); let best = 0, n = 0, last = null; for (const d of good) { let x = last === null ? null : addDays(last, 1); while (x !== null && x < d && this.offDay(x, rule)) x = addDays(x, 1); n = x === d ? n + 1 : 1; last = d; best = Math.max(best, n); } return best; },
   /** Where today stands: { seconds, slides, done, share, needsSeconds, needsSlides }. */
   streakToday(now = clock.now(), rule = this.streakRule) {
     const d = dayOf(now), seconds = this.daySeconds().get(d) ?? 0, slides = this.slidesByDay().get(d) ?? 0, a = Math.min(1, seconds / rule.seconds), b = Math.min(1, slides / rule.slides), done = this.dayCounts(d, rule);
@@ -100,6 +102,8 @@ const more = {
   /** Each day's subject with the most study time in it. */
   dayTops() { return this.once('dayTops', () => { const m = new Map(), out = new Map(); for (const [h, o] of this.hours) { const d = dayOf(h); let x = m.get(d); if (!x) m.set(d, x = new Map()); for (const [id, v] of o) x.set(id, (x.get(id) ?? 0) + v); } for (const [d, x] of m) { const l = [...x].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)); if (l[0]?.[1] > 0) out.set(d, l[0][0]); } return out; }); },
 };
+/** The days off as they are kept: "5,6", 0 for Sunday. Two at most, so that a row stays a row. */
+export const restDays = s => [...new Set(String(s ?? '').split(',').filter(x => /^[0-6]$/.test(x)).map(Number))].slice(0, 2).sort();
 export const leftOf = (all, before) => all > 0 && before > 0 && before < all ? all - before : all ?? null;
 /** The slides of a session: what he said he did, or what the slide timer has counted. */
 export const slidesOf = s => s.pagesDone ?? s.laps?.length ?? 0;

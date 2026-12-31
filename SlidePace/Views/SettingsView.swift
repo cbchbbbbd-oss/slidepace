@@ -793,7 +793,7 @@ struct SettingsView: View {
                 ShareLink(item: exports.json) { Label("Export everything (JSON)", systemImage: "curlybraces") }
                     .accessibilityIdentifier("exportJSON")
             }
-            LabeledContent("Sessions saved", value: Fmt.num(store.sessions.count))
+            LabeledContent("Sessions saved", value: Fmt.num(store.sittings.count))
             LabeledContent("Notes", value: Fmt.num(store.notes.count))
         } header: {
             Text("Your data")

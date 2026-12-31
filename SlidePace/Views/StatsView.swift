@@ -23,18 +23,18 @@ struct StatsView: View {
 
     private func page(now: Date) -> Page {
         let cal = AppCalendar.current
-        let order = kind == .committee ? StatsMath.inOrder(store.committees, sessions: store.sessions) : []
+        let order = kind == .committee ? StatsMath.inOrder(store.committees, sessions: store.sittings) : []
         let at = StatsMath.committeeAt(order, current: store.currentCommitteeID, k: k)
         let committee = at.map { order[$0] }
         let range = StatsMath.leaf(kind, now: now, k: k, calendar: cal)
-        let l = StatsMath.sessions(store.sessions, kind: kind, range: range, committee: committee?.id)
+        let l = StatsMath.sessions(store.sittings, kind: kind, range: range, committee: committee?.id)
         let days = kind == .committee ? StatsMath.days(of: l, calendar: cal) : store.daySeconds(subjectID: nil, calendar: cal)
         let figures = StatsMath.figures(l, days: days, range: range)
-        let first = store.sessions.map(\.startedAt).min() ?? now
+        let first = store.sittings.map(\.startedAt).min() ?? now
         let back = kind == .committee ? (at ?? 0) > 0 : kind != .all && (range.map { $0.start > first } ?? false)
         let on = kind == .committee ? (at.map { $0 < order.count - 1 } ?? false) : kind != .all && k < 0
         return Page(range: range, committee: committee, sessions: l, figures: figures,
-                    against: StatsMath.against(store.sessions, kind: kind, now: now, k: k, seconds: figures.seconds, calendar: cal),
+                    against: StatsMath.against(store.sittings, kind: kind, now: now, k: k, seconds: figures.seconds, calendar: cal),
                     name: StatsMath.name(kind, range: range, committee: committee, first: first, calendar: cal), back: back, on: on)
     }
 
@@ -285,7 +285,7 @@ struct SubjectStatsView: View {
 
     var body: some View {
         let subject = store.subject(subjectID)
-        let all = store.sessions.filter { $0.subjectID == subjectID }
+        let all = store.sittings.filter { $0.subjectID == subjectID }
         let total = all.reduce(0) { $0 + $1.activeSeconds }
         let slides = all.reduce(0) { $0 + $1.slides }
         let lapSum = all.reduce(0.0) { $0 + $1.laps.reduce(0, +) }

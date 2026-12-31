@@ -1,16 +1,16 @@
 // Runs one study session: the clock, the files on it, stops, thoughts, and study and rest by turns.
 import { Engine } from './engine.js';
 import { PaceModel } from './pace.js';
-import { bells as ahead, isLast } from './pomodoro.js';
+import { bells as ahead, isLast, restAfter } from './pomodoro.js';
 import { clock, ms, iso, hhmm, day, uuid } from './time.js';
 import { part, partID, partsPages, same, split, clean, wake, has, low, GENERAL } from './records.js';
 
 const TOO_LONG_ALONE = 8 * 3600e3, ASK_FIRST = 120e3;
 
 export class Session {
-  /** o: { subject, mode, parts, pages, countdown, ways, pomodoro, forecast, goesPast } */
+  /** o: { subject, mode, parts, pages, countdown, ways, pomodoro, forecast, goesPast, intent } */
   constructor({ store, settings, outside = {} }, o) {
-    this.store = store; this.settings = settings; this.out = outside; this.muted = false; this.coming = []; this.round = 1; this.rest = null; this.question = null; this.jots = []; this.earlier = 0; this.saved = 0; this.byItself = false; this.paces = new Map(); this.passed = new Set(); this.justFinished = null; this.ending = false; this.lastSave = 0; this.loose = 0; this.banked = null; this.closing = false; this.extra = 0; this.id = Math.random().toString(36).slice(2);
+    this.store = store; this.settings = settings; this.out = outside; this.muted = false; this.coming = []; this.round = 1; this.rest = null; this.question = null; this.jots = []; this.intent = String(o.intent ?? '').trim(); this.earlier = 0; this.saved = 0; this.byItself = false; this.paces = new Map(); this.passed = new Set(); this.justFinished = null; this.ending = false; this.lastSave = 0; this.loose = 0; this.banked = null; this.closing = false; this.extra = 0; this.id = Math.random().toString(36).slice(2);
     if (o.live) return this.wakeUp(o.live); if (o.reading) return this.sit(o.reading, o);
     const { subject, mode = 'slides', ways = [], pomodoro = null, forecast = null, goesPast = false } = o; let files = (o.parts ?? []).map(p => ({ ...p })); if (!files.length && forecast && o.pages) files = [part('', { pages: o.pages })];
     for (const p of files) { p.subject = p.subject ?? subject.id; p.subjectName = p.subjectName ?? subject.name; } const pages = partsPages(files) ?? o.pages ?? null;
@@ -24,7 +24,7 @@ export class Session {
   wakeUp(s) {
     if (s.book) { this.reading = this.store.book(s.book) ?? { id: s.book, title: s.subjectName }; this.fromPage = s.fromPage ?? null; this.begin(Engine.resume(s, asSubject(this.reading), []), [], null, null); this.seen = clock.now(); return; }
     const subject = this.store.subject(s.subjectID) ?? { id: s.subjectID, name: s.subjectName, colorIndex: 0, secondsPerSlide: 300 }, files = s.parts ?? (s.fileName ? [part(s.fileName, { pages: s.pagesPlanned, subject: subject.id, subjectName: subject.name })] : []);
-    this.round = s.round ?? 1; this.rest = s.rest ? { startedAt: ms(s.rest.startedAt), length: s.rest.length, over: !!s.rest.over } : null; this.begin(Engine.resume(s, subject, this.settings.ownWays), files, s.legs, s.pomodoro ?? null); this.seen = ms(s.savedAt); this.byItself = !!s.byItself; this.jots = s.jots ?? []; this.loose = s.loose ?? 0; this.saved = this.round - 1; this.advance(); if (this.rangOut) this.bank(); this.seen = clock.now();
+    this.round = s.round ?? 1; this.rest = s.rest ? { startedAt: ms(s.rest.startedAt), length: s.rest.length, over: !!s.rest.over } : null; this.begin(Engine.resume(s, subject, this.settings.ownWays), files, s.legs, s.pomodoro ?? null); this.seen = ms(s.savedAt); this.byItself = !!s.byItself; this.jots = s.jots ?? []; this.intent = s.intent ?? ''; this.loose = s.loose ?? 0; this.saved = this.round - 1; this.advance(); if (this.rangOut) this.bank(); this.seen = clock.now();
   }
   begin(e, parts, legs, pomodoro) {
     this.engine = e; this.parts = parts; this.legs = legs ?? [{ subject: e.subject.id, subjectName: e.subject.name, file: parts[0]?.name ?? '', from: 0, startedAt: iso(e.startedAt) }]; this.pomodoro = pomodoro; this.seen = clock.now(); const n = partsPages(parts) ?? e.pages; this.perSlide = e.expected && n > 0 ? e.expected / n : null; this.todayBefore = this.reading ? this.store.readingSeconds(day(clock.now())) : this.store.todaySeconds(); this.hook(e); this.save();
@@ -92,6 +92,8 @@ export class Session {
   // MARK: the time is up
 
   /** A countdown that has run out, with nothing more to come by itself. */
+  /** A break comes after this round. */
+  get restNext() { return !!this.pomodoro && !isLast(this.pomodoro, this.round); }
   get rangOut() { const e = this.engine; return e.countdown && e.complete && !e.finished && !this.over && !this.closing && !this.reading && !this.rest && (!this.pomodoro || isLast(this.pomodoro, this.round)); }
   /** Studying without a subject: for two minutes he can still say what it was before it is written down. */
   get wantsSubject() { return !this.banked && this.engine.subject.id === GENERAL && !this.parts.length && clock.now() - (this.engine.completedAt ?? 0) < ASK_FIRST; }
@@ -135,7 +137,7 @@ export class Session {
     for (let i = 0; i < 50; i++) {
       if (this.ending || this.engine.finished) return; const now = clock.now(), r = this.rest;
       if (r) { const over = r.startedAt + r.length * 1000; if (r.over || now < over) return; if (plan.goesOn && over - this.seen < TOO_LONG_ALONE) this.nextRound(over, true); else { r.over = true; this.ring(over, 'ready'); this.changed(); return; } }
-      else { this.engine.tick(); if (!this.engine.complete || isLast(plan, this.round) || !this.engine.completedAt) return; this.rest = { startedAt: this.engine.completedAt, length: plan.rest, over: false }; this.changed(); }
+      else { this.engine.tick(); if (!this.engine.complete || isLast(plan, this.round) || !this.engine.completedAt) return; this.rest = { startedAt: this.engine.completedAt, length: restAfter(plan, this.round), over: false }; this.changed(); }
     }
   }
   nextRound(at, byItself) {
@@ -191,7 +193,7 @@ export class Session {
   alert() { if (this.engine.countdown) { if (!((this.engine.sinceCompletion ?? 0) > 5) && !this.muted) this.out.ring?.(this.engine.past ? 'past' : this.pomodoro && !isLast(this.pomodoro, this.round) ? 'rest' : 'end'); } else if (!this.muted) this.out.beep?.(); }
   changed() { if (this.over) return; if (this.rangOut && this.bank()) return; this.save(); this.out.changed?.(); }
   save() {
-    if (this.engine.finished) return; this.lastSave = clock.now(); const s = this.engine.snapshot(); if (this.parts.length) s.parts = this.parts; if (this.pomodoro) { s.pomodoro = this.pomodoro; s.round = this.round; s.rest = this.rest ? { ...this.rest, startedAt: new Date(this.rest.startedAt).toISOString() } : null; s.byItself = this.byItself; } s.legs = this.legs; if (this.reading) { s.book = this.reading.id; s.fromPage = this.fromPage; delete s.legs; } if (this.jots.length) s.jots = this.jots; if (this.loose) s.loose = this.loose; this.store.saveLive(clean(s));
+    if (this.engine.finished) return; this.lastSave = clock.now(); const s = this.engine.snapshot(); if (this.parts.length) s.parts = this.parts; if (this.pomodoro) { s.pomodoro = this.pomodoro; s.round = this.round; s.rest = this.rest ? { ...this.rest, startedAt: new Date(this.rest.startedAt).toISOString() } : null; s.byItself = this.byItself; } s.legs = this.legs; if (this.reading) { s.book = this.reading.id; s.fromPage = this.fromPage; delete s.legs; } if (this.jots.length) s.jots = this.jots; if (this.intent) s.intent = this.intent; if (this.loose) s.loose = this.loose; this.store.saveLive(clean(s));
   }
 }
 const asSubject = b => ({ id: b.id, name: b.title, colorIndex: 7, secondsPerSlide: 300, tint: b.cloth ?? '#7a3b1e', icon: 'books', isBook: true });

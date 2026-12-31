@@ -8,43 +8,88 @@ struct CoffeeCard: View {
     @EnvironmentObject private var store: Store
     @Environment(\.theme) private var theme
     @State private var bump = false
+    @State private var room: CGFloat = 0
 
     var body: some View {
-        let today = store.coffeeCount()
         Card(tint: HeatmapScreen.coffeeColor, fills: fills) {
-            HStack(spacing: 12) {
-                ArtIcon(name: "coffee", size: 52)
-                    .scaleEffect(bump ? 1.15 : 1)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Coffee today").font(.subheadline).foregroundStyle(.secondary)
-                    Text(Fmt.num(today)).font(theme.numberFont(30)).accessibilityIdentifier("coffeeToday")
-                }
-                Spacer(minLength: 0)
-                Button { store.undoCoffee() } label: {
-                    Image(systemName: "minus").font(.system(size: 14, weight: .bold)).frame(width: 36, height: 36)
-                        .background(Circle().fill(Color.primary.opacity(0.07)))
-                }
-                .buttonStyle(.borderless)
-                .disabled(today == 0)
-                .accessibilityLabel(Text("Remove a cup"))
-                .accessibilityIdentifier("coffeeMinus")
-                Button {
-                    store.addCoffee()
-                    UIImpactFeedbackGenerator(style: .soft).impactOccurred()
-                    withAnimation(.spring(response: 0.25, dampingFraction: 0.5)) { bump = true }
-                    withAnimation(.spring(response: 0.3).delay(0.18)) { bump = false }
-                } label: {
-                    Image(systemName: "plus").font(.system(size: 16, weight: .bold)).frame(width: 44, height: 44)
-                        .background(Circle().fill(HeatmapScreen.coffeeColor))
-                        .foregroundStyle(.white)
-                }
-                .buttonStyle(.borderless)
-                .accessibilityLabel(Text("Add a cup"))
-                .accessibilityIdentifier("coffeePlus")
+            VStack(spacing: 16) {
+                head
+                // with much room under it the card shows five weeks of cups instead of standing empty; the page does not count them as its height
+                if fills, room > 240 { CoffeeWeeks().frame(minHeight: 0, idealHeight: 0, maxHeight: 320) }
             }
+            .frame(maxHeight: fills ? .infinity : nil, alignment: room > 240 ? .top : .center)
         }
+        .background(GeometryReader { g in Color.clear.onAppear { room = g.size.height }.onChange(of: g.size.height) { _, h in room = h } })
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("coffeeCard")
+    }
+
+    private var head: some View {
+        let today = store.coffeeCount()
+        return HStack(spacing: 12) {
+            ArtIcon(name: "coffee", size: 52)
+                .scaleEffect(bump ? 1.15 : 1)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Coffee today").font(.subheadline).foregroundStyle(.secondary)
+                Text(Fmt.num(today)).font(theme.numberFont(30)).accessibilityIdentifier("coffeeToday")
+            }
+            Spacer(minLength: 0)
+            Button { store.undoCoffee() } label: {
+                Image(systemName: "minus").font(.system(size: 14, weight: .bold)).frame(width: 36, height: 36)
+                    .background(Circle().fill(Color.primary.opacity(0.07)))
+            }
+            .buttonStyle(.borderless)
+            .disabled(today == 0)
+            .accessibilityLabel(Text("Remove a cup"))
+            .accessibilityIdentifier("coffeeMinus")
+            Button {
+                store.addCoffee()
+                UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+                withAnimation(.spring(response: 0.25, dampingFraction: 0.5)) { bump = true }
+                withAnimation(.spring(response: 0.3).delay(0.18)) { bump = false }
+            } label: {
+                Image(systemName: "plus").font(.system(size: 16, weight: .bold)).frame(width: 44, height: 44)
+                    .background(Circle().fill(HeatmapScreen.coffeeColor))
+                    .foregroundStyle(.white)
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel(Text("Add a cup"))
+            .accessibilityIdentifier("coffeePlus")
+        }
+    }
+}
+
+/// The cups of this week and the four before it, a square for every day.
+private struct CoffeeWeeks: View {
+    @EnvironmentObject private var store: Store
+
+    var body: some View {
+        let cal = AppCalendar.current, now = Date(), today = cal.startOfDay(for: now)
+        let first = cal.date(byAdding: .day, value: -28, to: cal.dateInterval(of: .weekOfYear, for: now)?.start ?? today) ?? today
+        let days = (0..<35).compactMap { cal.date(byAdding: .day, value: $0, to: first) }.map { cal.startOfDay(for: $0) }
+        let cups = store.coffeeByDay(), top = max(3, days.map { cups[$0] ?? 0 }.max() ?? 0)
+        VStack(spacing: 6) {
+            HStack(spacing: 6) {
+                ForEach(days.prefix(7), id: \.self) { d in
+                    Text(verbatim: Heat.formatter("EEE").string(from: d)).font(.caption2).foregroundStyle(.tertiary).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
+                }
+            }
+            ForEach(0..<5, id: \.self) { w in
+                HStack(spacing: 6) {
+                    ForEach(days.dropFirst(w * 7).prefix(7), id: \.self) { d in square(cups[d] ?? 0, top: top, today: d == today, far: d > today) }
+                }
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func square(_ n: Int, top: Int, today: Bool, far: Bool) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
+        let fill: Color = n > 0 ? HeatmapScreen.coffeeColor.opacity(0.35 + 0.65 * Double(n) / Double(top)) : Color.primary.opacity(0.06)
+        return shape.fill(fill)
+            .overlay { if today { shape.strokeBorder(Color.secondary, lineWidth: 1.5) } }
+            .overlay { if n > 0 { Text(Fmt.num(n)).font(.caption.weight(.semibold).monospacedDigit()) } }
+            .opacity(far ? 0.4 : 1)
     }
 }
 

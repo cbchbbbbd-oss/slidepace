@@ -27,6 +27,8 @@ struct StartRequest {
     var forecast: PaceModel.Forecast? = nil
     /// Keep the mode and pace as this subject's own.
     var remember = true
+    /// One line: what will be done when it rings.
+    var intent = ""
 }
 
 struct RootView: View {
@@ -212,6 +214,7 @@ struct RootView: View {
         if let short = LaunchOptions.restSeconds { plan?.rest = Double(short) }
         activeSession = SessionController(subject: s, fileName: p.file, mode: p.mode, pagesPlanned: p.pages, countdown: p.aim.map { max(1, Int($0.until.timeIntervalSinceNow)) } ?? p.minutes.map { LaunchOptions.countdownSeconds ?? $0 * 60 },
                                           parts: p.parts, ways: p.ways, pomodoro: plan, forecast: p.forecast, goesPast: p.forecast != nil && settings.paceGoesPast, aim: p.aim, store: store, settings: settings)
+        activeSession?.intent = p.intent
     }
 }
 
@@ -277,7 +280,7 @@ struct HomeView: View {
                                 challenges.fixedSize(horizontal: false, vertical: true)
                                 SubjectsPanel(onStart: onStart, editor: $editor, fills: true)
                             }
-                            WeeklyChallengeCard(fills: true)
+                            weekly(fills: true)
                             CoffeeCard(fills: true)
                         }
                     } else {
@@ -286,7 +289,7 @@ struct HomeView: View {
                         challenges
                         SubjectsPanel(onStart: onStart, editor: $editor)
                         lectures
-                        WeeklyChallengeCard()
+                        weekly(fills: false)
                         CoffeeCard()
                         HeatCard(width: main)
                     }
@@ -320,7 +323,7 @@ struct HomeView: View {
             Group {
                 switch target {
                 case .new:
-                    SubjectEditor(isNew: true, name: "", colorIndex: store.subjects.count % Palette.count, seconds: 300) { name, color, secs, icon in
+                    SubjectEditor(isNew: true, name: "", colorIndex: Palette.free(store.subjects), seconds: 300) { name, color, secs, icon in
                         var s = store.addSubject(name: name, colorIndex: color, secondsPerSlide: secs)
                         if let icon { s.icon = icon; store.updateSubject(s) }
                     }
@@ -353,8 +356,26 @@ struct HomeView: View {
 
     /// Top right: what there is to win today.
     @ViewBuilder private var challenges: some View {
-        ChallengesPanel(onStartLesson: startLesson)
+        VStack(spacing: 0) {
+            TodayGoals(onStart: onStart)
+            Divider().padding(.leading, 20)
+            ChallengesPanel(onStartLesson: startLesson)
+        }
+        .background(CardBackground())
+        LaterCard()
         if !content.activeChallenges().isEmpty { SpecialChallengesCard() }
+    }
+
+    @ViewBuilder private func weekly(fills: Bool) -> some View {
+        if store.goalEvents.isEmpty {
+            WeeklyChallengeCard(fills: fills)
+        } else {
+            VStack(spacing: 0) {
+                WeeklyChallengeCard(fills: fills)
+                WeekGoals(onStart: onStart)
+            }
+            .background(CardBackground())
+        }
     }
 
     private var needsBackup: Bool {
@@ -626,7 +647,7 @@ struct SubjectRow: View {
     struct CommitteeTime {
         let name: String
         let facts: [String]
-        var line: String { Lang.isArabic ? Lang.line([name] + facts) : "\(name): " + facts.joined(separator: " · ") }
+        var line: String { Lang.isArabic ? Lang.line([name] + facts) : "\(name): " + facts.joined(separator: ", ") }
     }
     let subject: Subject
     let todaySeconds: Double

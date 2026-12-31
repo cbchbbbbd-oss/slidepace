@@ -15,6 +15,9 @@ final class AppSettings: ObservableObject {
         static let countdownMinutes = "countdownMinutes"
         static let pomodoroOn = "pomodoroOn"
         static let restMinutes = "restMinutes"
+        static let longRestEvery = "longRestEvery"
+        static let longRestMinutes = "longRestMinutes"
+        static let thoughtsDone = "thoughtsDone"
         static let rounds = "pomodoroRounds"
         static let roundsGoOn = "pomodoroGoesOn"
         static let ownWays = "ownStudyWays"
@@ -58,6 +61,7 @@ final class AppSettings: ObservableObject {
         static let streakKind = "streakKind"
         static let streakMinutes = "streakMinutes"
         static let streakSlides = "streakSlides"
+        static let streakRest = "streakRest"
         static let heatSpan = "heatSpan"
         static let heatSubject = "heatSubject"
         static let heatTint = "heatTint"
@@ -69,11 +73,11 @@ final class AppSettings: ObservableObject {
         static let foldSubjects = "foldSubjects"
         static let alarm = "alarm"
         static let alarmVolume = "alarmVolume"
-        static let all = [sound, repeatSeconds, autoFloat, sessionCard, bellBreaksThrough, countdownMinutes, pomodoroOn, restMinutes, rounds, roundsGoOn, ownWays, sheetKind, paceGoesPast, askAfterMinutes, callBackMinutes, ownReasons, ownerName, reviewOn, reviewHour, readBooks, weekStart, quickMode, keepAwake, webhookURL, webhookSecret, autoSend,
+        static let all = [sound, repeatSeconds, autoFloat, sessionCard, bellBreaksThrough, countdownMinutes, pomodoroOn, restMinutes, longRestEvery, longRestMinutes, thoughtsDone, rounds, roundsGoOn, ownWays, sheetKind, paceGoesPast, askAfterMinutes, callBackMinutes, ownReasons, ownerName, reviewOn, reviewHour, readBooks, weekStart, quickMode, keepAwake, webhookURL, webhookSecret, autoSend,
                           appearance, language, heatColor, dailyGoalHours, forestPush, forestAutoImport,
                           theme, plannedHours, plannedHoursDay, weeklyGoalHours, lessonHours, contentURL,
                           worldOn, worldMotion, worldInSession, worldGrows, worldRests, artStyle, scheduleOn, realmNews, revisionSpeed, shelf,
-                          streakKind, streakMinutes, streakSlides, heatSpan, heatSubject, heatTint, heatPlace, heatFrom, heatTo, prayerOn, prayerEarly, foldSubjects, alarm, alarmVolume]
+                          streakKind, streakMinutes, streakSlides, streakRest, heatSpan, heatSubject, heatTint, heatPlace, heatFrom, heatTo, prayerOn, prayerEarly, foldSubjects, alarm, alarmVolume]
     }
 
     private let defaults: UserDefaults
@@ -91,6 +95,11 @@ final class AppSettings: ObservableObject {
     /// Study and rest by turns: on or off, the minutes of a break, the number of rounds (0: until you stop), and whether the next one starts by itself.
     @Published var pomodoroOn: Bool { didSet { defaults.set(pomodoroOn, forKey: Key.pomodoroOn) } }
     @Published var restMinutes: Int { didSet { defaults.set(restMinutes, forKey: Key.restMinutes) } }
+    /// Every so many rounds a longer break. 0: never.
+    @Published var longRestEvery: Int { didSet { defaults.set(longRestEvery, forKey: Key.longRestEvery) } }
+    /// Thoughts written down while studying that are looked after (see Thought).
+    @Published var thoughtsDone: String { didSet { defaults.set(thoughtsDone, forKey: Key.thoughtsDone) } }
+    @Published var longRestMinutes: Int { didSet { defaults.set(longRestMinutes, forKey: Key.longRestMinutes) } }
     @Published var rounds: Int { didSet { defaults.set(rounds, forKey: Key.rounds) } }
     @Published var roundsGoOn: Bool { didSet { defaults.set(roundsGoOn, forKey: Key.roundsGoOn) } }
     /// How the last session with a length was started: countdown, pomodoro or pace.
@@ -112,7 +121,8 @@ final class AppSettings: ObservableObject {
     /// The day a week begins with: 2 Monday, 1 Sunday, 7 Saturday, 0 as the iPad has it.
     @Published var weekStart: Int { didSet { defaults.set(weekStart, forKey: Key.weekStart); AppCalendar.weekStart = weekStart } }
     /// The Pomodoro with your settings, for rounds of this many minutes.
-    func plan(minutes: Int) -> Pomodoro { Pomodoro(focus: Double(minutes) * 60, rest: Double(restMinutes) * 60, rounds: rounds, goesOn: roundsGoOn) }
+    func plan(minutes: Int) -> Pomodoro { Pomodoro(focus: Double(minutes) * 60, rest: Double(restMinutes) * 60, rounds: rounds, goesOn: roundsGoOn,
+                                                   longRest: longRestEvery > 1 ? Double(longRestMinutes) * 60 : nil, every: longRestEvery > 1 ? longRestEvery : nil) }
     /// Ways of studying you added yourself.
     @Published var ownWays: [StudyWay] { didSet { defaults.set(try? JSONEncoder().encode(ownWays), forKey: Key.ownWays) } }
     /// What the big Start button starts: a countdown or the stopwatch.
@@ -163,7 +173,9 @@ final class AppSettings: ObservableObject {
     @Published var streakKind: StreakRule.Kind { didSet { defaults.set(streakKind.rawValue, forKey: Key.streakKind) } }
     @Published var streakMinutes: Int { didSet { defaults.set(streakMinutes, forKey: Key.streakMinutes) } }
     @Published var streakSlides: Int { didSet { defaults.set(streakSlides, forKey: Key.streakSlides) } }
-    var streakRule: StreakRule { StreakRule(kind: streakKind, seconds: Double(max(1, streakMinutes)) * 60, slides: max(1, streakSlides)) }
+    /// His days off in the week, as "5,6" (0 is Sunday, as on the laptop).
+    @Published var streakRest: String { didSet { defaults.set(streakRest, forKey: Key.streakRest) } }
+    var streakRule: StreakRule { StreakRule(kind: streakKind, seconds: Double(max(1, streakMinutes)) * 60, slides: max(1, streakSlides), rest: StreakRule.restDays(streakRest)) }
     /// The heatmap on the home page: the time it shows, one subject or all, in the theme's colour or each day in the colour of its subject, and whether the choices stand there or inside the heatmap.
     @Published var heatSpan: HeatSpan { didSet { defaults.set(heatSpan.rawValue, forKey: Key.heatSpan) } }
     @Published var heatSubject: String { didSet { defaults.set(heatSubject, forKey: Key.heatSubject) } }
@@ -182,7 +194,7 @@ final class AppSettings: ObservableObject {
     /// Nobody has ever chosen this here: it is as it came.
     func isUntouched(_ key: String) -> Bool { defaults.object(forKey: key) == nil }
     /// Settings that came with version 5.4.
-    static let later = [Key.streakKind, Key.streakMinutes, Key.streakSlides, Key.heatSpan, Key.heatSubject, Key.heatTint, Key.heatPlace, Key.heatFrom, Key.heatTo, Key.prayerOn, Key.prayerEarly]
+    static let later = [Key.streakKind, Key.streakMinutes, Key.streakSlides, Key.streakRest, Key.longRestEvery, Key.longRestMinutes, Key.thoughtsDone, Key.heatSpan, Key.heatSubject, Key.heatTint, Key.heatPlace, Key.heatFrom, Key.heatTo, Key.prayerOn, Key.prayerEarly]
     /// Hours to study this week (the weekly challenge).
     @Published var weeklyGoalHours: Int { didSet { defaults.set(weeklyGoalHours, forKey: Key.weeklyGoalHours) } }
     /// Hours a lesson / PDF takes before the app has learned your pace.
@@ -205,6 +217,9 @@ final class AppSettings: ObservableObject {
         countdownMinutes = Countdown.clamp(defaults.object(forKey: Key.countdownMinutes) as? Int ?? 60)
         pomodoroOn = defaults.bool(forKey: Key.pomodoroOn)
         restMinutes = Pomodoro.clampRest(defaults.object(forKey: Key.restMinutes) as? Int ?? 20)
+        longRestEvery = defaults.object(forKey: Key.longRestEvery) as? Int ?? 0
+        thoughtsDone = defaults.string(forKey: Key.thoughtsDone) ?? ""
+        longRestMinutes = defaults.object(forKey: Key.longRestMinutes) as? Int ?? 30
         rounds = Pomodoro.clampRounds(defaults.object(forKey: Key.rounds) as? Int ?? 4)
         roundsGoOn = defaults.object(forKey: Key.roundsGoOn) as? Bool ?? true
         sheetKind = defaults.string(forKey: Key.sheetKind).flatMap(StartKind.init(rawValue:)) ?? .countdown
@@ -253,6 +268,7 @@ final class AppSettings: ObservableObject {
         streakKind = StreakRule.Kind(rawValue: defaults.string(forKey: Key.streakKind) ?? "") ?? .time
         streakMinutes = defaults.object(forKey: Key.streakMinutes) as? Int ?? 15
         streakSlides = defaults.object(forKey: Key.streakSlides) as? Int ?? 20
+        streakRest = defaults.string(forKey: Key.streakRest) ?? ""
         heatSpan = HeatSpan(rawValue: defaults.string(forKey: Key.heatSpan) ?? "") ?? .year
         heatSubject = defaults.string(forKey: Key.heatSubject) ?? ""
         heatBySubject = defaults.string(forKey: Key.heatTint) == "subject"

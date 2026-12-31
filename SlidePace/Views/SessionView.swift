@@ -233,7 +233,7 @@ struct SessionScreen: View {
                     } else if !engine.hasSlides {
                         Text("\(Fmt.clock(engine.activeSeconds)) studied")
                     } else {
-                        Text("\(Fmt.clock(engine.activeSeconds)) studied · avg \(engine.averageLap.map { Fmt.clock($0) } ?? "–")")
+                        Text(Lang.f("%@ studied · avg %@", Fmt.clock(engine.activeSeconds), engine.averageLap.map { Fmt.clock($0) } ?? "–"))
                     }
                 }
                 .font(.footnote.monospacedDigit())
@@ -242,6 +242,9 @@ struct SessionScreen: View {
                 Text(Lang.f(controller.book == nil ? "Today %@" : "Read today: %@", Fmt.duration(controller.today)))
                     .font(.footnote.weight(.semibold).monospacedDigit()).foregroundStyle(.secondary)
                     .accessibilityIdentifier("sessionToday")
+                if !controller.intent.isEmpty {
+                    Text(verbatim: controller.intent).font(.subheadline.weight(.medium)).lineLimit(1).padding(.top, 3).accessibilityIdentifier("sessionIntent")
+                }
             }
             Spacer(minLength: 8)
             if controller.rest == nil {

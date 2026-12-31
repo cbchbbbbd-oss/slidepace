@@ -14,7 +14,7 @@ async function live(name) {
   for (const q of days(DAYS, SLOW, DT)) {
     L.step(q.dt, q.h, q.T); const all = L.who, ring = L.gates.filter(g => g.ring && g.shut && g.k > 0.6); if (ring.length) r.shut += DT;
     for (const a of all) {
-      if (a.hidden || a.fade < 0.05) { was.delete(a); continue; } r.looks++; const top = a.y0 > 1; if (!top && wall(a.x, a.z)) r.inside++;
+      if (a.hidden || a.fade < 0.05) { was.delete(a); continue; } r.looks++; const top = a.y0 > 1; /* the plan has four points to a metre: whoever only brushes past a corner is not in the wall */ if (!top && wall(a.x, a.z) && wall(a.x - 0.15, a.z) && wall(a.x + 0.15, a.z) && wall(a.x, a.z - 0.15) && wall(a.x, a.z + 0.15)) r.inside++;
       (seen[a.ride ? 'rider' : L.camps && a.why === 'watch' ? 'guard' : a.why === 'drill' ? 'soldier' : a.trade] ??= {})[a.clip] = 1; if (a.trade && !a.why) r.idle++; else r.why[a.why] = 1;
       for (const g of ring) { const c = Math.cos(g.turn), s = Math.sin(g.turn), X = a.x - g.x, Z = a.z - g.z; if (!top && Math.abs(X * c - Z * s) < g.half && Math.abs(X * s + Z * c) < 0.4) r.passage++; if (!a.local && L.bed(a) && !top) { const at = L.side(a.x, a.z); if ((g.in === at || g.out === at) && at !== L.bed(a)) r.outside++; } }
       let e = was.get(a); if (!e) { was.set(a, { yaw: a.yaw, x: a.x, z: a.z, stood: 0, on: [null, null, null, null], d: [0, 0, 0, 0] }); continue; }

@@ -3,7 +3,7 @@ export const EARNWORDS = {
   earners: ['Who brings what', 'مين يجيب فلوس'],
   c_earn: ['From today your people work while you study, and bring you their share.', 'من اليوم ناسك يشتغلون وأنت تذاكر، ويجيبون لك نصيبك.'],
   earnT: ['They work when you work', 'إذا ذاكرت اشتغلوا'],
-  earnS: ['I have changed the books, my king. Until today the workshops paid a few coins, whatever anybody did. From now on every hour you study is an hour in which everybody works, and each trade brings in what it is worth: the farmer a little, the smith more, the physician most. If you rest, they rest.', 'غيّرت الدفاتر يا ملك. لين اليوم كانت الورش تجيب كم عملة وبس، مهما صار. من الحين كل ساعة تذاكرها، الكل يشتغل فيها، وكل مهنة تجيب على قدر شغلها: المزارع شوي، والحداد أكثر، والطبيب أكثر واحد. وإذا ارتحت، ارتاحوا.'],
+  earnS: ['I have changed the books, my king. Until today the workshops paid a few coins, whatever anybody did. From now on every hour you study is an hour in which everybody works, and each trade brings in what it is worth: the farmer a little, the smith more, the physician most. If you rest, they rest.', 'غيّرت الدفاتر يا ملك. لين اليوم كانت الورش تجيب كم عملة وبس، مهما صار. من الآن كل ساعة تذاكرها، الكل يشتغل فيها، وكل مهنة تجيب على قدر شغلها: المزارع شوي، والحداد أكثر، والطبيب أكثر واحد. وإذا ارتحت، ارتاحوا.'],
   earnSee: ['See who brings what', 'شوف مين يجيب'],
   earnUsual: ['On a day like yours', 'بيوم مثل أيامك'], earnToday: ['Today', 'اليوم'], earnAll: ['So far', 'من البداية'],
   earnD: ['They earn while you study. The first hours of a day bring the most, and somebody with little time gets more out of each hour.', 'يجيبون وأنت تذاكر. أول ساعات يومك تجيب أكثر شي، واللي وقته قليل ساعته تجيب أكثر.'],

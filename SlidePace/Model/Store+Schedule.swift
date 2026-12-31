@@ -174,7 +174,7 @@ extension Store {
             guard !title.isEmpty else { continue }
             let name = l.subject.isEmpty ? Lang.t("Other lectures") : l.subject
             let s: Subject
-            if let have = subject(matching: name) { s = have; if have.archived { setArchived(false, for: have.id) } } else { s = addSubject(name: name, colorIndex: subjects.count % Palette.count, secondsPerSlide: 300); r.subjects += 1 }
+            if let have = subject(matching: name) { s = have; if have.archived { setArchived(false, for: have.id) } } else { s = addSubject(name: name, colorIndex: Palette.free(subjects), secondsPerSlide: 300); r.subjects += 1 }
             if let i = lessons.firstIndex(where: { $0.committeeID == c.id && $0.subjectID == s.id && $0.name.caseInsensitiveCompare(title) == .orderedSame }) {
                 var p = lessons[i]
                 let old = p
@@ -221,7 +221,7 @@ extension Store {
             case .add(let day, let start, let end, let subjectName, let title, let lecturer):
                 guard let committeeID = currentCommitteeID else { continue }
                 let name = subjectName.isEmpty ? Lang.t("Other lectures") : subjectName
-                let s = subject(matching: name) ?? addSubject(name: name, colorIndex: subjects.count % Palette.count, secondsPerSlide: 300)
+                let s = subject(matching: name) ?? addSubject(name: name, colorIndex: Palette.free(subjects), secondsPerSlide: 300)
                 var unique = title, n = 2
                 while lessons.contains(where: { $0.committeeID == committeeID && $0.subjectID == s.id && $0.counts && $0.name.caseInsensitiveCompare(unique) == .orderedSame }) { unique = "\(title) \(n)"; n += 1 }
                 guard let made = addLesson(subjectID: s.id, committeeID: committeeID, name: unique) else { continue }

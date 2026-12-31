@@ -256,18 +256,6 @@ struct HeatmapScreen: View {
                     }
                 }
 
-                // These settings affect the home card, independently of the detail view.
-                if !isCoffee {
-                    Card {
-                        VStack(alignment: .leading, spacing: 12) {
-                            Text("On the home page").font(.headline)
-                            HeatTools()
-                        }
-                    }
-                    .accessibilityElement(children: .contain)
-                    .accessibilityIdentifier("heatHome")
-                }
-
                 Card {
                     VStack(alignment: .leading, spacing: 14) {
                         if isCoffee {
@@ -297,6 +285,18 @@ struct HeatmapScreen: View {
                 if isCoffee { CoffeeInsightCard() }
 
                 summary
+
+                // These settings affect the home card, independently of the detail view.
+                if !isCoffee {
+                    Card {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("On the home page").font(.headline)
+                            HeatTools()
+                        }
+                    }
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("heatHome")
+                }
             }
             .padding(20)
         }
@@ -344,7 +344,7 @@ struct HeatmapScreen: View {
 
     private func select(_ date: Date, seconds: Double, hour: Bool) {
         let f = Heat.formatter(hour ? "EEEdMMMjm" : "EEEEdMMMMyyyy")
-        selection = "\(f.string(from: date)) · \(amount(seconds))"
+        selection = "\(f.string(from: date))\(Lang.comma)\(amount(seconds))"
         selectedRange = cal.dateInterval(of: hour ? .hour : .day, for: date)
     }
 

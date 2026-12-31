@@ -23,7 +23,7 @@ export const Forest = {
       const tags = readTags(need(await pc.forest.tags())), there = readPlants(need(await pc.forest.plants(lookFrom(jobs))));
       for (const job of jobs) { const p = plan(job, there, tags), ids = [...p.have]; for (const x of p.send) { const id = need(await pc.forest.plant(x)); if (id) ids.push(id); trees++; } if (p.send.length) seconds += sum(job, s => s.activeSeconds); for (const s of job) planted[s.id] = ids; this.keep(); }
     } catch (e) { error = typeof e === 'string' ? e : 'busy'; if (error === 'offline') this.nextTrees = clock.now() + MINUTE; if (error === 'again') F.on = false; }
-    F.busy = 0; F.error = error; this.forgetOldTrees(); this.keep(); if (trees) this.toast({ art: 'sprout', title: t('Planted in Forest'), text: f('%@ {tree|trees} · %@', Fmt.num(trees), Fmt.duration(seconds)) }); else if (error && (byHand || error === 'again')) this.toast({ plain: true, icon: 'tree', title: t('Forest'), text: this.forestWhy(error) }); this.tell(); this.sendSoon(); return trees;
+    F.busy = 0; F.error = error; this.forgetOldTrees(); this.keep(); if (trees) this.toast({ art: 'sprout', title: t('Planted in Forest'), text: f('%@ {tree|trees}, %@', Fmt.num(trees), Fmt.duration(seconds)) }); else if (error && (byHand || error === 'again')) this.toast({ plain: true, icon: 'tree', title: t('Forest'), text: this.forestWhy(error) }); this.tell(); this.sendSoon(); return trees;
   },
   forgetOldTrees() { const old = clock.now() - 60 * DAY, P = this.settings.forestPlanted, by = new Map(this.store.sessions.map(s => [s.id, s])); for (const id of Object.keys(P)) if (!by.has(id) || spanOf(by.get(id))[1] < old) delete P[id]; },
   /** For the iPad: whether this laptop plants by itself, and what it has planted. */

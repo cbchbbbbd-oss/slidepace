@@ -1,12 +1,12 @@
 // Puts a timetable, or what the group said about it, into the plan. (The iPad's: SlidePace/Model/Store+Schedule.swift)
-import { Store } from '../store.js'; import { clock, iso, fromStamp, uuid, ms } from '../time.js'; import { clean, same, isDone } from '../records.js'; import { t } from '../lang.js'; import { keyFor, minutes } from './words.js';
+import { Store } from '../store.js'; import { clock, iso, fromStamp, uuid, ms } from '../time.js'; import { clean, same, isDone, freeColor } from '../records.js'; import { t } from '../lang.js'; import { keyFor, minutes } from './words.js';
 const OTHER = 'Other lectures', counts = p => !p.dropped && !p.cancelled, when = (day, hm) => iso(+fromStamp(day) + minutes(hm ?? '00:00') * 60e3), KEYS = ['day', 'start', 'end', 'lecturer', 'online', 'cancelled', 'pages', 'scheduled', 'dropped'];
 const more = {
   /** Who teaches what, from the lectures that are here already; it helps with the next file. */
   get knownLecturers() { const out = {}; for (const p of this.lessons) { const s = p.lecturer && this.subject(p.subjectID); if (s) out[p.lecturer] = s.name; } return out; },
   /** The subject this name means: "Medical Pathology" goes to his "Patho", if he has it. */
   subjectMatching(name) { const k = keyFor(name); return this.activeSubjects.find(s => keyFor(s.name) === k) ?? this.subjects.find(s => keyFor(s.name) === k) ?? null; },
-  subjectFor(name) { const n = name || t(OTHER), have = this.subjectMatching(n); if (have) { if (have.archived) this.updateSubject(have.id, { archived: false }); return [have, false]; } const used = this.subjects.map(s => s.colorIndex); return [this.addSubject(n, [0, 1, 2, 3, 4, 5, 6, 7].find(i => !used.includes(i)) ?? this.subjects.length % 8, 300), true]; },
+  subjectFor(name) { const n = name || t(OTHER), have = this.subjectMatching(n); if (have) { if (have.archived) this.updateSubject(have.id, { archived: false }); return [have, false]; } return [this.addSubject(n, freeColor(this.subjects), 300), true]; },
   /** Adds the lectures of a timetable. A newer version of the same file moves what changed and never doubles a lecture. */
   importSchedule(d, committeeID = null) {
     const r = { added: 0, moved: 0, unchanged: 0, subjects: 0, committee: '' }, exam = d.examDay ? when(d.examDay, d.examStart) : null; let c = committeeID ? this.committee(committeeID) : null; if (c) { if (exam && exam !== c.examDate) this.updateCommittee(c.id, { examDate: exam }); this.setCurrentCommittee(c.id); c = this.committee(c.id); } else c = this.addCommittee(d.name, exam); r.committee = c.name; const lines = []; let order = 0;

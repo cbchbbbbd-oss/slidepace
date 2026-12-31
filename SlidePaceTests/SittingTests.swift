@@ -23,6 +23,53 @@ final class SittingTests: XCTestCase {
         SessionController(subject: path, mode: mode, countdown: minutes.map { $0 * 60 }, parts: parts, store: store, settings: settings, sound: SoundPlayer(), time: time, startTimer: false)
     }
 
+    /// What was jotted down waits as a short list. The records are only read.
+    func testThoughtsWaitToBeTickedOff() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000), id = UUID(uuidString: "ABCDEF01-0000-4000-8000-000000000001")!
+        func sitting(_ id: UUID, days: Double, _ note: String) -> StudySession {
+            StudySession(id: id, subjectID: path.id, subjectName: "Pathology", fileName: "", startedAt: now.addingTimeInterval(-days * 86400 - 3600), endedAt: now.addingTimeInterval(-days * 86400),
+                         activeSeconds: 3600, laps: [], targetSeconds: 0, mode: .stopwatch, note: note)
+        }
+        let all = Thought.all([sitting(id, days: 1, "my note\n11:20 Ask about the biopsy\n11:41 Call home"), sitting(UUID(), days: 20, "10:00 too old"), sitting(UUID(), days: 2, "nothing")], now: now)
+        XCTAssertEqual(all.map(\.id), ["abcdef01.1", "abcdef01.2"], "the same names as on the laptop")
+        XCTAssertEqual(all.map(\.text), ["Ask about the biopsy", "Call home"])
+        let done = Thought.ticked(all, done: "12345678.4", "abcdef01.1", on: true)
+        XCTAssertEqual(done, "abcdef01.1", "what is no longer there is forgotten")
+        XCTAssertEqual(Thought.waiting(all, done: done).map(\.text), ["Call home"])
+        XCTAssertEqual(Thought.ticked(all, done: done, "abcdef01.1", on: false), "")
+    }
+
+    /// The line he wrote before the start is shown, survives a closed app, and never gets into a record.
+    func testTheLineBeforeTheStart() throws {
+        let t = FakeTime(), c = start(time: t)
+        c.intent = "Finish the heart"
+        XCTAssertEqual(Store(directory: dir, exportURL: nil).resumable?.intent, "Finish the heart")
+        t.advance(600); c.tick()
+        let again = SessionController(resuming: try XCTUnwrap(Store(directory: dir, exportURL: nil).resumable), store: store, settings: settings, sound: SoundPlayer(), time: t, startTimer: false)
+        XCTAssertEqual(again.intent, "Finish the heart")
+        again.end(syncAfter: false)
+        XCTAssertFalse(store.sessions.contains { $0.note.contains("Finish") })
+    }
+
+    /// The committees of the year on one line, with the same numbers as on the laptop.
+    func testTheYearOnOneLine() {
+        let cal = Calendar.current, now = cal.date(from: DateComponents(year: 2026, month: 12, day: 31, hour: 10))!, day = { (n: Int) in cal.date(byAdding: .day, value: n, to: now)! }
+        let l = [("B", 12), ("A", -30), ("D", 96), ("C", 54), ("Far", 900)].map { Committee(name: $0.0, examDate: day($0.1)) }
+        var p = PlannedLesson(subjectID: path.id, committeeID: l[0].id, name: "x"); p.day = ScheduleDates.stamp(day(-12))
+        let y = YearPart.line(l, lessons: [p], current: l[0].id, now: now)
+        XCTAssertEqual(y.map(\.name), ["A", "B", "C", "D"])
+        XCTAssertEqual(y.map(\.days), [-30, 12, 54, 96])
+        XCTAssertEqual(y.map(\.now), [false, true, false, false])
+        XCTAssertEqual(y[1].share, 0.5, accuracy: 0.001, "twelve of twenty-four days")
+        XCTAssertEqual(y[0].share, 1); XCTAssertEqual(y[3].share, 0)
+        XCTAssertEqual(YearPart.widths(y).reduce(0, +), 1, accuracy: 0.0001)
+        XCTAssertTrue(YearPart.line([l[0]], lessons: [], current: nil, now: now).isEmpty)
+    }
+
+    func testAFractionTakesTheFormOfTheRest() {
+        XCTAssertEqual(Lang.agree("2.5 {a|b|c|d}"), "2.5 d"); XCTAssertEqual(Lang.agree("3 {a|b|c|d}"), "3 c"); XCTAssertEqual(Lang.agree("1 {day|days}"), "1 day"); XCTAssertEqual(Lang.agree("1.1 {day|days}"), "1.1 days")
+    }
+
     // MARK: Going over to something else
 
     /// 3 hours chosen, pathology done after 2:41, pharmacology for the rest: the clock never stops, each subject gets its own time, Forest sees 3 hours.
@@ -94,6 +141,12 @@ final class SittingTests: XCTestCase {
         XCTAssertEqual(whole.map(\.id), [first.id]); XCTAssertEqual(whole[0].parts?.map(\.done), [12, 30]); XCTAssertEqual(whole[0].pagesDone, 42); XCTAssertEqual(whole[0].activeSeconds, 3600)
         XCTAssertEqual(store.files(for: path.id).map(\.sessions), [1, 1])
         XCTAssertEqual(Store(directory: dir, exportURL: nil).sessions.map(\.about), [first.id, nil], "it is kept")
+        // counted once wherever sittings are counted, and the log brings both back as they were
+        XCTAssertEqual(store.sittings.count, 1); XCTAssertEqual(store.sessions(in: nil).count, 1); XCTAssertEqual(store.sittings[0].pagesDone, 42)
+        XCTAssertFalse(store.pendingSync.contains { $0.about != nil })
+        let log = StudyLog.restore(from: StudyLog.csv(sessions: store.sessions, notes: store.notes)).sessions
+        XCTAssertEqual(Set(log.map(\.id)), Set(store.sessions.map(\.id))); XCTAssertEqual(log.first { $0.id == word.id }?.about, first.id); XCTAssertNil(log.first { $0.id == first.id }?.about)
+        XCTAssertEqual(StudySession.withWords(log).first?.pagesDone, 42)
     }
 
     func testAWordCanTakeSlidesBackAndIsWrittenBeforeTheAppGoesAway() {

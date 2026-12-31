@@ -5,16 +5,16 @@ import { COLONYWORDS as W } from './colonywords.js';
 
 const STEP = 0.25;
 // way is one way, wind the mean time between attacks, both in hours of study.
-const spot = (id, coast, way, gives, folk, wind, near, isle = null) => ({ id, n: W['c' + id], d: W['c' + id + 'D'], coast, way, gives, folk, wind, near, isle, at: null });
+const spot = (id, at, coast, way, gives, folk, wind, near, isle = null) => ({ id, n: W['c' + id], d: W['c' + id + 'D'], at, coast, way, gives, folk, wind, near, isle });
 export const SPOTS = Object.fromEntries([
-  spot('Reef', 'home', 3, ['pearls'], 24, 72, ['Tunis']),
-  spot('Flats', 'home', 4, ['salt'], 28, 64, ['Fas', 'Qurtuba']),
-  spot('Grove', 'home', 5, ['fruit', 'spice'], 36, 60, ['Damas']),
-  spot('Gull', 'islet', 7, ['pearls', 'salt'], 20, 54, ['Venezia']),
-  spot('Red', 'islet', 9, ['iron'], 24, 48, ['Basra']),
-  spot('Lamp', 'beach', 10, ['spice'], 40, 44, ['Damas', 'Venezia'], 'samar'),
-  spot('Hush', 'beach', 16, ['marble', 'iron'], 32, 40, ['Basra'], 'bells'),
-  spot('Ember', 'beach', 24, ['gold'], 28, 36, ['Zanzibar'], 'ash'),
+  spot('Reef', [-726, 620], 'home', 3, ['pearls'], 24, 72, ['Tunis']),
+  spot('Flats', [-1670, 32], 'home', 4, ['salt'], 28, 64, ['Fas', 'Qurtuba']),
+  spot('Grove', [1739, 1217], 'home', 5, ['fruit', 'spice'], 36, 60, ['Damas']),
+  spot('Gull', [-1565, 1049], 'islet', 7, ['pearls', 'salt'], 20, 54, ['Venezia']),
+  spot('Red', [243, 1012], 'islet', 9, ['iron'], 24, 48, ['Basra']),
+  spot('Lamp', [1079, -1809], 'beach', 10, ['spice'], 40, 44, ['Damas', 'Venezia'], 'samar'),
+  spot('Hush', [-1519, -1646], 'beach', 16, ['marble', 'iron'], 32, 40, ['Basra'], 'bells'),
+  spot('Ember', [1660, -642], 'beach', 24, ['gold'], 28, 36, ['Zanzibar'], 'ash'),
 ].map(p => [p.id, p]));
 
 const works = { well: [7, 'stone', 6], field: [8, 'wood', 8], wall: [15, 'stone', 18], quay: [12, 'planks', 10], market: [14, 'cloth', 5] };
@@ -43,7 +43,7 @@ export function lackBuild(S, e, w) {
 
 // A number means so many rations. He can also pack particular foods, as on a landing.
 // Fresh water is drawn on the shore. It takes up room in the hold.
-function pack(S, food) {
+export function pack(S, food) {
   const load = {}; let n = 0;
   if (Number.isFinite(food) && food >= 0) {
     for (const g of FOOD) { const k = Math.min(stock(S, g), (food - n) / GOODS[g][2]); if (k > 0) { load[g] = k; n += k * GOODS[g][2]; } }
@@ -57,8 +57,8 @@ function pack(S, food) {
 const ready = q => q && SHIPS[q.kind] && !q.site && !q.trip && !q.isle;
 const list = a => Array.isArray(a) && new Set(a).size === a.length;
 const free = p => p && !p.isle && !p.trip;
-const villagers = S => [...S.people.values()].filter(p => free(p) && !p.work && !TROOPS[p.trade] && !['builder', 'scout', 'player'].includes(p.trade));
-const way = (c, f) => Math.ceil(shore(c).way / f.speed / STEP) * STEP;
+export const villagers = S => [...S.people.values()].filter(p => free(p) && !p.work && !TROOPS[p.trade] && !['builder', 'scout', 'player'].includes(p.trade));
+export const way = (c, f) => Math.ceil(shore(c).way / f.speed / STEP) * STEP;
 function lackPassage(S, e, c) {
   const { ships, men = [], folk = 0, water = 0 } = e;
   if (!list(ships) || !ships.length || !ships.every(id => ready(S.sea.ships.get(id)))) return ['cShip'];
@@ -91,7 +91,7 @@ export const lackLeave = (S, e) => here(S, e) ? null : ['cGone'];
 // MARK: life ashore
 const ration = c => 0.05 * c.folk + 0.06 * c.men.length;
 const harvest = (c, k) => Math.min(c.folk * 0.25, c.works[k] * 0.8);
-const shortfall = (c, k) => Math.max(0, ration(c) - harvest(c, k));
+export const shortfall = (c, k) => Math.max(0, ration(c) - harvest(c, k));
 function produce(c) {
   const hands = c.folk - (harvest(c, 'well') + harvest(c, 'field')) / 0.5;
   // At most 1.8 coins of goods per study hour, before the crew take their share.
@@ -232,6 +232,10 @@ function home(S, t) {
 }
 
 // MARK: strange sails
+export function defence(S, c) {
+  const wall = c.works.wall * 14, men = strength(S, guards(S, c)), mood = Math.round(c.mood / 10);
+  return { wall, men, mood, def: wall + men + mood };
+}
 const next = c => c.h + Math.round(shore(c).wind * (0.8 + 0.4 * luck(c.id, c.h, 'wind')) / STEP) * STEP;
 function watch(S, c) {
   if (c.h === c.next - 6) {
@@ -240,7 +244,7 @@ function watch(S, c) {
     note(S, 'cSails', c.id, state);
   }
   if (!c.raid || c.h < c.raid.h) return;
-  const { power, state } = c.raid, wall = c.works.wall * 14, men = strength(S, guards(S, c)), mood = Math.round(c.mood / 10), def = wall + men + mood;
+  const { power, state } = c.raid, { wall, men, mood, def } = defence(S, c);
   const why = [['cWall', wall, 'good'], ['cMen', men, 'good'], ['cMood', mood, 'good'], [state ? 'cState' : 'cPirates', power, 'bad']];
   const r = S.sea.lastColony = { ...c.raid, id: c.id, def, won: def >= power, why, goods: {}, folk: 0 };
   c.raid = null; c.next = next(c); c.lost = r.won ? 0 : c.lost + 1;

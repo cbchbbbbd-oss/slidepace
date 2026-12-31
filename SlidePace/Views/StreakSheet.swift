@@ -80,6 +80,7 @@ struct StreakSheet: View {
                         if rule.kind != .slides { timeChoice }
                         if rule.kind != .time { slideChoice }
                     }
+                    daysOff(rule, now: now)
                     weeks(rule, now: now)
                 }
                 .padding(24)
@@ -97,7 +98,7 @@ struct StreakSheet: View {
         return HStack(alignment: .center, spacing: 14) {
             FlowLayout(spacing: 8) {
                 ForEach(Array(Set([15, 30, 60, 90, 120, 180, goal])).sorted(), id: \.self) { x in
-                    PickChip(title: Fmt.duration(Double(x) * 60) + (x == goal ? " · " + Lang.t("my goal") : ""), symbol: x == goal ? "target" : "clock", on: x == minutes, tint: theme.accent) { say(x) }
+                    PickChip(title: Fmt.duration(Double(x) * 60) + (x == goal ? Lang.comma + Lang.t("my goal") : ""), symbol: x == goal ? "target" : "clock", on: x == minutes, tint: theme.accent) { say(x) }
                         .accessibilityIdentifier("streak-\(x)")
                 }
             }
@@ -134,6 +135,26 @@ struct StreakSheet: View {
         .environment(\.layoutDirection, .leftToRight)
     }
 
+    /// The days of the week he takes off. Two at most.
+    private func daysOff(_ rule: StreakRule, now: Date) -> some View {
+        let cal = AppCalendar.current, first = cal.dateInterval(of: .weekOfYear, for: now)!.start
+        return VStack(alignment: .leading, spacing: 10) {
+            Text("Days off in the week").font(.headline)
+            FlowLayout(spacing: 8) {
+                ForEach(0..<7, id: \.self) { i in
+                    let d = cal.date(byAdding: .day, value: i, to: first)!, w = cal.component(.weekday, from: d) - 1, on = rule.rest.contains(w)
+                    PickChip(title: Heat.formatter("EEEE").string(from: d), symbol: "moon", on: on, tint: theme.accent) {
+                        settings.streakRest = (on ? rule.rest.filter { $0 != w } : (rule.rest + [w]).sorted()).map(String.init).joined(separator: ",")
+                    }
+                    .disabled(!on && rule.rest.count >= 2)
+                    .opacity(!on && rule.rest.count >= 2 ? 0.45 : 1)
+                    .accessibilityIdentifier("streakRest-\(w)")
+                }
+            }
+            Text("A day off never breaks the streak, and studying on it still counts. Two at most.").font(.footnote).foregroundStyle(.secondary)
+        }
+    }
+
     private func weeks(_ rule: StreakRule, now: Date) -> some View {
         let cal = AppCalendar.current, first = cal.date(byAdding: .day, value: -35, to: cal.dateInterval(of: .weekOfYear, for: now)!.start)!, seconds = store.daySeconds()
         return VStack(alignment: .leading, spacing: 10) {
@@ -149,6 +170,7 @@ struct StreakSheet: View {
                         .frame(height: 34)
                         .overlay {
                             if ok { Image(systemName: "flame.fill").font(.system(size: 15, weight: .semibold)).foregroundStyle(.orange) }
+                            else if rule.isOff(d, calendar: cal) { Image(systemName: "moon").font(.system(size: 14, weight: .medium)).foregroundStyle(.secondary) }
                             else { Text(verbatim: String(cal.component(.day, from: d))).font(.caption.monospacedDigit()).foregroundStyle(.secondary) }
                         }
                         .overlay { if cal.isDateInToday(d) { RoundedRectangle(cornerRadius: theme.pixel ? 0 : 9, style: .continuous).stroke(Color.primary.opacity(0.5), lineWidth: 1.5) } }
