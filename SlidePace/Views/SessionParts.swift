@@ -221,7 +221,7 @@ struct PartsPicker: View {
                             .buttonStyle(.borderless).tint(subject.color).accessibilityIdentifier("partsAllDone")
                     }
                 }
-                FlowLayout(spacing: 8) { ForEach(allDone ? done : Array(done.prefix(few))) { p in chip(p, "checkmark.circle.fill", id: "finishedFile-\(p.name)") } }
+                FlowLayout(spacing: 8) { ForEach(allDone ? done : Array(done.prefix(few))) { p in behind(p) } }
             }
         }
         .onAppear { files = store.filesFor(subject.id) }
@@ -236,6 +236,7 @@ struct PartsPicker: View {
     /// All slides of a file that is chosen. (`pages` is what is left of them.)
     private func whole(_ p: StudyPart) -> Int? {
         if let n = wholes[p.id] { return n }
+        if p.again { return p.pages }
         let known = store.knownPages(p.name, subjectID: subject.id)
         return p.pages != nil && Store.left(known, before: store.pagesDone(of: p.name, subjectID: subject.id)) == p.pages ? known : p.pages
     }
@@ -244,7 +245,7 @@ struct PartsPicker: View {
         let p = parts[i]
         guard n != whole(p) else { return }
         wholes[p.id] = n
-        parts[i].pages = Store.left(n, before: store.pagesDone(of: p.name, subjectID: subject.id))
+        parts[i].pages = p.again ? n : Store.left(n, before: store.pagesDone(of: p.name, subjectID: subject.id))
         told[p.name] = n
         keeping?.cancel()
         keeping = Task { try? await Task.sleep(for: .seconds(0.9)); if !Task.isCancelled { keep() } }
@@ -272,7 +273,20 @@ struct PartsPicker: View {
         let all = store.knownPages(n, subjectID: subject.id) ?? pages ?? loose
         if let loose, all == loose { store.setPages(n, subjectID: subject.id, loose) }
         loose = nil
-        withAnimation(.snappy(duration: 0.25)) { parts.append(store.partFor(n, subjectID: subject.id, pages: all)) }
+        withAnimation(.snappy(duration: 0.25)) { parts.append(store.partOf(n, subjectID: subject.id, pages: all)) }
+    }
+
+    /// Behind him: ticked and crossed out. It is taken up again only as revision.
+    private func behind(_ f: FileMark) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: "checkmark.circle.fill").font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.under)
+            Text(verbatim: f.name).font(.system(size: 15, weight: .medium)).strikethrough().foregroundStyle(.secondary).lineLimit(1)
+        }
+        .padding(.horizontal, 12).frame(height: 36)
+        .background(Capsule().fill(Color.primary.opacity(0.04)))
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(Text("Finished"))
+        .accessibilityIdentifier("finishedFile-\(f.name)")
     }
 
     private func chip(_ f: FileMark, _ symbol: String, id: String) -> some View {
@@ -287,7 +301,7 @@ struct PartsPicker: View {
 
     /// "Finished on 12 Dec", "28 done, 2 to go", and what a slide of it takes.
     private func note(_ p: StudyPart, _ m: FileMark) -> String {
-        var out: [String] = []
+        var out: [String] = p.again ? [Lang.t("Revision")] : []
         if m.done { out.append(m.at.map { Lang.f("Finished on %@", Heat.formatter("dMMM").string(from: $0)) } ?? Lang.t("Finished")) }
         else if m.before > 0 { if let all = whole(p), all > m.before { out.append(Lang.f("%@ done, %@ to go", Fmt.num(m.before), Fmt.num(all - m.before))) } else { out.append(Lang.f("%@ slides done before", Fmt.num(m.before))) } }
         if m.before > 0, let per = store.secondsPerPage(subjectID: subject.id, file: p.name) { out.append(Lang.f("%@ per slide", Fmt.clock(per))) }
@@ -387,7 +401,7 @@ struct PartRow: View {
             FlowLayout(spacing: 8) {
                 PickChip(title: Lang.t("Skip"), symbol: "forward", on: said == .skip, tint: .secondary) { say(.skip) }.accessibilityIdentifier("part-\(index)-skip")
                 PickChip(title: Lang.t("Some slides"), symbol: "number", on: said == .some, tint: tint) { say(.some) }.accessibilityIdentifier("part-\(index)-some")
-                PickChip(title: Lang.t("Finished"), symbol: "checkmark.seal.fill", on: said == .finished, tint: tint) { say(.finished) }.accessibilityIdentifier("part-\(index)-finished")
+                PickChip(title: Lang.t(part.again ? "Revised" : "Finished"), symbol: "checkmark.seal.fill", on: said == .finished, tint: tint) { say(.finished) }.accessibilityIdentifier("part-\(index)-finished")
                 if said == .some {
                     HStack(spacing: 8) {
                         step("minus", -1, "Fewer slides").accessibilityIdentifier("part-\(index)-minus")
@@ -441,7 +455,7 @@ struct AddPartMenu: View {
             Menu {
                 ForEach(open) { f in Button { add(store.partFor(f.name, subjectID: subject.id)) } label: { Text(verbatim: f.name) } }
                 if !recent.isEmpty { Section { ForEach(recent) { f in Button { add(store.partFor(f.name, subjectID: subject.id)) } label: { Text(verbatim: f.name) } } } header: { Text("Studied lately") } }
-                if !done.isEmpty { Section { ForEach(done) { f in Button { add(store.partFor(f.name, subjectID: subject.id)) } label: { Label(f.name, systemImage: "checkmark.circle.fill") } } } header: { Text("Finished") } }
+                if !done.isEmpty { Section { ForEach(done) { f in Button { add(store.partOf(f.name, subjectID: subject.id)) } label: { Label(f.name, systemImage: "arrow.triangle.2.circlepath") } } } header: { Text("Revision") } }
             } label: {
                 Label("Add another lecture", systemImage: "plus.circle.fill").font(.system(size: 15, weight: .semibold))
             }

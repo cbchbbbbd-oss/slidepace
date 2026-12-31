@@ -59,9 +59,9 @@ struct PlannedLesson: Identifiable, Codable, Hashable {
     var counts: Bool { !dropped && !cancelled }
 
     init(id: UUID = UUID(), subjectID: UUID, committeeID: UUID, name: String, pages: Int? = nil,
-         createdAt: Date = Date(), doneAt: Date? = nil) {
+         createdAt: Date = Date(), doneAt: Date? = nil, revisedAt: [Date] = []) {
         self.id = id; self.subjectID = subjectID; self.committeeID = committeeID; self.name = name
-        self.pages = pages; self.createdAt = createdAt; self.doneAt = doneAt
+        self.pages = pages; self.createdAt = createdAt; self.doneAt = doneAt; self.revisedAt = revisedAt
     }
 
     init(from d: Decoder) throws {

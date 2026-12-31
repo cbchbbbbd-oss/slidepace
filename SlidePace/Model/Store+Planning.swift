@@ -176,6 +176,19 @@ extension Store {
         setLessonDone(p.id, done: true, at: date)
     }
 
+    /// Gone through once more: one more word about the lecture, the day it was finished stays.
+    func revisedFile(_ name: String, subjectID: UUID, at date: Date = Date()) {
+        guard var p = lectureOf(name, subjectID: subjectID), p.isDone else { return }
+        p.revisedAt.append(date)
+        updateLesson(p)
+    }
+
+    /// Finished for the first time, or gone through once more.
+    func written(_ p: StudyPart, subjectID: UUID, at date: Date = Date()) {
+        guard !p.name.trimmed.isEmpty else { return }
+        if p.again { revisedFile(p.name, subjectID: subjectID, at: date) } else { completeLesson(named: p.name, subjectID: subjectID, pages: p.pages, at: date) }
+    }
+
     /// Study seconds already spent on a lesson (sessions with its name, in its committee or untagged).
     func studiedSeconds(for p: PlannedLesson) -> Double {
         sessions.reduce(0) { sum, s in

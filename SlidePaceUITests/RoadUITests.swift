@@ -84,7 +84,7 @@ final class RoadUITests: SlidePaceUITestCase {
         wait("hudTime", timeout: 15)
         XCTAssertEqual(label("scene"), "To the Highest Peak")
         waitLabel("resting", equals: "yes", timeout: 40)
-        waitLabel("roadEnd", contains: "Stage 1 of 6 is behind you", timeout: 10)
+        waitLabel("roadEnd", contains: "Stage 2 of 6 is behind you", timeout: 10)
         shot("long-camp")
         tap("restSkip")
         waitLabel("roundNow", equals: "2")

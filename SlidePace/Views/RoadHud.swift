@@ -83,6 +83,57 @@ struct RoadHud: View {
     }
 }
 
+/// The corner the time stands in: the one he put it in, or the one where a line begins in his language.
+enum RoadCorner: String, CaseIterable {
+    case tl, tr, bl, br
+    @MainActor static func of(_ s: AppSettings) -> RoadCorner { RoadCorner(rawValue: s.roadCorner) ?? (Lang.isArabic ? .tr : .tl) }
+    var top: Bool { self == .tl || self == .tr }
+    var left: Bool { self == .tl || self == .bl }
+    var title: String { self == .tl ? Lang.t("Top left") : self == .tr ? Lang.t("Top right") : self == .bl ? Lang.t("Bottom left") : Lang.t("Bottom right") }
+    /// Left and right are the sides of the glass, whichever way he reads.
+    var alignment: Alignment {
+        let lead = left != Lang.isArabic
+        return top ? (lead ? .topLeading : .topTrailing) : (lead ? .bottomLeading : .bottomTrailing)
+    }
+}
+
+/// The timer on every road and under every sky: there or not, and in which corner. A small screen to point at.
+struct TimerPlace: View {
+    @ObservedObject private var settings = AppSettings.shared
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        let now = RoadCorner.of(settings)
+        HStack(spacing: 16) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text("The timer").font(.system(size: 16, weight: .semibold))
+                Text(verbatim: settings.roadClock ? Lang.t("Pull it into any corner, or hide it.") : Lang.t("Hidden. The time counts on; touch the picture and it is back for a moment.")).font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+            VStack(spacing: 0) {
+                HStack(spacing: 0) { corner(.tl, now); corner(.tr, now) }
+                HStack(spacing: 0) { corner(.bl, now); corner(.br, now) }
+            }
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(.tertiary, lineWidth: 1.5))
+            .opacity(settings.roadClock ? 1 : 0.45)
+            .environment(\.layoutDirection, .leftToRight)
+            Toggle(isOn: $settings.roadClock) { Text("Show the timer") }.labelsHidden().accessibilityIdentifier("roadClock")
+        }
+    }
+
+    private func corner(_ c: RoadCorner, _ now: RoadCorner) -> some View {
+        let on = settings.roadClock && c == now
+        return Button { settings.roadCorner = c.rawValue; settings.roadClock = true } label: {
+            Capsule().fill(on ? AnyShapeStyle(theme.accent) : AnyShapeStyle(.tertiary)).frame(width: on ? 24 : 16, height: 5)
+                .padding(9)
+                .frame(width: 54, height: 34, alignment: Alignment(horizontal: c.left ? .leading : .trailing, vertical: c.top ? .top : .bottom))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: c.title)).accessibilityAddTraits(on ? .isSelected : []).accessibilityIdentifier("corner-\(c.rawValue)")
+    }
+}
+
 /// The way in its pieces, from place to place.
 private struct RoadBar: View {
     let road: Road

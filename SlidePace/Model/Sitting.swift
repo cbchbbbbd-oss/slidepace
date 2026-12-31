@@ -19,6 +19,9 @@ struct StudyLeg: Codable, Hashable {
     /// Study time on the clock when it began.
     var from: Double
     var startedAt: Date
+    /// It was gone through once more (nil: for the first time).
+    var again: Bool? = nil
+    var isAgain: Bool { again == true }
 }
 
 /// A thought you parked while the clock went on.
@@ -68,17 +71,17 @@ extension StudySession {
             return [s]
         }
         // runs of the same subject
-        struct Run { var subject: UUID; var name: String; var from: Double; var to: Double; var start: Date; var end: Date; var files: [(name: String, seconds: Double)] }
+        struct Run { var subject: UUID; var again: Bool; var name: String; var from: Double; var to: Double; var start: Date; var end: Date; var files: [(name: String, seconds: Double)] }
         var runs: [Run] = []
         for (i, l) in legs.enumerated() {
             let last = i == legs.count - 1, to = last ? activeSeconds : max(l.from, legs[i + 1].from), end = last ? endedAt : legs[i + 1].startedAt
             let seconds = max(0, to - l.from)
-            if let r = runs.last, r.subject == l.subject {
+            if let r = runs.last, r.subject == l.subject, r.again == l.isAgain {
                 runs[runs.count - 1].to = to
                 runs[runs.count - 1].end = end
                 if let f = r.files.firstIndex(where: { $0.name.caseInsensitiveCompare(l.file) == .orderedSame }) { runs[runs.count - 1].files[f].seconds += seconds } else { runs[runs.count - 1].files.append((l.file, seconds)) }
             } else {
-                runs.append(Run(subject: l.subject, name: l.subjectName, from: l.from, to: to, start: l.startedAt, end: end, files: [(l.file, seconds)]))
+                runs.append(Run(subject: l.subject, again: l.isAgain, name: l.subjectName, from: l.from, to: to, start: l.startedAt, end: end, files: [(l.file, seconds)]))
             }
         }
         // a wrong tap that was put right at once is no study
@@ -86,7 +89,7 @@ extension StudySession {
         if !real.isEmpty {
             // what stood on both sides of it belongs together again
             runs = real.reduce(into: []) { l, r in
-                guard let last = l.last, last.subject == r.subject else { l.append(r); return }
+                guard let last = l.last, last.subject == r.subject, last.again == r.again else { l.append(r); return }
                 l[l.count - 1].to = r.to
                 l[l.count - 1].end = r.end
                 for f in r.files { if let i = l[l.count - 1].files.firstIndex(where: { $0.name.caseInsensitiveCompare(f.name) == .orderedSame }) { l[l.count - 1].files[i].seconds += f.seconds } else { l[l.count - 1].files.append(f) } }
@@ -102,6 +105,7 @@ extension StudySession {
             s.endedAt = r.end
             s.activeSeconds = r.to - r.from
             s.sitting = whole
+            if r.again { s.markAgain() }
             // the whole sitting reached its bell, so each stretch of it is complete
             if whole != nil {
                 s.targetSeconds = finishedCountdown ? Int(s.activeSeconds) : mode == .countdown ? max(targetSeconds, Int(s.activeSeconds) + 2) : targetSeconds
@@ -112,9 +116,9 @@ extension StudySession {
             s.note = i == runs.count - 1 ? note : ""
             s.pauses = pauses.map { l in l.filter { $0.after >= r.from && ($0.after < r.to || i == runs.count - 1) }.map { StudyPause(start: $0.start, seconds: $0.seconds, after: $0.after - r.from, reason: $0.reason) } }
             let files = r.files.filter { $0.seconds >= 1 || r.files.count == 1 }.map { f -> StudyPart in
-                let p = said.first { ($0.subject ?? subjectID) == r.subject && $0.name.caseInsensitiveCompare(f.name) == .orderedSame }
+                let p = said.first { ($0.subject ?? subjectID) == r.subject && $0.again == r.again && $0.name.caseInsensitiveCompare(f.name) == .orderedSame }
                 // studied again later in the sitting: what you got done is written where you left it
-                let later = runs[(i + 1)...].contains { n in n.subject == r.subject && n.files.contains { $0.name.caseInsensitiveCompare(f.name) == .orderedSame } }
+                let later = runs[(i + 1)...].contains { n in n.subject == r.subject && n.again == r.again && n.files.contains { $0.name.caseInsensitiveCompare(f.name) == .orderedSame } }
                 return StudyPart(name: f.name, pages: p?.pages, done: later ? nil : p?.done, finished: later ? false : p?.finished ?? false, seconds: f.seconds)
             }
             if files.count == 1 {

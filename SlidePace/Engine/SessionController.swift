@@ -103,9 +103,9 @@ final class SessionController: ObservableObject, Identifiable {
         if files.isEmpty, forecast != nil, let pagesPlanned { files = [StudyPart(name: "", pages: pagesPlanned)] }
         for i in files.indices { files[i].subject = files[i].subject ?? subject.id; files[i].subjectName = files[i].subjectName ?? subject.name }
         let pages = StudyPart.pages(files) ?? pagesPlanned
-        let estimate = files.count > 1 ? store.estimate(parts: files, subjectID: subject.id) : pages.flatMap { store.estimate(pages: $0, subjectID: subject.id, file: files.first?.name) }
+        let estimate = files.count > 1 || files.first?.again == true ? store.estimate(parts: files, subjectID: subject.id) : pages.flatMap { store.estimate(pages: $0, subjectID: subject.id, file: files.first?.name) }
         let e = SessionEngine(subject: subject, fileName: files.first?.name ?? "", mode: mode, pagesPlanned: pages,
-                              estimate: estimate, countdown: pomodoro?.focus ?? countdown.map(Double.init), time: time)
+                              estimate: estimate, countdown: pomodoro?.focus(of: 1) ?? countdown.map(Double.init), time: time)
         e.committeeID = store.currentCommitteeID
         e.ways = ways.isEmpty ? method.map { [StudyWay($0)] } ?? [] : ways
         if let forecast, mode == .countdown {
@@ -149,7 +149,7 @@ final class SessionController: ObservableObject, Identifiable {
         self.time = time
         self.engine = engine
         self.parts = parts
-        self.legs = legs ?? [StudyLeg(subject: engine.subject.id, subjectName: engine.subject.name, file: parts.first?.name ?? "", from: 0, startedAt: engine.startedAt)]
+        self.legs = legs ?? [Self.leg(engine.subject, parts.first, from: 0, at: engine.startedAt)]
         self.pomodoro = pomodoro
         self.book = book
         self.fromPage = fromPage
@@ -246,9 +246,11 @@ final class SessionController: ObservableObject, Identifiable {
     func pave(_ look: StudyLook? = nil, pick: String? = nil) {
         if look != nil, pomodoro != nil { pomodoro?.road = pick.flatMap { Roads.long($0) == nil ? nil : $0 } }
         let look = look ?? (pomodoro?.road == nil ? settings.studyLook : .road), pick = pick ?? pomodoro?.road ?? settings.roadPick
-        let way = look == .dial ? nil : store.ways(look, startedAt: engine.startedAt, pick: pick)
-        guard way != engine.road else { return }
+        let way = look == .dial ? nil : store.ways(look, startedAt: engine.startedAt, pick: pick, anew: pomodoro?.anew == true && round == 1)
+        let stages = pomodoro.flatMap { $0.road == nil ? nil : $0.stages(of: round) } ?? 0
+        guard way != engine.road || stages != engine.stages else { return }
         engine.road = way
+        engine.stages = stages
         saveLive()
     }
 
@@ -260,7 +262,8 @@ final class SessionController: ObservableObject, Identifiable {
 
     // MARK: The file that is on
 
-    private func at(_ l: StudyLeg) -> Int? { parts.firstIndex { ($0.subject ?? l.subject) == l.subject && $0.name.caseInsensitiveCompare(l.file) == .orderedSame } }
+    private func at(_ l: StudyLeg) -> Int? { parts.firstIndex { ($0.subject ?? l.subject) == l.subject && $0.again == l.isAgain && $0.name.caseInsensitiveCompare(l.file) == .orderedSame } }
+    private static func leg(_ s: Subject, _ p: StudyPart?, from: Double, at: Date) -> StudyLeg { StudyLeg(subject: s.id, subjectName: s.name, file: p?.name ?? "", from: from, startedAt: at, again: p?.again == true ? true : nil) }
     private var here: Int? { legs.last.flatMap(at) }
     /// The file being studied now (nil: none).
     var current: StudyPart? { here.map { parts[$0] } }
@@ -318,6 +321,7 @@ final class SessionController: ObservableObject, Identifiable {
     /// All slides of the file that is on, also those done before today.
     var wholeSlides: Int? {
         guard let p = current, let n = p.pages else { return nil }
+        if p.again { return n }
         let subject = p.subject ?? engine.subject.id, known = store.knownPages(p.name, subjectID: subject)
         return Store.left(known, before: store.pagesDone(of: p.name, subjectID: subject)) == n ? known : n
     }
@@ -325,7 +329,7 @@ final class SessionController: ObservableObject, Identifiable {
     /// All slides of the file you just finished, if you write them down.
     func hadSlides(_ n: Int) {
         guard n > 0, let i = here else { return }
-        let subject = parts[i].subject ?? engine.subject.id, left = Store.left(n, before: store.pagesDone(of: parts[i].name, subjectID: subject)) ?? n
+        let subject = parts[i].subject ?? engine.subject.id, left = parts[i].again ? n : Store.left(n, before: store.pagesDone(of: parts[i].name, subjectID: subject)) ?? n
         parts[i].pages = left
         if parts[i].finished { parts[i].done = left; justFinished = parts[i] }
         store.setPages(parts[i].name, subjectID: subject, n)
@@ -340,9 +344,10 @@ final class SessionController: ObservableObject, Identifiable {
         guard !engine.isFinished else { return }
         seen = time.now()
         let s = other ?? next?.subject.flatMap { store.subject($0) } ?? engine.subject
-        var file = ""
+        var file = "", again = false
         if var n = next, !n.name.trimmed.isEmpty {
             n.name = n.name.trimmed
+            again = n.again
             n.subject = s.id
             n.subjectName = s.name
             if let i = parts.firstIndex(where: { $0.id == n.id }) {
@@ -354,15 +359,16 @@ final class SessionController: ObservableObject, Identifiable {
                 file = n.name
             }
         }
-        guard let l = legs.last, l.subject != s.id || l.file.caseInsensitiveCompare(file) != .orderedSame else { return }
-        let active = engine.activeSeconds
+        func same(_ l: StudyLeg) -> Bool { l.subject == s.id && l.isAgain == again && l.file.caseInsensitiveCompare(file) == .orderedSame }
+        guard let l = legs.last, !same(l) else { return }
+        let active = engine.activeSeconds, on = StudyPart(name: file, again: again)
         // nothing was studied since the last change: this one takes its place
         if active - l.from < 1 {
-            legs[legs.count - 1] = StudyLeg(subject: s.id, subjectName: s.name, file: file, from: l.from, startedAt: l.startedAt)
+            legs[legs.count - 1] = Self.leg(s, on, from: l.from, at: l.startedAt)
             // the same as before that? then it simply goes on
-            if legs.count > 1, legs[legs.count - 2].subject == s.id, legs[legs.count - 2].file.caseInsensitiveCompare(file) == .orderedSame { legs.removeLast() }
+            if legs.count > 1, same(legs[legs.count - 2]) { legs.removeLast() }
         } else {
-            legs.append(StudyLeg(subject: s.id, subjectName: s.name, file: file, from: active, startedAt: time.now()))
+            legs.append(Self.leg(s, on, from: active, at: time.now()))
         }
         // a file you only opened by mistake leaves no trace
         parts.removeAll { p in !p.finished && p.done == nil && p.id != current?.id && !legs.contains { at($0).map { parts[$0].id } == p.id } && passed.contains(p.id) }
@@ -392,7 +398,7 @@ final class SessionController: ObservableObject, Identifiable {
     func pace(of p: StudyPart) -> Double {
         if let known = paces[p.id] { return known }
         let subject = p.subject.flatMap { store.subject($0) } ?? engine.subject
-        let per = exp(store.paceModel.pace(subject: subject.id, file: p.name, ways: Set(engine.ways.map(\.name)), fallback: Double(subject.secondsPerSlide)).log)
+        let per = exp(store.paceModel.pace(subject: subject.id, file: p.name, ways: Set(engine.ways.map(\.name)).union(p.again ? [StudySession.again] : []), fallback: Double(subject.secondsPerSlide)).log)
         paces[p.id] = per
         return per
     }
@@ -532,16 +538,17 @@ final class SessionController: ObservableObject, Identifiable {
         earlier += s.activeSeconds
         // the file that was on goes on, or the next one if it is finished; what is finished stays behind, and the rest starts with a clean count
         let on = current.flatMap { $0.finished ? nil : $0.id }
-        parts = parts.filter { !$0.finished }.map { StudyPart(name: $0.name, pages: $0.pages, subject: $0.subject, subjectName: $0.subjectName) }
+        parts = parts.filter { !$0.finished }.map { StudyPart(name: $0.name, pages: $0.pages, subject: $0.subject, subjectName: $0.subjectName, again: $0.again) }
         parts += coming.map { c in StudyPart(name: c.name, pages: c.pages, subject: c.subject ?? engine.subject.id, subjectName: c.subjectName ?? engine.subject.name) }.filter { c in !parts.contains { $0.id == c.id } }
         coming = []
         let next = parts.first { $0.id == on } ?? parts.first
         let subject = next?.subject.flatMap { store.subject($0) } ?? engine.subject
-        let e = SessionEngine(subject: subject, fileName: next?.name ?? "", mode: .countdown, pagesPlanned: StudyPart.pages(parts), countdown: plan.focus, time: time, from: date)
+        let e = SessionEngine(subject: subject, fileName: next?.name ?? "", mode: .countdown, pagesPlanned: StudyPart.pages(parts), countdown: plan.focus(of: round + 1), time: time, from: date)
         e.road = plan.road.map { store.ways(.road, startedAt: date, pick: $0) } ?? Self.onward(engine.road)
+        if plan.road != nil { e.stages = plan.stages(of: round + 1) }
         e.committeeID = engine.committeeID
         e.ways = engine.ways
-        legs = [StudyLeg(subject: subject.id, subjectName: subject.name, file: next?.name ?? "", from: 0, startedAt: date)]
+        legs = [Self.leg(subject, next, from: 0, at: date)]
         passed = []
         question = nil
         round += 1
@@ -576,11 +583,11 @@ final class SessionController: ObservableObject, Identifiable {
         }
         jots = []
         // finished, and he wrote how many slides it was: that is all of it from now on
-        for p in said where p.finished && !p.name.isEmpty && (p.pages ?? 0) == 0 {
+        for p in said where p.finished && !p.again && !p.name.isEmpty && (p.pages ?? 0) == 0 {
             if let n = p.done, n > 0 { store.setPages(p.name, subjectID: p.subject ?? s.subjectID, store.pagesDone(of: p.name, subjectID: p.subject ?? s.subjectID) + n) }
         }
         for r in records { store.addSession(r) }
-        for p in said where p.finished && !p.name.isEmpty { store.completeLesson(named: p.name, subjectID: p.subject ?? s.subjectID, pages: p.pages) }
+        for p in said where p.finished && !p.name.isEmpty { store.written(p, subjectID: p.subject ?? s.subjectID, at: time.now()) }
         return records
     }
 
@@ -622,18 +629,18 @@ final class SessionController: ObservableObject, Identifiable {
         var extra: [UUID: [StudyPart]] = [:], told = false
         for p in said ?? [] {
             let subject = p.subject ?? first.subjectID
-            func isIt(_ q: StudyPart) -> Bool { (q.subject ?? first.subjectID) == subject && Store.same(q.name, p.name) }
+            func isIt(_ q: StudyPart) -> Bool { (q.subject ?? first.subjectID) == subject && q.again == p.again && Store.same(q.name, p.name) }
             let was = b.parts.first(where: isIt), n = (p.done ?? 0) - (was?.done ?? 0), finished = p.finished && was?.finished != true
             guard n != 0 || finished else { continue }
             told = true
             if let i = b.parts.firstIndex(where: isIt) { b.parts[i].done = p.done; b.parts[i].finished = p.finished } else { b.parts.append(p) }
             if let i = parts.firstIndex(where: isIt) { parts[i].done = p.done; parts[i].finished = p.finished }
             // studied twice in one sitting: it is said where he left it
-            let r = b.records.last { r in r.subjectID == subject && (r.parts?.map(\.name) ?? [r.fileName]).contains { Store.same($0, p.name) } } ?? last
+            let its = b.records.filter { r in r.subjectID == subject && (r.parts?.map(\.name) ?? [r.fileName]).contains { Store.same($0, p.name) } }, r = its.last { $0.isAgain == p.again } ?? its.last ?? last
             extra[r.id, default: []].append(StudyPart(name: p.name, done: n != 0 ? n : nil, finished: finished, seconds: 0))
             guard finished, !p.name.isEmpty else { continue }
-            if (p.pages ?? 0) == 0, let d = p.done, d > 0 { store.setPages(p.name, subjectID: subject, store.pagesDone(of: p.name, subjectID: subject) + n) }
-            store.completeLesson(named: p.name, subjectID: subject, pages: p.pages)
+            if !p.again, (p.pages ?? 0) == 0, let d = p.done, d > 0 { store.setPages(p.name, subjectID: subject, store.pagesDone(of: p.name, subjectID: subject) + n) }
+            store.written(p, subjectID: subject, at: time.now())
         }
         if let all, all != b.loose {
             told = true
@@ -671,7 +678,7 @@ final class SessionController: ObservableObject, Identifiable {
         earlier += b.seconds
         // the file that was on goes on, or the next one if it is finished; what was done of each is behind him
         let was = engine, on = current.flatMap { $0.finished ? nil : $0.id }
-        parts = parts.filter { !$0.finished }.map { p in StudyPart(name: p.name, pages: p.pages.map { $0 > 0 ? max(1, $0 - (p.done ?? 0)) : $0 }, subject: p.subject, subjectName: p.subjectName) }
+        parts = parts.filter { !$0.finished }.map { p in StudyPart(name: p.name, pages: p.pages.map { $0 > 0 ? max(1, $0 - (p.done ?? 0)) : $0 }, subject: p.subject, subjectName: p.subjectName, again: p.again) }
         let next = parts.first { $0.id == on } ?? parts.first
         let subject = next?.subject.flatMap { store.subject($0) } ?? was.subject
         let e = SessionEngine(subject: subject, fileName: next?.name ?? "", mode: minutes == nil ? .stopwatch : .countdown, pagesPlanned: StudyPart.pages(parts),
@@ -679,7 +686,7 @@ final class SessionController: ObservableObject, Identifiable {
         e.road = Self.onward(was.road)
         e.committeeID = was.committeeID
         e.ways = was.ways
-        legs = [StudyLeg(subject: subject.id, subjectName: subject.name, file: next?.name ?? "", from: 0, startedAt: e.startedAt)]
+        legs = [Self.leg(subject, next, from: 0, at: e.startedAt)]
         passed = []
         question = nil
         justFinished = nil
@@ -1020,7 +1027,7 @@ final class SessionController: ObservableObject, Identifiable {
         if reading { return (Lang.f("%@ complete", Fmt.duration(length)), Lang.t("Your reading time is over. Which page did you get to?")) }
         switch b.kind {
         case .end:
-            return (Lang.f("%@ complete", Fmt.duration(plan.map { $0.rounds > 1 ? $0.focus * Double($0.rounds) : length } ?? length)), Lang.t("Your time is up, and it is saved. Go on only if you want to."))
+            return (Lang.f("%@ complete", Fmt.duration(plan.map { $0.rounds > 1 ? $0.study ?? length : length } ?? length)), Lang.t("Your time is up, and it is saved. Go on only if you want to."))
         case .past:
             return (Lang.f("%@ complete", Fmt.duration(length)), Lang.t("Finished? Save it. If not, the clock goes on until you stop."))
         case .rest:

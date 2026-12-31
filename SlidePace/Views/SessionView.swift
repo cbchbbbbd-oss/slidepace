@@ -26,6 +26,10 @@ struct SessionScreen: View {
     @State private var splitting = false
     /// The sheet "Where to?" is open.
     @State private var choosing = false
+    /// How far the time is pulled from its corner while he holds it.
+    @State private var pull = CGSize.zero
+    /// The page of the arrival is put away: only the picture.
+    @State private var onlyPicture = false
     /// The row that marks a hard slide takes room from the clock, so it is there when he wants it.
     @AppStorage("hardRow") private var marking = false
     /// How the last finished file went, for a moment.
@@ -260,12 +264,15 @@ struct SessionScreen: View {
                 topBar(compact: compact)
                 if wide {
                     HStack(alignment: .top, spacing: 0) {
-                        Spacer(minLength: 0)
+                        // beside the time, never under it
+                        let other = RoadCorner.of(settings).left == Lang.isArabic && (arrived == nil || onlyPicture)
+                        if !other { Spacer(minLength: 0) }
                         roadSide(compact: true).frame(width: min(440, geo.size.width - 420))
+                        if other { Spacer(minLength: 0) }
                     }
                     Spacer(minLength: 0)
                 } else {
-                    Spacer(minLength: controller.rest == nil && !controller.ends ? 190 : 330)
+                    Spacer(minLength: controller.rest == nil && !controller.ends ? 190 : arrived != nil && !onlyPicture ? max(270, geo.size.height * 0.42 + 20) : 330)
                     roadSide(compact: compact)
                 }
                 roadFoot(compact: compact)
@@ -278,14 +285,21 @@ struct SessionScreen: View {
             .allowsHitTesting(!calm)
             .accessibilityHidden(calm)
 
-            VStack(alignment: .leading, spacing: 26) {
-                RoadHud(controller: controller, engine: engine, road: road, way: engine.way, calm: calm)
-                if engine.isComplete { RoadEnd(controller: controller, road: road) }
+            if let a = arrived, !onlyPicture {
+                // beside the card of what is saved; on a narrow window above it, with room for the card to be scrolled to
+                let room = wide ? geo.size.width - 440 - 32 * 2 - 24 : geo.size.width - 28
+                ArrivalView(trip: a.trip, before: a.before, width: room) { withAnimation(.easeOut(duration: 0.35)) { onlyPicture = true } }
+                    .frame(width: room, height: wide ? geo.size.height - 230 : max(260, geo.size.height * 0.42))
+                    .padding(.leading, wide ? 32 : 14).padding(.top, 96)
+            } else {
+                roadTime(geo, road, wide: wide, edge: edge)
+                if arrived != nil {
+                    Button { withAnimation(.easeOut(duration: 0.35)) { onlyPicture = false } } label: { roadChip(Lang.t("How it went"), "flag.checkered", id: "tripOpenLabel") }
+                        .buttonStyle(.plain).accessibilityIdentifier("tripOpen")
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                        .padding(.leading, edge).padding(.bottom, 200)
+                }
             }
-            .frame(width: min(330, geo.size.width - edge * 2), alignment: .leading)
-            .padding(.leading, edge)
-            .padding(.top, wide ? 34 : 96)
-            .allowsHitTesting(false)
 
             if !engine.isComplete {
                 RoadName(road: road)
@@ -299,6 +313,44 @@ struct SessionScreen: View {
         .environment(\.theme, theme)
         .environment(\.colorScheme, .dark)
         .environment(\.worldShown, true)
+    }
+
+    /// The last bell of a long journey has rung: what it was, with what he is writing about it now.
+    private var arrived: (trip: Trip, before: [Trip])? {
+        guard let b = controller.banked, let id = controller.pomodoro?.road else { return nil }
+        let l = store.trips
+        guard let i = l.lastIndex(where: { $0.road == id }) else { return nil }
+        let r = controller.remarks
+        return (trip: l[i].with(said: r.parts, was: b.parts, loose: (r.loose ?? 0) - b.loose), before: Array(l.prefix(i)))
+    }
+
+    /// The time in the corner he pulled it to. Hidden, it comes back while the page is awake, and always when it is over.
+    private func roadTime(_ geo: GeometryProxy, _ road: Road, wide: Bool, edge: CGFloat) -> some View {
+        let corner = RoadCorner.of(settings), told = settings.roadClock || !calm || engine.isComplete || controller.rest?.over == true
+        // the bar lies above and the buttons below: the time steps aside while they are there
+        let top: CGFloat = wide && (calm || corner.left != Lang.isArabic) ? 34 : 96, bottom: CGFloat = calm ? 40 : 190
+        return VStack(alignment: .leading, spacing: 26) {
+            RoadHud(controller: controller, engine: engine, road: road, way: engine.way, calm: calm)
+                .contentShape(Rectangle())
+                .offset(pull)
+                .scaleEffect(pull == .zero ? 1 : 1.03)
+                .gesture(DragGesture(minimumDistance: 8, coordinateSpace: .global)
+                    .onChanged { pull = $0.translation }
+                    .onEnded { v in
+                        let c = RoadCorner.allCases.first { $0.top == (v.location.y < geo.size.height / 2) && $0.left == (v.location.x < geo.size.width / 2) }
+                        withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) { settings.roadCorner = c?.rawValue ?? ""; pull = .zero }
+                        UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+                    })
+                .simultaneousGesture(TapGesture().onEnded { touched() })
+            if engine.isComplete { RoadEnd(controller: controller, road: road).allowsHitTesting(false) }
+        }
+        .frame(width: min(330, geo.size.width - edge * 2), alignment: .leading)
+        .padding(.horizontal, edge)
+        .padding(.top, top).padding(.bottom, bottom)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: corner.alignment)
+        .opacity(told ? 1 : 0)
+        .allowsHitTesting(told)
+        .animation(.easeInOut(duration: 0.4), value: calm)
     }
 
     /// What wants an answer, and the file that is on.
@@ -373,8 +425,12 @@ struct SessionScreen: View {
         let live = !engine.isPaused && !engine.isComplete && controller.rest == nil
         let lit = road.isSky ? Set(store.travels.filter { $0.value.whole > 0 }.keys) : []
         let goal = RoadGoal(share: engine.way.share, live: live, told: !calm, dim: controller.rest != nil ? 0 : engine.isComplete ? 0.25 : live ? 0 : 1, near: engine.isComplete ? 0 : 1,
-                            names: settings.roadNames, camp: controller.rest != nil, still: settings.worldMotion == .calm, jumps: false, lit: lit)
+                            names: settings.roadNames, camp: controller.rest != nil || controller.ends && controller.pomodoro?.road != nil, still: settings.worldMotion == .calm, jumps: false, lit: lit)
         return RoadScene(road: road, goal: goal)
+            .overlay {
+                if controller.rest != nil || controller.ends && controller.pomodoro?.road != nil, road.long != nil, road.painted { CampView(name: road.pic, air: road.air, still: settings.worldMotion == .calm).transition(.opacity) }
+            }
+            .animation(.easeInOut(duration: 0.6), value: controller.rest != nil)
             .contentShape(Rectangle())
             .onTapGesture { touched() }
             .accessibilityElement()
@@ -474,6 +530,7 @@ struct SessionScreen: View {
             if road != nil || !compact { roadButton("safari", "Where to?", id: "roadButton") { choosing = true } }
             if road != nil {
                 roadButton(settings.roadNames ? "mappin" : "mappin.slash", settings.roadNames ? "Hide the names of places" : "Show the names of places", id: "namesButton") { settings.roadNames.toggle() }
+                roadButton(settings.roadClock ? "timer" : "timer.circle", settings.roadClock ? "Hide the timer" : "Show the timer", id: "clockButton") { settings.roadClock.toggle() }
             }
             if !compact {
                 Menu {

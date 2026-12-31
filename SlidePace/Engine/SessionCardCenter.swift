@@ -79,7 +79,7 @@ final class SessionCardCenter: ObservableObject {
             s.partEnd = r.endsAt
             s.partLength = r.length
             s.partLeft = stage.restLeft
-            s.next = stage.plan.map { $0.goesOn ? $0.focus : 0 } ?? 0
+            s.next = stage.plan.map { $0.goesOn ? $0.focus(of: stage.round + 1) : 0 } ?? 0
             s.nextPlace = ""
         }
         return s

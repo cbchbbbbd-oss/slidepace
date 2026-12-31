@@ -82,7 +82,8 @@ struct PaceModel {
     func pace(subject: UUID, file: String = "", ways: Set<String> = [], fallback: Double) -> (log: Double, spread: Double) {
         let start = Foundation.log(max(4, fallback))
         let general = mean(seen.map { ($0.log, weight($0)) }, prior: start, strength: 4)
-        let here = seen.filter { $0.subject == subject }
+        let all = seen.filter { $0.subject == subject }, again = ways.contains(StudySession.again)
+        let here = again ? all : all.filter { !$0.ways.contains(StudySession.again) }
         var mine = mean(here.map { ($0.log, weight($0)) }, prior: general, strength: 12)
         // one odd evening must not bend everything: what lies far off counts as if it lay at the edge
         let edge = 1.1
@@ -99,7 +100,7 @@ struct PaceModel {
         // questions take longer than reading: how far this way of studying lies from the rest
         if !ways.isEmpty {
             let same = here.filter { !$0.ways.isDisjoint(with: ways) }
-            mine += mean(same.map { (held($0, mine) - mine, weight($0)) }, prior: 0, strength: 30)
+            mine += mean(same.map { (held($0, mine) - mine, weight($0)) }, prior: again ? Foundation.log(0.5) : 0, strength: 30)
         }
         // and what it already knows about this very file
         if !file.isEmpty {
@@ -117,7 +118,7 @@ struct PaceModel {
         var sum = 0.0, low = 0.0, high = 0.0, slides = 0
         for f in files {
             guard let n = f.pages, n > 0 else { continue }
-            let p = pace(subject: subject, file: f.name, ways: set, fallback: fallback)
+            let p = pace(subject: f.subject ?? subject, file: f.name, ways: f.again ? set.union([StudySession.again]) : set, fallback: fallback)
             let typical = Double(n) * exp(p.log)
             sum += typical * exp(p.spread * p.spread / 2)      // the average, a little above the middle: the slow evenings are longer than the fast ones are short
             low += typical * exp(-0.84 * p.spread)

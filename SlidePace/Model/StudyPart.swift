@@ -15,11 +15,17 @@ struct StudyPart: Codable, Hashable, Identifiable {
     var subjectName: String? = nil
     /// The study time that went into it, measured by the clock (nil: it was not measured, only estimated from the slides).
     var seconds: Double? = nil
-    var id: String { (subject?.uuidString ?? "") + name.lowercased() }
+    /// Gone through once more after it was finished. Never kept on a saved record.
+    var again = false
+    var id: String { (subject?.uuidString ?? "") + name.lowercased() + (again ? "|again" : "") }
 
-    init(name: String, pages: Int? = nil, done: Int? = nil, finished: Bool = false, subject: UUID? = nil, subjectName: String? = nil, seconds: Double? = nil) {
+    private enum CodingKeys: String, CodingKey {
+        case name, pages, done, finished, subject, subjectName, seconds, again
+    }
+
+    init(name: String, pages: Int? = nil, done: Int? = nil, finished: Bool = false, subject: UUID? = nil, subjectName: String? = nil, seconds: Double? = nil, again: Bool = false) {
         self.name = name; self.pages = pages; self.done = done; self.finished = finished
-        self.subject = subject; self.subjectName = subjectName; self.seconds = seconds
+        self.subject = subject; self.subjectName = subjectName; self.seconds = seconds; self.again = again
     }
     init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
@@ -30,6 +36,18 @@ struct StudyPart: Codable, Hashable, Identifiable {
         subject = try c.decodeIfPresent(UUID.self, forKey: .subject)
         subjectName = try c.decodeIfPresent(String.self, forKey: .subjectName)
         seconds = try c.decodeIfPresent(Double.self, forKey: .seconds)
+        again = try c.decodeIfPresent(Bool.self, forKey: .again) ?? false
+    }
+    func encode(to e: Encoder) throws {
+        var c = e.container(keyedBy: CodingKeys.self)
+        try c.encode(name, forKey: .name)
+        try c.encodeIfPresent(pages, forKey: .pages)
+        try c.encodeIfPresent(done, forKey: .done)
+        try c.encode(finished, forKey: .finished)
+        try c.encodeIfPresent(subject, forKey: .subject)
+        try c.encodeIfPresent(subjectName, forKey: .subjectName)
+        try c.encodeIfPresent(seconds, forKey: .seconds)
+        if again { try c.encode(true, forKey: .again) }
     }
 
     /// The files' names as one line.
@@ -49,6 +67,19 @@ struct StudyShare: Equatable {
 }
 
 extension StudySession {
+    /// The method that says "this was revision". It is written on the record by itself.
+    static let again = StudyMethod.revision.rawValue
+
+    var isAgain: Bool {
+        guard let method else { return false }
+        return method.split(separator: ",").contains { $0.trimmingCharacters(in: .whitespaces) == Self.again }
+    }
+
+    mutating func markAgain() {
+        guard !isAgain else { return }
+        if let m = method?.trimmed, !m.isEmpty { method = m + "," + Self.again } else { method = Self.again }
+    }
+
     /// The files this session was about.
     var fileNames: [String] { parts.map { $0.map(\.name).filter { !$0.isEmpty } } ?? (fileName.isEmpty ? [] : [fileName]) }
 
@@ -73,17 +104,19 @@ extension StudySession {
     /// Writes down what you said about the files.
     mutating func fill(with files: [StudyPart]) {
         // only what belongs to this subject, and without saying so each time
-        let files = files.filter { ($0.subject ?? subjectID) == subjectID }.map { p in var p = p; p.subject = nil; p.subjectName = nil; return p }
-        guard let first = files.first else { return }
+        var files = files.filter { ($0.subject ?? subjectID) == subjectID }.map { p in var p = p; p.subject = nil; p.subjectName = nil; return p }
+        guard !files.isEmpty else { return }
+        if files.allSatisfy(\.again) { markAgain() }
+        for i in files.indices { files[i].again = false }
         if files.count > 1 {
             parts = files
             fileName = StudyPart.title(files)
             pagesPlanned = StudyPart.pages(files)
             pagesDone = StudyPart.done(files)
         } else {
-            fileName = first.name
-            pagesPlanned = first.pages ?? pagesPlanned
-            pagesDone = first.done ?? pagesDone
+            fileName = files[0].name
+            pagesPlanned = files[0].pages ?? pagesPlanned
+            pagesDone = files[0].done ?? pagesDone
         }
     }
 

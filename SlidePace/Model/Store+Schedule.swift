@@ -269,16 +269,26 @@ extension Store {
         return (a, b)
     }
 
-    func revisionPlan(committeeID: UUID?, speed: Double?, defaultHours: Double) -> RevisionPlan {
-        var plan = RevisionPlan()
-        let mine = lessons.filter { $0.committeeID == committeeID && committeeID != nil && $0.counts }
-        // how fast you really revise
+    /// Your own speed the second time (0.4 = 40% of the first), once three lessons have been revised.
+    func learnedRevision() -> Double? {
         let ratios = lessons.filter { $0.counts && !$0.revisedAt.isEmpty }.compactMap { p -> Double? in
             let s = split(p)
             guard s.first > 300, s.again > 60 else { return nil }
             return s.again / Double(p.revisedAt.count) / s.first
         }.sorted()
-        if ratios.count >= 3 { plan.learned = min(1.5, max(0.05, Store.percentile(ratios, 0.5))) }
+        return ratios.count >= 3 ? min(1.5, max(0.05, Store.percentile(ratios, 0.5))) : nil
+    }
+
+    /// Going over it again takes less: what you set, what your own revisions show, or half.
+    var revisionSpeed: Double {
+        let set = AppSettings.shared.revisionSpeed
+        return set > 0 ? set : learnedRevision() ?? 0.5
+    }
+
+    func revisionPlan(committeeID: UUID?, speed: Double?, defaultHours: Double) -> RevisionPlan {
+        var plan = RevisionPlan()
+        let mine = lessons.filter { $0.committeeID == committeeID && committeeID != nil && $0.counts }
+        plan.learned = learnedRevision()
         let k = speed ?? plan.learned ?? 0.5
         for s in subjects {
             let l = mine.filter { $0.subjectID == s.id }

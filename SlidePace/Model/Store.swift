@@ -612,9 +612,10 @@ final class Store: ObservableObject {
             guard pages >= 3 else { return nil }
             return paged.reduce(0) { $0 + $1.1 } / Double(pages)
         }
-        let shares = StudySession.withWords(sessions).filter { $0.subjectID == subjectID }.flatMap(\.shares)
-        if let file, !file.isEmpty, let r = rate(shares.filter { $0.name == file }) { return r }
-        return rate(shares)
+        // the second time goes faster: it says nothing about what is new, unless there is nothing else
+        let l = StudySession.withWords(sessions).filter { $0.subjectID == subjectID }, first = l.filter { !$0.isAgain }.flatMap(\.shares)
+        if let file, !file.isEmpty, let r = rate(first.filter { $0.name == file }) { return r }
+        return rate(first) ?? rate(l.flatMap(\.shares))
     }
 
     /// Who gives each lecture, by the timetables of every committee so far.
@@ -632,7 +633,7 @@ final class Store: ObservableObject {
 
     /// How long several files will take, each at its own pace.
     func estimate(parts: [StudyPart], subjectID: UUID) -> Double? {
-        let l = parts.compactMap { p in p.pages.flatMap { estimate(pages: $0, subjectID: subjectID, file: p.name) } }
+        let l = parts.compactMap { p in p.pages.flatMap { estimate(pages: $0, subjectID: p.subject ?? subjectID, file: p.name) }.map { p.again ? $0 * revisionSpeed : $0 } }
         return l.isEmpty ? nil : l.reduce(0, +)
     }
 

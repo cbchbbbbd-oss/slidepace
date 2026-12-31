@@ -225,7 +225,7 @@ struct RootView: View {
             store.updateSubject(s)
         }
         var plan = p.pomodoro
-        if let short = LaunchOptions.countdownSeconds { plan?.focus = Double(short) }
+        if let short = LaunchOptions.countdownSeconds { plan?.focus = Double(short); plan?.legs = nil }
         if let short = LaunchOptions.restSeconds { plan?.rest = Double(short) }
         activeSession = SessionController(subject: s, fileName: p.file, mode: p.mode, pagesPlanned: p.pages, countdown: p.aim.map { max(1, Int($0.until.timeIntervalSinceNow)) } ?? p.minutes.map { LaunchOptions.countdownSeconds ?? $0 * 60 },
                                           parts: p.parts, ways: p.ways, pomodoro: plan, forecast: p.forecast, goesPast: p.forecast != nil && settings.paceGoesPast, aim: p.aim, store: store, settings: settings)

@@ -26,6 +26,8 @@ final class SessionEngine: ObservableObject {
 
     /// The roads the light goes along on the study page, or the constellations it lights, in their order (nil: the round clock).
     @Published var road: [String]?
+    /// How many stages of a long journey this round walks (0: by its length).
+    @Published var stages = 0
 
     /// It runs until an hour of the day and not for a length: the call to prayer. A stop does not move it.
     private(set) var aim: PrayerAim?
@@ -110,6 +112,7 @@ final class SessionEngine: ObservableObject {
         if s.paused == true { pausedAt = s.pausedAt; pausedFor = s.pausedFor }
         aim = s.aim
         road = s.road
+        stages = s.stages ?? 0
         expected = s.expected.map(Double.init)
         goesPast = s.goesPast ?? false
         if goesPast && s.activeSeconds >= Double(s.targetSeconds) {
@@ -443,7 +446,7 @@ final class SessionEngine: ObservableObject {
                      targetSeconds: Int(target), activeSeconds: activeSeconds, lapMarks: lapMarks, savedAt: time.now(),
                      mode: mode, pagesPlanned: pagesPlanned, committeeID: committeeID,
                      reachedTarget: reachedTarget.map { Int($0) }, paused: isPaused, method: StudyWay.text(ways), completedAt: completedAt,
-                     expected: expected.map { Int($0) }, goesPast: goesPast ? true : nil, pauses: pauses.isEmpty ? nil : pauses, pausedAt: pausedAt, pausedFor: pausedFor, aim: aim, road: road)
+                     expected: expected.map { Int($0) }, goesPast: goesPast ? true : nil, pauses: pauses.isEmpty ? nil : pauses, pausedAt: pausedAt, pausedFor: pausedFor, aim: aim, road: road, stages: stages > 0 ? stages : nil)
     }
 
     // MARK: Private

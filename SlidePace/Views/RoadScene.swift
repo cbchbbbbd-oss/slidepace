@@ -582,7 +582,7 @@ enum RoadPaint {
         return (r < 0 ? r + 1.06 : r) - 0.03
     }
 
-    private static func air(_ g: GraphicsContext, _ size: CGSize, _ kind: String, _ time: Double, _ k: Double) {
+    static func air(_ g: GraphicsContext, _ size: CGSize, _ kind: String, _ time: Double, _ k: Double) {
         guard let o = kinds[kind] else { return }
         let w = Double(size.width), h = Double(size.height), u = h / 900
         for p in flakes(kind, o.n) {

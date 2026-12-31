@@ -292,6 +292,8 @@ struct LiveSnapshot: Codable, Equatable {
     var aim: PrayerAim? = nil
     /// The roads the light goes along, in their order.
     var road: [String]? = nil
+    /// How many stages of a long journey this round walks.
+    var stages: Int? = nil
 
     func asSession() -> StudySession {
         let m = mode ?? .slides

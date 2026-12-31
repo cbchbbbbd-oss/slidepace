@@ -26,6 +26,7 @@ struct RoadSheet: View {
                     if look == .dial {
                         Text("The round clock, with your files beside it.").foregroundStyle(.secondary)
                     } else {
+                        TimerPlace()
                         said
                         anywhere
                         if look == .sky { sky } else { journeys }
@@ -96,6 +97,8 @@ struct RoadSheet: View {
     }
 
     @ViewBuilder private var journeys: some View {
+        // in the middle of a sitting of another kind a long journey cannot begin
+        if controller == nil || controller?.pomodoro?.road != nil {
         Text("Long journeys").font(.headline)
         LongOnes(picked: Roads.long(pick)?.id) { id in
             if controller != nil { take(id, .road); return }
@@ -103,6 +106,8 @@ struct RoadSheet: View {
             planning = true
         }
         Text("Six stages, one after the other, with a place to rest at the end of each. For days of five to ten hours.").font(.subheadline).foregroundStyle(.secondary)
+        NavigationLink { TripsPage() } label: { Label("Your journeys", systemImage: "flag.checkered").font(.subheadline.weight(.semibold)) }.accessibilityIdentifier("tripsOpen")
+        }
         Text("Short roads").font(.headline)
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 160), spacing: 14)], spacing: 16) {
             ForEach(Roads.roads) { r in card(r) }

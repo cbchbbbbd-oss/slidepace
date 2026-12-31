@@ -52,6 +52,22 @@ struct FileMark: Identifiable, Equatable {
     var left: Int?
     var lesson: UUID?
     var day: String?
+    /// Finished in the sitting that is still running.
+    var just = false
+    var id: String { name.lowercased() }
+}
+
+/// A finished lecture or file of a subject, ready to be gone through again.
+struct FinishedFile: Identifiable, Equatable {
+    var name: String
+    var at: Date?
+    var pages: Int?
+    var times = 0
+    var last: Date?
+    var seen: Date
+    /// In the committee that is on now.
+    var now = true
+    var just = false
     var id: String { name.lowercased() }
 }
 
@@ -142,8 +158,16 @@ extension Store {
             // what he said about a record later speaks only when it says that the file is finished
             if s.about != nil, !finished { continue }
             if finished || (pages.map { $0 > 0 && before >= $0 } ?? false) { m.done = true; m.at = s.endedAt }
+            else if s.isAgain { continue }
             break
         }
+        return m
+    }
+
+    /// What is known of a file at this moment, together with what was just finished in the sitting that still runs.
+    func fileMark(_ name: String, subjectID: UUID, finishedHere: [StudyPart], now: Date = Date()) -> FileMark {
+        var m = fileMark(name, subjectID: subjectID)
+        if !m.done, finishedHere.contains(where: { Self.same($0.name, name) }) { m.done = true; m.at = now; m.just = true }
         return m
     }
 
@@ -155,6 +179,49 @@ extension Store {
         return out.filter { !$0.done } + out.enumerated().filter { $0.element.done }.sorted { ($1.element.at ?? .distantPast, $0.offset) < ($0.element.at ?? .distantPast, $1.offset) }.map(\.element)
     }
 
+    /// How often a file was gone through again, and when last. A day counts once, however it was said.
+    func revisions(_ name: String, subjectID: UUID, calendar cal: Calendar = AppCalendar.current) -> (times: Int, at: Date?) {
+        let p = lectureOf(name, subjectID: subjectID), first = p?.doneAt
+        var l = p?.revisedAt ?? []
+        for s in sessions where s.subjectID == subjectID && s.isAgain && (first == nil || s.endedAt > first!) {
+            if s.parts.map({ $0.contains { Self.same($0.name, name) } }) ?? Self.same(s.fileName, name) { l.append(s.endedAt) }
+        }
+        return (Set(l.map { cal.startOfDay(for: $0) }).count, l.max())
+    }
+
+    /// Everything of a subject you have finished, in this committee and the ones before it: the one not seen for the longest time first.
+    func finishedOf(_ subjectID: UUID) -> [FinishedFile] {
+        var seen = Set<String>(), out: [FinishedFile] = []
+        func take(_ name: String, _ now: Bool) {
+            let k = name.lowercased()
+            guard !k.isEmpty, seen.insert(k).inserted else { return }
+            let m = fileMark(name, subjectID: subjectID)
+            guard m.done else { return }
+            let r = revisions(name, subjectID: subjectID)
+            out.append(FinishedFile(name: name, at: m.at, pages: m.pages, times: r.times, last: r.at, seen: max(m.at ?? .distantPast, r.at ?? .distantPast), now: now))
+        }
+        for p in plannedLessons(subjectID: subjectID, committeeID: currentCommitteeID) { take(p.name, true) }
+        let here = Set(sessions.filter { $0.subjectID == subjectID && !$0.isAgain && $0.committeeID == currentCommitteeID }.flatMap(\.fileNames).map { $0.lowercased() })
+        for n in recentFiles(for: subjectID, limit: 10_000) { take(n, here.contains(n.lowercased())) }
+        for p in lessons where p.subjectID == subjectID && p.counts { take(p.name, false) }
+        return out.enumerated().sorted { a, b in
+            a.element.now != b.element.now ? a.element.now : (a.element.seen, a.offset) < (b.element.seen, b.offset)
+        }.map(\.element)
+    }
+
+    /// Everything finished in a subject, up to this very minute.
+    func finishedOf(_ subjectID: UUID, finishedHere: [StudyPart], now: Date = Date()) -> [FinishedFile] {
+        let l = finishedOf(subjectID), have = Set(l.map { $0.name.lowercased() })
+        let extra = finishedHere.filter { !have.contains($0.name.lowercased()) }.map { p in
+            let m = fileMark(p.name, subjectID: subjectID, finishedHere: finishedHere, now: now)
+            return FinishedFile(name: p.name, at: now, pages: m.pages ?? p.pages, times: 0, last: nil, seen: now, now: true, just: true)
+        }
+        guard !extra.isEmpty else { return l }
+        return (l + extra).enumerated().sorted { a, b in
+            a.element.now != b.element.now ? a.element.now : (a.element.seen, a.offset) < (b.element.seen, b.offset)
+        }.map(\.element)
+    }
+
     // MARK: Slides of a file, once and for all
 
     /// How many slides the whole file has: what he said, or what his sessions show.
@@ -163,8 +230,21 @@ extension Store {
         let l = lessons.filter { $0.subjectID == subjectID && $0.counts && ($0.pages ?? 0) > 0 && Self.same($0.name, name) }
         if let n = (l.first { $0.committeeID == currentCommitteeID } ?? l.last)?.pages ?? filePages[subjectID.uuidString]?[name.lowercased()] ?? pagesSeen(name, subjectID: subjectID), n > 0 { return n }
         // finished, and only what was done of it is known: then that was all of it
-        if let q = lectureOf(name, subjectID: subjectID), q.isDone { let n = pagesDone(of: name, subjectID: subjectID); return n > 0 ? n : nil }
+        if let q = lectureOf(name, subjectID: subjectID), q.isDone {
+            let first = pagesDone(of: name, subjectID: subjectID, first: true)
+            if first > 0 { return first }
+            let n = pagesDone(of: name, subjectID: subjectID)
+            return n > 0 ? n : nil
+        }
         return nil
+    }
+
+    /// `first`: without what was only gone over again.
+    func pagesDone(of name: String, subjectID: UUID, first: Bool) -> Int {
+        sessions.filter { $0.subjectID == subjectID && $0.source != .forest && !(first && $0.isAgain) }.reduce(0) { sum, s in
+            if s.about != nil, let p = s.parts { return sum + p.filter { Self.same($0.name, name) }.reduce(0) { $0 + ($1.done ?? 0) } }
+            return s.parts == nil ? sum + (Self.same(s.fileName, name) ? s.pagesDone ?? 0 : 0) : sum + (s.share(of: name)?.pages ?? 0)
+        }
     }
 
     /// From his sessions. The second time a file was on, he may have written all its slides, or only those that were left.
@@ -202,6 +282,14 @@ extension Store {
     /// A file as it goes onto the clock: `pages` is what is left of it.
     func partFor(_ name: String, subjectID: UUID, pages: Int? = nil) -> StudyPart {
         StudyPart(name: name, pages: Self.left(pages ?? knownPages(name, subjectID: subjectID), before: pagesDone(of: name, subjectID: subjectID)))
+    }
+
+    /// A file as it goes onto the clock. What is finished already goes there as revision, whole and by itself.
+    func partOf(_ name: String, subjectID: UUID, pages: Int? = nil, finishedHere: [StudyPart] = []) -> StudyPart {
+        if fileMark(name, subjectID: subjectID, finishedHere: finishedHere).done {
+            return StudyPart(name: name, pages: pages ?? knownPages(name, subjectID: subjectID), again: true)
+        }
+        return partFor(name, subjectID: subjectID, pages: pages)
     }
 
     // MARK: Slides of a day

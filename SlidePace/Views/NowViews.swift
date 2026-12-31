@@ -46,9 +46,9 @@ struct NowBar: View {
 
     private func facts(_ p: StudyPart?) -> String {
         guard let p else { return Lang.t("The time goes to the subject alone") }
-        if p.finished { return Lang.line([Lang.t("Finished"), Fmt.duration(controller.secondsHere)]) }
+        if p.finished { return Lang.line([Lang.t(p.again ? "Revised" : "Finished"), Fmt.duration(controller.secondsHere)]) }
         let slides = p.pages.map { n in p.done.map { Lang.f("%@ of %@ slides", Fmt.num($0), Fmt.num(n)) } ?? Lang.f("%@ slides", Fmt.num(n)) }
-        return Lang.line([Lang.f("%@ on it", Fmt.clock(controller.secondsHere))] + (slides.map { [$0] } ?? []))
+        return Lang.line((p.again ? [Lang.t("Revision")] : []) + [Lang.f("%@ on it", Fmt.clock(controller.secondsHere))] + (slides.map { [$0] } ?? []))
     }
 
     private func button(_ title: LocalizedStringKey, _ symbol: String, strong: Bool, action: @escaping () -> Void) -> some View {
@@ -394,6 +394,13 @@ struct ParkSheet: View {
 
 // MARK: What comes next
 
+extension SessionController {
+    /// What you finished in this sitting and is not in your records yet: it is finished all the same.
+    func finishedHere(_ subject: UUID) -> [StudyPart] {
+        parts.filter { $0.finished && !$0.name.isEmpty && !$0.again && ($0.subject ?? engine.subject.id) == subject }
+    }
+}
+
 /// Choosing the next file while the clock goes on: what waits, what fits the time that is left, and every open lecture of every subject.
 struct NextSheet: View {
     @ObservedObject var controller: SessionController
@@ -407,6 +414,8 @@ struct NextSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.theme) private var theme
     @State private var subjectID: UUID
+    @State private var revising = false
+    @State private var picked: [StudyPart] = []
     @State private var typed = ""
     @State private var loose: Int?
     @State private var model: PaceModel
@@ -426,9 +435,10 @@ struct NextSheet: View {
         engine = controller.engine
         self.finished = finished
         self.onEnd = onEnd
+        let current = controller.current
         _subjectID = State(initialValue: controller.engine.subject.isGeneral ? Store.shared.activeSubjects.first?.id ?? controller.engine.subject.id : controller.engine.subject.id)
         _model = State(initialValue: Store.shared.paceModel)
-        _slides = State(initialValue: finished ? controller.wholeSlides : controller.current?.done)
+        _slides = State(initialValue: finished ? (current?.again == true ? current?.pages : controller.wholeSlides) : current?.done)
     }
 
     private var subject: Subject { store.subject(subjectID) ?? engine.subject }
@@ -441,19 +451,28 @@ struct NextSheet: View {
     }
     private func option(_ p: StudyPart, _ s: Subject) -> Option? {
         guard let n = p.pages, n > 0 else { return nil }
-        let per = exp(model.pace(subject: s.id, file: p.name, ways: Set(engine.ways.map(\.name)), fallback: Double(s.secondsPerSlide)).log)
+        let ways = Set(engine.ways.map(\.name)).union(p.again ? [StudySession.again] : [])
+        let per = exp(model.pace(subject: s.id, file: p.name, ways: ways, fallback: Double(s.secondsPerSlide)).log)
         return Option(part: p, subject: s, seconds: Double(n) * per)
     }
 
-    private func isOn(_ name: String, _ s: UUID) -> Bool { controller.current.map { $0.name.caseInsensitiveCompare(name) == .orderedSame && engine.subject.id == s } ?? false }
-    private func open(_ s: Subject) -> [Option] {
-        store.plannedLessons(subjectID: s.id, committeeID: store.currentCommitteeID).filter { !$0.isDone && !isOn($0.name, s.id) && !waits($0.name, s.id) }.map { option($0, s) }
+    private func isOn(_ name: String, _ s: UUID) -> Bool {
+        guard let c = controller.current, !c.finished, !c.again else { return false }
+        return Store.same(c.name, name) && (c.subject ?? engine.subject.id) == s
     }
-    private func waits(_ name: String, _ s: UUID) -> Bool { controller.queue.contains { $0.name.caseInsensitiveCompare(name) == .orderedSame && ($0.subject ?? engine.subject.id) == s } }
+    private func doneHere(_ name: String, _ s: UUID) -> Bool {
+        controller.finishedHere(s).contains { Store.same($0.name, name) }
+    }
+    private func open(_ s: Subject) -> [Option] {
+        store.plannedLessons(subjectID: s.id, committeeID: store.currentCommitteeID).filter { !$0.isDone && !doneHere($0.name, s.id) && !isOn($0.name, s.id) && !waits($0.name, s.id) }.map { option($0, s) }
+    }
+    private func waits(_ name: String, _ s: UUID) -> Bool {
+        controller.queue.contains { !$0.again && $0.name.caseInsensitiveCompare(name) == .orderedSame && ($0.subject ?? engine.subject.id) == s }
+    }
 
     /// What fills the time that is left best, without running over it. What is already due comes first.
     private var fitting: [Option] {
-        guard let left, left >= 300 else { return [] }
+        guard !revising, let left, left >= 300 else { return [] }
         let today = AppSettings.dayStamp()
         let due = Set(store.lessons.filter { ($0.day ?? "9") <= today && !$0.isDone && $0.counts }.map { "\($0.subjectID)\($0.name.lowercased())" })
         let l = store.activeSubjects.flatMap(open).filter { ($0.seconds ?? .infinity) <= left + 180 && ($0.seconds ?? 0) >= 240 }
@@ -469,10 +488,40 @@ struct NextSheet: View {
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         dismiss()
     }
+    private func goPicked() {
+        guard let first = picked.first else { return }
+        let firstSubject = first.subject.flatMap { store.subject($0) } ?? subject
+        for p in picked.dropFirst() {
+            let s = p.subject.flatMap { store.subject($0) } ?? subject
+            var q = p; q.subject = s.id; q.subjectName = s.name
+            if let i = controller.parts.firstIndex(where: { $0.id == q.id }) {
+                controller.parts[i].finished = false
+                if let n = q.pages { controller.parts[i].pages = n }
+            } else {
+                controller.parts.append(q)
+            }
+        }
+        go(first, firstSubject)
+    }
     /// Keeps what was written about the file that is on.
     private func tell() {
         guard let now = controller.current else { return }
-        if finished { if let slides, slides != controller.wholeSlides { controller.hadSlides(slides) } } else if slides != now.done { controller.say(done: slides, finished: false) }
+        if finished {
+            if now.again {
+                if let slides, slides > 0, slides != now.pages {
+                    let sub = now.subject ?? engine.subject.id
+                    if let i = controller.parts.firstIndex(where: { $0.id == now.id }) {
+                        controller.parts[i].pages = slides
+                        if controller.parts[i].finished { controller.parts[i].done = slides }
+                    }
+                    store.setPages(now.name, subjectID: sub, slides)
+                }
+            } else if let slides, slides != controller.wholeSlides {
+                controller.hadSlides(slides)
+            }
+        } else if slides != now.done {
+            controller.say(done: slides, finished: false)
+        }
     }
 
     var body: some View {
@@ -495,6 +544,23 @@ struct NextSheet: View {
                 .padding(24)
             }
             .scrollDismissesKeyboard(.interactively)
+            .safeAreaInset(edge: .bottom) {
+                if revising || !picked.isEmpty {
+                    let goTint = picked.first?.subject.flatMap { store.subject($0)?.color } ?? (revising ? theme.accent : subject.color)
+                    Button(action: goPicked) {
+                        Label(Lang.t("Go on with it"), systemImage: "arrow.forward")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity, minHeight: 34)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .tint(goTint)
+                    .disabled(picked.isEmpty)
+                    .accessibilityIdentifier("turnGo")
+                    .padding(20)
+                    .background(SheetFade())
+                }
+            }
             .navigationTitle(Text(finished ? "What's next?" : "Something else")).navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { tell(); dismiss() }.accessibilityIdentifier("nextClose") } }
         }
@@ -502,13 +568,16 @@ struct NextSheet: View {
 
     /// The file that is on: how it went, and its slides if you want to write them down.
     private func report(_ p: StudyPart) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        let reportText = finished
+            ? (p.again ? Lang.line([Lang.t("Revised"), Lang.f("%@ on it", Fmt.duration(controller.seconds(on: p)))]) : FinishLine.words(with(p), seconds: controller.seconds(on: p), usual: controller.pace(of: p)))
+            : Lang.f("%@ on it so far", Fmt.duration(controller.seconds(on: p)))
+        return VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 14) {
                 ArtIcon(name: finished ? "medal" : Art.subject(engine.subject), size: 44).frame(width: 60, height: 60)
                     .background(RoundedRectangle(cornerRadius: theme.pixel ? 0 : 17, style: .continuous).fill(engine.subject.color.opacity(0.18)))
                 VStack(alignment: .leading, spacing: 3) {
                     Text(verbatim: p.name).font(theme.titleFont(21)).lineLimit(2)
-                    Text(finished ? FinishLine.words(with(p), seconds: controller.seconds(on: p), usual: controller.pace(of: p)) : Lang.f("%@ on it so far", Fmt.duration(controller.seconds(on: p)))).font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    Text(reportText).font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("nextReport")
                 }
             }
@@ -538,17 +607,30 @@ struct NextSheet: View {
         }
     }
 
-    /// Every subject with its open lectures, and a field for anything else.
+    private func doneFiles(for s: Subject) -> [FileMark] {
+        let here = controller.finishedHere(s.id)
+        var seen = Set<String>(), out: [FileMark] = []
+        for f in store.filesFor(s.id) {
+            let m = f.done ? f : store.fileMark(f.name, subjectID: s.id, finishedHere: here)
+            if m.done, seen.insert(m.name.lowercased()).inserted { out.append(m) }
+        }
+        for p in here where seen.insert(p.name.lowercased()).inserted {
+            out.append(store.fileMark(p.name, subjectID: s.id, finishedHere: here))
+        }
+        return out.enumerated().sorted { ($1.element.at ?? .distantPast, $0.offset) < ($0.element.at ?? .distantPast, $1.offset) }.map(\.element)
+    }
+
+    /// Every subject with its open lectures, Revision beside them, and a field for anything else.
     private var everything: some View {
         let s = subject, list = open(s), few = 6
-        let others = store.filesFor(s.id).filter { f in !isOn(f.name, s.id) && !waits(f.name, s.id) && !list.contains { Store.same($0.part.name, f.name) } }
-        let recent = others.filter { !$0.done }.prefix(6), done = others.filter(\.done).prefix(10)
+        let recent = store.filesFor(s.id).filter { f in !f.done && !doneHere(f.name, s.id) && !isOn(f.name, s.id) && !waits(f.name, s.id) && !list.contains { Store.same($0.part.name, f.name) } }.prefix(6)
+        let done = doneFiles(for: s)
         return VStack(alignment: .leading, spacing: 12) {
-            Text("From any subject").font(.headline)
+            Text(revising ? "What do you want to go through again?" : "From any subject").font(.headline)
             FlowLayout(spacing: 8) {
                 ForEach(store.activeSubjects) { x in
-                    let on = x.id == subjectID
-                    Button { withAnimation(.snappy(duration: 0.2)) { subjectID = x.id; all = false } } label: {
+                    let on = !revising && x.id == subjectID
+                    Button { withAnimation(.snappy(duration: 0.2)) { revising = false; subjectID = x.id; all = false } } label: {
                         HStack(spacing: 7) {
                             ArtIcon(name: Art.subject(x), size: 24)
                             Text(verbatim: x.name).font(.system(size: 15, weight: on ? .semibold : .medium)).lineLimit(1)
@@ -559,37 +641,90 @@ struct NextSheet: View {
                     }
                     .buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : []).accessibilityIdentifier("nextSubject-\(x.name)")
                 }
+                Button { withAnimation(.snappy(duration: 0.2)) { revising = true } } label: {
+                    HStack(spacing: 7) {
+                        Image(systemName: "arrow.triangle.2.circlepath").font(.system(size: 14, weight: .semibold)).foregroundStyle(revising ? theme.accent : .secondary)
+                        Text("Revision").font(.system(size: 15, weight: revising ? .semibold : .medium)).lineLimit(1)
+                    }
+                    .padding(.leading, 12).padding(.trailing, 14).frame(height: 40)
+                    .background(Capsule().fill(revising ? theme.accent.opacity(0.24) : Color.primary.opacity(0.06)))
+                    .overlay(Capsule().strokeBorder(revising ? theme.accent : .clear, lineWidth: 1.5)).contentShape(Capsule())
+                }
+                .buttonStyle(.plain).accessibilityAddTraits(revising ? .isSelected : []).accessibilityIdentifier("turnRevision")
             }
-            HStack(spacing: 10) {
-                TextField("Another lecture or file", text: $typed).field().submitLabel(.go).onSubmit(goTyped).accessibilityIdentifier("nextField")
-                PagesField(pages: $loose, id: "nextPages")
-                Text("slides").font(.subheadline).foregroundStyle(.secondary)
-                if !typed.trimmed.isEmpty {
-                    Button(action: goTyped) { Text("Go").font(.headline).padding(.horizontal, 18).frame(height: 44).background(Capsule().fill(s.color)).foregroundStyle(.white) }
-                        .buttonStyle(.borderless).accessibilityIdentifier("nextGo")
+            if revising {
+                RevisionPicker(first: subjectID, parts: $picked, finishedHere: { controller.finishedHere($0) })
+            } else {
+                if !picked.isEmpty {
+                    RevisionCards(parts: $picked, defaultSubject: s.id, showSubject: true, finishedHere: { controller.finishedHere($0) })
+                }
+                HStack(spacing: 10) {
+                    TextField("Another lecture or file", text: $typed).field().submitLabel(.go).onSubmit(goTyped).accessibilityIdentifier("nextField")
+                    PagesField(pages: $loose, id: "nextPages")
+                    Text("slides").font(.subheadline).foregroundStyle(.secondary)
+                    if !typed.trimmed.isEmpty {
+                        Button(action: goTyped) { Text("Go").font(.headline).padding(.horizontal, 18).frame(height: 44).background(Capsule().fill(s.color)).foregroundStyle(.white) }
+                            .buttonStyle(.borderless).accessibilityIdentifier("nextGo")
+                    }
+                }
+                VStack(spacing: 8) { ForEach(all ? list : Array(list.prefix(few))) { row($0, prefix: "open") } }
+                if list.count > few {
+                    Button { withAnimation(.snappy(duration: 0.25)) { all.toggle() } } label: { Text(all ? Lang.t("Show less") : Lang.f("Show all %@", Fmt.num(list.count))).font(.subheadline.weight(.semibold)) }
+                        .buttonStyle(.borderless).tint(s.color).accessibilityIdentifier("nextAll")
+                }
+                if !recent.isEmpty {
+                    Text("Studied lately").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                    FlowLayout(spacing: 8) { ForEach(recent) { f in PickChip(title: f.name, symbol: "doc.text", on: false, tint: s.color) { go(store.partFor(f.name, subjectID: s.id), s) }.accessibilityIdentifier("nextRecent-\(f.name)") } }
+                }
+                if !done.isEmpty {
+                    HStack {
+                        Text(verbatim: Lang.f("Finished: %@", Fmt.num(done.count))).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                        Spacer()
+                        Button { withAnimation(.snappy(duration: 0.25)) { revising = true } } label: {
+                            Text("Go through one again").font(.subheadline.weight(.semibold))
+                        }
+                        .buttonStyle(.borderless)
+                        .tint(s.color)
+                        .accessibilityIdentifier("toRevision")
+                    }
+                    VStack(spacing: 6) {
+                        ForEach(done.prefix(10)) { f in finishedRow(f) }
+                    }
                 }
             }
-            VStack(spacing: 8) { ForEach(all ? list : Array(list.prefix(few))) { row($0, prefix: "open") } }
-            if list.count > few {
-                Button { withAnimation(.snappy(duration: 0.25)) { all.toggle() } } label: { Text(all ? Lang.t("Show less") : Lang.f("Show all %@", Fmt.num(list.count))).font(.subheadline.weight(.semibold)) }
-                    .buttonStyle(.borderless).tint(s.color).accessibilityIdentifier("nextAll")
-            }
-            if !recent.isEmpty {
-                Text("Studied lately").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
-                FlowLayout(spacing: 8) { ForEach(recent) { f in PickChip(title: f.name, symbol: "doc.text", on: false, tint: s.color) { go(store.partFor(f.name, subjectID: s.id), s) }.accessibilityIdentifier("nextRecent-\(f.name)") } }
-            }
-            if !done.isEmpty {
-                Text("Finished").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
-                FlowLayout(spacing: 8) { ForEach(done) { f in PickChip(title: f.name, symbol: "checkmark.circle.fill", on: false, tint: s.color, struck: true) { go(store.partFor(f.name, subjectID: s.id), s) }.accessibilityIdentifier("nextDone-\(f.name)") } }
-            }
         }
+    }
+
+    private func finishedRow(_ f: FileMark) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: "checkmark.circle.fill")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(Palette.under)
+            Text(verbatim: f.name)
+                .font(.system(size: 15, weight: .medium))
+                .strikethrough(true)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+            Spacer(minLength: 8)
+            Text(verbatim: RevisionPicker.finishedWord(just: f.just, at: f.at))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+        }
+        .padding(.horizontal, 13).padding(.vertical, 9)
+        .background(RoundedRectangle(cornerRadius: theme.pixel ? 0 : 12, style: .continuous).fill(Color.primary.opacity(0.04)))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("finished-\(f.name)")
     }
 
     private func goTyped() {
         let n = typed.trimmed
         guard !n.isEmpty else { return }
-        if let loose { store.setPages(n, subjectID: subject.id, loose) }
-        go(store.partFor(n, subjectID: subject.id, pages: loose), subject)
+        let matched = store.lectureLike(n, subjectID: subject.id).flatMap { $0.subjectID == subject.id ? $0 : nil }
+        let name = matched?.name ?? n
+        if let loose { store.setPages(name, subjectID: subject.id, loose) }
+        let p = store.partOf(name, subjectID: subject.id, pages: loose, finishedHere: controller.finishedHere(subject.id))
+        go(p, subject)
     }
 
     private func row(_ o: Option, prefix: String = "wait") -> some View {

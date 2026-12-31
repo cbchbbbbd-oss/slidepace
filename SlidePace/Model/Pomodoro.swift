@@ -12,8 +12,11 @@ struct Pomodoro: Codable, Equatable {
     /// Every so many rounds a longer break (nil: every break is the same).
     var longRest: Double? = nil
     var every: Int? = nil
-    /// A day on a long journey: which one (see Roads).
+    /// A day on a long journey: which one (see Roads), the seconds and stages of each round, and whether it begins from the first stage.
     var road: String? = nil
+    var legs: [Double]? = nil
+    var steps: [Int]? = nil
+    var anew: Bool? = nil
 
     static let rests = [5, 10, 15, 20, 30]
     static let restRange = 1...60
@@ -25,8 +28,23 @@ struct Pomodoro: Codable, Equatable {
 
     func isLast(_ round: Int) -> Bool { rounds > 0 && round >= rounds }
 
+    /// How long he studies in this round. Rounds of his own are all alike; on a long journey they follow the places where one can rest (`legs`).
+    func focus(of round: Int) -> Double {
+        guard let legs, legs.indices.contains(round - 1) else { return focus }
+        return legs[round - 1]
+    }
+
+    /// How many stages of the journey this round goes over: one, unless the plan says more.
+    func stages(of round: Int) -> Int {
+        guard let steps, steps.indices.contains(round - 1) else { return 1 }
+        return steps[round - 1]
+    }
+
+    /// Study time of all rounds together.
+    var study: Double? { rounds > 0 ? (1...rounds).reduce(0) { $0 + focus(of: $1) } : nil }
+
     /// Everything from the first minute to the last bell.
-    var whole: Double? { rounds > 0 ? focus * Double(rounds) + (1..<max(1, rounds)).reduce(0) { $0 + rest(after: $1) } : nil }
+    var whole: Double? { study.map { $0 + (1..<max(1, rounds)).reduce(0) { $0 + rest(after: $1) } } }
 
     func rest(after round: Int) -> Double {
         guard let every, let longRest, every > 1, longRest > 0, round % every == 0 else { return rest }
@@ -61,7 +79,7 @@ struct Pomodoro: Codable, Equatable {
                 let begins = goesOn && o < alone
                 out.append(Bell(date: o, kind: begins ? .study : .ready, round: r))
                 if !begins { break }
-                end = o.addingTimeInterval(focus)
+                end = o.addingTimeInterval(focus(of: r))
             } else { break }
         }
         return out

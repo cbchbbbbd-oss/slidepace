@@ -84,8 +84,13 @@ struct LongRoad: Identifiable {
     var id: String
     var en: String
     var ar: String
+    var unit = ""
+    var from = 0.0
+    var to = 0.0
     var stages: [Road]
     var name: String { Lang.isArabic ? ar : en }
+    /// How far he goes in an hour for a day of `hours` hours of study, rounded to 10.
+    func speed(_ hours: Int) -> Int { hours > 0 ? Int(((to - from) / Double(hours) / 10).rounded()) * 10 : 0 }
 }
 
 /// Where he is: the road he walks on now, the how manyth it is (from 0) of how many (nil: without an end), and how much of it is behind him.
@@ -134,8 +139,8 @@ enum Roads {
 
     /// One road up to an hour and a half; after that about one for every hour. Without an end, one for every hour.
     /// `all`: how long the whole way is, or nil when the clock has no end.
-    static func stage(_ l: [String], active: Double, all: Double?, complete: Bool) -> RoadStage {
-        let n: Int? = all.map { $0 <= 1.5 * hour ? 1 : Int(($0 / hour).rounded()) }
+    static func stage(_ l: [String], active: Double, all: Double?, complete: Bool, stages: Int = 0) -> RoadStage {
+        let n: Int? = all.map { stages > 0 ? stages : $0 <= 1.5 * hour ? 1 : Int(($0 / hour).rounded()) }
         var each = hour
         if let all, let n { each = max(1, all / Double(n)) }
         let a = max(0, active)
@@ -165,17 +170,37 @@ enum Roads {
         }
     }
 
+    /// The stages of a long journey in what a record says: `[("silk", 3, 1), …]`. A journey keeps to itself: what else stands there is left out.
+    static func stagesIn(_ text: String?) -> [(id: String, stage: Int, share: Double)] {
+        let l: [(id: String, stage: Int, share: Double)] = read(text).compactMap { w in
+            guard w.share > 0, let r = road(w.id), let long = r.long else { return nil }
+            return (id: long, stage: r.n, share: w.share)
+        }
+        guard let first = l.first?.id else { return [] }
+        return l.filter { $0.id == first }
+    }
+
     // MARK: A day on a long journey
 
-    /// Five hours, eight or ten, breaks and all; 0 goes on until he stops.
+    /// How a long journey is walked, in minutes for each of its six stages, and after which of them he rests.
+    /// The hours he picks are hours of study, and they are his speed on the map; 0 goes on until he stops.
+    private static let pace: [Int: (minutes: [Int], stops: [Int])] = [
+        5: ([45, 45, 45, 45, 60, 60], [2, 4, 5, 6]),
+        8: ([90, 90, 90, 90, 60, 60], [1, 2, 3, 4, 5, 6]),
+        10: ([100, 100, 100, 100, 100, 100], [1, 2, 3, 4, 5, 6]),
+    ]
     static let days = [5, 8, 10, 0]
-    static func dayPlan(_ hours: Int, _ id: String) -> Pomodoro {
-        switch hours {
-        case 5: return Pomodoro(focus: 90 * 60, rest: 15 * 60, rounds: 3, goesOn: true, road: id)
-        case 8: return Pomodoro(focus: 85 * 60, rest: 10 * 60, rounds: 5, goesOn: true, longRest: 25 * 60, every: 3, road: id)
-        case 10: return Pomodoro(focus: 90 * 60, rest: 10 * 60, rounds: 6, goesOn: true, longRest: 20 * 60, every: 3, road: id)
-        default: return Pomodoro(focus: 90 * 60, rest: 15 * 60, rounds: 0, goesOn: true, longRest: 30 * 60, every: 3, road: id)
+    /// `at`: how many stages already lie behind him. What is left of the way he walks at the same speed.
+    static func dayPlan(_ hours: Int, _ id: String, at: Int = 0, rest: Int = 10) -> Pomodoro {
+        guard let p = pace[hours] else { return Pomodoro(focus: 90 * 60, rest: Double(rest) * 60, rounds: 0, goesOn: true, road: id) }
+        var legs: [Double] = [], steps: [Int] = []
+        var from = ((at % p.minutes.count) + p.minutes.count) % p.minutes.count
+        for s in p.stops where s > from {
+            legs.append(Double(p.minutes[from..<s].reduce(0, +) * 60))
+            steps.append(s - from)
+            from = s
         }
+        return Pomodoro(focus: legs[0], rest: Double(rest) * 60, rounds: legs.count, goesOn: true, road: id, legs: legs, steps: steps)
     }
 
     // MARK: Where he has been
@@ -221,9 +246,9 @@ enum Roads {
     }
 
     /// The way for a session: the one he picked first, then those he has seen the least.
-    static func ways(_ look: StudyLook, startedAt: Date, pick: String, sessions: [StudySession]) -> [String] {
+    static func ways(_ look: StudyLook, startedAt: Date, pick: String, anew: Bool = false, sessions: [StudySession]) -> [String] {
         if look == .road, let j = long(pick) {
-            let at = longAt(j.id, sessions).stage
+            let at = anew ? 0 : longAt(j.id, sessions).stage
             return j.stages.indices.map { j.stages[(at + $0) % j.stages.count].id }
         }
         let l = look == .sky ? skies : roads, t = travels(sessions), seed = Int(startedAt.timeIntervalSince1970.rounded(.down))
@@ -312,7 +337,7 @@ enum Roads {
             r.walk = w.walk ?? false
             return r
         }
-        return LongRoad(id: id, en: w.en ?? "", ar: w.ar ?? "", stages: stages)
+        return LongRoad(id: id, en: w.en ?? "", ar: w.ar ?? "", unit: w.unit ?? "", from: from, to: to, stages: stages)
     }
 
     /// How far two stars stand from each other.
@@ -360,7 +385,7 @@ extension SessionEngine {
         return estimate.flatMap { $0 > 0 ? $0 : nil }
     }
     /// Where he is on his way.
-    var way: RoadStage { Roads.stage(road ?? [], active: activeSeconds, all: wayLength, complete: isComplete) }
+    var way: RoadStage { Roads.stage(road ?? [], active: activeSeconds, all: wayLength, complete: isComplete, stages: stages) }
 }
 
 /// What was counted from the history, until there is more of it.
@@ -397,5 +422,5 @@ extension Store {
         return l
     }
 
-    func ways(_ look: StudyLook, startedAt: Date, pick: String = "") -> [String] { Roads.ways(look, startedAt: startedAt, pick: pick, sessions: sessions) }
+    func ways(_ look: StudyLook, startedAt: Date, pick: String = "", anew: Bool = false) -> [String] { Roads.ways(look, startedAt: startedAt, pick: pick, anew: anew, sessions: sessions) }
 }

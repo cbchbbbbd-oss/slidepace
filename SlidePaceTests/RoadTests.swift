@@ -31,7 +31,7 @@ final class RoadTests: XCTestCase {
         XCTAssertEqual(Roads.skies.count, 20)
         XCTAssertEqual(Roads.longs.map(\.id), ["silk", "river", "summit", "ocean", "express"])
         XCTAssertEqual(Roads.longs[0].stages.map(\.id), ["silk.1", "silk.2", "silk.3", "silk.4", "silk.5", "silk.6"])
-        XCTAssertEqual(Roads.longs[0].stages.map(\.pic), ["fjord", "canyon", "steppe", "dunes", "sakura", "delta"])
+        XCTAssertEqual(Roads.longs[0].stages.map(\.pic), ["silk1", "silk2", "silk3", "silk4", "silk5", "silk6"])
         XCTAssertEqual(Roads.longs[0].stages.map { Int($0.to.rounded()) }, [1067, 2133, 3200, 4267, 5333, 6400])
         XCTAssertEqual(Roads.road("silk.2")?.camp?.en, "Mesa Spring")
         for r in Roads.roads { XCTAssertNotNil(Roads.url(r.pic, "webp"), r.id); XCTAssertNotNil(Roads.url(r.pic + "-small", "webp"), r.id) }
@@ -120,13 +120,27 @@ final class RoadTests: XCTestCase {
 
     // MARK: Long journeys
 
+    /// Hours, the stage he starts from, and what the laptop gives for it (dayPlan in windows/src/model/roads.js).
     func testADayOnALongJourney() {
-        for h in [5, 8, 10] { XCTAssertEqual(Roads.dayPlan(h, "silk").whole, Double(h) * 3600, "\(h) hours, breaks and all") }
-        XCTAssertEqual(Roads.dayPlan(5, "silk"), Pomodoro(focus: 5400, rest: 900, rounds: 3, road: "silk"))
-        XCTAssertEqual(Roads.dayPlan(8, "silk"), Pomodoro(focus: 5100, rest: 600, rounds: 5, longRest: 1500, every: 3, road: "silk"))
-        XCTAssertEqual(Roads.dayPlan(10, "silk"), Pomodoro(focus: 5400, rest: 600, rounds: 6, longRest: 1200, every: 3, road: "silk"))
-        XCTAssertNil(Roads.dayPlan(0, "silk").whole)
-        XCTAssertEqual(Roads.dayPlan(0, "silk"), Pomodoro(focus: 5400, rest: 900, rounds: 0, longRest: 1800, every: 3, road: "silk"))
+        func day(_ h: Int, _ at: Int) -> Pomodoro { Roads.dayPlan(h, "silk", at: at) }
+        func plan(_ focus: Double, _ legs: [Double], _ steps: [Int]) -> Pomodoro { Pomodoro(focus: focus, rest: 600, rounds: legs.count, goesOn: true, road: "silk", legs: legs, steps: steps) }
+        XCTAssertEqual(day(5, 0), plan(5400, [5400, 5400, 3600, 3600], [2, 2, 1, 1]))
+        XCTAssertEqual(day(5, 2), plan(5400, [5400, 3600, 3600], [2, 1, 1]))
+        XCTAssertEqual(day(8, 0), plan(5400, [5400, 5400, 5400, 5400, 3600, 3600], [1, 1, 1, 1, 1, 1]))
+        XCTAssertEqual(day(8, 2), plan(5400, [5400, 5400, 3600, 3600], [1, 1, 1, 1]))
+        XCTAssertEqual(day(10, 0), plan(6000, [6000, 6000, 6000, 6000, 6000, 6000], [1, 1, 1, 1, 1, 1]))
+        XCTAssertEqual(day(10, 2), plan(6000, [6000, 6000, 6000, 6000], [1, 1, 1, 1]))
+        for at in [0, 2] { XCTAssertEqual(day(0, at), Pomodoro(focus: 5400, rest: 600, rounds: 0, goesOn: true, road: "silk")) }
+        for h in [5, 8, 10] { XCTAssertEqual(day(h, 0).study, Double(h) * 3600, "\(h) hours of study") }
+        XCTAssertEqual(day(5, 0).whole, 5 * 3600 + 3 * 600)
+        XCTAssertNil(day(0, 0).whole)
+    }
+
+    func testAnOldPlanStillReads() throws {
+        let old = try JSONDecoder().decode(Pomodoro.self, from: Data(#"{"focus":1500,"rest":300,"rounds":4,"goesOn":true,"road":"silk"}"#.utf8))
+        XCTAssertEqual(old.focus(of: 3), 1500)
+        XCTAssertEqual(old.stages(of: 3), 1)
+        XCTAssertEqual(old.study, 6000)
     }
 
     func testOnFromTheLastCamp() {
@@ -147,12 +161,13 @@ final class RoadTests: XCTestCase {
         let c = SessionController(subject: subject, mode: .countdown, pomodoro: Roads.dayPlan(5, "summit"), store: store, settings: settings, sound: SoundPlayer(), time: t, startTimer: false)
         c.pave()
         XCTAssertEqual(c.engine.road?.first, "summit.1")
+        XCTAssertEqual(c.engine.stages, 2, "two stages before the first rest")
         t.advance(5401); c.tick()
-        XCTAssertEqual(c.rest?.length, 900)
-        t.advance(900); c.tick()
+        XCTAssertEqual(c.rest?.length, 600)
+        t.advance(600); c.tick()
         XCTAssertEqual(c.round, 2)
-        XCTAssertEqual(store.sessions.first?.road, "summit.1:1")
-        XCTAssertEqual(c.engine.road?.first, "summit.2")
+        XCTAssertEqual(store.sessions.first?.road, "summit.1:1,summit.2:1")
+        XCTAssertEqual(c.engine.road?.first, "summit.3")
         c.pave(.dial, pick: "")
         XCTAssertNil(c.engine.road)
         XCTAssertNil(c.pomodoro?.road)
