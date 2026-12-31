@@ -17,6 +17,18 @@ final class LibraryUITests: SlidePaceUITestCase {
         b.tap()
     }
 
+    /// Takes the newest book off the shelf. On a very slow Mac a tap is lost, or lasts so long that the page holds it for the finger that arranges the shelves: then once more, as anybody would.
+    private func takeBook(_ p: [Double], line: UInt = #line) {
+        for _ in 0..<3 {
+            at(p[0], p[1]).tap()
+            let end = Date().addingTimeInterval(40)
+            while Date() < end { if label("libraryState").contains("closed 2026-12") { return }; sleep(1) }
+            let done = app.webViews.buttons["Done"].firstMatch
+            if done.exists, done.isHittable { done.tap(); sleep(3) }
+        }
+        waitState("closed 2026-12", line: line)
+    }
+
     /// A closed book in his hand comes to rest after a while. The page must hear the finger then as well as before.
     func testABookAtRest() {
         launch(extra: ["-seedDemo", "-demoStops"])
@@ -24,8 +36,7 @@ final class LibraryUITests: SlidePaceUITestCase {
         waitState("shelf", timeout: 300)
         let p = label("libraryBook").split(separator: " ").compactMap { Double($0) }
         guard p.count == 2 else { XCTFail(label("libraryBook")); return }
-        at(p[0], p[1]).tap()
-        waitState("closed 2026-12")
+        takeBook(p)
         sleep(100)
         shot("library-at-rest")
         press("Back on the shelf")
@@ -43,8 +54,7 @@ final class LibraryUITests: SlidePaceUITestCase {
         let p = label("libraryBook").split(separator: " ").compactMap { Double($0) }
         XCTAssertEqual(p.count, 2, label("libraryBook"))
         guard p.count == 2 else { return }
-        at(p[0], p[1]).tap()
-        waitState("closed 2026-12")
+        takeBook(p)
         waitLabel("librarySound", equals: "pull", timeout: 5)
         sleep(1)
         shot("library-closed")

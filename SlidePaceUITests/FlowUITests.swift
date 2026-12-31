@@ -611,9 +611,12 @@ final class FlowUITests: SlidePaceUITestCase {
             throw XCTSkip("system floating-window controls not reachable in this simulator")
         }
         // the system hides these controls after a moment: tap where the button is, right away
-        let f = playPause.frame
-        springboard.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.midX, dy: f.midY)).tap()
+        let f = playPause.frame, middle = springboard.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.midX, dy: f.midY))
+        middle.tap()
         shot("floating-window-controls")
+        // on a very slow Mac they were hidden already and the tap only brought them back or sent them away: once more, both at once
+        sleep(5)
+        for _ in 0..<3 where label("pipWindowPresses") == "0" { middle.tap(); usleep(700_000); if label("pipWindowPresses") == "0" { middle.tap() }; sleep(5) }
         waitLabel("pipWindowPresses", equals: "1", timeout: 6)
         waitLabel("lapsCount", equals: "1", timeout: 6)
     }

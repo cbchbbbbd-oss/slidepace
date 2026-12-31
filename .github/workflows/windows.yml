@@ -44,7 +44,7 @@ jobs:
 
       - name: The model agrees with the iPad
         id: golden
-        run: '{ node test/ledger.mjs && node test/hard.mjs && node test/calm.mjs && node ../Realm/bench/gazette.mjs && node test/golden.mjs && node test/twin.mjs && node test/pairdice.mjs && node test/realmfile.mjs && (cd ../Realm/bench && mkdir -p out/sea && SAVE=out/sea QUIET=1 node seatest.mjs && node fuzz.mjs out/sea 2); } 2>&1 | tee "$OUT/logs/golden.log"; exit ${PIPESTATUS[0]}'
+        run: '{ node test/ledger.mjs && node test/hard.mjs && node test/calm.mjs && node ../Realm/bench/gazette.mjs && node ../Realm/bench/festival.mjs && node ../Realm/bench/lost.mjs && node test/golden.mjs && node test/twin.mjs && node test/pairdice.mjs && node test/realmfile.mjs && (cd ../Realm/bench && mkdir -p out/sea && SAVE=out/sea QUIET=1 node seatest.mjs && node fuzz.mjs out/sea 2); } 2>&1 | tee "$OUT/logs/golden.log"; exit ${PIPESTATUS[0]}'
 
       - name: The real page with the calls to prayer
         continue-on-error: true

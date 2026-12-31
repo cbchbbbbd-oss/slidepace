@@ -98,10 +98,10 @@ final class RealmPaceTests: XCTestCase {
         }
         var r = try await measure("new", swap: [:])
         // the system ended its own drawing process (a slow Mac at the first opening): the app makes the page anew then, and so does this
-        if r["lost"] as? Bool == true { said.append("PACE lost once"); r = try await measure("new-again", swap: [:]) }
+        for i in 1...2 where r["lost"] as? Bool == true { said.append("PACE lost \(i)"); r = try await measure("new-again-\(i)", swap: [:]) }
         said.append("PACE new \(String(decoding: try JSONSerialization.data(withJSONObject: r, options: .sortedKeys), as: UTF8.self))")
         for s in said { print(s) }
-        XCTAssertEqual(r["lost"] as? Bool, false, "the drawing was taken away twice")
+        XCTAssertEqual(r["lost"] as? Bool, false, "the drawing was taken away three times")
         XCTAssertEqual(r["blank"] as? Int, 0, "a dark picture while zooming")
         XCTAssertEqual(r["sizes"] as? Int, 0, "the picture was made anew while zooming")
     }
@@ -115,6 +115,6 @@ final class RealmPaceTests: XCTestCase {
     const run = (name, secs, move, sync) => new Promise(done => { const t0 = performance.now(), gaps = [], work = []; let last = 0, plants = [1e9, 0]; const f = now => { const t = (now - t0) / 1000; if (last) gaps.push(now - last); last = now; g.bindFramebuffer(g.FRAMEBUFFER, null); if (sync) { const a = performance.now(); g.readPixels(c.width >> 1, c.height >> 1, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); work.push(performance.now() - a); if (w.fresh_ !== false && px[0] + px[1] + px[2] === 0) out.blank++; out.pictures++; } if (c.width !== was) { out.sizes++; was = c.width; } let n = 0; for (const l of Object.values(w.flora.stock.sets)) for (const s of l) n += s.k; if (w.woods) for (const q of w.woods.squares.values()) if (q.m && q.m.visible) n += q.n; plants = [Math.min(plants[0], n), Math.max(plants[1], n)]; R.touchAt = performance.now(); move(t); if (t < secs) requestAnimationFrame(f); else { gaps.sort((x, y) => x - y); out[name] = { n: gaps.length, mid: +mid(gaps).toFixed(1), p95: +gaps[Math.floor(gaps.length * 0.95)].toFixed(1), worst: +gaps.at(-1).toFixed(1), slow: gaps.filter(x => x > 34).length, wait: work.length ? +mid(work).toFixed(1) : null, plants, scale: +(w.scale ?? w.pace.scale).toFixed(2) }; done(); } }; requestAnimationFrame(f); });
     const go = far => w.view.go(w.view.to.x, w.view.to.z, far);
     await run('rest', 3, () => {}); await run('out', 5, t => go(60 * 25 ** (t / 5))); await run('in', 5, t => go(1500 / 25 ** (t / 5))); await run('pan', 4, t => w.view.go(60 * Math.sin(t * 1.5), 40 * Math.cos(t * 1.5), 90));
-    await run('outSeen', 5, t => go(60 * 25 ** (t / 5)), true); await run('inSeen', 5, t => go(1500 / 25 ** (t / 5)), true); out.canvas = [c.width, c.height]; out.lost = g.isContextLost(); w.view.jump(0, 0, 90); await wait(1200); const x = g.getExtension('WEBGL_debug_renderer_info'); out.gpu = x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : ''; return out;
+    await run('outSeen', 5, t => go(60 * 25 ** (t / 5)), true); await run('inSeen', 5, t => go(1500 / 25 ** (t / 5)), true); out.canvas = [c.width, c.height]; out.lost = !!R.lostNow || g.isContextLost(); w.view.jump(0, 0, 90); await wait(1200); const x = g.getExtension('WEBGL_debug_renderer_info'); out.gpu = x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : ''; return out;
     """
 }

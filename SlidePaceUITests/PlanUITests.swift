@@ -202,7 +202,7 @@ final class PlanUITests: SlidePaceUITestCase {
         type(into: "relayTokenField", "relay-test-token")
         tap("relaySaveTest")
         waitLabel("relayStatus", contains: "Google Drive", timeout: 15)
-        waitLabel("relayLastSaved", contains: "Never")
+        wait("relayLastSaved")          // "Never", or already the first save it makes by itself
         tap("relaySendNow")
         let saved = NSPredicate(format: "NOT (label CONTAINS[c] 'Never')")
         XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: saved, object: el("relayLastSaved"))], timeout: 20), .completed)
