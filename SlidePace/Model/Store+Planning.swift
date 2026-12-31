@@ -257,7 +257,7 @@ extension Store {
     // MARK: Daily and weekly challenges
 
     func todaysChallenge(now: Date = Date()) -> DailyChallenge? {
-        dailyChallenges.first { $0.day == AppSettings.dayStamp(now) }
+        challenge(.day, now: now)
     }
 
     /// Picks unfinished lessons of the current committee that fit in `hours` (at least one).
@@ -279,15 +279,9 @@ extension Store {
             }
             if budget <= 0 || picked.count >= 4 { break }
         }
-        let cal = AppCalendar.current
-        let quests = Quest.pick(day: cal.ordinality(of: .day, in: .era, for: now) ?? 0, hour: cal.component(.hour, from: now), hours: hours, lessons: picked.count,
-                                subjects: activeSubjects.count, usesSlides: activeSubjects.contains { $0.preferredMode == .slides }, old: todaysChallenge(now: now)?.quests)
-        let c = DailyChallenge(day: day, lessonIDs: picked, hours: hours, createdAt: now, quests: quests)
-        dailyChallenges.removeAll { $0.day == day }
-        dailyChallenges.append(c)
-        if dailyChallenges.count > 400 { dailyChallenges.removeFirst(dailyChallenges.count - 400) }
-        save()
-        return c
+        let standing = dayStanding(now: now, hours: hours, lessons: picked.count)
+        let quests = Quest.pick(standing, lately: latelyAsked(now: now), old: todaysChallenge(now: now)?.quests)
+        return putChallenge(DailyChallenge(day: day, lessonIDs: picked, hours: hours, createdAt: now, quests: quests), now: now)
     }
 
     func isComplete(_ c: DailyChallenge, now: Date = Date()) -> Bool {
@@ -317,32 +311,6 @@ extension Store {
     }
 
     // MARK: The day's challenges
-
-    /// Where you stand, in the unit of the challenge's target.
-    func progress(_ q: Quest, in c: DailyChallenge, now: Date = Date()) -> Double {
-        let cal = AppCalendar.current, day = cal.dateInterval(of: .day, for: now)!
-        switch q.kind {
-        case .lessons:
-            let list = c.lessonIDs.compactMap { lesson($0) }.filter(\.counts)
-            return list.allSatisfy(\.isDone) ? Double(q.target) : Double(list.filter(\.isDone).count)
-        case .hours: return todayAwardSeconds(now: now) / 60
-        case .countdown:
-            return sessions.contains { day.contains($0.endedAt) && ($0.finishedLength ?? 0) >= q.target * 60 } ? Double(q.target) : 0
-        case .bells: return Double(Set(sessions.filter { $0.finishedCountdown && day.contains($0.endedAt) }.map { $0.sitting?.id ?? $0.id }).count)
-        case .subjects:
-            var by: [UUID: Double] = [:]
-            for s in sessions where s.countsForAwards && s.subjectID != Subject.generalID && day.contains(s.startedAt) { by[s.subjectID, default: 0] += s.activeSeconds }
-            return Double(by.values.filter { $0 >= 20 * 60 }.count)
-        case .early:
-            let morning = hourSeconds(matching: { $0.countsForAwards && $0.endedAt >= day.start && $0.startedAt < day.end })
-            return morning.reduce(0.0) { day.contains($1.key) && (5..<12).contains(cal.component(.hour, from: $1.key)) ? $0 + $1.value : $0 } / 60
-        case .slides: return Double(sessions(in: day).filter(\.countsForAwards).reduce(0) { $0 + $1.slides })
-        }
-    }
-
-    func isDone(_ q: Quest, in c: DailyChallenge, now: Date = Date()) -> Bool {
-        hasAchievement(q.recordKey, detail: c.day) || progress(q, in: c, now: now) >= Double(q.target)
-    }
 
     /// The last seven days: how much of each day's challenges was done, and whether the day was conquered.
     func questWeek(now: Date = Date()) -> [(day: Date, share: Double, conquered: Bool)] {
@@ -408,9 +376,9 @@ extension Store {
 
     func timesUnlocked(_ key: String) -> Int { achievements.filter { $0.key == key }.count }
 
-    private func unlock(_ key: String, detail: String = "", announce: Bool, into list: inout [UnlockedAchievement]) {
+    private func unlock(_ key: String, detail: String = "", date: Date = Date(), announce: Bool, into list: inout [UnlockedAchievement]) {
         if Store.repeatable.contains(key) || key.hasPrefix(Quest.prefix) ? hasAchievement(key, detail: detail) : hasAchievement(key) { return }
-        let a = UnlockedAchievement(key: key, date: Date(), detail: detail)
+        let a = UnlockedAchievement(key: key, date: date, detail: detail)
         achievements.append(a)
         list.append(a)
         if announce { celebrations.append(a) }
@@ -473,12 +441,15 @@ extension Store {
             for q in quests where progress(q, in: ch, now: now) >= Double(q.target) {
                 // these two are already celebrated by the award above
                 let told = q.kind == .lessons || (q.kind == .hours && ch.lessonIDs.isEmpty)
-                unlock(q.recordKey, detail: ch.day, announce: announce && !told, into: &new)
+                unlock(q.recordKey, detail: ch.day, date: now, announce: announce && !told, into: &new)
             }
             if quests.allSatisfy({ hasAchievement($0.recordKey, detail: ch.day) }) { unlock("quest-day", detail: ch.day, announce: announce, into: &new) }
             if timesUnlocked("quest-day") >= 7 { unlock("quest-7", announce: announce, into: &new) }
         }
-        let goal = Double(AppSettings.shared.weeklyGoalHours) * 3600
+        spansWon(now: now) { key, detail in
+            unlock(key, detail: detail, date: now, announce: announce, into: &new)
+        }
+        let goal = weekGoal(now: now) * 3600
         if goal > 0, weekAwardSeconds(now: now) >= goal, let week = cal.dateInterval(of: .weekOfYear, for: now) {
             unlock("weekly-challenge", detail: AppSettings.dayStamp(week.start), announce: announce, into: &new)
         }
@@ -513,7 +484,7 @@ extension Store {
         }
         t += "Hours I can study today: \(String(format: "%.1f", availableToday))\n"
         t += "Average per day (last 14 days): \(Store.hrs(dailyPace(subjectID: nil, now: now)))\n"
-        t += "This week so far: \(Store.hrs(weekSeconds(now: now))) (goal \(AppSettings.shared.weeklyGoalHours)h)\n"
+        t += "This week so far: \(Store.hrs(weekSeconds(now: now))) (goal \(Int(weekGoal(now: now)))h)\n"
         t += "Current streak: \(streak(rule: AppSettings.shared.streakRule, now: now)) days\n"
         let hours = bestHours().map { String(format: "%02d:00", $0.hour) }.joined(separator: ", ")
         if !hours.isEmpty { t += "I usually study best at: \(hours)\n" }

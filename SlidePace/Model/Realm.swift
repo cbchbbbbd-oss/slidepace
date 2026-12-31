@@ -26,6 +26,8 @@ struct RealmDay: Codable, Equatable {
     var k = 0
     /// The tasks of the day: done, and all of them.
     var q: [Int]? = nil
+    /// Weekly tasks, weeks won against last year, months won against last year.
+    var z: [Int]? = nil
     /// There are lectures on that day.
     var u: Int? = nil
     /// "exam"
@@ -126,13 +128,18 @@ extension Store {
         for s in mine { for p in s.parts ?? [] where p.finished { file(s.endedAt, s.subjectID, p.name) } }
 
         for a in achievements { on(a.date) { o in
+            if a.key.hasPrefix("quest:week-") || a.key.hasPrefix("quest:month-") {
+                var z = o.day.z ?? [0, 0, 0]
+                z[a.key == "quest:week-self" ? 1 : a.key == "quest:month-self" ? 2 : 0] += 1
+                o.day.z = z
+            }
             switch a.key {
             case "weekly-challenge": o.day.w += 1
             case "committee-done": o.day.c += 1
             default: if !Self.paidOtherwise.contains(a.key), !a.key.hasPrefix(Quest.prefix) { o.day.a = min(5, o.day.a + 1) }
             }
         } }
-        for c in dailyChallenges {
+        for c in dailyChallenges where c.span == .day {
             guard let d = AppSettings.date(from: c.day) else { continue }
             if let l = c.quests, !l.isEmpty {
                 let done = l.filter { c.day == stamp ? isDone($0, in: c, now: now) : hasAchievement($0.recordKey, detail: c.day) }.count

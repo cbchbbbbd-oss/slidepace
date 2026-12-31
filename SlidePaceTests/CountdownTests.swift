@@ -317,7 +317,7 @@ final class CountdownTests: XCTestCase {
         store.makeDailyChallenge(hours: 5, defaultHours: 3)
         settings.dailyGoalHours = 5
         for (width, name) in [(308.0, "narrow"), (468, "window"), (587, "portrait"), (882, "landscape")] {
-            let view = VStack(spacing: 20) { DayClock(width: width); ChallengesPanel(onStartLesson: { _ in }).frame(width: min(width, 430)) }
+            let view = VStack(spacing: 20) { DayClock(width: width); ChallengesPanel(onStartLesson: { _ in }, onStart: { _ in }).frame(width: min(width, 430)) }
                 .environmentObject(store!).environmentObject(settings!).environment(\.theme, settings.theme)
                 .frame(width: width).padding(16).background(Color(uiColor: .systemGroupedBackground))
             let r = ImageRenderer(content: view); r.scale = 2
@@ -357,17 +357,17 @@ final class CountdownTests: XCTestCase {
 
     func testTheSameDayAlwaysGivesTheSameChallenges() {
         for day in 0..<21 {
-            let a = Quest.pick(day: day, hour: 8, hours: 6, lessons: 3, subjects: 4, usesSlides: true)
-            XCTAssertEqual(a, Quest.pick(day: day, hour: 8, hours: 6, lessons: 3, subjects: 4, usesSlides: true))
-            XCTAssertEqual(a.count, 4)
-            XCTAssertEqual(Set(a.map(\.id)).count, 4)
+            let c = Quest.Standing(day: day, hour: 8, hours: 6, subjects: 4, pages: 40, lessons: 3)
+            let a = Quest.pick(c)
+            XCTAssertEqual(a, Quest.pick(c))
+            XCTAssertEqual(a.count, 5)
+            XCTAssertEqual(Set(a.map(\.id)).count, 5)
             // later in the day, with other hours, those already handed out stay
-            let b = Quest.pick(day: day, hour: 20, hours: 2, lessons: 1, subjects: 4, usesSlides: true, old: a)
-            XCTAssertEqual(b.first { $0.kind == .countdown }, a.first { $0.kind == .countdown })
-            XCTAssertEqual(b.last, a.last)
+            let b = Quest.pick(.init(day: day, hour: 20, hours: 2, subjects: 4, pages: 40, lessons: 1), old: a)
+            XCTAssertEqual(b.dropFirst(2), a.dropFirst(2))
             XCTAssertEqual(b.first { $0.kind == .hours }?.target, 120)
         }
-        XCTAssertFalse(Quest.pick(day: 2, hour: 15, hours: 3, lessons: 0, subjects: 0, usesSlides: false).contains { [.early, .lessons, .subjects, .slides].contains($0.kind) })
+        XCTAssertFalse(Quest.pick(.init(day: 2, hour: 15, hours: 3, subjects: 0)).contains { [.early, .lessons, .subjects, .slides].contains($0.kind) })
     }
 
     func testWinningEveryChallengeGivesTheCrown() throws {
@@ -408,7 +408,7 @@ final class CountdownTests: XCTestCase {
                                       laps: Array(repeating: 30, count: 20), targetSeconds: 60))
         for q in [Quest(.hours, 60), Quest(.countdown, 25), Quest(.bells, 2), Quest(.subjects, 2), Quest(.early, 30), Quest(.slides, 20), Quest(.lessons, 1)] {
             XCTAssertGreaterThanOrEqual(store.progress(q, in: c, now: morning.addingTimeInterval(7200)), Double(q.target), q.id)
-            XCTAssertFalse(q.title.isEmpty); XCTAssertFalse(q.detail.isEmpty)
+            XCTAssertFalse(q.title(in: store, challenge: c).isEmpty); XCTAssertFalse(q.detail.isEmpty)
             XCTAssertNotNil(Art.image(q.image, pixel: false), q.image)
         }
         XCTAssertLessThan(store.progress(Quest(.subjects, 3), in: c), 3)

@@ -19,17 +19,35 @@ function sheet(nx, ny) {
   return g;
 }
 
+/** What drifts down over the pages of the month that is read, the same for every sheet: the painted leaves or flakes, the time, and how they fall (how much they tumble, how fast, how far they sway). */
+export const FALL = { leaves: { value: null }, tick: { value: 0 }, amount: { value: 0 }, way: { value: new THREE.Vector3(1, 1, 1) } };
+
 /** Paper in lamplight: the light falls from the upper left, the fold lies in the shade, and a sheet held against the lamp glows. */
 export function paper({ back = false } = {}) {
   return new THREE.ShaderMaterial({
     side: back ? THREE.BackSide : THREE.FrontSide,
-    uniforms: { map: { value: null }, has: { value: 0 }, tone: { value: new THREE.Color('#f8efde') }, grain: { value: null }, side: { value: 1 }, flip: { value: 0 }, swap: { value: 0 }, fold: { value: 1 }, lift: { value: 0 }, shadeAt: { value: 9 }, shade: { value: 0 }, warm: { value: 1 }, dim: { value: 1 } },
+    uniforms: { map: { value: null }, has: { value: 0 }, tone: { value: new THREE.Color('#f8efde') }, grain: { value: null }, side: { value: 1 }, flip: { value: 0 }, swap: { value: 0 }, fold: { value: 1 }, lift: { value: 0 }, shadeAt: { value: 9 }, shade: { value: 0 }, warm: { value: 1 }, dim: { value: 1 }, leaves: FALL.leaves, tick: FALL.tick, amount: FALL.amount, way: FALL.way, falls: { value: 0 }, half_: { value: 0 } },
     vertexShader: `varying vec2 vUv; varying vec3 vN; varying float vX; void main(){ vUv=uv; vN=normalize(mat3(modelMatrix)*normal); vX=position.x; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
     fragmentShader: `
       uniform sampler2D map, grain; uniform float has, side, flip, swap, fold, lift, shadeAt, shade, warm, dim; uniform vec3 tone; varying vec2 vUv; varying vec3 vN; varying float vX;
+      uniform sampler2D leaves; uniform float tick, amount, falls, half_; uniform vec3 way;
+      // printed like the pictures, under the words: over both pages, from one to the other, and fainter where there is something to read
+      vec3 drift(vec3 c, vec2 q){
+        vec2 p = vec2(q.x + half_, q.y * 1.3333), gx = dFdx(p), gy = dFdy(p); float read = smoothstep(.05, .13, q.x) * smoothstep(.96, .88, q.x) * smoothstep(.06, .12, q.y) * smoothstep(.95, .88, q.y), k = falls * amount * mix(.95, .5, read);
+        for (int i = 0; i < 15; i++) {
+          float f = float(i); vec4 h = fract(sin(vec4(f * 12.9 + 1.3, f * 78.2 + 2.7, f * 37.7 + 4.1, f * 93.9 + .6)) * 43758.5453);
+          float run = h.y + f / 15. + tick * way.y * (.017 + .012 * h.x), n = floor(run), y = 1.50 - (run - n) * 1.68, size = .078 + .062 * h.w;
+          float x = fract(h.z + n * .618) * 2. + way.z * .075 * sin(tick * (.32 + .3 * h.w) + f * 2.4); vec2 d = p - vec2(x, y); if (dot(d, d) > size * size * .55) continue;
+          float a = h.x * 6.283 + tick * (h.w - .5) * .5 * way.x + .45 * way.z * sin(tick * (.32 + .3 * h.w) + f * 2.4 + 1.2), co = cos(a), si = sin(a); d = mat2(co, si, -si, co) * d / size; d.y /= mix(1., .42 + .58 * abs(cos(tick * (.35 + .3 * h.z) + f)), way.x); d += .5;
+          if (d.x < 0. || d.y < 0. || d.x > 1. || d.y > 1.) continue; float cell = mod(f * 4. + n * 5., 9.);
+          vec4 t = texture2DGradEXT(leaves, (vec2(mod(cell, 3.), floor(cell / 3. + .01)) + d) / 3., gx / size / 3., gy / size / 3.); c *= mix(vec3(1.), t.rgb, t.a * k);
+        }
+        return c;
+      }
       void main(){
         vec2 q = vec2(flip > .5 ? 1. - vUv.x : vUv.x, vUv.y);
         vec3 c = mix(tone, texture2D(map, q).rgb, has);
+        if (falls * amount > .003) c = drift(c, q);
         vec3 lin = c;
         lin *= mix(vec3(1.), texture2D(grain, vUv * vec2(1.17, 1.56)).rgb, .9);
         vec3 n = normalize(vN.z < 0. ? -vN : vN);
@@ -51,6 +69,9 @@ export function paper({ back = false } = {}) {
       }`,
   });
 }
+
+/** Whether something falls over this page, and whether it is the left or the right one. */
+const strewn = (u, t) => { u.falls.value = t?.userData.falls ? 1 : 0; u.half_.value = t?.userData.half ?? 0; };
 
 /** How one side of the open book rises from the fold: heights along the page, by arc length. `T`: thickness of the pile, `d`: 0 closed, 1 open. */
 function rest(T, d) {
@@ -119,7 +140,7 @@ export class Book3D {
   /** What is printed on the two pages that lie open. */
   /** Lets go of every page, before their pictures are given back. */
   blank() { for (const m of [this.pile.L.top, this.pile.R.top, ...[...this.pool, ...this.turns].flatMap(l => [l.a, l.b])]) { m.material.uniforms.map.value = null; m.material.uniforms.has.value = 0; } }
-  print(s, tex) { const u = this.pile[s].top.material.uniforms; u.map.value = tex; u.has.value = tex ? 1 : 0; }
+  print(s, tex) { const u = this.pile[s].top.material.uniforms; u.map.value = tex; u.has.value = tex ? 1 : 0; strewn(u, tex); }
 
   /** The book is gone for good. */
   dispose() { this.group.traverse(o => { if (!o.isMesh) return; o.geometry.dispose(); for (const m of [].concat(o.material)) { for (const k of ['map', 'metalnessMap']) if (m[k] && m[k].isCanvasTexture && m[k] !== this.grain) m[k].dispose(); if (m.isShaderMaterial || m.map) m.dispose(); } }); }
@@ -132,7 +153,7 @@ export class Book3D {
     l.live = true; l.group.visible = true; l.p = 0; l.corner = 0; l.bend = 0.8; this.turns.push(l); return l;
   }
   drop(l) { l.live = false; l.group.visible = false; l.a.material.uniforms.map.value = l.b.material.uniforms.map.value = null; this.turns.splice(this.turns.indexOf(l), 1); this.pool.push(l); }
-  face(l, front, back) { for (const [m, t] of [[l.a, front], [l.b, back]]) { const u = m.material.uniforms; u.map.value = t; u.has.value = t ? 1 : 0; } }
+  face(l, front, back) { for (const [m, t] of [[l.a, front], [l.b, back]]) { const u = m.material.uniforms; u.map.value = t; u.has.value = t ? 1 : 0; strewn(u, t); } }
 
   /** Bends a sheet: p 0 lies right, 1 lies left. `corner`: -1 taken at the foot, 1 at the head. */
   bend(l, p) {

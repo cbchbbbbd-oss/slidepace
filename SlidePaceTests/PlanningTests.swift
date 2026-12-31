@@ -282,7 +282,7 @@ final class PlanningTests: XCTestCase {
         store.updateSubject(renamed)
 
         let mine = AppSettings(defaults: UserDefaults(suiteName: "bk-\(UUID().uuidString)")!)
-        mine.themeID = "midnight-green"; mine.weeklyGoalHours = 42; mine.dailyGoalHours = 8; mine.webhookSecret = "do-not-copy"
+        mine.themeID = "midnight-green"; mine.weeklyGoalHours = 42; mine.dailyGoalHours = 8; mine.classDayHours = 4; mine.webhookSecret = "do-not-copy"
         let drive = DriveSync(defaults: UserDefaults(suiteName: "bk-\(UUID().uuidString)")!)
         drive.testFolder = folder
         await drive.sync(store: store, settings: mine)
@@ -314,6 +314,7 @@ final class PlanningTests: XCTestCase {
         XCTAssertEqual(newSettings.themeID, "midnight-green")
         XCTAssertEqual(newSettings.weeklyGoalHours, 42)
         XCTAssertEqual(newSettings.dailyGoalHours, 8)
+        XCTAssertEqual(newSettings.classDayHours, 4)
         XCTAssertEqual(newSettings.webhookSecret, "")
         XCTAssertEqual(drive2.lastRestore.lessons, 2)
         XCTAssertEqual(drive2.lastRestore.coffee, 2)

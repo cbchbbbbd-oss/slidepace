@@ -275,6 +275,7 @@ struct HomeView: View {
                                 }
                                 .fixedSize(horizontal: false, vertical: true)
                                 HeatCard(width: main, fills: true)
+                                YearAgoCard().fixedSize(horizontal: false, vertical: true)
                             }
                             VStack(spacing: 20) {
                                 challenges.fixedSize(horizontal: false, vertical: true)
@@ -292,6 +293,7 @@ struct HomeView: View {
                         weekly(fills: false)
                         CoffeeCard()
                         HeatCard(width: main)
+                        YearAgoCard()
                     }
                     LibraryCard(onRead: onRead)
                     links(wide: wide, width: geo.size.width - edge * 2)
@@ -319,6 +321,7 @@ struct HomeView: View {
         }
         .toolbar(.hidden, for: .navigationBar)
         .navigationTitle("SlidePace")
+        .onChange(of: store.readings.count) { _, _ in store.evaluateAchievements(announce: !store.quiet) }
         .sheet(item: $editor) { target in
             Group {
                 switch target {
@@ -359,7 +362,7 @@ struct HomeView: View {
         VStack(spacing: 0) {
             TodayGoals(onStart: onStart)
             Divider().padding(.leading, 20)
-            ChallengesPanel(onStartLesson: startLesson)
+            ChallengesPanel(onStartLesson: startLesson, onStart: onStart)
         }
         .background(CardBackground())
         LaterCard()
@@ -368,10 +371,10 @@ struct HomeView: View {
 
     @ViewBuilder private func weekly(fills: Bool) -> some View {
         if store.goalEvents.isEmpty {
-            WeeklyChallengeCard(fills: fills)
+            WeeklyChallengeCard(fills: fills, onStart: onStart)
         } else {
             VStack(spacing: 0) {
-                WeeklyChallengeCard(fills: fills)
+                WeeklyChallengeCard(fills: fills, onStart: onStart)
                 WeekGoals(onStart: onStart)
             }
             .background(CardBackground())

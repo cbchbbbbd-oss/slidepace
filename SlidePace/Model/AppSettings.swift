@@ -40,6 +40,7 @@ final class AppSettings: ObservableObject {
         static let language = "appLanguage"
         static let heatColor = "heatColor"
         static let dailyGoalHours = "dailyGoalHours"
+        static let classDayHours = "classDayHours"
         static let forestPush = "forestPush"
         static let forestAutoImport = "forestAutoImport"
         static let theme = "theme"
@@ -76,7 +77,7 @@ final class AppSettings: ObservableObject {
         static let calmSound = "calmSound"
         static let calmVolume = "calmVolume"
         static let all = [sound, repeatSeconds, autoFloat, sessionCard, bellBreaksThrough, countdownMinutes, pomodoroOn, restMinutes, longRestEvery, longRestMinutes, thoughtsDone, rounds, roundsGoOn, ownWays, sheetKind, paceGoesPast, askAfterMinutes, callBackMinutes, ownReasons, ownerName, reviewOn, reviewHour, readBooks, weekStart, quickMode, keepAwake, webhookURL, webhookSecret, autoSend,
-                          appearance, language, heatColor, dailyGoalHours, forestPush, forestAutoImport,
+                          appearance, language, heatColor, dailyGoalHours, classDayHours, forestPush, forestAutoImport,
                           theme, plannedHours, plannedHoursDay, weeklyGoalHours, lessonHours, contentURL,
                           worldOn, worldMotion, worldInSession, worldGrows, worldRests, artStyle, scheduleOn, realmNews, revisionSpeed, shelf,
                           streakKind, streakMinutes, streakSlides, streakRest, heatSpan, heatSubject, heatTint, heatPlace, heatFrom, heatTo, prayerOn, prayerEarly, foldSubjects, alarm, alarmVolume, calmSound, calmVolume]
@@ -142,6 +143,7 @@ final class AppSettings: ObservableObject {
         }
     }
     @Published var heatColorHex: String { didSet { defaults.set(heatColorHex, forKey: Key.heatColor) } }
+    @Published var classDayHours: Int { didSet { defaults.set(classDayHours, forKey: Key.classDayHours) } }
     @Published var dailyGoalHours: Int { didSet { defaults.set(dailyGoalHours, forKey: Key.dailyGoalHours) } }
     @Published var forestPush: Bool { didSet { defaults.set(forestPush, forKey: Key.forestPush) } }
     @Published var forestAutoImport: Bool { didSet { defaults.set(forestAutoImport, forKey: Key.forestAutoImport) } }
@@ -199,16 +201,22 @@ final class AppSettings: ObservableObject {
     /// Nobody has ever chosen this here: it is as it came.
     func isUntouched(_ key: String) -> Bool { defaults.object(forKey: key) == nil }
     /// Settings that came with version 5.4.
-    static let later = [Key.streakKind, Key.streakMinutes, Key.streakSlides, Key.streakRest, Key.longRestEvery, Key.longRestMinutes, Key.thoughtsDone, Key.heatSpan, Key.heatSubject, Key.heatTint, Key.heatPlace, Key.heatFrom, Key.heatTo, Key.prayerOn, Key.prayerEarly]
+    static let later = [Key.classDayHours, Key.streakKind, Key.streakMinutes, Key.streakSlides, Key.streakRest, Key.longRestEvery, Key.longRestMinutes, Key.thoughtsDone, Key.heatSpan, Key.heatSubject, Key.heatTint, Key.heatPlace, Key.heatFrom, Key.heatTo, Key.prayerOn, Key.prayerEarly]
     /// Hours to study this week (the weekly challenge).
     @Published var weeklyGoalHours: Int { didSet { defaults.set(weeklyGoalHours, forKey: Key.weeklyGoalHours) } }
     /// Hours a lesson / PDF takes before the app has learned your pace.
     @Published var defaultLessonHours: Double { didSet { defaults.set(defaultLessonHours, forKey: Key.lessonHours) } }
     /// Hours you can still study today (for the daily challenge). Resets every day.
-    @Published var plannedHoursToday: Double {
-        didSet {
-            defaults.set(plannedHoursToday, forKey: Key.plannedHours)
+    @Published private var plannedHours: Double?
+    var plannedOverride: Double? {
+        defaults.string(forKey: Key.plannedHoursDay) == AppSettings.dayStamp() ? plannedHours : nil
+    }
+    var plannedHoursToday: Double {
+        get { plannedOverride ?? Store.shared.leastHours(settings: self) }
+        set {
+            defaults.set(newValue, forKey: Key.plannedHours)
             defaults.set(AppSettings.dayStamp(), forKey: Key.plannedHoursDay)
+            plannedHours = newValue
         }
     }
 
@@ -247,6 +255,7 @@ final class AppSettings: ObservableObject {
         let lang = defaults.string(forKey: Key.language) ?? "en"
         language = lang
         heatColorHex = defaults.string(forKey: Key.heatColor) ?? Palette.heat[0]
+        classDayHours = defaults.object(forKey: Key.classDayHours) as? Int ?? 3
         dailyGoalHours = defaults.object(forKey: Key.dailyGoalHours) as? Int ?? 6
         forestPush = defaults.object(forKey: Key.forestPush) as? Bool ?? true
         forestAutoImport = defaults.object(forKey: Key.forestAutoImport) as? Bool ?? true
@@ -287,12 +296,7 @@ final class AppSettings: ObservableObject {
         alarmVolume = defaults.object(forKey: Key.alarmVolume) as? Int ?? 100
         calmSound = CalmNoise.Kind(rawValue: defaults.string(forKey: Key.calmSound) ?? "")
         calmVolume = defaults.object(forKey: Key.calmVolume) as? Int ?? 50
-        let goal = Double(defaults.object(forKey: Key.dailyGoalHours) as? Int ?? 6)
-        if defaults.string(forKey: Key.plannedHoursDay) == AppSettings.dayStamp() {
-            plannedHoursToday = defaults.object(forKey: Key.plannedHours) as? Double ?? goal
-        } else {
-            plannedHoursToday = goal
-        }
+        plannedHours = defaults.object(forKey: Key.plannedHours) as? Double
         if defaults === UserDefaults.standard { Lang.code = lang }
     }
 

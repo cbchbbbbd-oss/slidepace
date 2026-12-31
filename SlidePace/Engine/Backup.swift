@@ -104,7 +104,7 @@ extension AppSettings {
 
     /// What came with version 5.4 (in a dictionary of its own: one long one takes the compiler too much time).
     private var laterValues: [String: String] {
-        [Key.streakKind: streakKind.rawValue, Key.streakMinutes: String(streakMinutes), Key.streakSlides: String(streakSlides), Key.streakRest: streakRest,
+        [Key.classDayHours: String(classDayHours), Key.streakKind: streakKind.rawValue, Key.streakMinutes: String(streakMinutes), Key.streakSlides: String(streakSlides), Key.streakRest: streakRest,
          Key.longRestEvery: String(longRestEvery), Key.longRestMinutes: String(longRestMinutes), Key.thoughtsDone: thoughtsDone,
          Key.heatSpan: heatSpan.rawValue, Key.heatSubject: heatSubject, Key.heatTint: heatBySubject ? "subject" : "theme", Key.heatPlace: heatOutside ? "outside" : "inside", Key.heatFrom: heatFrom, Key.heatTo: heatTo,
          Key.prayerOn: prayerOn ? "1" : "0", Key.prayerEarly: String(prayerEarly), Key.alarm: alarm.rawValue, Key.alarmVolume: String(alarmVolume),
@@ -112,6 +112,7 @@ extension AppSettings {
     }
 
     private func applyLater(_ v: [String: String]) {
+        if let n = v[Key.classDayHours].flatMap(Int.init), (1...16).contains(n) { classDayHours = n }
         if let k = v[Key.streakKind].flatMap(StreakRule.Kind.init(rawValue:)) { streakKind = k }
         if let n = v[Key.streakMinutes].flatMap(Int.init), n > 0 { streakMinutes = n }
         if let n = v[Key.streakSlides].flatMap(Int.init), n > 0 { streakSlides = n }
@@ -253,9 +254,13 @@ extension Store {
             appendLines(newAch.map { LedgerLine(achievement: $0) })
             r.achievements = newAch.count
         }
-        let days = Set(dailyChallenges.map(\.day))
-        dailyChallenges.append(contentsOf: b.dailyChallenges.filter { !days.contains($0.day) })
-        dailyChallenges.sort { $0.day < $1.day }
+        var challenges: [String: DailyChallenge] = [:]
+        for c in dailyChallenges + b.dailyChallenges {
+            if let old = challenges[c.day], old.createdAt >= c.createdAt { continue }
+            challenges[c.day] = c
+        }
+        dailyChallenges = challenges.values.sorted { $0.day < $1.day }
+        trimChallenges()
         let before = sessions.count, notesBefore = notes.count
         addSessions(b.sessions)
         addNotes(b.notes)

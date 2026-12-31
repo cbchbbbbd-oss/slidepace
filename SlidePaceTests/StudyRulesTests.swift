@@ -251,8 +251,9 @@ final class StudyRulesTests: XCTestCase {
     func testANewSettingNobodyTouchedDoesNotWinOverTheLaptop() throws {
         let d = UserDefaults(suiteName: "rules-\(UUID().uuidString)")!, s = AppSettings(defaults: d), relay = RelaySync(defaults: d, keychainPrefix: "test-\(UUID().uuidString)-")
         // an older version has heard the words, and could do nothing with them
-        _ = relay.twin.absorb(["settings": ["streakMinutes": TwinWord(1_798_000_000_000, .text("90")), "heatSpan": TwinWord(1_798_000_000_000, .text("month"))], "pages:" + subject.id.uuidString: ["shock": TwinWord(1_798_000_000_000, .number(23))]], Twin.Side(state: { ["settings": [:]] }, apply: { _, _ in [] }))
+        _ = relay.twin.absorb(["settings": ["classDayHours": TwinWord(1_798_000_000_000, .text("4")), "streakMinutes": TwinWord(1_798_000_000_000, .text("90")), "heatSpan": TwinWord(1_798_000_000_000, .text("month"))], "pages:" + subject.id.uuidString: ["shock": TwinWord(1_798_000_000_000, .number(23))]], Twin.Side(state: { ["settings": [:]] }, apply: { _, _ in [] }))
         _ = relay.words(store: store, settings: s)
+        XCTAssertEqual(s.classDayHours, 4)
         XCTAssertEqual(s.streakMinutes, 90)
         XCTAssertEqual(s.heatSpan, .month)
         XCTAssertEqual(store.knownPages("Shock", subjectID: subject.id), 23)

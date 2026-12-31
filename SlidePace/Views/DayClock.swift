@@ -313,17 +313,18 @@ struct DayClock: View {
 
     var body: some View {
         let shares = store.todayShares()
+        let goal = store.leastHours(settings: settings) * 3600
         let total = shares.reduce(0) { $0 + $1.seconds }
         VStack(alignment: .leading, spacing: 14) {
             Group {
                 if beside {
                     HStack(spacing: -dial * 0.5) {
-                        DayDial(shares: shares, goal: settings.dailyGoalSeconds, size: dial, shown: shown).zIndex(1)
+                        DayDial(shares: shares, goal: goal, size: dial, shown: shown).zIndex(1)
                         launcher.padding(.leading, dial * 0.5 + 26).padding([.trailing, .vertical], 22).background(CardBackground())
                     }
                 } else {
                     VStack(spacing: -dial * 0.30) {
-                        DayDial(shares: shares, goal: settings.dailyGoalSeconds, size: dial, shown: shown).zIndex(1)
+                        DayDial(shares: shares, goal: goal, size: dial, shown: shown).zIndex(1)
                         launcher.padding(.top, dial * 0.30 + 14).padding([.horizontal, .bottom], 20).background(CardBackground())
                     }
                 }

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Stage, ease } from './stage.js';
 import { hall, plainCase, Doors, DW, DH, LAYOUT } from './hall.js';
-import { Book3D, PW, PH, BOARD, smooth, byHand } from './book3d.js';
+import { Book3D, PW, PH, BOARD, smooth, byHand, FALL } from './book3d.js';
 import { CW, CH, front as drawFront, spine as drawSpine, back as drawBack, goldSeal } from './covers.js';
 import { edges, picture, cloth, walnut } from './stuff.js';
 import { shelfOf, bind } from './book.js';
@@ -60,7 +60,7 @@ class Pages {
   }
   put(i, c) {
     const m = this.made.get(i) || {}, calls = m.calls || [];
-    if (c && !this.gone) { const t = picture(c, { sharp: this.sharp }); t.onUpdate = () => { c.width = c.height = 0; t.onUpdate = null; t.source.data = { width: W * this.s, height: H * this.s }; }; m.tex = t; m.at = performance.now(); }
+    if (c && !this.gone) { const t = picture(c, { sharp: this.sharp }); t.onUpdate = () => { c.width = c.height = 0; t.onUpdate = null; t.source.data = { width: W * this.s, height: H * this.s }; }; const d = this.B.pages[i], e = this.B.pages[i - i % 2]; t.userData = { falls: !!d && !d.double && !e?.double && d.paper !== 'news', half: (i % 2 === 0) !== !!(this.B.rtl ?? this.B.words.ar) ? 0 : 1 }; m.tex = t; m.at = performance.now(); }
     m.calls = null; this.made.set(i, m); for (const f of calls) f(m.tex || null);
   }
   /** Lets go of pages that are far away. */
@@ -185,6 +185,12 @@ export class Library {
     if (this.b && (this.state === 'closed' || this.state === 'craft')) {
       const b = this.b, k = 1 - Math.exp(-dt * 6.5), t = b.turn; if (!this.held) { t.x += (0 - t.x) * k; t.y += ((t.rest || 0) - t.y) * k; } const w = this.calm ? 0 : Math.max(0, 1 - Math.max(0, this.quiet - 14) / 4); b.bob = Math.sin(this.clock * 1.25) * 0.022 * w; b.sway = Math.sin(this.clock * 0.8) * 0.055 * w; const lies = w === 0 && !this.held && Math.abs(t.x) + Math.abs(t.y - (t.rest || 0)) <= 1e-3, q = this.seat(), at = lies && [q.x, q.y, q.z, this.zoom, this.pan.x, this.pan.y, this.eye.x, this.eye.y, this.eye.z, b.pop, b.body.open].join(); if (!lies || b.lies !== at) this.pose(b); b.lies = at; busy = busy || !lies;
     }
+    // leaves in autumn, snow in winter, blossom in spring: they sink while the book lies open
+    const open = this.state === 'open' && FALL.leaves.value, want = open || (this.b && this.b.body.open > 0.5 && FALL.leaves.value) ? 1 : 0; if (Math.abs(want - FALL.amount.value) > 0.002) { FALL.amount.value += (want - FALL.amount.value) * (1 - Math.exp(-dt * 1.6)); busy = busy || want > 0; } if (want && !this.calm && !this.heavy) {
+      FALL.tick.value += dt; s.slow = !!open && !this.held && !s.moving.size && this.quiet > 1.2; busy = true;
+      // a machine that cannot keep up shows them lying still
+      const now = performance.now(); if (s.slow && this.drawn) { this.takes = (this.takes ?? 33) * 0.95 + Math.min(400, now - this.drawn) * 0.05; if (this.takes > 90) this.heavy = true; } this.drawn = s.slow ? now : 0;
+    } else s.slow = false;
     s.live = s.focus < 1; return busy;
   }
 
@@ -304,7 +310,12 @@ export class Library {
   /** Has the pictures of these two pages, and of their neighbours, drawn. */
   ready(b, k) {
     const p = b.pages, i = k * 2; p.ask(i, i + 1, i + 2, i + 3, i - 1, i - 2, i + 4, i + 5);
-    this.line(b);
+    this.line(b); this.strew(b);
+  }
+  /** What sinks over the pages of this month, and in which way: snow comes straight and slowly, leaves tumble, parasols sail. */
+  strew(b) {
+    const m = b.read ? 0 : +String(b.v.key).slice(5, 7); if (this.strewn === m) return; this.strewn = m; const old = FALL.leaves.value; FALL.leaves.value = null; FALL.amount.value = 0; if (old) old.dispose(); if (!m) return;
+    FALL.way.value.set(...({ 1: [0, 0.8, 0.7], 12: [0, 0.9, 0.7], 6: [0.25, 0.7, 1.9], 2: [0.9, 1, 1.2], 3: [1, 1, 1.3] }[m] ?? [1, 1.15, 1.2])); this.load(`falling/${String(m).padStart(2, '0')}.webp`).then(i => { if (this.strewn !== m || !i) return; FALL.leaves.value = picture(i); this.stage.wake(2); }, () => {});
   }
   /** The first page is pasted to the inside of the cover. */
   line(b) {

@@ -11,12 +11,17 @@ final class LaptopTests: XCTestCase {
         dir = FileManager.default.temporaryDirectory.appendingPathComponent("laptop-\(UUID().uuidString)")
         AppCalendar.weekStart = 2
         AppSettings.shared.dailyGoalHours = 6
+        AppSettings.shared.classDayHours = 3
         AppSettings.shared.weeklyGoalHours = 30
+        AppSettings.shared.defaultLessonHours = 2
     }
     override func tearDown() async throws { try? FileManager.default.removeItem(at: dir) }
 
     func testTheLaptopCountsTheSame() throws {
         try XCTSkipIf(TimeZone.current.secondsFromGMT() != 0, "the numbers were written down in London's time")
+        let language = Lang.code
+        Lang.code = "en"
+        defer { Lang.code = language }
         let all = try fixture(), want = try XCTUnwrap(all["expect"] as? [String: Any])
         let now = try XCTUnwrap(ISO8601DateFormatter().date(from: try XCTUnwrap(all["now"] as? String))), today = AppSettings.dayStamp(now)
         let store = Store(directory: dir)
@@ -67,8 +72,65 @@ final class LaptopTests: XCTestCase {
         let ch = store.makeDailyChallenge(hours: 6, defaultHours: 2, now: now), quests = ch.quests ?? []
         same("challenge.lectures", ch.lessonIDs.map { store.lesson($0)?.name ?? "?" }); same("challenge.quests", quests.flatMap { [$0.kind.rawValue, $0.target] as [Any] }); same("challenge.progress", quests.map { store.progress($0, in: ch, now: now) })
 
-        // files that are finished, the slides of a file and of a day, his own rule for the streak, the days of the heatmap, and the calls to prayer
         let S = try XCTUnwrap(all["backup"] as? [String: Any])["subjects"] as? [[String: Any]] ?? [], ids = S.compactMap { ($0["id"] as? String).flatMap(UUID.init(uuidString:)) }
+        // What a day, a week and a year ago ask of him.
+        func flat(_ list: [Quest]) -> [Any] {
+            list.flatMap { q -> [Any] in
+                let name = q.of.flatMap { store.subject($0)?.name } ?? ""
+                return [q.id, q.target, name, q.each ?? 0, q.at ?? 0]
+            }
+        }
+        let luck = (0..<24).map { Quest.luck(739970 + $0, $0 * 7) }
+        same("quests.luck", luck)
+        XCTAssertEqual(luck, try XCTUnwrap(want["quests.luck"] as? [NSNumber]).map(\.uint32Value))
+        let full = Quest.Standing(day: 0, hour: 8, hours: 6, subjects: 5, pages: 32.4, left: ids[1], asked: true, book: true, pile: 9, given: 2, lessons: 2, before: 240)
+        let short = Quest.Standing(day: 0, hour: 13, hours: 2, subjects: 1, pile: 1, before: 30)
+        var draws: [Any] = [], weeks: [Any] = []
+        for i in 0..<60 {
+            var day = i % 3 == 0 ? short : full
+            day.day = 739900 + i
+            draws += flat(Quest.pick(day, lately: i % 2 == 0 ? [] : [.bells, .evening, .pile]))
+            var week = full
+            week.hours = Double(5 + i); week.before = 700; week.day = 739900 + i * 7
+            weeks += flat(Quest.pickWeek(week, have: i % 2 == 0 ? [] : [Quest(.beatSelf, 1)], count: 5 + i % 6))
+        }
+        same("quests.days", draws)
+        same("quests.weeks", weeks)
+        let g = store.standing(now: now, hours: 6, span: 1), left = g.left.flatMap { store.subject($0)?.name } ?? ""
+        same("quests.standing", [g.day, g.hour, g.subjects, (g.pages * 1e6).rounded() / 1e6, left, g.asked, g.book, g.pile, g.given] as [Any])
+        same("quests.least", (0..<14).map { store.leastHours(at: now.addingTimeInterval(Double($0 - 9) * 86400)) })
+        same("quests.yearAgo", store.yearAgo(now: now).flatMap { [$0.span.rawValue, $0.from.timeIntervalSince1970, $0.then, $0.now, $0.taken, $0.won] as [Any] })
+
+        let counted: Set<Quest.Kind> = [.subjects, .sittings, .both, .bells, .days, .mornings, .evenings, .stretches, .wins, .finish, .pile, .same]
+        let kinds = Quest.Kind.allCases.filter { $0 != .lessons }.map { k in
+            Quest(k, counted.contains(k) ? 2 : 45, of: k == .subject ? ids[2] : nil,
+                  each: [.days, .subjects, .stretches].contains(k) ? 60 : nil, at: k == .half ? 16 : nil)
+        }
+        func sample(_ day: String) -> (progress: [Any], titles: [String]) {
+            let record = DailyChallenge(day: day, lessonIDs: [], hours: 6, createdAt: now, quests: kinds)
+            let progress = kinds.flatMap { [$0.id, (store.progress($0, in: record, now: now) * 1000).rounded() / 1000] as [Any] }
+            let titles = kinds.flatMap { [$0.title(in: store, challenge: record), $0.detail, $0.recordKey(in: record)] }
+            return (progress, titles)
+        }
+        let d = sample("2026-12-29"), week = sample("week:2026-12-28"), month = sample("month:2026-12-01")
+        same("quests.progress.2026-12-29", d.progress)
+        same("quests.titles.2026-12-29", d.titles)
+        same("quests.progress.week:2026-12-28", week.progress)
+        same("quests.titles.week:2026-12-28", week.titles)
+        same("quests.progress.month:2026-12-01", month.progress)
+        same("quests.titles.month:2026-12-01", month.titles)
+
+        let w = Store(directory: dir.appendingPathComponent("week"))
+        w.merge(try Store.decodeBackup(JSONSerialization.data(withJSONObject: try XCTUnwrap(all["backup"]))))
+        w.fixWeek(hours: 33, now: now)
+        w.oneMore(now: now)
+        for span in QuestSpan.allCases { w.takeOn(span, now: now) }
+        w.fixWeek(hours: 50, now: now)
+        let kept = w.dailyChallenges.sorted { $0.day < $1.day }.flatMap { c in ([c.day, c.hours] as [Any]) + flat(c.quests ?? []) }
+        same("quests.kept", kept)
+        same("quests.won", w.achievements.filter { $0.key.hasPrefix(Quest.prefix) }.map { $0.key + " " + $0.detail }.sorted())
+
+        // files that are finished, the slides of a file and of a day, his own rule for the streak, the days of the heatmap, and the calls to prayer
         store.setPages("Loose file", subjectID: ids[0], 23); store.setPages("Sepsis", subjectID: ids[2], 61); same("pages.loose", store.knownPages("loose FILE", subjectID: ids[0]))
         for s in store.subjects where want["marks." + s.name] != nil {
             same("marks." + s.name, store.filesFor(s.id).flatMap { [$0.name, $0.done, $0.pages ?? -1, $0.before, $0.left ?? -1, $0.at?.timeIntervalSince1970 ?? -1] as [Any] })

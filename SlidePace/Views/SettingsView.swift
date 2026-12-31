@@ -240,20 +240,28 @@ struct SettingsView: View {
     private var goalsSection: some View {
         Section {
             if shows("Daily goal") {
-                Stepper(value: $settings.dailyGoalHours, in: 1...14) {
-                    LabeledContent("Daily goal") { Text(Fmt.duration(settings.dailyGoalSeconds)).monospacedDigit().accessibilityIdentifier("goalValue") }
+                Stepper(value: $settings.dailyGoalHours, in: 1...16) {
+                    LabeledContent("A day without lectures") { Text(Fmt.duration(settings.dailyGoalSeconds)).monospacedDigit().accessibilityIdentifier("goalValue") }
                 }
                 .accessibilityIdentifier("goalStepper")
             }
+            if shows("Daily goal") {
+                Stepper(value: $settings.classDayHours, in: 1...16) {
+                    LabeledContent("A day with lectures") { Text(Fmt.duration(Double(settings.classDayHours) * 3600)).monospacedDigit() }
+                }
+                .accessibilityIdentifier("classDay")
+            }
             if shows("Weekly goal") {
-                Stepper(value: $settings.weeklyGoalHours, in: 1...100) {
-                    LabeledContent("Weekly goal") {
+                Stepper(value: $settings.weeklyGoalHours, in: 5...100, step: 5) {
+                    LabeledContent("Every week") {
                         Text(Fmt.duration(Double(settings.weeklyGoalHours) * 3600)).monospacedDigit().accessibilityIdentifier("weeklyGoalValue")
                     }
                 }
                 .accessibilityIdentifier("settingsWeeklyGoal")
             }
-        } header: { head(.goals, "Your goals").overPicture() }
+        } header: { head(.goals, "Study time").overPicture() } footer: {
+            Text("The least of a day. The timetable of the committee says which days have lectures. The hours of a week can be fixed on the first page.").overPicture()
+        }
     }
 
     private var heatmapSection: some View {

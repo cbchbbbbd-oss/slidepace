@@ -105,6 +105,7 @@ final class Store: ObservableObject {
     /// True while loading, so old history doesn't pop banners.
     var quiet = true
     private var bucketCache: (count: Int, hours: [Date: [UUID: Double]])?
+    var earnedCache: (count: Int, hours: [Date: Double])?
     var slidesCache: (count: Int, days: [Date: Int])?
     private var sittingsCache: (count: Int, list: [StudySession])?
     var realmIDs = Set<String>()
@@ -215,6 +216,7 @@ final class Store: ObservableObject {
             coffee = snap.coffee ?? []
             achievements = snap.achievements ?? []
             dailyChallenges = snap.dailyChallenges ?? []
+            trimChallenges()
             books = snap.books ?? []
             readings = snap.readings ?? []
             realm = snap.realm ?? []

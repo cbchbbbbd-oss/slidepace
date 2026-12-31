@@ -160,160 +160,195 @@ struct CommitteeBar: View {
 
 // MARK: Challenges
 
-/// The day's challenges, at the top of the home screen: a few things to win today, each with its own progress,
-/// and a crown for every day you win them all.
+private extension Store {
+    func questRows(_ c: DailyChallenge) -> [(q: Quest, value: Double, done: Bool)] {
+        (c.quests ?? []).map { q in
+            let v = progress(q, in: c)
+            return (q, v, v >= Double(q.target) || hasAchievement(q.recordKey(in: c), detail: c.firstDay))
+        }
+    }
+}
+
+private struct QuestHeading: View {
+    @Environment(\.theme) private var theme
+    let day: Bool
+    let done: Int
+    let total: Int
+    @Binding var folded: Bool
+
+    var body: some View {
+        Button {
+            withAnimation(.snappy(duration: 0.25)) { folded.toggle() }
+        } label: {
+            HStack(spacing: 8) {
+                Text(day ? "Daily challenges" : "Weekly challenges").font(theme.titleFont(17)).multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                if total > 0 {
+                    Text(done == total ? Lang.t("Done") : Lang.f("%@ of %@ done", Fmt.num(done), Fmt.num(total)))
+                        .font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                        .accessibilityIdentifier(day ? "questCount" : "weekCount")
+                }
+                Image(systemName: "chevron.down").font(.caption.bold()).foregroundStyle(.secondary)
+                    .rotationEffect(.degrees(folded ? 0 : 180))
+            }
+            .padding(.vertical, 14).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(day ? "foldQuests" : "foldWeek")
+    }
+}
+
+private struct QuestRow: View {
+    @EnvironmentObject private var store: Store
+    @Environment(\.theme) private var theme
+    let q: Quest
+    let challenge: DailyChallenge
+    let value: Double
+    let done: Bool
+    let onStart: (StartTarget) -> Void
+    var lessonsOpen = false
+    var toggle: (() -> Void)? = nil
+
+    private var standing: String {
+        if q.kind == .beatSelf { return Lang.f("%@ left", Fmt.duration(max(1, Double(q.target) - value) * 60)) }
+        if q.isTime { return Lang.f("%@ of %@", Fmt.duration(value * 60), Fmt.duration(Double(q.target) * 60)) }
+        return Lang.f("%@ of %@", Fmt.num(min(Int(value), q.target)), Fmt.num(q.target))
+    }
+
+    var body: some View {
+        let share = min(1, max(0, value / Double(max(1, q.target))))
+        let main = q.kind == .lessons || (q.kind == .hours && challenge.lessonIDs.isEmpty)
+        HStack(spacing: 10) {
+            if done {
+                Image(systemName: "checkmark.circle.fill").font(.system(size: 23)).foregroundStyle(Palette.under)
+                    .accessibilityLabel(Text("Done")).accessibilityIdentifier(main ? "challengeDone" : "questDone-\(q.id)")
+            } else {
+                ZStack {
+                    Circle().stroke(Color.primary.opacity(0.10), lineWidth: 2.5)
+                    Circle().trim(from: 0, to: share).stroke(theme.accent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round)).rotationEffect(.degrees(-90))
+                }
+                .frame(width: 23, height: 23).accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                Text(q.title(in: store, challenge: challenge)).font(theme.titleFont(16)).lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true).strikethrough(done, color: .secondary)
+                if !done {
+                    if q.kind == .beatSelf {
+                        Text(Lang.f("Against %@, you have %@", Fmt.duration(Double(q.target - 1) * 60), Fmt.duration(value * 60)))
+                            .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                        ProgressView(value: share).tint(theme.accent).accessibilityHidden(true)
+                    } else {
+                        Text(q.detail).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+            if !done {
+                if q.kind != .countdown {
+                    Text(standing).font(.caption.monospacedDigit()).foregroundStyle(.secondary).lineLimit(2).minimumScaleFactor(0.8)
+                }
+                action
+            }
+        }
+        .padding(.vertical, 10)
+        .animation(.snappy, value: share)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(q.recordKey(in: challenge).replacingOccurrences(of: ":", with: "-"))
+    }
+
+    @ViewBuilder private var action: some View {
+        switch q.kind {
+        case .lessons:
+            Button { toggle?() } label: { RoundIcon(symbol: lessonsOpen ? "chevron.up" : "chevron.down", size: 32) }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(Text(lessonsOpen ? "Hide the lectures" : "Show the lectures"))
+                .accessibilityIdentifier("questLessons")
+        case .wins, .pile, .same, .finish: EmptyView()
+        default:
+            Button(action: start) { RoundIcon(symbol: "play.fill", size: 32, fill: theme.accent, ink: theme.onAccent) }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(Text("Start studying"))
+                .accessibilityIdentifier("questStart-\(q.id)")
+        }
+    }
+
+    private func start() {
+        switch q.kind {
+        case .countdown, .stretch, .stretches:
+            QuickStart.shared.countdown(minutes: ((q.each ?? q.target) + 4) / 5 * 5)
+        case .read: LibraryBell.shared.open = ""
+        default:
+            let subject = q.of.flatMap { store.subject($0) } ?? store.generalSubject()
+            onStart(StartTarget(subject: subject))
+        }
+    }
+}
+
+/// The day's challenges and a crown for every day you win them all.
 struct ChallengesPanel: View {
     @EnvironmentObject private var store: Store
     @EnvironmentObject private var settings: AppSettings
     @Environment(\.theme) private var theme
     var onStartLesson: (PlannedLesson) -> Void
+    let onStart: (StartTarget) -> Void
+    @AppStorage("foldQuests") private var folded = false
     /// 0 = not decided yet, 1 = open, 2 = closed
     @AppStorage("challengeLessons") private var lessonsFold = 0
+    static let gold = Color(red: 0.93, green: 0.66, blue: 0.12)
 
     var body: some View {
-        let challenge = store.todaysChallenge()
-        let quests = challenge?.quests ?? []
-        // worked out once: where each challenge stands, and whether it is won
-        let standings = challenge.map { c in quests.map { q in (now: store.progress(q, in: c), won: store.hasAchievement(q.recordKey, detail: c.day)) } } ?? []
-        let done = zip(quests, standings).filter { $1.won || $1.now >= Double($0.target) }.count
+        let c = store.todaysChallenge()
+        let rows = c.map { store.questRows($0) } ?? []
         Card(padding: 0) {
             VStack(alignment: .leading, spacing: 0) {
-                header(done: done, of: quests.count)
-                if let c = challenge {
-                    ForEach(Array(zip(quests, standings)), id: \.0.id) { q, s in
-                        Divider().padding(.leading, 74).opacity(0.7)
-                        row(q, c, now: s.now, done: s.won || s.now >= Double(q.target))
-                        if q.kind == .lessons, lessonsOpen { lessons(c) }
+                QuestHeading(day: true, done: rows.filter(\.done).count, total: rows.count, folded: $folded)
+                    .padding(.horizontal, 20)
+                if !folded {
+                    if let c, !rows.isEmpty {
+                        ForEach(rows, id: \.q.id) { row in
+                            Divider().opacity(0.7)
+                            QuestRow(q: row.q, challenge: c, value: row.value, done: row.done, onStart: onStart, lessonsOpen: lessonsOpen) {
+                                withAnimation(.snappy(duration: 0.25)) { lessonsFold = lessonsOpen ? 2 : 1 }
+                            }
+                            .padding(.horizontal, 20)
+                            if row.q.kind == .lessons, !row.done, lessonsOpen { lessons(c) }
+                        }
+                    }
+                    Divider().opacity(0.7)
+                    hours
+                    if rows.isEmpty {
+                        Button("Give me today", action: make).buttonStyle(.bordered).frame(maxWidth: .infinity)
+                            .padding(.bottom, 12).accessibilityIdentifier("makeChallenge")
+                    } else {
+                        Divider().opacity(0.7)
+                        week
                     }
                 }
-                Divider().opacity(0.7)
-                hours
-                Divider().opacity(0.7)
-                week
             }
         }
         .onAppear { ensure() }
+        .onChange(of: AppSettings.dayStamp()) { _, _ in ensure() }
         .onChange(of: store.lessons.count) { _, _ in ensure() }
+        .onChange(of: store.sessions.isEmpty) { _, _ in ensure() }
         .onChange(of: store.currentCommitteeID) { _, _ in make() }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("dailyChallenge")
     }
 
-    // MARK: Pieces
-
-    private func header(done: Int, of all: Int) -> some View {
-        let won = all > 0 && done == all
-        return VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .center, spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Daily challenges").font(theme.titleFont(22)).lineLimit(1).fixedSize()
-                    Text(won ? Lang.t("The day is yours") : Lang.t("Win them all for today's crown"))
-                        .font(.subheadline).foregroundStyle(won ? Palette.under : .secondary).lineLimit(2).fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 6)
-                if won {
-                    Image(systemName: "crown.fill").font(.system(size: 30, weight: .bold)).foregroundStyle(Self.gold)
-                        .accessibilityLabel(Text("Day Conquered")).accessibilityIdentifier("dayWon")
-                } else {
-                    (Text(verbatim: "\(done)").font(theme.numberFont(36)) + Text(verbatim: "/\(all)").font(theme.numberFont(20)).foregroundStyle(.secondary))
-                        .environment(\.layoutDirection, .leftToRight)
-                        .accessibilityLabel(Text(verbatim: "\(done)/\(all)"))
-                        .accessibilityIdentifier("questCount")
-                }
-            }
-            HStack(spacing: 5) {
-                ForEach(0..<max(1, all), id: \.self) { i in
-                    bar.fill(i < done ? (won ? Self.gold : theme.accent) : Color.primary.opacity(0.12)).frame(height: 7)
-                }
-            }
-            .animation(.snappy, value: done)
-            .accessibilityHidden(true)
-        }
-        .padding(.horizontal, 20).padding(.top, 18).padding(.bottom, 14)
-    }
-
-    static let gold = Color(red: 0.93, green: 0.66, blue: 0.12)
-    private var bar: AnyShape { theme.pixel ? AnyShape(Rectangle()) : AnyShape(Capsule()) }
-
-    private func row(_ q: Quest, _ c: DailyChallenge, now: Double, done: Bool) -> some View {
-        let main = q.kind == .lessons || (q.kind == .hours && c.lessonIDs.isEmpty)
-        return HStack(spacing: 14) {
-            ArtIcon(name: q.image, size: 40).saturation(done ? 1 : 0.9)
-            VStack(alignment: .leading, spacing: 5) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(q.title).font(theme.titleFont(17)).lineLimit(2).fixedSize(horizontal: false, vertical: true).strikethrough(done, color: .secondary)
-                    Spacer(minLength: 4)
-                    // a countdown's length is already in its title
-                    if !done, q.kind != .countdown { Text(standing(q, now)).font(.subheadline.weight(.semibold).monospacedDigit()).foregroundStyle(.secondary).lineLimit(1).fixedSize() }
-                }
-                if done {
-                    Text("Done").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.under)
-                } else {
-                    Text(q.detail).font(.subheadline).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
-                    GeometryReader { g in
-                        ZStack(alignment: .leading) {
-                            bar.fill(Color.primary.opacity(0.10))
-                            bar.fill(theme.accent).frame(width: g.size.width * min(1, now / Double(max(1, q.target))))
-                        }
-                    }
-                    .frame(height: 5).accessibilityHidden(true)
-                }
-            }
-            if done {
-                Image(systemName: "checkmark.seal.fill").font(.system(size: 26, weight: .bold)).foregroundStyle(Palette.under)
-                    .frame(width: 38)
-                    .accessibilityLabel(Text("Done")).accessibilityIdentifier(main ? "challengeDone" : "questDone-\(q.kind.rawValue)")
-            } else {
-                action(q)
-            }
-        }
-        .padding(.leading, 20).padding(.trailing, 16).padding(.vertical, 12)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("quest-\(q.kind.rawValue)")
-    }
-
-    @ViewBuilder private func action(_ q: Quest) -> some View {
-        switch q.kind {
-        case .lessons:
-            Button { withAnimation(.snappy(duration: 0.25)) { lessonsFold = lessonsOpen ? 2 : 1 } } label: {
-                RoundIcon(symbol: lessonsOpen ? "chevron.up" : "chevron.down", size: 38)
-            }
-            .buttonStyle(.borderless)
-            .accessibilityLabel(Text(lessonsOpen ? "Hide the lectures" : "Show the lectures"))
-            .accessibilityIdentifier("questLessons")
-        case .countdown, .bells:
-            Button { QuickStart.shared.countdown(minutes: q.kind == .countdown ? q.target : settings.countdownMinutes) } label: {
-                RoundIcon(symbol: "play.fill", size: 38, fill: theme.accent, ink: theme.onAccent)
-            }
-            .buttonStyle(.borderless)
-            .accessibilityLabel(Text("Start"))
-            .accessibilityIdentifier("questStart-\(q.kind.rawValue)")
-        default:
-            Color.clear.frame(width: 0, height: 38)
-        }
-    }
-
-    /// "1h 20m / 6h", "1/4"
-    private func standing(_ q: Quest, _ now: Double) -> String {
-        switch q.kind {
-        case .hours, .early: return Fmt.duration(now * 60) + " / " + Fmt.duration(Double(q.target) * 60)
-        default: return "\(Int(now))/\(q.target)"
-        }
-    }
+    private var available: Double { settings.plannedOverride ?? store.leastHours(settings: settings) }
 
     private var hours: some View {
         HStack(spacing: 10) {
-            Text("Hours I have today").font(.subheadline).foregroundStyle(.secondary).lineLimit(2).minimumScaleFactor(0.8)
+            Text(store.todaysChallenge()?.quests?.isEmpty == false ? "Hours I have today" : "Say how many hours you have, and the day gets its challenges.").font(.subheadline).foregroundStyle(.secondary).lineLimit(2).minimumScaleFactor(0.8)
             Spacer(minLength: 4)
             Button { change(-0.5) } label: { stepIcon("minus") }.buttonStyle(.borderless)
-                .disabled(settings.plannedHoursToday <= 0.5)
+                .disabled(available <= 0.5)
                 .accessibilityLabel(Text("Fewer hours")).accessibilityIdentifier("hoursMinus")
-            Text(String(format: "%.1f", settings.plannedHoursToday) + Lang.t("unit.hours"))
+            Text(String(format: "%.1f", available) + Lang.t("unit.hours"))
                 .font(theme.numberFont(19)).frame(minWidth: 56)
                 .accessibilityIdentifier("hoursToday")
             Button { change(0.5) } label: { stepIcon("plus") }.buttonStyle(.borderless)
-                .disabled(settings.plannedHoursToday >= 16)
+                .disabled(available >= 16)
                 .accessibilityLabel(Text("More hours")).accessibilityIdentifier("hoursPlus")
         }
         .padding(.horizontal, 20).padding(.vertical, 10)
@@ -389,18 +424,19 @@ struct ChallengesPanel: View {
     /// Makes today's challenges, and remakes them when there were no lectures yet but the plan now has some.
     private func ensure() {
         let today = AppSettings.dayStamp()
-        let open = store.lessons.contains { $0.committeeID == store.currentCommitteeID && !$0.isDone && $0.counts && ($0.day ?? today) <= today }
-        if let c = store.todaysChallenge(), c.quests != nil, !(c.lessonIDs.isEmpty && open) { return }
+        guard !store.sessions.isEmpty || !store.lessons.isEmpty else { return }
+        let open = store.currentCommitteeID != nil && store.lessons.contains { $0.committeeID == store.currentCommitteeID && !$0.isDone && $0.counts && ($0.day ?? today) <= today }
+        if let c = store.todaysChallenge(), let quests = c.quests, !quests.isEmpty,
+           !(c.lessonIDs.isEmpty && open && !quests.contains { $0.kind == .lessons }) { return }
         make()
     }
 
     private func make() {
-        store.makeDailyChallenge(hours: settings.plannedHoursToday, defaultHours: settings.defaultLessonHours)
-        store.evaluateAchievements(announce: !store.quiet)
+        store.makeDailyChallenge(hours: available, defaultHours: settings.defaultLessonHours)
     }
 
     private func change(_ d: Double) {
-        settings.plannedHoursToday = min(16, max(0.5, settings.plannedHoursToday + d))
+        settings.plannedHoursToday = min(16, max(0.5, available + d))
         make()
     }
 
@@ -408,62 +444,128 @@ struct ChallengesPanel: View {
 }
 
 struct WeeklyChallengeCard: View {
-    /// Takes the height it is given, and shows the days of the week when there is room for them.
     var fills = false
+    let onStart: (StartTarget) -> Void
     @EnvironmentObject private var store: Store
     @EnvironmentObject private var settings: AppSettings
     @Environment(\.theme) private var theme
+    @State private var asked: Int?
+    @AppStorage("foldWeek") private var folded = false
 
     var body: some View {
-        let done = store.weekAwardSeconds()
-        let left = store.weekSeconds() - done
-        let goal = Double(max(1, settings.weeklyGoalHours)) * 3600
-        let p = min(1, done / goal)
-        let cal = AppCalendar.current
-        let week = cal.dateInterval(of: .weekOfYear, for: Date())!
-        let daysLeft = max(1, cal.dateComponents([.day], from: cal.startOfDay(for: Date()), to: week.end).day ?? 1)
+        let c = store.challenge(.week)
+        let fixed = (c?.hours ?? 0) > 0
+        let hours = fixed ? Int(c?.hours ?? 0) : asked ?? min(100, max(5, settings.weeklyGoalHours))
+        let label = Fmt.duration(Double(hours) * 3600)
         Card(fills: fills) {
-            VStack(spacing: 0) {
-            HStack(spacing: 18) {
-                ZStack {
-                    Circle().stroke(Color.primary.opacity(0.08), lineWidth: 10)
-                    Circle().trim(from: 0, to: p)
-                        .stroke(theme.accent, style: StrokeStyle(lineWidth: 10, lineCap: theme.pixel ? .butt : .round))
-                        .rotationEffect(.degrees(-90))
-                    ArtIcon(name: p >= 1 ? "tree" : "sprout", size: p >= 1 ? 50 : 22 + 22 * p)
+            VStack(alignment: .leading, spacing: 14) {
+                header(hours: hours, label: label, fixed: fixed)
+                if !fixed {
+                    Divider()
+                    choose(hours: hours, label: label)
                 }
-                .frame(width: 84, height: 84)
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack {
-                        Text("Weekly challenge").font(theme.titleFont(19)).lineLimit(1).minimumScaleFactor(0.7).layoutPriority(1)
-                        Spacer()
-                        Text(verbatim: "\(Int((p * 100).rounded()))%").font(theme.numberFont(18)).foregroundStyle(theme.accent)
-                            .accessibilityIdentifier("weekPercent")
-                    }
-                    Text(Lang.f("%@ of %@ this week", Fmt.duration(done), Fmt.duration(goal))).font(.subheadline)
-                        .accessibilityIdentifier("weekProgress")
-                    if done >= goal {
-                        Text("Week conquered. Anything more is a bonus.").font(.caption.weight(.semibold)).foregroundStyle(Palette.under)
-                    } else {
-                        Text(Lang.f("%@ a day to make it", Fmt.duration((goal - done) / Double(daysLeft))))
-                            .font(.caption).foregroundStyle(.secondary)
-                    }
-                    if left >= 60 {
-                        Text(Lang.f("%@ more from countdowns stopped early (time only)", Fmt.duration(left))).font(.caption).foregroundStyle(.secondary)
-                            .accessibilityIdentifier("weekLeftOut")
-                    }
-                    Stepper(value: $settings.weeklyGoalHours, in: 1...100) {
-                        Text(Lang.f("Goal: %@", Fmt.duration(goal))).font(.caption.weight(.semibold))
-                    }
-                    .accessibilityIdentifier("weeklyGoalStepper")
-                }
-            }
-            .fixedSize(horizontal: false, vertical: true)
+                challenges(c, month: store.challenge(.month))
             }
         }
-        .onChange(of: settings.weeklyGoalHours) { _, _ in store.evaluateAchievements(announce: true) }
+        .onChange(of: settings.weeklyGoalHours) { _, _ in
+            asked = nil
+            store.evaluateAchievements(announce: true)
+        }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("weeklyChallenge")
+    }
+
+    private func header(hours: Int, label: String, fixed: Bool) -> some View {
+        let done = store.weekAwardSeconds(), goal = Double(hours) * 3600
+        let share = min(1, done / goal)
+        let cal = AppCalendar.current, end = QuestSpan.week.range(at: Date()).end
+        let days = max(1, cal.dateComponents([.day], from: cal.startOfDay(for: Date()), to: end).day ?? 1)
+        let last = Heat.formatter("EEEE").string(from: cal.date(byAdding: .day, value: -1, to: end)!)
+        return HStack(spacing: 14) {
+            ZStack {
+                Circle().stroke(Color.primary.opacity(0.08), lineWidth: 7)
+                Circle().trim(from: 0, to: share)
+                    .stroke(theme.accent, style: StrokeStyle(lineWidth: 7, lineCap: theme.pixel ? .butt : .round))
+                    .rotationEffect(.degrees(-90))
+                Text(verbatim: "\(Int(share * 100))%").font(theme.numberFont(16)).accessibilityIdentifier("weekPercent")
+            }
+            .frame(width: 72, height: 72).animation(.snappy, value: share)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("This week's goals").font(theme.titleFont(19))
+                Text(Lang.f("%@ of %@ studied", Fmt.duration(done), Fmt.duration(goal))).font(.subheadline.monospacedDigit())
+                    .accessibilityIdentifier("weekProgress")
+                Text(done >= goal ? Lang.t("Done") : Lang.f("%@ a day to make it", Fmt.duration((goal - done) / Double(days))))
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            if fixed {
+                Label(label, systemImage: "lock.fill").font(.caption.bold().monospacedDigit())
+                    .padding(7).background(theme.accent.opacity(0.12), in: Capsule())
+                    .help(Lang.f("Fixed until %@", last))
+                    .accessibilityHint(Text(Lang.f("Fixed until %@", last))).accessibilityIdentifier("weekFixed")
+            }
+        }
+    }
+
+    private func choose(hours: Int, label: String) -> some View {
+        VStack(alignment: .leading, spacing: 11) {
+            Stepper {
+                HStack {
+                    Text("How many hours this week?")
+                    Spacer(minLength: 0)
+                    Text(label).font(theme.numberFont(17))
+                }
+            } onIncrement: {
+                asked = min(100, hours + 5)
+            } onDecrement: {
+                asked = max(5, hours - 5)
+            }
+            .accessibilityIdentifier("weeklyGoal")
+            Button {
+                withAnimation(.snappy) {
+                    settings.weeklyGoalHours = hours
+                    store.fixWeek(hours: Double(hours))
+                    asked = nil
+                }
+            } label: {
+                Text(Lang.f("Fix %@ for this week", label)).frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent).tint(theme.accent).accessibilityIdentifier("weekFix")
+            Text("It stands until the week is over, and brings the challenges that go with it.")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    @ViewBuilder private func challenges(_ c: DailyChallenge?, month: DailyChallenge?) -> some View {
+        let rows = c.map { store.questRows($0) } ?? []
+        let duel = month.flatMap { store.questRows($0).first { $0.q.kind == .beatSelf } }
+        if !rows.isEmpty || duel != nil {
+            VStack(alignment: .leading, spacing: 0) {
+                Divider()
+                QuestHeading(day: false, done: rows.filter(\.done).count, total: rows.count, folded: $folded)
+                if !folded {
+                    if let c {
+                        ForEach(rows, id: \.q.id) { row in
+                            Divider().opacity(0.7)
+                            QuestRow(q: row.q, challenge: c, value: row.value, done: row.done, onStart: onStart)
+                        }
+                    }
+                    if let month, let duel {
+                        Divider().opacity(0.7)
+                        QuestRow(q: duel.q, challenge: month, value: duel.value, done: duel.done, onStart: onStart)
+                    }
+                    if store.canAskMore() {
+                        Button {
+                            withAnimation(.snappy) { _ = store.oneMore() }
+                        } label: {
+                            Label("One more challenge", systemImage: "plus").frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered).tint(theme.accent).padding(.top, 8).accessibilityIdentifier("weekMore")
+                    }
+                }
+            }
+        }
     }
 }
 

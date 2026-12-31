@@ -9,7 +9,7 @@ extension AppSettings {
     var commonValues: [String: TwinValue] {
         let v = backupValues()
         var out = Dictionary(uniqueKeysWithValues: Self.common.map { ($0, v[$0].map { TwinValue.text($0) } ?? .none) })
-        out[Key.plannedHours] = .text("\(Self.dayStamp())|\(plannedHoursToday)")
+        out[Key.plannedHours] = plannedOverride.map { TwinValue.text("\(Self.dayStamp())|\($0)") } ?? TwinValue.none
         return out
     }
 
@@ -72,7 +72,7 @@ struct TwinHome {
         for (id, l) in store.filePages where !l.isEmpty { out["pages:" + id] = l.mapValues { .number(Double($0)) } }
         for (id, p) in settings.shelf { out["place:" + id] = ["v": .text(p.text)] }
         let recent = AppSettings.dayStamp(Date().addingTimeInterval(-2 * 86400))
-        for d in store.dailyChallenges where d.day >= recent { out["challenge:" + d.day] = ["v": TwinValue(json: dictionary(d))] }
+        for d in store.dailyChallenges where d.span != .day || d.day >= recent { out["challenge:" + d.day] = ["v": TwinValue(json: dictionary(d))] }
         for (name, mark) in pictures.marks { out["picture:" + name] = ["mark": .text(mark)] }
         return out
     }
@@ -131,6 +131,7 @@ extension Store {
     func adopt(_ d: DailyChallenge) {
         if let i = dailyChallenges.firstIndex(where: { $0.day == d.day }) { guard dailyChallenges[i] != d else { return }; dailyChallenges[i] = d } else { dailyChallenges.append(d) }
         dailyChallenges.sort { $0.day < $1.day }
+        trimChallenges()
         save()
     }
 }

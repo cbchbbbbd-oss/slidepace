@@ -137,10 +137,10 @@ export class Type {
    * Justified text in one or more columns, with a drop cap if wanted. `y` is the top. Returns the height.
    * `most`: no higher than this; whole sentences are left out at the end.
    */
-  columns(text, x, y, w, { f = 'text', s = 15, lead = 1.42, cols = 1, gap = 20, cap = false, most = 1e9, rule = true, c = this.ink, indent = 18, draw = true } = {}) {
+  columns(text, x, y, w, { f = 'text', s = 15, lead = 1.42, cols = 1, gap = 20, cap = false, capc = null, most = 1e9, rule = true, c = this.ink, indent = 18, draw = true } = {}) {
     const step = Math.round(s * (this.rtl ? lead * 1.1 : lead) * 2) / 2, cw = (w - gap * (cols - 1)) / cols, paras = String(text).split('\n').filter(q => q.trim());
     const first = cap && !this.rtl && /^[A-Za-z0-9“]/.test(paras[0]) ? paras[0][0] : null;
-    const capSize = step * 2.72, capWidth = first ? this.measure(first, 'head', capSize) + 7 : 0;
+    const capSize = (step * 2 + s * 0.66) / 0.708, capWidth = first ? this.measure(first, 'head', capSize) + 7 : 0;
     const body = first ? [paras[0].slice(1), ...paras.slice(1)] : paras;
     let set;
     for (;;) {
@@ -159,7 +159,7 @@ export class Type {
     }
     const per = Math.max(first ? 3 : 1, Math.ceil(set.length / cols)), tall = per * step;
     if (!draw) return tall;
-    if (first) this.line(first, x - 1, y + step * 2.5 + s * 0.34 - 0.5, { f: 'head', s: capSize, c });
+    if (first) this.line(first, x - 1, y + step * 2.5 + s * 0.34, { f: 'head', s: capSize, c: capc ?? c });
     set.forEach((l, i) => {
       const col = Math.floor(i / per), row = i % per;
       this.set(l, x + col * (cw + gap) + l.x, y + row * step + step * 0.5 + s * 0.34, f, s, c);

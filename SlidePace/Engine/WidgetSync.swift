@@ -52,9 +52,9 @@ enum WidgetSync {
         var s = WidgetBridge.Snapshot()
         s.updatedAt = now
         s.todaySeconds = store.todaySeconds(now: now)
-        s.goalSeconds = settings.dailyGoalSeconds
+        s.goalSeconds = store.leastHours(at: now, settings: settings) * 3600
         s.weekSeconds = store.weekSeconds(now: now)
-        s.weeklyGoalSeconds = Double(settings.weeklyGoalHours) * 3600
+        s.weeklyGoalSeconds = store.weekGoal(now: now, settings: settings) * 3600
         s.streak = store.streak(rule: settings.streakRule, now: now)
         s.coffeeToday = store.coffeeCount(on: now)
         s.coffeeDay = WidgetBridge.dayStamp(now)

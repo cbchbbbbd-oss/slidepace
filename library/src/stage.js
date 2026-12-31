@@ -60,11 +60,13 @@ export class Stage {
     if (this.lost) { this.awake = false; return; }
     // while it is drawn finely nothing moves but the light and the dust: a few pictures in a second are enough
     if (this.fine && this.last && !this.moving.size && now - this.last < Math.max(48, this.cost * 2.5)) { requestAnimationFrame(this.loop); return; }
-    if (this.last) this.pulse(now - this.last);
+    // only leaves are sinking: thirty pictures in a second are plenty
+    if (this.slow && this.last && !this.moving.size && now - this.last < 30) { requestAnimationFrame(this.loop); return; }
+    if (this.last && !this.slow) this.pulse(now - this.last);
     const dt = (this.last ? Math.min(this.fine ? 0.2 : 0.05, (now - this.last) / 1000) : 1 / 60) * (this.rate || 1); this.last = now;
     for (const m of [...this.moving]) { m.t += dt; if (m.t < 0) continue; const k = Math.min(1, m.t / m.d); m.fn(m.e(k), k); if (k >= 1) { this.moving.delete(m); m.done(); } }
     for (const f of this.each) if (f(dt, now / 1000)) this.until = Math.max(this.until, now + 200);
-    const on = this.moving.size || now < this.until; this.rest(dt); if (!this.fine) this.canvas(!on && !this.tooSlow); this.draw();
+    const on = this.moving.size || now < this.until; this.rest(dt); if (!this.fine) this.canvas((!on || this.slow) && !this.tooSlow); this.draw();
     if (on || this.moving.size || now < this.until) requestAnimationFrame(this.loop); else this.awake = false;
   }
 

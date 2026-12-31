@@ -22,7 +22,7 @@ targets:
     platform: iOS
     sources:
       - path: SlidePace
-        excludes: [Resources/Worlds, Resources/Art, Resources/Library, Resources/Realm]
+        excludes: [Resources/Worlds, Resources/Art, Resources/Library, Resources/Realm, Resources/Roads]
       - path: Shared
       - path: SlidePace/Resources/Worlds   # kept as a folder: worlds.json names the files in it
         type: folder
@@ -31,6 +31,9 @@ targets:
         type: folder
         buildPhase: resources
       - path: SlidePace/Resources/Realm    # kept as a folder: the kingdom, its valley, its people and its rules (built from Realm/)
+        type: folder
+        buildPhase: resources
+      - path: SlidePace/Resources/Roads    # kept as a folder: the painted roads and the stars of the study page
         type: folder
         buildPhase: resources
       - path: SlidePace/Resources/Art      # kept as a folder: painted/ and pixel/ hold the same names

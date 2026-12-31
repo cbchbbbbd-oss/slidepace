@@ -247,7 +247,7 @@ export const story = (P, B, c) => ({
     ground(g); const t = P.type(g, side), text = P.w.story(c.r, c.prev, c.n, B.key + c.n);
     running(t, B.name, B.folio(`c${c.n}-story`));
     let s = 19.5; while (s > 13 && t.columns(text, 0, 0, WIDE, { s, lead: 1.60, draw: false }) > 610) s -= 0.5;
-    const h = t.columns(text, 0, 92, WIDE, { s, lead: 1.60, cap: true, rule: false }), y = 92 + h, left = 728 - y;
+    const h = t.columns(text, 0, 92, WIDE, { s, lead: 1.60, cap: true, capc: P.spot, rule: false }), y = 92 + h, left = 728 - y;
     if (left > 150 && P.scene) {                  // what is left becomes a view out of the window
       const ph = Math.min(230, left - 44), img = await P.load(P.scene(c)).catch(() => null);
       if (img) { const e = await engrave(img, WIDE, ph, { cover: true, lines: 2.7 }), x = t.X(t.rtl ? WIDE : 0); vignette(e); g.drawImage(e, x, y + 30, WIDE, ph); }
