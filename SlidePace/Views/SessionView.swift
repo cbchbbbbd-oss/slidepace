@@ -28,7 +28,10 @@ struct SessionScreen: View {
     @AppStorage("hardRow") private var marking = false
     /// How the last finished file went, for a moment.
     @State private var praise: String?
-    @Environment(\.theme) private var theme
+    /// On a road: he touched the page a moment ago, so that everything is there and not only the picture and the time. Every touch counts.
+    @State private var near = true
+    @State private var touches = 0
+    @Environment(\.theme) private var daylight
     @Environment(\.colorScheme) private var scheme
     @ObservedObject private var settings = AppSettings.shared
     @ObservedObject private var world = WorldEngine.shared
@@ -36,6 +39,20 @@ struct SessionScreen: View {
 
     private enum Turn: String, Identifiable { case finished, change; var id: String { rawValue } }
     private var accent: Color { engine.subject.color }
+
+    /// Where the light is now (nil: the round clock).
+    private var road: Road? { engine.way.id.flatMap { Roads.road($0) } }
+    /// Everything on a road stands on a dark picture.
+    private var theme: Theme { road == nil || daylight.isDark && !daylight.pixel ? daylight : .named("dark") }
+    /// Something wants an answer, or the clock stands still: then nothing goes away.
+    private var asks: Bool {
+        engine.isPaused || engine.isComplete || controller.rest != nil || controller.ends || controller.question != nil || engine.gap != nil
+            || confirmEnd || next != nil || parking || splitting || UIAccessibility.isVoiceOverRunning
+    }
+    /// There is only the picture and the time.
+    private var calm: Bool { road != nil && !asks && !near }
+    private var lead: Color { road == nil ? accent : .white.opacity(0.93) }
+    private var onLead: Color { road == nil ? .white : RoadInk(hex: "#10142a").color(1) }
 
     /// What stands under the clock at this moment.
     private enum Row { case pace, countdown, stopwatch, limit, paused, question, now, count, hard, files, rounds, laps, praise, book, goOn }
@@ -82,58 +99,40 @@ struct SessionScreen: View {
     }
 
     var body: some View {
-        GeometryReader { geo in
-            let compact = geo.size.width < 520, gap: CGFloat = compact ? 12 : 16, roomy = geo.size.width >= 740
-            let rows = lines(wide: roomy)
-            // the clock takes the room that the lines under it leave
-            let room = geo.size.height - (compact ? 20 : 36) - (compact ? 92 : 98) - (compact ? 60 : 74) - rows.reduce(0) { $0 + height($1) + gap } - gap * 2
-            let dial = min(geo.size.width - (compact ? 40 : 120), geo.size.height * (compact ? 0.46 : 0.54), controller.rest == nil ? room : .infinity, 560)
-            VStack(spacing: gap) {
-                topBar(compact: compact)
-                Spacer(minLength: 0)
-                if let rest = controller.rest {
-                    restPanel(rest, dial: max(180, dial), wide: geo.size.width >= 940)
-                } else if controller.ends {
-                    savedPanel(dial: max(180, dial), wide: geo.size.width >= 940)
-                } else {
-                    TimerDial(engine: engine, color: accent, diameter: max(180, dial), pulse: tapPulse,
-                              onTap: tapDial, onLongPress: { controller.toggleFloating() })
-                    if rows.contains(.pace) { SlideCounter(controller: controller, engine: engine, tint: accent) }
-                    if rows.contains(.paused) { PausePanel(controller: controller, engine: engine, tint: accent) }
-                    if rows.contains(.question), let q = controller.question { StopQuestion(controller: controller, stop: q, tint: accent) }
-                    if rows.contains(.countdown) { countdownRow }
-                    if rows.contains(.stopwatch) { stopwatchRow }
-                    if rows.contains(.limit) { paceRow(compact: compact) }
-                    if let praise, rows.contains(.praise) { FinishLine(text: praise).transition(.opacity) }
-                    if rows.contains(.now) {
-                        NowBar(controller: controller, engine: engine, tint: accent, compact: compact, counts: counts && roomy, onFinish: finishFile) { next = controller.current?.finished == true ? .finished : .change }
-                    }
-                    if rows.contains(.count) {
-                        SlideStepper(controller: controller, engine: engine, tint: accent)
-                            .padding(.horizontal, 12).padding(.vertical, 8).background(CardBackground(radius: min(28, theme.radius * 2)))
-                    }
-                    if rows.contains(.hard) { HardMark(controller: controller, engine: engine, tint: accent, events: store.hardEvents) { store.addHardEvents($0) } }
-                    if rows.contains(.files) { FileRail(controller: controller, tint: accent) }
-                    if rows.contains(.book) { ReadingBar(controller: controller, engine: engine, compact: compact) }
-                }
-                Spacer(minLength: 0)
-                if rows.contains(.goOn) { GoOnRow(controller: controller, tint: accent) }
-                if !writing {
-                    if let plan = controller.pomodoro { roundsRow(plan) }
-                    if engine.hasSlides { LapStrip(laps: engine.completedLaps, target: engine.target) }
-                    controls(compact: compact)
-                }
+        page
+            .onAppear { setOff() }
+            .onChange(of: ObjectIdentifier(engine)) { _, _ in setOff() }
+            .task(id: "\(touches) \(asks) \(road == nil)") {
+                guard road != nil else { return }
+                if !near { withAnimation(.easeInOut(duration: 0.4)) { near = true } }
+                guard !asks else { return }
+                try? await Task.sleep(for: .seconds(2.6))
+                if !Task.isCancelled { withAnimation(.easeInOut(duration: 0.7)) { near = false } }
             }
-            .padding(.horizontal, compact ? 14 : 32)
-            .padding(.vertical, compact ? 10 : 18)
-            .frame(width: geo.size.width, height: geo.size.height)
+            .statusBarHidden(calm)
+            .persistentSystemOverlays(calm ? .hidden : .automatic)
+    }
+
+    /// The page gets its road, unless it wants the round clock.
+    private func setOff() {
+        guard engine.road == nil, controller.banked == nil, settings.studyLook != .dial || controller.pomodoro?.road != nil else { return }
+        controller.pave()
+    }
+
+    private func touched() { touches += 1 }
+
+    private var page: some View {
+        GeometryReader { geo in
+            if let road { roadPage(geo, road) } else { dialPage(geo) }
         }
+        // the bar at the top comes and goes on a road, and nothing may jump with it
+        .ignoresSafeArea(.container, edges: road == nil ? [] : .top)
         .onChange(of: controller.askedToEnd, initial: true) { _, _ in endAsAsked() }
         .onChange(of: engine.isComplete) { _, _ in endAsAsked() }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in writing = (controller.rest != nil || controller.ends && !parking) && !confirmEnd }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in writing = false }
         .background(background.ignoresSafeArea())
-        .overlay { if engine.isComplete && controller.pomodoro.map({ $0.isLast(controller.round) }) ?? true { Burst(colors: [accent]).ignoresSafeArea() } }
+        .overlay { if road == nil && engine.isComplete && controller.pomodoro.map({ $0.isLast(controller.round) }) ?? true { Burst(colors: [accent]).ignoresSafeArea() } }
         .overlay(alignment: .bottomLeading) { probes }
         .sheet(isPresented: $confirmEnd) {
             if let book = controller.book {
@@ -200,12 +199,199 @@ struct SessionScreen: View {
         .onChange(of: engine.isPast) { _, past in if past { WorldEngine.shared.pulse("done") } }
         .onChange(of: engine.isOver) { _, over in if over { WorldEngine.shared.pulse("over") } }
         .onChange(of: engine.lapMarks.count) { a, b in if b > a { WorldEngine.shared.pulse("slide") } }
-        .statusBarHidden(false)
+    }
+
+    // MARK: The round clock
+
+    private func dialPage(_ geo: GeometryProxy) -> some View {
+        let compact = geo.size.width < 520, gap: CGFloat = compact ? 12 : 16, roomy = geo.size.width >= 740
+        let rows = lines(wide: roomy)
+        // the clock takes the room that the lines under it leave
+        let room = geo.size.height - (compact ? 20 : 36) - (compact ? 92 : 98) - (compact ? 60 : 74) - rows.reduce(0) { $0 + height($1) + gap } - gap * 2
+        let dial = min(geo.size.width - (compact ? 40 : 120), geo.size.height * (compact ? 0.46 : 0.54), controller.rest == nil ? room : .infinity, 560)
+        return VStack(spacing: gap) {
+            topBar(compact: compact)
+            Spacer(minLength: 0)
+            if let rest = controller.rest {
+                restPanel(rest, dial: max(180, dial), wide: geo.size.width >= 940)
+            } else if controller.ends {
+                savedPanel(dial: max(180, dial), wide: geo.size.width >= 940)
+            } else {
+                TimerDial(engine: engine, color: accent, diameter: max(180, dial), pulse: tapPulse,
+                          onTap: tapDial, onLongPress: { controller.toggleFloating() })
+                if rows.contains(.pace) { SlideCounter(controller: controller, engine: engine, tint: accent) }
+                if rows.contains(.paused) { PausePanel(controller: controller, engine: engine, tint: accent) }
+                if rows.contains(.question), let q = controller.question { StopQuestion(controller: controller, stop: q, tint: accent) }
+                if rows.contains(.countdown) { countdownRow }
+                if rows.contains(.stopwatch) { stopwatchRow }
+                if rows.contains(.limit) { paceRow(compact: compact) }
+                if let praise, rows.contains(.praise) { FinishLine(text: praise).transition(.opacity) }
+                if rows.contains(.now) {
+                    NowBar(controller: controller, engine: engine, tint: accent, compact: compact, counts: counts && roomy, onFinish: finishFile) { next = controller.current?.finished == true ? .finished : .change }
+                }
+                if rows.contains(.count) {
+                    SlideStepper(controller: controller, engine: engine, tint: accent)
+                        .padding(.horizontal, 12).padding(.vertical, 8).background(CardBackground(radius: min(28, theme.radius * 2)))
+                }
+                if rows.contains(.hard) { HardMark(controller: controller, engine: engine, tint: accent, events: store.hardEvents) { store.addHardEvents($0) } }
+                if rows.contains(.files) { FileRail(controller: controller, tint: accent) }
+                if rows.contains(.book) { ReadingBar(controller: controller, engine: engine, compact: compact) }
+            }
+            Spacer(minLength: 0)
+            if rows.contains(.goOn) { GoOnRow(controller: controller, tint: accent) }
+            if !writing {
+                if let plan = controller.pomodoro { roundsRow(plan) }
+                if engine.hasSlides { LapStrip(laps: engine.completedLaps, target: engine.target) }
+                controls(compact: compact)
+            }
+        }
+        .padding(.horizontal, compact ? 14 : 32)
+        .padding(.vertical, compact ? 10 : 18)
+        .frame(width: geo.size.width, height: geo.size.height)
+    }
+
+    // MARK: The road
+
+    /// The picture fills the page. The time stands in the upper corner; everything else comes with a touch and goes again.
+    private func roadPage(_ geo: GeometryProxy, _ road: Road) -> some View {
+        let compact = geo.size.width < 520, wide = geo.size.width >= 820, edge: CGFloat = compact ? 18 : 44
+        return ZStack(alignment: .topLeading) {
+            // the layer of the floating window stays on screen when everything else goes: without it iPadOS could not float it
+            FloatingPreview(layer: floating.displayLayer).frame(width: 42, height: 42).opacity(0.02).allowsHitTesting(false).accessibilityHidden(true)
+
+            VStack(spacing: compact ? 12 : 16) {
+                topBar(compact: compact)
+                if wide {
+                    HStack(alignment: .top, spacing: 0) {
+                        Spacer(minLength: 0)
+                        roadSide(compact: true).frame(width: min(440, geo.size.width - 420))
+                    }
+                    Spacer(minLength: 0)
+                } else {
+                    Spacer(minLength: controller.rest == nil && !controller.ends ? 190 : 330)
+                    roadSide(compact: compact)
+                }
+                roadFoot(compact: compact)
+            }
+            .padding(.horizontal, compact ? 14 : 32)
+            .padding(.top, 34)
+            .padding(.bottom, compact ? 10 : 18)
+            .simultaneousGesture(TapGesture().onEnded { touched() })
+            .opacity(calm ? 0 : 1)
+            .allowsHitTesting(!calm)
+            .accessibilityHidden(calm)
+
+            VStack(alignment: .leading, spacing: 26) {
+                RoadHud(controller: controller, engine: engine, road: road, way: engine.way, calm: calm)
+                if engine.isComplete { RoadEnd(controller: controller, road: road) }
+            }
+            .frame(width: min(330, geo.size.width - edge * 2), alignment: .leading)
+            .padding(.leading, edge)
+            .padding(.top, wide ? 34 : 96)
+            .allowsHitTesting(false)
+
+            if !engine.isComplete {
+                RoadName(road: road)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, geo.size.height * (calm ? 0.23 : 0.34))
+                    .allowsHitTesting(false)
+            }
+        }
+        .frame(width: geo.size.width, height: geo.size.height)
+        .environment(\.theme, theme)
+        .environment(\.colorScheme, .dark)
+        .environment(\.worldShown, true)
+    }
+
+    /// What wants an answer, and the file that is on.
+    @ViewBuilder private func roadSide(compact: Bool) -> some View {
+        if controller.rest != nil {
+            SnugScroll { RestCard(controller: controller, tint: accent) }
+        } else if controller.ends {
+            SnugScroll { SavedCard(controller: controller, tint: accent) }
+                // the time is up: nothing comes next on this clock
+                .onAppear { next = nil }
+                .onChange(of: controller.isOver, initial: true) { _, over in if over { onClose() } }
+        } else {
+            roadRows(lines(wide: false), compact: compact)
+        }
+    }
+
+    private func roadRows(_ rows: [Row], compact: Bool) -> some View {
+        VStack(spacing: 12) {
+            if rows.contains(.paused) { PausePanel(controller: controller, engine: engine, tint: accent) }
+            if rows.contains(.question), let q = controller.question { StopQuestion(controller: controller, stop: q, tint: accent) }
+            if rows.contains(.pace) { SlideCounter(controller: controller, engine: engine, tint: accent) }
+            if let praise, rows.contains(.praise) { FinishLine(text: praise).transition(.opacity) }
+            if rows.contains(.now) {
+                NowBar(controller: controller, engine: engine, tint: accent, compact: compact, counts: false, onFinish: finishFile) { next = controller.current?.finished == true ? .finished : .change }
+            }
+            if rows.contains(.count) {
+                SlideStepper(controller: controller, engine: engine, tint: accent)
+                    .padding(.horizontal, 12).padding(.vertical, 8).background(CardBackground(radius: min(28, theme.radius * 2)))
+            }
+            if rows.contains(.hard) { HardMark(controller: controller, engine: engine, tint: accent, events: store.hardEvents) { store.addHardEvents($0) } }
+            if rows.contains(.files) { FileRail(controller: controller, tint: accent) }
+            if rows.contains(.book) { ReadingBar(controller: controller, engine: engine, compact: compact) }
+        }
+    }
+
+    @ViewBuilder private func roadFoot(compact: Bool) -> some View {
+        if controller.ends { GoOnRow(controller: controller, tint: accent) }
+        if !writing {
+            if !controller.ends { roadChips }
+            controls(compact: compact)
+        }
+    }
+
+    /// The round, when it rings, five minutes more, and the time a slide has.
+    private var roadChips: some View {
+        FlowLayout(spacing: 10) {
+            if let plan = controller.pomodoro { roadChip(SessionStage.round(controller.round, of: plan.rounds), "arrow.triangle.2.circlepath", id: "roundLabel") }
+            if controller.rest == nil, let line = controller.stage.ringLine { roadChip(line, engine.aim?.call.symbol ?? "bell", id: "ringsAt") }
+            if controller.rest == nil, engine.canExtend, !engine.isComplete, controller.perSlide == nil {
+                Button { controller.extendCountdown(minutes: 5) } label: {
+                    Text("+5 min").font(.subheadline.weight(.semibold)).padding(.horizontal, 14).frame(height: 36).background(CardBackground(radius: 18))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("addFive")
+            }
+            if controller.rest == nil, engine.hasSlides {
+                PaceAdjuster(seconds: targetBinding, idPrefix: "target", tint: theme.accent).padding(.horizontal, 12).padding(.vertical, 6).background(CardBackground(radius: 24))
+            }
+        }
+        .frame(maxWidth: 620)
+    }
+
+    private func roadChip(_ text: String, _ symbol: String, id: String) -> some View {
+        Label { Text(verbatim: text) } icon: { Image(systemName: symbol) }
+            .font(.subheadline.weight(.medium).monospacedDigit()).lineLimit(1)
+            .padding(.horizontal, 14).frame(height: 36).background(CardBackground(radius: 18))
+            .accessibilityElement(children: .ignore).accessibilityLabel(Text(verbatim: text)).accessibilityIdentifier(id)
+    }
+
+    /// The picture behind it all. A touch on it only wakes the page.
+    private func scenery(_ road: Road) -> some View {
+        let live = !engine.isPaused && !engine.isComplete && controller.rest == nil
+        let lit = road.isSky ? Set(store.travels.filter { $0.value.whole > 0 }.keys) : []
+        let goal = RoadGoal(share: engine.way.share, live: live, told: !calm, dim: controller.rest != nil ? 0 : engine.isComplete ? 0.25 : live ? 0 : 1, near: engine.isComplete ? 0 : 1,
+                            names: settings.roadNames, camp: controller.rest != nil, still: settings.worldMotion == .calm, jumps: false, lit: lit)
+        return RoadScene(road: road, goal: goal)
+            .contentShape(Rectangle())
+            .onTapGesture { touched() }
+            .accessibilityElement()
+            .accessibilityLabel(Text(verbatim: road.name))
+            .accessibilityIdentifier("scene")
     }
 
     // MARK: Pieces
 
-    private var background: some View {
+    @ViewBuilder private var background: some View {
+        if let road { scenery(road) } else { daylit }
+    }
+
+    private var daylit: some View {
         ZStack {
             WorldBackdrop(style: .session)
             // calmer towards the middle, where the clock is
@@ -254,6 +440,8 @@ struct SessionScreen: View {
                     Text(verbatim: controller.intent).font(.subheadline.weight(.medium)).lineLimit(1).padding(.top, 3).accessibilityIdentifier("sessionIntent")
                 }
             }
+            // on a road the time stands here, and under it what is studied
+            .opacity(road == nil ? 1 : 0).accessibilityHidden(road != nil)
             Spacer(minLength: 8)
             if controller.rest == nil {
                 Button { parking = true } label: {
@@ -286,6 +474,9 @@ struct SessionScreen: View {
                     .accessibilityIdentifier("hardButton")
                 }
             }
+            if road != nil {
+                roadButton(settings.roadNames ? "mappin" : "mappin.slash", settings.roadNames ? "Hide the names of places" : "Show the names of places", id: "namesButton") { settings.roadNames.toggle() }
+            }
             if !compact {
                 Menu {
                     Picker(selection: $settings.calmSound) {
@@ -316,12 +507,14 @@ struct SessionScreen: View {
 
             Button { controller.toggleFloating() } label: {
                 // the window's layer has to stay on screen for iPadOS to float it; without the floating window it hides behind a plain button
-                let live = settings.autoFloat || floating.isActive
+                let live = road == nil && (settings.autoFloat || floating.isActive)
                 ZStack(alignment: live ? .bottomTrailing : .center) {
-                    FloatingPreview(layer: floating.displayLayer)
-                        .frame(width: live ? (compact ? 72 : 96) : 42, height: live ? (compact ? 40 : 54) : 42)
-                        .opacity(live ? 1 : 0.02)
-                        .allowsHitTesting(false)
+                    if road == nil {
+                        FloatingPreview(layer: floating.displayLayer)
+                            .frame(width: live ? (compact ? 72 : 96) : 42, height: live ? (compact ? 40 : 54) : 42)
+                            .opacity(live ? 1 : 0.02)
+                            .allowsHitTesting(false)
+                    }
                     if live {
                         Image(systemName: floating.isActive ? "pip.exit" : "pip.enter")
                             .font(.system(size: 11, weight: .bold))
@@ -329,7 +522,7 @@ struct SessionScreen: View {
                             .background(Circle().fill(.ultraThinMaterial))
                             .padding(3)
                     } else {
-                        Image(systemName: "pip.enter").font(.system(size: 17, weight: .semibold)).foregroundStyle(theme.accent)
+                        Image(systemName: floating.isActive ? "pip.exit" : "pip.enter").font(.system(size: 17, weight: .semibold)).foregroundStyle(theme.accent)
                             .frame(width: 42, height: 42).background(CardBackground(radius: 21))
                     }
                 }
@@ -340,6 +533,19 @@ struct SessionScreen: View {
             .accessibilityLabel(floating.isActive ? Text("Stop floating") : Text("Float timer"))
             .accessibilityIdentifier("floatButton")
         }
+    }
+
+    private func roadButton(_ symbol: String, _ name: LocalizedStringKey, id: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 17, weight: .semibold))
+                .frame(width: 42, height: 42)
+                .background(CardBackground(radius: 21))
+                .foregroundStyle(theme.accent)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(name))
+        .accessibilityIdentifier(id)
     }
 
     private func paceRow(compact: Bool) -> some View {
@@ -363,7 +569,9 @@ struct SessionScreen: View {
     }
 
     private func controls(compact: Bool) -> some View {
-        HStack(spacing: compact ? 10 : 18) {
+        // the round clock is turned by touching it; on a road there is a button for that
+        let turns = road != nil && engine.hasSlides && !engine.isPaused
+        return HStack(spacing: compact ? 10 : 18) {
             if engine.hasSlides {
                 ControlButton(title: "Undo", symbol: "arrow.uturn.backward", tint: .primary, compact: compact) { controller.undo() }
                     .disabled(engine.lapMarks.isEmpty)
@@ -372,23 +580,27 @@ struct SessionScreen: View {
             if let rest = controller.rest {
                 ControlButton(title: "5 more minutes", symbol: "plus", tint: .primary, compact: compact) { controller.extendRest(minutes: 5) }
                     .accessibilityIdentifier("restLonger")
-                ControlButton(title: rest.over ? "Start the round" : "Go on now", symbol: "play.fill", tint: accent, prominent: true, compact: compact) { controller.endRest() }
+                ControlButton(title: rest.over ? "Start the round" : "Go on now", symbol: "play.fill", tint: lead, prominent: true, compact: compact, ink: onLead) { controller.endRest() }
                     .accessibilityIdentifier("restSkip")
                 ControlButton(title: "End", symbol: "stop.fill", tint: Palette.over, compact: compact, action: end)
                     .accessibilityIdentifier("endButton")
             } else if controller.ends {
-                ControlButton(title: "Done", symbol: "checkmark", tint: accent, prominent: true, compact: compact) { controller.leave() }
+                ControlButton(title: "Done", symbol: "checkmark", tint: lead, prominent: true, compact: compact, ink: onLead) { controller.leave() }
                     .accessibilityIdentifier("savedDone")
             } else if engine.isComplete {
                 if engine.canExtend && controller.perSlide == nil {
                     ControlButton(title: "15 more minutes", symbol: "plus", tint: .primary, compact: compact) { SoundPlayer.shared.stopRinging(); controller.extendCountdown(minutes: 15) }
                         .accessibilityIdentifier("extendButton")
                 }
-                ControlButton(title: "Save", symbol: "checkmark", tint: accent, prominent: true, compact: compact, action: end)
+                ControlButton(title: "Save", symbol: "checkmark", tint: lead, prominent: true, compact: compact, ink: onLead, action: end)
                     .accessibilityIdentifier("endButton")
             } else {
+                if turns {
+                    ControlButton(title: "Next slide", symbol: "forward.fill", tint: lead, prominent: true, compact: compact, ink: onLead, action: tapDial)
+                        .accessibilityIdentifier("nextButton")
+                }
                 ControlButton(title: engine.isPaused ? "Resume" : "Pause", symbol: engine.isPaused ? "play.fill" : "pause.fill",
-                              tint: accent, prominent: true, compact: compact) { controller.togglePause() }
+                              tint: turns ? .primary : lead, prominent: !turns, compact: compact, ink: onLead) { controller.togglePause() }
                     .accessibilityIdentifier("pauseButton")
                 ControlButton(title: "End", symbol: "stop.fill", tint: Palette.over, compact: compact, action: end)
                     .accessibilityIdentifier("endButton")
@@ -710,6 +922,8 @@ struct ControlButton: View {
     let tint: Color
     var prominent = false
     var compact = false
+    /// What stands on a prominent one.
+    var ink = Color.white
     let action: () -> Void
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.theme) private var theme
@@ -724,7 +938,7 @@ struct ControlButton: View {
             .background {
                 if prominent { RoundedRectangle(cornerRadius: min(18, theme.radius), style: .continuous).fill(tint) } else { CardBackground(radius: min(18, theme.radius)) }
             }
-            .foregroundStyle(prominent ? Color.white : tint)
+            .foregroundStyle(prominent ? ink : tint)
             .opacity(isEnabled ? 1 : 0.4)
         }
         .buttonStyle(PressScaleStyle())
