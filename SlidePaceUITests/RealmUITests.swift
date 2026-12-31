@@ -167,11 +167,11 @@ final class RealmUITests: SlidePaceUITestCase {
         at(0.7, 0.6).press(forDuration: 0.05, thenDragTo: at(0.4, 0.45), withVelocity: 500, thenHoldForDuration: 0); sleep(3); shot("town-moved")
         page.rotate(0.9, withVelocity: 1); sleep(3); shot("town-turned")
         page.pinch(withScale: 0.3, velocity: -1.2); sleep(3); shot("town-far")
-        for (b, n) in [("Build", "build"), ("People", "people"), ("Army", "army"), ("Market", "market")] { press(b); sleep(3); shot("town-\(n)"); press("Close"); sleep(1) }
-        press("Royal book"); sleep(3); shot("town-book"); press("Close"); sleep(1)
+        for (b, n) in [("Build", "build"), ("People", "people"), ("Army", "army"), ("Market", "market")] { press(b, until: button("Close")); sleep(3); shot("town-\(n)"); press("Close"); sleep(1) }
+        press("Royal book", until: button("Close")); sleep(3); shot("town-book"); press("Close"); sleep(1)
         // what the kingdom learns: he chooses, and it begins to count
         let before = deeds
-        press("Learn"); sleep(3); shot("town-learn"); press("Fishing"); sleep(2); shot("town-fishing"); press("Begin"); waitDeeds(before + 1); XCTAssertEqual(label("realmSaid"), "learn"); sleep(1); shot("town-learns"); press("Close"); sleep(1)
+        press("Learn", until: button("Close")); sleep(3); shot("town-learn"); press("Fishing"); sleep(2); shot("town-fishing"); press("Begin"); waitDeeds(before + 1); XCTAssertEqual(label("realmSaid"), "learn"); sleep(1); shot("town-learns"); press("Close"); sleep(1)
         print("shadows on this iPad: \(label("realmShade"))")
         press("Map"); sleep(7); shot("town-map")
         press("Leave")
