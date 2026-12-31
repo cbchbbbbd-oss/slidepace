@@ -36,7 +36,7 @@ export class App {
     for (const [k0, raw] of Object.entries(v)) { const k = NAMES[k0] ?? k0; if (!(k in DEFAULTS) || k === 'changed' || (!first && !SHARED.has(k)) || (this.settings.changed[k] ?? 0) > at) continue; const now = DEFAULTS[k]; let x = raw; try { x = LISTS.has(k) ? JSON.parse(raw) : k === 'readBooks' ? [...new Set([...this.settings.readBooks, ...String(raw).split(',').filter(Boolean)])] : typeof now === 'number' ? +raw : typeof now === 'boolean' ? raw === '1' : raw; } catch { continue; } if (typeof now === 'number' && !Number.isFinite(x)) continue; if (k === 'theme' && !this.themes.some(q => q.id === x)) continue; if (k === 'language' && !['en', 'ar'].includes(x)) x = 'en'; if (JSON.stringify(this.settings[k]) !== JSON.stringify(x)) { this.settings[k] = x; any = true; } }
     if (first) { this.settings.first = false; any = true; } if (any) { this.keep(); this.dress(); this.store.rev++; }
   }
-  get themes() { return [...THEMES, ...this.extra, ...this.settings.myWorlds.map(themeOf)]; }
+  get themes() { const x = new Map(this.extra.map(t => [t.id, t])); return [...THEMES.map(t => x.get(t.id) ?? t), ...this.extra.filter(t => !THEMES.some(k => k.id === t.id)), ...this.settings.myWorlds.map(themeOf)]; }
   /** A picture or a film of his own becomes the background. */
   async addWorld(path) { const w = await make(path); this.set('myWorlds', [...this.settings.myWorlds, w]); this.set('theme', w.id); return w; }
   changeWorld(id, patch) { this.settings.myWorlds = this.settings.myWorlds.map(w => w.id === id ? { ...w, ...patch } : w); this.touchedAt = Date.now(); this.keep(); if (this.settings.theme === id) this.dress(); this.tell(); }
