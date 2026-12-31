@@ -119,6 +119,13 @@ struct StatsView: View {
             } header: { Text("Day by day") }
         }
 
+        if kind == .day, let r = p.range {
+            Section { CardRow { _ in DayLedger(day: r.start) } }
+        }
+        if kind == .committee {
+            Section { CardRow { w in YearLedger(width: w) } }
+        }
+
         if !p.sessions.isEmpty {
             Section {
                 let today = AppCalendar.current.startOfDay(for: Date())

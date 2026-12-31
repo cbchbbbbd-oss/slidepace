@@ -6,6 +6,24 @@ import SwiftUI
 /// A round or square corner, as the theme has it.
 private func corner(_ r: CGFloat, _ theme: Theme) -> RoundedRectangle { RoundedRectangle(cornerRadius: theme.pixel ? 0 : min(r, theme.radius), style: .continuous) }
 
+/// A card of its own in a list: no row behind it, and it is told how wide it may be.
+struct CardRow<Content: View>: View {
+    @ViewBuilder let content: (CGFloat) -> Content
+    @State private var width: CGFloat = 0
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Color.clear.frame(height: 0)
+                .background(GeometryReader { g in Color.clear.onAppear { width = g.size.width }.onChange(of: g.size.width) { _, w in width = w } })
+            if width > 0 { content(width) }
+        }
+        .frame(maxWidth: .infinity)
+        .listRowInsets(EdgeInsets())
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
+    }
+}
+
 private struct Dot: View {
     let color: Color
     var body: some View { Circle().fill(color).frame(width: 9, height: 9).accessibilityHidden(true) }
@@ -159,7 +177,7 @@ struct YearLedger: View {
                     .padding(.leading, CGFloat(b.from) * day)
                     .padding(.top, words + CGFloat(b.lane) * lane)
             }
-            Rectangle().fill(Color.primary).frame(width: 1.5, height: tall - words + 2)
+            Rectangle().fill(Color.primary.opacity(0.45)).frame(width: 1.5, height: tall - words + 2)
                 .padding(.leading, (CGFloat(y.today) + 0.5) * day).padding(.top, words - 2)
                 .allowsHitTesting(false).accessibilityHidden(true)
             Text("Today").font(.caption.weight(.semibold)).fixedSize()

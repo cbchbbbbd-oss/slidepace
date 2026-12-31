@@ -68,6 +68,7 @@ struct PlanScreen: View {
             }
 
             if let c = store.currentCommittee {
+                if store.lessons.contains(where: \.scheduled) { Section { CardRow { w in AheadLedger(width: w) } } }
                 ForEach(store.activeSubjects) { s in subjectSection(s, committee: c) }
             }
             }
