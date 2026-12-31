@@ -205,7 +205,8 @@ final class RealmUITests: SlidePaceUITestCase {
         XCTAssertTrue(won.waitForExistence(timeout: 120), "it is his")
         sleep(1)
         shot("village-won")
-        XCTAssertEqual(label("realmSaid"), "fight")
+        // a battle can bring a medal, which is written down right behind it
+        XCTAssertTrue(["fight", "medal"].contains(label("realmSaid")), label("realmSaid"))
         won.tap()
         sleep(2)
         shot("village-mine")
