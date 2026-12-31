@@ -256,18 +256,6 @@ struct HeatmapScreen: View {
                     }
                 }
 
-                // These settings affect the home card, independently of the detail view.
-                if !isCoffee {
-                    Card {
-                        VStack(alignment: .leading, spacing: 12) {
-                            Text("On the home page").font(.headline)
-                            HeatTools()
-                        }
-                    }
-                    .accessibilityElement(children: .contain)
-                    .accessibilityIdentifier("heatHome")
-                }
-
                 Card {
                     VStack(alignment: .leading, spacing: 14) {
                         if isCoffee {
@@ -297,6 +285,18 @@ struct HeatmapScreen: View {
                 if isCoffee { CoffeeInsightCard() }
 
                 summary
+
+                // These settings affect the home card, independently of the detail view.
+                if !isCoffee {
+                    Card {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("On the home page").font(.headline)
+                            HeatTools()
+                        }
+                    }
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("heatHome")
+                }
             }
             .padding(20)
         }
