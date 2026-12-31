@@ -377,7 +377,8 @@ private struct LiveWorld: UIViewRepresentable {
 
 /// The background of a screen: its theme's world, moving on the main screens and still (and softer) behind lists.
 struct WorldBackdrop: View {
-    enum Style { case live, session, quiet }
+    /// `page`: headings and small print lie on the picture itself there, so it is only a tint of it. `list`: the same, and the picture stands still.
+    enum Style { case live, session, quiet, page, list }
     var style: Style = .live
     @Environment(\.theme) private var theme
     @Environment(\.colorScheme) private var scheme
@@ -394,7 +395,8 @@ struct WorldBackdrop: View {
                         Image(uiImage: still).resizable().scaledToFill().frame(width: g.size.width, height: g.size.height).clipped()
                     }
                 }
-                if style != .quiet { LiveWorld(calm: style == .session) }
+                if style != .quiet && style != .list { LiveWorld(calm: style == .session) }
+                if style == .page || style == .list { theme.bg.opacity(0.82) }
                 if style == .quiet { theme.bg.opacity(theme.isDark || (theme.scheme == nil && scheme == .dark) ? 0.66 : 0.58) }
             }
         }

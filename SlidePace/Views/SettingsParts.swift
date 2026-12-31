@@ -224,6 +224,11 @@ struct SettingsPaneLink: View {
     }
 }
 
+extension View {
+    /// Headings and small print that lie on the picture itself, not on a card. The system makes them pale; over a dark rock nobody could read them.
+    func overPicture() -> some View { foregroundStyle(Color(uiColor: .label).opacity(0.74)) }
+}
+
 /// A group's header; the first group of a section also carries the section's name.
 struct SettingsHead: View {
     var pane: SettingsPane? = nil
@@ -234,7 +239,7 @@ struct SettingsHead: View {
             if let pane {
                 Text(verbatim: pane.title)
                     .font(.title3.weight(.semibold))
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(Color(uiColor: .label))
                     .textCase(nil)
                     .padding(.top, 12)
                     .accessibilityAddTraits(.isHeader)

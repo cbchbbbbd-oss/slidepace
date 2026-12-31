@@ -46,7 +46,7 @@ struct SettingsView: View {
         }
         .searchable(text: $query, prompt: Text("Search"))
         .onChange(of: query) { _, q in hits = SettingsIndex.hits(q) }
-        .background(WorldBackdrop(style: .live))
+        .background(WorldBackdrop(style: .page))
         .navigationTitle(Text("Settings"))
         // on the whole form: hung on a section it opened and closed again
         .sheet(isPresented: $linkingLaptop) { LaptopLinkSheet().appEnvironment(settings) }
@@ -139,7 +139,7 @@ struct SettingsView: View {
                     Section {
                         NavigationLink { CreditsScreen() } label: { Label("Pictures and thanks", systemImage: "photo.artframe") }.accessibilityIdentifier("credits")
                         LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "2.0")
-                    } header: { Text("About") }
+                    } header: { Text("About").overPicture() }
                 }
             }
             .themedRows()
@@ -181,8 +181,8 @@ struct SettingsView: View {
                 } label: { Label("Language", systemImage: "globe") }
                 .accessibilityIdentifier("languagePicker")
             }
-        } header: { head(.look, "Appearance") } footer: {
-            Text("One choice for every icon in the app, the achievements and the widgets too. Automatic: pixel in the pixel worlds, painted in all the others.")
+        } header: { head(.look, "Appearance").overPicture() } footer: {
+            Text("One choice for every icon in the app, the achievements and the widgets too. Automatic: pixel in the pixel worlds, painted in all the others.").overPicture()
         }
     }
 
@@ -201,8 +201,8 @@ struct SettingsView: View {
             if shows("See the worlds full screen") {
                 NavigationLink { WorldsScreen() } label: { Label("See the worlds full screen", systemImage: "sparkles") }.accessibilityIdentifier("settingsWorlds")
             }
-        } header: { Text("World") } footer: {
-            Text("Every theme has its own world. The closer you get to today's goal, the more awake it becomes: brighter, and with more in the air. To save the battery it glides to a halt after 25 seconds without a touch while you study (90 on the other screens) and moves again when you touch it. It stays still in Low Power Mode, when the iPad is hot, and when Reduce Motion is on.")
+        } header: { Text("World").overPicture() } footer: {
+            Text("Every theme has its own world. The closer you get to today's goal, the more awake it becomes: brighter, and with more in the air. To save the battery it glides to a halt after 25 seconds without a touch while you study (90 on the other screens) and moves again when you touch it. It stays still in Low Power Mode, when the iPad is hot, and when Reduce Motion is on.").overPicture()
         }
     }
 
@@ -230,9 +230,9 @@ struct SettingsView: View {
                     .accessibilityIdentifier("settingsPlan")
             }
         } header: {
-            Text("Plan and challenges")
+            Text("Plan and challenges").overPicture()
         } footer: {
-            Text("Until the app knows your pace, a lesson is guessed at this length. After you finish a few, it uses your real times.")
+            Text("Until the app knows your pace, a lesson is guessed at this length. After you finish a few, it uses your real times.").overPicture()
         }
     }
 
@@ -253,7 +253,7 @@ struct SettingsView: View {
                 }
                 .accessibilityIdentifier("settingsWeeklyGoal")
             }
-        } header: { head(.goals, "Your goals") }
+        } header: { head(.goals, "Your goals").overPicture() }
     }
 
     private var heatmapSection: some View {
@@ -280,9 +280,9 @@ struct SettingsView: View {
                 }
             }
         } header: {
-            Text("Heatmap")
+            Text("Heatmap").overPicture()
         } footer: {
-            Text("Squares get darker the more you study. A full-colour day means you reached your daily goal.")
+            Text("Squares get darker the more you study. A full-colour day means you reached your daily goal.").overPicture()
         }
     }
 
@@ -320,9 +320,9 @@ struct SettingsView: View {
                 .accessibilityIdentifier("repeatPicker")
             }
         } header: {
-            head(.study, "When a slide's time is up")
+            head(.study, "When a slide's time is up").overPicture()
         } footer: {
-            Text("You can also mute a single session from the speaker button on the timer screen.")
+            Text("You can also mute a single session from the speaker button on the timer screen.").overPicture()
         }
     }
 
@@ -357,12 +357,14 @@ struct SettingsView: View {
                     .accessibilityIdentifier("realmNewsToggle")
             }
         } header: {
-            Text("Studying")
+            Text("Studying").overPicture()
         } footer: {
-            Text(verbatim: [cardLine,
-                            settings.autoFloat ? Lang.t("On: a small window stays over other apps. It uses more battery.") : Lang.t("Off: nothing follows you. The timer keeps running."),
-                            Lang.t("Swipe down from the top of the screen while you study: the card shows the time left, the slides done and today's hours, with buttons for the next slide and pause. You can still float the timer once by hand with the button next to the speaker."),
-                            settings.realmNews ? nil : Lang.t("Off: you hear of it only inside the kingdom.")].compactMap { $0 }.joined(separator: " "))
+            Group {
+                Text(verbatim: [cardLine,
+                                settings.autoFloat ? Lang.t("On: a small window stays over other apps. It uses more battery.") : Lang.t("Off: nothing follows you. The timer keeps running."),
+                                Lang.t("Swipe down from the top of the screen while you study: the card shows the time left, the slides done and today's hours, with buttons for the next slide and pause. You can still float the timer once by hand with the button next to the speaker."),
+                                settings.realmNews ? nil : Lang.t("Off: you hear of it only inside the kingdom.")].compactMap { $0 }.joined(separator: " "))
+            }.overPicture()
         }
     }
 
@@ -389,9 +391,9 @@ struct SettingsView: View {
                 }
             }
         } header: {
-            Text("Calm sounds")
+            Text("Calm sounds").overPicture()
         } footer: {
-            Text("Quietly under your study, softer in a break.")
+            Text("Quietly under your study, softer in a break.").overPicture()
         }
     }
 
@@ -427,9 +429,11 @@ struct SettingsView: View {
                     .accessibilityIdentifier("previewBell")
             }
         } header: {
-            Text("The bell")
+            Text("The bell").overPicture()
         } footer: {
-            if BellAlarm.isPossible { Text("The end of a countdown is heard in silent mode and Focus too.") }
+            Group {
+                if BellAlarm.isPossible { Text("The end of a countdown is heard in silent mode and Focus too.") }
+            }.overPicture()
         }
     }
 
@@ -466,8 +470,8 @@ struct SettingsView: View {
             if shows("Where the time goes") {
                 NavigationLink { StopsScreen() } label: { Label("Where the time goes", systemImage: "hourglass") }.accessibilityIdentifier("settingsStops")
             }
-        } header: { Text("Stops") } footer: {
-            Text("When you pause, the stop is counted on its own: how long, when, and what for if you say it. It is never part of your study time. If a stop gets long, you are called back.")
+        } header: { Text("Stops").overPicture() } footer: {
+            Text("When you pause, the stop is counted on its own: how long, when, and what for if you say it. It is never part of your study time. If a stop gets long, you are called back.").overPicture()
         }
     }
 
@@ -494,9 +498,11 @@ struct SettingsView: View {
             if shows("Covers") {
                 NavigationLink { CoversScreen() } label: { Label("Covers", systemImage: "book.closed.fill") }.accessibilityIdentifier("settingsCovers")
             }
-        } header: { head(.library, "Library") } footer: {
-            Text(verbatim: [Lang.t("Every month is a book and every week a chapter in it. The first one is December 2026."),
-                            Lang.t("Every Monday for the week that ended, and on the first when a book is finished.")].joined(separator: " "))
+        } header: { head(.library, "Library").overPicture() } footer: {
+            Group {
+                Text(verbatim: [Lang.t("Every month is a book and every week a chapter in it. The first one is December 2026."),
+                                Lang.t("Every Monday for the week that ended, and on the first when a book is finished.")].joined(separator: " "))
+            }.overPicture()
         }
     }
 
@@ -536,9 +542,9 @@ struct SettingsView: View {
                 Text(err).font(.footnote).foregroundStyle(Palette.over)
             }
         } header: {
-            Text("Backup folder (iCloud Drive or a drive)")
+            Text("Backup folder (iCloud Drive or a drive)").overPicture()
         } footer: {
-            Text("For folders the Files picker can choose (iCloud Drive, a USB drive, a Mac server). SlidePace keeps SlidePace-log.csv and SlidePace-backup.json there, plus your content folder. Not for On My iPad › SlidePace, which is deleted with the app.")
+            Text("For folders the Files picker can choose (iCloud Drive, a USB drive, a Mac server). SlidePace keeps SlidePace-log.csv and SlidePace-backup.json there, plus your content folder. Not for On My iPad › SlidePace, which is deleted with the app.").overPicture()
         }
     }
 
@@ -554,9 +560,9 @@ struct SettingsView: View {
             Button { openURL(URL(string: "shortcuts://")!) } label: { Label("Open Shortcuts", systemImage: "square.2.layers.3d") }
                 .accessibilityIdentifier("openShortcutsSlide")
         } header: {
-            head(.iPad, "One tap = next slide, from any app")
+            head(.iPad, "One tap = next slide, from any app").overPicture()
         } footer: {
-            Text("The AssistiveTouch button stays on the screen over every app. One tap counts the slide straight away, even while you read in another app. You can also say “Hey Siri, next slide in SlidePace”.")
+            Text("The AssistiveTouch button stays on the screen over every app. One tap counts the slide straight away, even while you read in another app. You can also say “Hey Siri, next slide in SlidePace”.").overPicture()
         }
     }
 
@@ -622,9 +628,9 @@ struct SettingsView: View {
                 }
             }
         } header: {
-            head(.laptop, "Backup to Google Drive")
+            head(.laptop, "Backup to Google Drive").overPicture()
         } footer: {
-            Text("Uses the Drive Relay script in your own Google account. SlidePace saves SlidePace-backup.json and SlidePace-log.csv in Google Drive › SlidePace after every session and whenever you leave the app, plus one dated copy a day in SlidePace › history. Your own covers and backgrounds go along, except films of more than 6 MB. After reinstalling: paste the link and token again, then Restore from Google Drive. The token stays in this iPad's Keychain and is never put in the backup.")
+            Text("Uses the Drive Relay script in your own Google account. SlidePace saves SlidePace-backup.json and SlidePace-log.csv in Google Drive › SlidePace after every session and whenever you leave the app, plus one dated copy a day in SlidePace › history. Your own covers and backgrounds go along, except films of more than 6 MB. After reinstalling: paste the link and token again, then Restore from Google Drive. The token stays in this iPad's Keychain and is never put in the backup.").overPicture()
         }
     }
 
@@ -653,9 +659,9 @@ struct SettingsView: View {
                 Text(s).font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("contentStatus")
             }
         } header: {
-            Text("New achievements and challenges")
+            Text("New achievements and challenges").overPicture()
         } footer: {
-            Text("New achievements, challenges, quotes and pictures arrive without a new version of the app: they are read from a folder named SlidePace-content inside your backup folder (or from the link above) every time the app opens.")
+            Text("New achievements, challenges, quotes and pictures arrive without a new version of the app: they are read from a folder named SlidePace-content inside your backup folder (or from the link above) every time the app opens.").overPicture()
         }
     }
 
@@ -752,9 +758,9 @@ struct SettingsView: View {
                 Text(forest.status).font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("forestStatus")
             }
         } header: {
-            head(.forest, "Forest")
+            head(.forest, "Forest").overPicture()
         } footer: {
-            Text("Brings in all your Forest history, and plants a tree in Forest with the same time and length as soon as a session ends (tagged with the subject name when you have a Forest tag with that name). Forest needs at least 10 minutes, so short sessions of a subject are added together. If there was no internet, they are sent the next time the app opens. If Forest was running at the same time, that time is counted once. You sign in on Forest's own page (Apple or email), so SlidePace never sees your password; it keeps only the pass Forest gives it, in this iPad's Keychain. Forest has no official link, so this uses the same connection as the Forest browser extension and may stop working if Forest changes it.")
+            Text("Brings in all your Forest history, and plants a tree in Forest with the same time and length as soon as a session ends (tagged with the subject name when you have a Forest tag with that name). Forest needs at least 10 minutes, so short sessions of a subject are added together. If there was no internet, they are sent the next time the app opens. If Forest was running at the same time, that time is counted once. You sign in on Forest's own page (Apple or email), so SlidePace never sees your password; it keeps only the pass Forest gives it, in this iPad's Keychain. Forest has no official link, so this uses the same connection as the Forest browser extension and may stop working if Forest changes it.").overPicture()
         }
     }
 
@@ -790,9 +796,9 @@ struct SettingsView: View {
                     .accessibilityIdentifier("webhookStatus")
             }
         } header: {
-            Text("Sanad")
+            Text("Sanad").overPicture()
         } footer: {
-            Text("Each finished session is sent as JSON (subject, lesson, minutes, pages, time per page and per slide) to this link, for example an n8n webhook your agent reads. The secret is sent as a Bearer token.")
+            Text("Each finished session is sent as JSON (subject, lesson, minutes, pages, time per page and per slide) to this link, for example an n8n webhook your agent reads. The secret is sent as a Bearer token.").overPicture()
         }
     }
 
@@ -830,9 +836,9 @@ struct SettingsView: View {
             LabeledContent("Sessions saved", value: Fmt.num(store.sittings.count))
             LabeledContent("Notes", value: Fmt.num(store.notes.count))
         } header: {
-            Text("Your data")
+            Text("Your data").overPicture()
         } footer: {
-            Text("Saved sessions are permanent: they cannot be changed or deleted, only given notes. A full copy is also kept in the Files app: On My iPad › SlidePace.")
+            Text("Saved sessions are permanent: they cannot be changed or deleted, only given notes. A full copy is also kept in the Files app: On My iPad › SlidePace.").overPicture()
         }
     }
 
@@ -848,7 +854,7 @@ struct SettingsView: View {
                         .accessibilityIdentifier("unarchive-\(s.name)")
                 }
             }
-        } header: { Text("Archived subjects") }
+        } header: { Text("Archived subjects").overPicture() }
     }
 
     private var statusColor: Color {

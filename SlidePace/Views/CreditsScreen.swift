@@ -53,7 +53,7 @@ struct CreditsScreen: View {
             .themedRows()
         }
         .scrollContentBackground(.hidden)
-        .background(WorldBackdrop(style: .quiet))
+        .background(WorldBackdrop(style: .list))
         .navigationTitle(Text("Pictures and thanks"))
     }
 

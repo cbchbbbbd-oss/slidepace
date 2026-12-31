@@ -186,7 +186,7 @@ extension View {
 
 private struct ThemedList: ViewModifier {
     func body(content: Content) -> some View {
-        content.scrollContentBackground(.hidden).background(WorldBackdrop(style: .quiet))
+        content.scrollContentBackground(.hidden).background(WorldBackdrop(style: .list))
     }
 }
 
