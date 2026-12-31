@@ -185,6 +185,9 @@ app.whenReady().then(() => {
   protocol.handle('app', serve); Menu.setApplicationMenu(null); nativeTheme.themeSource = 'dark'; open(); try { tray = new Tray(dot(process.platform === 'win32' ? 'tray.ico' : 'tray.png')); tray.on('click', show); menu(); } catch { tray = null; }
   // the lid was closed or the laptop slept: the clock of the session is told how long
   for (const [k, n] of [['suspend', 'sleep'], ['resume', 'wake'], ['lock-screen', 'lock'], ['unlock-screen', 'unlock']]) powerMonitor.on(k, () => main?.webContents.send('power', n)); powerMonitor.on('shutdown', () => { quitting = true; });
+  // no key, no mouse: since when, and until when. What it means is for the session to say.
+  if (!testing) { let since = null, shut = false, locked = false; const look = () => { const idle = powerMonitor.getSystemIdleTime(), at = Date.now() - idle * 1000; if (idle >= 60) since ??= at; else if (since !== null && !shut) { const was = { from: since, to: at, locked }; since = null; locked = false; if (was.to - was.from >= 300e3) main?.webContents.send('power', 'untouched', was); } };
+    setInterval(look, 10e3); powerMonitor.on('lock-screen', () => { since ??= Date.now(); shut = locked = true; }); powerMonitor.on('unlock-screen', () => { shut = false; look(); }); }
 });
 app.on('before-quit', () => { quitting = true; hush(); }); app.on('will-quit', () => globalShortcut.unregisterAll()); app.on('window-all-closed', () => { if (testing || quitting || process.platform !== 'darwin') app.quit(); }); app.on('activate', show);
 process.on('uncaughtException', e => { try { fs.appendFileSync(file('trouble.log'), `${new Date().toISOString()} ${e.stack}\n`); } catch { /* nothing more to do */ } });

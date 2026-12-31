@@ -10,7 +10,7 @@ const TOO_LONG_ALONE = 8 * 3600e3, ASK_FIRST = 120e3;
 export class Session {
   /** o: { subject, mode, parts, pages, countdown, ways, pomodoro, forecast, goesPast, intent } */
   constructor({ store, settings, outside = {} }, o) {
-    this.store = store; this.settings = settings; this.out = outside; this.muted = false; this.coming = []; this.round = 1; this.rest = null; this.question = null; this.jots = []; this.intent = String(o.intent ?? '').trim(); this.earlier = 0; this.saved = 0; this.byItself = false; this.paces = new Map(); this.passed = new Set(); this.justFinished = null; this.ending = false; this.lastSave = 0; this.loose = 0; this.banked = null; this.closing = false; this.extra = 0; this.id = Math.random().toString(36).slice(2);
+    this.store = store; this.settings = settings; this.out = outside; this.muted = false; this.coming = []; this.round = 1; this.rest = null; this.question = null; this.idle = null; this.jots = []; this.intent = String(o.intent ?? '').trim(); this.earlier = 0; this.saved = 0; this.byItself = false; this.paces = new Map(); this.passed = new Set(); this.justFinished = null; this.ending = false; this.lastSave = 0; this.loose = 0; this.banked = null; this.closing = false; this.extra = 0; this.id = Math.random().toString(36).slice(2);
     if (o.live) return this.wakeUp(o.live); if (o.reading) return this.sit(o.reading, o);
     const { subject, mode = 'slides', ways = [], pomodoro = null, forecast = null, goesPast = false } = o; let files = (o.parts ?? []).map(p => ({ ...p })); if (!files.length && forecast && o.pages) files = [part('', { pages: o.pages })];
     for (const p of files) { p.subject = p.subject ?? subject.id; p.subjectName = p.subjectName ?? subject.name; } const pages = partsPages(files) ?? o.pages ?? null;
@@ -125,6 +125,11 @@ export class Session {
 
   stopFor(name) { const e = this.engine; if (!e.pausedAt) { const p = e.pauses.at(-1); if (p && !p.reason) { this.question = null; e.say(name, p.start); } return; } e.say(e.pausedFor === name ? null : name); }
   answer(name) { const q = this.question; if (!q) return; this.question = null; if (name) this.engine.say(name, q.start); this.changed(); }
+  /** The laptop lay untouched while the clock ran. Whether that was study he says himself, and until he does it counts. */
+  untouched(from, to) { const e = this.engine; if (this.rest || e.paused || e.finished || e.since === null) return; const a = Math.max(from, e.since); this.idle = { engine: e, from: a, to, seconds: (to - a) / 1000 }; this.changed(); }
+  get ranOn() { const a = this.idle; return a && a.engine === this.engine && !this.rest && !this.ending && !a.engine.paused && a.engine.since <= a.from ? a : null; }
+  /** `keep`: the seconds of it that were study, the first ones; null is all of it. */
+  settleLeft(keep = null) { const a = this.ranOn; this.idle = null; if (a && keep !== null) { const n = a.engine.pauses.length; if (a.engine.leaveOut(a.from + Math.max(0, keep) * 1000, a.to)) this.resumed(n); } this.changed(); }
   resumed(before) { const p = this.engine.pauses.at(-1), m = this.settings.askAfterMinutes; this.question = m > 0 && this.engine.pauses.length > before && !p.reason && p.seconds >= (this.settings.askAfterSeconds ?? m * 60 - 1) ? p : null; }
   park(text) { if (!text.trim()) return; if (this.banked) return this.settle({ note: `${hhmm(clock.now())} ${text.trim()}` }); this.jots.push({ text: text.trim(), at: iso(clock.now()) }); this.changed(); }
   drop(j) { this.jots = this.jots.filter(x => x !== j); this.changed(); }

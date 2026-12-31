@@ -23,6 +23,7 @@ struct SessionScreen: View {
     /// "What's next?" is open: after a finished file, or to change to something else.
     @State private var next: Turn?
     @State private var parking = false
+    @State private var splitting = false
     /// How the last finished file went, for a moment.
     @State private var praise: String?
     @Environment(\.theme) private var theme
@@ -170,6 +171,7 @@ struct SessionScreen: View {
                 .environmentObject(store)
                 .appEnvironment(AppSettings.shared)
         }
+        .sheet(isPresented: $splitting) { GapSheet(seconds: engine.gap ?? 0) { engine.dropGap(keep: $0) }.appEnvironment(AppSettings.shared) }
         .sheet(isPresented: $parking) { ParkSheet(controller: controller, tint: accent).appEnvironment(AppSettings.shared) }
         .onChange(of: controller.current?.id) { _, _ in tellHowItWent() }
         .task(id: praise) {
@@ -177,8 +179,9 @@ struct SessionScreen: View {
             try? await Task.sleep(for: .seconds(LaunchOptions.isUITest ? 60 : 9))
             if !Task.isCancelled { withAnimation(.easeInOut(duration: 0.4)) { praise = nil } }
         }
-        .alert(Text("Your session kept running"), isPresented: Binding(get: { engine.gap != nil }, set: { _ in })) {
+        .alert(Text("Your session kept running"), isPresented: Binding(get: { engine.gap != nil && !splitting }, set: { _ in })) {
             Button("Count that time") { engine.keepGap() }.accessibilityIdentifier("gapKeep")
+            if (engine.gap ?? 0) >= 120 { Button("Part of it") { splitting = true }.accessibilityIdentifier("gapPart") }
             Button("Leave it out") { engine.dropGap() }.accessibilityIdentifier("gapDrop")
         } message: {
             Text(Lang.f("The app was closed for %@. Were you studying?", Fmt.duration(engine.gap ?? 0)))

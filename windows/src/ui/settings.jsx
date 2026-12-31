@@ -132,6 +132,7 @@ export function Settings() {
         rows: [
           { key: 'Ask me what a stop was', words: ['Never'], el: <Row key="askAfter" title={t('Ask me what a stop was')}>{choose('askAfterMinutes', [[1, f('Stops of %@ or more', Fmt.duration(60))], [3, f('Stops of %@ or more', Fmt.duration(180))], [5, f('Stops of %@ or more', Fmt.duration(300))], [10, f('Stops of %@ or more', Fmt.duration(600))], [0, t('Never')]], 216)}</Row> },
           { key: 'Call me back', words: ['Never'], el: <Row key="callBack" title={t('Call me back')}>{choose('callBackMinutes', [[5, f('After %@', Fmt.duration(300))], [10, f('After %@', Fmt.duration(600))], [15, f('After %@', Fmt.duration(900))], [20, f('After %@', Fmt.duration(1200))], [30, f('After %@', Fmt.duration(1800))], [0, t('Never')]])}</Row> },
+          { key: 'Ask when I left the clock running', words: ['Never'], el: <Row key="awayMinutes" title={t('Ask when I left the clock running')} sub={t('When the laptop was locked, or no key was touched for that long.')}>{choose('awayMinutes', [...[10, 15, 20, 30, 45].map(m => [m, Fmt.duration(m * 60)]), [0, t('Never')]], 216)}</Row> },
           { key: 'Stop the clock when the laptop sleeps', el: <Row key="pausesOnSleep" title={t('Stop the clock when the laptop sleeps')}>{tog('pausesOnSleep')}</Row> },
           { key: 'Keep the screen on', words: ['Keep the screen awake'], el: <Row key="keepAwake" title={t('Keep the screen on')}>{tog('keepAwake')}</Row> },
         ],

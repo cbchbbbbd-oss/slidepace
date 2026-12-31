@@ -87,6 +87,22 @@ await test('the clock goes on after the program was closed', async s => {
   await s.tap('#quickStart'); await until(s, () => !!document.querySelector('#study')); await s.wait(1500); const live = JSON.parse(s.read('live.json')); live.savedAt = new Date(Date.now() - 600e3).toISOString(); live.startedAt = new Date(Date.now() - 900e3).toISOString(); live.activeSeconds = 300; live.mode = 'stopwatch'; const data = { data: JSON.parse(s.read('data.json')), settings: JSON.parse(s.read('settings.json')) }, dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sp-again-')); fs.writeFileSync(path.join(dir, 'live.json'), JSON.stringify(live)); const q = await start({ data, dir }); try { await until(q, () => !!document.querySelector('#gap')); await q.shot('gap'); await q.tap('#gap .btn.main'); await until(q, () => !document.querySelector('#gap')); assert.ok(await q.eval(() => app.session.engine.active) > 890); await q.tap('#end'); await q.tap('#save'); await until(q, () => !document.querySelector('#study')); assert.ok(sessions(q)[0].activeSeconds > 890); assert.deepEqual(q.errors, []); } finally { await q.stop(); }
 });
 
+await test('he got up and left the clock running: it counts, or not, or a part of it', async s => {
+  await s.tap('#quickStart'); await until(s, () => !!document.querySelector('#study'));
+  const before = n => s.eval(n => { const e = app.session.engine; if (e.paused) e.resume(); e.since -= n * 60e3; e.startedAt -= n * 60e3; }, n), back = (n, locked = false, ago = 2) => s.eval((n, locked, ago) => { const to = Date.now() - ago * 60e3; app.power('untouched', { from: to - n * 60e3, to, locked }); }, n, locked, ago);
+  const minutes = () => s.eval(() => Math.round(app.session.engine.active / 60)), card = () => s.eval(() => !!document.querySelector('#left')), pauses = () => s.eval(() => app.session.engine.pauses.map(p => Math.round(p.seconds / 60)));
+  // a short while with a book is nothing; so is a lock of a minute
+  await before(50); await back(15); assert.equal(await card(), false); await back(3, true); assert.equal(await card(), false); await s.eval(() => app.set('awayMinutes', 0)); await back(40); assert.equal(await card(), false); await s.eval(() => app.set('awayMinutes', 20));
+  // it was study
+  await back(30); await until(s, () => !!document.querySelector('#left')); await s.wait(300); await s.shot('left'); await s.tap('#leftAll'); assert.equal(await card(), false); assert.equal(await minutes(), 50); assert.deepEqual(await pauses(), []);
+  // the first ten minutes of thirty were: twenty become a stop, and he may say what it was
+  await back(30); await s.tap('#leftPart'); assert.match(await s.text('#leftMinutes'), /15/); await s.tap('#leftMinutes-less'); await s.shot('left-part'); await s.tap('#leftSet'); assert.equal(await minutes(), 30); assert.deepEqual(await pauses(), [20]); await until(s, () => !!document.querySelector('#question')); await s.tap('#stopSkip');
+  // none of it; a lock is asked about after five minutes; what lies before the last start is not touched twice
+  await back(8, true, 0); assert.equal(await card(), false, 'the clock has only just begun again'); await before(12); await back(8, true, 1); await s.tap('#leftNone'); assert.equal(await minutes(), 34); assert.deepEqual(await pauses(), [20, 8]); await s.tap('#stopSkip');
+  // a stop of his own closes the question, and what is saved says the same
+  await before(22); await back(20, false, 1); assert.equal(await card(), true); await s.tap('#toggle'); assert.equal(await card(), false); await s.tap('#toggle'); assert.equal(await card(), false); await s.tap('#end'); await s.tap('#save'); await until(s, () => !document.querySelector('#study')); assert.equal(Math.round(sessions(s)[0].activeSeconds / 60), 56); assert.deepEqual(sessions(s)[0].pauses.map(p => Math.round(p.seconds / 60)), [20, 8]);
+});
+
 await test('the small window: it comes when he leaves, and a click brings him back', async s => {
   const pic = async (w, n) => { await s.wait(500); await w.screenshot({ path: path.join(process.env.SP_SHOTS ?? os.tmpdir(), n + '.png'), omitBackground: true }); };
   await s.tap('#quickStart'); await until(s, () => !!document.querySelector('#study')); await s.tap('#miniPrivacy'); await until(s, () => app.settings.miniLook.time === false && !app.mini);

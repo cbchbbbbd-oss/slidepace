@@ -135,8 +135,10 @@ final class SessionEngine: ObservableObject {
     func keepGap() { gap = nil }
 
     /// It wasn't: the clock goes on from where it was when the app closed.
-    func dropGap() {
-        guard gap != nil, resumedAt != nil else { gap = nil; return }
+    /// `keep`: the seconds of it that were study, the first ones.
+    func dropGap(keep: Double = 0) {
+        guard let all = gap, resumedAt != nil else { gap = nil; return }
+        accumulated += min(all, max(0, keep))
         gap = nil
         resumedAt = time.now()
         syncAlertState()

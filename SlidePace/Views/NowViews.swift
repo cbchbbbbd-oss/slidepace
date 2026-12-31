@@ -313,6 +313,36 @@ struct StopQuestion: View {
 // MARK: A thought that would pull you away
 
 /// Write it down and go on. It lands in the note of the session.
+/// The clock ran while the app was closed, and only the first part of it was study.
+struct GapSheet: View {
+    let seconds: Double
+    let count: (Double) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var minutes = 0
+
+    private var most: Int { max(1, Int(seconds / 60)) }
+    private var step: Int { most > 20 ? 5 : 1 }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Stepper(value: $minutes, in: step...max(step, most), step: step) {
+                    LabeledContent { Text(verbatim: Fmt.duration(Double(minutes * 60))).monospacedDigit() } label: { Text("How much of it, from the start?") }
+                }
+                .accessibilityIdentifier("gapMinutes")
+            }
+            .navigationTitle(Text("Part of it"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { count(Double(minutes * 60)); dismiss() }.accessibilityIdentifier("gapSet") }
+            }
+        }
+        .presentationDetents([.height(220)])
+        .onAppear { minutes = max(step, most / 2 / step * step) }
+    }
+}
+
 struct ParkSheet: View {
     @ObservedObject var controller: SessionController
     var tint: Color

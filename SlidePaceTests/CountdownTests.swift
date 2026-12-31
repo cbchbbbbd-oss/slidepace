@@ -227,6 +227,13 @@ final class CountdownTests: XCTestCase {
         XCTAssertEqual(drop.activeSeconds, 600, accuracy: 0.01)
         t.advance(60)
         XCTAssertEqual(drop.activeSeconds, 660, accuracy: 0.01)
+        // or the first part of it was study; never more than there was
+        let part = SessionEngine(resuming: snap, subject: subject, time: t)
+        part.dropGap(keep: 900)
+        XCTAssertNil(part.gap); XCTAssertEqual(part.activeSeconds, 1500, accuracy: 0.01)
+        let much = SessionEngine(resuming: snap, subject: subject, time: t), all = much.gap ?? 0
+        much.dropGap(keep: 1e6)
+        XCTAssertEqual(much.activeSeconds, 600 + all, accuracy: 0.01)
 
         // slides keep their places; a paused session has nothing to ask
         let s = SessionEngine(subject: subject, fileName: "", time: t)

@@ -25,7 +25,14 @@ export class Engine {
   }
   /** The time the app was closed was study time; or it wasn't. */
   keepGap() { this.gap = null; }
-  dropGap() { if (this.gap === null || this.since === null) { this.gap = null; return; } this.gap = null; this.since = clock.now(); this.quiet(); this.changed(); }
+  /** `keep`: the seconds of it that were study, the first ones. */
+  dropGap(keep = 0) { if (this.gap === null || this.since === null) { this.gap = null; return; } this.acc += Math.min(this.gap, Math.max(0, keep)); this.gap = null; this.since = clock.now(); this.quiet(); this.changed(); }
+  /** He had got up and the clock ran on: that stretch becomes a stop like any other. */
+  leaveOut(from, to) {
+    if (this.finished || this.complete || this.since === null) return false; const now = clock.now(), a = Math.max(from, this.since), s = (Math.min(to, now) - a) / 1000; if (!(s >= SHORTEST_STOP)) return false;
+    const at = this.acc + (a - this.since) / 1000; this.acc = this.active - s; this.since = now; this.marks = this.marks.map(m => m > at ? Math.max(at, m - s) : m); this.pauses.push({ start: iso(a), seconds: s, after: at });
+    if (this.past && this.acc < this.target) { this.past = false; this.pastSince = null; if (this.reached === this.target) this.reached = null; } if (this.waiting) this.target = Math.max(1, this.acc + (this.until - now) / 1000); this.quiet(); this.changed(); return true;
+  }
 
   // MARK: what the clock shows
 
