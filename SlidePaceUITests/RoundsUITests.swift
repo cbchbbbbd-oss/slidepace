@@ -96,7 +96,7 @@ final class RoundsUITests: SlidePaceUITestCase {
 
     /// The whole Pomodoro from the home screen: bell, break, bell, the next round, the end.
     func testPomodoroFromTheHomeScreen() {
-        launch(extra: ["-seedDemo", "-countdownSeconds", "14", "-restSeconds", "40"])
+        launch(extra: ["-seedDemo", "-countdownSeconds", "45", "-restSeconds", "60"])
         let before = label("todayTotal")
         tap("dayMode-pomodoro")
         waitLabel("restValue", equals: "20m"); waitLabel("roundsValue", equals: "4")
@@ -107,13 +107,13 @@ final class RoundsUITests: SlidePaceUITestCase {
         wait("roundLabel", timeout: 10)
         waitLabel("roundLabel", equals: "Round 1 of 2")
         shot("round-1")
-        waitLabel("resting", equals: "yes", timeout: 25)
+        waitLabel("resting", equals: "yes", timeout: 70)
         waitLabel("lastSound", equals: "bell"); waitLabel("playCount", equals: "1")
         wait("restLabel"); wait("restBackAt"); wait("restCard")
         shot("break")
-        waitLabel("roundNow", equals: "2", timeout: 60)
+        waitLabel("roundNow", equals: "2", timeout: 90)
         waitLabel("playCount", equals: "2"); waitLabel("roundsSaved", equals: "1"); waitLabel("resting", equals: "no")
-        waitLabel("isComplete", equals: "yes", timeout: 40)
+        waitLabel("isComplete", equals: "yes", timeout: 80)
         waitLabel("resting", equals: "no")
         wait("savedCard"); wait("goOnRow")
         shot("rounds-done")
@@ -130,7 +130,7 @@ final class RoundsUITests: SlidePaceUITestCase {
 
     /// From a subject: the break waits, can be longer or skipped, files can be chosen in it, and every switch works.
     func testABreakThatWaits() {
-        launch(extra: ["-seedDemo", "-countdownSeconds", "16", "-restSeconds", "8"])
+        launch(extra: ["-seedDemo", "-countdownSeconds", "16", "-restSeconds", "60"])
         tap("subject-Pathology")
         wait("startButton")
         mode("Pomodoro")
@@ -155,8 +155,8 @@ final class RoundsUITests: SlidePaceUITestCase {
         shot("break-with-file")
         tap("restSkip")
         waitLabel("roundNow", equals: "2"); waitLabel("resting", equals: "no"); waitLabel("roundsSaved", equals: "1")
-        // the break lasts eight seconds: a slow machine looks when it is over already
-        waitLabel("resting", equals: "over", timeout: 65)
+        // a break of a minute: with eight seconds a slow machine looked when it was over already
+        waitLabel("resting", equals: "over", timeout: 130)
         waitLabel("restStatus", contains: "over")
         shot("break-over")
         sleep(3)

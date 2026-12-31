@@ -42,8 +42,9 @@ final class CountdownUITests: SlidePaceUITestCase {
         wait("savedTitle"); wait("countdownDone")
         shot("countdown-save")
         tap("savedDone")
+        // it stays for a few seconds only: looked for first, without searching the page for it
+        XCTAssertTrue(el("achievementBanner").waitForExistence(timeout: 12), "an award is announced")
         wait("dayStart", timeout: 10)
-        wait("achievementBanner")
         tap("statsButton")
         tap("statsRow-Pathology")
         let row = app.descendants(matching: .any).matching(identifier: "sessionRow-Pathology").firstMatch

@@ -171,6 +171,12 @@ class SlidePaceUITestCase: XCTestCase {
         _ = wait(id)
         let sw = app.switches[id].firstMatch
         let s = sw.exists ? sw : el(id)
+        // the button to start stands still at the foot of the sheet: a row that has come to lie behind it is pulled up first
+        let start = el("startButton")
+        for _ in 0..<3 where s.exists && start.exists && s.frame.midY > start.frame.minY - 12 && s.frame.midY < start.frame.maxY + 40 {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.62)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.42)))
+            sleep(1)
+        }
         let before = (s.value as? String) ?? ""
         s.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
         let p = NSPredicate(format: "value != %@", before)
@@ -713,6 +719,7 @@ final class FeatureUITests: SlidePaceUITestCase {
         tap("settingsButton")
         tap("heatColor-#E5484D")
         waitLabel("heatColorValue", equals: "#E5484D")
+        wait("goalValue")   // further down than the colours
         let goal = label("goalValue")
         el("goalStepper").buttons.element(boundBy: 1).tap()
         XCTAssertNotEqual(label("goalValue"), goal)
