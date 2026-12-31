@@ -1,0 +1,101 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "FCB68C05-FF22-4750-AD44-4100E363AC64",
+        "deviceName" : "SlidePaceTest",
+        "modelName" : "iPad Pro 13-inch (M4) (16GB)",
+        "osBuildNumber" : "23C54",
+        "osVersion" : "26.2",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 7,
+      "passedTests" : 14,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "SlidePace · Built with macOS 15.8.3",
+  "expectedFailures" : 0,
+  "failedTests" : 7,
+  "finishTime" : 1798734142.816,
+  "passedTests" : 14,
+  "result" : "Failed",
+  "skippedTests" : 0,
+  "startTime" : 1798729433.752,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "XCTAssertTrue failed - missing element quest-countdown",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 2,
+      "testIdentifierString" : "CountdownUITests/testDailyChallenges()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/CountdownUITests/testDailyChallenges",
+      "testName" : "testDailyChallenges()"
+    },
+    {
+      "failureText" : "XCTAssertTrue failed",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 7,
+      "testIdentifierString" : "FeatureUITests/testDarkModeAndArabic()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/FeatureUITests/testDarkModeAndArabic",
+      "testName" : "testDarkModeAndArabic()"
+    },
+    {
+      "failureText" : "Failed to get matching snapshot: No matches found for first query match sequence: `Descendants matching type Switch` -> `Elements matching predicate '\"paceGoesPast\" IN identifiers'`, given input App element pid: 74308",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 18,
+      "testIdentifierString" : "RoundsUITests/testMyPace()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/RoundsUITests/testMyPace",
+      "testName" : "testMyPace()"
+    },
+    {
+      "failureText" : "Failed to get matching snapshot: No matches found for first query match sequence: `Descendants matching type Any` -> `Elements matching predicate 'label CONTAINS[c] \"1m complete\" AND label CONTAINS[c] \"Internal Medicine\"'`, given input App element pid: 1462",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 13,
+      "testIdentifierString" : "OutsideUITests/testTheAlarmAndTheWord()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/OutsideUITests/testTheAlarmAndTheWord",
+      "testName" : "testTheAlarmAndTheWord()"
+    },
+    {
+      "failureText" : "XCTAssertTrue failed - the card has its button",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 5,
+      "testIdentifierString" : "CountdownUITests/testTheCardInNotificationCenter()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/CountdownUITests/testTheCardInNotificationCenter",
+      "testName" : "testTheCardInNotificationCenter()"
+    },
+    {
+      "failureText" : "XCTAssertFalse failed",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 15,
+      "testIdentifierString" : "OutsideUITests/testTheCardWhenTheTimeIsUp()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/OutsideUITests/testTheCardWhenTheTimeIsUp",
+      "testName" : "testTheCardWhenTheTimeIsUp()"
+    },
+    {
+      "failureText" : "Failed to not hittable: Button, {{964.0, 430.0}, {34.0, 48.0}}, identifier: 'subjectMenu-Pathology', label: 'More'",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 6,
+      "testIdentifierString" : "CountdownUITests/testTheMinuteChangesUnderSheetsAndMenus()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/CountdownUITests/testTheMinuteChangesUnderSheetsAndMenus",
+      "testName" : "testTheMinuteChangesUnderSheetsAndMenus()"
+    }
+  ],
+  "title" : "Test - SlidePace",
+  "topInsights" : [
+    {
+      "category" : "Longest Test Runs",
+      "impact" : "14% of duration",
+      "text" : "1 longest test run with outlier durations exceeding 613.33s (three standard deviations)"
+    }
+  ],
+  "totalTestCount" : 21
+}
