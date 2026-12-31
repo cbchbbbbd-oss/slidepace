@@ -24,6 +24,8 @@ struct SessionScreen: View {
     @State private var next: Turn?
     @State private var parking = false
     @State private var splitting = false
+    /// The row that marks a hard slide takes room from the clock, so it is there when he wants it.
+    @AppStorage("hardRow") private var marking = false
     /// How the last finished file went, for a moment.
     @State private var praise: String?
     @Environment(\.theme) private var theme
@@ -36,7 +38,7 @@ struct SessionScreen: View {
     private var accent: Color { engine.subject.color }
 
     /// What stands under the clock at this moment.
-    private enum Row { case pace, countdown, stopwatch, limit, paused, question, now, count, files, rounds, laps, praise, book, goOn }
+    private enum Row { case pace, countdown, stopwatch, limit, paused, question, now, count, hard, files, rounds, laps, praise, book, goOn }
     /// The clock that turns with the slides counts them itself, and so does the row of your own pace.
     private var counts: Bool { controller.canTally && !engine.isComplete && (controller.perSlide == nil || controller.slides == 0) }
     /// `wide`: the slides are counted in the line of the file that is on, and need no row of their own.
@@ -51,6 +53,7 @@ struct SessionScreen: View {
         if controller.book != nil { l.append(.book); return l }
         if !(engine.isComplete && controller.perSlide != nil) { l.append(.now) }
         if counts && !wide && !paused && controller.question == nil { l.append(.count) }
+        if marking && !paused && controller.question == nil && !engine.isComplete && HardMark.fits(controller, in: store) { l.append(.hard) }
         if controller.parts.count > 1 && !paused { l.append(.files) }
         if controller.pomodoro != nil { l.append(.rounds) }
         if engine.hasSlides && !engine.completedLaps.isEmpty { l.append(.laps) }
@@ -66,6 +69,7 @@ struct SessionScreen: View {
         case .question: return 132
         case .now: return 66
         case .count: return 56
+        case .hard: return HardMark.height
         case .files: return 38
         case .rounds, .laps: return 32
         case .praise: return 24
@@ -108,6 +112,7 @@ struct SessionScreen: View {
                         SlideStepper(controller: controller, engine: engine, tint: accent)
                             .padding(.horizontal, 12).padding(.vertical, 8).background(CardBackground(radius: min(28, theme.radius * 2)))
                     }
+                    if rows.contains(.hard) { HardMark(controller: controller, engine: engine, tint: accent, events: store.hardEvents) { store.addHardEvents($0) } }
                     if rows.contains(.files) { FileRail(controller: controller, tint: accent) }
                     if rows.contains(.book) { ReadingBar(controller: controller, engine: engine, compact: compact) }
                 }
@@ -267,6 +272,19 @@ struct SessionScreen: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("Park a thought"))
                 .accessibilityIdentifier("parkButton")
+                if HardMark.fits(controller, in: store) {
+                    Button { withAnimation(.snappy(duration: 0.25)) { marking.toggle() } } label: {
+                        Image(systemName: marking ? "flag.fill" : "flag")
+                            .font(.system(size: 17, weight: .semibold))
+                            .frame(width: 42, height: 42)
+                            .background(CardBackground(radius: 21))
+                            .foregroundStyle(theme.accent)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("Hard slides"))
+                    .accessibilityAddTraits(marking ? .isSelected : [])
+                    .accessibilityIdentifier("hardButton")
+                }
             }
             Button { controller.muted.toggle() } label: {
                 Image(systemName: controller.muted ? "speaker.slash.fill" : "speaker.wave.2.fill")

@@ -1,9 +1,9 @@
-// Slides that were hard: one key marks them while he studies, and before the exam they stand in one list. Beside it the thoughts he wrote down. The rules are in model/hard.js.
+// Slides that were hard: one key marks them while he studies, and before the exam they stand in one list. The rules are in model/hard.js.
 // `events` are the store's, and `onAdd` takes the new ones as a list. Nothing here opens anything or touches the clock.
 import { useApp, Icon, Btn, Round, Step, useState, useEffect, useMemo, useRef } from './kit.jsx'; import { t, f, Fmt, line } from './core.js'; import { Fold, Turn } from './today.jsx';
-import { color, partID } from '../model/records.js'; import { clock, dayOf, uuid } from '../model/time.js'; import { slidesOf, hardList, jotsOf, slideNow, flipped, press, tick, tickJot } from '../model/hard.js';
+import { color, partID } from '../model/records.js'; import { clock, dayOf, uuid } from '../model/time.js'; import { slidesOf, hardList, slideNow, flipped, press, tick } from '../model/hard.js';
 
-const short = d => Fmt.date(d, { day: 'numeric', month: 'short' }), FEW = 8;
+const short = d => Fmt.date(d, { day: 'numeric', month: 'short' });
 
 // MARK: while he studies
 
@@ -37,17 +37,3 @@ export function HardSlides({ events, onAdd }) {
 }
 /** One thing to tick off. The whole row takes the tap. */
 const Row = ({ on, onFlip, side, id, children }) => <button type="button" class="hard-row" role="checkbox" aria-checked={on} onClick={onFlip} id={id}><span class={'tick ' + (on ? 'on' : '')}>{on && <Icon n="check" s={14} w={3} />}</span><span class={'grow num ' + (on ? 'done' : '')}>{children}</span><span class="xs ter num">{side}</span></button>;
-
-// MARK: thoughts
-
-/** What came to his mind while he studied, the newest first, to be ticked off. */
-export function Thoughts({ events, onAdd }) {
-  const app = useApp(), S = app.store, all = useMemo(() => jotsOf(events, S), [events, events.length, S.rev]), [fresh] = useState(() => new Set()), [more, setMore] = useState(false), [seen, setSeen] = useState(false);
-  const open = all.filter(j => !j.done || fresh.has(j.id)), done = all.length - open.length, l = seen ? all : open, flip = j => { fresh.add(j.id); onAdd([tickJot(j, clock.now(), uuid())]); app.tell(); };
-  return <section class="card hard" id="thoughts"><h2 class="h">{t('Thoughts')}</h2>{!l.length && <p class="s sec hard-none">{t('What you write down while you study waits for you here.')}</p>}
-    {l.length > 0 && <div class="hard-thoughts">{l.slice(0, more ? l.length : FEW).map(j => <Row key={j.id} on={j.done} onFlip={() => flip(j)} side={line([short(j.at), j.clock])} id={'thought-' + j.id}><span class="hard-text" dir="auto">{j.text}</span></Row>)}</div>}
-    <div class="row hard-foot">{l.length > FEW && <button type="button" class="p-link s" onClick={() => setMore(!more)} id="thoughtsMore">{more ? t('Show less') : f('Show all (%@)', Fmt.num(l.length))}</button>}{done > 0 && <button type="button" class="p-link s" onClick={() => setSeen(!seen)} id="thoughtsSeen">{seen ? t('Hide what is done') : f('Show what is done (%@)', Fmt.num(done))}</button>}</div></section>;
-}
-
-/** The list and, beside it where there is room, the thoughts. */
-export const Again = o => <div class="hard-two"><HardSlides {...o} /><Thoughts {...o} /></div>;

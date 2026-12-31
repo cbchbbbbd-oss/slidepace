@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Slides that were hard: one tap marks them while you study, and before the exam they stand in one list. Beside it the thoughts you wrote down.
+// Slides that were hard: one tap marks them while you study, and before the exam they stand in one list.
 // The rules are in HardSlides.swift; the laptop shows the same (windows/src/ui/hard.jsx).
 // `events` are the store's, and `onAdd` takes the new ones as a list. Nothing here opens anything or touches the clock.
 
@@ -219,63 +219,4 @@ private struct TickRow: View {
 @MainActor private func more(_ text: String, id: String, action: @escaping () -> Void) -> some View {
     Button { withAnimation(.snappy(duration: 0.25)) { action() } } label: { Text(verbatim: text).font(.subheadline.weight(.semibold)).frame(minHeight: 44).contentShape(Rectangle()) }
         .buttonStyle(.borderless).accessibilityIdentifier(id)
-}
-
-// MARK: Thoughts
-
-/// What came to your mind while you studied, the newest first, to be ticked off.
-struct ThoughtsView: View {
-    let events: [HardEvent]
-    let onAdd: ([HardEvent]) -> Void
-    @EnvironmentObject private var store: Store
-    @Environment(\.theme) private var theme
-    @State private var fresh: Set<String> = []
-    @State private var whole = false
-    @State private var seen = false
-    private static let few = 8
-
-    var body: some View {
-        let all = HardSlides.thoughts(events, sessions: store.sessions, notes: store.notes), open = all.filter { !$0.done || fresh.contains($0.id) }
-        let shown = seen ? all : open, day = Heat.formatter("dMMM")
-        Card {
-            VStack(alignment: .leading, spacing: 0) {
-                Text("Thoughts").font(theme.titleFont(21)).padding(.bottom, 8)
-                if shown.isEmpty { Text("What you write down while you study waits for you here.").font(.subheadline).foregroundStyle(.secondary) }
-                ForEach(whole ? shown : Array(shown.prefix(Self.few))) { x in
-                    if x.id != shown.first?.id { Divider().padding(.leading, 36) }
-                    TickRow(text: x.text, side: Lang.line([day.string(from: x.at), x.clock]), on: x.done) {
-                        fresh.insert(x.id)
-                        onAdd([HardSlides.tick(x)])
-                    }
-                    .accessibilityIdentifier("thought-\(x.id)")
-                }
-                if shown.count > Self.few { more(whole ? Lang.t("Show less") : Lang.f("Show all (%@)", Fmt.num(shown.count)), id: "thoughtsMore") { whole.toggle() } }
-                if all.count > open.count { more(seen ? Lang.t("Hide what is done") : Lang.f("Show what is done (%@)", Fmt.num(all.count - open.count)), id: "thoughtsSeen") { seen.toggle() } }
-            }
-        }
-        .onDisappear { fresh = [] }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("thoughts")
-    }
-}
-
-/// The list and, beside it where there is room, the thoughts.
-struct AgainView: View {
-    let width: CGFloat
-    let events: [HardEvent]
-    let onAdd: ([HardEvent]) -> Void
-
-    var body: some View {
-        if width >= 1000 {
-            HStack(alignment: .top, spacing: 16) {
-                HardSlidesView(width: (width - 16) * 0.62, events: events, onAdd: onAdd).frame(width: (width - 16) * 0.62)
-                ThoughtsView(events: events, onAdd: onAdd)
-            }
-        } else {
-            VStack(spacing: 16) {
-                HardSlidesView(width: width, events: events, onAdd: onAdd)
-                ThoughtsView(events: events, onAdd: onAdd)
-            }
-        }
-    }
 }

@@ -1,10 +1,9 @@
-/* Hard slides and thoughts. */
-.hard-two{display:grid;gap:16px;align-items:start;container-type:inline-size}.hard{min-width:0;container-type:inline-size}.hard-none{margin-top:8px;max-width:52ch;text-wrap:pretty}
+/* Hard slides. */
+.hard{min-width:0;container-type:inline-size}.hard-none{margin-top:8px;max-width:52ch;text-wrap:pretty}
 .hard-on{background:color-mix(in srgb,var(--accent) 22%,transparent)}.hard-on:hover{background:color-mix(in srgb,var(--accent) 30%,transparent)}
 .hard-com{border-top:var(--hair) solid var(--line);margin-top:12px}.hard-com+.hard-com{margin-top:0}.hard-com>.foldline{min-height:48px;padding:6px 0}.hard-com>.foldline b{font-weight:600}.hard-com>.foldline>:nth-child(3){white-space:nowrap}
 .hard-lec{padding-bottom:12px}.hard-lec>div{margin-inline:-8px}.hard-lec>header{display:flex;align-items:center;gap:10px;min-height:40px;font-weight:500}.hard-dot{width:9px;height:9px;border-radius:50%;flex:none}
 .hard-row{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:40px;padding:8px;border-radius:min(var(--r),8px);transition:background .12s;position:relative}.hard-row:hover{background:var(--soft)}.hard-row>.grow,.hard-row>.xs{padding-top:calc((23px - 1lh)/2)}.hard-row:hover .tick:not(.on){box-shadow:inset 0 0 0 1.8px var(--ink)}.hard-row>.xs{white-space:nowrap}
-.hard-row+.hard-row::before{content:"";position:absolute;top:0;inset-inline:43px 8px;height:var(--hair);background:var(--line)}.hard-text{display:block;white-space:pre-line;overflow-wrap:anywhere;text-wrap:pretty}
-.hard-more{margin:0 0 14px}.hard-thoughts{margin:10px -8px 0}.hard-foot{gap:18px;flex-wrap:wrap}.hard-foot>button{margin-top:10px}
+.hard-row+.hard-row::before{content:"";position:absolute;top:0;inset-inline:43px 8px;height:var(--hair);background:var(--line)}
+.hard-more{margin:0 0 14px}
 @container (min-width:700px){.hard-lec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:20px}.hard-lec>header{align-self:start}}
-@media (min-width:1180px){.hard-two{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}}

@@ -1,6 +1,6 @@
 // One committee: its subjects at the side, the one he chose beside them; the same lectures day by day; and once more before the exam.
 import { useApp, Icon, Art, Btn, Round, Seg, Step, Field, NumberField, Menu, Tile, Bar, Big, Figures, useState } from './kit.jsx'; import { t, f, Fmt, at, line } from './core.js'; import { LessonLine } from './home.jsx'; import { Head } from './pages.jsx'; import { Ring, Fold, Turn } from './today.jsx';
-import { color, isDone, sum } from '../model/records.js'; import { stamp, fromStamp, ms, addDays } from '../model/time.js'; import { yearLine, widths } from '../model/yearline.js'; import { AheadLedger } from './ledger.jsx'; import { icsOf, googleLink } from '../model/log.js';
+import { color, isDone, sum } from '../model/records.js'; import { stamp, fromStamp, ms, addDays } from '../model/time.js'; import { yearLine, widths } from '../model/yearline.js'; import { AheadLedger } from './ledger.jsx'; import { HardSlides } from './hard.jsx'; import { icsOf, googleLink } from '../model/log.js';
 
 /** What is planned for today, into a calendar: Google opens with it filled in; the file holds every lecture as its own block. */
 async function toCalendar(app, google) {
@@ -21,7 +21,7 @@ export function Plan() {
     <div class="row bar_"><div style="width:400px"><Seg items={[['subjects', t('By subject'), 'library'], ['days', t('Day by day'), 'calendar'], ['revise', t('Once more'), 'again']]} value={tab} onPick={setTab} id="planTab" /></div><span class="grow" />
       {tab === 'days' && S.timetable.length > 0 && <><Btn small icon="group" onClick={() => app.open('message')} id="planMessage">{t('The timetable changed')}</Btn><Btn small icon="import" onClick={() => app.open('import')} id="planImport">{t('Insert timetable')}</Btn></>}
       {tab !== 'days' && <Btn small icon="copy" id="copyPrompt" onClick={() => copy(app, S)}>{t('Copy it all for ChatGPT')}</Btn>}<Menu cls="btn small" id="toCalendar" label={t('Add today to Calendar')} items={[{ title: 'Google Calendar', icon: 'calendar', act: () => toCalendar(app, true) }, { title: t('Calendar file, for Outlook and others'), icon: 'file', act: () => toCalendar(app, false) }]}><Icon n="calendar" s={15} />{t('Add today to Calendar')}</Menu></div>
-    {tab === 'subjects' ? <Subjects app={app} c={c} /> : tab === 'days' ? <div class="col" style="gap:20px"><AheadLedger /><Days app={app} /></div> : <Revise app={app} c={c} />}</div></div>;
+    {tab === 'subjects' ? <Subjects app={app} c={c} /> : tab === 'days' ? <div class="col" style="gap:20px"><AheadLedger /><Days app={app} /></div> : <div class="col" style="gap:16px"><Revise app={app} c={c} /><HardSlides events={S.hardEvents} onAdd={l => S.addHardEvents(l)} /></div>}</div></div>;
 }
 
 /** The committees of the year, one after the other: what is over, where he is, and how long to each exam. A press goes to that one. */

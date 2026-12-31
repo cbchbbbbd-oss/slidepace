@@ -1,15 +1,17 @@
-// The slides he marked as hard, to be seen once more before the exam, and the thoughts he wrote down while he studied.
+// The slides he marked as hard, to be seen once more before the exam.
 // Nothing here keeps anything or looks at a clock. The events go in; what to show, and the one event to add, come out. The iPad follows the same rules (SlidePace/Model/HardSlides.swift).
 // Events are only ever added, and the same ones in any order, also twice, give the same on every device:
 //
 //   hard     { id, lesson, slide, at }   the slide was hard, in the lecture with this id
 //   seen     { of, at }                  he has seen the slide of that mark again; with on: false he has not after all
-//   jotdone  { of, at }                  the thought is done; with on: false it is not after all
 //
 // What is written here has an id of its own in each of them, because the store tells its lines apart by it. The rules need it only for a mark.
-import { ms, iso, daysBetween } from './time.js'; import { counts, same, start } from './records.js';
+import { ms, iso, daysBetween } from './time.js'; import { counts, same } from './records.js';
 
 const MOST = 9999, named = x => typeof x === 'string' && x !== '', order = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+
+/** What may be kept: it is told apart by its id and stands in time. */
+export const isHardEvent = e => !!e && typeof e === 'object' && named(e.id) && momentOf(e) !== null && (e.k === 'hard' ? named(e.lesson) && Number.isInteger(e.slide) : e.k === 'seen' && named(e.of));
 
 // MARK: what was said
 
@@ -62,19 +64,6 @@ export function slideNow({ before = 0, done = 0, pages = null }) { const n = pag
 /** How many slides the slide timer has counted for the file that is on now. Its marks and the legs of the session both stand in seconds of study. */
 export function flipped(marks, legs) { const on = legs.at(-1); return marks.filter(m => { const l = legs.findLast(l => l.from < m); return l && l.subject === on.subject && same(l.file, on.file); }).length; }
 
-// MARK: thoughts
-
-const LINE = /^(([01]\d|2[0-3]):[0-5]\d) (.*\S.*)$/;
-/** The thoughts he wrote down while studying, the newest sitting first and within it as they came: [{ id, text, clock, at, subject, done, said }]. `at` is when the sitting began.
- *  They stand in the note of the session, or in one that was added after the bell, each with the hour in front ("14:05 look up the dose"). Records never change, so the place of the line is its name. What follows without an hour belongs to the thought above it. */
-export function jotsOf(events, { sessions, notes }) {
-  const done = words(events, 'jotdone'), out = [], by = new Map(sessions.map(s => [s.id, s]));
-  const read = (text, source, place, o) => { let on = null; String(text ?? '').split('\n').forEach((l, i) => { const m = LINE.exec(l); if (m) { const id = source + ':' + i, w = done.get(id); on = { id, text: m[3].trim(), clock: m[1], ...o, done: !!w?.on, said: w?.at ?? 0 }; out.push({ on, place: [...place, i] }); } else if (on && l.trim()) on.text += '\n' + l.trim(); }); };
-  for (const s of sessions) read(s.note, s.id, [s.id, 0, ''], { at: start(s), subject: s.subjectID });
-  for (const n of notes) { const s = by.get(n.sessionID); read(n.text, n.id, [n.sessionID, ms(n.createdAt), n.id], { at: s ? start(s) : ms(n.createdAt), subject: s?.subjectID ?? null }); }
-  return out.sort((a, b) => b.on.at - a.on.at || a.place.reduce((n, x, i) => n || order(x, b.place[i]), 0)).map(x => x.on);
-}
-
 // MARK: what he does becomes an event
 
 /** Later than all that was said about it before, also on a device whose clock is a little behind. */
@@ -83,4 +72,3 @@ const write = (e, now, said, id) => ({ ...e, id, at: iso(Math.max(now, said + 10
 export function press(slides, lesson, slide, now, id) { const s = slides.find(s => s.lesson === lesson && s.slide === slide); return s && !s.seen ? tick(s, now, id) : write({ k: 'hard', lesson, slide }, now, s?.said ?? 0, id); }
 /** A tick in the list, and the second one that takes it back. */
 export const tick = (s, now, id) => write({ k: 'seen', of: s.id, ...(s.seen ? { on: false } : {}) }, now, s.said, id);
-export const tickJot = (j, now, id) => write({ k: 'jotdone', of: j.id, ...(j.done ? { on: false } : {}) }, now, j.said, id);

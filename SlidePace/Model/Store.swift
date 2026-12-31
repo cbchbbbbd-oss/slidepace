@@ -85,6 +85,8 @@ final class Store: ObservableObject {
     @Published var realm: [RealmEvent] = []
     /// Everything he said about his goals (see Goals.swift). It is only ever added to.
     @Published var goalEvents: [GoalEvent] = []
+    /// Slides that were hard, and those seen again.
+    @Published var hardEvents: [HardEvent] = []
     /// How many slides a file has that stands in no plan: subject → name in small letters → number (see Marks.swift).
     @Published var filePages: [String: [String: Int]] = [:]
     /// Achievements waiting to be shown as a banner.
@@ -136,6 +138,7 @@ final class Store: ObservableObject {
         var readings: [Reading]?
         var realm: [RealmEvent]?
         var goalEvents: [GoalEvent]?
+        var hardEvents: [HardEvent]?
         var filePages: [String: [String: Int]]?
     }
 
@@ -150,6 +153,7 @@ final class Store: ObservableObject {
         var reading: Reading?
         var realm: RealmEvent?
         var goalEvent: GoalEvent?
+        var hard: HardEvent?
         var pages: FilePages?
     }
 
@@ -215,6 +219,7 @@ final class Store: ObservableObject {
             readings = snap.readings ?? []
             realm = snap.realm ?? []
             goalEvents = snap.goalEvents ?? []
+            hardEvents = snap.hardEvents ?? []
             filePages = snap.filePages ?? [:]
             if snap.sync == nil, let v1 = try? Store.makeDecoder().decode(V1Snapshot.self, from: data) {
                 sync.webhookSent = Set(v1.sessions.filter { $0.syncedAt != nil }.map(\.id))
@@ -225,7 +230,7 @@ final class Store: ObservableObject {
         var journalNotes: [SessionNote] = []
         var journalCoffee: [CoffeeEntry] = [], journalAch: [UnlockedAchievement] = []
         var journalCommittees: [UUID: Committee] = [:], journalLessons: [UUID: PlannedLesson] = [:]
-        var journalBooks: [UUID: Book] = [:], journalReadings: [Reading] = [], journalRealm: [RealmEvent] = [], journalGoals: [GoalEvent] = []
+        var journalBooks: [UUID: Book] = [:], journalReadings: [Reading] = [], journalRealm: [RealmEvent] = [], journalGoals: [GoalEvent] = [], journalHard: [HardEvent] = []
         if let text = try? String(contentsOf: ledgerURL, encoding: .utf8) {
             let dec = Store.makeDecoder()
             for line in text.split(separator: "\n") {
@@ -240,6 +245,7 @@ final class Store: ObservableObject {
                 if let r = l.reading { journalReadings.append(r) }
                 if let e = l.realm { journalRealm.append(e) }
                 if let e = l.goalEvent { journalGoals.append(e) }
+                if let e = l.hard { journalHard.append(e) }
                 if let p = l.pages { filePages[p.subject, default: [:]][p.name] = p.n > 0 ? p.n : nil }
             }
         }
@@ -266,6 +272,7 @@ final class Store: ObservableObject {
         readings = (readings + journalReadings).filter { seenReadings.insert($0.id).inserted }.sorted { $0.startedAt < $1.startedAt }
         realm = (realm + journalRealm).filter { realmIDs.insert($0.id).inserted }
         goalEvents = GoalEvent.fresh(goalEvents + journalGoals)
+        hardEvents = HardSlides.fresh(hardEvents + journalHard)
         if currentCommitteeID == nil || !committees.contains(where: { $0.id == currentCommitteeID }) {
             currentCommitteeID = committees.last?.id
         }
@@ -286,7 +293,7 @@ final class Store: ObservableObject {
         let snap = Snapshot(subjects: subjects, sessions: sessions, notes: notes, sync: sync, committees: committees,
                             currentCommitteeID: currentCommitteeID, lessons: lessons, coffee: coffee,
                             achievements: achievements, dailyChallenges: dailyChallenges, books: books, readings: readings, realm: realm,
-                            goalEvents: goalEvents.isEmpty ? nil : goalEvents, filePages: filePages.isEmpty ? nil : filePages)
+                            goalEvents: goalEvents.isEmpty ? nil : goalEvents, hardEvents: hardEvents.isEmpty ? nil : hardEvents, filePages: filePages.isEmpty ? nil : filePages)
         if let data = try? Store.makeEncoder().encode(snap) {
             try? data.write(to: dataURL, options: .atomic)
         }
@@ -313,7 +320,7 @@ final class Store: ObservableObject {
         try? h.seek(toOffset: size)
         let text = String(decoding: (try? h.readToEnd()) ?? Data(), as: UTF8.self), dec = Store.makeDecoder()
         var b = Backup(subjects: subjects, sessions: [], notes: [], committees: [], lessons: [], coffee: [], achievements: [], dailyChallenges: [], settings: [:])
-        var committees: [UUID: Committee] = [:], lessons: [UUID: PlannedLesson] = [:], books: [UUID: Book] = [:], readings: [Reading] = [], realm: [RealmEvent] = [], goals: [GoalEvent] = []
+        var committees: [UUID: Committee] = [:], lessons: [UUID: PlannedLesson] = [:], books: [UUID: Book] = [:], readings: [Reading] = [], realm: [RealmEvent] = [], goals: [GoalEvent] = [], hard: [HardEvent] = []
         for line in text.split(separator: "\n") {
             guard let l = try? dec.decode(LedgerLine.self, from: Data(line.utf8)) else { continue }
             if let s = l.session { b.sessions.append(s) }
@@ -326,6 +333,7 @@ final class Store: ObservableObject {
             if let r = l.reading { readings.append(r) }
             if let e = l.realm { realm.append(e) }
             if let e = l.goalEvent { goals.append(e) }
+            if let e = l.hard { hard.append(e) }
         }
         b.committees = committees.values.sorted { $0.createdAt < $1.createdAt }
         b.lessons = lessons.values.sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
@@ -333,6 +341,7 @@ final class Store: ObservableObject {
         b.readings = readings.isEmpty ? nil : readings
         b.realm = realm.isEmpty ? nil : realm
         b.goalEvents = goals.isEmpty ? nil : goals
+        b.hardEvents = hard.isEmpty ? nil : hard
         return b
     }
 

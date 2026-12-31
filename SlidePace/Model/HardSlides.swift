@@ -1,10 +1,9 @@
 import Foundation
 
-/// One thing said about the slides that were hard, or about a thought. Written once, never changed and never deleted.
+/// One thing said about the slides that were hard. Written once, never changed and never deleted.
 ///
 ///     hard     id, lesson, slide, at    the slide was hard, in the lecture with this id
 ///     seen     of, at                   you have seen the slide of that mark again; with `on` false you have not after all
-///     jotdone  of, at                   the thought is done; with `on` false it is not after all
 struct HardEvent: Codable, Identifiable, Hashable {
     var k: String
     var id: String
@@ -33,11 +32,21 @@ struct HardEvent: Codable, Identifiable, Hashable {
     }
 }
 
-/// The slides you marked as hard, to be seen once more before the exam, and the thoughts you wrote down while you studied.
+/// The slides you marked as hard, to be seen once more before the exam.
 /// Nothing here keeps anything or looks at a clock. The events go in; what to show, and the one event to add, come out.
 /// The same events in any order, also twice, give the same here and on the laptop (windows/src/model/hard.js).
 enum HardSlides {
     private static let most = 9999
+
+    /// What may be kept: it is told apart by its id and stands in time.
+    static func fits(_ e: HardEvent) -> Bool {
+        guard !e.id.isEmpty, moment(e.at) != nil else { return false }
+        return e.k == "hard" ? !(e.lesson ?? "").isEmpty && e.slide != nil : e.k == "seen" && !(e.of ?? "").isEmpty
+    }
+    static func fresh(_ events: [HardEvent], after existing: [HardEvent] = []) -> [HardEvent] {
+        var have = Set(existing.map(\.id))
+        return events.filter { fits($0) && have.insert($0.id).inserted }
+    }
 
     // MARK: What was said
 
@@ -163,58 +172,6 @@ enum HardSlides {
         }.count
     }
 
-    // MARK: Thoughts
-
-    /// Something you wrote down while studying.
-    struct Thought: Identifiable, Hashable {
-        /// The record it stands in, and its line there. Records never change, so that is its name.
-        var id: String
-        var text: String
-        /// "14:05"
-        var clock: String
-        /// When the sitting began.
-        var at: Date
-        var subject: UUID?
-        var done: Bool
-        /// The last word about it, in milliseconds.
-        var said: Int
-    }
-
-    /// The newest sitting first, and within it as they came. They stand in the note of the session, or in one that was added after the bell,
-    /// each with the hour in front ("14:05 look up the dose"). What follows without an hour belongs to the thought above it.
-    static func thoughts(_ events: [HardEvent], sessions: [StudySession], notes: [SessionNote]) -> [Thought] {
-        let done = words(events, "jotdone"), by = Dictionary(sessions.map { ($0.id, $0) }) { a, _ in a }
-        /// Where it stands: the session, the note that was added later, the line.
-        typealias Place = (String, Date, String, Int)
-        var out: [(thought: Thought, place: Place)] = []
-        func read(_ text: String, source: String, session: UUID, made: Date, note: String, at: Date, subject: UUID?) {
-            var open = false
-            for (i, line) in text.split(separator: "\n", omittingEmptySubsequences: false).enumerated() {
-                if let (clock, words) = hour(line) {
-                    let id = "\(source):\(i)", w = done[id]
-                    out.append((Thought(id: id, text: words, clock: clock, at: at, subject: subject, done: w?.on ?? false, said: w?.at ?? 0), (session.uuidString, made, note, i)))
-                    open = true
-                } else if open, !String(line).trimmed.isEmpty {
-                    out[out.count - 1].thought.text += "\n" + String(line).trimmed
-                }
-            }
-        }
-        for s in sessions { read(s.note, source: s.id.uuidString, session: s.id, made: .distantPast, note: "", at: s.startedAt, subject: s.subjectID) }
-        for n in notes {
-            let s = by[n.sessionID]
-            read(n.text, source: n.id.uuidString, session: n.sessionID, made: n.createdAt, note: n.id.uuidString, at: s?.startedAt ?? n.createdAt, subject: s?.subjectID)
-        }
-        return out.sorted { a, b in a.thought.at != b.thought.at ? a.thought.at > b.thought.at : a.place < b.place }.map(\.thought)
-    }
-
-    /// "14:05 look up the dose": the hour, and what comes after it.
-    private static func hour(_ line: Substring) -> (String, String)? {
-        let c = Array(line.utf8.prefix(6))
-        guard c.count == 6, c[2] == 58, c[5] == 32, [c[0], c[1], c[3], c[4]].allSatisfy({ $0 >= 48 && $0 <= 57 }) else { return nil }
-        let h = Int(c[0] - 48) * 10 + Int(c[1] - 48), words = String(line.dropFirst(6)).trimmed
-        return h < 24 && c[3] < 54 && !words.isEmpty ? (String(line.prefix(5)), words) : nil
-    }
-
     // MARK: What you do becomes an event
 
     /// Later than all that was said about it before, also on a device whose clock is a little behind.
@@ -231,7 +188,20 @@ enum HardSlides {
     static func tick(_ s: Slide, now: Date = Date(), id: String = UUID().uuidString) -> HardEvent {
         HardEvent(k: "seen", id: id, of: s.id, on: s.seen ? false : nil, at: after(s.said, now))
     }
-    static func tick(_ t: Thought, now: Date = Date(), id: String = UUID().uuidString) -> HardEvent {
-        HardEvent(k: "jotdone", id: id, of: t.id, on: t.done ? false : nil, at: after(t.said, now))
+}
+
+extension Store {
+    /// Like the kingdom and the goals, these are records: only ever added, and they travel in both backups.
+    @discardableResult
+    func adopt(hard events: [HardEvent]) -> Int {
+        let fresh = HardSlides.fresh(events, after: hardEvents)
+        guard !fresh.isEmpty else { return 0 }
+        hardEvents.append(contentsOf: fresh)
+        appendLines(fresh.map { LedgerLine(hard: $0) })
+        return fresh.count
+    }
+
+    func addHardEvents(_ events: [HardEvent]) {
+        if adopt(hard: events) > 0 { save() }
     }
 }

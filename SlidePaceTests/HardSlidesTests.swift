@@ -1,7 +1,7 @@
 import XCTest
 @testable import SlidePace
 
-/// The hard slides and the thoughts. The laptop reads the very same table out of this file (windows/test/hard.mjs), so both devices must come to the same lists.
+/// The hard slides. The laptop reads the very same table out of this file (windows/test/hard.mjs), so both devices must come to the same lists.
 /// One letter stands for one lecture, committee, session or note. Every case is tried in the order in which it stands here, the other way round, and with everything said twice.
 /// "list": committee, days to its exam, slides to see; its lectures with slides to see; their slides with the newest mark of each and whether it was seen again.
 /// "do": what he does one after the other, and the event that comes of it, which is there for the next step and for the list.
@@ -95,18 +95,7 @@ final class HardSlidesTests: XCTestCase {
     {"name": "a tick holds although the mark comes from a clock that is ahead", "now": "2026-12-31T08:00:00Z", "committees": [{"id": "K"}], "lessons": [{"id": "A", "committee": "K"}],
      "events": [{"k": "hard", "id": "h1", "lesson": "A", "slide": 4, "at": "2027-01-05T10:00:00.500Z"}],
      "do": [{"tick": ["A", 4], "now": "2026-12-31T08:00:00Z", "gives": {"k": "seen", "id": "n1", "of": "h1", "at": "2027-01-05T10:00:01Z"}}, {"tick": ["A", 4], "now": "2026-12-31T08:00:01Z", "gives": {"k": "seen", "id": "n2", "of": "h1", "on": false, "at": "2027-01-05T10:00:02Z"}}, {"tick": ["A", 4], "now": "2026-12-31T08:00:02Z", "gives": {"k": "seen", "id": "n3", "of": "h1", "at": "2027-01-05T10:00:03Z"}}],
-     "list": [["K", null, 0, [["A", 0, [[4, "h1", true]]]]]]},
-
-    {"name": "the thoughts of two sittings and of a note after the bell",
-     "sessions": [{"id": "S", "subject": "B", "from": "2026-12-28T10:00:00Z", "note": "went well\n10:05 call the bank\n10:40 dose of  adrenaline? \n10:41 9:30 is too early"}, {"id": "T", "subject": "C", "from": "2026-12-29T10:00:00Z", "note": "10:15 what is S3"}, {"id": "U", "subject": "C", "from": "2026-12-30T10:00:00Z", "note": "25:00 no hour\n10:5 no hour\n10:50\n10:51 \n 10:52 no hour"}],
-     "notes": [{"id": "Q", "session": "S", "text": "11:30 ask her again", "made": "2026-12-28T11:30:00Z"}, {"id": "V", "session": "S", "text": "11:20 ask about the lab", "made": "2026-12-28T11:20:00Z"}, {"id": "W", "session": "S", "text": "a word without an hour", "made": "2026-12-28T11:21:00Z"}, {"id": "X", "session": "Y", "text": "08:00 its session is not here yet", "made": "2026-12-27T08:00:00Z"}],
-     "events": [{"k": "jotdone", "of": "S:2", "at": "2026-12-29T10:00:00Z"}, {"k": "jotdone", "of": "T:0", "at": "2026-12-29T11:00:00Z"}, {"k": "jotdone", "of": "T:0", "on": false, "at": "2026-12-29T11:00:05Z"}, {"k": "jotdone", "of": "T:7", "at": "2026-12-29T11:00:00Z"}, {"k": "seen", "of": "S:1", "at": "2026-12-29T11:00:00Z"}],
-     "jots": [["T:0", "10:15", "what is S3", "C", false], ["S:1", "10:05", "call the bank", "B", false], ["S:2", "10:40", "dose of  adrenaline?", "B", true], ["S:3", "10:41", "9:30 is too early", "B", false], ["V:0", "11:20", "ask about the lab", "B", false], ["Q:0", "11:30", "ask her again", "B", false], ["X:0", "08:00", "its session is not here yet", null, false]]},
-
-    {"name": "a thought of several lines is one, and a second tap takes the tick back",
-     "sessions": [{"id": "S", "subject": "B", "from": "2026-12-28T10:00:00Z", "note": "10:05 buy\nmilk\n\n  bread\n10:06 sleep"}], "notes": [], "events": [],
-     "do": [{"jot": "S:0", "now": "2026-12-28T12:00:00Z", "gives": {"k": "jotdone", "id": "n1", "of": "S:0", "at": "2026-12-28T12:00:00Z"}}, {"jot": "S:0", "now": "2026-12-28T12:00:00Z", "gives": {"k": "jotdone", "id": "n2", "of": "S:0", "on": false, "at": "2026-12-28T12:00:01Z"}}, {"jot": "S:4", "now": "2026-12-28T12:00:09Z", "gives": {"k": "jotdone", "id": "n3", "of": "S:4", "at": "2026-12-28T12:00:09Z"}}],
-     "jots": [["S:0", "10:05", "buy\nmilk\nbread", "B", false], ["S:4", "10:06", "sleep", "B", true]]}
+     "list": [["K", null, 0, [["A", 0, [[4, "h1", true]]]]]]}
     ]
     """#
 
@@ -153,33 +142,24 @@ final class HardSlidesTests: XCTestCase {
     private func committee(_ e: Entry) throws -> Committee {
         Committee(id: try XCTUnwrap(id(e["id"])), name: "", examDate: date(e["exam"]), createdAt: try XCTUnwrap(date(e["made"] ?? "2026-11-01T00:00:00Z")))
     }
-    private func session(_ e: Entry) throws -> StudySession {
-        let from = try XCTUnwrap(date(e["from"]))
-        return StudySession(id: try XCTUnwrap(id(e["id"])), subjectID: try XCTUnwrap(id(e["subject"])), subjectName: "", fileName: "", startedAt: from, endedAt: from.addingTimeInterval(3600), activeSeconds: 3600, laps: [], targetSeconds: 300, mode: .stopwatch, note: e["note"] as? String ?? "")
-    }
-    private func note(_ e: Entry) throws -> SessionNote {
-        SessionNote(id: try XCTUnwrap(id(e["id"])), sessionID: try XCTUnwrap(id(e["session"])), text: e["text"] as? String ?? "", createdAt: try XCTUnwrap(date(e["made"])))
-    }
     private func told(_ l: [HardSlides.Block]) -> [Any] {
         l.map { b in
             let lectures = b.lectures.map { x in [letter(x.lesson.id), x.open, x.slides.map { [$0.slide, $0.id, $0.seen] as [Any] }] as [Any] }
             return [letter(b.committee?.id), orNull(b.days), b.open, lectures] as [Any]
         }
     }
-    private func told(_ l: [HardSlides.Thought]) -> [Any] { l.map { [short($0.id), $0.clock, $0.text, letter($0.subject), $0.done] as [Any] } }
     private func same(_ a: Any, _ b: Any?, _ why: String, line: UInt = #line) { XCTAssertEqual(a as? NSObject, b as? NSObject, why, line: line) }
 
     // MARK: The tests
 
     func testEveryCaseOfTheTable() throws {
         let cases = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(Self.table.utf8)) as? [Entry])
-        XCTAssertGreaterThan(cases.count, 20)
+        XCTAssertGreaterThan(cases.count, 18)
         for c in cases {
             let why = try XCTUnwrap(c["name"] as? String)
             var cal = Calendar(identifier: .gregorian)
             cal.timeZone = try XCTUnwrap(TimeZone(identifier: c["zone"] as? String ?? "UTC"))
             let lessons = try entries(c["lessons"]).map(lesson), committees = try entries(c["committees"]).map(committee)
-            let sessions = try entries(c["sessions"]).map(session), notes = try entries(c["notes"]).map(note)
             var events = entries(c["events"]).map(event)
 
             for (i, step) in entries(c["do"]).enumerated() {
@@ -187,10 +167,9 @@ final class HardSlidesTests: XCTestCase {
                 let got: HardEvent
                 if let x = step["press"] as? [Any] {
                     got = HardSlides.press(slides, lesson: try XCTUnwrap(id(x[0])), slide: try XCTUnwrap(x[1] as? Int), now: now, id: name)
-                } else if let x = step["tick"] as? [Any] {
-                    got = HardSlides.tick(try XCTUnwrap(slides.first { $0.lesson == id(x[0])?.uuidString && $0.slide == x[1] as? Int }), now: now, id: name)
                 } else {
-                    got = HardSlides.tick(try XCTUnwrap(HardSlides.thoughts(events, sessions: sessions, notes: notes).first { short($0.id) == step["jot"] as? String }), now: now, id: name)
+                    let x = try XCTUnwrap(step["tick"] as? [Any])
+                    got = HardSlides.tick(try XCTUnwrap(slides.first { $0.lesson == id(x[0])?.uuidString && $0.slide == x[1] as? Int }), now: now, id: name)
                 }
                 same(told(got), step["gives"], "\(why), step \(i + 1)")
                 events.append(got)
@@ -200,10 +179,6 @@ final class HardSlidesTests: XCTestCase {
                     let now = try XCTUnwrap(date(c["now"]))
                     same(told(HardSlides.list(l, lessons: lessons, committees: committees, now: now, calendar: cal)), x, why)
                     same(told(HardSlides.list(l, lessons: lessons.reversed(), committees: committees.reversed(), now: now, calendar: cal)), x, why + ", the plan the other way round")
-                }
-                if let x = c["jots"] {
-                    same(told(HardSlides.thoughts(l, sessions: sessions, notes: notes)), x, why)
-                    same(told(HardSlides.thoughts(l, sessions: sessions.reversed(), notes: notes.reversed())), x, why + ", the records the other way round")
                 }
             }
         }
@@ -231,6 +206,28 @@ final class HardSlidesTests: XCTestCase {
         XCTAssertEqual(HardSlides.flipped([10, 110], legs: [legs[0], leg(b, "One", 100)]), 1)
     }
 
+    /// From the laptop, in the ledger, in the snapshot: each once, and never lost.
+    func testTheyAreKept() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = Store(directory: dir), size = store.journalSize
+        let mark = HardSlides.press([], lesson: UUID(), slide: 4), seen = HardSlides.tick(try XCTUnwrap(HardSlides.slides([mark]).first)), events = [mark, seen]
+        var laptop = store.makeBackup(settings: [:])
+        laptop.hardEvents = events + [HardEvent(k: "jotdone", id: "q", of: "x", at: mark.at)]
+        XCTAssertEqual(store.merge(laptop).hard, 2)
+        XCTAssertEqual(store.hardEvents, events)
+        XCTAssertEqual(store.journal(since: size)?.hardEvents, events)
+        let after = store.journalSize
+        XCTAssertEqual(store.merge(laptop).total, 0)
+        store.addHardEvents(events)
+        XCTAssertEqual(store.journalSize, after)
+        XCTAssertEqual(try Store.decodeBackup(store.backupData(settings: [:])).hardEvents, events)
+        store.save()
+        XCTAssertEqual(Store(directory: dir).hardEvents, events)
+        try FileManager.default.removeItem(at: dir.appendingPathComponent("data.json"))
+        XCTAssertEqual(Store(directory: dir).hardEvents, events)
+    }
+
     /// What is written down reads as the same thing again, and a line from a later version never costs the others.
     func testAnEventOnDisk() throws {
         let e = HardSlides.press([], lesson: UUID(), slide: 12), line = try Store.makeEncoder().encode(e)
@@ -240,5 +237,6 @@ final class HardSlidesTests: XCTestCase {
         let l = try Store.makeDecoder().decode([HardEvent].self, from: Data(odd.utf8))
         XCTAssertEqual(l.map(\.k), ["hard", "new", "seen"])
         XCTAssertTrue(HardSlides.slides(l).isEmpty)
+        XCTAssertEqual(HardSlides.fresh(l + l).map(\.id), ["y"], "only what makes sense is kept, and once")
     }
 }

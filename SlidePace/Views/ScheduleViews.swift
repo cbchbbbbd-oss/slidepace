@@ -877,6 +877,7 @@ struct RevisionScreen: View {
                         if plan.rows.isEmpty { Text("Add this committee's lessons first.").foregroundStyle(.secondary).padding(20) }
                     }
                 }
+                CardRow { w in HardSlidesView(width: w, events: store.hardEvents) { store.addHardEvents($0) } }
                 if let c, plan.lessons > 0 { round(c) }
             }
             .padding(20)
