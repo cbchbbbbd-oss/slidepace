@@ -318,7 +318,8 @@ enum Roads {
     /// How far two stars stand from each other.
     private static func apart(_ a: Road.Star, _ b: Road.Star) -> Double {
         let r = Double.pi / 180
-        let x = sin(a.dec * r) * sin(b.dec * r) + cos(a.dec * r) * cos(b.dec * r) * cos((a.ra - b.ra) * 15 * r)
+        let up = sin(a.dec * r) * sin(b.dec * r), along = cos(a.dec * r) * cos(b.dec * r)
+        let x = up + along * cos((a.ra - b.ra) * 15 * r)
         return acos(min(1, max(-1, x)))
     }
 

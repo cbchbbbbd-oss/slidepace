@@ -60,13 +60,21 @@ struct RoadNight {
             g.rotate(by: tilt)
             g.setBlendMode(.plusLighter)
             for _ in 0..<90 {
-                let x = (dice.roll() - 0.5) * side, y = (dice.roll() + dice.roll() + dice.roll() - 1.5) * side * 0.13 + sin(x / side * 5) * side * 0.03
+                let x = (dice.roll() - 0.5) * side, arch = sin(x / side * 5) * side * 0.03
+                let off: Double = dice.roll() + dice.roll() + dice.roll() - 1.5
+                let y = off * side * 0.13 + arch
                 let r = (60 + dice.roll() * 150) * u, ink = dice.roll() < 0.28 ? RoadInk(r: 196, g: 150, b: 190) : RoadInk(r: 120, g: 146, b: 214)
                 glow(g, x, y, r, ink, 0.035 + dice.roll() * 0.035)
             }
             for _ in 0..<2600 {
                 let band = dice.roll() < 0.55, x = (dice.roll() - 0.5) * side
-                let y = band ? (dice.roll() + dice.roll() + dice.roll() - 1.5) * side * 0.15 + sin(x / side * 5) * side * 0.03 : (dice.roll() - 0.5) * side
+                var y = dice.roll()
+                if band {
+                    y += dice.roll() + dice.roll() - 1.5
+                    y = y * side * 0.15 + sin(x / side * 5) * side * 0.03
+                } else {
+                    y = (y - 0.5) * side
+                }
                 let m = pow(dice.roll(), 5), r = (0.35 + 1.05 * m) * u
                 let ink = dice.roll() < 0.16 ? RoadInk(r: 255, g: 214, b: 176) : dice.roll() < 0.3 ? RoadInk(r: 186, g: 208, b: 255) : RoadInk(r: 240, g: 244, b: 255)
                 g.setFillColor(ink.cg(0.22 + 0.6 * m + dice.roll() * 0.18))
@@ -324,9 +332,9 @@ struct RoadScene: View {
             SkyPaint.draw(&g, size, road, f, night: pictures.night(size, id: road.id, scale: scale))
             return
         }
-        let camp = road.long != nil && f.camp > 0.01
-        if !camp || f.camp < 0.99 { RoadPaint.draw(&g, size, road, f, picture: pictures.picture(road.pic), walker: road.walk ? pictures.picture("walk-" + (road.long ?? "")) : nil) }
-        if camp, let p = pictures.picture(road.painted ? road.pic + "-camp" : road.pic) {
+        let near = road.long != nil && f.camp > 0.01 ? pictures.picture(road.painted ? road.pic + "-camp" : road.pic) : nil
+        if near == nil || f.camp < 0.99 { RoadPaint.draw(&g, size, road, f, picture: pictures.picture(road.pic), walker: road.walk ? pictures.picture("walk-" + (road.long ?? "")) : nil) }
+        if let p = near {
             var c = g
             c.opacity = soft(clamp(f.camp, 0, 1))
             RoadPaint.camp(&c, size, road, f, picture: p)
@@ -481,6 +489,12 @@ enum RoadPaint {
         }
     }
 
+    /// How plainly the name of a place stands there: the one he has just reached, the next one, and all of them when the page is awake.
+    static func shown(_ o: RoadFrame, last: Bool, next: Bool) -> Double {
+        if last && o.fresh > 0 { return o.names * (0.55 + 0.45 * o.fresh) }
+        return o.names * (next ? 0.72 : 0.72 * o.told)
+    }
+
     /// The places: a lamp that is lit when he comes by.
     private static func lamps(_ g: GraphicsContext, _ shine: GraphicsContext, _ l: RoadLine, _ r: Road, _ o: RoadFrame, _ m: Place, _ size: CGSize) {
         let letters = clamp(size.height * 0.0165, 12, 19)
@@ -493,8 +507,8 @@ enum RoadPaint {
             } else {
                 g.stroke(circle(p.x, p.y, s * 0.78), with: .color(RoadInk(r: 255, g: 250, b: 235).color(next ? 0.85 : 0.5)), lineWidth: max(1, 1.3 * m.u))
             }
-            let a = (last && o.fresh > 0 ? 0.55 + 0.45 * o.fresh : next ? 0.72 : mix(0, 0.72, o.told)) * o.names
-            if a > 0.02 { label(g, q.name, p.x, p.y - s * 1.4, letters * (1 + (last ? 0.35 * soft(o.fresh) : 0)), a, size, strong: last && o.fresh > 0) }
+            let a = shown(o, last: last, next: next), large = last ? letters * (1 + 0.35 * soft(o.fresh)) : letters
+            if a > 0.02 { label(g, q.name, p.x, Double(p.y) - s * 1.4, large, a, size, strong: last && o.fresh > 0) }
         }
     }
 
@@ -572,9 +586,10 @@ enum RoadPaint {
         guard let o = kinds[kind] else { return }
         let w = Double(size.width), h = Double(size.height), u = h / 900
         for p in flakes(kind, o.n) {
-            let v = 0.55 + p.z * 0.75, x = again(p.x + o.vx * v * time + sin(time * 0.5 * v + p.p) * o.sway) * w, y = again(p.y + o.vy * v * time) * h
-            let s = mix(o.small, o.large, p.z) * u
-            let shown = o.blinks ? 0.25 + 0.75 * (0.5 + 0.5 * sin(time * (0.5 + p.z) + p.p)) : 0.5 + 0.5 * p.z
+            let v = 0.55 + p.z * 0.75, sway = sin(time * 0.5 * v + p.p) * o.sway
+            let x = again(p.x + o.vx * v * time + sway) * w, y = again(p.y + o.vy * v * time) * h
+            let s = mix(o.small, o.large, p.z) * u, blink = 0.5 + 0.5 * sin(time * (0.5 + p.z) + p.p)
+            let shown = o.blinks ? 0.25 + 0.75 * blink : 0.5 + 0.5 * p.z
             let a = o.a * k * shown
             switch o.form {
             case .rain:
@@ -619,8 +634,9 @@ enum SkyPaint {
     /// Where a star stands in the picture when `c` is in the middle.
     static func stand(_ s: Road.Star, _ c: Heart) -> Spot {
         let a = (s.ra - c.ra) * 15 * turn, d = s.dec * turn, e = c.dec * turn
-        let k = 2 / (1 + sin(e) * sin(d) + cos(e) * cos(d) * cos(a))
-        return Spot(x: -k * cos(d) * sin(a), y: -k * (cos(e) * sin(d) - sin(e) * cos(d) * cos(a)), near: 1 / k)
+        let sd = sin(d), cd = cos(d), se = sin(e), ce = cos(e), ca = cos(a)
+        let k = 2 / (1 + se * sd + ce * cd * ca)
+        return Spot(x: -k * cd * sin(a), y: -k * (ce * sd - se * cd * ca), near: 1 / k)
     }
 
     /// A constellation as it stands, and the others around it.
@@ -675,8 +691,8 @@ enum SkyPaint {
         let letters = clamp(h * 0.0165, 12, 19)
         for (i, p) in s.places.enumerated() {
             let last = o.place == i, next = o.place + 1 == i, at = q[p.star ?? 0]
-            let a = o.names * (last && o.fresh > 0 ? 0.55 + 0.45 * o.fresh : next ? 0.72 : mix(0, 0.72, o.told))
-            if a > 0.02 { RoadPaint.label(g, p.name, at.x, at.y - 7 * u, letters * (1 + (last ? 0.35 * soft(o.fresh) : 0)), a, size, strong: last && o.fresh > 0) }
+            let a = RoadPaint.shown(o, last: last, next: next), large = last ? letters * (1 + 0.35 * soft(o.fresh)) : letters
+            if a > 0.02 { RoadPaint.label(g, p.name, at.x, Double(at.y) - 7 * u, large, a, size, strong: last && o.fresh > 0) }
         }
     }
 
