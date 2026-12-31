@@ -1,0 +1,61 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "x86_64",
+        "deviceId" : "BCC89761-11E4-4737-A4F5-7095963A5B78",
+        "deviceName" : "SlidePaceTest",
+        "modelName" : "iPad Pro 13-inch (M4) (16GB)",
+        "osBuildNumber" : "23C54",
+        "osVersion" : "26.2",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 2,
+      "passedTests" : 12,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "SlidePace · Built with macOS 15.8.3",
+  "expectedFailures" : 0,
+  "failedTests" : 2,
+  "finishTime" : 1798692112.46,
+  "passedTests" : 12,
+  "result" : "Failed",
+  "skippedTests" : 0,
+  "startTime" : 1798686995.101,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "XCTAssertEqual failed: (\"XCTWaiterResult(rawValue: 2)\") is not equal to (\"XCTWaiterResult(rawValue: 1)\") - libraryState is 'shelf', expected to contain 'closed 2026-12'",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 1,
+      "testIdentifierString" : "LibraryUITests/testABookAtRest()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/LibraryUITests/testABookAtRest",
+      "testName" : "testABookAtRest()"
+    },
+    {
+      "failureText" : "XCTAssertEqual failed: (\"XCTWaiterResult(rawValue: 2)\") is not equal to (\"XCTWaiterResult(rawValue: 1)\") - libraryState is 'shelf', expected to contain 'closed 2026-12'",
+      "targetName" : "SlidePaceUITests",
+      "testIdentifier" : 2,
+      "testIdentifierString" : "LibraryUITests/testABookFromTheShelfAndBack()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceUITests/LibraryUITests/testABookFromTheShelfAndBack",
+      "testName" : "testABookFromTheShelfAndBack()"
+    }
+  ],
+  "title" : "Test - SlidePace",
+  "topInsights" : [
+    {
+      "category" : "Common Failures",
+      "impact" : "100% of failures",
+      "text" : "2 runs of 2 tests failed with XCTAssertEqual failed: (\"XCTWaiterResult(rawValue: 2)\") is not equal to (\"XCTWaiterResult(rawValue: 1)\") - libraryState is 'shelf', expected to contain 'closed 2026-12'"
+    }
+  ],
+  "totalTestCount" : 14
+}
