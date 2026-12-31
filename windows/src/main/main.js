@@ -136,13 +136,25 @@ let menuMark = ''; function menu() {
   tray.setContextMenu(Menu.buildFromTemplate([{ label: w.open, click: show, }, { type: 'separator' }, ...(state.session ? [{ label: w.toggle, click: go('toggle') }, ...(state.slides ? [{ label: w.next, click: go('next') }] : []), { label: w.mini, click: () => floating(!mini) }, { label: w.end, click: () => { show(); go('end')(); } }] : [{ label: w.start, click: () => { show(); go('new')(); } }]), { type: 'separator' }, { label: w.quit, click: () => { quitting = true; app.quit(); } }]));
 }
 ipcMain.handle('keys', (_, map) => { globalShortcut.unregisterAll(); const bad = []; for (const [what, k] of Object.entries(map)) { if (!k) continue; let ok = false; try { ok = globalShortcut.register(k, () => { if (what === 'mini') floating(!mini); else if (what === 'end') { show(); main?.webContents.send('do', 'end'); } else main?.webContents.send('do', what); }); } catch { ok = false; } if (!ok) bad.push(what); } return bad; });
-/** What drops down from the edge of the screen. A bell stays there until he has seen it; it goes when he is back in the app. */
-const told = new Map(); let tells = 0; ipcMain.on('tell', (_, m) => {
-  const id = ++tells, answer = go => { told.delete(id); if (!go?.quiet) show(); if (go) main?.webContents.send('go', go); }; if (testing) global.sp.told.push({ ...m, answer }); if (quiet) return; if (!Notification.isSupported()) return; if (m.bell) hush();
-  const n = new Notification({ title: String(m.title), body: String(m.body ?? ''), silent: true, icon: m.picture ? nativeImage.createFromDataURL(m.picture) : path.join(UI, 'icon.png'), actions: (m.buttons ?? []).map(b => ({ type: 'button', text: b.text })), ...(m.stays ? { timeoutType: 'never' } : {}) });
-  told.set(id, { n, bell: m.bell }); n.on('click', () => answer(m.go)); n.on('action', (e, i) => answer(m.buttons?.[e?.actionIndex ?? i]?.go ?? m.go)); n.on('close', () => told.delete(id)); n.show();
+/** What drops down from the edge of the screen: the app's own panes of glass, in a window of their own above everything, also above a lecture that fills the screen. A bell stays there until he has seen it; it goes when he is back in the app. If that window cannot be had, Windows says it. */
+const told = new Map(); let tells = 0, note = null, noteReady = false, notes = [];
+ipcMain.on('tell', (_, m) => {
+  const id = ++tells, answer = go => { told.delete(id); if (!go?.quiet) show(); if (go) main?.webContents.send('go', go); }; if (testing) global.sp.told.push({ ...m, look: undefined, answer });
+  told.set(id, { m, answer, bell: m.bell }); while (told.size > 40) told.delete(told.keys().next().value); notes.push({ id, title: String(m.title), text: String(m.body ?? ''), buttons: (m.buttons ?? []).map(b => ({ text: String(b.text) })), picture: m.picture ?? null, stays: !!m.stays, bell: !!m.bell, look: m.look }); outside();
 });
-function hush() { for (const [id, x] of told) if (x.bell) { told.delete(id); x.n.close(); } }
+function outside() {
+  if (note && !note.isDestroyed()) { if (noteReady) { const { x, y, width } = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea; note.setBounds({ x: x + width - 452, y, width: 452, height: 620 }); for (const x of notes.splice(0)) note.webContents.send('note', x); note.showInactive(); } return; }
+  const { x, y, width } = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea; noteReady = false;
+  const w = note = new BrowserWindow({ x: x + width - 452, y, width: 452, height: 620, frame: false, transparent: true, resizable: false, maximizable: false, minimizable: false, fullscreenable: false, focusable: false, skipTaskbar: true, alwaysOnTop: true, hasShadow: false, show: false, webPreferences: web }); unseen(w);
+  w.setAlwaysOnTop(true, 'screen-saver'); w.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true }); w.setIgnoreMouseEvents(true, { forward: true }); guard(w); w.webContents.on('did-fail-load', () => { w.destroy(); byWindows(); }); w.webContents.on('render-process-gone', () => { w.destroy(); byWindows(); }); w.on('closed', () => { if (note === w) { note = null; noteReady = false; } }); w.loadURL(ORIGIN + '/note.html');
+}
+ipcMain.on('note:ready', () => { noteReady = true; outside(); }); ipcMain.on('note:held', (_, v) => { if (note && !quiet) note.setIgnoreMouseEvents(!v, { forward: true }); }); ipcMain.on('note:over', () => { if (note && !note.isDestroyed() && !notes.length) { const w = note; note = null; noteReady = false; w.destroy(); } });
+ipcMain.on('note:tap', (_, id, i) => { const x = told.get(id); if (x) x.answer(i === null ? x.m.go : x.m.buttons?.[i]?.go ?? x.m.go); });
+/** The old way, for a laptop on which the window does not come. */
+function byWindows() {
+  if (quiet || !Notification.isSupported()) { notes = []; return; } for (const x of notes.splice(0)) { const y = told.get(x.id); if (!y) continue; const n = new Notification({ title: x.title, body: x.text, silent: true, icon: x.picture ? nativeImage.createFromDataURL(x.picture) : path.join(UI, 'icon.png') }); y.n = n; n.on('click', () => y.answer(y.m.go)); n.show(); }
+}
+function hush() { notes = notes.filter(x => !x.bell); for (const [id, x] of told) if (x.bell) { told.delete(id); x.n?.close(); } if (note && !note.isDestroyed()) note.webContents.send('note:hush'); }
 ipcMain.on('flash', () => { if (main && !main.isFocused()) main.flashFrame(true); });
 ipcMain.on('login', (_, on) => { if (process.platform === 'win32' && app.isPackaged) app.setLoginItemSettings({ openAtLogin: on, args: ['--hidden'] }); });
 

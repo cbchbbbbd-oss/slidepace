@@ -204,7 +204,7 @@ export function Settings() {
         rows: [
           { key: 'Stay beside the clock when the window is closed', words: ['Find it in the corner of the taskbar.'], el: <Row key="stay" title={t('Stay beside the clock when the window is closed')}>{tog('stay')}</Row> },
           { key: 'Open it with Windows', el: <Row key="login" title={t('Open it with Windows')}>{tog('login')}</Row> },
-          { key: 'Messages from Windows', el: <Row key="toasts" title={t('Messages from Windows')}>{tog('toasts')}</Row> },
+          { key: 'Messages on the desktop', el: <Row key="toasts" title={t('Messages on the desktop')}>{tog('toasts')}</Row> },
         ],
       },
       {
