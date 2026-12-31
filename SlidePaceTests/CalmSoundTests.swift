@@ -9,25 +9,27 @@ final class CalmSoundTests: XCTestCase {
     let places = [0, 1, 777, 32000, 200001, 383999]
     let same: [(String, [Double])] = [
         ("rain", [-0.01516032, 0.00900240, -0.00814195, -0.01382358, -0.02958033, -0.00642804, 0.03318088, 0.01790993, 0.00205871, -0.00059794, 0.00225141, 0.01351591]),
-        ("brown", [-0.03750688, -0.04275063, -0.09405247, 0.03384876, -0.02194775, -0.03406270, -0.05010094, -0.05254020, 0.03567566, -0.03771954, 0.00100512, -0.05796004]),
+        ("brown", [-0.03551343, -0.04047845, -0.08905363, 0.03218945, -0.02190769, -0.03225233, -0.04744527, -0.04975524, 0.03378611, -0.03592710, 0.00099960, -0.05488778]),
         ("sea", [-0.04470419, -0.05041948, -0.05049653, 0.02449243, 0.00987794, -0.03949487, -0.00503308, -0.01694395, 0.02657813, -0.02131014, -0.00317183, -0.02021408]),
         ("cabin", [-0.08841656, -0.09677891, -0.09417508, 0.00493381, 0.01613927, -0.08175409, -0.00266498, -0.01471400, 0.07213350, -0.02899406, -0.01608309, -0.02320432]),
         ("wind", [0.01501123, -0.00873894, -0.00277333, 0.01301799, -0.01459276, -0.00297953, 0.01346044, 0.02076418, -0.00540305, 0.00672309, 0.02032539, 0.02241932])
     ]
 
     func testTheLaptopAndTheIPadGiveTheSameSamples() throws {
-        XCTAssertEqual(same.map(\.0), CalmNoise.Kind.allCases.map(\.rawValue))
+        XCTAssertEqual(same.map { $0.0 }, CalmNoise.Kind.allCases.map(\.rawValue))
         for (name, want) in same {
-            let sides = CalmNoise.loop(try XCTUnwrap(CalmNoise.Kind(rawValue: name)), seed: 7, seconds: 12)
+            let kind = try XCTUnwrap(CalmNoise.Kind(rawValue: name))
+            let sides = CalmNoise.loop(kind, seed: 7, seconds: 12)
             let have = sides.flatMap { side in places.map { Double(side[$0]) } }
             for (h, w) in zip(have, want) { XCTAssertEqual(h, w, accuracy: 1e-6, name) }
         }
     }
 
     func testLevelMiddleAndSeam() {
+        let ceiling: Double = pow(10, -0.7)  // -14 dBFS
         for kind in CalmNoise.Kind.allCases {
             for side in CalmNoise.loop(kind, seed: 3, seconds: 12) {
-                XCTAssertLessThanOrEqual(side.map(abs).max() ?? 1, Float(pow(10, -14.0 / 20)), kind.rawValue)
+                XCTAssertLessThanOrEqual(side.map { abs(Double($0)) }.max() ?? 1, ceiling, kind.rawValue)
                 XCTAssertEqual(side.reduce(0.0) { $0 + Double($1) } / Double(side.count), 0, accuracy: 1e-6, kind.rawValue)
                 let steps = zip(side, side.dropFirst()).map { abs(Double($1) - Double($0)) }
                 XCTAssertLessThanOrEqual(abs(Double(side[0]) - Double(side[side.count - 1])), steps.max() ?? 0, kind.rawValue)

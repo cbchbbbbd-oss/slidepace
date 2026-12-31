@@ -11,13 +11,13 @@ enum CalmNoise {
         /// The highest peak at full volume. The ceiling is -14 dBFS (0.1995); rain stays further below it, because the ear takes it for louder.
         var peak: Double { self == .rain ? 0.11 : 0.18 }
 
-        /// How often something comes, a wave or a gust, and rise, fall and delay of the two tides it carries.
-        fileprivate var tides: (every: Double, first: Tide, second: Tide) {
+        /// How often something comes, a wave or a gust, and rise, fall and delay of the tides it carries: one for all, or a second one for the high part.
+        fileprivate var tides: (every: Double, first: Tide, second: Tide?) {
             switch self {
-            case .rain: return (11, Tide(rise: 4, fall: 5), Tide(rise: 4, fall: 5))
-            case .brown: return (32, Tide(rise: 8, fall: 8), Tide(rise: 8, fall: 8))
+            case .rain: return (11, Tide(rise: 4, fall: 5), nil)
+            case .brown: return (16, Tide(rise: 6, fall: 6), nil)
             case .sea: return (8.5, Tide(rise: 3, fall: 1.8), Tide(rise: 1.4, fall: 2.6, late: 2.2))
-            case .cabin: return (16, Tide(rise: 6, fall: 6), Tide(rise: 6, fall: 6))
+            case .cabin: return (16, Tide(rise: 6, fall: 6), nil)
             case .wind: return (7.5, Tide(rise: 2.4, fall: 2.6), Tide(rise: 2, fall: 1.8, late: 0.5))
             }
         }
@@ -148,7 +148,7 @@ enum CalmNoise {
                 return y
             case .brown:
                 let y = one.next(x)
-                return y - still.next(y)
+                return (y - still.next(y)) * (0.9 + 0.1 * a)
             case .sea:
                 let body: Double = deep(x) * (1 + 2.4 * a)
                 let foam: Double = high(x) * (0.1 + 0.32 * b)
@@ -172,7 +172,8 @@ enum CalmNoise {
         var dice = Dice(seed: seed)
         let tides = kind.tides
         let list = swells(&dice, seconds, tides.every)
-        let a = tides.first.heights(list, seconds), b = tides.second.heights(list, seconds)
+        let a = tides.first.heights(list, seconds)
+        let b = tides.second?.heights(list, seconds) ?? a
         let n = a.count * hop
         var sides: [[Float]] = []
         var peak = 0.0
@@ -180,7 +181,7 @@ enum CalmNoise {
             var ear = Ear(kind)
             var out = [Float](repeating: 0, count: n), tail = [Float](repeating: 0, count: melt)
             for i in 0..<(n + melt) {
-                // the sea and the gusts reach the right ear a moment later
+                // the sea and the gusts reach the right ear a moment earlier
                 let p = Double(i) / Double(hop) + Double(side * 90), k = Int(p), part = p - Double(k)
                 let u = k % a.count, v = (k + 1) % a.count
                 let y = ear.next(&dice, a[u] + (a[v] - a[u]) * part, b[u] + (b[v] - b[u]) * part)
@@ -279,8 +280,9 @@ final class CalmSound: ObservableObject {
         }
     }
 
-    /// Softer in a break, and back again.
+    /// Softer in a break, and back again. May be said at every tick.
     func soften(_ yes: Bool) {
+        guard soft != yes else { return }
         soft = yes
         player?.setVolume(strength, fadeDuration: Self.bend)
     }

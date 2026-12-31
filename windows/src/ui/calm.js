@@ -2,7 +2,7 @@
 export const KINDS = ['rain', 'brown', 'sea', 'cabin', 'wind'];
 /** Samples a second, the length of the loop (longer than a minute, so that nothing comes back within one), and the second in which its end melts into its beginning. */
 export const RATE = 32000, SECONDS = 64, MELT = 1;
-/** The highest peak of each at full volume. The ceiling is -14 dBFS (0.1995); the bright ones stay further below it, because the ear takes them for louder. */
+/** The highest peak of each at full volume. The ceiling is -14 dBFS (0.1995); rain stays further below it, because the ear takes it for louder. */
 export const PEAK = { rain: 0.11, brown: 0.18, sea: 0.18, cabin: 0.18, wind: 0.18 };
 const HOP = 64;
 
@@ -36,7 +36,7 @@ const EARS = {
     const top = new Low(6000), soft = new Low(6000), foot = new Low(700), ground = new Low(260), drops = [[1150, 0.006], [1700, 0.005], [2300, 0.004], [3100, 0.003], [4200, 0.0025]].map(([hz, time]) => new Ring(hz, time));
     return a => { const x = 2 * rnd() - 1, fall = rnd() < 70 / RATE ? Math.floor(rnd() * 5) : -1, hard = fall < 0 ? 0 : 0.04 + 0.2 * rnd() ** 3; let y = (soft.next(top.next(x)) - foot.next(x)) * (0.85 + 0.25 * a) + 1.4 * ground.next(x); for (let i = 0; i < 5; i++) y += drops[i].next(i === fall ? hard : 0); return y; };
   },
-  brown: rnd => { const low = new Low(28), still = new Low(14); return () => { const y = low.next(2 * rnd() - 1); return y - still.next(y); }; },
+  brown: rnd => { const low = new Low(28), still = new Low(14); return a => { const y = low.next(2 * rnd() - 1); return (y - still.next(y)) * (0.9 + 0.1 * a); }; },
   sea: rnd => {
     const one = new Low(320), two = new Low(320), still = new Low(25), top = new Low(3800), foot = new Low(700);
     return (a, b) => { const x = 2 * rnd() - 1, y = two.next(one.next(x)); return (y - still.next(y)) * (1 + 2.4 * a) + (top.next(x) - foot.next(x)) * (0.1 + 0.32 * b); };
@@ -50,27 +50,27 @@ const EARS = {
     return (a, b) => { const x = 2 * rnd() - 1, y = two.next(one.next(x)), f = Math.max(0, 1 + 20 * flutter.next(2 * rnd() - 1)); return (y - still.next(y)) * (0.5 + 1.6 * a) + (top.next(x) - foot.next(x)) * f * (0.08 + 0.26 * b); };
   },
 };
-/** How often something comes, and rise, fall and delay of the two tides it carries. */
-const TIDES = { rain: [11, [4, 5, 0], [4, 5, 0]], brown: [32, [8, 8, 0], [8, 8, 0]], sea: [8.5, [3, 1.8, 0], [1.4, 2.6, 2.2]], cabin: [16, [6, 6, 0], [6, 6, 0]], wind: [7.5, [2.4, 2.6, 0], [2, 1.8, 0.5]] };
+/** How often something comes, and rise, fall and delay of the tides it carries: one for all, or a second one for the high part. */
+const TIDES = { rain: [11, [4, 5, 0]], brown: [16, [6, 6, 0]], sea: [8.5, [3, 1.8, 0], [1.4, 2.6, 2.2]], cabin: [16, [6, 6, 0]], wind: [7.5, [2.4, 2.6, 0], [2, 1.8, 0.5]] };
 
 /** The loop of a kind, [left, right], piece by piece: between two pieces the page may breathe. The same seed gives the same loop. */
 export function* weave(kind, seed = 1, seconds = SECONDS) {
-  const rnd = dice(seed), [every, first, second] = TIDES[kind], list = swells(rnd, seconds, every), a = tide(list, seconds, ...first), b = tide(list, seconds, ...second), n = a.length * HOP, melt = MELT * RATE, sides = [];
-  let peak = 0;
+  const rnd = dice(seed), [every, first, second] = TIDES[kind], list = swells(rnd, seconds, every), a = tide(list, seconds, ...first); yield;
+  const b = second ? tide(list, seconds, ...second) : a, n = a.length * HOP, melt = MELT * RATE, sides = []; let peak = 0; yield;
   for (let side = 0; side < 2; side++) {
     const next = EARS[kind](rnd), out = new Float32Array(n), tail = new Float32Array(melt); let sum = 0;
     for (let i = 0; i < n + melt; i++) {
-      // the sea and the gusts reach the right ear a moment later
+      // the sea and the gusts reach the right ear a moment earlier
       const p = i / HOP + side * 90, k = Math.floor(p), part = p - k, u = k % a.length, v = (k + 1) % a.length, y = next(a[u] + (a[v] - a[u]) * part, b[u] + (b[v] - b[u]) * part);
       if (i < n) out[i] = y; else tail[i - n] = y;
       if (i % 4096 === 4095) yield;
     }
     for (let i = 0; i < melt; i++) { const w = i / melt * Math.PI / 2; out[i] = out[i] * Math.sin(w) + tail[i] * Math.cos(w); }
     for (let i = 0; i < n; i++) sum += out[i];
-    const mean = sum / n; for (let i = 0; i < n; i++) { out[i] -= mean; peak = Math.max(peak, Math.abs(out[i])); }
-    sides.push(out); yield;
+    const mean = sum / n; for (let i = 0; i < n; i++) { out[i] -= mean; peak = Math.max(peak, Math.abs(out[i])); if (i % 65536 === 65535) yield; }
+    sides.push(out);
   }
-  for (const out of sides) for (let i = 0; i < n; i++) out[i] *= PEAK[kind] / peak;
+  for (const out of sides) for (let i = 0; i < n; i++) { out[i] *= PEAK[kind] / peak; if (i % 65536 === 65535) yield; }
   return sides;
 }
 /** The same in one go. */
@@ -99,7 +99,7 @@ export async function play(kind, volume = 1) {
   mine.from = ctx.createBufferSource(); mine.from.buffer = loop; mine.from.loop = true; mine.gain = ctx.createGain(); mine.gain.gain.value = 0;
   mine.from.connect(mine.gain); mine.gain.connect(ctx.destination); mine.from.start(); glide(mine, strength(), COME);
 }
-/** Softer in a break, and back again. */
-export function soften(yes) { soft = !!yes; if (on?.ctx) glide(on, strength(), BEND); }
+/** Softer in a break, and back again. May be said at every tick. */
+export function soften(yes) { if (soft === !!yes) return; soft = !!yes; if (on?.ctx) glide(on, strength(), BEND); }
 /** Ends softly and lets everything go. The promise is kept when nothing is left. */
 export function stop() { soft = false; return leave(GO); }
