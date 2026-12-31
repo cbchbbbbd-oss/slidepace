@@ -221,6 +221,15 @@ function star(g, x, y, s, c) { g.fillStyle = c; g.beginPath(); for (let i = 0; i
 export const opener = (P, B, c) => ({
   id: `c${c.n}`, async draw(g, side) {
     ground(g); const t = P.type(g, side), w = P.w, m = WIDE / 2, seal = c.seal;
+    // a painting of its own: printed onto the paper, with the name of the chapter under it
+    const painted = await P.load(`plates/${B.key}-${c.n}.webp`).catch(() => null);
+    if (painted) {
+      const k = Math.min((WIDE - 12) / painted.width, 480 / painted.height), pw = painted.width * k, ph = painted.height * k; t.line(w.chapterNo(c.n).toUpperCase(), m, 62, { f: 'caps', s: 15, track: 6, a: 'center', c: P.spot }); g.save(); g.globalCompositeOperation = 'multiply'; g.drawImage(painted, t.X(m) - pw / 2, 82 + (480 - ph) / 2, pw, ph); g.restore();
+      const h = t.block(c.title, 24, 590, WIDE - 48, { f: 'title', s: 32, lead: 1.18, a: 'center', most: 2 }), n = c.r.days.length, step = Math.min(50, 340 / n), y = Math.max(712, 590 + h + 48);
+      t.line(w.range(c.start, c.end), m, 590 + h + 20, { f: 'italic', s: 16.5, a: 'center', c: soft(0.72) });
+      c.r.days.forEach((d, i) => { const x = t.X(m + (i - (n - 1) / 2) * step); drawMoon(g, x, y, 9, +d.date + DAY * 0.8, { light: [252, 246, 230], dark: [70, 58, 52], seed: i }); g.strokeStyle = soft(0.45); g.lineWidth = 0.8; g.beginPath(); g.arc(x, y, 9.4, 0, 7); g.stroke(); });
+      return running(t, '', B.folio(`c${c.n}`));
+    }
     t.line(w.chapterNo(c.n).toUpperCase(), m, 120, { f: 'caps', s: 17, track: 6, a: 'center', c: P.spot });
     flower(t, 146, P.spot, 200);
     t.art(await P.engraving(seal, 236, { lines: 2.9 }), m, 292, 236);

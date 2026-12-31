@@ -96,6 +96,7 @@ export function Settings() {
           { key: 'Moving backgrounds', words: ['Animation'], el: <Row key="worldOn" title={t('Moving backgrounds')}>{tog('worldOn')}</Row> },
           { key: 'Let them rest when nothing happens', words: ['Kind to the battery.'], el: <Row key="worldRests" title={t('Let them rest when nothing happens')}>{tog('worldRests')}</Row> },
           S.worldOn && { key: 'Movement', words: ['Calm', 'Normal', 'Epic'], el: <Row key="worldMotion" title={t('Movement')}><div class="st-seg-m"><Seg items={[['calm', t('Calm')], ['normal', t('Normal')], ['epic', t('Epic')]]} value={S.worldMotion} onPick={v => set('worldMotion', v)} id="worldMotion" /></div></Row> },
+          { key: 'The study page', words: ['Journeys', 'Night sky', 'The dial', 'Where to?'], el: <Row key="studyLook" title={t('The study page')}><Btn small icon="compass" onClick={() => app.open('road')} id="openRoads">{t({ road: 'Journeys', sky: 'Night sky', dial: 'The dial' }[S.studyLook] ?? 'Journeys')}</Btn></Row> },
           S.worldOn && { key: 'While studying too', el: <Row key="worldInSession" title={t('While studying too')}>{tog('worldInSession')}</Row> },
           S.worldOn && { key: "Grows with today's hours", el: <Row key="worldGrows" title={t("Grows with today's hours")}>{tog('worldGrows')}</Row> },
         ],
