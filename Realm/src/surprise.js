@@ -59,7 +59,7 @@ export const SURPRISES = Object.fromEntries([
   ['bottle', 'g-paper', at('pier'), 0, 2, 'A bottle washed ashore with a letter in it. It says: is the tea better where you are?', 'وصلت قارورة مع البحر وفيها رسالة. مكتوب: الشاي عندكم أحلى؟'],
   ['net', 'g-pearls', at('pier'), 5, 0, 'There was a small pearl in the net today, and a very surprised fisherman.', 'اليوم طلعت في الشبكة لؤلؤة صغيرة، وصياد مصدوم.'],
   ['fish', 'g-fish', at('pier', 2), 0, 1, 'A fisherman tells of a fish as long as his boat. It grows a little every evening.', 'صياد يحكي عن سمكة بطول قاربه. وكل ليلة تكبر شوي.'],
-  ['dolphins', 'b-harbour-1', at('harbour'), 0, 2, 'Dolphins swam beside the boats until they were past the harbour wall. The children waved for an hour.', 'الدلافين سبحت جنب القوارب لين دخلوا الميناء. والعيال جلسوا يلوحون ساعة.'],
+  ['dolphins', 'b-harbour-1', at('harbour'), 0, 2, 'Dolphins swam beside the boats until they were past the harbour wall. The children waved for an hour.', 'الدلافين سبحت جنب القوارب لحد ما دخلوا الميناء. والعيال جلسوا يلوحون ساعة.'],
   ['ship', 'b-shipyard-1', at('shipyard'), 0, 1, 'The shipwright has built a tiny ship for the pond. It has a crew of one frog.', 'باني السفن سوى سفينة صغيرة للبركة. وطاقمها ضفدع واحد.'],
   ['sand', 'g-glass', at('pier'), 2, 1, 'The tide has polished a piece of green glass. It lies on your window now and catches the morning.', 'البحر صقل قطعة زجاج خضراء. الآن على شباكك وتلمع كل صباح.'],
   // guests and evenings

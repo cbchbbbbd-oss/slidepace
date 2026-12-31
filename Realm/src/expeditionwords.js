@@ -52,7 +52,7 @@ export const TREASURES = [
   piece('yard', 'basket', 2, ['Chick basket', 'سلة الصيصان'], ['A weaver in Bengal lined it with cotton. By noon it was chirping.', 'نساج في البنغال فرشها قطن. وقت الظهر قامت تزقزق.'], 'Low bamboo basket lined with fluffy white cotton'),
 
   piece('kitchen', 'mill', 3, ['Hand mill', 'رحى اليد'], ['The handle fits a left hand. The baker made sure of that.', 'المقبض يناسب اليد اليسرى. الخبازة أصرت على هالشي.'], 'Pair of round basalt grinding stones with a wooden peg'),
-  piece('kitchen', 'pot', 2, ['Cooling jar', 'جرة الماء'], ['A potter on the Nile left the clay bare. The water stays cool till evening.', 'فخاري على النيل خلى الطين بلا طلاء. يبقى الماء بارد لين المغرب.'], 'Porous red clay water jar darkened at the base'),
+  piece('kitchen', 'pot', 2, ['Cooling jar', 'جرة الماء'], ['A potter on the Nile left the clay bare. The water stays cool till evening.', 'فخاري على النيل خلى الطين بلا طلاء. يبقى الماء بارد لحد المغرب.'], 'Porous red clay water jar darkened at the base'),
   piece('kitchen', 'stamp', 1, ['Bread stamp', 'ختم الخبز'], ['At the shared oven each family marked its loaves. Ours had a fish.', 'في تنور الحارة كل بيت يختم خبزه. ختمنا سمكة.'], 'Round wooden bread stamp carved with a fish'),
   piece('kitchen', 'ladle', 1, ['Long ladle', 'مغرفة طويلة'], ['The cook could serve the far end of the mat without getting up.', 'الطباخ يغرف للي في آخر السفرة وهو قاعد.'], 'Long handled golden gourd ladle'),
   piece('kitchen', 'bowl', 4, ['Mended bowl', 'زبدية مرممة'], ['A Japanese family kept the bowl and joined the pieces with gold. Now everyone wants that one.', 'عائلة يابانية احتفظت بالزبدية ولحمتها بالذهب. الآن الكل يبي هذي بالذات.'], 'Blue ceramic bowl with fine branching gold seams'),
@@ -143,7 +143,7 @@ export const EXPEDITIONS = [
     letter('The players are short one king for tonight.', 'الفرقة ناقصها ملك الليلة.', buy('Hire the town crier', 'نستأجر المنادي'), read('Learn the lines', 'نحفظ الكلام'), guard('Stand still in a crown', 'نلبس التاج ونوقف ساكتين')),
   ], ['The king forgot a line. The echo remembered it.', 'الملك نسى جملة. الصدى تذكرها.']),
   trip('ridge', 'snow', 390, 7, 'soldier', ['coat', 'spindle'], ['Two sides of the ridge', 'جهتين من الجبل'], [
-    letter('The wind has buried every trail post up to its chin.', 'الهوا دفن علامات الدرب لين حنكها.', guard('Raise a line of flags', 'ننصب صف رايات'), hunt('Follow the sheltered side', 'نمشي من الجهة اللي ترد الهوا')),
+    letter('The wind has buried every trail post up to its chin.', 'الهوا دفن علامات الدرب لحد حنكها.', guard('Raise a line of flags', 'ننصب صف رايات'), hunt('Follow the sheltered side', 'نمشي من الجهة اللي ترد الهوا')),
     letter('A spinning wheel is stuck in a snowdrift. Its owner is still spinning by hand.', 'دولاب الغزل غرز في الثلج. صاحبته إلى الآن تغزل بيدها.', build('Take it apart', 'نفككه'), fish('Pull with a sling', 'نسحبه بحمالة')),
     letter('The inn has one bed left. There are rather more of us.', 'باقي سرير واحد في النزل. حنا أكثر شوي.', buy('Rent the warm kitchen', 'نستأجر المطبخ الدافي'), tend('Set up bedrolls by the stove', 'نفرش جنب المدفأة')),
   ], ['The innkeeper woke us for breakfast. We were already in the right room.', 'راعي النزل صحانا للفطور. طلعنا في الغرفة الصح.']),
@@ -181,7 +181,7 @@ export const EXPEDITIONS = [
   trip('canopy', 'jungle', 750, 10, 'builder', ['flute', 'plane'], ['A house in the leaves', 'بيت بين الأغصان'], [
     letter('The village is above us. Someone has taken the stairs in.', 'القرية فوقنا. أحد شال الدرج ودخله.', guard('Call up to the lookout', 'ننادي اللي يراقب'), build('Rig a rope ladder', 'نركب سلم حبل')),
     letter('A tree has grown through the floor. The owner would like to keep both.', 'شجرة طلعت من الأرضية. راعي البيت يبي الاثنين.', build('Widen the opening', 'نوسع الفتحة'), read('Check the growing rings', 'ندرس حلقات النمو')),
-    letter('The wind has carried the children’s whistles down to the stream.', 'الهوا طير صفارات العيال لين الجدول.', fish('Set a net downstream', 'نمد شبكة آخر الجدول'), hunt('Search the reeds', 'نفتش بين القصب')),
+    letter('The wind has carried the children’s whistles down to the stream.', 'الهوا طير صفارات العيال لحد الجدول.', fish('Set a net downstream', 'نمد شبكة آخر الجدول'), hunt('Search the reeds', 'نفتش بين القصب')),
   ], ['The children played us down the ladder. A slow tune, by request.', 'العيال عزفوا لنا وحنا ننزل. لحن بطيء على طلبنا.']),
   trip('saltgate', 'desert', 825, 11, 'soldier', ['stamp', 'cup'], ['The salt gate', 'بوابة الملح'], [
     letter('The wind has rubbed the arrows off the salt road.', 'الهوا مسح الأسهم من درب الملح.', read('Compare old distances', 'نقارن المسافات القديمة'), guard('Post a lookout', 'نحط مراقب')),

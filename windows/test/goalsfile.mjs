@@ -113,7 +113,7 @@ assert.deepEqual(other.backup().goalEvents, mix);
 const view = name => readFileSync(new URL('../../SlidePace/Views/' + name + '.swift', import.meta.url), 'utf8');
 const home = view('HomeView'), cards = view('GoalCards'), page = view('GoalsView'), sheets = view('GoalSheets');
 assert.match(home, /TodayGoals\(onStart: onStart\)\s+Divider\(\).*\s+ChallengesPanel\(/);
-assert.match(home, /WeeklyChallengeCard\(fills: fills\)\s+WeekGoals\(onStart: onStart\)/);
+assert.match(home, /WeeklyChallengeCard\(fills: fills, onStart: onStart\)\s+WeekGoals\(onStart: onStart\)/);
 for (const v of [cards, page]) assert.match(v, /GoalCircle\(goal: g, day:/);
 assert.match(cards, /goal\.turn\(day\)/);
 assert.match(cards, /g\.skip\(day\)/);
