@@ -203,7 +203,7 @@ private struct TickRow: View {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.title3).foregroundStyle(on ? Palette.under : .secondary)
                 layout {
-                    Text(verbatim: text).font(.body.monospacedDigit()).foregroundStyle(on ? .secondary : .primary).multilineTextAlignment(.leading)
+                    Text(verbatim: text).font(.body.monospacedDigit()).strikethrough(on).foregroundStyle(on ? .secondary : .primary).multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Text(verbatim: side).font(.caption.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
                 }

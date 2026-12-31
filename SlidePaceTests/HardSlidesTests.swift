@@ -74,9 +74,9 @@ final class HardSlidesTests: XCTestCase {
      "events": [{"k": "hard", "id": "a", "lesson": "A", "slide": 1, "at": "2026-12-28T10:00:00Z"}, {"k": "hard", "id": "b", "lesson": "B", "slide": 1, "at": "2026-12-28T10:00:00Z"}, {"k": "hard", "id": "c", "lesson": "C", "slide": 1, "at": "2026-12-28T10:00:00Z"}, {"k": "hard", "id": "d", "lesson": "D", "slide": 1, "at": "2026-12-28T10:00:00Z"}, {"k": "hard", "id": "e", "lesson": "E", "slide": 1, "at": "2026-12-28T10:00:00Z"}, {"k": "hard", "id": "f", "lesson": "F", "slide": 1, "at": "2026-12-28T10:00:00Z"}],
      "list": [["K", null, 6, [["E", 1, [[1, "e", false]]], ["F", 1, [[1, "f", false]]], ["D", 1, [[1, "d", false]]], ["C", 1, [[1, "c", false]]], ["B", 1, [[1, "b", false]]], ["A", 1, [[1, "a", false]]]]]]},
 
-    {"name": "a lecture with a new name, and one that went over to another committee", "now": "2026-12-31T08:00:00Z", "committees": [{"id": "K"}, {"id": "L", "exam": "2027-01-10T07:00:00Z"}], "lessons": [{"id": "A", "committee": "K", "name": "Pneumonia, part 2"}, {"id": "B", "committee": "L"}],
-     "events": [{"k": "hard", "id": "h1", "lesson": "A", "slide": 4, "at": "2026-12-28T10:00:00Z"}, {"k": "hard", "id": "h2", "lesson": "B", "slide": 4, "at": "2026-12-28T10:00:00Z"}],
-     "list": [["L", 10, 1, [["B", 1, [[4, "h2", false]]]]], ["K", null, 1, [["A", 1, [[4, "h1", false]]]]]]},
+    {"name": "a lecture with a new name, and one that went over to another committee", "now": "2026-12-31T08:00:00Z", "committees": [{"id": "K"}, {"id": "J"}, {"id": "L", "exam": "2027-01-10T07:00:00Z"}], "lessons": [{"id": "A", "committee": "K", "name": "Pneumonia, part 2"}, {"id": "B", "committee": "L"}, {"id": "C", "committee": "J"}],
+     "events": [{"k": "hard", "id": "h1", "lesson": "A", "slide": 4, "at": "2026-12-28T10:00:00Z"}, {"k": "hard", "id": "h2", "lesson": "B", "slide": 4, "at": "2026-12-28T10:00:00Z"}, {"k": "hard", "id": "h3", "lesson": "C", "slide": 4, "at": "2026-12-28T10:00:00Z"}],
+     "list": [["L", 10, 1, [["B", 1, [[4, "h2", false]]]]], ["J", null, 1, [["C", 1, [[4, "h3", false]]]]], ["K", null, 1, [["A", 1, [[4, "h1", false]]]]]]},
 
     {"name": "taken off the plan, cancelled, or not here yet: not in the list", "now": "2026-12-31T08:00:00Z", "committees": [{"id": "K"}], "lessons": [{"id": "A", "committee": "K", "dropped": true}, {"id": "B", "committee": "K", "cancelled": true}, {"id": "C", "committee": "K"}],
      "events": [{"k": "hard", "id": "h1", "lesson": "A", "slide": 4, "at": "2026-12-28T10:00:00Z"}, {"k": "hard", "id": "h2", "lesson": "B", "slide": 4, "at": "2026-12-28T10:00:00Z"}, {"k": "hard", "id": "h3", "lesson": "D", "slide": 4, "at": "2026-12-28T10:00:00Z"}, {"k": "hard", "id": "h4", "lesson": "C", "slide": 4, "at": "2026-12-28T10:00:00Z"}],
@@ -99,9 +99,9 @@ final class HardSlidesTests: XCTestCase {
 
     {"name": "the thoughts of two sittings and of a note after the bell",
      "sessions": [{"id": "S", "subject": "B", "from": "2026-12-28T10:00:00Z", "note": "went well\n10:05 call the bank\n10:40 dose of  adrenaline? \n10:41 9:30 is too early"}, {"id": "T", "subject": "C", "from": "2026-12-29T10:00:00Z", "note": "10:15 what is S3"}, {"id": "U", "subject": "C", "from": "2026-12-30T10:00:00Z", "note": "25:00 no hour\n10:5 no hour\n10:50\n10:51 \n 10:52 no hour"}],
-     "notes": [{"id": "V", "session": "S", "text": "11:20 ask about the lab", "made": "2026-12-28T11:20:00Z"}, {"id": "W", "session": "S", "text": "a word without an hour", "made": "2026-12-28T11:21:00Z"}, {"id": "X", "session": "Y", "text": "08:00 its session is not here yet", "made": "2026-12-27T08:00:00Z"}],
+     "notes": [{"id": "Q", "session": "S", "text": "11:30 ask her again", "made": "2026-12-28T11:30:00Z"}, {"id": "V", "session": "S", "text": "11:20 ask about the lab", "made": "2026-12-28T11:20:00Z"}, {"id": "W", "session": "S", "text": "a word without an hour", "made": "2026-12-28T11:21:00Z"}, {"id": "X", "session": "Y", "text": "08:00 its session is not here yet", "made": "2026-12-27T08:00:00Z"}],
      "events": [{"k": "jotdone", "of": "S:2", "at": "2026-12-29T10:00:00Z"}, {"k": "jotdone", "of": "T:0", "at": "2026-12-29T11:00:00Z"}, {"k": "jotdone", "of": "T:0", "on": false, "at": "2026-12-29T11:00:05Z"}, {"k": "jotdone", "of": "T:7", "at": "2026-12-29T11:00:00Z"}, {"k": "seen", "of": "S:1", "at": "2026-12-29T11:00:00Z"}],
-     "jots": [["T:0", "10:15", "what is S3", "C", false], ["S:1", "10:05", "call the bank", "B", false], ["S:2", "10:40", "dose of  adrenaline?", "B", true], ["S:3", "10:41", "9:30 is too early", "B", false], ["V:0", "11:20", "ask about the lab", "B", false], ["X:0", "08:00", "its session is not here yet", null, false]]},
+     "jots": [["T:0", "10:15", "what is S3", "C", false], ["S:1", "10:05", "call the bank", "B", false], ["S:2", "10:40", "dose of  adrenaline?", "B", true], ["S:3", "10:41", "9:30 is too early", "B", false], ["V:0", "11:20", "ask about the lab", "B", false], ["Q:0", "11:30", "ask her again", "B", false], ["X:0", "08:00", "its session is not here yet", null, false]]},
 
     {"name": "a thought of several lines is one, and a second tap takes the tick back",
      "sessions": [{"id": "S", "subject": "B", "from": "2026-12-28T10:00:00Z", "note": "10:05 buy\nmilk\n\n  bread\n10:06 sleep"}], "notes": [], "events": [],
@@ -224,6 +224,7 @@ final class HardSlidesTests: XCTestCase {
         func leg(_ s: UUID, _ file: String, _ from: Double) -> StudyLeg { StudyLeg(subject: s, subjectName: "", file: file, from: from, startedAt: now) }
         let legs = [leg(a, "One", 0), leg(a, "Two", 100), leg(a, "one", 200)]
         XCTAssertEqual(HardSlides.flipped([], legs: Array(legs.prefix(1))), 0)
+        XCTAssertEqual(HardSlides.flipped([10], legs: []), 0)
         XCTAssertEqual(HardSlides.flipped([10, 20, 100], legs: Array(legs.prefix(1))), 3)
         XCTAssertEqual(HardSlides.flipped([10, 20, 100, 150], legs: Array(legs.prefix(2))), 1)
         XCTAssertEqual(HardSlides.flipped([10, 20, 100, 150, 210], legs: legs), 4)

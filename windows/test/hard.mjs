@@ -28,7 +28,7 @@ process.env.TZ = 'UTC';
 // where he is: the slides of earlier sessions, those of this one, and the one he looks at now
 for (const [o, to] of [[{}, 1], [{ done: 3 }, 4], [{ before: 10, done: 3, pages: 40 }, 14], [{ before: 39, done: 1, pages: 40 }, 40], [{ before: 40, pages: 40 }, 1], [{ before: 45, done: 2, pages: 40 }, 8], [{ done: 20000 }, 9999]]) { assert.equal(slideNow(o), to, JSON.stringify(o)); n++; }
 const legs = [{ subject: 'A', file: 'One', from: 0 }, { subject: 'A', file: 'Two', from: 100 }, { subject: 'A', file: 'one', from: 200 }];
-for (const [marks, l, to] of [[[], legs.slice(0, 1), 0], [[10, 20, 100], legs.slice(0, 1), 3], [[10, 20, 100, 150], legs.slice(0, 2), 1], [[10, 20, 100, 150, 210], legs, 4], [[10, 110], [legs[0], { ...legs[0], subject: 'B', from: 100 }], 1]]) { assert.equal(flipped(marks, l), to); n++; }
+for (const [marks, l, to] of [[[], legs.slice(0, 1), 0], [[10], [], 0], [[10, 20, 100], legs.slice(0, 1), 3], [[10, 20, 100, 150], legs.slice(0, 2), 1], [[10, 20, 100, 150, 210], legs, 4], [[10, 110], [legs[0], { ...legs[0], subject: 'B', from: 100 }], 1]]) { assert.equal(flipped(marks, l), to); n++; }
 
 // two devices, each adding on its own for a month and hearing of the other now and then: in the end both show the same, whatever came first
 const { Session } = await import('../src/model/session.js'), { Store } = await import('../src/model/store.js'), { clock } = await import('../src/model/time.js'); await import('../src/model/planning.js'); await import('../src/model/marks.js');

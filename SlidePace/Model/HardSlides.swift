@@ -156,7 +156,7 @@ enum HardSlides {
     }
     /// How many slides the slide timer has counted for the file that is on now. Its marks and the legs of the session both stand in seconds of study.
     static func flipped(_ marks: [Double], legs: [StudyLeg]) -> Int {
-        guard let on = legs.last else { return marks.count }
+        guard let on = legs.last else { return 0 }
         return marks.filter { m in
             guard let l = legs.last(where: { $0.from < m }) else { return false }
             return l.subject == on.subject && Store.same(l.file, on.file)
