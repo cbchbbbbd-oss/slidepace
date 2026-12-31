@@ -138,7 +138,7 @@ final class StatsTests: XCTestCase {
     func testOnlyTheSubjectWhenOneIsChosen() {
         let r = StatsMath.leaf(.week, now: now, k: 0, calendar: cal)
         let l = StatsMath.sessions(sessions, kind: .week, range: r, committee: nil, subject: b)
-        XCTAssertEqual(l.map(\.activeSeconds), [30 * 60])
+        XCTAssertEqual(l.map { $0.activeSeconds }, [1800.0])
         let x = StatsMath.against(sessions, kind: .week, now: now, k: 0, seconds: 30 * 60, calendar: cal, subject: b)
         XCTAssertEqual(x, [StatsAgainst(kind: .before, difference: -30 * 60)])
     }
