@@ -4,7 +4,7 @@ import { WONDERS } from './wonders.js';
 
 import { OVERSEAS } from './seas.js'; import { WARES, TOWNS2 } from './wares.js';
 /** What study is worth. Everything he does outside the game pays; what the kingdom earns by itself stays small. */
-export const PAY = { hour: 10, straight: [[120, 0.35], [90, 0.25], [60, 0.15], [45, 0.10]], bell: 1, file: 4, files3: 3, files5: 6, task: 5, tasks: 5, week: 20, read: 1.5, book: 10, award: 15, committee: 40, streak: 0.3 };
+export const PAY = { hour: 10, straight: [[120, 0.35], [90, 0.25], [60, 0.15], [45, 0.10]], bell: 1, file: 4, files3: 3, files5: 6, task: 5, tasks: 5, week: 20, wtask: 6, duelw: 25, duelm: 60, read: 1.5, book: 10, award: 15, committee: 40, streak: 0.3 };
 export const FIRST = '2026-12-01';
 
 /** Goods: names, what the market pays, what it feeds (0 = not food). */

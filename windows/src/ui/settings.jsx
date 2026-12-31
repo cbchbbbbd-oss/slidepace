@@ -158,9 +158,10 @@ export function Settings() {
     goals: build('Goals', [
       {
         key: 'Study time',
-        foot: t('If something of the day is still left.'),
+        foot: t('The least of a day. The timetable of the committee says which days have lectures. The hours of a week can be fixed on the first page.'),
         rows: [
-          { key: 'Every day', words: ['Daily goal'], el: <Row key="dailyGoal" title={t('Every day')}><Step value={Fmt.duration(S.dailyGoalHours * 3600)} onMinus={() => set('dailyGoalHours', Math.max(1, S.dailyGoalHours - 1))} onPlus={() => set('dailyGoalHours', Math.min(16, S.dailyGoalHours + 1))} less={S.dailyGoalHours > 1} more={S.dailyGoalHours < 16} id="dailyGoal" w={46} /></Row> },
+          { key: 'Every day', words: ['Daily goal', 'A day without lectures', 'The least of a day'], el: <Row key="dailyGoal" title={t('A day without lectures')}><Step value={Fmt.duration(S.dailyGoalHours * 3600)} onMinus={() => set('dailyGoalHours', Math.max(1, S.dailyGoalHours - 1))} onPlus={() => set('dailyGoalHours', Math.min(16, S.dailyGoalHours + 1))} less={S.dailyGoalHours > 1} more={S.dailyGoalHours < 16} id="dailyGoal" w={46} /></Row> },
+          { key: 'A day with lectures', words: ['Daily goal', 'The least of a day', 'Committee'], el: <Row key="classDay" title={t('A day with lectures')}><Step value={Fmt.duration(S.classDayHours * 3600)} onMinus={() => set('classDayHours', Math.max(1, S.classDayHours - 1))} onPlus={() => set('classDayHours', Math.min(16, S.classDayHours + 1))} less={S.classDayHours > 1} more={S.classDayHours < 16} id="classDay" w={46} /></Row> },
           { key: 'Every week', words: ['Weekly goal'], el: <Row key="weeklyGoal" title={t('Every week')}><Step value={Fmt.duration(S.weeklyGoalHours * 3600)} onMinus={() => set('weeklyGoalHours', Math.max(5, S.weeklyGoalHours - 5))} onPlus={() => set('weeklyGoalHours', Math.min(100, S.weeklyGoalHours + 5))} less={S.weeklyGoalHours > 5} more={S.weeklyGoalHours < 100} w={48} /></Row> },
           { key: 'Remind me in the evening', words: ['If something of the day is still left.'], el: <Row key="goalCall" title={t('Remind me in the evening')}><div class="st-ctrl">{S.goalCall && <Time value={S.goalCallAt} max={1439} onChange={v => v !== null && set('goalCallAt', v)} label={t('Remind me in the evening')} id="goalCallAt" />}{tog('goalCall')}</div></Row> },
         ],
