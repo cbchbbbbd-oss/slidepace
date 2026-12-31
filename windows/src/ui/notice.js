@@ -20,6 +20,6 @@ async function stamp(name, pixel) {
 }
 export async function bell(app, kind) {
   const s = app.session; if (!s) return; const e = s.engine, [title, body] = bellWords(kind, s), ends = !['rest', 'ready', 'study'].includes(kind), what = line([s.reading?.title ?? (e.subject.id === GENERAL ? t('General study') : e.subject.name), s.reading ? '' : s.current?.name].filter(Boolean));
-  const buttons = !ends ? kind === 'ready' ? [{ text: t('Start the next round'), go: { do: 'round', quiet: true } }] : [] : s.banked || s.rangOut ? [{ text: t('Done'), go: { do: 'done', quiet: true } }, { text: t('30 more minutes'), go: { do: 'longer', quiet: true } }, { text: t('Keep counting'), go: { do: 'on', quiet: true } }] : [{ text: t('Save it'), go: { do: 'save' } }, ...(e.canExtend && !s.reading ? [{ text: t('15 more minutes'), go: { do: 'longer', quiet: true } }] : [])];
+  const buttons = !ends ? kind === 'ready' ? [{ text: t('Start the next round'), go: { do: 'round', quiet: true } }] : [] : s.banked || s.rangOut ? [{ text: t('Done'), go: { do: 'done', quiet: true } }, { text: t('30 more minutes'), go: { do: 'longer', quiet: true } }, { text: t('Go on'), go: { do: 'on', quiet: true } }] : [{ text: t('Save it'), go: { do: 'save' } }, ...(e.canExtend && !s.reading ? [{ text: t('15 more minutes'), go: { do: 'longer', quiet: true } }] : [])];
   pc.tell({ title, body: `${what}\n${body}`, go: ends ? { do: 'save' } : { do: 'show' }, buttons, stays: ends, bell: true, picture: s.reading ? await stamp('books', app.pixel) : await stamp(app.icon(e.subject), app.pixel) });
 }

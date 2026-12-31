@@ -15,4 +15,4 @@ function there($p) { $c = $p.GetPixel($x - 355, $y - 100); foreach ($d in 340, 2
 $p = $null; $ok = $false; for ($i = 0; $i -lt 60 -and -not $ok; $i++) { if ($p) { $p.Dispose() }; $p = look; $ok = there $p; if (-not $ok) { Start-Sleep -Milliseconds 300 } }
 if ($ok) { Start-Sleep -Milliseconds 900; $p.Dispose(); $p = look }
 $p.Save($Picture); if (-not $ok) { 'nothing dropped down'; exit 3 }
-if ($Button) { $cx = $x - @(294, 181, 67)[$Button - 1]; $cy = $y - 40; [M]::SetCursorPos($cx, $cy) | Out-Null; Start-Sleep -Milliseconds 250; [M]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 60; [M]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero); "pressed the button at $cx, $cy" }
+if ($Button) { $cx = $x - @(309, 224, 139, 54)[$Button - 1]; $cy = $y - 40; [M]::SetCursorPos($cx, $cy) | Out-Null; Start-Sleep -Milliseconds 250; [M]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 60; [M]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero); "pressed the button at $cx, $cy" }
