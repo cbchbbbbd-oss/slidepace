@@ -30,6 +30,9 @@ export function dayPlan(hours, id, at = 0, rest = 10) {
 export function travelled(e) { if (!e.road?.length) return null; const s = stage(e), l = []; for (let i = 0; i <= Math.min(s.i, 40); i++) { const x = i < s.i ? 1 : Math.round(s.share * 100) / 100; if (x >= 0.02) l.push(`${e.road[i % e.road.length]}:${x}`); } return l.join(',') || null; }
 const read = t => String(t ?? '').split(',').map(x => x.split(':')).filter(x => known.has(x[0])).map(([id, x]) => [id, Math.min(1, Math.max(0, Number(x) || 0))]);
 
+/** The stages of a long journey in what a record says: [["silk", 3, 1], …]. A journey keeps to itself: what else stands there is left out. */
+export const stagesIn = t => { const l = read(t).filter(x => x[0].includes('.') && longOf(x[0]) && x[1] > 0).map(([id, x]) => [id.split('.')[0], +id.split('.')[1], x]); return l.filter(x => x[0] === l[0][0]); };
+
 const more = {
   /** Every road and constellation he was on: how often, how often to its end, and for how long. */
   travels() { return this.once('travels', () => { const m = new Map(), seen = new Set(); for (const s of this.sessions) { if (!s.road) continue; const l = read(s.road), key = sittingID(s) + s.road, all = l.reduce((n, x) => n + x[1], 0); for (const [id, x] of l) { const o = m.get(id) ?? { times: 0, whole: 0, seconds: 0 }; if (!seen.has(key)) { o.times++; if (x >= 0.995) o.whole++; } o.seconds += all ? s.activeSeconds * x / all : 0; m.set(id, o); } seen.add(key); } return m; }); },

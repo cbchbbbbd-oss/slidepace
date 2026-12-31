@@ -66,6 +66,17 @@ def knock():
     k = one()
     return np.concatenate([k, silence(0.13), k * 0.85, silence(0.05)])
 
+def call():
+    # the hour of prayer: drops of water in pairs, one pitch, no tune and no instrument. Music and the adhan do not go together.
+    out = np.zeros(int(SR * 8.4))
+    def drop(v):
+        n = int(SR * 0.26); t = np.arange(n) / SR; f = 560 + 520 * (1 - np.exp(-t / 0.035))
+        return v * np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.06) * env(n, 0.003, 0.05)
+    for i in range(4):
+        for k, d in enumerate((0.0, 0.3)):
+            s = drop((0.55 + 0.15 * i) * (1.0 if k == 0 else 0.8)); a = int(SR * (0.1 + i * 2.0 + d)); out[a:a + len(s)] += s
+    return room(out, 0.45, 0.2)
+
 def bell():
     # the end of a countdown: three strikes of a bronze bell, each ringing on under the next
     partials = ((0.5, 0.55, 3.2), (1.0, 1.0, 2.4), (1.19, 0.50, 1.7), (1.5, 0.30, 1.2), (2.0, 0.62, 1.3), (2.51, 0.22, 0.7), (3.01, 0.20, 0.5), (4.1, 0.13, 0.28), (5.4, 0.08, 0.16))
@@ -197,7 +208,7 @@ ALARMS = [("marimba", alarm_marimba), ("kalimba", alarm_kalimba), ("harp", alarm
 
 if __name__ == "__main__":
     out, only = sys.argv[1], sys.argv[2:]
-    for name, fn in [("beep", beep), ("tone", toot), ("chime", chime), ("knock", knock), ("bell", bell)] + [("alarm-" + n, f) for n, f in ALARMS]:
+    for name, fn in [("beep", beep), ("tone", toot), ("chime", chime), ("knock", knock), ("bell", bell), ("call", call)] + [("alarm-" + n, f) for n, f in ALARMS]:
         if only and not any(o in name for o in only): continue
         write(f"{out}/{name}.wav", normalize(fn(), -11.0 if name in ("alarm-wood", "alarm-harp") else -9.0) if name.startswith("alarm") else normalize(fn()))
         print("wrote", name)

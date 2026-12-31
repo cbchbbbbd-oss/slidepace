@@ -1,6 +1,6 @@
 // What the whole app stands on: the records, the settings, the session that is on, and the way to the iPad.
 import { bell, bellWords } from './notice.js'; import { make, themeOf, cardOf } from './myworld.js';
-import { Store } from '../model/store.js'; import '../model/planning.js'; import '../model/timetable/plan.js'; import '../model/coffee.js'; import '../model/log.js'; import { longOf, stage } from '../model/roads.js'; import { Session } from '../model/session.js'; import { clock, calendar, stamp, dayOf, ms, iso, DAY, MIN } from '../model/time.js'; import { comingCalls, readTimes, keepTimes, dayThere, addDay } from '../model/prayer.js';
+import { Store } from '../model/store.js'; import '../model/planning.js'; import '../model/timetable/plan.js'; import '../model/coffee.js'; import '../model/log.js'; import { longOf, stage } from '../model/roads.js'; import '../model/trips.js'; import { Session } from '../model/session.js'; import { clock, calendar, stamp, dayOf, ms, iso, DAY, MIN } from '../model/time.js'; import { comingCalls, readTimes, keepTimes, dayThere, addDay } from '../model/prayer.js';
 import { lang, t, f, line, Fmt, isArabic } from '../model/lang.js'; import { GENERAL, ways as allWays, color, has } from '../model/records.js'; import { en, forms, themes as THEMES, faces, lines as LINES } from '../shared.js'; import arAll from '../ar-all.json';
 import { sound } from './sound.js'; import * as calm from './calm.js'; import { libraryData, freshBook, ringsToday } from './books.js'; import { standing, brought } from './standing.js'; import { Pair } from './pair.js'; import { Forest } from './forest.js'; import { eveningCall } from './mygoals.js'; import { LOOK, FACES, sizeOf, faceOn } from './minifaces.jsx'; import { worldOf } from './miniworlds.jsx'; import { stagesOf } from '../model/pomodoro.js'; import { coverOf } from './minimore.jsx';
 
@@ -70,8 +70,10 @@ export class App {
     const e = this.session?.engine, plan = this.session?.pomodoro; if (!e) return; if (look && plan) plan.road = pick && longOf(pick) ? pick : undefined; look ??= plan?.road ? 'road' : this.settings.studyLook; pick ??= plan?.road ?? this.settings.roadPick; const was = e.road; e.road = look === 'dial' ? null : this.store.roadsFor(look, e.startedAt, pick, !!plan?.anew && this.session.round === 1); e.stages = plan?.road ? stagesOf(plan, this.session.round) : 0; if (String(was) !== String(e.road)) this.session.save(); this.tell(); }
   take(s) { this.session = s; if (!s.engine.road) this.pave(); this.sheet = null; this.page = 'home'; this.back = []; this.called = 0; this.beat(); this.push(); this.tell(); }
   start_(subject, mode = this.settings.quickMode, o = {}) { const s = subject ?? this.store.general(); this.begin({ subject: s, mode, countdown: this.settings.countdownMinutes * 60, ways: [], ...o }); }
+  /** The hour of prayer: the clock stopped for it, or it was called within the last five minutes. Then no tune is played, only drops of water, and what sounds under the study is still. */
+  get atCall() { const e = this.session?.engine; return !!e?.prayer && e.complete || this.settings.prayerOn && comingCalls(this.now - 5 * MIN, this.prayerTable, 1)[0]?.at <= this.now; }
   ring(kind) {
-    if (kind === 'study') sound.play(this.settings.alarm === 'none' ? null : 'chime'); else sound.ring(this.settings.alarm, this.settings.alarmVolume / 100); pc.flash(); if (!(this.window.focus && this.window.seen)) { if (this.settings.toasts) bell(this, kind); if (this.settings.miniOnLeave && !this.mini && !['rest', 'ready', 'study'].includes(kind)) pc.mini(true); } this.push(); this.tell();
+    if (kind === 'study') sound.play(this.settings.alarm === 'none' ? null : this.atCall ? 'knock' : 'chime'); else sound.ring(this.settings.alarm === 'none' ? 'none' : this.atCall ? 'call' : this.settings.alarm, this.settings.alarmVolume / 100); pc.flash(); if (!(this.window.focus && this.window.seen)) { if (this.settings.toasts) bell(this, kind); if (this.settings.miniOnLeave && !this.mini && !['rest', 'ready', 'study'].includes(kind)) pc.mini(true); } this.push(); this.tell();
   }
   /** A click on what dropped down, or on one of its buttons. */
   answer(w) { const s = this.session, e = s?.engine; if (!s) return; if (w === 'save' && (e.complete || e.past) && !s.rest) { this.page = 'home'; this.back = []; if (!s.rangOut && !s.banked) this.finish(); } else if (s.banked || s.rangOut) { if (w === 'more5') s.more(5); else if (w === 'longer') s.more(30); else if (w === 'on') s.more(); else if (w === 'done') return this.closeStudy(); } else if (w === 'longer' && e.canExtend) s.extend(15); else if (w === 'round' && s.rest?.over) s.endRest(); this.push(); this.tell(); }
@@ -80,10 +82,10 @@ export class App {
   /** The next calls, from the office's table where it reaches and from the sun beyond it. */
   calls(n = 5) { return comingCalls(this.now, this.prayerTable, n); }
   get prayerTable() { if (!this.prayerDays) try { this.prayerDays = JSON.parse(localStorage.getItem('prayerTimes') || '{}'); } catch { this.prayerDays = {}; } return this.prayerDays; }
-  /** The table of the month, asked for only by somebody who studies until the adhan: when tomorrow is missing in it, and otherwise every three days. */
+  /** The office's page is read anew every day as soon as midnight has passed there, all by itself. If it does not answer, it is asked again every ten minutes until it does; the times already known, and the sun beyond them, go on meanwhile. */
   async lookUpCalls() {
-    const now = clock.now(), got = +localStorage.getItem('prayerGot') || 0; if (now < (this.nextCalls ?? 0)) return; this.nextCalls = now + 30 * MIN; if (now - got < 3 * 864e5 && this.prayerTable[addDay(dayThere(now), 1)]) return;
-    const page = await pc.prayers(), days = page ? readTimes(page, now) : {}; if (!Object.keys(days).length) return; this.prayerDays = keepTimes(this.prayerTable, days, now); localStorage.setItem('prayerTimes', JSON.stringify(this.prayerDays)); localStorage.setItem('prayerGot', String(now)); this.nextCalls = now + 6 * 60 * MIN; this.tell();
+    const now = clock.now(), got = +localStorage.getItem('prayerGot') || 0; if (now < (this.nextCalls ?? 0) || (got && got <= now && dayThere(got) === dayThere(now) && this.prayerTable[dayThere(now)])) return; this.nextCalls = now + 10 * MIN;
+    const page = await pc.prayers(), days = page ? readTimes(page, now) : {}; if (!Object.keys(days).length) return; this.prayerDays = keepTimes(this.prayerTable, days, now); localStorage.setItem('prayerTimes', JSON.stringify(this.prayerDays)); localStorage.setItem('prayerGot', String(now)); this.tell();
   }
   eveningCall(now = this.now) { return eveningCall(this, now); }
   /** Once a second: the clock, the calls back, and what the taskbar shows. */
@@ -92,11 +94,11 @@ export class App {
     const s = this.session; if (s) { s.tick(); if (this.session) { const e = s.engine, stop = e.pausedAt && !s.rest && !s.ending && this.settings.callBackMinutes ? Math.floor(e.standing / (this.settings.callBackMinutes * 60)) : 0; if (stop > this.called) { this.called = stop; sound.play('knock'); if (this.settings.toasts) pc.tell({ title: f('%@ since you stopped', Fmt.duration(e.standing)), body: t('Come back to it. The clock is waiting.') }); } if (!e.pausedAt) this.called = 0; this.push(); } }
     else if (now % MIN < 1000) for (const r of ringsToday(this, now)) if (this.settings.toasts) pc.tell({ title: r.title, body: r.body, go: { page: 'library', at: { open: r.book } } });
     if (!this.session && this.settings.toasts && now % MIN < 1000 && !(this.window.focus && this.window.seen)) { const c = this.eveningCall(now); if (c) { this.settings.goalCalled = stamp(now); this.keep(); pc.tell({ ...c, go: { page: 'home' } }); } }
-    if (this.settings.prayerOn) this.lookUpCalls(); if (this.forest?.on && now >= this.nextTrees) this.plantNow(); this.pulse();
+    this.lookUpCalls(); if (this.forest?.on && now >= this.nextTrees) this.plantNow(); this.pulse();
   }
   /** Rain or the sea under the study, as he has chosen it: softer in a break and while he has stopped. Without a session a choice is heard for a few seconds. */
   calm(chosen = false) {
-    const s = this.session, S = this.settings, x = s?.muted ? 'none' : S.calmSound, now = `${x} ${S.calmVolume} ${s?.id ?? ''}`;
+    const s = this.session, S = this.settings, x = s?.muted || (s && this.atCall) ? 'none' : S.calmSound, now = `${x} ${S.calmVolume} ${s?.id ?? ''}`;
     if (s) { clearTimeout(this.calmEnd); if (now !== this.calmSaid) { this.calmSaid = now; calm.play(x, S.calmVolume / 100); } calm.soften(!!s.rest || s.engine.paused); }
     else if (chosen) { clearTimeout(this.calmEnd); this.calmSaid = null; calm.play(x, S.calmVolume / 100); this.calmEnd = setTimeout(() => { if (!this.session) calm.stop(); }, 9000); }
     else if (this.calmSaid) { this.calmSaid = null; calm.stop(); }

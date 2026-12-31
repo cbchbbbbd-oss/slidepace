@@ -9,6 +9,6 @@ export const sound = {
   volume: 1,
   play(name, volume = 1) { if (!name) return; const a = player(name); a.volume = Math.min(1, volume * this.volume); a.currentTime = 0; a.play().catch(() => {}); note(name); },
   /** The time is up. It rings until it is over, or until he does something. */
-  ring(which, volume = 1) { if (!which || which === 'none') return; this.stop(); const a = player(which === 'bell' ? 'bell' : 'alarm-' + which); a.volume = Math.max(0.02, Math.min(1, volume)); a.currentTime = 0; a.play().catch(() => {}); on = a; note('bell'); window.rang = which; },
+  ring(which, volume = 1) { if (!which || which === 'none') return; this.stop(); const a = player(which === 'bell' || which === 'call' ? which : 'alarm-' + which); a.volume = Math.max(0.02, Math.min(1, volume)); a.currentTime = 0; a.play().catch(() => {}); on = a; note('bell'); window.rang = which; },
   stop() { if (on) { on.pause(); on = null; } },
 };
