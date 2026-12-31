@@ -80,14 +80,33 @@ enum FrameRenderer {
     static let red = UIColor(red: 1, green: 0.62, blue: 0.58, alpha: 1)
 
     static func pixelBuffer(_ state: FrameState, size: CGSize = FrameRenderer.size) -> CVPixelBuffer? {
-        let w = Int(size.width), h = Int(size.height)
+        buffer(size) { draw(state, in: CGRect(origin: .zero, size: size)) }
+    }
+
+    /// The frames of one size, used again as soon as the window has let go of them.
+    private static var pool: (size: CGSize, frames: CVPixelBufferPool)?
+
+    private static func frames(_ size: CGSize) -> CVPixelBufferPool? {
+        if let p = pool, p.size == size { return p.frames }
         let attrs: [String: Any] = [
+            kCVPixelBufferWidthKey as String: Int(size.width),
+            kCVPixelBufferHeightKey as String: Int(size.height),
+            kCVPixelBufferPixelFormatTypeKey as String: Int(kCVPixelFormatType_32BGRA),
             kCVPixelBufferCGImageCompatibilityKey as String: true,
             kCVPixelBufferCGBitmapContextCompatibilityKey as String: true,
             kCVPixelBufferIOSurfacePropertiesKey as String: [String: Any](),
         ]
+        var made: CVPixelBufferPool?
+        guard CVPixelBufferPoolCreate(kCFAllocatorDefault, nil, attrs as CFDictionary, &made) == kCVReturnSuccess, let made else { return nil }
+        pool = (size: size, frames: made)
+        return made
+    }
+
+    /// A frame for the window. `paint` has to cover all of it: the frame can be an old one.
+    static func buffer(_ size: CGSize, _ paint: () -> Void) -> CVPixelBuffer? {
+        let w = Int(size.width), h = Int(size.height)
         var pb: CVPixelBuffer?
-        guard CVPixelBufferCreate(kCFAllocatorDefault, w, h, kCVPixelFormatType_32BGRA, attrs as CFDictionary, &pb) == kCVReturnSuccess,
+        guard let ready = frames(size), CVPixelBufferPoolCreatePixelBuffer(kCFAllocatorDefault, ready, &pb) == kCVReturnSuccess,
               let buffer = pb else { return nil }
         CVPixelBufferLockBaseAddress(buffer, [])
         defer { CVPixelBufferUnlockBaseAddress(buffer, []) }
@@ -98,7 +117,7 @@ enum FrameRenderer {
         ctx.translateBy(x: 0, y: CGFloat(h))
         ctx.scaleBy(x: 1, y: -1)
         UIGraphicsPushContext(ctx)
-        draw(state, in: CGRect(origin: .zero, size: size))
+        paint()
         UIGraphicsPopContext()
         return buffer
     }
@@ -238,6 +257,11 @@ enum FrameRenderer {
     }
 }
 
+/// What the window shows: the ring, or the thing he chose for it.
+enum FloatingScene: Equatable {
+    case ring(FrameState), thing(FaceState)
+}
+
 /// Floating timer in a Picture in Picture window: stays on top of every app.
 /// The window's play/pause button means "next slide" (or "resume" while paused).
 @MainActor
@@ -255,8 +279,12 @@ final class FloatingTimer: NSObject, ObservableObject {
     /// Tells what to show, and what the window's one button does.
     var stage: (() -> SessionStage?)?
     var onPress: (() -> Void)?
-    private var lastState: FrameState?
+    /// What the window shows now, and its picture.
+    private var last: (scene: FloatingScene, picture: CVPixelBuffer)?
     private var lastEnqueue = Date.distantPast
+    private var brush = Brush()
+    private var mover: Timer?
+    private var choice: AnyCancellable?
     private var timebase: CMTimebase?
     nonisolated(unsafe) private var pausedMirror = false
 
@@ -286,6 +314,7 @@ final class FloatingTimer: NSObject, ObservableObject {
             timebase = tb
         }
         refresh(force: true)
+        choice = FloatingLook.shared.$face.dropFirst().receive(on: DispatchQueue.main).sink { [weak self] _ in self?.refresh(force: true) }
         isSupported = AVPictureInPictureController.isPictureInPictureSupported()
         guard isSupported else { return }
         let source = AVPictureInPictureController.ContentSource(sampleBufferDisplayLayer: displayLayer, playbackDelegate: self)
@@ -316,6 +345,9 @@ final class FloatingTimer: NSObject, ObservableObject {
 
     func detach() {
         stop()
+        mover?.invalidate()
+        mover = nil
+        choice = nil
         possibleObservation = nil
         controller?.delegate = nil
         controller = nil
@@ -323,17 +355,45 @@ final class FloatingTimer: NSObject, ObservableObject {
         onPress = nil
     }
 
-    /// Pushes a new frame when what the window shows has changed (and at least twice a second, so the window never starves).
+    /// Pushes a new frame when what the window shows has changed. While nothing changes the last picture goes out again
+    /// (at least twice a second, so the window never starves), but it is not drawn again.
     func refresh(force: Bool = false) {
         guard let now = stage?() else { return }
-        let state = FrameState(now)
-        let pausedChanged = pausedMirror != state.isPaused
-        pausedMirror = state.isPaused
-        if !force && state == lastState && Date().timeIntervalSince(lastEnqueue) < 0.5 { return }
-        lastState = state
+        let face = FloatingLook.shared.face
+        let scene: FloatingScene = face == .ring ? .ring(FrameState(now)) : .thing(FaceState(now, face: face, moving: isActive))
+        let paused = now.rest.map(\.over) ?? now.engine.isPaused, pausedChanged = pausedMirror != paused
+        pausedMirror = paused
+        moveLater(scene)
+        if scene != last?.scene {
+            last = picture(of: scene).map { (scene: scene, picture: $0) }
+        } else if !force && Date().timeIntervalSince(lastEnqueue) < 0.5 {
+            return
+        }
         lastEnqueue = Date()
-        if let pb = FrameRenderer.pixelBuffer(state) { enqueue(pb) }
+        if let last { enqueue(last.picture) }
         if pausedChanged || force { controller?.invalidatePlaybackState() }
+    }
+
+    private func picture(of scene: FloatingScene) -> CVPixelBuffer? {
+        switch scene {
+        case .ring(let state):
+            return FrameRenderer.pixelBuffer(state)
+        case .thing(let state):
+            return FrameRenderer.buffer(Brush.window) { brush.draw(state) }
+        }
+    }
+
+    /// Something in the window moves between two seconds: then this comes back for the next picture. Only while the window is out.
+    private func moveLater(_ scene: FloatingScene) {
+        mover?.invalidate()
+        mover = nil
+        guard isActive, case .thing(let state) = scene, let wait = state.next else { return }
+        let t = Timer(timeInterval: wait, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated { self?.refresh() }
+        }
+        t.tolerance = 0.01
+        RunLoop.main.add(t, forMode: .common)
+        mover = t
     }
 
     func handleWindowPlayPause() {
