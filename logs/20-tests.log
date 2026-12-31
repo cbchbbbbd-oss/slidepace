@@ -1,0 +1,1571 @@
+Command line invocation:
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project SlidePace.xcodeproj -scheme SlidePace -destination id=5F87FC1B-338A-4EF8-BDAC-54CA1C8FFCD4 -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:SlidePaceUITests/RealmUITests" -test-timeouts-enabled YES -default-test-execution-time-allowance 2400 -maximum-test-execution-time-allowance 2700 -resultBundlePath /Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+Writing result bundle at path:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:5F87FC1B-338A-4EF8-BDAC-54CA1C8FFCD4, OS:26.2, name:SlidePaceTest }
+{ platform:iOS Simulator, arch:x86_64, id:5F87FC1B-338A-4EF8-BDAC-54CA1C8FFCD4, OS:26.2, name:SlidePaceTest }
+2026-12-31 19:17:52.819505+0000 SlidePaceUITests-Runner[14831:43799] [Default] Running tests...
+2026-12-31 19:17:52.906852+0000 SlidePaceUITests-Runner[14831:43799] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-31 19:17:59.842.
+Test Suite 'SlidePaceUITests.xctest' started at 2026-12-31 19:17:59.842.
+Test Suite 'RealmUITests' started at 2026-12-31 19:17:59.842.
+Test Case '-[SlidePaceUITests.RealmUITests testATownByFinger]' started.
+    t =     0.00s Start Test at 2026-12-31 19:17:59.844
+    t =     0.00s Set Up
+    t =     0.00s     Setting device orientation to Landscape Left
+    t =     0.02s         Device orientation changed to Landscape Left
+    t =     0.28s         Interface orientation changed to Landscape Right
+    t =     0.93s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     0.99s         Wait for com.apple.springboard to idle
+    t =     1.09s     Setting device orientation to Landscape Left
+    t =     1.10s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     1.11s         Wait for com.apple.springboard to idle
+    t =     1.12s Open io.github.mohammedalsaifm4.slidepace
+    t =     1.12s     Launch io.github.mohammedalsaifm4.slidepace
+    t =    14.73s         Setting up automation session
+    t =    17.54s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    23.72s Checking existence of `"kingdom" Any`
+    t =    26.85s Waiting 6.0s for "achievementsButton" Any to exist
+    t =    27.88s     Checking `Expect predicate `existsNoRetry == 1` for object "achievementsButton" Any`
+    t =    27.88s         Checking existence of `"achievementsButton" Any`
+    t =    28.00s Waiting 5.0s for "achievementsButton" Any to exist
+    t =    29.01s     Checking `Expect predicate `existsNoRetry == 1` for object "achievementsButton" Any`
+    t =    29.01s         Checking existence of `"achievementsButton" Any`
+    t =    29.18s Find the "achievementsButton" Any
+    t =    29.43s Find the "achievementsButton" Button
+    t =    29.65s Tap "achievementsButton" Button
+    t =    29.65s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    29.66s     Find the "achievementsButton" Button
+    t =    29.82s     Check for interrupting elements affecting "achievementsButton" Button
+    t =    29.95s         Wait for com.apple.springboard to idle
+    t =    30.08s     Synthesize event
+    t =    30.48s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    31.28s Waiting 10.0s for "kingdom" Any to exist
+    t =    32.32s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    32.32s         Checking existence of `"kingdom" Any`
+    t =    32.53s Waiting 6.0s for "kingdom" Any to exist
+    t =    33.55s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    33.55s         Checking existence of `"kingdom" Any`
+    t =    33.72s Waiting 5.0s for "kingdom" Any to exist
+    t =    34.75s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    34.75s         Checking existence of `"kingdom" Any`
+    t =    35.95s Checking `Expect predicate `label == "Al Nahda"` for object "kingdomName" Any`
+    t =    35.95s     Find the "kingdomName" Any
+    t =    36.95s Added attachment named 'town-card'
+    t =    36.95s Waiting 6.0s for "kingdomEnter" Any to exist
+    t =    37.98s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    37.98s         Checking existence of `"kingdomEnter" Any`
+    t =    38.28s Waiting 5.0s for "kingdomEnter" Any to exist
+    t =    39.30s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    39.30s         Checking existence of `"kingdomEnter" Any`
+    t =    39.53s Find the "kingdomEnter" Any
+    t =    39.87s Find the "kingdomEnter" Button
+    t =    40.07s Tap "kingdomEnter" Button
+    t =    40.07s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    40.08s     Find the "kingdomEnter" Button
+    t =    40.23s     Check for interrupting elements affecting "kingdomEnter" Button
+    t =    40.30s         Wait for com.apple.springboard to idle
+    t =    40.36s     Synthesize event
+    t =    40.67s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    42.10s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =    42.10s     Find the "realmState" Any
+    t =    42.16s     Capturing element debug description
+    t =    42.43s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =    42.55s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =    42.64s         Find: Descendants matching type Any
+    t =    42.64s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =    42.65s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =    42.73s         Find: Descendants matching type Any
+    t =    42.73s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =    45.16s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =    45.16s     Find the "realmState" StaticText
+    t =    45.23s     Capturing element debug description
+    t =    45.31s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =    45.41s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =    45.48s         Find: Descendants matching type Any
+    t =    45.48s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =    45.48s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =    45.56s         Find: Descendants matching type Any
+    t =    45.56s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =    47.13s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =    47.13s     Find the "realmState" StaticText
+    t =    47.21s     Capturing element debug description
+    t =    47.63s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =    48.75s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =    49.27s         Find: Descendants matching type Any
+    t =    49.28s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =    49.28s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =    50.11s         Find: Descendants matching type Any
+    t =    50.11s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =    95.10s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =    95.11s     Find the "realmState" StaticText
+    t =    95.16s     Capturing element debug description
+    t =    95.29s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =    95.47s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =    95.63s         Find: Descendants matching type Any
+    t =    95.63s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =    95.64s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =    97.10s         Find: Descendants matching type Any
+    t =    97.11s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   125.15s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   125.16s     Find the "realmState" StaticText
+    t =   125.23s     Capturing element debug description
+    t =   125.31s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   125.44s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   125.51s         Find: Descendants matching type Any
+    t =   125.51s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   125.52s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   125.59s         Find: Descendants matching type Any
+    t =   125.60s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   127.11s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   127.11s     Find the "realmState" StaticText
+    t =   127.14s     Capturing element debug description
+    t =   127.21s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   127.29s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   127.35s         Find: Descendants matching type Any
+    t =   127.35s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   127.36s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   127.44s         Find: Descendants matching type Any
+    t =   127.45s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   130.16s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   130.16s     Find the "realmState" StaticText
+    t =   130.22s     Capturing element debug description
+    t =   130.31s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   130.39s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   130.47s         Find: Descendants matching type Any
+    t =   130.48s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   130.48s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   130.56s         Find: Descendants matching type Any
+    t =   130.57s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   132.11s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   132.11s     Find the "realmState" StaticText
+    t =   132.19s     Capturing element debug description
+    t =   132.27s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   132.37s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   132.45s         Find: Descendants matching type Any
+    t =   132.45s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   132.46s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   132.54s         Find: Descendants matching type Any
+    t =   132.54s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   134.11s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   134.11s     Find the "realmState" StaticText
+    t =   134.15s     Capturing element debug description
+    t =   134.22s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   134.30s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   134.38s         Find: Descendants matching type Any
+    t =   134.38s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   134.39s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   134.46s         Find: Descendants matching type Any
+    t =   134.46s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   136.11s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   136.11s     Find the "realmState" StaticText
+    t =   136.14s     Capturing element debug description
+    t =   136.20s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   136.27s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   136.34s         Find: Descendants matching type Any
+    t =   136.34s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   136.35s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   136.41s         Find: Descendants matching type Any
+    t =   136.42s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   138.15s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   138.15s     Find the "realmState" StaticText
+    t =   138.18s     Capturing element debug description
+    t =   138.24s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   138.31s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   138.38s         Find: Descendants matching type Any
+    t =   138.38s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   138.38s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   138.46s         Find: Descendants matching type Any
+    t =   138.46s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   140.15s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   140.15s     Find the "realmState" StaticText
+    t =   140.19s     Capturing element debug description
+    t =   140.26s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   140.33s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   140.39s         Find: Descendants matching type Any
+    t =   140.40s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   140.40s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   140.47s         Find: Descendants matching type Any
+    t =   140.47s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   142.11s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   142.11s     Find the "realmState" StaticText
+    t =   142.24s     Capturing element debug description
+    t =   142.30s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   142.39s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   142.46s         Find: Descendants matching type Any
+    t =   142.46s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   142.47s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   142.54s         Find: Descendants matching type Any
+    t =   142.55s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   144.16s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   144.16s     Find the "realmState" StaticText
+    t =   144.20s     Capturing element debug description
+    t =   144.27s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   144.34s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   144.40s         Find: Descendants matching type Any
+    t =   144.40s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   144.40s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   144.46s         Find: Descendants matching type Any
+    t =   144.46s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   146.15s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   146.15s     Find the "realmState" StaticText
+    t =   146.19s     Capturing element debug description
+    t =   146.28s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   146.35s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   146.43s         Find: Descendants matching type Any
+    t =   146.43s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   146.43s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   146.50s         Find: Descendants matching type Any
+    t =   146.51s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   149.15s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   149.15s     Find the "realmState" StaticText
+    t =   149.19s     Capturing element debug description
+    t =   149.26s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   149.33s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   149.39s         Find: Descendants matching type Any
+    t =   149.39s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   149.40s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   149.46s         Find: Descendants matching type Any
+    t =   149.46s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   151.10s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   151.10s     Find the "realmState" StaticText
+    t =   151.14s     Capturing element debug description
+    t =   151.22s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   151.29s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   151.35s         Find: Descendants matching type Any
+    t =   151.35s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   151.36s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   151.44s         Find: Descendants matching type Any
+    t =   151.44s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   153.09s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   153.09s     Find the "realmState" StaticText
+    t =   153.13s     Capturing element debug description
+    t =   153.18s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   153.25s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   153.31s         Find: Descendants matching type Any
+    t =   153.32s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   153.32s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   153.38s         Find: Descendants matching type Any
+    t =   153.39s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   155.16s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   155.16s     Find the "realmState" StaticText
+    t =   155.19s     Capturing element debug description
+    t =   155.27s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   155.35s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   155.42s         Find: Descendants matching type Any
+    t =   155.42s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   155.43s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   155.50s         Find: Descendants matching type Any
+    t =   155.51s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   157.12s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   157.12s     Find the "realmState" StaticText
+    t =   157.15s     Capturing element debug description
+    t =   157.21s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   157.29s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   157.35s         Find: Descendants matching type Any
+    t =   157.35s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   157.35s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   157.41s         Find: Descendants matching type Any
+    t =   157.42s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   159.11s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   159.11s     Find the "realmState" StaticText
+    t =   159.16s     Capturing element debug description
+    t =   159.25s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   159.36s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   159.44s         Find: Descendants matching type Any
+    t =   159.44s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   159.44s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   159.53s         Find: Descendants matching type Any
+    t =   159.53s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   161.16s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   161.17s     Find the "realmState" StaticText
+    t =   161.26s     Capturing element debug description
+    t =   161.36s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   161.43s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   161.49s         Find: Descendants matching type Any
+    t =   161.49s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   161.50s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   161.56s         Find: Descendants matching type Any
+    t =   161.56s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   164.11s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   164.11s     Find the "realmState" StaticText
+    t =   164.18s     Capturing element debug description
+    t =   164.31s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   164.39s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   164.46s         Find: Descendants matching type Any
+    t =   164.46s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   164.47s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   164.54s         Find: Descendants matching type Any
+    t =   164.55s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   166.15s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   166.15s     Find the "realmState" StaticText
+    t =   166.27s     Capturing element debug description
+    t =   166.43s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   166.50s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   166.57s         Find: Descendants matching type Any
+    t =   166.57s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   166.57s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   166.64s         Find: Descendants matching type Any
+    t =   166.64s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   169.11s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   169.11s     Find the "realmState" StaticText
+    t =   169.14s     Capturing element debug description
+    t =   169.18s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   169.24s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   169.31s         Find: Descendants matching type Any
+    t =   169.31s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   169.31s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   169.38s         Find: Descendants matching type Any
+    t =   169.39s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   171.12s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   171.12s     Find the "realmState" StaticText
+    t =   171.14s     Capturing element debug description
+    t =   171.18s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   171.26s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   171.34s         Find: Descendants matching type Any
+    t =   171.34s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   171.34s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   171.42s         Find: Descendants matching type Any
+    t =   171.42s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   173.11s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   173.11s     Find the "realmState" StaticText
+    t =   173.13s     Capturing element debug description
+    t =   173.18s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   173.25s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   173.31s         Find: Descendants matching type Any
+    t =   173.31s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   173.32s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   173.38s         Find: Descendants matching type Any
+    t =   173.39s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   174.10s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   174.10s     Find the "realmState" StaticText
+    t =   174.12s     Capturing element debug description
+    t =   174.15s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   174.21s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   174.28s         Find: Descendants matching type Any
+    t =   174.28s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   174.29s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   174.35s         Find: Descendants matching type Any
+    t =   174.36s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   175.17s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   175.17s     Find the "realmState" StaticText
+    t =   175.19s     Capturing element debug description
+    t =   175.25s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   175.33s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   175.41s         Find: Descendants matching type Any
+    t =   175.41s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   175.42s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   175.49s         Find: Descendants matching type Any
+    t =   175.50s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   177.13s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   177.13s     Find the "realmState" StaticText
+    t =   177.17s     Capturing element debug description
+    t =   177.23s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   177.32s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   177.40s         Find: Descendants matching type Any
+    t =   177.40s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   177.41s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   177.48s         Find: Descendants matching type Any
+    t =   177.48s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   178.09s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   178.10s     Find the "realmState" StaticText
+    t =   178.14s     Capturing element debug description
+    t =   178.19s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   178.29s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   178.37s         Find: Descendants matching type Any
+    t =   178.37s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   178.38s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   178.45s         Find: Descendants matching type Any
+    t =   178.46s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   179.11s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   179.11s     Find the "realmState" StaticText
+    t =   179.14s     Capturing element debug description
+    t =   179.22s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   179.30s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   179.37s         Find: Descendants matching type Any
+    t =   179.37s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   179.38s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   179.45s         Find: Descendants matching type Any
+    t =   179.46s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   181.10s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   181.10s     Find the "realmState" StaticText
+    t =   181.24s     Capturing element debug description
+    t =   181.52s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   181.69s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   181.82s         Find: Descendants matching type Any
+    t =   181.82s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   181.83s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   181.98s         Find: Descendants matching type Any
+    t =   181.98s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   184.11s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   184.11s     Find the "realmState" StaticText
+    t =   184.15s     Capturing element debug description
+    t =   184.21s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   184.30s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   184.37s         Find: Descendants matching type Any
+    t =   184.37s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   184.37s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   184.45s         Find: Descendants matching type Any
+    t =   184.46s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   186.10s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   186.10s     Find the "realmState" StaticText
+    t =   186.14s     Capturing element debug description
+    t =   186.21s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   186.29s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   186.36s         Find: Descendants matching type Any
+    t =   186.37s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   186.37s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   186.44s         Find: Descendants matching type Any
+    t =   186.45s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   188.11s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   188.11s     Find the "realmState" StaticText
+    t =   188.13s     Capturing element debug description
+    t =   188.19s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   188.25s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   188.31s         Find: Descendants matching type Any
+    t =   188.32s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   188.32s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   188.38s         Find: Descendants matching type Any
+    t =   188.39s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   190.15s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   190.15s     Find the "realmState" StaticText
+    t =   190.21s     Capturing element debug description
+    t =   190.26s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   190.35s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   190.43s         Find: Descendants matching type Any
+    t =   190.43s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   190.43s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   190.51s         Find: Descendants matching type Any
+    t =   190.51s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   192.11s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   192.11s     Find the "realmState" StaticText
+    t =   192.15s     Capturing element debug description
+    t =   192.28s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   192.37s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   192.45s         Find: Descendants matching type Any
+    t =   192.45s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   192.45s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   192.53s         Find: Descendants matching type Any
+    t =   192.53s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   194.15s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   194.15s     Find the "realmState" StaticText
+    t =   194.18s     Capturing element debug description
+    t =   194.26s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   194.35s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   194.42s         Find: Descendants matching type Any
+    t =   194.42s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   194.43s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   194.50s         Find: Descendants matching type Any
+    t =   194.51s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   196.11s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   196.11s     Find the "realmState" StaticText
+    t =   196.14s     Capturing element debug description
+    t =   196.20s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   196.29s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   196.36s         Find: Descendants matching type Any
+    t =   196.36s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   196.36s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   196.43s         Find: Descendants matching type Any
+    t =   196.44s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   198.15s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   198.15s     Find the "realmState" StaticText
+    t =   198.19s     Capturing element debug description
+    t =   198.25s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   198.33s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   198.41s         Find: Descendants matching type Any
+    t =   198.41s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   198.41s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   198.50s         Find: Descendants matching type Any
+    t =   198.50s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   200.11s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   200.11s     Find the "realmState" StaticText
+    t =   200.15s     Capturing element debug description
+    t =   200.23s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   200.33s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   200.42s         Find: Descendants matching type Any
+    t =   200.42s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   200.43s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   200.50s         Find: Descendants matching type Any
+    t =   200.50s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   202.11s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   202.11s     Find the "realmState" StaticText
+    t =   202.23s     Capturing element debug description
+    t =   202.40s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   202.56s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   202.79s         Find: Descendants matching type Any
+    t =   202.80s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   204.04s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   204.66s         Find: Descendants matching type Any
+    t =   204.66s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   208.10s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   208.10s     Find the "realmState" StaticText
+    t =   208.19s     Capturing element debug description
+    t =   208.50s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   211.05s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   211.21s         Find: Descendants matching type Any
+    t =   211.21s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   211.21s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   215.48s         Find: Descendants matching type Any
+    t =   215.49s         Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   223.16s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   223.19s     Find the "realmState" StaticText
+    t =   228.38s Checking existence of `Button (First Match)`
+    t =   229.88s Added attachment named 'town'
+    t =   229.91s Pinch with scale 2.6, velocity 1.2 in WebView (First Match)
+    t =   229.91s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   229.93s     Find the WebView (First Match)
+    t =   229.98s     Check for interrupting elements affecting "realmPage" WebView
+    t =   230.39s         Wait for com.apple.springboard to idle
+    t =   230.56s     Synthesize event
+    t =   230.59s         Pinching with rect {{50, 50}, {932, 1276}}
+    t =   233.18s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   237.35s Added attachment named 'town-near'
+    t =   237.41s Press Target Application 'io.github.mohammedalsaifm4.slidepace'[0.70, 0.60] for 0.1 seconds, then drag to Target Application 'io.github.mohammedalsaifm4.slidepace'[0.40, 0.45] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =   237.41s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   237.44s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   238.06s     Check for interrupting elements affecting "Trace" Application
+    t =   241.50s         Wait for com.apple.springboard to idle
+    t =   241.68s     Synthesize event
+    t =   241.70s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   241.80s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   241.92s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   242.05s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   242.14s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   243.50s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   247.16s Added attachment named 'town-moved'
+    t =   247.16s Rotate 0.9 radians, velocity 1 in "realmPage" WebView
+    t =   247.16s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   247.17s     Find the "realmPage" WebView
+    t =   247.19s     Check for interrupting elements affecting "realmPage" WebView
+    t =   248.08s         Wait for com.apple.springboard to idle
+    t =   248.31s     Synthesize event
+    t =   249.61s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   253.50s Added attachment named 'town-turned'
+    t =   253.53s Pinch with scale 0.3, velocity -1.2 in "realmPage" WebView
+    t =   253.53s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   253.53s     Find the "realmPage" WebView
+    t =   253.79s     Check for interrupting elements affecting "realmPage" WebView
+    t =   254.11s         Wait for com.apple.springboard to idle
+    t =   254.29s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   254.30s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   254.31s     Synthesize event
+    t =   254.35s         Pinching with rect {{50, 50}, {932, 1276}}
+    t =   254.98s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   258.92s Added attachment named 'town-far'
+    t =   258.97s Waiting 40.0s for Button (First Match) to exist
+    t =   260.05s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   260.16s         Checking existence of `Button (First Match)`
+    t =   262.09s Checking existence of `Button (First Match)`
+    t =   262.70s Tap Button (First Match)
+    t =   262.70s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   262.72s     Find the Button (First Match)
+    t =   263.56s     Check for interrupting elements affecting "Build" Button
+    t =   264.78s         Wait for com.apple.springboard to idle
+    t =   265.09s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   265.10s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   265.16s     Synthesize event
+    t =   265.86s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   265.87s Waiting 12.0s for Button (First Match) to exist
+    t =   266.95s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   267.68s         Checking existence of `Button (First Match)`
+    t =   270.39s         Capturing element debug description
+    t =   270.90s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   270.98s         Checking existence of `Button (First Match)`
+    t =   271.75s         Capturing element debug description
+    t =   271.96s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   271.96s         Checking existence of `Button (First Match)`
+    t =   272.97s         Capturing element debug description
+    t =   273.96s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   274.80s         Checking existence of `Button (First Match)`
+    t =   277.22s         Capturing element debug description
+    t =   277.88s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   277.91s         Checking existence of `Button (First Match)`
+    t =   278.23s         Capturing element debug description
+    t =   278.23s     Checking existence of `Button (First Match)`
+    t =   278.71s Collecting debug information to assist test failure triage
+    t =   278.72s     Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   279.04s Checking existence of `Button (First Match)`
+    t =   279.58s Find the Button (First Match)
+    t =   280.10s Tap Button (First Match)
+    t =   280.10s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   280.11s     Find the Button (First Match)
+    t =   280.47s     Check for interrupting elements affecting "Build" Button
+    t =   281.03s         Wait for com.apple.springboard to idle
+    t =   281.27s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   281.27s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   281.29s     Synthesize event
+    t =   281.66s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   283.42s Waiting 12.0s for Button (First Match) to exist
+    t =   284.43s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   284.44s         Checking existence of `Button (First Match)`
+    t =   286.00s         Capturing element debug description
+    t =   286.51s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   286.51s         Checking existence of `Button (First Match)`
+    t =   286.86s         Capturing element debug description
+    t =   287.45s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   287.45s         Checking existence of `Button (First Match)`
+    t =   287.65s         Capturing element debug description
+    t =   288.62s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   288.63s         Checking existence of `Button (First Match)`
+    t =   288.90s         Capturing element debug description
+    t =   289.43s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   289.43s         Checking existence of `Button (First Match)`
+    t =   289.64s         Capturing element debug description
+    t =   290.51s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   290.51s         Checking existence of `Button (First Match)`
+    t =   290.71s         Capturing element debug description
+    t =   291.45s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   291.45s         Checking existence of `Button (First Match)`
+    t =   297.94s         Capturing element debug description
+    t =   297.94s     Checking existence of `Button (First Match)`
+    t =   298.80s Collecting debug information to assist test failure triage
+    t =   298.80s     Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   299.12s Checking existence of `Button (First Match)`
+    t =   299.35s Find the Button (First Match)
+    t =   300.15s Tap Button (First Match)
+    t =   300.15s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   300.21s     Find the Button (First Match)
+    t =   301.40s     Check for interrupting elements affecting "Build" Button
+    t =   301.83s         Wait for com.apple.springboard to idle
+    t =   302.01s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   302.02s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   302.05s     Synthesize event
+    t =   302.51s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   302.51s Waiting 12.0s for Button (First Match) to exist
+    t =   303.57s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   303.57s         Checking existence of `Button (First Match)`
+    t =   304.01s         Capturing element debug description
+    t =   304.55s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   304.55s         Checking existence of `Button (First Match)`
+    t =   304.90s         Capturing element debug description
+    t =   305.55s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   305.55s         Checking existence of `Button (First Match)`
+    t =   306.19s         Capturing element debug description
+    t =   306.62s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   306.62s         Checking existence of `Button (First Match)`
+    t =   307.10s         Capturing element debug description
+    t =   307.61s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   307.61s         Checking existence of `Button (First Match)`
+    t =   307.92s         Capturing element debug description
+    t =   308.58s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   308.61s         Checking existence of `Button (First Match)`
+    t =   309.65s         Capturing element debug description
+    t =   310.63s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   311.27s         Checking existence of `Button (First Match)`
+    t =   314.84s         Capturing element debug description
+    t =   314.84s     Checking existence of `Button (First Match)`
+    t =   316.09s Collecting debug information to assist test failure triage
+    t =   316.09s     Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   316.54s Checking existence of `Button (First Match)`
+    t =   317.52s Find the Button (First Match)
+    t =   318.09s Tap Button (First Match)
+    t =   318.09s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   318.10s     Find the Button (First Match)
+    t =   318.63s     Check for interrupting elements affecting "Build" Button
+    t =   319.47s         Wait for com.apple.springboard to idle
+    t =   319.79s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   319.80s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   319.84s     Synthesize event
+    t =   320.51s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   320.53s Waiting 12.0s for Button (First Match) to exist
+    t =   321.60s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   321.85s         Checking existence of `Button (First Match)`
+    t =   325.58s         Capturing element debug description
+    t =   326.61s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   327.38s         Checking existence of `Button (First Match)`
+    t =   330.93s         Capturing element debug description
+    t =   331.60s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   331.62s         Checking existence of `Button (First Match)`
+    t =   332.03s         Capturing element debug description
+    t =   332.53s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   332.54s         Checking existence of `Button (First Match)`
+    t =   332.84s         Capturing element debug description
+    t =   332.84s     Checking existence of `Button (First Match)`
+    t =   333.25s Collecting debug information to assist test failure triage
+    t =   333.25s     Requesting snapshot of accessibility hierarchy for app with pid 15555
+    t =   333.57s Checking existence of `Button (First Match)`
+    t =   333.82s Find the Button (First Match)
+    t =   334.18s Tap Button (First Match)
+    t =   334.18s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   334.19s     Find the Button (First Match)
+    t =   334.39s     Check for interrupting elements affecting "Build" Button
+    t =   334.76s         Wait for com.apple.springboard to idle
+    t =   335.05s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   335.05s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   335.10s     Synthesize event
+    t =   335.69s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   335.82s Waiting 30.0s for Button (First Match) to exist
+    t =   336.87s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   337.25s         Checking existence of `Button (First Match)`
+    t =   339.91s         Capturing element debug description
+    t =   340.86s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   340.90s         Checking existence of `Button (First Match)`
+    t =   341.20s         Capturing element debug description
+    t =   341.91s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   341.91s         Checking existence of `Button (First Match)`
+    t =   342.11s         Capturing element debug description
+    t =   342.85s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   342.85s         Checking existence of `Button (First Match)`
+    t =   343.14s         Capturing element debug description
+    t =   343.88s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   343.88s         Checking existence of `Button (First Match)`
+    t =   344.07s         Capturing element debug description
+    t =   344.91s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   344.91s         Checking existence of `Button (First Match)`
+    t =   345.08s         Capturing element debug description
+    t =   345.91s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   345.91s         Checking existence of `Button (First Match)`
+    t =   346.12s         Capturing element debug description
+    t =   346.85s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   346.85s         Checking existence of `Button (First Match)`
+    t =   347.01s         Capturing element debug description
+    t =   347.86s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   347.86s         Checking existence of `Button (First Match)`
+    t =   348.07s         Capturing element debug description
+    t =   348.90s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   348.90s         Checking existence of `Button (First Match)`
+    t =   349.07s         Capturing element debug description
+    t =   349.91s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   349.91s         Checking existence of `Button (First Match)`
+    t =   350.15s         Capturing element debug description
+    t =   350.86s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   350.86s         Checking existence of `Button (First Match)`
+    t =   351.08s         Capturing element debug description
+    t =   351.91s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   351.91s         Checking existence of `Button (First Match)`
+    t =   352.14s         Capturing element debug description
+    t =   352.86s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   352.86s         Checking existence of `Button (First Match)`
+    t =   353.07s         Capturing element debug description
+    t =   353.91s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   353.91s         Checking existence of `Button (First Match)`
+    t =   354.12s         Capturing element debug description
+    t =   354.86s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   354.86s         Checking existence of `Button (First Match)`
+    t =   355.07s         Capturing element debug description
+    t =   355.91s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   355.92s         Checking existence of `Button (First Match)`
+    t =   356.16s         Capturing element debug description
+    t =   356.88s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   356.88s         Checking existence of `Button (First Match)`
+    t =   357.43s         Capturing element debug description
+    t =   357.85s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   357.85s         Checking existence of `Button (First Match)`
+    t =   358.33s         Capturing element debug description
+    t =   358.85s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   358.85s         Checking existence of `Button (First Match)`
+    t =   359.05s         Capturing element debug description
+    t =   359.89s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   359.90s         Checking existence of `Button (First Match)`
+    t =   361.22s         Capturing element debug description
+    t =   361.86s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   361.86s         Checking existence of `Button (First Match)`
+    t =   362.12s         Capturing element debug description
+    t =   362.87s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   362.88s         Checking existence of `Button (First Match)`
+    t =   363.18s         Capturing element debug description
+    t =   363.88s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   364.11s         Checking existence of `Button (First Match)`
+    t =   366.19s         Capturing element debug description
+    t =   366.20s     Checking existence of `Button (First Match)`
+    t =   368.63s Collecting debug information to assist test failure triage
+    t =   368.63s     Requesting snapshot of accessibility hierarchy for app with pid 15555
+/Users/runner/work/slidepace/slidepace/SlidePaceUITests/RealmUITests.swift:170: error: -[SlidePaceUITests.RealmUITests testATownByFinger] : XCTAssertTrue failed - nothing came of 'Build'
+    t =   375.14s Tear Down
+    t =   375.16s     Checking existence of `Button (First Match)`
+    t =   375.94s     Checking existence of `Button (First Match)`
+    t =   376.24s     Checking existence of `Button (First Match)`
+    t =   376.42s     Find the Button (First Match)
+    t =   376.78s     Tap Button (First Match)
+    t =   376.78s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   376.79s         Find the Button (First Match)
+    t =   376.98s         Check for interrupting elements affecting "Leave the kingdom" Button
+    t =   377.41s             Wait for com.apple.springboard to idle
+    t =   377.67s     Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   377.67s     Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   377.69s         Synthesize event
+    t =   378.05s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   379.06s     Terminate io.github.mohammedalsaifm4.slidepace:15555
+    t =   380.15s     Wait for io.github.mohammedalsaifm4.slidepace to become Not Running
+Test Case '-[SlidePaceUITests.RealmUITests testATownByFinger]' failed (380.246 seconds).
+Test Case '-[SlidePaceUITests.RealmUITests testAVillageIsTaken]' started.
+    t =     0.01s Start Test at 2026-12-31 19:24:20.109
+    t =     0.02s Set Up
+    t =     0.02s     Setting device orientation to Landscape Left
+    t =     0.09s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     0.10s         Wait for com.apple.springboard to idle
+    t =     0.64s     Setting device orientation to Landscape Left
+    t =     0.72s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     0.72s         Wait for com.apple.springboard to idle
+    t =     0.74s Open io.github.mohammedalsaifm4.slidepace
+    t =     0.74s     Launch io.github.mohammedalsaifm4.slidepace
+    t =    11.19s         Setting up automation session
+    t =    13.91s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    18.96s Checking existence of `"kingdom" Any`
+    t =    20.00s Waiting 6.0s for "achievementsButton" Any to exist
+    t =    21.03s     Checking `Expect predicate `existsNoRetry == 1` for object "achievementsButton" Any`
+    t =    21.03s         Checking existence of `"achievementsButton" Any`
+    t =    21.12s Waiting 5.0s for "achievementsButton" Any to exist
+    t =    22.16s     Checking `Expect predicate `existsNoRetry == 1` for object "achievementsButton" Any`
+    t =    22.16s         Checking existence of `"achievementsButton" Any`
+    t =    22.23s Find the "achievementsButton" Any
+    t =    22.33s Find the "achievementsButton" Button
+    t =    22.41s Tap "achievementsButton" Button
+    t =    22.41s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    22.41s     Find the "achievementsButton" Button
+    t =    22.49s     Check for interrupting elements affecting "achievementsButton" Button
+    t =    22.61s         Wait for com.apple.springboard to idle
+    t =    22.64s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    22.65s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    22.68s     Synthesize event
+    t =    22.97s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    23.30s Waiting 10.0s for "kingdom" Any to exist
+    t =    24.36s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    24.36s         Checking existence of `"kingdom" Any`
+    t =    24.49s Waiting 6.0s for "kingdom" Any to exist
+    t =    25.51s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    25.51s         Checking existence of `"kingdom" Any`
+    t =    25.60s Waiting 5.0s for "kingdom" Any to exist
+    t =    26.63s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    26.63s         Checking existence of `"kingdom" Any`
+    t =    27.78s Checking `Expect predicate `label == "Al Nahda"` for object "kingdomName" Any`
+    t =    27.78s     Find the "kingdomName" Any
+    t =    27.93s Waiting 6.0s for "kingdomEnter" Any to exist
+    t =    28.99s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    28.99s         Checking existence of `"kingdomEnter" Any`
+    t =    29.15s Waiting 5.0s for "kingdomEnter" Any to exist
+    t =    30.16s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    30.16s         Checking existence of `"kingdomEnter" Any`
+    t =    30.34s Find the "kingdomEnter" Any
+    t =    30.51s Find the "kingdomEnter" Button
+    t =    30.69s Tap "kingdomEnter" Button
+    t =    30.69s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    30.69s     Find the "kingdomEnter" Button
+    t =    30.86s     Check for interrupting elements affecting "kingdomEnter" Button
+    t =    30.91s         Wait for com.apple.springboard to idle
+    t =    30.95s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    30.95s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    31.04s     Synthesize event
+    t =    31.34s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    32.52s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =    32.52s     Find the "realmState" Any
+    t =    32.60s     Capturing element debug description
+    t =    32.85s         Requesting snapshot of accessibility hierarchy for app with pid 29169
+    t =    32.94s         Requesting snapshot of accessibility hierarchy for app with pid 29169
+    t =    33.02s         Find: Descendants matching type Any
+    t =    33.02s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =    33.03s         Requesting snapshot of accessibility hierarchy for app with pid 29169
+    t =    33.10s         Find: Descendants matching type Any
+    t =    33.10s         Requesting snapshot of accessibility hierarchy for app with pid 29169
+    t =    39.56s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =    39.56s     Find the "realmState" StaticText
+    t =    39.77s     Capturing element debug description
+    t =    40.34s         Requesting snapshot of accessibility hierarchy for app with pid 29169
+    t =    42.15s         Requesting snapshot of accessibility hierarchy for app with pid 29169
+    t =    42.32s         Find: Descendants matching type Any
+    t =    42.32s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =    42.33s         Requesting snapshot of accessibility hierarchy for app with pid 29169
+    t =    42.59s         Find: Descendants matching type Any
+    t =    42.62s         Requesting snapshot of accessibility hierarchy for app with pid 29169
+    t =    49.53s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =    49.53s     Find the "realmState" StaticText
+    t =    55.59s Checking existence of `Button (First Match)`
+    t =    55.86s Find the Button (First Match)
+    t =    56.15s Tap "All right" Button
+    t =    56.15s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    56.16s     Find the "All right" Button
+    t =    56.36s     Check for interrupting elements affecting "All right" Button
+    t =    56.65s         Wait for com.apple.springboard to idle
+    t =    56.84s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    56.85s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    56.88s     Synthesize event
+    t =    57.24s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    60.06s Checking existence of `Button (First Match)`
+    t =    60.29s Checking existence of `Button (First Match)`
+    t =    60.56s Checking existence of `Button (First Match)`
+    t =    61.53s Added attachment named 'village-waits'
+    t =    61.55s Waiting 20.0s for Button (First Match) to exist
+    t =    62.58s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    62.60s         Checking existence of `Button (First Match)`
+    t =    62.96s Checking existence of `Button (First Match)`
+    t =    63.19s Tap Button (First Match)
+    t =    63.19s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    63.19s     Find the Button (First Match)
+    t =    63.50s     Check for interrupting elements affecting "1 Pine Hill They wait for your word" Button
+    t =    63.63s         Wait for com.apple.springboard to idle
+    t =    63.69s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    63.69s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    63.70s     Synthesize event
+    t =    64.04s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    68.06s Checking existence of `Button (First Match)`
+    t =    68.58s Checking existence of `Button (First Match)`
+    t =    69.79s Added attachment named 'village-sheet'
+    t =    69.83s Waiting 40.0s for Button (First Match) to exist
+    t =    70.87s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    70.88s         Checking existence of `Button (First Match)`
+    t =    71.26s Checking existence of `Button (First Match)`
+    t =    71.58s Tap Button (First Match)
+    t =    71.58s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    71.58s     Find the Button (First Match)
+    t =    71.87s     Check for interrupting elements affecting "Go to them" Button
+    t =    72.25s         Wait for com.apple.springboard to idle
+    t =    72.34s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    72.34s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    72.35s     Synthesize event
+    t =    72.77s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    75.84s Checking existence of `"Go to them" Button`
+    t =    84.52s Added attachment named 'village-rows'
+    t =    84.54s Waiting 40.0s for Button (First Match) to exist
+    t =    85.58s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    85.60s         Checking existence of `Button (First Match)`
+    t =    85.87s Checking existence of `Button (First Match)`
+    t =    86.17s Tap Button (First Match)
+    t =    86.17s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    86.18s     Find the Button (First Match)
+    t =    86.52s     Check for interrupting elements affecting "Attack!" Button
+    t =    86.99s         Wait for com.apple.springboard to idle
+    t =    87.16s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    87.17s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    87.18s     Synthesize event
+    t =    87.53s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    91.62s Checking existence of `"Attack!" Button`
+    t =    95.78s Checking existence of `Button (First Match)`
+    t =    96.00s Checking existence of `Button (First Match)`
+    t =    96.83s Added attachment named 'village-battle'
+    t =    96.85s Waiting 120.0s for Button (First Match) to exist
+    t =    97.92s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    97.92s         Checking existence of `Button (First Match)`
+    t =    98.21s         Capturing element debug description
+    t =    98.92s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    98.94s         Checking existence of `Button (First Match)`
+    t =    99.16s         Capturing element debug description
+    t =    99.89s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    99.89s         Checking existence of `Button (First Match)`
+    t =   100.20s         Capturing element debug description
+    t =   100.93s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   100.93s         Checking existence of `Button (First Match)`
+    t =   102.61s Added attachment named 'village-won'
+    t =   102.61s Find the "realmSaid" Any
+    t =   102.67s Tap Button (First Match)
+    t =   102.67s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   102.67s     Find the Button (First Match)
+    t =   103.01s     Check for interrupting elements affecting "Now it is yours" Button
+    t =   103.18s         Wait for com.apple.springboard to idle
+    t =   103.24s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   103.24s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   103.26s     Synthesize event
+    t =   103.60s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   106.19s Added attachment named 'village-mine'
+    t =   106.19s Waiting 40.0s for Button (First Match) to exist
+    t =   107.23s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   107.23s         Checking existence of `Button (First Match)`
+    t =   107.41s Checking existence of `Button (First Match)`
+    t =   107.64s Tap Button (First Match)
+    t =   107.64s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   107.65s     Find the Button (First Match)
+    t =   107.84s     Check for interrupting elements affecting "Visit" Button
+    t =   107.98s         Wait for com.apple.springboard to idle
+    t =   108.02s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   108.02s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   108.03s     Synthesize event
+    t =   108.34s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   115.35s Added attachment named 'village-seen'
+    t =   115.38s Waiting 40.0s for Button (First Match) to exist
+    t =   116.41s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   116.41s         Checking existence of `Button (First Match)`
+    t =   116.82s Checking existence of `Button (First Match)`
+    t =   117.31s Tap Button (First Match)
+    t =   117.31s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   117.31s     Find the Button (First Match)
+    t =   117.61s     Check for interrupting elements affecting "Map" Button
+    t =   117.80s         Wait for com.apple.springboard to idle
+    t =   117.86s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   117.87s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   117.89s     Synthesize event
+    t =   118.25s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   126.07s Added attachment named 'village-map'
+    t =   126.10s Waiting 40.0s for Button (First Match) to exist
+    t =   127.16s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   127.16s         Checking existence of `Button (First Match)`
+    t =   128.48s Checking existence of `Button (First Match)`
+    t =   128.81s Tap Button (First Match)
+    t =   128.81s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   128.81s     Find the Button (First Match)
+    t =   129.22s     Check for interrupting elements affecting "Leave the kingdom" Button
+    t =   129.39s         Wait for com.apple.springboard to idle
+    t =   129.46s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   129.46s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   129.48s     Synthesize event
+    t =   129.81s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   130.49s Waiting 6.0s for "kingdomEnter" Any to exist
+    t =   131.51s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =   131.52s         Checking existence of `"kingdomEnter" Any`
+    t =   136.78s         Capturing element debug description
+    t =   136.78s     Checking existence of `"kingdomEnter" Any`
+    t =   138.14s Waiting 17.0s for "kingdomEnter" Any to exist
+    t =   139.18s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =   139.18s         Checking existence of `"kingdomEnter" Any`
+    t =   139.57s Tear Down
+    t =   139.57s     Checking existence of `Button (First Match)`
+    t =   139.91s     Checking existence of `Button (First Match)`
+    t =   140.24s     Checking existence of `Button (First Match)`
+    t =   140.55s     Terminate io.github.mohammedalsaifm4.slidepace:29169
+    t =   141.62s     Wait for io.github.mohammedalsaifm4.slidepace to become Not Running
+Test Case '-[SlidePaceUITests.RealmUITests testAVillageIsTaken]' passed (141.616 seconds).
+Test Case '-[SlidePaceUITests.RealmUITests testFromTheFirstTent]' started.
+    t =     0.00s Start Test at 2026-12-31 19:26:41.719
+    t =     0.00s Set Up
+    t =     0.01s     Setting device orientation to Landscape Left
+    t =     0.08s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     0.09s         Wait for com.apple.springboard to idle
+    t =     0.40s     Setting device orientation to Landscape Left
+    t =     0.42s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     0.42s         Wait for com.apple.springboard to idle
+    t =     0.43s Open io.github.mohammedalsaifm4.slidepace
+    t =     0.43s     Launch io.github.mohammedalsaifm4.slidepace
+    t =     4.76s         Setting up automation session
+    t =     8.95s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    15.67s Checking existence of `"kingdom" Any`
+    t =    26.54s Waiting 6.0s for "achievementsButton" Any to exist
+    t =    27.54s     Checking `Expect predicate `existsNoRetry == 1` for object "achievementsButton" Any`
+    t =    27.54s         Checking existence of `"achievementsButton" Any`
+    t =    27.86s Waiting 5.0s for "achievementsButton" Any to exist
+    t =    28.87s     Checking `Expect predicate `existsNoRetry == 1` for object "achievementsButton" Any`
+    t =    28.87s         Checking existence of `"achievementsButton" Any`
+    t =    29.01s Find the "achievementsButton" Any
+    t =    29.20s Find the "achievementsButton" Button
+    t =    29.34s Tap "achievementsButton" Button
+    t =    29.34s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    29.34s     Find the "achievementsButton" Button
+    t =    29.43s     Check for interrupting elements affecting "achievementsButton" Button
+    t =    29.64s         Wait for com.apple.springboard to idle
+    t =    29.72s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    29.73s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    29.77s     Synthesize event
+    t =    30.09s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    30.75s Waiting 10.0s for "kingdom" Any to exist
+    t =    31.81s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    31.81s         Checking existence of `"kingdom" Any`
+    t =    32.01s Waiting 6.0s for "kingdom" Any to exist
+    t =    33.09s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    33.09s         Checking existence of `"kingdom" Any`
+    t =    33.19s Waiting 5.0s for "kingdom" Any to exist
+    t =    34.21s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    34.21s         Checking existence of `"kingdom" Any`
+    t =    35.37s Checking `Expect predicate `label == "A valley is waiting"` for object "kingdomName" Any`
+    t =    35.38s     Find the "kingdomName" Any
+    t =    36.69s Checking `Expect predicate `label CONTAINS[c] "coins"` for object "kingdomCoins" Any`
+    t =    36.69s     Find the "kingdomCoins" Any
+    t =    38.31s Added attachment named 'realm-card-first'
+    t =    38.32s Waiting 6.0s for "kingdomEnter" Any to exist
+    t =    39.37s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    39.37s         Checking existence of `"kingdomEnter" Any`
+    t =    39.90s Waiting 5.0s for "kingdomEnter" Any to exist
+    t =    40.91s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    40.91s         Checking existence of `"kingdomEnter" Any`
+    t =    41.25s Find the "kingdomEnter" Any
+    t =    41.57s Find the "kingdomEnter" Button
+    t =    41.99s Tap "kingdomEnter" Button
+    t =    41.99s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    41.99s     Find the "kingdomEnter" Button
+    t =    42.39s     Check for interrupting elements affecting "kingdomEnter" Button
+    t =    42.48s         Wait for com.apple.springboard to idle
+    t =    42.54s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    42.54s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    42.58s     Synthesize event
+    t =    42.88s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    44.32s Checking `Expect predicate `label CONTAINS[c] "valley"` for object "realmState" Any`
+    t =    44.32s     Find the "realmState" Any
+    t =    44.50s     Capturing element debug description
+    t =    44.79s         Requesting snapshot of accessibility hierarchy for app with pid 34638
+    t =    44.91s         Requesting snapshot of accessibility hierarchy for app with pid 34638
+    t =    44.99s         Find: Descendants matching type Any
+    t =    44.99s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =    44.99s         Requesting snapshot of accessibility hierarchy for app with pid 34638
+    t =    45.14s         Find: Descendants matching type Any
+    t =    45.25s         Requesting snapshot of accessibility hierarchy for app with pid 34638
+    t =    48.36s Checking `Expect predicate `label CONTAINS[c] "valley"` for object "realmState" Any`
+    t =    48.36s     Find the "realmState" StaticText
+    t =    48.53s     Capturing element debug description
+    t =    48.71s         Requesting snapshot of accessibility hierarchy for app with pid 34638
+    t =    52.77s         Requesting snapshot of accessibility hierarchy for app with pid 34638
+    t =    52.87s         Find: Descendants matching type Any
+    t =    52.87s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =    52.87s         Requesting snapshot of accessibility hierarchy for app with pid 34638
+    t =    52.95s         Find: Descendants matching type Any
+    t =    52.95s         Requesting snapshot of accessibility hierarchy for app with pid 34638
+    t =    57.38s Checking `Expect predicate `label CONTAINS[c] "valley"` for object "realmState" Any`
+    t =    57.38s     Find the "realmState" StaticText
+    t =    60.30s Added attachment named 'realm-valley'
+    t =    60.32s Waiting 40.0s for Button (First Match) to exist
+    t =    61.36s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    61.36s         Checking existence of `Button (First Match)`
+    t =    61.64s Checking existence of `Button (First Match)`
+    t =    61.91s Tap Button (First Match)
+    t =    61.91s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    61.92s     Find the Button (First Match)
+    t =    62.29s     Check for interrupting elements affecting "Found the kingdom" Button
+    t =    62.48s         Wait for com.apple.springboard to idle
+    t =    62.54s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    62.54s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    62.55s     Synthesize event
+    t =    62.92s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    66.74s Checking existence of `"Found the kingdom" Button`
+    t =    67.05s Waiting 12.0s for TextField (First Match) to exist
+    t =    68.07s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    68.08s         Checking existence of `TextField (First Match)`
+    t =    68.31s Tap TextField (First Match)
+    t =    68.31s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    68.31s     Find the TextField (First Match)
+    t =    68.52s     Check for interrupting elements affecting "Name of the kingdom" TextField
+    t =    68.70s         Wait for com.apple.springboard to idle
+    t =    68.78s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    68.78s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    68.79s     Synthesize event
+    t =    69.14s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    71.26s Get number of matches for: Descendants matching type Keyboard
+    t =    71.65s Get number of matches for: Descendants matching type Keyboard
+    t =    71.84s Get number of matches for: Descendants matching type Keyboard
+    t =    71.97s Get number of matches for: Descendants matching type Keyboard
+    t =    72.94s Added attachment named 'realm-keyboard'
+    t =    72.96s Type 'Al Nahda' into "Name of the kingdom" TextField
+    t =    72.96s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    72.96s     Find the "Name of the kingdom" TextField
+    t =    73.34s     Check for interrupting elements affecting "Name of the kingdom" TextField
+    t =    73.50s         Wait for com.apple.springboard to idle
+    t =    73.58s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    73.63s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    73.64s     Synthesize event
+    t =    74.01s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    74.10s Find the "Name of the kingdom" TextField
+    t =    74.87s Type '
+' into "Name of the kingdom" TextField
+    t =    74.87s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    74.92s     Find the "Name of the kingdom" TextField
+    t =    75.48s     Check for interrupting elements affecting "Name of the kingdom" TextField
+    t =    75.77s         Wait for com.apple.springboard to idle
+    t =    75.84s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    75.86s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    75.87s     Synthesize event
+    t =    76.12s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    76.45s Find the Keyboard (First Match)
+    t =    77.92s     Find the Keyboard (First Match) (retry 1)
+    t =    79.08s     Find the Keyboard (First Match) (retry 2)
+    t =    81.26s Added attachment named 'realm-name'
+    t =    81.27s Find the Button (First Match)
+    t =    81.57s Waiting 40.0s for Button (First Match) to exist
+    t =    82.63s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    82.63s         Checking existence of `Button (First Match)`
+    t =    82.81s Checking existence of `Button (First Match)`
+    t =    83.05s Tap Button (First Match)
+    t =    83.05s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    83.30s     Find the Button (First Match)
+    t =    83.49s     Check for interrupting elements affecting "Next" Button
+    t =    83.61s         Wait for com.apple.springboard to idle
+    t =    83.66s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    83.66s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    83.68s     Synthesize event
+    t =    84.01s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    87.08s Checking existence of `"Next" Button`
+    t =    96.20s Added attachment named 'realm-december'
+    t =    96.22s Waiting 40.0s for Button (First Match) to exist
+    t =    97.27s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    97.28s         Checking existence of `Button (First Match)`
+    t =    97.60s Checking existence of `Button (First Match)`
+    t =    97.86s Tap Button (First Match)
+    t =    97.86s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    97.87s     Find the Button (First Match)
+    t =    98.14s     Check for interrupting elements affecting "Take it to the valley" Button
+    t =    98.35s         Wait for com.apple.springboard to idle
+    t =    98.42s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    98.45s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    98.46s     Synthesize event
+    t =    98.82s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   105.88s Added attachment named 'realm-place'
+    t =   105.94s Press Target Application 'io.github.mohammedalsaifm4.slidepace'[0.50, 0.52] for 0.1 seconds, then drag to Target Application 'io.github.mohammedalsaifm4.slidepace'[0.58, 0.60] with velocity of 300.00 pixels per second, and then hold for 0.2 seconds 
+    t =   105.94s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   106.01s     Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   106.55s     Check for interrupting elements affecting "Trace" Application
+    t =   107.05s         Wait for com.apple.springboard to idle
+    t =   107.17s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   107.17s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   107.18s     Synthesize event
+    t =   107.20s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   107.35s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   107.52s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   107.63s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   107.78s         Find the Target Application 'io.github.mohammedalsaifm4.slidepace'
+    t =   108.97s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   111.09s Find the "realmDeeds" Any
+    t =   112.49s Checking existence of `Button (First Match)`
+    t =   113.41s Waiting 40.0s for Button (First Match) to exist
+    t =   114.46s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   114.50s         Checking existence of `Button (First Match)`
+    t =   115.01s Checking existence of `Button (First Match)`
+    t =   115.41s Tap Button (First Match)
+    t =   115.41s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   115.42s     Find the Button (First Match)
+    t =   115.69s     Check for interrupting elements affecting "Build here" Button
+    t =   116.52s         Wait for com.apple.springboard to idle
+    t =   116.64s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   116.65s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   116.67s     Synthesize event
+    t =   117.10s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   118.95s Find the "realmDeeds" Any
+    t =   119.52s Find the "realmDeeds" Any
+    t =   120.06s Find the "realmDeeds" Any
+    t =   120.30s Find the "realmDeeds" Any
+    t =   121.56s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   121.56s     Find the "realmState" Any
+    t =   134.50s Added attachment named 'realm-founded'
+    t =   134.52s Checking existence of `Button (First Match)`
+    t =   135.19s Find the Button (First Match)
+    t =   135.77s Tap "All right" Button
+    t =   135.77s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   135.78s     Find the "All right" Button
+    t =   136.29s     Check for interrupting elements affecting "All right" Button
+    t =   136.46s         Wait for com.apple.springboard to idle
+    t =   136.53s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   136.53s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   136.55s     Synthesize event
+    t =   136.96s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   138.97s Checking existence of `Button (First Match)`
+    t =   139.81s Find the Button (First Match)
+    t =   141.15s Tap "All right" Button
+    t =   141.15s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   141.15s     Find the "All right" Button
+    t =   141.93s     Check for interrupting elements affecting "All right" Button
+    t =   142.19s         Wait for com.apple.springboard to idle
+    t =   142.23s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   142.23s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   142.23s     Synthesize event
+    t =   142.53s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   144.56s Checking existence of `Button (First Match)`
+    t =   145.20s Checking existence of `Button (First Match)`
+    t =   146.07s Checking existence of `Button (First Match)`
+    t =   146.78s Waiting 40.0s for Button (First Match) to exist
+    t =   147.82s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   147.82s         Checking existence of `Button (First Match)`
+    t =   148.59s Checking existence of `Button (First Match)`
+    t =   149.23s Tap Button (First Match)
+    t =   149.23s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   149.24s     Find the Button (First Match)
+    t =   150.05s     Check for interrupting elements affecting "Build" Button
+    t =   150.25s         Wait for com.apple.springboard to idle
+    t =   150.28s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   150.28s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   150.29s     Synthesize event
+    t =   150.64s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   154.50s Added attachment named 'realm-shelf'
+    t =   154.51s Waiting 40.0s for Button (First Match) to exist
+    t =   155.59s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   155.60s         Checking existence of `Button (First Match)`
+    t =   155.90s Checking existence of `Button (First Match)`
+    t =   156.32s Tap Button (First Match)
+    t =   156.32s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   156.35s     Find the Button (First Match)
+    t =   156.68s     Check for interrupting elements affecting "Hut 3 beds 69 8 m" Button
+    t =   156.81s         Wait for com.apple.springboard to idle
+    t =   156.86s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   156.86s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   156.87s     Synthesize event
+    t =   157.20s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   160.91s Added attachment named 'realm-hut'
+    t =   160.92s Find the "realmDeeds" Any
+    t =   161.03s Find the "realmDeeds" Any
+    t =   161.13s Find the "realmDeeds" Any
+    t =   161.19s Find the "realmDeeds" Any
+    t =   166.38s Added attachment named 'realm-hut-stands'
+    t =   166.44s Checking existence of `Button (First Match)`
+    t =   167.64s Checking existence of `Button (First Match)`
+    t =   169.12s Checking existence of `Button (First Match)`
+    t =   171.32s Waiting 40.0s for Button (First Match) to exist
+    t =   172.38s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   173.15s         Checking existence of `Button (First Match)`
+    t =   178.81s Checking existence of `Button (First Match)`
+    t =   179.58s Tap Button (First Match)
+    t =   179.58s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   179.60s     Find the Button (First Match)
+    t =   180.72s     Check for interrupting elements affecting "Leave the kingdom" Button
+    t =   191.34s         Wait for com.apple.springboard to idle
+    t =   191.69s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   191.70s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   191.74s     Synthesize event
+    t =   192.27s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   192.28s Waiting 6.0s for "kingdomEnter" Any to exist
+    t =   193.34s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =   193.39s         Checking existence of `"kingdomEnter" Any`
+    t =   195.61s Waiting 17.0s for "kingdomEnter" Any to exist
+    t =   196.67s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =   196.67s         Checking existence of `"kingdomEnter" Any`
+    t =   200.50s Checking `Expect predicate `label == "Al Nahda"` for object "kingdomName" Any`
+    t =   200.50s     Find the "kingdomName" Any
+    t =   202.54s Checking `Expect predicate `label CONTAINS[c] "coins"` for object "kingdomCoins" Any`
+    t =   202.55s     Find the "kingdomCoins" Any
+    t =   208.06s Added attachment named 'realm-card'
+    t =   208.14s Terminate io.github.mohammedalsaifm4.slidepace:34638
+    t =   210.17s Wait for io.github.mohammedalsaifm4.slidepace to become Not Running
+    t =   210.17s Open io.github.mohammedalsaifm4.slidepace
+    t =   210.18s     Launch io.github.mohammedalsaifm4.slidepace
+    t =   218.71s         Setting up automation session
+    t =   221.91s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   227.68s Checking existence of `"kingdom" Any`
+    t =   241.65s Waiting 6.0s for "achievementsButton" Any to exist
+    t =   242.67s     Checking `Expect predicate `existsNoRetry == 1` for object "achievementsButton" Any`
+    t =   242.67s         Checking existence of `"achievementsButton" Any`
+    t =   243.88s Waiting 5.0s for "achievementsButton" Any to exist
+    t =   244.91s     Checking `Expect predicate `existsNoRetry == 1` for object "achievementsButton" Any`
+    t =   244.91s         Checking existence of `"achievementsButton" Any`
+    t =   245.98s Find the "achievementsButton" Any
+    t =   247.12s Find the "achievementsButton" Button
+    t =   250.16s Tap "achievementsButton" Button
+    t =   250.16s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   250.17s     Find the "achievementsButton" Button
+    t =   251.40s     Check for interrupting elements affecting "achievementsButton" Button
+    t =   251.67s         Wait for com.apple.springboard to idle
+    t =   251.74s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   251.74s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   251.99s     Synthesize event
+    t =   252.36s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   253.33s Waiting 10.0s for "kingdom" Any to exist
+    t =   254.34s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =   254.35s         Checking existence of `"kingdom" Any`
+    t =   254.91s Waiting 6.0s for "kingdom" Any to exist
+    t =   255.94s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =   255.94s         Checking existence of `"kingdom" Any`
+    t =   256.12s Waiting 5.0s for "kingdom" Any to exist
+    t =   257.14s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =   257.14s         Checking existence of `"kingdom" Any`
+    t =   258.34s Checking `Expect predicate `label == "Al Nahda"` for object "kingdomName" Any`
+    t =   258.34s     Find the "kingdomName" Any
+    t =   258.63s Waiting 6.0s for "kingdomEnter" Any to exist
+    t =   259.67s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =   259.68s         Checking existence of `"kingdomEnter" Any`
+    t =   260.25s Waiting 5.0s for "kingdomEnter" Any to exist
+    t =   261.27s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =   261.28s         Checking existence of `"kingdomEnter" Any`
+    t =   261.52s Find the "kingdomEnter" Any
+    t =   261.76s Find the "kingdomEnter" Button
+    t =   262.01s Tap "kingdomEnter" Button
+    t =   262.01s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   262.02s     Find the "kingdomEnter" Button
+    t =   262.28s     Check for interrupting elements affecting "kingdomEnter" Button
+    t =   262.37s         Wait for com.apple.springboard to idle
+    t =   262.40s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   262.41s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   262.45s     Synthesize event
+    t =   262.75s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   264.07s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   264.07s     Find the "realmState" Any
+    t =   264.16s     Capturing element debug description
+    t =   264.47s         Requesting snapshot of accessibility hierarchy for app with pid 40600
+    t =   264.57s         Requesting snapshot of accessibility hierarchy for app with pid 40600
+    t =   264.65s         Find: Descendants matching type Any
+    t =   264.65s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   264.66s         Requesting snapshot of accessibility hierarchy for app with pid 40600
+    t =   264.75s         Find: Descendants matching type Any
+    t =   264.75s         Requesting snapshot of accessibility hierarchy for app with pid 40600
+    t =   269.07s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   269.07s     Find the "realmState" StaticText
+    t =   269.15s     Capturing element debug description
+    t =   269.32s         Requesting snapshot of accessibility hierarchy for app with pid 40600
+    t =   271.06s         Requesting snapshot of accessibility hierarchy for app with pid 40600
+    t =   271.23s         Find: Descendants matching type Any
+    t =   271.24s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =   271.24s         Requesting snapshot of accessibility hierarchy for app with pid 40600
+    t =   271.33s         Find: Descendants matching type Any
+    t =   271.33s         Requesting snapshot of accessibility hierarchy for app with pid 40600
+    t =   278.14s Checking `Expect predicate `label CONTAINS[c] "open"` for object "realmState" Any`
+    t =   278.15s     Find the "realmState" StaticText
+    t =   283.19s Added attachment named 'realm-again'
+    t =   283.22s Waiting 40.0s for Button (First Match) to exist
+    t =   284.26s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   284.26s         Checking existence of `Button (First Match)`
+    t =   284.48s Checking existence of `Button (First Match)`
+    t =   284.68s Tap Button (First Match)
+    t =   284.68s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   284.68s     Find the Button (First Match)
+    t =   285.03s     Check for interrupting elements affecting "Leave the kingdom" Button
+    t =   285.20s         Wait for com.apple.springboard to idle
+    t =   285.26s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   285.26s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =   285.27s     Synthesize event
+    t =   285.75s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   286.72s Waiting 6.0s for "kingdomEnter" Any to exist
+    t =   287.78s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =   287.78s         Checking existence of `"kingdomEnter" Any`
+    t =   288.36s Waiting 17.0s for "kingdomEnter" Any to exist
+    t =   289.41s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =   289.41s         Checking existence of `"kingdomEnter" Any`
+    t =   289.69s Tear Down
+    t =   289.70s     Checking existence of `Button (First Match)`
+    t =   289.82s     Checking existence of `Button (First Match)`
+    t =   289.96s     Checking existence of `Button (First Match)`
+    t =   290.09s     Terminate io.github.mohammedalsaifm4.slidepace:40600
+    t =   291.11s     Wait for io.github.mohammedalsaifm4.slidepace to become Not Running
+Test Case '-[SlidePaceUITests.RealmUITests testFromTheFirstTent]' passed (291.111 seconds).
+Test Case '-[SlidePaceUITests.RealmUITests testTheGatesAreClosed]' started.
+    t =     0.00s Start Test at 2026-12-31 19:31:32.831
+    t =     0.00s Set Up
+    t =     0.00s     Setting device orientation to Landscape Left
+    t =     0.35s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     0.36s         Wait for com.apple.springboard to idle
+    t =     0.37s     Setting device orientation to Landscape Left
+    t =     0.38s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     0.39s         Wait for com.apple.springboard to idle
+    t =     0.41s Open io.github.mohammedalsaifm4.slidepace
+    t =     0.41s     Launch io.github.mohammedalsaifm4.slidepace
+    t =     1.92s         Setting up automation session
+    t =     3.81s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =     8.83s Checking existence of `"kingdom" Any`
+    t =    14.28s Waiting 6.0s for "achievementsButton" Any to exist
+    t =    15.29s     Checking `Expect predicate `existsNoRetry == 1` for object "achievementsButton" Any`
+    t =    15.29s         Checking existence of `"achievementsButton" Any`
+    t =    15.37s Waiting 5.0s for "achievementsButton" Any to exist
+    t =    16.38s     Checking `Expect predicate `existsNoRetry == 1` for object "achievementsButton" Any`
+    t =    16.38s         Checking existence of `"achievementsButton" Any`
+    t =    16.49s Find the "achievementsButton" Any
+    t =    16.57s Find the "achievementsButton" Button
+    t =    16.65s Tap "achievementsButton" Button
+    t =    16.65s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    16.66s     Find the "achievementsButton" Button
+    t =    16.73s     Check for interrupting elements affecting "achievementsButton" Button
+    t =    16.95s         Wait for com.apple.springboard to idle
+    t =    16.99s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    17.00s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    17.04s     Synthesize event
+    t =    17.33s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    17.77s Waiting 10.0s for "kingdom" Any to exist
+    t =    18.84s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    18.84s         Checking existence of `"kingdom" Any`
+    t =    18.96s Waiting 6.0s for "kingdom" Any to exist
+    t =    19.98s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    19.98s         Checking existence of `"kingdom" Any`
+    t =    20.04s Waiting 5.0s for "kingdom" Any to exist
+    t =    21.04s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdom" Any`
+    t =    21.05s         Checking existence of `"kingdom" Any`
+    t =    22.17s Checking `Expect predicate `label == "Al Nahda"` for object "kingdomName" Any`
+    t =    22.17s     Find the "kingdomName" Any
+    t =    22.34s Waiting 6.0s for "kingdomGate" Any to exist
+    t =    23.36s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomGate" Any`
+    t =    23.36s         Checking existence of `"kingdomGate" Any`
+    t =    23.55s Waiting 17.0s for "kingdomGate" Any to exist
+    t =    24.56s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomGate" Any`
+    t =    24.56s         Checking existence of `"kingdomGate" Any`
+    t =    25.22s Added attachment named 'gate-card-ar'
+    t =    25.22s Waiting 6.0s for "kingdomEnter" Any to exist
+    t =    26.24s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    26.24s         Checking existence of `"kingdomEnter" Any`
+    t =    26.44s Waiting 5.0s for "kingdomEnter" Any to exist
+    t =    27.48s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    27.48s         Checking existence of `"kingdomEnter" Any`
+    t =    27.73s Find the "kingdomEnter" Any
+    t =    28.01s Find the "kingdomEnter" Button
+    t =    28.24s Tap "kingdomEnter" Button
+    t =    28.24s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    28.25s     Find the "kingdomEnter" Button
+    t =    28.53s     Check for interrupting elements affecting "kingdomEnter" Button
+    t =    28.63s         Wait for com.apple.springboard to idle
+    t =    28.69s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    28.69s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    28.74s     Synthesize event
+    t =    29.07s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    30.25s Checking `Expect predicate `label CONTAINS[c] "gate"` for object "realmState" Any`
+    t =    30.25s     Find the "realmState" Any
+    t =    30.37s     Capturing element debug description
+    t =    30.57s         Requesting snapshot of accessibility hierarchy for app with pid 42875
+    t =    30.69s         Requesting snapshot of accessibility hierarchy for app with pid 42875
+    t =    30.87s         Find: Descendants matching type Any
+    t =    30.88s         Find: Elements matching predicate '"realmState" IN identifiers'
+    t =    30.90s         Requesting snapshot of accessibility hierarchy for app with pid 42875
+    t =    31.48s         Find: Descendants matching type Any
+    t =    31.49s         Requesting snapshot of accessibility hierarchy for app with pid 42875
+    t =    34.25s Checking `Expect predicate `label CONTAINS[c] "gate"` for object "realmState" Any`
+    t =    34.25s     Find the "realmState" StaticText
+    t =    37.89s Added attachment named 'gate-ar'
+    t =    37.90s Waiting 40.0s for Button (First Match) to exist
+    t =    38.91s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    38.91s         Checking existence of `Button (First Match)`
+    t =    39.12s Checking existence of `Button (First Match)`
+    t =    39.31s Tap Button (First Match)
+    t =    39.31s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    39.31s     Find the Button (First Match)
+    t =    39.53s     Check for interrupting elements affecting "إغلاق" Button
+    t =    39.65s         Wait for com.apple.springboard to idle
+    t =    39.69s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    39.69s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    39.69s     Synthesize event
+    t =    40.00s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    40.25s Waiting 6.0s for "kingdomEnter" Any to exist
+    t =    41.27s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    41.27s         Checking existence of `"kingdomEnter" Any`
+    t =    41.76s Waiting 17.0s for "kingdomEnter" Any to exist
+    t =    42.78s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    42.78s         Checking existence of `"kingdomEnter" Any`
+    t =    43.22s Waiting 6.0s for "kingdomEnter" Any to exist
+    t =    44.26s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    44.26s         Checking existence of `"kingdomEnter" Any`
+    t =    44.65s Waiting 5.0s for "kingdomEnter" Any to exist
+    t =    45.68s     Checking `Expect predicate `existsNoRetry == 1` for object "kingdomEnter" Any`
+    t =    45.68s         Checking existence of `"kingdomEnter" Any`
+    t =    46.57s Find the "kingdomEnter" Any
+    t =    47.09s Find the "kingdomEnter" Button
+    t =    47.54s Tap "kingdomEnter" Button
+    t =    47.54s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    47.55s     Find the "kingdomEnter" Button
+    t =    47.89s     Check for interrupting elements affecting "kingdomEnter" Button
+    t =    47.96s         Wait for com.apple.springboard to idle
+    t =    48.00s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    48.00s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    48.07s     Synthesize event
+    t =    48.39s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    49.89s Checking `Expect predicate `label CONTAINS[c] "gate"` for object "realmState" Any`
+    t =    49.89s     Find the "realmState" Any
+    t =    52.05s Waiting 40.0s for Button (First Match) to exist
+    t =    53.10s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    53.10s         Checking existence of `Button (First Match)`
+    t =    53.57s Checking existence of `Button (First Match)`
+    t =    53.90s Tap Button (First Match)
+    t =    53.90s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    53.91s     Find the Button (First Match)
+    t =    54.29s     Check for interrupting elements affecting "ذاكر الآن" Button
+    t =    54.41s         Wait for com.apple.springboard to idle
+    t =    54.45s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    54.45s Ignoring failure to get hierarchy for remote element in process 24267 (Error getting main window kAXErrorServerNotFound)
+    t =    54.46s     Synthesize event
+    t =    54.78s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    54.87s Waiting 6.0s for "dayStart" Any to exist
+    t =    55.89s     Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =    55.90s         Checking existence of `"dayStart" Any`
+    t =    57.56s Waiting 17.0s for "dayStart" Any to exist
+    t =    58.60s     Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =    58.60s         Checking existence of `"dayStart" Any`
+    t =    58.94s Checking existence of `"kingdom" Any`
+    t =    60.69s Added attachment named 'gate-to-study'
+    t =    60.70s Tear Down
+    t =    60.70s     Checking existence of `Button (First Match)`
+    t =    61.30s     Checking existence of `Button (First Match)`
+    t =    61.78s     Checking existence of `Button (First Match)`
+    t =    62.21s     Terminate io.github.mohammedalsaifm4.slidepace:42875
+    t =    63.25s     Wait for io.github.mohammedalsaifm4.slidepace to become Not Running
+Test Case '-[SlidePaceUITests.RealmUITests testTheGatesAreClosed]' passed (63.255 seconds).
+Test Suite 'RealmUITests' failed at 2026-12-31 19:32:36.086.
+	 Executed 4 tests, with 1 failure (0 unexpected) in 876.229 (876.243) seconds
+Test Suite 'SlidePaceUITests.xctest' failed at 2026-12-31 19:32:36.090.
+	 Executed 4 tests, with 1 failure (0 unexpected) in 876.229 (876.248) seconds
+Test Suite 'Selected tests' failed at 2026-12-31 19:32:36.091.
+	 Executed 4 tests, with 1 failure (0 unexpected) in 876.229 (876.249) seconds
+2026-12-31 19:33:34.270 xcodebuild[13339:39831] [MT] IDETestOperationsObserverDebug: 964.697 elapsed -- Testing started completed.
+2026-12-31 19:33:34.271 xcodebuild[13339:39831] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 19:33:34.271 xcodebuild[13339:39831] [MT] IDETestOperationsObserverDebug: 964.697 sec, +964.697 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+** TEST EXECUTE FAILED **
+
+Testing started
