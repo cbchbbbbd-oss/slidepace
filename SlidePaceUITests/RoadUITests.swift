@@ -103,8 +103,9 @@ final class RoadUITests: SlidePaceUITestCase {
         // on to the end: three more rounds, two more camps, and the page of the arrival over the last one
         for n in ["2", "3"] {
             waitLabel("resting", equals: "yes", timeout: 150)
-            waitLabel("roundsSaved", equals: n)
             touch("restSkip")
+            // a round is written down when its rest is over: until then he can still say what it was
+            waitLabel("roundsSaved", equals: n)
         }
         wait("arrival", timeout: 150)
         XCTAssertTrue(el("tripSum").exists)
