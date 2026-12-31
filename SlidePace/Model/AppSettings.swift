@@ -25,6 +25,9 @@ final class AppSettings: ObservableObject {
         static let studyLook = "studyLook"
         static let roadPick = "roadPick"
         static let roadNames = "roadNames"
+        static let roadClock = "roadClock"
+        static let roadCorner = "roadCorner"
+        static let longRest = "longRest"
         static let longHours = "longHours"
         static let longPick = "longPick"
         static let paceGoesPast = "paceGoesPast"
@@ -86,7 +89,7 @@ final class AppSettings: ObservableObject {
                           theme, plannedHours, plannedHoursDay, weeklyGoalHours, lessonHours, contentURL,
                           worldOn, worldMotion, worldInSession, worldGrows, worldRests, artStyle, scheduleOn, realmNews, revisionSpeed, shelf,
                           streakKind, streakMinutes, streakSlides, streakRest, heatSpan, heatSubject, heatTint, heatPlace, heatFrom, heatTo, prayerOn, prayerEarly, foldSubjects, alarm, alarmVolume, calmSound, calmVolume,
-                          studyLook, roadPick, roadNames, longHours, longPick]
+                          studyLook, roadPick, roadNames, roadClock, roadCorner, longHours, longPick, longRest]
     }
 
     private let defaults: UserDefaults
@@ -118,6 +121,11 @@ final class AppSettings: ObservableObject {
     @Published var roadPick: String { didSet { defaults.set(roadPick, forKey: Key.roadPick) } }
     @Published var roadNames: Bool { didSet { defaults.set(roadNames, forKey: Key.roadNames) } }
     /// A day on a long journey: how many hours (0: until he stops), and which one.
+    /// The time on the painted roads and in the sky: shown or not, and in which corner ("" where it begins, or tl, tr, bl, br).
+    @Published var roadClock: Bool { didSet { defaults.set(roadClock, forKey: Key.roadClock) } }
+    @Published var roadCorner: String { didSet { defaults.set(roadCorner, forKey: Key.roadCorner) } }
+    /// Minutes of rest at each camp of a long journey.
+    @Published var longRest: Int { didSet { defaults.set(longRest, forKey: Key.longRest) } }
     @Published var longHours: Int { didSet { defaults.set(longHours, forKey: Key.longHours) } }
     @Published var longPick: String { didSet { defaults.set(longPick, forKey: Key.longPick) } }
     /// By your own pace: the clock goes on after the bell.
@@ -214,7 +222,7 @@ final class AppSettings: ObservableObject {
     /// Nobody has ever chosen this here: it is as it came.
     func isUntouched(_ key: String) -> Bool { defaults.object(forKey: key) == nil }
     /// Settings that came with version 5.4.
-    static let later = [Key.classDayHours, Key.studyLook, Key.roadPick, Key.roadNames, Key.longHours, Key.longPick, Key.streakKind, Key.streakMinutes, Key.streakSlides, Key.streakRest, Key.longRestEvery, Key.longRestMinutes, Key.thoughtsDone, Key.heatSpan, Key.heatSubject, Key.heatTint, Key.heatPlace, Key.heatFrom, Key.heatTo, Key.prayerOn, Key.prayerEarly]
+    static let later = [Key.classDayHours, Key.studyLook, Key.roadPick, Key.roadNames, Key.roadClock, Key.roadCorner, Key.longHours, Key.longPick, Key.longRest, Key.streakKind, Key.streakMinutes, Key.streakSlides, Key.streakRest, Key.longRestEvery, Key.longRestMinutes, Key.thoughtsDone, Key.heatSpan, Key.heatSubject, Key.heatTint, Key.heatPlace, Key.heatFrom, Key.heatTo, Key.prayerOn, Key.prayerEarly]
     /// Hours to study this week (the weekly challenge).
     @Published var weeklyGoalHours: Int { didSet { defaults.set(weeklyGoalHours, forKey: Key.weeklyGoalHours) } }
     /// Hours a lesson / PDF takes before the app has learned your pace.
@@ -253,6 +261,9 @@ final class AppSettings: ObservableObject {
         studyLook = StudyLook(rawValue: defaults.string(forKey: Key.studyLook) ?? "") ?? (LaunchOptions.isUITest ? .dial : .road)
         roadPick = defaults.string(forKey: Key.roadPick) ?? ""
         roadNames = defaults.object(forKey: Key.roadNames) as? Bool ?? true
+        roadClock = defaults.object(forKey: Key.roadClock) as? Bool ?? true
+        roadCorner = defaults.string(forKey: Key.roadCorner) ?? ""
+        longRest = defaults.object(forKey: Key.longRest) as? Int ?? 10
         longHours = defaults.object(forKey: Key.longHours) as? Int ?? 5
         longPick = defaults.string(forKey: Key.longPick) ?? "silk"
         paceGoesPast = defaults.object(forKey: Key.paceGoesPast) as? Bool ?? false

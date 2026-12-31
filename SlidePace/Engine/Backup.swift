@@ -113,7 +113,7 @@ extension AppSettings {
 
     /// The study page.
     private var roadValues: [String: String] {
-        [Key.studyLook: studyLook.rawValue, Key.roadPick: roadPick, Key.roadNames: roadNames ? "1" : "0", Key.longHours: String(longHours), Key.longPick: longPick]
+        [Key.studyLook: studyLook.rawValue, Key.roadPick: roadPick, Key.roadNames: roadNames ? "1" : "0", Key.roadClock: roadClock ? "1" : "0", Key.roadCorner: roadCorner, Key.longRest: String(longRest), Key.longHours: String(longHours), Key.longPick: longPick]
     }
 
     private func applyLater(_ v: [String: String]) {
@@ -140,6 +140,9 @@ extension AppSettings {
         if let l = v[Key.studyLook].flatMap(StudyLook.init(rawValue:)) { studyLook = l }
         if let s = v[Key.roadPick] { roadPick = s }
         if let b = v[Key.roadNames] { roadNames = b == "1" }
+        if let b = v[Key.roadClock] { roadClock = b == "1" }
+        if let s = v[Key.roadCorner], ["", "tl", "tr", "bl", "br"].contains(s) { roadCorner = s }
+        if let n = v[Key.longRest].flatMap(Int.init), (1...60).contains(n) { longRest = n }
         if let n = v[Key.longHours].flatMap(Int.init), Roads.days.contains(n) { longHours = n }
         if let s = v[Key.longPick] { longPick = s }
     }
