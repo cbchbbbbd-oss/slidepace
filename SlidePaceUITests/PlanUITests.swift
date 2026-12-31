@@ -120,6 +120,17 @@ final class PlanUITests: SlidePaceUITestCase {
         goBack()
     }
 
+    /// The ruler of the length lies in the middle of the screen: a finger that goes up on it pulls the page and leaves the length alone.
+    func testThePageScrollsUnderTheRuler() {
+        launch(extra: ["-seedDemo"])
+        let ruler = wait("lengthRuler"), was = label("lengthValue"), y = ruler.frame.midY
+        ruler.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.05, thenDragTo: ruler.coordinate(withNormalizedOffset: CGVector(dx: 0.52, dy: -6)))
+        sleep(2)
+        shot("ruler-scrolled")
+        XCTAssertLessThan(ruler.frame.midY, y - 150, "the page has moved")
+        XCTAssertEqual(label("lengthValue"), was, "and the length has not")
+    }
+
     func testForecastCopyAndCalendar() {
         launch(extra: ["-seedDemo"])
         tap("homeInsights")

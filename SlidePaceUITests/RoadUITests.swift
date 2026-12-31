@@ -2,8 +2,9 @@ import XCTest
 
 /// The study page as a road and as a sky, the sheet "Where to?", and a long journey with its camp. The laptop has the same tests (windows/test/all.mjs).
 final class RoadUITests: SlidePaceUITestCase {
-    private func gone(_ id: String, timeout: TimeInterval = 10, file: StaticString = #filePath, line: UInt = #line) {
-        let r = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == NO OR hittable == NO"), object: el(id))], timeout: timeout)
+    private func gone(_ id: String, timeout: TimeInterval = 30, file: StaticString = #filePath, line: UInt = #line) {
+        let r = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == NO"), object: el(id))], timeout: timeout)
+        if r != .completed, !el(id).exists { return }
         XCTAssertEqual(r, .completed, "\(id) is still there", file: file, line: line)
     }
     /// The controls fade away by themselves. On a slow Mac they are gone again before the finger is there: then it touches the page once more, as he would.

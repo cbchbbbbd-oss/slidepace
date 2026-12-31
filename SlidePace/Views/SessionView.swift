@@ -112,7 +112,7 @@ struct SessionScreen: View {
                 guard road != nil else { return }
                 if !near { withAnimation(.easeInOut(duration: 0.4)) { near = true } }
                 guard !asks else { return }
-                try? await Task.sleep(for: .seconds(2.6))
+                try? await Task.sleep(for: .seconds(LaunchOptions.isUITest ? 7 : 2.6))   // a trial on a slow Mac needs longer to reach them
                 if !Task.isCancelled { withAnimation(.easeInOut(duration: 0.7)) { near = false } }
             }
             .sheet(isPresented: $choosing) { RoadSheet(controller: controller).modifier(PageSized()).environmentObject(store).appEnvironment(AppSettings.shared) }

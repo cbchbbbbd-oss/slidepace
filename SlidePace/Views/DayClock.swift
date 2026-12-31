@@ -202,28 +202,69 @@ struct LengthRuler: View {
         RulerMarks(value: pull ?? Double(minutes), tint: tint, step: step)
             .frame(height: 54)
             .contentShape(Rectangle())
-            .gesture(
-                DragGesture(minimumDistance: 6)
-                    .onChanged { g in
-                        let from = start ?? Double(minutes)
-                        start = from
-                        let moved = Double(g.translation.width / step) * Double(Countdown.step)
-                        let v = min(Double(Countdown.range.upperBound), max(Double(Countdown.range.lowerBound), from - moved))
-                        pull = v
-                        let m = Countdown.clamp(Int(v.rounded()))
-                        if m != minutes { minutes = m; UISelectionFeedbackGenerator().selectionChanged() }
-                    }
-                    .onEnded { _ in
-                        start = nil
-                        withAnimation(.snappy(duration: 0.2)) { pull = nil }
-                    }
-            )
+            .overlay {
+                SidewaysPull { width in
+                    let from = start ?? Double(minutes)
+                    start = from
+                    let moved = Double(width / step) * Double(Countdown.step)
+                    let v = min(Double(Countdown.range.upperBound), max(Double(Countdown.range.lowerBound), from - moved))
+                    pull = v
+                    let m = Countdown.clamp(Int(v.rounded()))
+                    if m != minutes { minutes = m; UISelectionFeedbackGenerator().selectionChanged() }
+                } ended: {
+                    start = nil
+                    withAnimation(.snappy(duration: 0.2)) { pull = nil }
+                }
+            }
             .environment(\.layoutDirection, .leftToRight)
             .accessibilityElement()
             .accessibilityLabel(Text("Length"))
             .accessibilityValue(Text(verbatim: Fmt.duration(Double(minutes) * 60)))
             .accessibilityAdjustableAction { d in minutes = Countdown.clamp(minutes + (d == .increment ? 5 : -5)) }
             .accessibilityIdentifier("lengthRuler")
+    }
+}
+
+/// Feels a finger that goes sideways, and only that. One that goes up or down is the page's, which scrolls under it:
+/// on an iPad that lies on its long side the ruler is in the middle of the screen, where the hand pulls the page.
+private struct SidewaysPull: UIViewRepresentable {
+    let moved: (CGFloat) -> Void
+    let ended: () -> Void
+
+    func makeCoordinator() -> Hand { Hand() }
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.backgroundColor = .clear
+        let pan = UIPanGestureRecognizer(target: context.coordinator, action: #selector(Hand.pull(_:)))
+        pan.maximumNumberOfTouches = 1
+        pan.delegate = context.coordinator
+        view.addGestureRecognizer(pan)
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) {
+        context.coordinator.moved = moved
+        context.coordinator.ended = ended
+    }
+
+    @MainActor final class Hand: NSObject, UIGestureRecognizerDelegate {
+        var moved: (CGFloat) -> Void = { _ in }
+        var ended: () -> Void = {}
+
+        @objc func pull(_ pan: UIPanGestureRecognizer) {
+            switch pan.state {
+            case .began, .changed: moved(pan.translation(in: pan.view).x)
+            case .ended, .cancelled, .failed: ended()
+            default: break
+            }
+        }
+
+        func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+            guard let pan = g as? UIPanGestureRecognizer else { return true }
+            let v = pan.velocity(in: pan.view)
+            return abs(v.x) > abs(v.y)
+        }
     }
 }
 

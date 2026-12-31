@@ -90,6 +90,8 @@ final class StudyUITests: SlidePaceUITestCase {
         let three = label("streakNow")
         segment("streakKind", "Slides")
         tap("streakSlides-80")
+        // late in the day the demo has more slides than that: then the rule asks for more
+        for _ in 0..<40 where !label("streakToday").contains("more, and") { tap("streakSlidesPlus") }
         waitLabel("streakToday", contains: "more, and today counts")
         shot("54-streak-slides")
         segment("streakKind", "Time")
