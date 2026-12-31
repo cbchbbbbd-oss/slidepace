@@ -140,7 +140,11 @@ enum SettingsIndex {
 
     /// The Arabic of a key, whatever language the app is in now.
     private static let arabicBundle = Bundle.main.path(forResource: "ar", ofType: "lproj").flatMap(Bundle.init(path:))
-    static func arabic(_ key: String) -> String { arabicBundle?.localizedString(forKey: key, value: "", table: nil) ?? "" }
+    static func arabic(_ key: String) -> String {
+        // a key without a translation comes back as the value given, never as the key itself
+        let v = arabicBundle?.localizedString(forKey: key, value: "\u{0}", table: nil) ?? "\u{0}"
+        return v == "\u{0}" ? "" : v
+    }
 
     /// Lower case, without vowel signs or accents, and the letters people write either way made one.
     static func normalize(_ s: String) -> String {
