@@ -27,12 +27,12 @@ final class RoundsTests: XCTestCase {
 
     func testEveryFewRoundsALongerBreak() {
         var plan = Pomodoro(focus: 1500, rest: 300, rounds: 5)
-        XCTAssertEqual(plan.whole, 1500 * 5 + 300 * 4)
+        XCTAssertEqual(plan.whole, 8700 as Double)
         plan.longRest = 1800; plan.every = 2
-        XCTAssertEqual((1...5).map { plan.rest(after: $0) }, [300, 1800, 300, 1800, 300])
-        XCTAssertEqual(plan.whole, 1500 * 5 + 300 * 2 + 1800 * 2)
+        XCTAssertEqual((1...5).map { plan.rest(after: $0) }, [300, 1800, 300, 1800, 300] as [Double])
+        XCTAssertEqual(plan.whole, 11700 as Double)
         let t = FakeTime(), start = t.now(), l = plan.bells(round: 1, studyEnds: start.addingTimeInterval(1500))
-        XCTAssertEqual(l.map { $0.date.timeIntervalSince(start) }, [1500, 1800, 3300, 5100, 6600, 6900, 8400, 10200, 11700])
+        XCTAssertEqual(l.map { $0.date.timeIntervalSince(start) }, [1500, 1800, 3300, 5100, 6600, 6900, 8400, 10200, 11700] as [Double])
         let c = rounds(plan, time: t)
         t.advance(1500); c.tick(); XCTAssertEqual(c.restLeft, 300, accuracy: 0.01)
         t.advance(300); c.tick(); t.advance(1500); c.tick(); XCTAssertEqual(c.restLeft, 1800, accuracy: 0.01)
