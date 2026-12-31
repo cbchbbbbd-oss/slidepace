@@ -15,7 +15,7 @@ const tenth = v => Math.round(v * 10) / 10, land = a => [{ land: a }], coin = c 
 const VALUES = { won: (w, p, d, c) => [{ foe: w }, Math.round(p), Math.round(d), coin(c)], lost: (w, p, d, c, n) => [{ foe: w }, Math.round(p), Math.round(d), coin(c), n], took: (r, c) => [{ land: r }, coin(c)], bond: land, found: land, scout: land, revolt: land, beaten: land, grown: land, built: (k, l) => [{ thing: [k, l] }], storm: k => [{ thing: [k, 1] }], learned: (id, S) => [{ skill: id }, tenth(S.skills.get(id).need / 60)], sea: k => [{ state: k }], wedding: (to, who) => [{ match: [to, who] }], born: id => [{ kin: id }], grownup: id => [{ kin: id }], flag: k => [{ tribe: k }], kept: h => [tenth(h)], broken: h => [tenth(h)], family: id => [{ who: id }], caravan: k => [{ town: k }], alms: c => [coin(c)], sold: (g, n, c) => [{ good: g }, Math.round(n), coin(c)], bought: (g, n, c) => [{ good: g }, Math.round(n), coin(c)], traded: (to, g, n) => [{ town: to }, { good: g }, Math.round(n)], waits: w => [{ foe: w }], returned: n => [n] };
 const valuesOf = (S, k, e) => k === 'learned' ? VALUES.learned(e.a[0], S) : VALUES[k]?.(...e.a) ?? [];
 /** How much a piece of news weighs: for the front page, and for the column beside it. */
-const HEAVY = { wedding: 96, lost: 92, took: 84, born: 82, sea: 74, bond: 62, won: 60, grownup: 56, found: 50, learned: 46, built: 24, study: 30, rest: 0 }, LIGHT = { ask: 66, revolt: 90, beaten: 88, hunger: 80, storm: 60, family: 56, caravan: 52, feast: 74, flag: 78, broken: 48, kept: 58, truce: 60, waits: 64, traded: 44, grown: 44, returned: 40, alms: 44, late: 40, refuse: 38, sold: 34, bought: 34, scout: 36 };
+const HEAVY = { wedding: 96, lost: 92, took: 84, born: 82, sea: 74, bond: 62, won: 60, grownup: 56, found: 50, learned: 46, built: 28, study: 36, rest: 0 }, LIGHT = { ask: 66, revolt: 90, beaten: 88, hunger: 80, storm: 60, family: 56, caravan: 52, feast: 74, flag: 78, broken: 48, kept: 58, truce: 60, waits: 64, traded: 44, grown: 44, returned: 40, alms: 44, late: 40, refuse: 38, sold: 34, bought: 34, scout: 36 };
 
 const hourOf = (S, at) => Math.floor((at + (S.tz ?? 0) * 60e3) / HOUR), dayOf = h => Math.floor(h / 24);
 /** So many papers have come out: a week counts from the day of the founding and is printed when it is over. */
@@ -39,9 +39,9 @@ export function issue(S, W, week) {
   const days = [0, 1, 2, 3, 4, 5, 6].map(i => ({ n: d0 + i, s: 0, coins: 0, ...W.days.get(d0 + i) })), studied = days.reduce((n, d) => n + d.s, 0), hours = Math.floor(studied / 3600), sky = {}; for (const d of days) { const w = weather(S, d.n); sky[w] = (sky[w] ?? 0) + 1; }
 
   // the front page: what weighs most and has a line in this week
-  const weigh = e => { const k = OF[e.k]; return HEAVY[k] + (k === 'built' ? Math.min(30, levelOf(e.a[0], e.a[1]).m / 20) : 0) + 24 * dice('front', k); }, wet = log.some(e => e.k === 'sealost' || e.k === 'shorelost');
+  const weigh = e => { const k = OF[e.k]; return HEAVY[k] + (k === 'built' ? Math.min(30, levelOf(e.a[0], e.a[1]).m / 20) : 0) + 44 * dice('front', k); }, wet = log.some(e => e.k === 'sealost' || e.k === 'shorelost');
   const big = log.filter(e => { const k = OF[e.k]; return FRONT[k] && open(S, k, FRONT[k], week) >= 0 && !(k === 'took' && !(e.a[1] >= 1)) && !(k === 'sea' && wet); }).map(e => [weigh(e) + dice('which', e.k, e.a[0], e.h) / 10, OF[e.k], valuesOf(S, OF[e.k], e), e]);
-  if (hours >= 1) big.push([HEAVY.study + 24 * dice('front', 'study'), 'study', [hours, days.filter(d => d.s > 0).length, { day: first(days, d => d.s).n }]]); else big.push([HEAVY.rest, 'rest', [week]]); if (week === 1) big.push([1e3, 'first', []]);
+  if (hours >= 1) big.push([HEAVY.study + Math.min(16, hours / 2) + 44 * dice('front', 'study'), 'study', [hours, days.filter(d => d.s > 0).length, { day: first(days, d => d.s).n }]]); else big.push([HEAVY.rest, 'rest', [week]]); if (week === 1) big.push([1e3, 'first', []]);
   const top = first(big, x => x[0]), at = top[1] === 'first' ? 0 : open(S, top[1], FRONT[top[1]], week);
 
   // beside it: one line of a kind, then a few small things that are there or are missing

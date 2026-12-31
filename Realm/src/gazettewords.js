@@ -10,22 +10,22 @@ export const FRONT = {
     ['A short visit', 'زيارة قصيرة', '{0} looked at our defence, {2} to their {1}, and remembered something at home.', 'جيش {0} شاف دفاعنا، {2} مقابل {1} عندهم، وتذكّر إن عنده شغل في البيت.'],
     ['A strength of {1} was not enough', 'قوة {1} ما كفّت', 'It belonged to {0}. Ours was {2}, and ours did not have to walk here first.', 'كانت قوة جيش {0}. قوتنا كانت {2}، وما احتاجت تمشي لين هنا.'],
     [`${C}, delivered by the enemy`, `${C3}، والتوصيل على العدو`, '{0} brought them along and did not take them home. We are keeping them safe, for good.', 'جابها جيش {0} معه وما رجّعها. محفوظة عندنا، على طول.'],
-    ['Nothing left to see outside', 'ما بقى شي ينشاف برا', 'For those who slept through it: {0} was here with {1}, met {2}, and is not here any more.', 'للي كان نايم: جيش {0} كان هنا بقوة {1}، ولقى قدامه {2}، والآن ما هو هنا.'],
-    ['Not a good week for {0}', 'أسبوع مو لصالح جيش {0}', `A strength of {1} on the way here, ${C} lighter on the way back. We have read worse news.`, `جو بقوة {1}، ورجعوا وناقصهم ${C3}. قرينا أخبار أسوأ من هذي.`],
-    ['The defence has been tried and it works', 'جرّبنا الدفاع، وشغّال', '{0} was kind enough to test it with a strength of {1}. Ours came to {2}. No further tests are needed, thank you.', 'جيش {0} تكرّم وجرّبه بقوة {1}، ودفاعنا كان {2}. ما نحتاج تجارب زيادة، مشكورين.'],
+    ['Nothing left to see outside', 'ما بقى شي ينشاف برا', 'For those who slept through it: {0} came with {1}, met {2}, and went.', 'للي كان نايم: جيش {0} جا بقوة {1}، ولقى قدامه {2}، ورجع.'],
+    ['Not a good week for {0}', 'أسبوع مو لصالح جيش {0}', `A strength of {1} on the way here, ${C} lighter on the way back. We have read worse news.`, `جوا بقوة {1}، ورجعوا وناقصهم ${C3}. قرينا أخبار أسوأ من هذي.`],
+    ['The defence has been tried and it works', 'جرّبنا الدفاع، وشغّال', '{0} did us the favour of testing it with a strength of {1}. Ours came to {2}. No further tests are needed, thank you.', 'جيش {0} تكرّم وجرّبه بقوة {1}، ودفاعنا كان {2}. ما نحتاج تجارب زيادة، مشكورين.'],
     ['Seen coming, seen leaving', 'شفناهم جايين وشفناهم رايحين', '{0} came in plain sight, which was polite. A strength of {2} waited for their {1}, which was polite as well.', 'جيش {0} جا قدام عيوننا، وهذا ذوق منه. واستقبلناه بقوة {2} مقابل {1}، وهذا ذوق منا.'],
   ],
-  /** {0} who, {1} their strength, {2} ours, {3} what they took, {4} how many buildings they hurt. */
+  /** {0} who, {1} their strength, {2} ours, {4} how many buildings they hurt. */
   lost: [
     ['This one went to {0}', 'هالمرة كانت لجيش {0}', 'Their {1} against our {2}. The paper prints it on the front page because it happened, and leaves room for a better one.', 'قوتهم {1} وقوتنا {2}. نكتبها في أول صفحة لأنها صارت، ونترك مكان لخبر أحلى.'],
-    [`Gone: ${C}`, `راحت: ${C3}`, '{0} was quicker than we were. The treasury would like a heavier lid.', 'جيش {0} كان أسرع منا. والخزنة تبي غطا أثقل.'],
+    ['Beaten, not moved', 'انكسرنا وما تحركنا', '{0} came out stronger this week, {1} to our {2}. The treasury would like a heavier lid.', 'جيش {0} كان أقوى منا هالأسبوع، {1} مقابل {2}. والخزنة تبي غطا أثقل.'],
     ['Work for the hammers', 'شغل للشواكيش', 'After the visit of {0} there {4:is|are|are} {4} {4:building|buildings|buildings} to mend. Wood and stone are patient, and so are we.', 'بعد زيارة جيش {0} عندنا للتصليح {4} {4:مبنى|مباني|مبنى}. الخشب والحجر صبرهم طويل، وإحنا بعد.'],
     ['Not our best week', 'مو أحسن أسابيعنا', '{0} had {1}, we had {2}. That is the whole story, and nobody here is proud of it. The town still stands.', 'جيش {0} معه {1}، وإحنا معنا {2}. هذي القصة كلها، ومحد فرحان فيها. بس المدينة واقفة.'],
-    ['{0} knows the way now', 'جيش {0} صار يعرف الطريق', 'Next time the way should feel longer. Towers do that, and so does a defence above {1}.', 'المرة الجاية لازم يحس إن الطريق أطول. الأبراج تطوّله، ودفاع فوق {1} يطوّله أكثر.'],
+    ['The way here is known now', 'صاروا يعرفون الطريق', 'Next time it should feel longer to {0}. Towers do that, and so does a defence above {1}.', 'المرة الجاية لازم جيش {0} يحس إنه أطول. الأبراج تطوّله، ودفاع فوق {1} يطوّله أكثر.'],
     ['Lost, written down, moving on', 'خسرنا، وكتبناها، ونكمل', 'The numbers were {1} for {0} and {2} for us. The paper does not round them up.', 'الأرقام: {1} لجيش {0} و{2} لنا. الجريدة ما تجمّل الأرقام.'],
-    ['Visitors with bad manners', 'ضيوف ما عندهم ذوق', `{0} came without being asked and left with ${C}. There will be no thank-you letter.`, `جيش {0} جا من دون عزيمة، وطلع ومعه ${C3}. رسالة شكر ما في.`],
+    ['Visitors with bad manners', 'ضيوف ما عندهم ذوق', '{0} came without being asked, pushed past our {2} and wiped no shoes. There will be no thank-you letter.', 'جيش {0} جا من دون عزيمة، ودخل على دفاعنا {2} وهو بنعاله. رسالة شكر ما في.'],
     ['We were fewer', 'كنا أقل', 'A defence of {2} is a fine thing until {1} stands in front of it. The {1} belonged to {0}.', 'دفاع {2} شي زين، لين يوقف قدامه {1}. والـ{1} كانت عند جيش {0}.'],
-    ['Repairs first, opinions later', 'نصلّح أول، وبعدين نتفلسف', `{0} took ${C} and left the town. We would have chosen the same way round.`, `جيش {0} أخذ ${C3} وترك لنا المدينة. ولو خيّرونا اخترنا نفس الشي.`],
+    ['Repairs first, opinions later', 'نصلّح أول، وبعدين نتفلسف', '{0} went home and the town is still here. If we had to choose, it would be this way round.', 'جيش {0} رجع بيته، والمدينة باقية عندنا. ولو خيّرونا اخترنا نفس الشي.'],
   ],
   /** {0} the place, {1} what lay in its chest. */
   took: [
@@ -66,7 +66,7 @@ export const FRONT = {
   /** {0} the building. */
   built: [
     ['Done: {0}', 'خلص الشغل: {0}', 'The hammers have stopped. Some noises are only noticed when they are gone.', 'الشواكيش سكتت. في إزعاج ما تنتبه له إلا لما يروح.'],
-    ['The scaffolding is down', 'نزلت السقالات', 'This is what was behind it: {0}. It looks as planned, and that cannot be said of every building.', 'وطلع وراها: {0}. مثل المخطط، وهذا ما ينقال عن كل بناء.'],
+    ['The fence is down', 'انشال السياج', 'This is what was behind it: {0}. It looks as planned, and that cannot be said of every building.', 'وطلع وراها: {0}. مثل المخطط، وهذا ما ينقال عن كل بناء.'],
     ['New in town: {0}', 'جديد المدينة: {0}', 'Looking at it is free until further notice.', 'والفرجة ببلاش لين إشعار ثاني.'],
     ['Stone by stone, hour by hour', 'حجر حجر، وساعة ساعة', 'And at the end of it: {0}. The builders say it was them. The hours of study say the same.', 'وفي الآخر: {0}. البنّائين يقولون إحنا. وساعات المذاكرة تقول نفس الكلام.'],
     ['Something to show to visitors', 'شي نوريه للضيوف', 'Finished this week: {0}. Visitors who have seen everything are asked to look again.', 'خلص هالأسبوع: {0}. واللي يقول شفت كل شي، يتفضل مرة ثانية.'],
@@ -129,16 +129,16 @@ export const FRONT = {
 };
 /** What stands beside it: an event of the week each. The values are named in gazette.js. */
 export const NEWS = {
-  won: [['{0} was here. {0} is not here any more.', 'جيش {0} كان هنا. والآن ما هو هنا.'], [`Found outside after the visit of {0}: ${C}. The owner has not come forward.`, `لقينا برا بعد زيارة جيش {0}: ${C3}. وصاحبها ما رجع يسأل.`], ['{0} tried it with {1}. The defence said {2}.', 'جيش {0} جرّب بقوة {1}. والدفاع رد بـ{2}.']],
+  won: [['{0} came by this week. It did not become a habit.', 'جيش {0} مر علينا هالأسبوع. وما طوّل.'], [`Found outside after the visit of {0}: ${C}. The owner has not come forward.`, `لقينا برا بعد زيارة جيش {0}: ${C3}. وصاحبها ما رجع يسأل.`], ['{0} tried it with {1}. The defence said {2}.', 'جيش {0} جرّب بقوة {1}. والدفاع رد بـ{2}.']],
   took: [['{0} belongs to the kingdom now. Letters should be addressed accordingly.', '{0} صارت من المملكة. وعلى أساسها تنكتب العناوين.'], ['Asked for the way to {0}, the army says: straight on, we have been there.', 'الطريق إلى {0}؟ اسألوا الجيش، توّه كان هناك.']],
   bond: [['Things are going well with {0}.', 'الأمور طيبة مع {0}.'], ['{0} and we have come closer, without moving a single house.', 'قربنا من {0}، من دون ما نحرّك ولا بيت.'], ['A good neighbour is worth a long wall. This week: {0}.', 'الجار الزين عن سور طويل. وهالأسبوع: {0}.']],
   found: [['The scouts have written a new name on the map: {0}.', 'الكشّافة كتبوا اسم جديد على الخريطة: {0}.'], ['Discovered: {0}. It was behind the hills, like most things.', 'اكتشفنا: {0}. كانت ورا التلال، مثل أغلب الأشياء.'], ['{0} is there. We have it from people who walked.', '{0} موجودة. والكلام من ناس راحوا مشي.']],
-  built: [['Also finished: {0}.', 'وخلص بعد: {0}.'], ['Mind the fresh paint: {0}.', 'انتبهوا من الصبغ الجديد: {0}.'], ['The builders have delivered: {0}. They are looking for the next thing to be late with.', 'البنّائين سلّموا: {0}. ويدوّرون على شي ثاني يتأخرون فيه.'], ['{0}: done. The dust will need another week.', '{0}: خلص. والغبار يبي له أسبوع ثاني.']],
+  built: [['Also finished: {0}.', 'وخلص بعد: {0}.'], ['Mind your step, everything is still new there: {0}.', 'شوي شوي، كل شي هناك جديد: {0}.'], ['The builders have delivered: {0}. They are looking for the next thing to be late with.', 'البنّائين سلّموا: {0}. ويدوّرون على شي ثاني يتأخرون فيه.'], ['{0}: done. The dust will need another week.', '{0}: خلص. والغبار يبي له أسبوع ثاني.']],
   learned: [['Also learned: {0}. It keeps well and takes up no room in the store.', 'وتعلمنا بعد: {0}. ما يخرب، ولا ياخذ مكان في المخزن.'], ['{0}: since this week we know how.', '{0}: من هالأسبوع نعرف كيف.'], ['Those who were asked about {0} can now answer.', 'اللي ينسأل عن {0} صار عنده جواب.']],
   sea: [['{0} met us at sea and has gone home to think.', '{0} قابلتنا في البحر، ورجعت بيتها تفكر.'], ['On the matter of {0}, the sea has spoken for us.', 'في موضوع {0}، البحر تكلم عنا.']],
   wedding: [['Congratulations are due in the royal house: {0}.', 'مبروك للبيت الملكي: {0}.']],
   born: [['Newly arrived in the royal house, with little luggage: {0}.', 'وصل للبيت الملكي من دون شنط: {0}.']],
-  grownup: [['Grown up, and officially so: {0}.', 'كبر رسميا: {0}.']],
+  grownup: [['Grown up, and officially so: {0}.', 'الكبار زادوا واحد: {0}.']],
   flag: [['{0} fly our flag. It suits them.', '{0} رفعوا رايتنا. ولايقة عليهم.'], ['There is one more tent under our flag: {0}.', 'زادت خيمة تحت رايتنا: {0}.']],
   /** Requests: {0} how many of them were granted, refused, left lying. */
   grant: [['Requests granted by the king this week: {0}. Requests for more requests are being examined.', 'طلبات وافق عليها الملك هالأسبوع: {0}. وطلب زيادة الطلبات تحت الدراسة.'], ['The king said yes {0} {0:time|times|times} this week. His people keep count.', 'الملك قال تم هالأسبوع {0} {0:مرة|مرات|مرة}. وناسه يعدّون.'], ['Whoever asked this week had a good chance. Granted: {0}.', 'اللي طلب هالأسبوع حظه زين. انقبل: {0}.'], ['Requests with a happy end: {0}.', 'طلبات نهايتها سعيدة: {0}.'], ['The door of the palace was open. Granted: {0}.', 'باب القصر كان مفتوح. والموافقات: {0}.']],
@@ -148,11 +148,11 @@ export const NEWS = {
   kept: [[`The king had promised ${H} of study and kept his word. This is how it should be, so we write it small.`, `الملك وعد يذاكر ${HA} ووفى. وهذا الطبيعي، فكتبناه بخط صغير.`], [`Promised: ${H}. Kept: all of them.`, `الوعد: ${HA}. والوفا: كلها.`]],
   broken: [[`A promise of ${H} is still looking for its hours. It happens to kings as well.`, `وعد الـ${HA} باقي يدوّر على ساعاته. تصير حتى مع الملوك.`]],
   /** {0} who has moved here. */
-  family: [['Moved here this week: {0}. The neighbours have already formed an opinion.', 'ساكن جديد هالأسبوع: {0}. والجيران كوّنوا رأي خلاص.'], ['A new face at the well: {0}. Good morning.', 'وجه جديد في الحارة: {0}. صباح الخير.'], ['Of all the valleys, {0} has chosen this one. We would have done the same.', 'من بين كل الوديان، الاختيار كان وادينا: {0}. وإحنا كنا بنسوي نفس الشي.']],
+  family: [['Moved here this week: {0}. The neighbours have already formed an opinion.', 'ساكن جديد هالأسبوع: {0}. والجيران كوّنوا رأي خلاص.'], ['A new face in the street: {0}. Good morning.', 'وجه جديد في الحارة: {0}. صباح الخير.'], ['Of all the valleys, {0} has chosen this one. We would have done the same.', 'من بين كل الوديان، الاختيار كان وادينا: {0}. وإحنا كنا بنسوي نفس الشي.']],
   /** {0} where it came from. */
   caravan: [['A caravan from {0} was here. The camels have looked at our prices and said nothing.', 'مرت علينا قافلة من {0}. الجمال شافت أسعارنا وسكتت.'], ['Guests from {0} in the market, with bags and with stories. The bags cost money.', 'ضيوف من {0} في السوق، معهم أكياس وسوالف. الأكياس بفلوس.'], ['It smelled of {0} in the market: a caravan has come.', 'السوق صارت فيه ريحة {0}: وصلت قافلة.'], ['The caravan from {0} says that it is very nice there. Then why is it here.', 'قافلة {0} تقول ديرتهم حلوة. طيب ليش جايين.'], ['They have come all the way from {0} to sell us things we did not know we needed.', 'جوا من {0} لين هنا يبيعون لنا أشياء ما كنا ندري إننا نحتاجها.']],
   /** {0} what the storm has damaged. */
-  storm: [['The storm and this did not get along: {0}.', 'العاصفة ما تفاهمت مع: {0}.'], ['Leaking since the storm: {0}. A bucket would be a beginning.', 'يخرّ من بعد العاصفة: {0}. السطل بداية زينة.'], ['After the storm, a little crooked: {0}. The storm denies everything.', 'مايل شوي بعد العاصفة: {0}. والعاصفة تنكر.'], ['The storm has left us a repair: {0}.', 'العاصفة تركت لنا تصليحة: {0}.']],
+  storm: [['The storm and this did not get along: {0}.', 'العاصفة ما تفاهمت مع: {0}.'], ['Somebody should have a look at this after the storm: {0}. A bucket would be a beginning.', 'لازم أحد يشوفه بعد العاصفة: {0}. والسطل بداية زينة.'], ['After the storm, a little crooked: {0}. The storm denies everything.', 'مايل شوي بعد العاصفة: {0}. والعاصفة تنكر.'], ['The storm has left us a repair: {0}.', 'العاصفة تركت لنا تصليحة: {0}.']],
   /** {0} coins from hand to hand. */
   alms: [['{0} {0:coin has|coins have|coins have} gone from the hand of the king into other hands. Nobody was asked for a receipt.', 'من يد الملك لأيدي الناس: {0} {0:عملة|عملات|عملة}. ومحد طلب وصل.'], ['Given away: {0} {0:coin|coins|coins}. The treasurer looked out of the window for a moment.', 'توزّع على الناس: {0} {0:عملة|عملات|عملة}. وأمين الخزنة لف وجهه شوي.']],
   feast: [['There was a feast for everyone. This page has a stain on it, and we are not sorry.', 'كانت في وليمة للكل. وعلى هالصفحة بقعة، ومو ندمانين.'], ['After the feast: full people, empty bowls, a slow day.', 'بعد الوليمة: ناس شبعانة وصحون فاضية ويوم بطيء.']],
@@ -163,9 +163,9 @@ export const NEWS = {
   scout: [['On the way to {0}: our scouts, with bread and without a map.', 'في الطريق إلى {0}: كشّافتنا، معهم خبز وما معهم خريطة.'], ['The scouts have left for {0}. They did not say when to keep supper warm.', 'الكشّافة طلعوا إلى {0}. وما قالوا لنا متى نحط العشا.']],
   /** {0} the town, {1} the goods, {2} how much. */
   traded: [['Our traders are back from {0}. In their bags: {1}, {2}.', 'تجّارنا رجعوا من {0}. وفي الأكياس: {1}، {2}.'], ['From {0} with regards, and with goods: {1}, {2}.', 'من {0} مع السلام، ومع البضاعة: {1}، {2}.']],
-  revolt: [['{0} does not want to be part of the kingdom any more. The road there stays open.', '{0} ما تبي تكون من المملكة بعد. والطريق بيننا يبقى مفتوح.']],
+  revolt: [['{0} does not want to be part of the kingdom any more. The road there stays open.', '{0} ما عادت تبي تكون من المملكة. والطريق بيننا يبقى مفتوح.']],
   truce: [['There is a truce. The spears lean against the wall and get on with each other.', 'في هدنة. الرماح مسنودة على الجدار ومتفاهمة مع بعض.']],
-  waits: [['{0} is waiting outside until the exam is over. Even enemies know what matters.', 'جيش {0} ينتظر برا لين يخلص الامتحان. حتى العدو يعرف الأولويات.']],
+  waits: [['Waiting outside until the exam is over: {0}. Even enemies know what matters.', 'جيش {0} ينتظر برا لين يخلص الامتحان. حتى العدو يعرف الأولويات.']],
   /** {0} soldiers. */
   returned: [['Home again: {0} {0:soldier|soldiers|soldiers}, and more pairs of dirty boots than we have doormats.', 'رجعوا: {0} {0:جندي|جنود|جندي}، والنعال كلها طين.'], ['The army is back, {0} strong. The first question was about supper.', 'الجيش رجع، وعددهم {0}. وأول سؤال أكيد عن العشا.']],
   beaten: [['It did not go well at {0}. The paper has no joke about it.', 'الأمور ما مشت زين عند {0}. وما عندنا مزحة عن هالموضوع.']],
@@ -197,21 +197,21 @@ export const YARD = {
   water: [['Ducks and geese: {0}. They walk in a row, which the army has noticed.', 'البط والوز: {0}. يمشون صف واحد، والجيش لاحظ.'], ['The lake has room for ducks. So far nobody has brought any.', 'البحيرة فيها مكان للبط. بس محد جاب.']],
   sheep: [['Sheep: {0}. Counting them took longer than expected, the paper fell asleep.', 'الغنم: {0}. العدّ طوّل، لأن اللي يعدّ نام.'], ['No sheep in the kingdom. Whoever cannot sleep has to count something else.', 'ما في غنم في المملكة. واللي ما يجيه نوم يعدّ شي ثاني.']],
   goat: [['Goats: {0}. Missing since they arrived: nothing that can be proved.', 'الماعز: {0}. إذا ضاع عليكم شي ينأكل، ما نتهم أحد.'], ['There is no goat here. The washing hangs in safety.', 'ما في ماعز هنا. والغسيل على الحبل بأمان.']],
-  cow: [['Cattle: {0}. They have read last week\'s paper and found it a little dry.', 'الأبقار: {0}. ذاقوا الجريدة اللي قبل، وقالوا ناشفة شوي.'], ['The kingdom has no cow. The grass is taking advantage of it.', 'ما في بقر في المملكة. والعشب مستغل الوضع.']],
+  cow: [['Cattle: {0}. They were given this paper to try and found it a little dry.', 'الأبقار: {0}. عطيناهم الجريدة يذوقونها، وطلعت ناشفة شوي.'], ['The kingdom has no cow. The grass is taking advantage of it.', 'ما في بقر في المملكة. والعشب مستغل الوضع.']],
   donkey: [['Donkeys: {0}. They know every way here, and which ones they do not like.', 'الحمير: {0}. يعرفون كل الطرق، ويعرفون أي طريق ما يعجبهم.'], ['No donkey in the kingdom. Everything heavy is carried by people with opinions.', 'ما في حمار في المملكة. وكل شي ثقيل يشيلونه ناس تتذمر.']],
-  horse: [['Horses: {0}. They are the only ones here who sleep standing up on purpose.', 'الخيول: {0}. الوحيدين هنا اللي ينامون واقفين برضاهم.'], ['There is no horse yet. For the time being the kingdom moves at the speed of shoes.', 'ما في خيل بعد. وحاليا سرعة المملكة سرعة نعالها.']],
+  horse: [['Horses: {0}. They are the only ones here who sleep standing up on purpose.', 'الخيول: {0}. الوحيدين هنا اللي ينامون واقفين برضاهم.'], ['There is no horse here. For the time being the kingdom moves at the speed of shoes.', 'ما في خيل هنا. وحاليا سرعة المملكة سرعة نعالها.']],
   cat: [['Cats: {0}. They have not asked for a mention, and they expected one.', 'القطط: {0}. ما طلبوا ذكرهم في الجريدة، بس كانوا متوقعين.'], ['The kingdom has no cat. The mice have not written to us, which is suspicious.', 'ما في قطة في المملكة. والفيران ساكتة، وهذا يخوّف.']],
 };
 /** The same with what stands in town. {0} how many; in the market {1} vegetables cost one coin. */
 export const TOWNSIDE = {
-  market: [['In the market: onions, like all vegetables, {1} for a coin. Crying is included.', 'في السوق: البصل، مثل باقي الخضار، {1} بعملة. والدموع ببلاش.'], ['There is no market yet, so the price of onions is whatever the neighbour says.', 'ما في سوق بعد، فسعر البصل على مزاج الجار.']],
+  market: [['In the market: onions, like all vegetables, {1} for a coin. Crying is included.', 'في السوق: البصل، مثل باقي الخضار، {1} بعملة. والدموع ببلاش.'], ['There is no market, so the price of onions is whatever the neighbour says.', 'ما في سوق، فسعر البصل على مزاج الجار.']],
   well: [['Wells and fountains: {0}. All other news is passed on there, faster than here.', 'الآبار والنوافير: {0}. وباقي الأخبار توصل هناك قبل ما نكتبها.'], ['There is no well in town. The way to the lake is good for the legs.', 'ما في بئر في المدينة. والمشي للبحيرة رياضة.']],
-  field: [['Wheat fields: {0}. The wheat stands there and does its work without a meeting.', 'حقول القمح: {0}. القمح واقف ويسوي شغله من دون اجتماعات.'], ['There is no wheat field yet. The scarecrow has not even applied.', 'ما في حقل قمح بعد. حتى الطيور ما تدري وين تروح.']],
+  field: [['Wheat fields: {0}. The wheat stands there and does its work without a meeting.', 'حقول القمح: {0}. القمح واقف ويسوي شغله من دون اجتماعات.'], ['There is no wheat field. The birds have nothing to be chased away from.', 'ما في حقل قمح. والطيور ما لقت شي تنطرد منه.']],
   mill: [['Mills with an oven: {0}. The way there can be found with closed eyes and an open nose.', 'الطواحين بأفرانها: {0}. توصلها وأنت مغمّض، على الريحة.'], ['There is no mill. Bread is a rumour from other towns.', 'ما في طاحونة. والخبز الحار عندنا مجرد إشاعة.']],
   store: [['Storehouses: {0}. Whatever cannot be found is probably in the back.', 'المخازن: {0}. واللي ما تلقونه أكيد في آخر المخزن.'], ['There is no storehouse. Things lie where they were put down, and that is a system too.', 'ما في مخزن. كل شي مكان ما انحط، وهذا نظام بعد.']],
   forge: [['Smithies: {0}. If you hear nothing there, it is lunchtime.', 'ورش الحدادة: {0}. إذا ما سمعت صوت، يعني وقت الغدا.'], ['There is no smithy. The blunt knives are glad of it.', 'ما في ورشة حدادة. والسكاكين اللي ما تقطع مرتاحة.']],
-  tower: [['Watchtowers: {0}. The view is excellent, the stairs are not.', 'الأبراج: {0}. المنظر فوق ممتاز، والدرج لا.'], ['There is no tower. Whoever wants to see far has to climb a tree.', 'ما في برج. واللي يبي يشوف بعيد يطلع شجرة.']],
-  wisdom: [['Houses of Wisdom: {0}. Whispering is allowed, being right is not enough.', 'بيوت الحكمة: {0}. الهمس مسموح، وكلمة أنا أدري ما تكفي.'], ['There is no House of Wisdom. Questions are being collected in the meantime.', 'ما في بيت حكمة بعد. ونجمّع الأسئلة لين ينبني.']],
+  tower: [['Watchtowers: {0}. The view is excellent, the stairs are not.', 'الأبراج: {0}. المنظر فوق ممتاز، والدرج مو مثله.'], ['There is no tower. Whoever wants to see far has to climb a tree.', 'ما في برج. واللي يبي يشوف بعيد يطلع شجرة.']],
+  wisdom: [['Houses of Wisdom: {0}. Whispering is allowed, being right is not enough.', 'بيوت الحكمة: {0}. الهمس مسموح، وكلمة أنا أدري ما تكفي.'], ['There is no House of Wisdom. Questions are being collected in the meantime.', 'ما في بيت حكمة. ونجمّع الأسئلة لين ينبني.']],
   lantern: [['Lanterns: {0}. The moths speak of a golden age.', 'الفوانيس: {0}. والفراشات تقول هذا أحلى زمن.'], ['There are no lanterns. At night people greet each other to be on the safe side.', 'ما في فوانيس. وبالليل الكل يسلّم على الكل احتياط.']],
 };
 /** From the paper itself. {0} the number of this issue. */
@@ -229,11 +229,11 @@ export const DESK = [
 /** {0} somebody, {1} the trade, {2} days in the kingdom. */
 export const FOLKS = {
   any: [
-    [`Face of the week: {0}, {1}, here for ${D2}. Chosen by lot, but we stand by it.`, `وجه الأسبوع: {0}، {1}، والمدة عندنا ${D2A}. بالقرعة، بس متمسكين بالاختيار.`],
+    [`Face of the week: {0}, {1}, here for ${D2}. Chosen for no reason, but we stand by it.`, `وجه الأسبوع: {0}، {1}، والمدة عندنا ${D2A}. اختيار من دون سبب، بس متمسكين فيه.`],
     ['The paper would like to thank {0}, {1}. It does not need a reason.', 'الجريدة تشكر {0}، {1}. وما يحتاج سبب.'],
-    [`${D2} in this valley, and never once in the paper: {0}, {1}. We apologise.`, `{0}، {1}: ${D2A} في الوادي ولا مرة صورة في الجريدة. نعتذر.`],
+    [`${D2} in this valley, and high time for a line in the paper: {0}, {1}. This is the line.`, `{0}، {1}: ${D2A} في الوادي، وحان وقت سطر في الجريدة. وهذا هو السطر.`],
     ['If you meet {0}, {1}, say hello. That is all, it is a small town.', 'إذا قابلتوا {0}، {1}، سلّموا. هذا كل شي، المدينة صغيرة.'],
-    [`Known to all, mentioned by nobody: {0}, {1}, ${D2} with us.`, `الكل يعرف ومحد يكتب: {0}، {1}، ${D2A} معنا.`],
+    [`Known to everybody, and now in print as well: {0}, {1}, ${D2} with us.`, `الكل يعرف الاسم، والآن صار مطبوع: {0}، {1}، ${D2A} معنا.`],
     ['Every town needs somebody like {0}. Ours is lucky, we have one. Trade: {1}.', 'كل مدينة تحتاج أحد مثل {0}. وإحنا محظوظين، عندنا. المهنة: {1}.'],
     [`{0}, {1}, has been here for ${D2}. We have no complaint on file, in either direction.`, `{0}، {1}، في المملكة من ${D2A}. وما عندنا أي شكوى، لا منا ولا علينا.`],
     ['Our question of the week goes to {0}, {1}: how are you. The answer may be long.', 'سؤال الأسبوع إلى {0}، {1}: كيف الحال. وخذوا راحتكم في الجواب.'],
@@ -255,7 +255,7 @@ export const SKY = {
     ['There was weather on all seven days: {0} clear, {1} grey, {2} wet.', 'كان في جو كل السبع أيام: {0} صحو، {1} غيم، {2} مطر.'],
     ['For the farmers {2} wet, for the walkers {0} clear, for the poets {1} grey.', 'للمزارعين {2} مطر، وللي يحب المشي {0} صحو، وللشعراء {1} غيم.'],
     ['Weather report: {0} clear, {1} grey, {2} wet. Next week there will be some as well.', 'النشرة: {0} صحو، {1} غيم، {2} مطر. والأسبوع الجاي بيكون في جو بعد.'],
-    ['The hat was right on {0} days, the coat on {2}, and on {1} nobody could say.', 'القبعة كانت صح {0} من الأيام، والمعطف {2}، والباقي {1} محد عرف وش يلبس.'],
+    ['The hat was right on {0} days, the coat on {2}, and on {1} nobody could say.', 'من أيام الأسبوع: القبعة صح في {0}، والمعطف في {2}، والباقي {1} محد عرف وش يلبس.'],
     ['Clear {0}, grey {1}, wet {2}. The old people say it used to be more.', 'صحو {0}، غيم {1}، مطر {2}. والكبار يقولون زمان كان أكثر.'],
     ['The week above us: {0} clear, {1} grey, {2} wet. Below it we did what we could.', 'الأسبوع من فوق: {0} صحو، {1} غيم، {2} مطر. ومن تحت سوينا اللي نقدر عليه.'],
   ],
