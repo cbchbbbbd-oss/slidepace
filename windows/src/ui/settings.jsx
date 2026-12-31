@@ -1,6 +1,6 @@
 // Settings, the way to the iPad, and the choice of a world.
 import { useApp, Icon, Art, Btn, Round, Seg, Step, Field, Menu, Toggle, Sheet, useState, useEffect } from './kit.jsx'; import { credits } from '../shared.js'; import { MOTION, AIR, LIGHT, cardOf, colours } from './myworld.js'; import { t, f, Fmt, line, at, onto } from './core.js'; import { Head } from './pages.jsx'; import { sound, ALARMS, CALMS } from './sound.js'; import { Slider } from './minisheet.jsx'; import { HEAT } from '../model/records.js'; import { lang, isArabic } from '../model/lang.js';
-import { Time } from './parts.jsx';
+import { Time } from './parts.jsx'; import { CARDS, DESK, deskOf } from './deskdata.js'; import { Board } from './deskwin.jsx';
 
 const KEY = k => k ? k.replace('CommandOrControl', 'Ctrl').replaceAll('+', ' + ').replace('Right', '→').replace('Left', '←') : t('None');
 const norm = s => String(s ?? '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
@@ -9,6 +9,12 @@ const makeMatch = q => { const p = norm(q).trim().split(/\s+/).filter(Boolean); 
 
 const Group = ({ title, foot, id, children }) => <div class="st-block" id={id}>{title && <h3 class="st-gh">{title}</h3>}<div class="st-group">{children}</div>{foot && <p class="st-foot">{foot}</p>}</div>;
 const Row = ({ lead, inset, title, dir, children }) => <div class="st-row" style={inset ? { '--in': inset + 'px' } : undefined}>{lead}<span class="st-name" dir={dir}>{title}</span>{children}</div>;
+
+/** The cards as they will lie there, and which of them. */
+function DeskCards({ app }) {
+  const d = { ...DESK, ...app.settings.desk }, flip = k => { const on = d.cards.includes(k), l = on ? d.cards.filter(x => x !== k) : [...d.cards, k]; if (l.length) app.set('desk', { ...d, cards: CARDS.map(x => x[0]).filter(x => l.includes(x)) }); };
+  return <div class="st-desk"><div class="st-deskpick" role="group" aria-label={t('Which cards')}>{CARDS.map(([k, , name]) => <button type="button" key={k} class={d.cards.includes(k) ? 'on' : ''} aria-pressed={d.cards.includes(k)} onClick={() => flip(k)} id={'card-' + k}><i>{d.cards.includes(k) && <Icon n="check" s={11} w={3.4} />}</i>{t(name)}</button>)}</div><div class="st-deskview" inert aria-hidden="true"><Board s={{ ...deskOf(app), size: 0.8 }} /></div></div>;
+}
 
 /** The app's own picture in eight dresses; the first one is what it came with. */
 const DRESSES = [['bronze', 'Brown and gold'], ['ink', 'Black and white'], ['paper', 'White and black'], ['plum', 'Plum and copper'], ['night', 'Navy and silver'], ['pine', 'Green and gold'], ['wine', 'Burgundy and rose'], ['sand', 'Sand and coffee']];
@@ -77,7 +83,7 @@ const SECTIONS = [
 
 export function Settings() {
   const app = useApp(), S = app.settings, set = (k, v) => app.set(k, v), away = app.store.subjects.filter(s => s.archived);
-  const [sec, setSec] = useState('look'), [q, setQ] = useState(''), match = makeMatch(q), searching = !!match;
+  const [sec, setSec] = useState(typeof app.at === 'string' ? app.at : 'look'), [q, setQ] = useState(''), match = makeMatch(q), searching = !!match;
   const choose = (k, items, w = 180) => <Menu cls="pick" style={{ minWidth: w }} id={'set-' + k} label={k} items={items.map(([v, n]) => ({ title: n, on: S[k] === v, act: () => set(k, v) }))}><span class="grow">{items.find(i => i[0] === S[k])?.[1] ?? S[k]}</span><Icon n="down" s={14} /></Menu>;
   const tog = k => <Toggle on={S[k]} onFlip={v => set(k, v)} label={k} id={'set-' + k} />;
   const worldName = app.themes.find(x => x.id === S.theme)?.name ?? '';
@@ -213,6 +219,15 @@ export function Settings() {
     link: linkFlags(app, match).some(Boolean) ? [<Link_ key="link" match={match} quiet={searching} />] : [],
     forest: forestFlags(app, match).some(Boolean) ? [<Forest_ key="forest" match={match} quiet={searching} />] : [],
     laptop: build('This laptop', [
+      {
+        key: 'Cards on the desktop',
+        foot: t('They lie on the desktop behind your windows. Pull them where you want them; the other button of the mouse has the rest. The same is on the button in the taskbar: press it with the other button.'),
+        rows: [
+          { key: 'Cards on the desktop', words: ['Widgets', 'Start studying', 'Coffee', "Today's challenges"], el: <Row key="desk" title={t('Cards on the desktop')}><Toggle on={!!S.desk?.on} onFlip={v => { set('desk', { ...DESK, ...S.desk, on: v }); app.push(); }} label={t('Cards on the desktop')} id="set-desk" /></Row> },
+          { key: 'Which cards', words: CARDS.map(x => x[2]), el: <DeskCards key="deskCards" app={app} /> },
+          { key: 'How big the cards are', el: <Row key="deskSize" title={t('How big the cards are')}><Seg items={[[0.85, t('Small')], [1, t('Medium')], [1.2, t('Large')]]} value={S.desk?.size ?? 1} onPick={v => set('desk', { ...DESK, ...S.desk, size: v })} id="set-deskSize" /></Row> },
+        ],
+      },
       {
         key: 'In Windows',
         foot: t('Find it in the corner of the taskbar.'),
