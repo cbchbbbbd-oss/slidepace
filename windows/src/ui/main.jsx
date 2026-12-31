@@ -20,7 +20,7 @@ function Sparks() {
     requestAnimationFrame(step); return () => { on = false; };
   }, [id]); return id ? <canvas ref={at} id="sparks" style="position:fixed;z-index:94;top:0;left:0;width:100vw;height:min(100vh,700px);pointer-events:none" /> : null;
 }
-const Toasts = () => { const app = useApp(); return <Notices list={app.toasts} picture={x => x.plain || x.ring ? null : <Art name={x.art ?? app.icon(app.store.subject(x.of))} s={56} />} onDrop={id => app.drop(id)} onHold={v => app.holdToasts(v)} onTap={x => { app.drop(x.id); if (x.go && !app.session && !app.sheet) app.go(x.go); }} />; };
+const Toasts = () => { const app = useApp(); return <Notices list={app.said} picture={x => x.plain || x.ring ? null : <Art name={x.art ?? app.icon(app.store.subject(x.of))} s={56} />} onDrop={id => app.drop(id)} onHold={v => app.holdToasts(v)} onTap={x => { app.drop(x.id); if (x.go && !app.session && !app.sheet) app.go(x.go); }} />; };
 
 /** The world behind everything. */
 function Sky() {

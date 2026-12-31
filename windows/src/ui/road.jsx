@@ -89,6 +89,8 @@ function drawSky(g, w, h, s, o) {
 
 /** Draws while somebody can see it: thirty pictures a second while he studies, a few when it stands still. */
 export function Scene({ e, road, share, live, told, dim, near = 1, names = true, camp = false, onTap }) {
+  // the picture that follows is read before its time comes, so that no stage begins in the dark
+  useEffect(() => { const l = e.road ?? [], n = roadOf(l[(l.indexOf(road) + 1) % Math.max(1, l.length)]); if (n && !n.stars && n.id !== road) pictureOf(n.pic ?? n.id).decode().catch(() => { }); }, [e, road, camp]);
   const app = useApp(), at = useRef(null), now = useRef({}); Object.assign(now.current, { e, road, share, live, told, dim, near, names: names ? 1 : 0, camp: camp ? 1 : 0, seen: app.window.seen, still: app.settings.worldMotion === 'calm', lit: app.lit ??= new Set() }); app.lit = new Set([...app.store.travels()].filter(x => x[1].whole > 0).map(x => x[0]));
   useEffect(() => {
     const c = at.current, g = c.getContext('2d'), s = { eye: null, dim: now.current.dim, told: now.current.told, names: now.current.names, camp: 0, way: {}, near: 0, place: -1, fresh: 0, share: null, time: 0, last: performance.now(), road: null }; let id, on = true;

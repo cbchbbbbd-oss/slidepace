@@ -119,7 +119,8 @@ struct SettingsView: View {
                 if shows(group: "Appearance") { appearanceSection.id(SettingsPane.look) }
                 if shows(group: "World") { worldSection }
                 if shows(group: "Heatmap") { heatmapSection }
-                if shows(group: "When a slide's time is up") { soundSection.id(SettingsPane.study) }
+                if shows(group: "Notices") { noticeSection.id(SettingsPane.study) }
+                if shows(group: "When a slide's time is up") { soundSection }
                 if shows(group: "Studying") { studyingSection }
                 if shows(group: "The bell") { bellSection }
                 if shows(group: "Calm sounds") { calmSection }
@@ -337,9 +338,31 @@ struct SettingsView: View {
                 .accessibilityIdentifier("repeatPicker")
             }
         } header: {
-            head(.study, "When a slide's time is up").overPicture()
+            Text("When a slide's time is up").overPicture()
         } footer: {
             Text("You can also mute a single session from the speaker button on the timer screen.").overPicture()
+        }
+    }
+
+    /// One place to have less of it, or none at all.
+    private var noticeSection: some View {
+        Section {
+            if shows("What drops down at the top") {
+                VStack(alignment: .leading, spacing: 12) {
+                    Label("What drops down at the top", systemImage: "bell.badge")
+                    Picker(selection: $settings.notices) {
+                        ForEach(NoticeChoice.allCases) { c in Text(verbatim: c.title).tag(c) }
+                    } label: { Text("What drops down at the top") }
+                        .pickerStyle(.segmented).labelsHidden()
+                        .accessibilityIdentifier("noticesPicker")
+                }
+                .padding(.vertical, 4)
+                .onChange(of: settings.notices) { _, c in NoticeDesk.shared.sift(c) }
+            }
+        } header: {
+            head(.study, "Notices").overPicture()
+        } footer: {
+            Text(verbatim: settings.notices.foot).overPicture()
         }
     }
 

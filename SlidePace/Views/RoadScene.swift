@@ -303,6 +303,8 @@ private final class RoadMotion {
 /// The painted road or the night sky, edge to edge. Thirty pictures a second while he studies, a few when it stands still, and none when nobody can see it.
 struct RoadScene: View {
     let road: Road
+    /// The picture that follows. It is read before its time comes, so that no stage begins in the dark.
+    var next: String?
     let goal: RoadGoal
     @Environment(\.scenePhase) private var phase
     @Environment(\.displayScale) private var scale
@@ -332,6 +334,7 @@ struct RoadScene: View {
             SkyPaint.draw(&g, size, road, f, night: pictures.night(size, id: road.id, scale: scale))
             return
         }
+        if let next, next != road.pic, f.camp > 0.99 || f.camp < 0.01 && f.share > 0.93 { _ = pictures.picture(next) }
         let near = road.long != nil && f.camp > 0.01 ? pictures.picture(road.painted ? road.pic + "-camp" : road.pic) : nil
         if near == nil || f.camp < 0.99 { RoadPaint.draw(&g, size, road, f, picture: pictures.picture(road.pic), walker: road.walk ? pictures.picture("walk-" + (road.long ?? "")) : nil) }
         if let p = near {

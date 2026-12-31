@@ -64,6 +64,9 @@ enum SettingsIndex {
         SettingsGroupKey(pane: .look, key: "Heatmap", rows: [
             SettingsRowKey(key: "Heatmap", words: ["Colour"]),
         ]),
+        SettingsGroupKey(pane: .study, key: "Notices", rows: [
+            SettingsRowKey(key: "What drops down at the top", words: ["Notices", "All", "Only what matters", "Off", "Achievement unlocked"]),
+        ]),
         SettingsGroupKey(pane: .study, key: "When a slide's time is up", rows: [
             SettingsRowKey(key: "Sound"),
             SettingsRowKey(key: "Play sound"),

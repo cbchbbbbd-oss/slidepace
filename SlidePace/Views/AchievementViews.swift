@@ -68,7 +68,7 @@ struct AchievementOverlay: ViewModifier {
         // the castle and its like belong to the kingdom: they are won in silence and stand on the page of achievements
         let won = store.celebrations.filter { AppSettings.shared.realmNews || !$0.key.hasPrefix("home-") }
         store.celebrations.removeAll()
-        guard !won.isEmpty else { return }
+        guard !won.isEmpty, AppSettings.shared.notices == .all else { return }
         for a in won {
             let info = AchievementInfo.info(a.key)
             NoticeDesk.shared.say(Notice(mark: .art(info?.image ?? "medal"), label: a.key.hasPrefix(Quest.prefix) ? Lang.t("Challenge complete") : Lang.t("Achievement unlocked"), title: Lang.t(info?.title ?? a.key), text: Lang.t(info?.detail ?? ""),

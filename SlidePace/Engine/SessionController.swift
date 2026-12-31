@@ -948,7 +948,7 @@ final class SessionController: ObservableObject, Identifiable {
         if engine.isCountdown { scheduleBell() } else if inBackground { scheduleSlideReminder() }
         guard inBackground else { return }
         if settings.sessionCard && card.needsNotification { card.postQuietly(self) }
-        CallBack.set(self, limit: settings.callBackMinutes, sessions: store.sessions, now: time.now())
+        CallBack.set(self, limit: settings.notices == .none ? 0 : settings.callBackMinutes, sessions: store.sessions, now: time.now())
     }
 
     private func scheduleSlideReminder() {

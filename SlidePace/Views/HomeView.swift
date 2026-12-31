@@ -94,7 +94,8 @@ struct RootView: View {
             case .achievements: medals = true
             }
         }
-        .onChange(of: library != nil || realm.open) { _, v in NoticeDesk.shared.covered = v }
+        // what he wins while he studies waits until the page is closed: it neither disturbs him nor grows old unseen
+        .onChange(of: activeSession != nil || library != nil || realm.open, initial: true) { _, v in NoticeDesk.shared.covered = v }
         .sheet(isPresented: $medals) {
             NavigationStack { AchievementsScreen() }
                 .environmentObject(store)

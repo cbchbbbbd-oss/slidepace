@@ -3,6 +3,22 @@ import SwiftUI
 // What the app has to say for a moment, the same as on the laptop (windows/src/ui/toast.jsx). It falls from the edge as a small drop, opens into a pane of glass, and closes the same way.
 // More than one lie behind each other; a tap spreads them out. Pushed upwards, or tapped, one is gone.
 
+/// What he lets drop down.
+enum NoticeChoice: String, CaseIterable, Identifiable {
+    case all, few, none
+    var id: String { rawValue }
+    var title: String { [.all: Lang.t("All"), .few: Lang.t("Only what matters"), .none: Lang.t("Off")][self] ?? "" }
+    var foot: String {
+        switch self {
+        case .all: return Lang.t("What you win, what was saved, and the bell.")
+        case .few: return Lang.t("Only the bell and answers to what you press. What you win waits on its page.")
+        case .none: return Lang.t("Nothing drops down any more. The bell still rings, and what you win stands on its page.")
+        }
+    }
+    /// An answer to what he pressed is a small sign; everything else is told unasked.
+    func lets(_ n: Notice) -> Bool { self == .all || self == .few && n.slim && !n.won }
+}
+
 struct Notice: Identifiable, Equatable {
     enum Mark: Equatable {
         /// A picture of the app.
@@ -52,11 +68,14 @@ final class NoticeDesk: ObservableObject {
     var here: [Notice] { list.filter { !leaving.contains($0.id) } }
 
     func say(_ n: Notice) {
-        guard !LaunchOptions.isUnitTest else { return }
+        guard !LaunchOptions.isUnitTest, AppSettings.shared.notices.lets(n) else { return }
         list.append(n)
         if here.count > 6, let first = here.first { drop(first.id) }
         turn()
     }
+
+    /// He wants less of it: what is there and does not belong any more goes.
+    func sift(_ c: NoticeChoice) { for n in here where !c.lets(n) { drop(n.id) } }
 
     func drop(_ id: UUID) {
         guard list.contains(where: { $0.id == id }), !leaving.contains(id) else { return }

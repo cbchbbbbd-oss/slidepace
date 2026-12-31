@@ -120,6 +120,13 @@ export function Settings() {
     ]),
     study: build('While you study', [
       {
+        key: 'Notices',
+        foot: { all: t('What you win, what was saved, and the bell.'), few: t('Only the bell and answers to what you press. What you win waits on its page.'), none: t('Nothing drops down any more. The bell still rings, and what you win stands on its page.') }[S.notices],
+        rows: [
+          { key: 'What drops down at the top', words: ['Notices', 'All', 'Only what matters', 'Off', 'Achievement unlocked'], el: <Row key="notices" title={t('What drops down at the top')}><Seg items={[['all', t('All')], ['few', t('Only what matters')], ['none', t('Off')]]} value={S.notices} onPick={v => set('notices', v)} id="set-notices" /></Row> },
+        ],
+      },
+      {
         key: 'Sound',
         foot: t('On this laptop. Choose one to hear it.'),
         rows: [

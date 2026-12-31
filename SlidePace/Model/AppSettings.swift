@@ -65,6 +65,7 @@ final class AppSettings: ObservableObject {
         static let artStyle = "artStyle"
         static let scheduleOn = "scheduleOn"
         static let realmNews = "realmNews"
+        static let notices = "notices"
         static let revisionSpeed = "revisionSpeed"
         static let shelf = "shelfPlaces"
         static let streakKind = "streakKind"
@@ -87,7 +88,7 @@ final class AppSettings: ObservableObject {
         static let all = [sound, repeatSeconds, autoFloat, sessionCard, bellBreaksThrough, countdownMinutes, pomodoroOn, restMinutes, longRestEvery, longRestMinutes, thoughtsDone, rounds, roundsGoOn, ownWays, sheetKind, paceGoesPast, askAfterMinutes, callBackMinutes, ownReasons, ownerName, reviewOn, reviewHour, readBooks, weekStart, quickMode, keepAwake, webhookURL, webhookSecret, autoSend,
                           appearance, language, heatColor, dailyGoalHours, classDayHours, forestPush, forestAutoImport,
                           theme, plannedHours, plannedHoursDay, weeklyGoalHours, lessonHours, contentURL,
-                          worldOn, worldMotion, worldInSession, worldGrows, worldRests, artStyle, scheduleOn, realmNews, revisionSpeed, shelf,
+                          worldOn, worldMotion, worldInSession, worldGrows, worldRests, artStyle, scheduleOn, realmNews, notices, revisionSpeed, shelf,
                           streakKind, streakMinutes, streakSlides, streakRest, heatSpan, heatSubject, heatTint, heatPlace, heatFrom, heatTo, prayerOn, prayerEarly, foldSubjects, alarm, alarmVolume, calmSound, calmVolume,
                           studyLook, roadPick, roadNames, roadClock, roadCorner, longHours, longPick, longRest]
     }
@@ -188,6 +189,8 @@ final class AppSettings: ObservableObject {
     @Published var scheduleOn: Bool { didSet { defaults.set(scheduleOn, forKey: Key.scheduleOn) } }
     /// What happens in the kingdom is told outside of it as well. Off: only inside, so that nothing takes him away from studying.
     @Published var realmNews: Bool { didSet { defaults.set(realmNews, forKey: Key.realmNews) } }
+    /// What drops down at the top: everything, only what matters, or nothing. Each device has its own.
+    @Published var notices: NoticeChoice { didSet { defaults.set(notices.rawValue, forKey: Key.notices) } }
     /// 0 = your own measured speed.
     @Published var revisionSpeed: Double { didSet { defaults.set(revisionSpeed, forKey: Key.revisionSpeed) } }
     /// Optional https link to a content.json with extra achievements, challenges and quotes.
@@ -304,6 +307,7 @@ final class AppSettings: ObservableObject {
         artStyle = ArtStyle(rawValue: defaults.string(forKey: Key.artStyle) ?? "") ?? .automatic
         scheduleOn = defaults.object(forKey: Key.scheduleOn) as? Bool ?? true
         realmNews = defaults.bool(forKey: Key.realmNews)
+        notices = NoticeChoice(rawValue: defaults.string(forKey: Key.notices) ?? "") ?? .all
         revisionSpeed = defaults.object(forKey: Key.revisionSpeed) as? Double ?? 0
         weeklyGoalHours = defaults.object(forKey: Key.weeklyGoalHours) as? Int ?? 30
         contentURL = defaults.string(forKey: Key.contentURL) ?? ""

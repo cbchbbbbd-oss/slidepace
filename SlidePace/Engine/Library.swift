@@ -261,6 +261,7 @@ final class LibraryBell: ObservableObject {
         guard !LaunchOptions.isUnitTest, !LaunchOptions.isUITest else { return }
         let center = UNUserNotificationCenter.current(), on = MonthBook(containing: now)
         center.removePendingNotificationRequests(withIdentifiers: [on.previous, on, on.next].flatMap { b in [prefix + b.id] + (1...6).map { "\(prefix)\(b.id)/\($0)" } })
+        guard settings.notices == .all else { return }
         for r in rings(store: store, settings: settings, now: now) {
             let n = UNMutableNotificationContent()
             n.title = r.title

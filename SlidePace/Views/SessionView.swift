@@ -426,7 +426,8 @@ struct SessionScreen: View {
         let lit = road.isSky ? Set(store.travels.filter { $0.value.whole > 0 }.keys) : []
         let goal = RoadGoal(share: engine.way.share, live: live, told: !calm, dim: controller.rest != nil ? 0 : engine.isComplete ? 0.25 : live ? 0 : 1, near: engine.isComplete ? 0 : 1,
                             names: settings.roadNames, camp: controller.rest != nil || controller.ends && controller.pomodoro?.road != nil, still: settings.worldMotion == .calm, jumps: false, lit: lit)
-        return RoadScene(road: road, goal: goal)
+        let l = engine.road ?? [], next = road.isSky ? nil : l.firstIndex(of: road.id).flatMap { Roads.road(l[($0 + 1) % l.count]) }
+        return RoadScene(road: road, next: next.flatMap { $0.isSky ? nil : $0.pic }, goal: goal)
             .overlay {
                 if controller.rest != nil || controller.ends && controller.pomodoro?.road != nil, road.long != nil, road.painted { CampView(name: road.pic, air: road.air, still: settings.worldMotion == .calm).transition(.opacity) }
             }
