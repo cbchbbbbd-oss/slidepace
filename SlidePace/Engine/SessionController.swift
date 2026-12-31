@@ -252,6 +252,12 @@ final class SessionController: ObservableObject, Identifiable {
         saveLive()
     }
 
+    /// The study page opens: it gets its road, unless it has one or wants the round clock.
+    func setOff() {
+        guard engine.road == nil, banked == nil, settings.studyLook != .dial || pomodoro?.road != nil else { return }
+        pave()
+    }
+
     // MARK: The file that is on
 
     private func at(_ l: StudyLeg) -> Int? { parts.firstIndex { ($0.subject ?? l.subject) == l.subject && $0.name.caseInsensitiveCompare(l.file) == .orderedSame } }

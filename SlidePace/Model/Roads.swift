@@ -5,7 +5,6 @@ enum StudyLook: String, CaseIterable, Identifiable {
     case road, sky, dial
     var id: String { rawValue }
     var title: String { self == .road ? Lang.t("Journeys") : self == .sky ? Lang.t("Night sky") : Lang.t("The dial") }
-    var symbol: String { self == .road ? "safari" : self == .sky ? "moon.stars" : "clock" }
 }
 
 /// A place on the way, or a star: how far along it lies (0 to 1), and what it is called.

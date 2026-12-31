@@ -24,6 +24,8 @@ struct SessionScreen: View {
     @State private var next: Turn?
     @State private var parking = false
     @State private var splitting = false
+    /// The sheet "Where to?" is open.
+    @State private var choosing = false
     /// The row that marks a hard slide takes room from the clock, so it is there when he wants it.
     @AppStorage("hardRow") private var marking = false
     /// How the last finished file went, for a moment.
@@ -46,8 +48,9 @@ struct SessionScreen: View {
     private var theme: Theme { road == nil || daylight.isDark && !daylight.pixel ? daylight : .named("dark") }
     /// Something wants an answer, or the clock stands still: then nothing goes away.
     private var asks: Bool {
-        engine.isPaused || engine.isComplete || controller.rest != nil || controller.ends || controller.question != nil || engine.gap != nil
-            || confirmEnd || next != nil || parking || splitting || UIAccessibility.isVoiceOverRunning
+        let stands = engine.isPaused || engine.isComplete || controller.rest != nil || controller.ends
+        let open = confirmEnd || next != nil || parking || splitting || choosing
+        return stands || open || controller.question != nil || engine.gap != nil || UIAccessibility.isVoiceOverRunning
     }
     /// There is only the picture and the time.
     private var calm: Bool { road != nil && !asks && !near }
@@ -100,8 +103,7 @@ struct SessionScreen: View {
 
     var body: some View {
         page
-            .onAppear { setOff() }
-            .onChange(of: ObjectIdentifier(engine)) { _, _ in setOff() }
+            .onChange(of: ObjectIdentifier(engine), initial: true) { _, _ in controller.setOff() }
             .task(id: "\(touches) \(asks) \(road == nil)") {
                 guard road != nil else { return }
                 if !near { withAnimation(.easeInOut(duration: 0.4)) { near = true } }
@@ -109,14 +111,9 @@ struct SessionScreen: View {
                 try? await Task.sleep(for: .seconds(2.6))
                 if !Task.isCancelled { withAnimation(.easeInOut(duration: 0.7)) { near = false } }
             }
+            .sheet(isPresented: $choosing) { RoadSheet(controller: controller).modifier(PageSized()).environmentObject(store).appEnvironment(AppSettings.shared) }
             .statusBarHidden(calm)
             .persistentSystemOverlays(calm ? .hidden : .automatic)
-    }
-
-    /// The page gets its road, unless it wants the round clock.
-    private func setOff() {
-        guard engine.road == nil, controller.banked == nil, settings.studyLook != .dial || controller.pomodoro?.road != nil else { return }
-        controller.pave()
     }
 
     private func touched() { touches += 1 }
@@ -474,6 +471,7 @@ struct SessionScreen: View {
                     .accessibilityIdentifier("hardButton")
                 }
             }
+            if road != nil || !compact { roadButton("safari", "Where to?", id: "roadButton") { choosing = true } }
             if road != nil {
                 roadButton(settings.roadNames ? "mappin" : "mappin.slash", settings.roadNames ? "Hide the names of places" : "Show the names of places", id: "namesButton") { settings.roadNames.toggle() }
             }

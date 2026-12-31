@@ -101,7 +101,7 @@ private struct RoadBar: View {
             let room = max(0, Double(geo.size.width) - 4 * Double(l.count - 1))
             HStack(spacing: 4) {
                 ForEach(Array(l.enumerated()), id: \.offset) { _, p in
-                    let wide = room * (p.to - p.from) / max(0.001, all), done = min(1, max(0, (share - p.from) / (p.to - p.from)))
+                    let wide = CGFloat(room * (p.to - p.from) / max(0.001, all)), done = CGFloat(min(1, max(0, (share - p.from) / (p.to - p.from))))
                     Capsule().fill(.white.opacity(0.26)).frame(width: wide)
                         .overlay(alignment: .leading) { Capsule().fill(.white).frame(width: wide * done) }
                 }
