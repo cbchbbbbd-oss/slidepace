@@ -158,6 +158,14 @@ final class WidgetTests: XCTestCase {
 
     // MARK: Signed by somebody else
 
+    /// He can turn the notices off: then nothing drops down, and with "only what matters" just the answers to a tap.
+    func testTheNoticesObeyHisChoice() {
+        let won = Notice(mark: .art("trophy"), title: "A", won: true), ring = Notice(mark: .ring(from: 0.2, to: 0.6), title: "B"), answer = Notice(mark: .sign("checkmark", .green), title: "C")
+        XCTAssertEqual([won, ring, answer].map(NoticeChoice.all.lets), [true, true, true])
+        XCTAssertEqual([won, ring, answer].map(NoticeChoice.few.lets), [false, false, true])
+        XCTAssertEqual([won, ring, answer].map(NoticeChoice.none.lets), [false, false, false])
+    }
+
     func testTheGroupIsFoundInAProfile() {
         let plist = "<?xml version=\"1.0\"?><!DOCTYPE plist><plist version=\"1.0\"><dict><key>Entitlements</key><dict><key>com.apple.security.application-groups</key><array><string>group.a.slidepace</string><string>group.*</string></array></dict></dict></plist>"
         XCTAssertEqual(WidgetBridge.groups(inProfile: Data([0x30, 0x82]) + Data(plist.utf8) + Data([0, 1, 2])), ["group.a.slidepace"])
