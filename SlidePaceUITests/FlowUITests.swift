@@ -124,7 +124,7 @@ class SlidePaceUITestCase: XCTestCase {
     /// Closes a confirmation dialog without choosing: uses its Cancel button, or taps outside (iPad popovers have no Cancel).
     func dismissDialog(cancelTitle: String) {
         let cancel = app.buttons.matching(NSPredicate(format: "label == %@", cancelTitle)).allElementsBoundByIndex.last { $0.isHittable }
-        if let cancel { cancel.tap() } else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.03)).tap() }
+        if let cancel { cancel.tap() } else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.012, dy: 0.6)).tap() }   // not at the top: in landscape the row with the time takes the touch
         sleep(1)
     }
 
