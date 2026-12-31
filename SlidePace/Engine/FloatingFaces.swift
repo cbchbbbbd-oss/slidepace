@@ -144,7 +144,7 @@ extension FaceState {
         time = words.timeText
         subject = words.subjectName
         lecture = isRest ? Lang.f("Then: %@", stage.place) : stage.lesson
-        place = isRest ? "" : stage.place
+        place = isRest ? "" : stage.placeInWindow
         foot = words.statusText
         cover = Mini.cover([Art.subject(e.subject), Art.subject(e.subject.name)])
 

@@ -70,6 +70,7 @@ enum SettingsIndex {
         SettingsGroupKey(pane: .study, key: "Studying", rows: [
             SettingsRowKey(key: "Session on the Lock Screen"),
             SettingsRowKey(key: "Floating window when I leave the app"),
+            SettingsRowKey(key: "Floating window", words: ["Ring", "Flip clock", "Hourglass", "Candle", "Record player", "Moon", "Cherry tree", "Cassette"]),
             SettingsRowKey(key: "Keep the screen awake"),
             SettingsRowKey(key: "Kingdom news outside the game"),
         ]),

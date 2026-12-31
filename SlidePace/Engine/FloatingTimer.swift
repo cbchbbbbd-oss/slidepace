@@ -31,7 +31,7 @@ struct FrameState: Equatable {
     @MainActor init(_ stage: SessionStage, settings: AppSettings = .shared) {
         let e = stage.engine
         subjectName = stage.subject
-        slideText = stage.place
+        slideText = stage.placeInWindow
         // the time is up: what was reached stands there, in gold, and not a zero
         timeText = e.isComplete ? Fmt.clock(e.activeSeconds) : e.displayTime
         isOver = e.isOver

@@ -11,6 +11,8 @@ struct SessionStage {
     /// Rounds in all (0: until you stop).
     var rounds = 0
     var plan: Pomodoro? = nil
+    /// What he wants to get done, in his own words.
+    var intent = ""
 
     var subject: String { engine.subject.isGeneral ? Lang.t(Subject.generalName) : engine.subject.name }
     /// The files, or else how you study.
@@ -27,6 +29,11 @@ struct SessionStage {
         if engine.subject.isBook && engine.isStopwatch { return Lang.t("Reading") }
         if engine.aim != nil { return Lang.t("Until adhan") }
         return Lang.t(engine.isStopwatch ? "Stopwatch" : engine.expected != nil ? "My pace" : "Countdown")
+    }
+    /// The same for the floating window: his own words stand there in place of "Countdown" or "Stopwatch", as on the laptop.
+    var placeInWindow: String {
+        guard !intent.isEmpty, plan == nil, !engine.hasSlides, engine.expected == nil, engine.aim == nil, !engine.subject.isBook else { return place }
+        return intent
     }
     /// "Rings at 14:30", "Break at 14:30", "Until Asr · 14:26" (nil: no bell ahead).
     var ringLine: String? {

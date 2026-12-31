@@ -529,7 +529,7 @@ final class SessionController: ObservableObject, Identifiable {
     var restLeft: Double { rest.map { $0.over ? 0 : max(0, $0.endsAt.timeIntervalSince(time.now())) } ?? 0 }
     /// The round that is on, or the one that comes after this break.
     var nextOne: Int { rest == nil ? round : round + 1 }
-    var stage: SessionStage { SessionStage(engine: engine, rest: rest, restLeft: restLeft, round: round, rounds: pomodoro?.rounds ?? 0, plan: pomodoro) }
+    var stage: SessionStage { SessionStage(engine: engine, rest: rest, restLeft: restLeft, round: round, rounds: pomodoro?.rounds ?? 0, plan: pomodoro, intent: intent) }
 
     /// Writes a finished session down: one record for each subject that was studied in it.
     @discardableResult

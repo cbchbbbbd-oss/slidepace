@@ -343,6 +343,10 @@ struct SettingsView: View {
                 Toggle(isOn: $settings.autoFloat) { Label("Floating window when I leave the app", systemImage: "pip") }
                     .accessibilityIdentifier("autoFloatToggle")
             }
+            if shows("Floating window") {
+                NavigationLink { FloatingChoice() } label: { Label("Floating window", systemImage: "timer") }
+                    .accessibilityIdentifier("settingsFloatingFace")
+            }
             if shows("Keep the screen awake") {
                 Toggle(isOn: $settings.keepAwake) { Label("Keep the screen awake", systemImage: "sun.max") }
                     .accessibilityIdentifier("keepAwakeToggle")

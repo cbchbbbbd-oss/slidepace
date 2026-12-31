@@ -177,6 +177,17 @@ final class FloatingFaceTests: XCTestCase {
         XCTAssertEqual(Outline.path("M10 10h20v30H10Z").bounds, CGRect(x: 10, y: 10, width: 20, height: 30))
     }
 
+    /// What he wants to get done stands where "Countdown" would; slides and rounds are said before it.
+    func testHisOwnWordsStandInTheWindow() {
+        var open = SessionStage(engine: engine().0), slides = SessionStage(engine: engine(.slides).0)
+        XCTAssertEqual(FaceState(open, face: .candle).place, Lang.t("Countdown"))
+        open.intent = "Finish the liver"
+        slides.intent = "Finish the liver"
+        XCTAssertEqual(FaceState(open, face: .candle).place, "Finish the liver")
+        XCTAssertEqual(FrameState(open).slideText, "Finish the liver")
+        XCTAssertEqual(FaceState(slides, face: .candle).place, slides.place)
+    }
+
     // MARK: The choice
 
     func testWhatHeHadStaysUntilHeTakesAnother() {
