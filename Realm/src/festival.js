@@ -100,5 +100,5 @@ export const openLine = G => [`fs.open.${G.opens}`];
 export function sportLines(S, G, x) { const k = x.k !== 'race' ? x.k : !x.beast ? 'foot' : x.beast === 'horse2' ? 'horse' : x.beast; return [...(x.instead ? [['fs.instead', { who: x.instead }, { who: x.who }]] : []), [`fs.${k}.${x.place}.${ways(S, k, G.nr)}`, { who: x.who }, { town: x.town }]]; }
 export const endLine = (S, G) => [`fs.end.${G.firsts}.${ways(S, 'end', G.nr)}`];
 export const askLine = g => [`fs.${g.kind}.ask.${g.ask}`, { town: g.town }], giftLine = g => [`fs.${g.kind}.gift.${g.gift}`, { town: g.town }];
-/** What is said about a guest while he is here: something else after every hour of his stay. */
-export const stayLine = (S, I) => [`fs.${I.guest.kind}.stay.${Math.floor((STAY[I.guest.kind] * 60 - I.left) / 60 + 1e-6) % 3}`];
+/** What is said about a guest while he is here: something else after every hour, and he does not begin with the same thing as the last one of his kind. */
+export const stayLine = (S, I) => [`fs.${I.guest.kind}.stay.${(Math.floor((STAY[I.guest.kind] * 60 - I.left) / 60 + 1e-6) + Math.floor((I.guest.nr - 1) / 4)) % 3}`];
