@@ -90,6 +90,20 @@ final class RoadUITests: SlidePaceUITestCase {
         waitLabel("roundNow", equals: "2")
         waitLabel("roundsSaved", equals: "1")
         shot("long-second")
+        // on to the end: three more rounds, two more camps, and the page of the arrival over the last one
+        for n in ["2", "3"] {
+            waitLabel("resting", equals: "yes", timeout: 40)
+            waitLabel("roundsSaved", equals: n)
+            tap("restSkip")
+        }
+        wait("arrival", timeout: 60)
+        XCTAssertTrue(el("tripSum").exists)
+        shot("arrival")
+        tap("tripClose")
+        gone("arrival")
+        shot("arrival-picture")
+        tap("tripOpen")
+        wait("arrival")
     }
 
     func testInArabic() {

@@ -9,7 +9,7 @@ UI = "SlidePaceUITests/"
 FULL = [
     {"name": "app", "tests": "SlidePaceTests " + UI + "ScreenshotTests", "shots": True, "ipa": True, "traffic": ""},
     {"name": "flows", "tests": UI + "FlowUITests", "shots": False, "ipa": False, "traffic": "webhook"},
-    {"name": "plans", "tests": UI + "ScheduleUITests " + UI + "PlanUITests", "shots": False, "ipa": False, "traffic": ""},
+    {"name": "plans", "tests": UI + "ScheduleUITests " + UI + "PlanUITests " + UI + "RoadUITests", "shots": False, "ipa": False, "traffic": ""},
     {"name": "extras", "tests": UI + "FeatureUITests " + UI + "CountdownUITests " + UI + "RoundsUITests " + UI + "OutsideUITests", "shots": False, "ipa": False, "traffic": "forest"},
     {"name": "library", "tests": UI + "SittingUITests " + UI + "LibraryUITests " + UI + "StudyUITests", "shots": False, "ipa": False, "traffic": ""},
     {"name": "kingdom", "tests": UI + "RealmUITests", "shots": False, "ipa": False, "traffic": ""},

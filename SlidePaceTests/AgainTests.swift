@@ -62,19 +62,6 @@ final class AgainTests: XCTestCase {
         XCTAssertEqual(store.partOf("Oral Cavity", subjectID: pathology.id).again, true)
         XCTAssertEqual(store.partOf("Oral Cavity", subjectID: pathology.id).pages, 50)
 
-        // An unplanned file finished earlier and only partly revised also stays finished.
-        var looseFirst = StudySession(subjectID: pathology.id, subjectName: pathology.name, fileName: "",
-                                      startedAt: t0, endedAt: firstEnd, activeSeconds: 600, laps: [],
-                                      targetSeconds: 300, mode: .stopwatch)
-        looseFirst.fill(with: [StudyPart(name: "Handout", pages: 30, done: 30, finished: true),
-                               StudyPart(name: "Atlas", pages: 20, done: 10, finished: false)])
-        var looseRev = StudySession(subjectID: pathology.id, subjectName: pathology.name, fileName: "",
-                                    startedAt: revStart, endedAt: revEnd, activeSeconds: 90, laps: [],
-                                    targetSeconds: 300, mode: .stopwatch)
-        looseRev.fill(with: [StudyPart(name: "Handout", done: 10, finished: false, again: true)])
-        store.addSessions([looseFirst, looseRev])
-        XCTAssertTrue(store.fileMark("Handout", subjectID: pathology.id).done)
-
         // 2. The slides of the first time stand.
         XCTAssertEqual(store.pagesDone(of: "Oral Cavity", subjectID: pathology.id, first: true), 50)
         XCTAssertEqual(store.knownPages("Oral Cavity", subjectID: pathology.id), 50)
@@ -92,6 +79,19 @@ final class AgainTests: XCTestCase {
         XCTAssertLessThan(revForecast.perSlide, newForecast.perSlide * 0.65)
         XCTAssertEqual(store.revisionSpeed, 0.5, accuracy: 0.001)
         XCTAssertEqual(try XCTUnwrap(store.estimate(parts: [StudyPart(name: "Oral Cavity", pages: 50, again: true)], subjectID: pathology.id)), 750, accuracy: 0.001)
+
+        // An unplanned file finished earlier and only partly revised also stays finished.
+        var looseFirst = StudySession(subjectID: pathology.id, subjectName: pathology.name, fileName: "",
+                                      startedAt: t0, endedAt: firstEnd, activeSeconds: 600, laps: [],
+                                      targetSeconds: 300, mode: .stopwatch)
+        looseFirst.fill(with: [StudyPart(name: "Handout", pages: 30, done: 30, finished: true),
+                               StudyPart(name: "Atlas", pages: 20, done: 10, finished: false)])
+        var looseRev = StudySession(subjectID: pathology.id, subjectName: pathology.name, fileName: "",
+                                    startedAt: revStart, endedAt: revEnd, activeSeconds: 90, laps: [],
+                                    targetSeconds: 300, mode: .stopwatch)
+        looseRev.fill(with: [StudyPart(name: "Handout", done: 10, finished: false, again: true)])
+        store.addSessions([looseFirst, looseRev])
+        XCTAssertTrue(store.fileMark("Handout", subjectID: pathology.id).done)
 
         // Once three lectures are revised, learnedRevision measures his own revision ratio.
         for (i, name) in ["Stomach", "Liver"].enumerated() {

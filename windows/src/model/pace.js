@@ -20,16 +20,16 @@ export class PaceModel {
   /** Log-seconds a slide takes, and how much that varies from one sitting to the next. */
   pace(subject, file = '', ways = new Set(), fallback = 300) {
     const first = Math.log(Math.max(4, fallback)); if (!this.general.has(first)) this.general.set(first, mean(this.seen.map(s => [s.log, s.w]), first, 4)); const general = this.general.get(first);
-    const all = this.by.get(subject) ?? [], again = ways.has(AGAIN), here = again ? all : all.filter(s => !s.ways.has(AGAIN)); let mine = mean(here.map(s => [s.log, s.w]), general, 12);
+    const all = this.by.get(subject) ?? [], again = ways.has(AGAIN), here = all.filter(s => !s.ways.has(AGAIN)); /* what is new sets the pace; how much faster it goes the second time is measured against it */ let mine = mean(here.map(s => [s.log, s.w]), general, 12);
     // one odd evening must not bend everything: what lies far off counts as if it lay at the edge
     const held = (s, m) => Math.min(m + 1.1, Math.max(m - 1.1, s.log)), m0 = mine; mine = mean(here.map(s => [held(s, m0), s.w]), general, 12);
     const w = sum(here, s => s.w), m1 = mine, variance = here.reduce((n, s) => n + s.w * Math.pow(held(s, m1) - m1, 2), 0.32 * 0.32 * 25) / (w + 25);
     // each lecturer has slides of his own kind, in every committee
     const who = file ? this.teacher(subject, low(file)) : ''; if (who) { const m = mine; mine += mean(here.filter(s => s.who === who).map(s => [held(s, m) - m, s.w]), 0, 10); }
     // questions take longer than reading: how far this way of studying lies from the rest
-    if (ways.size) { const m = mine; mine += mean(here.filter(s => [...s.ways].some(x => ways.has(x))).map(s => [held(s, m) - m, s.w]), again ? Math.log(0.5) : 0, 30); }
-    // and what it already knows about this very file
-    if (file) { const m = mine, q = low(file); mine += mean(here.filter(s => s.file === q).map(s => [held(s, m) - m, s.w]), 0, 8); }
+    const plain = mine; if (ways.size) { const m = mine; mine += mean((again ? all.filter(s => s.ways.has(AGAIN)) : here.filter(s => [...s.ways].some(x => ways.has(x)))).map(s => [held(s, m) - m, s.w]), again ? Math.log(0.5) : 0, 30); }
+    // and what it already knows about this very file. A slow lecture is slow the second time too: its first reading is held against first readings, not against revisions
+    if (file) { const now = mine, q = low(file); mine += mean((again ? all : here).filter(s => s.file === q).map(s => { const m = again && !s.ways.has(AGAIN) ? plain : now; return [held(s, m) - m, s.w]; }), 0, 8); }
     return { log: mine, spread: Math.sqrt(variance * (1 + 14 / (w + 14))) };
   }
   /** How long these files will take. Files without a number of slides can't be foreseen. */

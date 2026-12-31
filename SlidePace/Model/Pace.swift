@@ -83,7 +83,8 @@ struct PaceModel {
         let start = Foundation.log(max(4, fallback))
         let general = mean(seen.map { ($0.log, weight($0)) }, prior: start, strength: 4)
         let all = seen.filter { $0.subject == subject }, again = ways.contains(StudySession.again)
-        let here = again ? all : all.filter { !$0.ways.contains(StudySession.again) }
+        // what is new sets the pace; how much faster it goes the second time is measured against it
+        let here = all.filter { !$0.ways.contains(StudySession.again) }
         var mine = mean(here.map { ($0.log, weight($0)) }, prior: general, strength: 12)
         // one odd evening must not bend everything: what lies far off counts as if it lay at the edge
         let edge = 1.1
@@ -98,14 +99,16 @@ struct PaceModel {
             mine += mean(theirs.map { (held($0, mine) - mine, weight($0)) }, prior: 0, strength: 10)
         }
         // questions take longer than reading: how far this way of studying lies from the rest
+        let plain = mine
         if !ways.isEmpty {
-            let same = here.filter { !$0.ways.isDisjoint(with: ways) }
+            let same = again ? all.filter { $0.ways.contains(StudySession.again) } : here.filter { !$0.ways.isDisjoint(with: ways) }
             mine += mean(same.map { (held($0, mine) - mine, weight($0)) }, prior: again ? Foundation.log(0.5) : 0, strength: 30)
         }
         // and what it already knows about this very file
         if !file.isEmpty {
-            let f = here.filter { $0.file == file.lowercased() }
-            mine += mean(f.map { (held($0, mine) - mine, weight($0)) }, prior: 0, strength: 8)
+            // a slow lecture is slow the second time too: its first reading is held against first readings, not against revisions
+            let f = (again ? all : here).filter { $0.file == file.lowercased() }
+            mine += mean(f.map { s -> (x: Double, w: Double) in let m = again && !s.ways.contains(StudySession.again) ? plain : mine; return (held(s, m) - m, weight(s)) }, prior: 0, strength: 8)
         }
         // knowing little makes the range wider
         return (mine, (variance * (1 + 14 / (w + 14))).squareRoot())

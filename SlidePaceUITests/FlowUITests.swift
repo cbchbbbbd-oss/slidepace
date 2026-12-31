@@ -739,6 +739,14 @@ final class FeatureUITests: SlidePaceUITestCase {
         waitLabel("themeValue", equals: "light")
         tap("theme-system")
         waitLabel("themeValue", equals: "system")
+        // the picture of the app: eight of them, and iPadOS says it when one is taken
+        wait("dress-sand")
+        XCTAssertTrue(el("dress-bronze").isSelected, "the one it came with")
+        shot("settings-app-icon")
+        tap("dress-ink")
+        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for a in [app!, board] where a.alerts.firstMatch.waitForExistence(timeout: 5) { a.alerts.firstMatch.buttons.firstMatch.tap(); break }
+        XCTAssertTrue(el("dress-ink").isSelected)
 
         tap("languagePicker")
         app.buttons["العربية"].tap()

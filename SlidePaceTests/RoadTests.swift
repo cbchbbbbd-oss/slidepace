@@ -33,7 +33,7 @@ final class RoadTests: XCTestCase {
         XCTAssertEqual(Roads.longs[0].stages.map(\.id), ["silk.1", "silk.2", "silk.3", "silk.4", "silk.5", "silk.6"])
         XCTAssertEqual(Roads.longs[0].stages.map(\.pic), ["silk1", "silk2", "silk3", "silk4", "silk5", "silk6"])
         XCTAssertEqual(Roads.longs[0].stages.map { Int($0.to.rounded()) }, [1067, 2133, 3200, 4267, 5333, 6400])
-        XCTAssertEqual(Roads.road("silk.2")?.camp?.en, "Mesa Spring")
+        XCTAssertEqual(Roads.road("silk.2")?.camp?.en, "Poplar Camp")
         for r in Roads.roads { XCTAssertNotNil(Roads.url(r.pic, "webp"), r.id); XCTAssertNotNil(Roads.url(r.pic + "-small", "webp"), r.id) }
     }
 
