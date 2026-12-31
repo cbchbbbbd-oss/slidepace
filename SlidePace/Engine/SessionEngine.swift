@@ -24,6 +24,9 @@ final class SessionEngine: ObservableObject {
     /// At zero the bell rings once and the clock goes on, counting what you need beyond it.
     var goesPast = false
 
+    /// The roads the light goes along on the study page, or the constellations it lights, in their order (nil: the round clock).
+    @Published var road: [String]?
+
     /// It runs until an hour of the day and not for a length: the call to prayer. A stop does not move it.
     private(set) var aim: PrayerAim?
     /// That hour has not come yet.
@@ -106,6 +109,7 @@ final class SessionEngine: ObservableObject {
         pauses = s.pauses ?? []
         if s.paused == true { pausedAt = s.pausedAt; pausedFor = s.pausedFor }
         aim = s.aim
+        road = s.road
         expected = s.expected.map(Double.init)
         goesPast = s.goesPast ?? false
         if goesPast && s.activeSeconds >= Double(s.targetSeconds) {
@@ -430,6 +434,7 @@ final class SessionEngine: ObservableObject {
         s.expectedSeconds = expected.map { Int($0) }
         // written down even when there was none: then it is known that you didn't stop
         s.pauses = pauses
+        s.road = Roads.travelled(road ?? [], way)
         return s
     }
 
@@ -438,7 +443,7 @@ final class SessionEngine: ObservableObject {
                      targetSeconds: Int(target), activeSeconds: activeSeconds, lapMarks: lapMarks, savedAt: time.now(),
                      mode: mode, pagesPlanned: pagesPlanned, committeeID: committeeID,
                      reachedTarget: reachedTarget.map { Int($0) }, paused: isPaused, method: StudyWay.text(ways), completedAt: completedAt,
-                     expected: expected.map { Int($0) }, goesPast: goesPast ? true : nil, pauses: pauses.isEmpty ? nil : pauses, pausedAt: pausedAt, pausedFor: pausedFor, aim: aim)
+                     expected: expected.map { Int($0) }, goesPast: goesPast ? true : nil, pauses: pauses.isEmpty ? nil : pauses, pausedAt: pausedAt, pausedFor: pausedFor, aim: aim, road: road)
     }
 
     // MARK: Private

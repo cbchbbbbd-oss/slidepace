@@ -198,6 +198,7 @@ struct SettingsView: View {
                 if shows("Rests when you don't touch the screen") { Toggle("Rests when you don't touch the screen", isOn: $settings.worldRests).accessibilityIdentifier("settingsWorldRests") }
                 if shows("Grows with today's hours") { Toggle("Grows with today's hours", isOn: $settings.worldGrows).accessibilityIdentifier("settingsWorldGrows") }
             }
+            if shows("The study page") { RoadRow() }
             if shows("See the worlds full screen") {
                 NavigationLink { WorldsScreen() } label: { Label("See the worlds full screen", systemImage: "sparkles") }.accessibilityIdentifier("settingsWorlds")
             }

@@ -12,6 +12,8 @@ struct Pomodoro: Codable, Equatable {
     /// Every so many rounds a longer break (nil: every break is the same).
     var longRest: Double? = nil
     var every: Int? = nil
+    /// A day on a long journey: which one (see Roads).
+    var road: String? = nil
 
     static let rests = [5, 10, 15, 20, 30]
     static let restRange = 1...60

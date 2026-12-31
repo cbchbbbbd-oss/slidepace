@@ -22,6 +22,11 @@ final class AppSettings: ObservableObject {
         static let roundsGoOn = "pomodoroGoesOn"
         static let ownWays = "ownStudyWays"
         static let sheetKind = "sheetKind"
+        static let studyLook = "studyLook"
+        static let roadPick = "roadPick"
+        static let roadNames = "roadNames"
+        static let longHours = "longHours"
+        static let longPick = "longPick"
         static let paceGoesPast = "paceGoesPast"
         static let askAfterMinutes = "askAfterMinutes"
         static let callBackMinutes = "callBackMinutes"
@@ -80,7 +85,8 @@ final class AppSettings: ObservableObject {
                           appearance, language, heatColor, dailyGoalHours, classDayHours, forestPush, forestAutoImport,
                           theme, plannedHours, plannedHoursDay, weeklyGoalHours, lessonHours, contentURL,
                           worldOn, worldMotion, worldInSession, worldGrows, worldRests, artStyle, scheduleOn, realmNews, revisionSpeed, shelf,
-                          streakKind, streakMinutes, streakSlides, streakRest, heatSpan, heatSubject, heatTint, heatPlace, heatFrom, heatTo, prayerOn, prayerEarly, foldSubjects, alarm, alarmVolume, calmSound, calmVolume]
+                          streakKind, streakMinutes, streakSlides, streakRest, heatSpan, heatSubject, heatTint, heatPlace, heatFrom, heatTo, prayerOn, prayerEarly, foldSubjects, alarm, alarmVolume, calmSound, calmVolume,
+                          studyLook, roadPick, roadNames, longHours, longPick]
     }
 
     private let defaults: UserDefaults
@@ -107,6 +113,13 @@ final class AppSettings: ObservableObject {
     @Published var roundsGoOn: Bool { didSet { defaults.set(roundsGoOn, forKey: Key.roundsGoOn) } }
     /// How the last session with a length was started: countdown, pomodoro or pace.
     @Published var sheetKind: StartKind { didSet { defaults.set(sheetKind.rawValue, forKey: Key.sheetKind) } }
+    /// The face of the study page, the road or constellation he picked (empty: somewhere new each time), and whether the names of the places stand there.
+    @Published var studyLook: StudyLook { didSet { defaults.set(studyLook.rawValue, forKey: Key.studyLook) } }
+    @Published var roadPick: String { didSet { defaults.set(roadPick, forKey: Key.roadPick) } }
+    @Published var roadNames: Bool { didSet { defaults.set(roadNames, forKey: Key.roadNames) } }
+    /// A day on a long journey: how many hours (0: until he stops), and which one.
+    @Published var longHours: Int { didSet { defaults.set(longHours, forKey: Key.longHours) } }
+    @Published var longPick: String { didSet { defaults.set(longPick, forKey: Key.longPick) } }
     /// By your own pace: the clock goes on after the bell.
     @Published var paceGoesPast: Bool { didSet { defaults.set(paceGoesPast, forKey: Key.paceGoesPast) } }
     /// Stops of at least this many minutes are asked about when you are back (0: never), and after this many you are called back (0: never).
@@ -201,7 +214,7 @@ final class AppSettings: ObservableObject {
     /// Nobody has ever chosen this here: it is as it came.
     func isUntouched(_ key: String) -> Bool { defaults.object(forKey: key) == nil }
     /// Settings that came with version 5.4.
-    static let later = [Key.classDayHours, Key.streakKind, Key.streakMinutes, Key.streakSlides, Key.streakRest, Key.longRestEvery, Key.longRestMinutes, Key.thoughtsDone, Key.heatSpan, Key.heatSubject, Key.heatTint, Key.heatPlace, Key.heatFrom, Key.heatTo, Key.prayerOn, Key.prayerEarly]
+    static let later = [Key.classDayHours, Key.studyLook, Key.roadPick, Key.roadNames, Key.longHours, Key.longPick, Key.streakKind, Key.streakMinutes, Key.streakSlides, Key.streakRest, Key.longRestEvery, Key.longRestMinutes, Key.thoughtsDone, Key.heatSpan, Key.heatSubject, Key.heatTint, Key.heatPlace, Key.heatFrom, Key.heatTo, Key.prayerOn, Key.prayerEarly]
     /// Hours to study this week (the weekly challenge).
     @Published var weeklyGoalHours: Int { didSet { defaults.set(weeklyGoalHours, forKey: Key.weeklyGoalHours) } }
     /// Hours a lesson / PDF takes before the app has learned your pace.
@@ -236,6 +249,12 @@ final class AppSettings: ObservableObject {
         rounds = Pomodoro.clampRounds(defaults.object(forKey: Key.rounds) as? Int ?? 4)
         roundsGoOn = defaults.object(forKey: Key.roundsGoOn) as? Bool ?? true
         sheetKind = defaults.string(forKey: Key.sheetKind).flatMap(StartKind.init(rawValue:)) ?? .countdown
+        // the tests written for the round clock find it, unless they ask for another face
+        studyLook = StudyLook(rawValue: defaults.string(forKey: Key.studyLook) ?? "") ?? (LaunchOptions.isUITest ? .dial : .road)
+        roadPick = defaults.string(forKey: Key.roadPick) ?? ""
+        roadNames = defaults.object(forKey: Key.roadNames) as? Bool ?? true
+        longHours = defaults.object(forKey: Key.longHours) as? Int ?? 5
+        longPick = defaults.string(forKey: Key.longPick) ?? "silk"
         paceGoesPast = defaults.object(forKey: Key.paceGoesPast) as? Bool ?? false
         askAfterMinutes = defaults.object(forKey: Key.askAfterMinutes) as? Int ?? 1
         callBackMinutes = defaults.object(forKey: Key.callBackMinutes) as? Int ?? 10

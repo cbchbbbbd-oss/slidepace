@@ -108,7 +108,12 @@ extension AppSettings {
          Key.longRestEvery: String(longRestEvery), Key.longRestMinutes: String(longRestMinutes), Key.thoughtsDone: thoughtsDone,
          Key.heatSpan: heatSpan.rawValue, Key.heatSubject: heatSubject, Key.heatTint: heatBySubject ? "subject" : "theme", Key.heatPlace: heatOutside ? "outside" : "inside", Key.heatFrom: heatFrom, Key.heatTo: heatTo,
          Key.prayerOn: prayerOn ? "1" : "0", Key.prayerEarly: String(prayerEarly), Key.alarm: alarm.rawValue, Key.alarmVolume: String(alarmVolume),
-         Key.calmSound: calmSound?.rawValue ?? "none", Key.calmVolume: String(calmVolume)]
+         Key.calmSound: calmSound?.rawValue ?? "none", Key.calmVolume: String(calmVolume)].merging(roadValues) { a, _ in a }
+    }
+
+    /// The study page.
+    private var roadValues: [String: String] {
+        [Key.studyLook: studyLook.rawValue, Key.roadPick: roadPick, Key.roadNames: roadNames ? "1" : "0", Key.longHours: String(longHours), Key.longPick: longPick]
     }
 
     private func applyLater(_ v: [String: String]) {
@@ -132,6 +137,11 @@ extension AppSettings {
         if let n = v[Key.alarmVolume].flatMap(Int.init), (5...100).contains(n) { alarmVolume = n }
         if let s = v[Key.calmSound] { calmSound = CalmNoise.Kind(rawValue: s) }
         if let n = v[Key.calmVolume].flatMap(Int.init), (5...100).contains(n) { calmVolume = n }
+        if let l = v[Key.studyLook].flatMap(StudyLook.init(rawValue:)) { studyLook = l }
+        if let s = v[Key.roadPick] { roadPick = s }
+        if let b = v[Key.roadNames] { roadNames = b == "1" }
+        if let n = v[Key.longHours].flatMap(Int.init), Roads.days.contains(n) { longHours = n }
+        if let s = v[Key.longPick] { longPick = s }
     }
 
     /// A list as text, always written the same way: without sorted keys the same list looks different every time, and the laptop would be told of a change that never was.

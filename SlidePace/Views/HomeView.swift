@@ -141,7 +141,7 @@ struct RootView: View {
         }
         .task {
             // a session that was running when the iPad closed the app opens again by itself
-            if activeSession == nil, let c = SessionController.takeWaiting(store: store, settings: settings) { activeSession = c }
+            if activeSession == nil, let c = SessionController.takeWaiting(store: store, settings: settings) { c.setOff(); activeSession = c }
             if activeSession == nil { SessionCardCenter.shared.end() }
             await NoticePermission.shared.look()
             WidgetSync.collect(store: store)
@@ -198,6 +198,7 @@ struct RootView: View {
         pendingReading = nil
         guard activeSession == nil else { return }
         activeSession = SessionController(reading: store.book(p.book.id) ?? p.book, from: p.page, countdown: p.minutes.map { LaunchOptions.countdownSeconds ?? $0 * 60 }, store: store, settings: settings)
+        activeSession?.setOff()
     }
 
     private func beginPendingSession() {
@@ -215,6 +216,7 @@ struct RootView: View {
         activeSession = SessionController(subject: s, fileName: p.file, mode: p.mode, pagesPlanned: p.pages, countdown: p.aim.map { max(1, Int($0.until.timeIntervalSinceNow)) } ?? p.minutes.map { LaunchOptions.countdownSeconds ?? $0 * 60 },
                                           parts: p.parts, ways: p.ways, pomodoro: plan, forecast: p.forecast, goesPast: p.forecast != nil && settings.paceGoesPast, aim: p.aim, store: store, settings: settings)
         activeSession?.intent = p.intent
+        activeSession?.setOff()
     }
 }
 
