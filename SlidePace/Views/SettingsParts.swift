@@ -49,7 +49,7 @@ enum SettingsIndex {
         SettingsGroupKey(pane: .look, key: "Appearance", rows: [
             SettingsRowKey(key: "Theme", words: ["World", "Dark", "Light"]),
             SettingsRowKey(key: "Icon style", words: ["Painted", "Pixel", "Automatic"]),
-            SettingsRowKey(key: "Language", words: ["English", "Arabic"]),
+            SettingsRowKey(key: "Language", words: ["English", "Arabic", "العربية"]),
         ]),
         SettingsGroupKey(pane: .look, key: "World", rows: [
             SettingsRowKey(key: "Living world"),

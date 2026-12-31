@@ -26,6 +26,7 @@ final class SettingsSearchTests: XCTestCase {
         XCTAssertEqual(SettingsIndex.hits("هدف اليوم"), ["Daily goal"])
         XCTAssertTrue(SettingsIndex.hits("فورست")!.contains("Plant a tree for every session"), "the name of the section finds its rows")
         XCTAssertTrue(SettingsIndex.hits("اللغة")!.contains("Language"))
+        XCTAssertTrue(SettingsIndex.hits("العربية")!.contains("Language"), "the language by the name it has in its own letters")
     }
 
     func testArabicIsFoundWithoutVowelSignsAndWithEitherAlif() {
