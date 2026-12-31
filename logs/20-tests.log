@@ -1,0 +1,64 @@
+Command line invocation:
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project SlidePace.xcodeproj -scheme SlidePace -destination id=4EBAB35A-BB1E-4A64-8549-F5FF6437467E -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:SlidePaceTests/WidgetTests" -test-timeouts-enabled YES -default-test-execution-time-allowance 2400 -maximum-test-execution-time-allowance 2700 -resultBundlePath /Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+Writing result bundle at path:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+2026-12-31 15:17:45.633483+0000 SlidePace[56619:142173] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-31 15:17:45.670250+0000 SlidePace[56619:142173] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-31 15:17:47.448491+0000 SlidePace[56619:142173] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-31 15:17:47.449858+0000 SlidePace[56619:142173] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-31 15:17:47.653007+0000 SlidePace[56619:142173] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-31 15:17:47.655347+0000 SlidePace[56619:142173] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-31 15:17:47.799895+0000 SlidePace[56619:142173] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-31 15:17:47.804028+0000 SlidePace[56619:142173] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-31 15:17:48.621890+0000 SlidePace[56619:142173] [SwiftUI] Invalid frame dimension (negative or non-finite).
+2026-12-31 15:17:48.623978+0000 SlidePace[56619:142173] [SwiftUI] Invalid frame dimension (negative or non-finite).
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+2026-12-31 15:17:49.797224+0000 SlidePace[56619:142173] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-31 15:17:49.797718+0000 SlidePace[56619:142173] Errors found! Invalidating cache...
+2026-12-31 15:17:50.778799+0000 SlidePace[56619:142173] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-31 15:17:50.779183+0000 SlidePace[56619:142173] Errors found! Invalidating cache...
+2026-12-31 15:17:50.850293+0000 SlidePace[56619:142173] [error] building pipeline primitive_color-faba5ca8feba4 took 1.054906 seconds
+Test Suite 'Selected tests' started at 2026-12-31 15:17:58.020.
+Test Suite 'SlidePaceTests.xctest' started at 2026-12-31 15:17:58.022.
+Test Suite 'WidgetTests' started at 2026-12-31 15:17:58.022.
+Test Case '-[SlidePaceTests.WidgetTests testANewDayBeginsWithNothing]' started.
+Test Case '-[SlidePaceTests.WidgetTests testANewDayBeginsWithNothing]' passed (0.577 seconds).
+Test Case '-[SlidePaceTests.WidgetTests testAnOldFileIsRead]' started.
+Test Case '-[SlidePaceTests.WidgetTests testAnOldFileIsRead]' passed (0.570 seconds).
+Test Case '-[SlidePaceTests.WidgetTests testARunningSessionIsHandedOver]' started.
+Test Case '-[SlidePaceTests.WidgetTests testARunningSessionIsHandedOver]' passed (0.415 seconds).
+Test Case '-[SlidePaceTests.WidgetTests testATouchBeginsAPomodoroOfAnHourAndAHalf]' started.
+2026-12-31 15:18:01.213439+0000 SlidePace[56619:142173] [plugin] AddInstanceForFactory: No factory registered for id <CFUUID 0x6000003502e0> F8BB1C28-BAE8-11D6-9C31-00039315CD46
+Test Case '-[SlidePaceTests.WidgetTests testATouchBeginsAPomodoroOfAnHourAndAHalf]' passed (2.585 seconds).
+Test Case '-[SlidePaceTests.WidgetTests testCupsAreCountedAtOnceAndWrittenDownOnce]' started.
+2026-12-31 15:18:02.975823+0000 SlidePace[56619:142173] [SwiftUI] Invalid frame dimension (negative or non-finite).
+Test Case '-[SlidePaceTests.WidgetTests testCupsAreCountedAtOnceAndWrittenDownOnce]' passed (7.695 seconds).
+Test Case '-[SlidePaceTests.WidgetTests testEveryKindBeginsWhatItSays]' started.
+Test Case '-[SlidePaceTests.WidgetTests testEveryKindBeginsWhatItSays]' passed (4.668 seconds).
+Test Case '-[SlidePaceTests.WidgetTests testEveryWidgetIsDrawnInBothLanguagesLightAndDark]' started.
+Test Case '-[SlidePaceTests.WidgetTests testEveryWidgetIsDrawnInBothLanguagesLightAndDark]' passed (17.903 seconds).
+Test Case '-[SlidePaceTests.WidgetTests testTheClockTurnsItsPagesByItself]' started.
+Test Case '-[SlidePaceTests.WidgetTests testTheClockTurnsItsPagesByItself]' passed (1.515 seconds).
+Test Case '-[SlidePaceTests.WidgetTests testTheGroupIsFoundInAProfile]' started.
+Test Case '-[SlidePaceTests.WidgetTests testTheGroupIsFoundInAProfile]' passed (0.383 seconds).
+Test Case '-[SlidePaceTests.WidgetTests testTheSnapshotCarriesTheDayAndIsStable]' started.
+/Users/runner/work/slidepace/slidepace/SlidePaceTests/WidgetTests.swift:84: error: -[SlidePaceTests.WidgetTests testTheSnapshotCarriesTheDayAndIsStable] : XCTAssertNil failed: "Running(title: "General study", place: "Round 1 of 4", colorHex: "#2994ED", mode: "countdown", paused: false, start: 2026-12-31 15:18:00 +0000, end: Optional(2026-12-31 16:48:00 +0000), stands: 0.0, next: 1200.0, goesPast: false)"
+Test Case '-[SlidePaceTests.WidgetTests testTheSnapshotCarriesTheDayAndIsStable]' failed (2.090 seconds).
+Test Suite 'WidgetTests' failed at 2026-12-31 15:18:36.503.
+	 Executed 10 tests, with 1 failure (0 unexpected) in 38.400 (38.480) seconds
+Test Suite 'SlidePaceTests.xctest' failed at 2026-12-31 15:18:36.505.
+	 Executed 10 tests, with 1 failure (0 unexpected) in 38.400 (38.483) seconds
+Test Suite 'Selected tests' failed at 2026-12-31 15:18:36.506.
+	 Executed 10 tests, with 1 failure (0 unexpected) in 38.400 (38.487) seconds
+2026-12-31 15:21:01.335 xcodebuild[52973:132883] [MT] IDETestOperationsObserverDebug: 279.537 elapsed -- Testing started completed.
+2026-12-31 15:21:01.336 xcodebuild[52973:132883] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 15:21:01.336 xcodebuild[52973:132883] [MT] IDETestOperationsObserverDebug: 279.537 sec, +279.537 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/slidepace/slidepace/out/Tests.xcresult
+
+** TEST EXECUTE FAILED **
+
+Testing started
