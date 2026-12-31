@@ -234,6 +234,24 @@ final class SessionController: ObservableObject, Identifiable {
         if !engine.isPaused, Date().timeIntervalSince(lastLiveSave) > 30 { saveLive() }
     }
 
+    // MARK: The road
+
+    /// The next sitting goes on to the next road.
+    private static func onward(_ l: [String]?) -> [String]? {
+        guard let l, let first = l.first else { return nil }
+        return Array(l.dropFirst()) + [first]
+    }
+
+    /// Which way the light goes: the painted roads or the sky, beginning with the one he picked. Without a word from him it is as the settings have it.
+    func pave(_ look: StudyLook? = nil, pick: String? = nil) {
+        if look != nil, pomodoro != nil { pomodoro?.road = pick.flatMap { Roads.long($0) == nil ? nil : $0 } }
+        let look = look ?? (pomodoro?.road == nil ? settings.studyLook : .road), pick = pick ?? pomodoro?.road ?? settings.roadPick
+        let way = look == .dial ? nil : store.ways(look, startedAt: engine.startedAt, pick: pick)
+        guard way != engine.road else { return }
+        engine.road = way
+        saveLive()
+    }
+
     // MARK: The file that is on
 
     private func at(_ l: StudyLeg) -> Int? { parts.firstIndex { ($0.subject ?? l.subject) == l.subject && $0.name.caseInsensitiveCompare(l.file) == .orderedSame } }
@@ -514,6 +532,7 @@ final class SessionController: ObservableObject, Identifiable {
         let next = parts.first { $0.id == on } ?? parts.first
         let subject = next?.subject.flatMap { store.subject($0) } ?? engine.subject
         let e = SessionEngine(subject: subject, fileName: next?.name ?? "", mode: .countdown, pagesPlanned: StudyPart.pages(parts), countdown: plan.focus, time: time, from: date)
+        e.road = plan.road.map { store.ways(.road, startedAt: date, pick: $0) } ?? Self.onward(engine.road)
         e.committeeID = engine.committeeID
         e.ways = engine.ways
         legs = [StudyLeg(subject: subject.id, subjectName: subject.name, file: next?.name ?? "", from: 0, startedAt: date)]
@@ -651,6 +670,7 @@ final class SessionController: ObservableObject, Identifiable {
         let subject = next?.subject.flatMap { store.subject($0) } ?? was.subject
         let e = SessionEngine(subject: subject, fileName: next?.name ?? "", mode: minutes == nil ? .stopwatch : .countdown, pagesPlanned: StudyPart.pages(parts),
                               countdown: minutes.map { Double(min(Countdown.range.upperBound, max(1, $0)) * 60) }, time: time)
+        e.road = Self.onward(was.road)
         e.committeeID = was.committeeID
         e.ways = was.ways
         legs = [StudyLeg(subject: subject.id, subjectName: subject.name, file: next?.name ?? "", from: 0, startedAt: e.startedAt)]

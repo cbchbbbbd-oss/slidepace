@@ -147,6 +147,8 @@ struct StudySession: Identifiable, Codable, Hashable {
     var sitting: Sitting? = nil
     /// Said about another record after that one was written down: its slides are the ones that came on top of it.
     var about: UUID? = nil
+    /// The roads he was on while he studied, and how much of each: "fjord:1,abyss:0.42" (see Roads).
+    var road: String? = nil
 
     /// The subject's name as shown on screen.
     var shownSubject: String { subjectID == Subject.generalID ? Lang.t(Subject.generalName) : subjectName }
@@ -176,7 +178,7 @@ struct StudySession: Identifiable, Codable, Hashable {
 
     enum CodingKeys: String, CodingKey {
         case id, subjectID, subjectName, fileName, startedAt, endedAt, activeSeconds, laps, targetSeconds
-        case mode, pagesPlanned, pagesDone, note, source, forestPlantID, withered, recovered, committeeID, method, parts, expectedSeconds, pauses, sitting, about
+        case mode, pagesPlanned, pagesDone, note, source, forestPlantID, withered, recovered, committeeID, method, parts, expectedSeconds, pauses, sitting, about, road
     }
 
     init(from d: Decoder) throws {
@@ -205,6 +207,7 @@ struct StudySession: Identifiable, Codable, Hashable {
         pauses = try c.decodeIfPresent([StudyPause].self, forKey: .pauses)
         sitting = try c.decodeIfPresent(Sitting.self, forKey: .sitting)
         about = try c.decodeIfPresent(UUID.self, forKey: .about)
+        road = try c.decodeIfPresent(String.self, forKey: .road)
     }
 
     func encode(to e: Encoder) throws {
@@ -232,6 +235,7 @@ struct StudySession: Identifiable, Codable, Hashable {
         try c.encodeIfPresent(pauses, forKey: .pauses)
         try c.encodeIfPresent(sitting, forKey: .sitting)
         try c.encodeIfPresent(about, forKey: .about)
+        try c.encodeIfPresent(road, forKey: .road)
     }
 }
 
@@ -286,6 +290,8 @@ struct LiveSnapshot: Codable, Equatable {
     var fromPage: Int? = nil
     /// The call to prayer it runs until.
     var aim: PrayerAim? = nil
+    /// The roads the light goes along, in their order.
+    var road: [String]? = nil
 
     func asSession() -> StudySession {
         let m = mode ?? .slides
