@@ -718,7 +718,7 @@ enum SkyPaint {
             var l = Path()
             l.move(to: a)
             l.addLine(to: b)
-            shine.stroke(l, with: .color(RoadInk(r: 180, g: 198, b: 240).color(0.1 + 0.16 * o.told)), style: StrokeStyle(lineWidth: 1.1 * u, lineCap: .round, dash: [1.5 * u, 7 * u]))
+            shine.stroke(l, with: .color(RoadInk(r: 180, g: 198, b: 240).color(0.1 + 0.16 * o.told)), style: StrokeStyle(lineWidth: 1.1 * u, lineCap: .round, dash: [CGFloat(1.5 * u), CGFloat(7 * u)]))
             guard x > 0 else { continue }
             tip = CGPoint(x: mix(a.x, b.x, x), y: mix(a.y, b.y, x))
             var t = Path()
