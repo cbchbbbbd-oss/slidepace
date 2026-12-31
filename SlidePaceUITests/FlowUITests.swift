@@ -366,8 +366,13 @@ final class FlowUITests: SlidePaceUITestCase {
         // Statistics
         tap("statsButton")
         wait("statsTotal")
-        for i in 0..<4 { app.segmentedControls.buttons.element(boundBy: i).tap() }
+        for i in 0..<5 { app.segmentedControls.buttons.element(boundBy: i).tap() }
         app.segmentedControls.buttons.element(boundBy: 0).tap()
+        // the day is named, and turns neither before the first session nor past today
+        wait("rangeName")
+        XCTAssertFalse(wait("rangeBefore").isEnabled, "nothing was studied before today")
+        XCTAssertFalse(wait("rangeAfter").isEnabled, "no leaf after today")
+        XCTAssertFalse(el("rangeNow").exists)
         tap("statsRow-Pathology")
         wait("fileRow-Lecture 3 - Inflammation")
         wait("calibrationHint")
@@ -405,6 +410,7 @@ final class FlowUITests: SlidePaceUITestCase {
         tap("saveSession")
         wait("subject-Pathology", timeout: 10)
         tap("statsButton")
+        app.segmentedControls.buttons.element(boundBy: 0).tap()   // the day: its sessions are counted
         waitLabel("statsSessions", equals: "2")
         goBack()
     }
@@ -422,6 +428,22 @@ final class FlowUITests: SlidePaceUITestCase {
         wait("subject-Biochemistry", timeout: 10)
 
         tap("settingsButton")
+        // the search finds a row by its words, in English and in Arabic, and shows only what it found
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 8))
+        search.tap()
+        search.typeText("loud")
+        wait("alarmVolume")
+        XCTAssertFalse(el("soundPicker").exists, "only the rows that were found")
+        search.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 4) + "هدف اليوم")
+        wait("goalStepper")
+        XCTAssertFalse(el("alarmVolume").exists)
+        search.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 9) + "zebra")
+        wait("settingsNothing")
+        search.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 5))
+        waitGone("settingsNothing")
+        // a section at the start takes you to its groups
+        tap("settingsPane-study")
         wait("soundPicker")
         waitLabel("pendingCount", equals: "1")
 

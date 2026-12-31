@@ -1,91 +1,189 @@
 import SwiftUI
 import Charts
 
+/// The numbers of a day, a week, a month or a committee, turned like the leaves of a calendar, as on the laptop.
 struct StatsView: View {
     @EnvironmentObject private var store: Store
-    @State private var range: StatsRange = .week
+    @Environment(\.horizontalSizeClass) private var width
+    @State private var kind: StatsKind = .week
+    @State private var k = 0
+    /// Days whose fold he turned the other way from how it starts (today open, the others shut).
+    @State private var flipped: Set<Date> = []
 
-    private var interval: DateInterval? { range.interval() }
-    private var sessions: [StudySession] { store.sessions(in: interval) }
+    private struct Page {
+        var range: DateInterval?
+        var committee: Committee?
+        var sessions: [StudySession]
+        var figures: StatsFigures
+        var against: [StatsAgainst]
+        var name: String
+        var back: Bool
+        var on: Bool
+    }
+
+    private func page(now: Date) -> Page {
+        let cal = AppCalendar.current
+        let order = kind == .committee ? StatsMath.inOrder(store.committees, sessions: store.sittings) : []
+        let at = StatsMath.committeeAt(order, current: store.currentCommitteeID, k: k)
+        let committee = at.map { order[$0] }
+        let range = StatsMath.leaf(kind, now: now, k: k, calendar: cal)
+        let l = StatsMath.sessions(store.sittings, kind: kind, range: range, committee: committee?.id)
+        let days = kind == .committee ? StatsMath.days(of: l, calendar: cal) : store.daySeconds(subjectID: nil, calendar: cal)
+        let figures = StatsMath.figures(l, days: days, range: range)
+        let first = store.sittings.map(\.startedAt).min() ?? now
+        let back = kind == .committee ? (at ?? 0) > 0 : kind != .all && (range.map { $0.start > first } ?? false)
+        let on = kind == .committee ? (at.map { $0 < order.count - 1 } ?? false) : kind != .all && k < 0
+        return Page(range: range, committee: committee, sessions: l, figures: figures,
+                    against: StatsMath.against(store.sittings, kind: kind, now: now, k: k, seconds: figures.seconds, calendar: cal),
+                    name: StatsMath.name(kind, range: range, committee: committee, first: first, calendar: cal), back: back, on: on)
+    }
 
     var body: some View {
-        List {
-            Section {
-                Picker("Range", selection: $range) {
-                    ForEach(StatsRange.allCases) { r in Text(r.title).tag(r) }
+        let p = page(now: Date())
+        Group {
+            if width == .regular {
+                HStack(alignment: .top, spacing: 0) {
+                    List { leafSections(p) }
+                    List { sideSections(p) }.frame(width: 380)
                 }
-                .pickerStyle(.segmented)
-                .accessibilityIdentifier("statsRange")
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
-            }
-
-            Section {
-                let total = sessions.reduce(0) { $0 + $1.activeSeconds }
-                let slides = sessions.reduce(0) { $0 + $1.slides }
-                let laps = sessions.reduce(0.0) { $0 + $1.laps.reduce(0, +) }
-                HStack(alignment: .top, spacing: 12) {
-                    Metric(title: "Study time", value: Fmt.duration(total), id: "statsTotal", big: true)
-                    Metric(title: "Sessions", value: Fmt.num(sessions.count), id: "statsSessions")
-                    Metric(title: "Slides", value: Fmt.num(slides), id: "statsSlides")
-                    Metric(title: "Per slide", value: slides > 0 ? Fmt.clock(laps / Double(slides)) : "–", id: "statsAvg")
-                }
-                .padding(.vertical, 6)
-            }
-
-            Section {
-                let stops = StopInsight(sessions: sessions)
-                NavigationLink { StopsScreen(range: range) } label: {
-                    HStack(spacing: 14) {
-                        ArtIcon(name: "hourglass", size: 36)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Where the time goes").font(.body.weight(.semibold))
-                            Text(stops.count == 0 ? Lang.t("No stops in this period.") : Lang.f("%@ stops, %@ for each hour studied", Fmt.num(stops.count), Fmt.duration(max(60, stops.perHour * 60)))).font(.subheadline).foregroundStyle(.secondary)
-                        }
-                        Spacer(minLength: 8)
-                        if stops.count > 0 { Text(Fmt.duration(max(60, stops.stopped))).font(.body.weight(.semibold).monospacedDigit()) }
-                    }
-                }
-                .accessibilityIdentifier("statsStops")
-            }
-
-            if let interval, range != .today, !sessions.isEmpty {
-                Section {
-                    DayChart(bars: store.dayBars(in: interval), interval: interval)
-                        .frame(height: 210)
-                        .padding(.vertical, 8)
-                } header: { Text("By day") }
-            }
-
-            Section {
-                let totals = store.totals(in: interval)
-                if totals.isEmpty {
-                    Text("Nothing studied in this period yet.").foregroundStyle(.secondary)
-                }
-                let maxSeconds = totals.first?.seconds ?? 1
-                ForEach(totals) { t in
-                    NavigationLink {
-                        SubjectStatsView(subjectID: t.id, fallbackName: t.name)
-                    } label: {
-                        SubjectBarRow(total: t, maxSeconds: maxSeconds)
-                    }
-                    .accessibilityIdentifier("statsRow-\(t.name)")
-                }
-            } header: { Text("By subject") }
-
-            if !sessions.isEmpty {
-                Section {
-                    ForEach(sessions.prefix(40)) { s in
-                        NavigationLink { SessionDetailView(sessionID: s.id) } label: {
-                            SessionRow(session: s, colorIndex: store.colorIndex(for: s.subjectID), noteCount: store.notes(for: s.id).count)
-                        }
-                    }
-                } header: { Text("Sessions") }
+            } else {
+                List { leafSections(p); sideSections(p) }
             }
         }
         .listStyle(.insetGrouped)
         .themedList()
         .navigationTitle(Text("Statistics"))
+        .onChange(of: kind) { _, _ in k = 0 }
+    }
+
+    @ViewBuilder private func leafSections(_ p: Page) -> some View {
+        Section {
+            Picker("Range", selection: $kind) {
+                ForEach(StatsKind.allCases) { r in Text(r.title).tag(r) }
+            }
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier("statsRange")
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
+        }
+
+        Section {
+            StatsTurn(name: p.name, turns: kind != .all, back: p.back, on: p.on, away: k != 0,
+                      move: { d in
+                          let can = d < 0 ? p.back : p.on
+                          if can { withAnimation(.snappy) { k += d } }
+                      },
+                      home: { withAnimation(.snappy) { k = 0 } })
+            let f = p.figures
+            HStack(alignment: .top, spacing: 12) {
+                Metric(title: "Study time", value: Fmt.duration(f.seconds), id: "statsTotal", big: true)
+                if kind == .day {
+                    Metric(title: "Sessions", value: Fmt.num(f.sessions), id: "statsSessions")
+                } else {
+                    Metric(title: LocalizedStringKey(Lang.f("On a day of study, %@ of them", Fmt.num(f.studyDays))),
+                           value: f.perStudyDay.map { Fmt.duration($0) } ?? "–", id: "statsPerDay")
+                }
+                Metric(title: "Slides", value: f.slides > 0 ? Fmt.num(f.slides) : "–", id: "statsSlides")
+                if kind == .day {
+                    Metric(title: "The longest session", value: f.sessions > 0 ? Fmt.duration(f.longest) : "–", id: "statsLongest")
+                } else {
+                    Metric(title: LocalizedStringKey(f.best.map { Lang.f("Best day, %@", Heat.formatter("dMMM").string(from: $0)) } ?? Lang.t("Best day")),
+                           value: f.best != nil ? Fmt.duration(f.bestSeconds) : "–", id: "statsBest")
+                }
+            }
+            .padding(.vertical, 6)
+            .contentTransition(.numericText())
+            .animation(.snappy, value: f)
+            if !p.against.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(Array(p.against.enumerated()), id: \.offset) { _, a in
+                        Label { Text(verbatim: a.text(kind)) } icon: {
+                            Image(systemName: a.difference >= 60 ? "arrow.up" : a.difference <= -60 ? "arrow.down" : "equal")
+                        }
+                    }
+                }
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("against")
+            }
+        } footer: {
+            if k == 0, !p.against.isEmpty { Text("Counted up to this hour in both.") }
+        }
+
+        if kind != .day, !p.sessions.isEmpty, let span = chartSpan(p) {
+            Section {
+                DayChart(bars: bars(p.sessions), interval: span)
+                    .frame(height: 210)
+                    .padding(.vertical, 8)
+            } header: { Text("Day by day") }
+        }
+
+        if !p.sessions.isEmpty {
+            Section {
+                let today = AppCalendar.current.startOfDay(for: Date())
+                ForEach(Array(StatsMath.byDay(p.sessions, calendar: AppCalendar.current).prefix(40))) { d in
+                    StatsDayFold(day: d.day, sessions: d.sessions, open: Binding(
+                        get: { (d.day == today || kind == .day) != flipped.contains(d.day) },
+                        set: { _ in if flipped.contains(d.day) { flipped.remove(d.day) } else { flipped.insert(d.day) } }))
+                }
+            } header: { Text("Sessions") }
+        }
+    }
+
+    @ViewBuilder private func sideSections(_ p: Page) -> some View {
+        Section {
+            let totals = StatsMath.totals(p.sessions, name: { store.displayName($0.subjectID, fallback: $0.subjectName) }, colorIndex: { store.colorIndex(for: $0) })
+            if totals.isEmpty {
+                Text("Nothing studied in this period yet.").foregroundStyle(.secondary)
+            }
+            let maxSeconds = totals.first?.seconds ?? 1
+            ForEach(totals) { t in
+                NavigationLink {
+                    SubjectStatsView(subjectID: t.id, fallbackName: t.name)
+                } label: {
+                    SubjectBarRow(total: t, maxSeconds: maxSeconds)
+                }
+                .accessibilityIdentifier("statsRow-\(t.name)")
+            }
+        } header: { Text("By subject") }
+
+        Section {
+            let stops = StopInsight(sessions: p.sessions)
+            NavigationLink { StopsScreen(range: kind.stopsRange) } label: {
+                HStack(spacing: 14) {
+                    ArtIcon(name: "hourglass", size: 36)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Where the time goes").font(.body.weight(.semibold))
+                        Text(stops.count == 0 ? Lang.t("No stops in this period.") : Lang.f("%@ stops, %@ for each hour studied", Fmt.num(stops.count), Fmt.duration(max(60, stops.perHour * 60)))).font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 8)
+                    if stops.count > 0 { Text(Fmt.duration(max(60, stops.stopped))).font(.body.weight(.semibold).monospacedDigit()) }
+                }
+            }
+            .accessibilityIdentifier("statsStops")
+        }
+    }
+
+    /// The days the chart covers: the leaf itself, or a committee from its first day to its last.
+    private func chartSpan(_ p: Page) -> DateInterval? {
+        if let r = p.range { return r }
+        let cal = AppCalendar.current
+        guard let a = p.sessions.map(\.startedAt).min(), let b = p.sessions.map(\.startedAt).max(),
+              let end = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: b)) else { return nil }
+        return DateInterval(start: cal.startOfDay(for: a), end: end)
+    }
+
+    /// The minutes of each subject on each day, from the sessions of the leaf alone.
+    private func bars(_ l: [StudySession]) -> [DayBar] {
+        let cal = AppCalendar.current
+        var map: [Date: [UUID: Double]] = [:]
+        for s in l { map[cal.startOfDay(for: s.startedAt), default: [:]][s.subjectID, default: 0] += s.activeSeconds / 60 }
+        let names = Dictionary(l.map { ($0.subjectID, $0.subjectName) }, uniquingKeysWith: { a, _ in a })
+        return map.flatMap { day, subjects in
+            subjects.map { id, minutes in DayBar(day: day, subject: store.displayName(id, fallback: names[id] ?? "?"), colorIndex: store.colorIndex(for: id), minutes: minutes) }
+        }
+        .sorted { ($0.day, $0.subject) < ($1.day, $1.subject) }
     }
 }
 
