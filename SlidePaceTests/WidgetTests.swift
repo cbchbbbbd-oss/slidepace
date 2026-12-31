@@ -81,7 +81,8 @@ final class WidgetTests: XCTestCase {
         XCTAssertNotNil(s.journey)
         XCTAssertNotNil(ArtFiles.road(try XCTUnwrap(s.journey).picture))
         XCTAssertEqual(WidgetMoment(data: s).examIn, 12)
-        XCTAssertNil(s.running)
+        // the test before touched a widget: then the app around the tests really studies
+        XCTAssertEqual(s.running == nil, SessionController.current == nil)
         // the same day again writes nothing
         let file = WidgetBridge.snapshotURL(in: dir)
         WidgetSync.publish(store: store, settings: settings, dir: dir)

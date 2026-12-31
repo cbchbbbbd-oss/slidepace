@@ -143,7 +143,7 @@ extension BeginKind {
     func large(_ m: WidgetMoment, minutes: Int) -> String {
         switch self {
         case .pomodoro, .countdown: return m.clock(minutes)
-        case .lecture: return m.lecture?.name ?? m.t("Nothing is waiting")
+        case .lecture: return m.lecture.map { $0.name.replacingOccurrences(of: #"\.(pdf|pptx?|key)$"#, with: "", options: [.regularExpression, .caseInsensitive]) } ?? m.t("Nothing is waiting")
         case .prayer: return m.call.map { m.hour($0.at) } ?? "–"
         case .journey: return m.data?.journey.map { m.f("Stage %@ of %@", "\($0.stage)", "\($0.of)") } ?? m.t("Start")
         case .stopwatch: return "0:00"
@@ -204,7 +204,8 @@ private struct GlassTile: View {
             }
             .opacity(0.9)
             Spacer(minLength: 1)
-            Text(verbatim: large).font(.big(17)).lineLimit(1).minimumScaleFactor(0.55)
+            // a number is large; a name is read, on two lines when it is long
+            Text(verbatim: large).font(.big(large.count > 11 ? 12.5 : 17)).lineLimit(large.count > 11 ? 2 : 1).minimumScaleFactor(0.8)
         }
         .foregroundStyle(.white)
         .padding(.horizontal, 10).padding(.vertical, 8)
