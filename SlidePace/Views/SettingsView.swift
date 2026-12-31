@@ -27,34 +27,25 @@ struct SettingsView: View {
     @State private var backupFile: URL? = nil
     @State private var restoreMessage: String? = nil
     @State private var addingReason = false
+    @State private var query = ""
+    @State private var hits: Set<String>? = nil
+    @State private var pane: SettingsPane = .look
+    @Environment(\.horizontalSizeClass) private var width
+
+    private func shows(_ row: String) -> Bool { hits?.contains(row) ?? true }
+    private func shows(group: String) -> Bool { SettingsIndex.shows(group: group, hits: hits) }
 
     var body: some View {
-        Form {
-            Group {
-            appearanceSection
-            worldSection
-            planningSection
-            heatmapSection
-            soundSection
-            studyingSection
-            stopsSection
-            booksSection
-            oneTapSection
-            googleDriveSection
-            driveSection
-            contentSection
-            forestSection
-            sanadSection
-            dataSection
-            if !store.archivedSubjects.isEmpty { archivedSection }
-            Section {
-                NavigationLink { CreditsScreen() } label: { Label("Pictures and thanks", systemImage: "photo.artframe") }.accessibilityIdentifier("credits")
-                LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "2.0")
+        ScrollViewReader { proxy in
+            HStack(alignment: .top, spacing: 0) {
+                if width == .regular && hits == nil {
+                    SettingsSidebar(selected: pane) { p in go(p, proxy) }.frame(width: 250)
+                }
+                form(proxy)
             }
-            }
-            .themedRows()
         }
-        .scrollContentBackground(.hidden)
+        .searchable(text: $query, prompt: Text("Search"))
+        .onChange(of: query) { _, q in hits = SettingsIndex.hits(q) }
         .background(WorldBackdrop(style: .live))
         .navigationTitle(Text("Settings"))
         // on the whole form: hung on a section it opened and closed again
@@ -110,46 +101,105 @@ struct SettingsView: View {
         .onChange(of: store.sessions.count) { _, _ in refreshFiles() }
     }
 
+    private func go(_ p: SettingsPane, _ proxy: ScrollViewProxy) {
+        pane = p
+        withAnimation(.snappy) { proxy.scrollTo(p, anchor: .top) }
+    }
+
+    /// Every group, one section after the other; while searching only the rows it found.
+    private func form(_ proxy: ScrollViewProxy) -> some View {
+        Form {
+            Group {
+                if width != .regular && hits == nil {
+                    Section { ForEach(SettingsPane.allCases) { p in SettingsPaneLink(pane: p) { go(p, proxy) } } }
+                }
+                if hits?.isEmpty == true {
+                    Text("No matching settings. Try another word.").foregroundStyle(.secondary).accessibilityIdentifier("settingsNothing")
+                }
+                if shows(group: "Appearance") { appearanceSection.id(SettingsPane.look) }
+                if shows(group: "World") { worldSection }
+                if shows(group: "Heatmap") { heatmapSection }
+                if shows(group: "When a slide's time is up") { soundSection.id(SettingsPane.study) }
+                if shows(group: "Studying") { studyingSection }
+                if shows(group: "The bell") { bellSection }
+                if shows(group: "Stops") { stopsSection }
+                if shows(group: "Your goals") { goalsSection.id(SettingsPane.goals) }
+                if shows(group: "Plan and challenges") { planningSection }
+                if shows(group: "Library") { booksSection.id(SettingsPane.library) }
+                if shows(group: "Backup to Google Drive") { googleDriveSection.id(SettingsPane.laptop) }
+                if shows(group: "Forest") { forestSection.id(SettingsPane.forest) }
+                if shows(group: "One tap = next slide, from any app") { oneTapSection.id(SettingsPane.iPad) }
+                if shows(group: "Backup folder (iCloud Drive or a drive)") { driveSection }
+                if shows(group: "New achievements and challenges") { contentSection }
+                if shows(group: "Sanad") { sanadSection }
+                if shows(group: "Your data") { dataSection }
+                if !store.archivedSubjects.isEmpty && shows(group: "Archived subjects") { archivedSection }
+                if shows(group: "About") {
+                    Section {
+                        NavigationLink { CreditsScreen() } label: { Label("Pictures and thanks", systemImage: "photo.artframe") }.accessibilityIdentifier("credits")
+                        LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "2.0")
+                    } header: { Text("About") }
+                }
+            }
+            .themedRows()
+        }
+        .scrollContentBackground(.hidden)
+    }
+
+    /// The first group of a section names the section too, except while searching.
+    private func head(_ p: SettingsPane, _ title: LocalizedStringKey) -> SettingsHead { SettingsHead(pane: hits == nil ? p : nil, title: title) }
+
     // MARK: Sections
 
     private var appearanceSection: some View {
         Section {
-            VStack(alignment: .leading, spacing: 10) {
-                Label("Theme", systemImage: "paintpalette").font(.subheadline.weight(.semibold))
-                ShelfPicker(shelf: Binding(get: { shelf ?? settings.theme.group }, set: { shelf = $0 }))
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 14, alignment: .top)], spacing: 16) {
-                    if (shelf ?? settings.theme.group) == .mine { AddWorldTile { settings.themeID = $0 } }
-                    ForEach(Theme.all.filter { $0.group == shelf ?? settings.theme.group }) { t in ThemeSwatch(theme: t, selected: settings.themeID == t.id) { settings.themeID = t.id } }
+            if shows("Theme") {
+                VStack(alignment: .leading, spacing: 10) {
+                    Label("Theme", systemImage: "paintpalette").font(.subheadline.weight(.semibold))
+                    ShelfPicker(shelf: Binding(get: { shelf ?? settings.theme.group }, set: { shelf = $0 }))
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 14, alignment: .top)], spacing: 16) {
+                        if (shelf ?? settings.theme.group) == .mine { AddWorldTile { settings.themeID = $0 } }
+                        ForEach(Theme.all.filter { $0.group == shelf ?? settings.theme.group }) { t in ThemeSwatch(theme: t, selected: settings.themeID == t.id) { settings.themeID = t.id } }
+                    }
                 }
+                .padding(.vertical, 6)
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("themePicker")
             }
-            .padding(.vertical, 6)
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("themePicker")
-            VStack(alignment: .leading, spacing: 12) {
-                Label("Icon style", systemImage: "paintbrush").font(.subheadline.weight(.semibold))
-                ArtStylePicker(style: $settings.artStyle)
-                Text("One choice for every icon in the app, the achievements and the widgets too. Automatic: pixel in the pixel worlds, painted in all the others.").font(.caption).foregroundStyle(.secondary)
+            if shows("Icon style") {
+                VStack(alignment: .leading, spacing: 12) {
+                    Label("Icon style", systemImage: "paintbrush").font(.subheadline.weight(.semibold))
+                    ArtStylePicker(style: $settings.artStyle)
+                }
+                .padding(.vertical, 6)
             }
-            .padding(.vertical, 6)
-            Picker(selection: $settings.language) {
-                Text(verbatim: "English").tag("en")
-                Text(verbatim: "العربية").tag("ar")
-            } label: { Label("Language", systemImage: "globe") }
-            .accessibilityIdentifier("languagePicker")
-        } header: { Text("Appearance") }
+            if shows("Language") {
+                Picker(selection: $settings.language) {
+                    Text(verbatim: "English").tag("en")
+                    Text(verbatim: "العربية").tag("ar")
+                } label: { Label("Language", systemImage: "globe") }
+                .accessibilityIdentifier("languagePicker")
+            }
+        } header: { head(.look, "Appearance") } footer: {
+            Text("One choice for every icon in the app, the achievements and the widgets too. Automatic: pixel in the pixel worlds, painted in all the others.")
+        }
     }
 
     private var worldSection: some View {
         Section {
-            Toggle("Living world", isOn: $settings.worldOn).accessibilityIdentifier("settingsWorld")
+            if shows("Living world") { Toggle("Living world", isOn: $settings.worldOn).accessibilityIdentifier("settingsWorld") }
             if settings.worldOn {
-                Picker("Movement", selection: $settings.worldMotion) { ForEach(WorldMotion.allCases) { Text($0.title).tag($0) } }
-                    .accessibilityIdentifier("settingsWorldMotion")
-                Toggle("While studying too", isOn: $settings.worldInSession).accessibilityIdentifier("settingsWorldSession")
-                Toggle("Rests when you don't touch the screen", isOn: $settings.worldRests).accessibilityIdentifier("settingsWorldRests")
-                Toggle("Grows with today's hours", isOn: $settings.worldGrows).accessibilityIdentifier("settingsWorldGrows")
+                if shows("Movement") {
+                    Picker("Movement", selection: $settings.worldMotion) { ForEach(WorldMotion.allCases) { Text($0.title).tag($0) } }
+                        .accessibilityIdentifier("settingsWorldMotion")
+                }
+                if shows("While studying too") { Toggle("While studying too", isOn: $settings.worldInSession).accessibilityIdentifier("settingsWorldSession") }
+                if shows("Rests when you don't touch the screen") { Toggle("Rests when you don't touch the screen", isOn: $settings.worldRests).accessibilityIdentifier("settingsWorldRests") }
+                if shows("Grows with today's hours") { Toggle("Grows with today's hours", isOn: $settings.worldGrows).accessibilityIdentifier("settingsWorldGrows") }
             }
-            NavigationLink { WorldsScreen() } label: { Label("See the worlds full screen", systemImage: "sparkles") }.accessibilityIdentifier("settingsWorlds")
+            if shows("See the worlds full screen") {
+                NavigationLink { WorldsScreen() } label: { Label("See the worlds full screen", systemImage: "sparkles") }.accessibilityIdentifier("settingsWorlds")
+            }
         } header: { Text("World") } footer: {
             Text("Every theme has its own world. The closer you get to today's goal, the more awake it becomes: brighter, and with more in the air. To save the battery it glides to a halt after 25 seconds without a touch while you study (90 on the other screens) and moves again when you touch it. It stays still in Low Power Mode, when the iPad is hot, and when Reduce Motion is on.")
         }
@@ -157,30 +207,52 @@ struct SettingsView: View {
 
     private var planningSection: some View {
         Section {
-            Stepper(value: $settings.weeklyGoalHours, in: 1...100) {
-                LabeledContent("Weekly goal") {
-                    Text(Fmt.duration(Double(settings.weeklyGoalHours) * 3600)).monospacedDigit().accessibilityIdentifier("weeklyGoalValue")
+            if shows("A lesson / PDF takes") {
+                Stepper(value: $settings.defaultLessonHours, in: 0.5...12, step: 0.5) {
+                    LabeledContent("A lesson / PDF takes") {
+                        Text(Fmt.duration(settings.defaultLessonHours * 3600)).monospacedDigit().accessibilityIdentifier("lessonHoursValue")
+                    }
                 }
+                .accessibilityIdentifier("lessonHoursStepper")
             }
-            .accessibilityIdentifier("settingsWeeklyGoal")
-            Stepper(value: $settings.defaultLessonHours, in: 0.5...12, step: 0.5) {
-                LabeledContent("A lesson / PDF takes") {
-                    Text(Fmt.duration(settings.defaultLessonHours * 3600)).monospacedDigit().accessibilityIdentifier("lessonHoursValue")
+            if shows("The week begins on") {
+                Picker("The week begins on", selection: $settings.weekStart) {
+                    Text(verbatim: Heat.weekday(2)).tag(2); Text(verbatim: Heat.weekday(1)).tag(1); Text(verbatim: Heat.weekday(7)).tag(7); Text("As on the iPad").tag(0)
                 }
+                .accessibilityIdentifier("settingsWeekStart")
             }
-            .accessibilityIdentifier("lessonHoursStepper")
-            Picker("The week begins on", selection: $settings.weekStart) {
-                Text(verbatim: Heat.weekday(2)).tag(2); Text(verbatim: Heat.weekday(1)).tag(1); Text(verbatim: Heat.weekday(7)).tag(7); Text("As on the iPad").tag(0)
+            if shows("Each day's lectures on the home screen") {
+                Toggle("Each day's lectures on the home screen", isOn: $settings.scheduleOn).accessibilityIdentifier("settingsSchedule")
             }
-            .accessibilityIdentifier("settingsWeekStart")
-            Toggle("Each day's lectures on the home screen", isOn: $settings.scheduleOn).accessibilityIdentifier("settingsSchedule")
-            NavigationLink { PlanScreen() } label: { Label("Committees and lessons", systemImage: "graduationcap") }
-                .accessibilityIdentifier("settingsPlan")
+            if shows("Committees and lessons") {
+                NavigationLink { PlanScreen() } label: { Label("Committees and lessons", systemImage: "graduationcap") }
+                    .accessibilityIdentifier("settingsPlan")
+            }
         } header: {
             Text("Plan and challenges")
         } footer: {
             Text("Until the app knows your pace, a lesson is guessed at this length. After you finish a few, it uses your real times.")
         }
+    }
+
+    /// How much a day and a week are meant to hold.
+    private var goalsSection: some View {
+        Section {
+            if shows("Daily goal") {
+                Stepper(value: $settings.dailyGoalHours, in: 1...14) {
+                    LabeledContent("Daily goal") { Text(Fmt.duration(settings.dailyGoalSeconds)).monospacedDigit().accessibilityIdentifier("goalValue") }
+                }
+                .accessibilityIdentifier("goalStepper")
+            }
+            if shows("Weekly goal") {
+                Stepper(value: $settings.weeklyGoalHours, in: 1...100) {
+                    LabeledContent("Weekly goal") {
+                        Text(Fmt.duration(Double(settings.weeklyGoalHours) * 3600)).monospacedDigit().accessibilityIdentifier("weeklyGoalValue")
+                    }
+                }
+                .accessibilityIdentifier("settingsWeeklyGoal")
+            }
+        } header: { head(.goals, "Your goals") }
     }
 
     private var heatmapSection: some View {
@@ -206,10 +278,6 @@ struct SettingsView: View {
                     RoundedRectangle(cornerRadius: 4).fill(Heat.color(l, base: settings.heatColor)).frame(height: 18)
                 }
             }
-            Stepper(value: $settings.dailyGoalHours, in: 1...14) {
-                LabeledContent("Daily goal") { Text(Fmt.duration(settings.dailyGoalSeconds)).monospacedDigit().accessibilityIdentifier("goalValue") }
-            }
-            .accessibilityIdentifier("goalStepper")
         } header: {
             Text("Heatmap")
         } footer: {
@@ -219,33 +287,39 @@ struct SettingsView: View {
 
     private var soundSection: some View {
         Section {
-            Picker(selection: $settings.sound) {
-                ForEach(SoundOption.allCases) { o in Text(o.title).tag(o) }
-            } label: {
-                Label("Sound", systemImage: "bell")
+            if shows("Sound") {
+                Picker(selection: $settings.sound) {
+                    ForEach(SoundOption.allCases) { o in Text(o.title).tag(o) }
+                } label: {
+                    Label("Sound", systemImage: "bell")
+                }
+                .accessibilityIdentifier("soundPicker")
+                .onChange(of: settings.sound) { _, new in sound.play(new) }
             }
-            .accessibilityIdentifier("soundPicker")
-            .onChange(of: settings.sound) { _, new in sound.play(new) }
 
-            Button {
-                sound.play(settings.sound)
-            } label: {
-                Label("Play sound", systemImage: "play.circle")
+            if shows("Play sound") {
+                Button {
+                    sound.play(settings.sound)
+                } label: {
+                    Label("Play sound", systemImage: "play.circle")
+                }
+                .disabled(settings.sound == .none)
+                .accessibilityIdentifier("previewSound")
             }
-            .disabled(settings.sound == .none)
-            .accessibilityIdentifier("previewSound")
 
-            Picker(selection: $settings.repeatSeconds) {
-                Text("Once").tag(0)
-                Text("Every 30 seconds").tag(30)
-                Text("Every minute").tag(60)
-                Text("Every 2 minutes").tag(120)
-            } label: {
-                Label("Remind me", systemImage: "repeat")
+            if shows("Remind me") {
+                Picker(selection: $settings.repeatSeconds) {
+                    Text("Once").tag(0)
+                    Text("Every 30 seconds").tag(30)
+                    Text("Every minute").tag(60)
+                    Text("Every 2 minutes").tag(120)
+                } label: {
+                    Label("Remind me", systemImage: "repeat")
+                }
+                .accessibilityIdentifier("repeatPicker")
             }
-            .accessibilityIdentifier("repeatPicker")
         } header: {
-            Text("When a slide's time is up")
+            head(.study, "When a slide's time is up")
         } footer: {
             Text("You can also mute a single session from the speaker button on the timer screen.")
         }
@@ -261,77 +335,103 @@ struct SettingsView: View {
 
     private var studyingSection: some View {
         Section {
-            Toggle(isOn: $settings.sessionCard) {
-                SwitchLabel(title: "Session on the Lock Screen", symbol: "lock.ipad", detail: cardLine)
+            if shows("Session on the Lock Screen") {
+                Toggle(isOn: $settings.sessionCard) { Label("Session on the Lock Screen", systemImage: "lock.ipad") }
+                    .accessibilityIdentifier("sessionCardToggle")
             }
-            .accessibilityIdentifier("sessionCardToggle")
-            Toggle(isOn: $settings.autoFloat) {
-                SwitchLabel(title: "Floating window when I leave the app", symbol: "pip",
-                            detail: settings.autoFloat ? Lang.t("On: a small window stays over other apps. It uses more battery.") : Lang.t("Off: nothing follows you. The timer keeps running."))
+            if shows("Floating window when I leave the app") {
+                Toggle(isOn: $settings.autoFloat) { Label("Floating window when I leave the app", systemImage: "pip") }
+                    .accessibilityIdentifier("autoFloatToggle")
             }
-            .accessibilityIdentifier("autoFloatToggle")
-            if BellAlarm.isPossible {
-                Toggle(isOn: $settings.bellBreaksThrough) {
-                    SwitchLabel(title: "Bell rings like an alarm", symbol: "alarm", detail: Lang.t("The end of a countdown is heard in silent mode and Focus too."))
-                }
-                .accessibilityIdentifier("bellAlarmToggle")
-                .onChange(of: settings.bellBreaksThrough) { _, on in if on { Task { await BellAlarm.ask() } } }
+            if shows("Keep the screen awake") {
+                Toggle(isOn: $settings.keepAwake) { Label("Keep the screen awake", systemImage: "sun.max") }
+                    .accessibilityIdentifier("keepAwakeToggle")
             }
-            NoticesOffRow()
-            Picker(selection: $settings.alarm) {
-                ForEach(AlarmTune.allCases) { t in Text(t.title).tag(t) }
-            } label: {
-                Label("When the time is up", systemImage: "music.note")
+            if shows("Kingdom news outside the game") {
+                Toggle(isOn: $settings.realmNews) { Label("Kingdom news outside the game", systemImage: "crown") }
+                    .accessibilityIdentifier("realmNewsToggle")
             }
-            .accessibilityIdentifier("alarmPicker")
-            .onChange(of: settings.alarm) { _, t in sound.ring(t) }
-            HStack(spacing: 14) {
-                Label("How loud", systemImage: "speaker.wave.2")
-                Slider(value: Binding(get: { Double(settings.alarmVolume) }, set: { settings.alarmVolume = Int($0) }), in: 10...100, step: 5) { Text("How loud") } onEditingChanged: { on in if !on { sound.ring() } }
-                    .accessibilityIdentifier("alarmVolume")
-            }
-            Button { sound.ring() } label: { Label("Listen", systemImage: "bell.and.waves.left.and.right") }
-                .accessibilityIdentifier("previewBell")
-            Toggle(isOn: $settings.keepAwake) {
-                Label("Keep the screen awake", systemImage: "sun.max")
-            }
-            .accessibilityIdentifier("keepAwakeToggle")
-            Toggle(isOn: $settings.realmNews) {
-                SwitchLabel(title: "Kingdom news outside the game", symbol: "crown", detail: Lang.t("Off: you hear of it only inside the kingdom."))
-            }
-            .accessibilityIdentifier("realmNewsToggle")
         } header: {
             Text("Studying")
         } footer: {
-            Text("Swipe down from the top of the screen while you study: the card shows the time left, the slides done and today's hours, with buttons for the next slide and pause. You can still float the timer once by hand with the button next to the speaker.")
+            Text(verbatim: [cardLine,
+                            settings.autoFloat ? Lang.t("On: a small window stays over other apps. It uses more battery.") : Lang.t("Off: nothing follows you. The timer keeps running."),
+                            Lang.t("Swipe down from the top of the screen while you study: the card shows the time left, the slides done and today's hours, with buttons for the next slide and pause. You can still float the timer once by hand with the button next to the speaker."),
+                            settings.realmNews ? nil : Lang.t("Off: you hear of it only inside the kingdom.")].compactMap { $0 }.joined(separator: " "))
+        }
+    }
+
+    /// The bell at the end of a countdown.
+    private var bellSection: some View {
+        Section {
+            if shows("Bell rings like an alarm") {
+                if BellAlarm.isPossible {
+                    Toggle(isOn: $settings.bellBreaksThrough) { Label("Bell rings like an alarm", systemImage: "alarm") }
+                        .accessibilityIdentifier("bellAlarmToggle")
+                        .onChange(of: settings.bellBreaksThrough) { _, on in if on { Task { await BellAlarm.ask() } } }
+                }
+                NoticesOffRow()
+            }
+            if shows("When the time is up") {
+                Picker(selection: $settings.alarm) {
+                    ForEach(AlarmTune.allCases) { t in Text(t.title).tag(t) }
+                } label: {
+                    Label("When the time is up", systemImage: "music.note")
+                }
+                .accessibilityIdentifier("alarmPicker")
+                .onChange(of: settings.alarm) { _, t in sound.ring(t) }
+            }
+            if shows("How loud") {
+                HStack(spacing: 14) {
+                    Label("How loud", systemImage: "speaker.wave.2")
+                    Slider(value: Binding(get: { Double(settings.alarmVolume) }, set: { settings.alarmVolume = Int($0) }), in: 10...100, step: 5) { Text("How loud") } onEditingChanged: { on in if !on { sound.ring() } }
+                        .accessibilityIdentifier("alarmVolume")
+                }
+            }
+            if shows("Listen") {
+                Button { sound.ring() } label: { Label("Listen", systemImage: "bell.and.waves.left.and.right") }
+                    .accessibilityIdentifier("previewBell")
+            }
+        } header: {
+            Text("The bell")
+        } footer: {
+            if BellAlarm.isPossible { Text("The end of a countdown is heard in silent mode and Focus too.") }
         }
     }
 
     /// Every stop is counted. What it was for is asked, if you like.
     private var stopsSection: some View {
         Section {
-            Picker(selection: $settings.askAfterMinutes) {
-                ForEach([1, 3, 5, 10], id: \.self) { n in Text(Lang.f("Stops of %@ or more", Fmt.duration(Double(n) * 60))).tag(n) }
-                Text("Never").tag(0)
-            } label: { Label("Ask me what it was", systemImage: "questionmark.bubble") }
-            .accessibilityIdentifier("askAfter")
-            Picker(selection: $settings.callBackMinutes) {
-                ForEach([5, 10, 15, 20, 30, 45], id: \.self) { n in Text(Lang.f("After %@", Fmt.duration(Double(n) * 60))).tag(n) }
-                Text("Never").tag(0)
-            } label: { Label("Call me back", systemImage: "bell.and.waves.left.and.right") }
-            .accessibilityIdentifier("callBack")
-            ForEach(settings.ownReasons) { r in
-                HStack(spacing: 12) {
-                    Image(systemName: r.symbol).foregroundStyle(r.lost ? StopTint.lost : StopTint.needed).frame(width: 26)
-                    Text(verbatim: r.name)
-                    Spacer()
-                    Text(r.lost ? "Lost time" : "Needed time").font(.subheadline).foregroundStyle(.secondary)
-                    Button { settings.ownReasons.removeAll { $0.id == r.id } } label: { Image(systemName: "xmark").font(.footnote.weight(.bold)).foregroundStyle(.secondary).frame(width: 30, height: 30).contentShape(Rectangle()) }
-                        .buttonStyle(.borderless).accessibilityLabel(Text(Lang.f("Remove %@", r.name))).accessibilityIdentifier("reasonRemove-\(r.name)")
-                }
+            if shows("Ask me what it was") {
+                Picker(selection: $settings.askAfterMinutes) {
+                    ForEach([1, 3, 5, 10], id: \.self) { n in Text(Lang.f("Stops of %@ or more", Fmt.duration(Double(n) * 60))).tag(n) }
+                    Text("Never").tag(0)
+                } label: { Label("Ask me what it was", systemImage: "questionmark.bubble") }
+                .accessibilityIdentifier("askAfter")
             }
-            Button { addingReason = true } label: { Label("Add your own reason", systemImage: "plus") }.accessibilityIdentifier("reasonNew")
-            NavigationLink { StopsScreen() } label: { Label("Where the time goes", systemImage: "hourglass") }.accessibilityIdentifier("settingsStops")
+            if shows("Call me back") {
+                Picker(selection: $settings.callBackMinutes) {
+                    ForEach([5, 10, 15, 20, 30, 45], id: \.self) { n in Text(Lang.f("After %@", Fmt.duration(Double(n) * 60))).tag(n) }
+                    Text("Never").tag(0)
+                } label: { Label("Call me back", systemImage: "bell.and.waves.left.and.right") }
+                .accessibilityIdentifier("callBack")
+            }
+            if shows("Add your own reason") {
+                ForEach(settings.ownReasons) { r in
+                    HStack(spacing: 12) {
+                        Image(systemName: r.symbol).foregroundStyle(r.lost ? StopTint.lost : StopTint.needed).frame(width: 26)
+                        Text(verbatim: r.name)
+                        Spacer()
+                        Text(r.lost ? "Lost time" : "Needed time").font(.subheadline).foregroundStyle(.secondary)
+                        Button { settings.ownReasons.removeAll { $0.id == r.id } } label: { Image(systemName: "xmark").font(.footnote.weight(.bold)).foregroundStyle(.secondary).frame(width: 30, height: 30).contentShape(Rectangle()) }
+                            .buttonStyle(.borderless).accessibilityLabel(Text(Lang.f("Remove %@", r.name))).accessibilityIdentifier("reasonRemove-\(r.name)")
+                    }
+                }
+                Button { addingReason = true } label: { Label("Add your own reason", systemImage: "plus") }.accessibilityIdentifier("reasonNew")
+            }
+            if shows("Where the time goes") {
+                NavigationLink { StopsScreen() } label: { Label("Where the time goes", systemImage: "hourglass") }.accessibilityIdentifier("settingsStops")
+            }
         } header: { Text("Stops") } footer: {
             Text("When you pause, the stop is counted on its own: how long, when, and what for if you say it. It is never part of your study time. If a stop gets long, you are called back.")
         }
@@ -340,19 +440,30 @@ struct SettingsView: View {
     /// The library: a book for every month.
     private var booksSection: some View {
         Section {
-            Button { LibraryBell.shared.open = "" } label: { Label("Open the library", systemImage: "books.vertical") }.accessibilityIdentifier("settingsLibrary")
-            Toggle(isOn: $settings.reviewOn) { SwitchLabel(title: "Tell me when a chapter is written", symbol: "book.closed", detail: Lang.t("Every Monday for the week that ended, and on the first when a book is finished.")) }
-                .accessibilityIdentifier("reviewToggle")
-            if settings.reviewOn {
-                Picker(selection: $settings.reviewHour) { ForEach(6...22, id: \.self) { h in Text(verbatim: "\(h):00").tag(h) } } label: { Label("At", systemImage: "clock") }.accessibilityIdentifier("reviewHour")
+            if shows("Open the library") {
+                Button { LibraryBell.shared.open = "" } label: { Label("Open the library", systemImage: "books.vertical") }.accessibilityIdentifier("settingsLibrary")
             }
-            HStack(spacing: 12) {
-                Label("Your name", systemImage: "signature")
-                Spacer(minLength: 12)
-                TextField("As it should stand in your books", text: $settings.ownerName).multilineTextAlignment(.trailing).submitLabel(.done).accessibilityIdentifier("ownerName")
+            if shows("Tell me when a chapter is written") {
+                Toggle(isOn: $settings.reviewOn) { Label("Tell me when a chapter is written", systemImage: "book.closed") }
+                    .accessibilityIdentifier("reviewToggle")
+                if settings.reviewOn {
+                    Picker(selection: $settings.reviewHour) { ForEach(6...22, id: \.self) { h in Text(verbatim: "\(h):00").tag(h) } } label: { Label("At", systemImage: "clock") }.accessibilityIdentifier("reviewHour")
+                }
             }
-            NavigationLink { CoversScreen() } label: { Label("Covers", systemImage: "book.closed.fill") }.accessibilityIdentifier("settingsCovers")
-        } header: { Text("Library") } footer: { Text("Every month is a book and every week a chapter in it. The first one is December 2026.") }
+            if shows("Your name") {
+                HStack(spacing: 12) {
+                    Label("Your name", systemImage: "signature")
+                    Spacer(minLength: 12)
+                    TextField("As it should stand in your books", text: $settings.ownerName).multilineTextAlignment(.trailing).submitLabel(.done).accessibilityIdentifier("ownerName")
+                }
+            }
+            if shows("Covers") {
+                NavigationLink { CoversScreen() } label: { Label("Covers", systemImage: "book.closed.fill") }.accessibilityIdentifier("settingsCovers")
+            }
+        } header: { head(.library, "Library") } footer: {
+            Text(verbatim: [Lang.t("Every month is a book and every week a chapter in it. The first one is December 2026."),
+                            Lang.t("Every Monday for the week that ended, and on the first when a book is finished.")].joined(separator: " "))
+        }
     }
 
     private var driveSection: some View {
@@ -409,7 +520,7 @@ struct SettingsView: View {
             Button { openURL(URL(string: "shortcuts://")!) } label: { Label("Open Shortcuts", systemImage: "square.2.layers.3d") }
                 .accessibilityIdentifier("openShortcutsSlide")
         } header: {
-            Text("One tap = next slide, from any app")
+            head(.iPad, "One tap = next slide, from any app")
         } footer: {
             Text("The AssistiveTouch button stays on the screen over every app. One tap counts the slide straight away, even while you read in another app. You can also say “Hey Siri, next slide in SlidePace”.")
         }
@@ -417,33 +528,41 @@ struct SettingsView: View {
 
     private var googleDriveSection: some View {
         Section {
-            TextField("Relay link (ends with /exec)", text: $relayURL)
-                .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
-                .accessibilityIdentifier("relayURLField")
-            SecureField(relay.hasToken ? Lang.t("Token saved, type to replace it") : Lang.t("Token"), text: $relayToken)
-                .textInputAutocapitalization(.never).autocorrectionDisabled()
-                .accessibilityIdentifier("relayTokenField")
-            Button {
-                relay.configure(url: relayURL, token: relayToken)
-                relayToken = ""
-                Task { await relay.test() }
-            } label: { Label("Save and test", systemImage: "checkmark.shield") }
-            .disabled(relayURL.trimmed.isEmpty || (relayToken.trimmed.isEmpty && !relay.hasToken))
-            .accessibilityIdentifier("relaySaveTest")
-            LabeledContent("Last saved to Drive") {
-                Text(relay.lastSaved.map { Heat.formatter("dMMMjm").string(from: $0) } ?? Lang.t("Never"))
-                    .accessibilityIdentifier("relayLastSaved")
+            if shows("Save and test") {
+                TextField("Relay link (ends with /exec)", text: $relayURL)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
+                    .accessibilityIdentifier("relayURLField")
+                SecureField(relay.hasToken ? Lang.t("Token saved, type to replace it") : Lang.t("Token"), text: $relayToken)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    .accessibilityIdentifier("relayTokenField")
+                Button {
+                    relay.configure(url: relayURL, token: relayToken)
+                    relayToken = ""
+                    Task { await relay.test() }
+                } label: { Label("Save and test", systemImage: "checkmark.shield") }
+                .disabled(relayURL.trimmed.isEmpty || (relayToken.trimmed.isEmpty && !relay.hasToken))
+                .accessibilityIdentifier("relaySaveTest")
             }
-            Button {
-                Task { await relay.send(store: store, settings: settings, force: true) }
-            } label: { Label("Save to Google Drive now", systemImage: "icloud.and.arrow.up") }
-            .disabled(!relay.isConfigured || relay.isBusy)
-            .accessibilityIdentifier("relaySendNow")
-            Button {
-                Task { _ = await relay.restore(store: store, settings: settings) }
-            } label: { Label("Restore from Google Drive", systemImage: "arrow.down.doc") }
-            .disabled(!relay.isConfigured || relay.isBusy)
-            .accessibilityIdentifier("relayRestore")
+            if shows("Last saved to Drive") {
+                LabeledContent("Last saved to Drive") {
+                    Text(relay.lastSaved.map { Heat.formatter("dMMMjm").string(from: $0) } ?? Lang.t("Never"))
+                        .accessibilityIdentifier("relayLastSaved")
+                }
+            }
+            if shows("Save to Google Drive now") {
+                Button {
+                    Task { await relay.send(store: store, settings: settings, force: true) }
+                } label: { Label("Save to Google Drive now", systemImage: "icloud.and.arrow.up") }
+                .disabled(!relay.isConfigured || relay.isBusy)
+                .accessibilityIdentifier("relaySendNow")
+            }
+            if shows("Restore from Google Drive") {
+                Button {
+                    Task { _ = await relay.restore(store: store, settings: settings) }
+                } label: { Label("Restore from Google Drive", systemImage: "arrow.down.doc") }
+                .disabled(!relay.isConfigured || relay.isBusy)
+                .accessibilityIdentifier("relayRestore")
+            }
             if relay.isBusy { ProgressView() }
             if let s = relay.status {
                 Text(s).font(.footnote).foregroundStyle(Palette.under).accessibilityIdentifier("relayStatus")
@@ -451,23 +570,25 @@ struct SettingsView: View {
             if let e = relay.error {
                 Text(e).font(.footnote).foregroundStyle(Palette.over).accessibilityIdentifier("relayError")
             }
-            if relay.isConfigured {
+            if relay.isConfigured && shows("Connect a laptop") {
                 Button { linkingLaptop = true } label: { Label("Connect a laptop", systemImage: "laptopcomputer") }
                     .accessibilityIdentifier("relayLaptop")
                 Button(role: .destructive) { relay.forget(); relayURL = "" } label: { Label("Remove link and token", systemImage: "xmark.circle") }
                     .accessibilityIdentifier("relayForget")
             }
-            if let backupFile {
-                ShareLink(item: backupFile) { Label("Share a backup file", systemImage: "square.and.arrow.up") }
-                    .accessibilityIdentifier("shareBackupNow")
-            }
-            Button { pickingBackup = true } label: { Label("Restore from a file", systemImage: "doc") }
-                .accessibilityIdentifier("restoreFromDrive")
-            if let restoreMessage {
-                Text(restoreMessage).font(.footnote).foregroundStyle(Palette.under)
+            if shows("Restore from a file") {
+                if let backupFile {
+                    ShareLink(item: backupFile) { Label("Share a backup file", systemImage: "square.and.arrow.up") }
+                        .accessibilityIdentifier("shareBackupNow")
+                }
+                Button { pickingBackup = true } label: { Label("Restore from a file", systemImage: "doc") }
+                    .accessibilityIdentifier("restoreFromDrive")
+                if let restoreMessage {
+                    Text(restoreMessage).font(.footnote).foregroundStyle(Palette.under)
+                }
             }
         } header: {
-            Text("Backup to Google Drive")
+            head(.laptop, "Backup to Google Drive")
         } footer: {
             Text("Uses the Drive Relay script in your own Google account. SlidePace saves SlidePace-backup.json and SlidePace-log.csv in Google Drive › SlidePace after every session and whenever you leave the app, plus one dated copy a day in SlidePace › history. Your own covers and backgrounds go along, except films of more than 6 MB. After reinstalling: paste the link and token again, then Restore from Google Drive. The token stays in this iPad's Keychain and is never put in the backup.")
         }
@@ -507,57 +628,67 @@ struct SettingsView: View {
     private var forestSection: some View {
         Section {
             if forest.isConnected {
-                LabeledContent {
-                    Text(forest.email?.isEmpty == false ? forest.email! : Lang.t("Connected")).accessibilityIdentifier("forestAccount")
-                } label: {
-                    Label("Forest", systemImage: "tree")
+                if shows("Sign in with my Forest account") {
+                    LabeledContent {
+                        Text(forest.email?.isEmpty == false ? forest.email! : Lang.t("Connected")).accessibilityIdentifier("forestAccount")
+                    } label: {
+                        Label("Forest", systemImage: "tree")
+                    }
                 }
-                Toggle("Plant a tree for every session", isOn: $settings.forestPush)
-                    .accessibilityIdentifier("forestPushToggle")
-                Toggle("Bring in new Forest sessions", isOn: $settings.forestAutoImport)
-                    .accessibilityIdentifier("forestImportToggle")
-                Button {
-                    Task { await forest.syncAll(store: store, settings: settings) }
-                } label: { Label("Sync with Forest now", systemImage: "arrow.triangle.2.circlepath") }
-                .disabled(forest.isBusy)
-                .accessibilityIdentifier("forestSyncButton")
-                Button {
-                    Task { await forest.importHistory(store: store, full: true) }
-                } label: { Label("Bring in everything again and check it", systemImage: "checkmark.shield") }
-                .disabled(forest.isBusy)
-                .accessibilityIdentifier("forestFullButton")
-                if older > 0 {
+                if shows("Plant a tree for every session") {
+                    Toggle("Plant a tree for every session", isOn: $settings.forestPush)
+                        .accessibilityIdentifier("forestPushToggle")
+                }
+                if shows("Bring in new Forest sessions") {
+                    Toggle("Bring in new Forest sessions", isOn: $settings.forestAutoImport)
+                        .accessibilityIdentifier("forestImportToggle")
+                }
+                if shows("Sync with Forest now") {
                     Button {
-                        Task { await forest.plantPending(store: store, settings: settings, everything: true) }
-                    } label: { Label(Lang.f("Send %@ SlidePace sessions Forest doesn't have", Fmt.num(older)), systemImage: "arrow.up.circle") }
+                        Task { await forest.syncAll(store: store, settings: settings) }
+                    } label: { Label("Sync with Forest now", systemImage: "arrow.triangle.2.circlepath") }
                     .disabled(forest.isBusy)
-                    .accessibilityIdentifier("forestSendAll")
-                }
-                let today = forest.today(store: store)
-                LabeledContent("Today in Forest") {
-                    Text(Lang.f("%@ of %@", Fmt.duration(today.inForest), Fmt.duration(today.here))).monospacedDigit()
-                        .foregroundStyle(today.here - today.inForest < 60 ? Palette.under : .secondary)
-                }
-                .accessibilityElement(children: .combine).accessibilityIdentifier("forestToday")
-                if let c = forest.check {
-                    LabeledContent("In Forest") { Text(verbatim: ForestCheckLines.forest(c)).monospacedDigit() }
-                    LabeledContent("Here") {
-                        HStack(spacing: 6) {
-                            Image(systemName: c.complete ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                            Text(Lang.f("%@ sessions", Fmt.num(c.here))).monospacedDigit()
+                    .accessibilityIdentifier("forestSyncButton")
+                    Button {
+                        Task { await forest.importHistory(store: store, full: true) }
+                    } label: { Label("Bring in everything again and check it", systemImage: "checkmark.shield") }
+                    .disabled(forest.isBusy)
+                    .accessibilityIdentifier("forestFullButton")
+                    if older > 0 {
+                        Button {
+                            Task { await forest.plantPending(store: store, settings: settings, everything: true) }
+                        } label: { Label(Lang.f("Send %@ SlidePace sessions Forest doesn't have", Fmt.num(older)), systemImage: "arrow.up.circle") }
+                        .disabled(forest.isBusy)
+                        .accessibilityIdentifier("forestSendAll")
+                    }
+                    let today = forest.today(store: store)
+                    LabeledContent("Today in Forest") {
+                        Text(Lang.f("%@ of %@", Fmt.duration(today.inForest), Fmt.duration(today.here))).monospacedDigit()
+                            .foregroundStyle(today.here - today.inForest < 60 ? Palette.under : .secondary)
+                    }
+                    .accessibilityElement(children: .combine).accessibilityIdentifier("forestToday")
+                    if let c = forest.check {
+                        LabeledContent("In Forest") { Text(verbatim: ForestCheckLines.forest(c)).monospacedDigit() }
+                        LabeledContent("Here") {
+                            HStack(spacing: 6) {
+                                Image(systemName: c.complete ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                                Text(Lang.f("%@ sessions", Fmt.num(c.here))).monospacedDigit()
+                            }
+                            .foregroundStyle(c.complete ? Palette.under : Palette.over)
                         }
-                        .foregroundStyle(c.complete ? Palette.under : Palette.over)
-                    }
-                    .accessibilityElement(children: .combine).accessibilityIdentifier("forestCheck")
-                    if let d = c.oldest { LabeledContent("Oldest session") { Text(verbatim: Heat.formatter("dMMMyyyy").string(from: d)) } }
-                    if let line = ForestCheckLines.verdict(c) {
-                        Text(verbatim: line).font(.footnote).foregroundStyle(c.gap ? Color.orange : Color.secondary)
-                            .accessibilityIdentifier("forestVerdict")
+                        .accessibilityElement(children: .combine).accessibilityIdentifier("forestCheck")
+                        if let d = c.oldest { LabeledContent("Oldest session") { Text(verbatim: Heat.formatter("dMMMyyyy").string(from: d)) } }
+                        if let line = ForestCheckLines.verdict(c) {
+                            Text(verbatim: line).font(.footnote).foregroundStyle(c.gap ? Color.orange : Color.secondary)
+                                .accessibilityIdentifier("forestVerdict")
+                        }
                     }
                 }
-                Button(role: .destructive) { forest.disconnect() } label: { Label("Disconnect Forest", systemImage: "xmark.circle") }
-                    .accessibilityIdentifier("forestDisconnect")
-            } else {
+                if shows("Sign in with my Forest account") {
+                    Button(role: .destructive) { forest.disconnect() } label: { Label("Disconnect Forest", systemImage: "xmark.circle") }
+                        .accessibilityIdentifier("forestDisconnect")
+                }
+            } else if shows("Sign in with my Forest account") {
                 Button {
                     forestPage = ForestSignIn()
                 } label: { Label("Sign in with my Forest account", systemImage: "person.crop.circle.badge.checkmark").fontWeight(.semibold) }
@@ -587,7 +718,7 @@ struct SettingsView: View {
                 Text(forest.status).font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("forestStatus")
             }
         } header: {
-            Text("Forest")
+            head(.forest, "Forest")
         } footer: {
             Text("Brings in all your Forest history, and plants a tree in Forest with the same time and length as soon as a session ends (tagged with the subject name when you have a Forest tag with that name). Forest needs at least 10 minutes, so short sessions of a subject are added together. If there was no internet, they are sent the next time the app opens. If Forest was running at the same time, that time is counted once. You sign in on Forest's own page (Apple or email), so SlidePace never sees your password; it keeps only the pass Forest gives it, in this iPad's Keychain. Forest has no official link, so this uses the same connection as the Forest browser extension and may stop working if Forest changes it.")
         }
@@ -727,22 +858,5 @@ struct ThemeSwatch: View {
         .buttonStyle(PressScaleStyle())
         .accessibilityIdentifier("\(prefix)-\(theme.id)")
         .accessibilityAddTraits(selected ? .isSelected : [])
-    }
-}
-
-/// A switch's symbol, its name, and one line about what it does. The symbol stands beside the name, as in every other row.
-private struct SwitchLabel: View {
-    let title: LocalizedStringKey
-    let symbol: String
-    let detail: String
-    var body: some View {
-        Label {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                Text(detail).font(.caption).foregroundStyle(.secondary)
-            }
-        } icon: {
-            Image(systemName: symbol)
-        }
     }
 }
