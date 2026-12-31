@@ -544,23 +544,8 @@ struct NextSheet: View {
                 .padding(24)
             }
             .scrollDismissesKeyboard(.interactively)
-            .safeAreaInset(edge: .bottom) {
-                if revising || !picked.isEmpty {
-                    let goTint = picked.first?.subject.flatMap { store.subject($0)?.color } ?? (revising ? theme.accent : subject.color)
-                    Button(action: goPicked) {
-                        Label(Lang.t("Go on with it"), systemImage: "arrow.forward")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity, minHeight: 34)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                    .tint(goTint)
-                    .disabled(picked.isEmpty)
-                    .accessibilityIdentifier("turnGo")
-                    .padding(20)
-                    .background(SheetFade())
-                }
-            }
+            .sheetFoot("Go on with it", symbol: "arrow.forward", tint: picked.first?.subject.flatMap { store.subject($0)?.color } ?? (revising ? theme.accent : subject.color), id: "turnGo",
+                       shown: revising || !picked.isEmpty, ready: !picked.isEmpty, action: goPicked)
             .navigationTitle(Text(finished ? "What's next?" : "Something else")).navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { tell(); dismiss() }.accessibilityIdentifier("nextClose") } }
         }

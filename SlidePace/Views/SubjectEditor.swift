@@ -243,20 +243,7 @@ struct StartSessionSheet: View {
                 .padding(24)
             }
             .scrollDismissesKeyboard(.interactively)
-            .safeAreaInset(edge: .bottom) {
-                Button(action: start) {
-                    Label("Start studying", systemImage: kind == .stopwatch ? "stopwatch.fill" : kind == .slides ? "play.fill" : kind.symbol)
-                        .font(.headline)
-                        .frame(maxWidth: .infinity, minHeight: 34)
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .tint(tint)
-                .disabled(!ready)
-                .accessibilityIdentifier("startButton")
-                .padding(20)
-                .background(SheetFade())
-            }
+            .sheetFoot("Start studying", symbol: kind == .stopwatch ? "stopwatch.fill" : kind == .slides ? "play.fill" : kind.symbol, tint: tint, id: "startButton", ready: ready, action: start)
             .navigationTitle(Text("New session"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

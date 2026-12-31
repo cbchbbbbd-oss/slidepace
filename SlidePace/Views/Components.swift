@@ -148,6 +148,59 @@ struct SheetFade: View {
     }
 }
 
+extension View {
+    /// The one thing a sheet is there for, as a broad button at its foot.
+    func sheetFoot(_ title: LocalizedStringKey, symbol: String, tint: Color, id: String, shown: Bool = true, ready: Bool = true, action: @escaping () -> Void) -> some View {
+        modifier(SheetFoot(title: title, symbol: symbol, tint: tint, id: id, shown: shown, ready: ready, action: action))
+    }
+}
+
+/// While he writes on an iPad that lies on its long side, the keyboard leaves little room, and a button above it would cover the very field he goes to next.
+/// So long it stands up in the bar.
+private struct SheetFoot: ViewModifier {
+    let title: LocalizedStringKey
+    let symbol: String
+    let tint: Color
+    let id: String
+    let shown: Bool
+    let ready: Bool
+    let action: () -> Void
+    @State private var tight = false
+
+    func body(content: Content) -> some View {
+        content
+            .safeAreaInset(edge: .bottom) {
+                if shown && !tight {
+                    Button(action: action) {
+                        Label(title, systemImage: symbol).font(.headline).frame(maxWidth: .infinity, minHeight: 34)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .tint(tint)
+                    .disabled(!ready)
+                    .accessibilityIdentifier(id)
+                    .padding(20)
+                    .background(SheetFade())
+                }
+            }
+            .toolbar {
+                if shown && tight {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(action: action) { Text(title).fontWeight(.semibold) }.tint(tint).disabled(!ready).accessibilityIdentifier(id)
+                    }
+                }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
+                guard let keys = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
+                // the small floating keyboard takes no room, and neither does the row above a real one
+                say(keys.height > 200 && keys.width > 700 && keys.minY < 700)
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in say(false) }
+    }
+
+    private func say(_ now: Bool) { if tight != now { withAnimation(.easeOut(duration: 0.2)) { tight = now } } }
+}
+
 /// As tall as what is in it, and scrolling only when there is less room than that.
 struct SnugScroll<Content: View>: View {
     @ViewBuilder var content: Content

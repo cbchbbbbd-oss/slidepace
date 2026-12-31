@@ -1309,18 +1309,8 @@ struct EndSessionSheet: View {
                     Button("Keep studying", action: onKeepStudying).accessibilityIdentifier("keepStudying")
                 }
             }
-            .safeAreaInset(edge: .bottom) {
-                Button { onSave(EndResult(pages: counted, note: note, finishedLesson: finishedLesson, subject: chosen, lesson: lesson, ways: ways, parts: said, leaveOutPast: engine.isPast && !countPast, reasons: reasons)) } label: {
-                    Label(engine.missing > 0 ? "Stop and save the time" : "Save session", systemImage: "checkmark")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity, minHeight: 34)
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .tint(accent)
-                .accessibilityIdentifier("saveSession")
-                .padding(20)
-                .background(SheetFade())
+            .sheetFoot(engine.missing > 0 ? "Stop and save the time" : "Save session", symbol: "checkmark", tint: accent, id: "saveSession") {
+                onSave(EndResult(pages: counted, note: note, finishedLesson: finishedLesson, subject: chosen, lesson: lesson, ways: ways, parts: said, leaveOutPast: engine.isPast && !countPast, reasons: reasons))
             }
         }
     }

@@ -116,17 +116,9 @@ struct StartReadingSheet: View {
                 .padding(24)
             }
             .scrollDismissesKeyboard(.interactively)
-            .safeAreaInset(edge: .bottom) {
-                Button {
-                    onStart(ReadingRequest(book: book, page: Int(page.trimmed).flatMap { $0 > 0 ? $0 : nil }, minutes: down ? minutes : nil))
-                    dismiss()
-                } label: {
-                    Label("Start reading", systemImage: "book.fill").font(.headline).frame(maxWidth: .infinity, minHeight: 34)
-                }
-                .buttonStyle(.borderedProminent).controlSize(.large).tint(tint)
-                .accessibilityIdentifier("readingStart")
-                .padding(20)
-                .background(SheetFade())
+            .sheetFoot("Start reading", symbol: "book.fill", tint: tint, id: "readingStart") {
+                onStart(ReadingRequest(book: book, page: Int(page.trimmed).flatMap { $0 > 0 ? $0 : nil }, minutes: down ? minutes : nil))
+                dismiss()
             }
             .navigationTitle(Text("Reading"))
             .navigationBarTitleDisplayMode(.inline)
@@ -273,15 +265,9 @@ struct EndReadingSheet: View {
             .navigationTitle(Text("Close the book"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Keep reading", action: onGoOn).accessibilityIdentifier("keepReading") } }
-            .safeAreaInset(edge: .bottom) {
-                Button {
-                    controller.endReading(page: reached, note: note, finished: finished, rating: finished ? rating : 0, words: finished ? words : "")
-                    onSave(finished)
-                } label: { Label("Save", systemImage: "checkmark").font(.headline).frame(maxWidth: .infinity, minHeight: 34) }
-                    .buttonStyle(.borderedProminent).controlSize(.large).tint(tint)
-                    .accessibilityIdentifier("saveReading")
-                    .padding(20)
-                    .background(SheetFade())
+            .sheetFoot("Save", symbol: "checkmark", tint: tint, id: "saveReading") {
+                controller.endReading(page: reached, note: note, finished: finished, rating: finished ? rating : 0, words: finished ? words : "")
+                onSave(finished)
             }
         }
     }

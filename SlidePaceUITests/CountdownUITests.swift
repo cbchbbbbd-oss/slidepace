@@ -197,7 +197,8 @@ final class CountdownUITests: SlidePaceUITestCase {
     private func leaveTheQuestion() {
         let q = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'leaves the home screen'")).firstMatch
         if !q.waitForExistence(timeout: 12) { shot("question-missing"); XCTFail("the question did not come: \(app.debugDescription)") }
-        dismissDialog(cancelTitle: "Cancel")
+        // touched while it is still coming up, it does not go: he would touch again
+        for _ in 0..<4 { dismissDialog(cancelTitle: "Cancel"); if q.waitForNonExistence(timeout: 4) { break } }
         if !q.waitForNonExistence(timeout: 12) { shot("question-stays"); XCTFail("the question stays: \(app.debugDescription)") }
     }
 

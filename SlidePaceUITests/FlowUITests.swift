@@ -641,6 +641,8 @@ final class FeatureUITests: SlidePaceUITestCase {
         app.segmentedControls.buttons["Stopwatch"].tap()
         XCTAssertFalse(el("startValue").exists, "no slide time in stopwatch mode")
         type(into: "startFileField", "Renal physiology")
+        sleep(1); shot("start-writing")
+        XCTAssertFalse(el("startButton").frame.intersects(el("pagesField").frame), "the button covers the slides while he writes")
         type(into: "pagesField", "30")
         tap("startButton")
 
