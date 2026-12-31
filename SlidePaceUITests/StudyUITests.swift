@@ -5,7 +5,7 @@ final class StudyUITests: SlidePaceUITestCase {
     private func segment(_ id: String, _ name: String) { app.segmentedControls[id].firstMatch.buttons[name].tap() }
     /// The bottom edges of both sides of the home page.
     private func sides() -> (CGFloat, CGFloat) {
-        let left = ["heatCard", "weeklyChallenge", "coffeeCard"].map { el($0).frame }.filter { $0.minX < app.frame.width * 0.4 }.map(\.maxY).max() ?? 0
+        let left = ["heatCard", "yearAgo", "weeklyChallenge", "coffeeCard"].map { el($0).frame }.filter { $0.minX < app.frame.width * 0.4 }.map(\.maxY).max() ?? 0
         let right = ["subjectsPanel", "weeklyChallenge", "coffeeCard"].map { el($0).frame }.filter { $0.minX > app.frame.width * 0.4 }.map(\.maxY).max() ?? 0
         return (left, right)
     }

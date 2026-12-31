@@ -95,7 +95,7 @@ final class PlanUITests: SlidePaceUITestCase {
         launch(extra: ["-seedDemo"])
         wait("weeklyChallenge", timeout: 10)
         let before = label("weekProgress")
-        let stepper = wait("weeklyGoalStepper")
+        let stepper = wait("weeklyGoal")
         stepper.buttons.element(boundBy: 1).tap()
         XCTAssertNotEqual(label("weekProgress"), before)
 
