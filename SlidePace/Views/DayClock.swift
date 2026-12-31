@@ -377,7 +377,7 @@ struct DayClock: View {
         }
     }
 
-    private var kind: BeginKind { .usual(settings.quickMode, settings: settings) }
+    private var kind: StartKind { .usual(settings.quickMode, settings: settings) }
 
     private var launcher: some View {
         VStack(spacing: 12) {
@@ -436,7 +436,7 @@ struct DayClock: View {
 
     private func shape(_ r: CGFloat) -> AnyShape { theme.pixel ? AnyShape(Rectangle()) : AnyShape(RoundedRectangle(cornerRadius: min(r, theme.radius), style: .continuous)) }
 
-    private func modeButton(_ k: BeginKind, id: String) -> some View {
+    private func modeButton(_ k: StartKind, id: String) -> some View {
         let on = kind == k
         return Button {
             withAnimation(.snappy(duration: 0.22)) {
