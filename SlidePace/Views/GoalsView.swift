@@ -72,7 +72,7 @@ private struct GoalPage: View {
                 }
                 .buttonStyle(.borderless)
                 ScrollView(.horizontal) {
-                    Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 0) {
+                    SwiftUI.Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 0) {
                         heading
                         ForEach(rows) { g in
                             Divider().padding(.leading, 4).gridCellUnsizedAxes(.horizontal)
