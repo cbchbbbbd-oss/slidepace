@@ -1,0 +1,1423 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project SlidePace.xcodeproj -scheme SlidePace -destination id=D564CC23-9D5D-4B2C-94D3-CA712CFA23E7 -derivedDataPath build/dd "-only-testing:SlidePaceUITests/ScreenshotTests" -test-timeouts-enabled YES -default-test-execution-time-allowance 1500 -resultBundlePath /Users/runner/work/slidepace/slidepace/out/Arabic.xcresult
+
+Writing result bundle at path:
+	/Users/runner/work/slidepace/slidepace/out/Arabic.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:D564CC23-9D5D-4B2C-94D3-CA712CFA23E7, OS:26.5, name:SlidePaceTest }
+{ platform:iOS Simulator, arch:x86_64, id:D564CC23-9D5D-4B2C-94D3-CA712CFA23E7, OS:26.5, name:SlidePaceTest }
+2026-12-31 18:03:50.074102+0000 SlidePaceUITests-Runner[65038:181771] [Default] Running tests...
+2026-12-31 18:03:50.216738+0000 SlidePaceUITests-Runner[65038:181771] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+2026-12-31 18:03:50.268302+0000 SlidePaceUITests-Runner[65038:182329] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+    t =      nans Interface orientation changed to Landscape Right
+2026-12-31 18:03:51.636744+0000 SlidePaceUITests-Runner[65038:182329] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+Test Suite 'Selected tests' started at 2026-12-31 18:03:51.744.
+Test Suite 'SlidePaceUITests.xctest' started at 2026-12-31 18:03:51.746.
+Test Suite 'ScreenshotTests' started at 2026-12-31 18:03:51.746.
+Test Case '-[SlidePaceUITests.ScreenshotTests testCaptureScreens]' started.
+    t =     0.00s Start Test at 2026-12-31 18:03:51.749
+    t =     0.00s Set Up
+    t =     0.00s     Setting device orientation to Landscape Left
+    t =     0.03s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     0.04s         Wait for com.apple.springboard to idle
+    t =     0.05s Setting device orientation to Landscape Left
+    t =     0.05s     Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     0.05s     Wait for com.apple.springboard to idle
+    t =     0.06s Open io.github.mohammedalsaifm4.slidepace
+    t =     0.06s     Launch io.github.mohammedalsaifm4.slidepace
+2026-12-31 18:03:53.543 xcodebuild[64279:179757] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-31 18:03:53.543 xcodebuild[64279:179757] [MT] IDELaunchParametersSnapshot: no debugger version
+objc[65038]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x10af18310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10afc0398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     7.79s         Setting up automation session
+    t =    10.21s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    15.78s Waiting 6.0s for "subject-Pathology" Any to exist
+    t =    16.84s     Checking `Expect predicate `existsNoRetry == 1` for object "subject-Pathology" Any`
+    t =    16.84s         Checking existence of `"subject-Pathology" Any`
+    t =    18.88s Waiting 7.0s for "subject-Pathology" Any to exist
+    t =    19.93s     Checking `Expect predicate `existsNoRetry == 1` for object "subject-Pathology" Any`
+    t =    19.93s         Checking existence of `"subject-Pathology" Any`
+    t =    22.37s Added attachment named 'ar-light-01-home'
+    t =    22.37s Waiting 6.0s for "heatmapButton" Any to exist
+    t =    23.43s     Checking `Expect predicate `existsNoRetry == 1` for object "heatmapButton" Any`
+    t =    23.43s         Checking existence of `"heatmapButton" Any`
+    t =    23.52s Waiting 5.0s for "heatmapButton" Any to exist
+    t =    24.53s     Checking `Expect predicate `existsNoRetry == 1` for object "heatmapButton" Any`
+    t =    24.53s         Checking existence of `"heatmapButton" Any`
+    t =    24.62s Find the "heatmapButton" Any
+    t =    24.77s Find the "heatmapButton" Button
+    t =    24.85s Tap "heatmapButton" Button
+    t =    24.85s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    24.85s     Find the "heatmapButton" Button
+    t =    24.92s     Check for interrupting elements affecting "heatmapButton" Button
+    t =    25.07s         Wait for com.apple.springboard to idle
+    t =    25.13s     Synthesize event
+    t =    25.44s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    26.01s Waiting 6.0s for "heatMonthGrid" Any to exist
+    t =    27.06s     Checking `Expect predicate `existsNoRetry == 1` for object "heatMonthGrid" Any`
+    t =    27.06s         Checking existence of `"heatMonthGrid" Any`
+    t =    27.25s Waiting 5.0s for "heatMonthGrid" Any to exist
+    t =    28.31s     Checking `Expect predicate `existsNoRetry == 1` for object "heatMonthGrid" Any`
+    t =    28.32s         Checking existence of `"heatMonthGrid" Any`
+    t =    28.45s Waiting 6.0s for "heatDay-1" Any to exist
+    t =    29.50s     Checking `Expect predicate `existsNoRetry == 1` for object "heatDay-1" Any`
+    t =    29.50s         Checking existence of `"heatDay-1" Any`
+    t =    29.75s Waiting 5.0s for "heatDay-1" Any to exist
+    t =    30.79s     Checking `Expect predicate `existsNoRetry == 1` for object "heatDay-1" Any`
+    t =    30.79s         Checking existence of `"heatDay-1" Any`
+    t =    31.00s Find the "heatDay-1" Any
+    t =    31.24s Find the "heatDay-1" Button
+    t =    31.51s Tap "heatDay-1" Button
+    t =    31.51s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    31.52s     Find the "heatDay-1" Button
+    t =    31.76s     Check for interrupting elements affecting "heatDay-1" Button
+    t =    31.92s         Wait for com.apple.springboard to idle
+    t =    31.99s     Synthesize event
+    t =    32.29s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    33.72s Added attachment named 'ar-light-02-heat-month'
+    t =    33.72s Get number of matches for: Descendants matching type Button
+    t =    33.82s Tap Button (Element at index 0)
+    t =    33.82s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    33.82s     Find the Button (Element at index 0)
+    t =    33.87s     Check for interrupting elements affecting "سنة" Button
+    t =    34.00s         Wait for com.apple.springboard to idle
+    t =    34.04s     Synthesize event
+    t =    34.39s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    35.47s Waiting 2.0s for "heatYearGrid" Any to exist
+    t =    36.51s     Checking `Expect predicate `existsNoRetry == 1` for object "heatYearGrid" Any`
+    t =    36.51s         Checking existence of `"heatYearGrid" Any`
+    t =    38.03s Added attachment named 'ar-light-03-heat-year'
+    t =    38.03s Get number of matches for: Descendants matching type Button
+    t =    38.10s Tap Button (Element at index 0)
+    t =    38.10s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    38.11s     Find the Button (Element at index 0)
+    t =    38.16s     Check for interrupting elements affecting "سنة" Button
+    t =    38.23s         Wait for com.apple.springboard to idle
+    t =    38.27s     Synthesize event
+    t =    38.59s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    39.41s Waiting 2.0s for "heatWeekGrid" Any to exist
+    t =    40.46s     Checking `Expect predicate `existsNoRetry == 1` for object "heatWeekGrid" Any`
+    t =    40.46s         Checking existence of `"heatWeekGrid" Any`
+    t =    40.80s         Capturing element debug description
+    t =    41.42s     Checking `Expect predicate `existsNoRetry == 1` for object "heatWeekGrid" Any`
+    t =    41.42s         Checking existence of `"heatWeekGrid" Any`
+    t =    41.70s         Capturing element debug description
+    t =    41.70s     Checking existence of `"heatWeekGrid" Any`
+    t =    42.06s Collecting debug information to assist test failure triage
+    t =    42.06s     Requesting snapshot of accessibility hierarchy for app with pid 65595
+    t =    42.18s Tap Button (Element at index 1)
+    t =    42.18s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    42.19s     Find the Button (Element at index 1)
+    t =    42.26s     Check for interrupting elements affecting "الشهر" Button
+    t =    42.32s         Wait for com.apple.springboard to idle
+    t =    42.35s     Synthesize event
+    t =    42.67s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    43.90s Waiting 2.0s for "heatWeekGrid" Any to exist
+    t =    44.96s     Checking `Expect predicate `existsNoRetry == 1` for object "heatWeekGrid" Any`
+    t =    44.96s         Checking existence of `"heatWeekGrid" Any`
+    t =    45.61s         Capturing element debug description
+    t =    45.91s     Checking `Expect predicate `existsNoRetry == 1` for object "heatWeekGrid" Any`
+    t =    45.91s         Checking existence of `"heatWeekGrid" Any`
+    t =    46.23s         Capturing element debug description
+    t =    46.23s     Checking existence of `"heatWeekGrid" Any`
+    t =    46.66s Collecting debug information to assist test failure triage
+    t =    46.66s     Requesting snapshot of accessibility hierarchy for app with pid 65595
+    t =    46.76s Tap Button (Element at index 2)
+    t =    46.76s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    46.76s     Find the Button (Element at index 2)
+    t =    46.82s     Check for interrupting elements affecting "الأسبوع" Button
+    t =    46.89s         Wait for com.apple.springboard to idle
+    t =    46.91s     Synthesize event
+    t =    47.23s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    48.34s Waiting 2.0s for "heatWeekGrid" Any to exist
+    t =    49.39s     Checking `Expect predicate `existsNoRetry == 1` for object "heatWeekGrid" Any`
+    t =    49.39s         Checking existence of `"heatWeekGrid" Any`
+    t =    50.78s Added attachment named 'ar-light-04-heat-week'
+    t =    50.78s Get number of matches for: Descendants matching type Button
+    t =    50.82s Tap Button (Element at index 0)
+    t =    50.82s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    50.82s     Find the Button (Element at index 0)
+    t =    50.87s     Check for interrupting elements affecting "سنة" Button
+    t =    50.93s         Wait for com.apple.springboard to idle
+    t =    50.95s     Synthesize event
+    t =    51.25s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    52.42s Waiting 2.0s for "heatDayGrid" Any to exist
+    t =    53.49s     Checking `Expect predicate `existsNoRetry == 1` for object "heatDayGrid" Any`
+    t =    53.49s         Checking existence of `"heatDayGrid" Any`
+    t =    53.89s         Capturing element debug description
+    t =    54.43s     Checking `Expect predicate `existsNoRetry == 1` for object "heatDayGrid" Any`
+    t =    54.43s         Checking existence of `"heatDayGrid" Any`
+    t =    54.73s         Capturing element debug description
+    t =    54.73s     Checking existence of `"heatDayGrid" Any`
+    t =    55.12s Collecting debug information to assist test failure triage
+    t =    55.12s     Requesting snapshot of accessibility hierarchy for app with pid 65595
+    t =    55.21s Tap Button (Element at index 1)
+    t =    55.21s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    55.21s     Find the Button (Element at index 1)
+    t =    55.28s     Check for interrupting elements affecting "الشهر" Button
+    t =    55.35s         Wait for com.apple.springboard to idle
+    t =    55.38s     Synthesize event
+    t =    55.76s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    56.88s Waiting 2.0s for "heatDayGrid" Any to exist
+    t =    57.92s     Checking `Expect predicate `existsNoRetry == 1` for object "heatDayGrid" Any`
+    t =    57.92s         Checking existence of `"heatDayGrid" Any`
+    t =    58.84s         Capturing element debug description
+    t =    58.89s     Checking `Expect predicate `existsNoRetry == 1` for object "heatDayGrid" Any`
+    t =    58.90s         Checking existence of `"heatDayGrid" Any`
+    t =    59.19s         Capturing element debug description
+    t =    59.19s     Checking existence of `"heatDayGrid" Any`
+    t =    60.66s Collecting debug information to assist test failure triage
+    t =    60.66s     Requesting snapshot of accessibility hierarchy for app with pid 65595
+    t =    60.87s Tap Button (Element at index 2)
+    t =    60.87s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    60.88s     Find the Button (Element at index 2)
+    t =    60.97s     Check for interrupting elements affecting "الأسبوع" Button
+    t =    61.10s         Wait for com.apple.springboard to idle
+    t =    61.13s     Synthesize event
+    t =    61.50s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    62.62s Waiting 2.0s for "heatDayGrid" Any to exist
+    t =    63.65s     Checking `Expect predicate `existsNoRetry == 1` for object "heatDayGrid" Any`
+    t =    63.65s         Checking existence of `"heatDayGrid" Any`
+    t =    64.39s         Capturing element debug description
+    t =    64.63s     Checking `Expect predicate `existsNoRetry == 1` for object "heatDayGrid" Any`
+    t =    64.63s         Checking existence of `"heatDayGrid" Any`
+    t =    64.89s         Capturing element debug description
+    t =    64.90s     Checking existence of `"heatDayGrid" Any`
+    t =    66.30s Collecting debug information to assist test failure triage
+    t =    66.30s     Requesting snapshot of accessibility hierarchy for app with pid 65595
+    t =    66.47s Tap Button (Element at index 3)
+    t =    66.47s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    66.48s     Find the Button (Element at index 3)
+    t =    66.61s     Check for interrupting elements affecting "يوم" Button
+    t =    66.73s         Wait for com.apple.springboard to idle
+    t =    66.79s     Synthesize event
+    t =    67.13s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    68.16s Waiting 2.0s for "heatDayGrid" Any to exist
+    t =    69.18s     Checking `Expect predicate `existsNoRetry == 1` for object "heatDayGrid" Any`
+    t =    69.18s         Checking existence of `"heatDayGrid" Any`
+    t =    70.90s Added attachment named 'ar-light-05-heat-day'
+    t =    70.90s Find the NavigationBar (First Match)
+    t =    71.05s Checking existence of `"الخريطة الحرارية" NavigationBar`
+    t =    71.08s Checking existence of `"BackButton" Button`
+    t =    71.16s Tap "BackButton" Button
+    t =    71.16s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    71.17s     Find the "BackButton" Button
+    t =    71.21s     Check for interrupting elements affecting "BackButton" Button
+    t =    71.36s         Wait for com.apple.springboard to idle
+    t =    71.42s     Synthesize event
+    t =    71.74s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    74.01s Checking `Expect predicate `exists == 0` for object "الخريطة الحرارية" NavigationBar`
+    t =    74.01s     Checking existence of `"الخريطة الحرارية" NavigationBar`
+    t =    75.01s Waiting 6.0s for "statsButton" Any to exist
+    t =    76.05s     Checking `Expect predicate `existsNoRetry == 1` for object "statsButton" Any`
+    t =    76.05s         Checking existence of `"statsButton" Any`
+    t =    77.06s Waiting 5.0s for "statsButton" Any to exist
+    t =    78.10s     Checking `Expect predicate `existsNoRetry == 1` for object "statsButton" Any`
+    t =    78.11s         Checking existence of `"statsButton" Any`
+    t =    78.39s Find the "statsButton" Any
+    t =    78.64s Find the "statsButton" Button
+    t =    78.86s Tap "statsButton" Button
+    t =    78.86s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    78.87s     Find the "statsButton" Button
+    t =    79.11s     Check for interrupting elements affecting "statsButton" Button
+    t =    79.40s         Wait for com.apple.springboard to idle
+    t =    79.51s     Synthesize event
+    t =    79.83s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    80.93s Waiting 6.0s for "statsTotal" Any to exist
+    t =    81.99s     Checking `Expect predicate `existsNoRetry == 1` for object "statsTotal" Any`
+    t =    81.99s         Checking existence of `"statsTotal" Any`
+    t =    82.98s Waiting 5.0s for "statsTotal" Any to exist
+    t =    84.04s     Checking `Expect predicate `existsNoRetry == 1` for object "statsTotal" Any`
+    t =    84.04s         Checking existence of `"statsTotal" Any`
+    t =    86.07s Added attachment named 'ar-light-06-stats'
+    t =    86.07s Waiting 6.0s for "statsRow-Pathology" Any to exist
+    t =    87.09s     Checking `Expect predicate `existsNoRetry == 1` for object "statsRow-Pathology" Any`
+    t =    87.09s         Checking existence of `"statsRow-Pathology" Any`
+    t =    89.42s Waiting 5.0s for "statsRow-Pathology" Any to exist
+    t =    90.45s     Checking `Expect predicate `existsNoRetry == 1` for object "statsRow-Pathology" Any`
+    t =    90.45s         Checking existence of `"statsRow-Pathology" Any`
+    t =    92.20s Find the "statsRow-Pathology" Any
+    t =    93.62s Find the "statsRow-Pathology" Button
+    t =    95.08s Tap "statsRow-Pathology" Button
+    t =    95.08s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    95.08s     Find the "statsRow-Pathology" Button
+    t =    96.51s     Check for interrupting elements affecting "statsRow-Pathology" Button
+    t =    96.70s         Wait for com.apple.springboard to idle
+    t =    96.90s     Synthesize event
+    t =    97.26s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =    97.69s Waiting 6.0s for "subjectTotal" Any to exist
+    t =    98.73s     Checking `Expect predicate `existsNoRetry == 1` for object "subjectTotal" Any`
+    t =    98.73s         Checking existence of `"subjectTotal" Any`
+    t =   100.32s Waiting 5.0s for "subjectTotal" Any to exist
+    t =   101.35s     Checking `Expect predicate `existsNoRetry == 1` for object "subjectTotal" Any`
+    t =   101.35s         Checking existence of `"subjectTotal" Any`
+    t =   103.33s Added attachment named 'ar-light-07-subject'
+    t =   103.33s Find the NavigationBar (First Match)
+    t =   103.36s Checking existence of `"Pathology" NavigationBar`
+    t =   103.39s Checking existence of `"BackButton" Button`
+    t =   103.42s Tap "BackButton" Button
+    t =   103.42s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   103.42s     Find the "BackButton" Button
+    t =   103.45s     Check for interrupting elements affecting "BackButton" Button
+    t =   103.56s         Wait for com.apple.springboard to idle
+    t =   103.61s     Synthesize event
+    t =   103.91s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   105.51s Checking `Expect predicate `exists == 0` for object "Pathology" NavigationBar`
+    t =   105.51s     Checking existence of `"Pathology" NavigationBar`
+    t =   105.96s Find the NavigationBar (First Match)
+    t =   105.99s Checking existence of `"الإحصائيات" NavigationBar`
+    t =   106.01s Checking existence of `"BackButton" Button`
+    t =   106.06s Tap "BackButton" Button
+    t =   106.06s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   106.06s     Find the "BackButton" Button
+    t =   106.10s     Check for interrupting elements affecting "BackButton" Button
+    t =   106.21s         Wait for com.apple.springboard to idle
+    t =   106.24s     Synthesize event
+    t =   106.62s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   108.49s Checking `Expect predicate `exists == 0` for object "الإحصائيات" NavigationBar`
+    t =   108.49s     Checking existence of `"الإحصائيات" NavigationBar`
+    t =   108.83s Waiting 6.0s for "settingsButton" Any to exist
+    t =   109.83s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsButton" Any`
+    t =   109.83s         Checking existence of `"settingsButton" Any`
+    t =   109.99s Waiting 5.0s for "settingsButton" Any to exist
+    t =   111.04s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsButton" Any`
+    t =   111.05s         Checking existence of `"settingsButton" Any`
+    t =   111.14s Find the "settingsButton" Any
+    t =   111.26s Find the "settingsButton" Button
+    t =   111.39s Tap "settingsButton" Button
+    t =   111.39s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   111.40s     Find the "settingsButton" Button
+    t =   111.50s     Check for interrupting elements affecting "settingsButton" Button
+    t =   111.69s         Wait for com.apple.springboard to idle
+    t =   111.75s     Synthesize event
+    t =   112.06s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   113.54s Waiting 6.0s for "themePicker" Any to exist
+    t =   114.61s     Checking `Expect predicate `existsNoRetry == 1` for object "themePicker" Any`
+    t =   114.61s         Checking existence of `"themePicker" Any`
+    t =   116.13s Waiting 5.0s for "themePicker" Any to exist
+    t =   117.16s     Checking `Expect predicate `existsNoRetry == 1` for object "themePicker" Any`
+    t =   117.16s         Checking existence of `"themePicker" Any`
+    t =   119.09s Added attachment named 'ar-light-08-settings'
+    t =   119.10s Swipe up CollectionView (First Match)
+    t =   119.10s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   119.10s     Find the CollectionView (First Match)
+    t =   119.19s     Check for interrupting elements affecting CollectionView
+    t =   119.31s         Wait for com.apple.springboard to idle
+    t =   119.35s     Synthesize event
+    t =   119.81s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   122.09s Swipe up CollectionView (First Match)
+    t =   122.09s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   122.10s     Find the CollectionView (First Match)
+    t =   122.18s     Check for interrupting elements affecting CollectionView
+    t =   122.40s         Wait for com.apple.springboard to idle
+    t =   122.43s     Synthesize event
+    t =   122.88s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   126.64s Added attachment named 'ar-light-09-settings-sync'
+    t =   126.64s Find the NavigationBar (First Match)
+    t =   126.70s Checking existence of `"الإعدادات" NavigationBar`
+    t =   126.72s Checking existence of `"BackButton" Button`
+    t =   126.76s Tap "BackButton" Button
+    t =   126.77s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   126.77s     Find the "BackButton" Button
+    t =   126.83s     Check for interrupting elements affecting "BackButton" Button
+    t =   127.10s         Wait for com.apple.springboard to idle
+    t =   127.13s     Synthesize event
+    t =   127.44s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   129.36s Checking `Expect predicate `exists == 0` for object "الإعدادات" NavigationBar`
+    t =   129.36s     Checking existence of `"الإعدادات" NavigationBar`
+    t =   130.09s Waiting 6.0s for "planButton" Any to exist
+    t =   131.12s     Checking `Expect predicate `existsNoRetry == 1` for object "planButton" Any`
+    t =   131.12s         Checking existence of `"planButton" Any`
+    t =   131.21s Waiting 5.0s for "planButton" Any to exist
+    t =   132.25s     Checking `Expect predicate `existsNoRetry == 1` for object "planButton" Any`
+    t =   132.25s         Checking existence of `"planButton" Any`
+    t =   132.36s Find the "planButton" Any
+    t =   132.45s Find the "planButton" Button
+    t =   132.52s Tap "planButton" Button
+    t =   132.52s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   132.52s     Find the "planButton" Button
+    t =   132.59s     Check for interrupting elements affecting "planButton" Button
+    t =   132.72s         Wait for com.apple.springboard to idle
+    t =   132.78s     Synthesize event
+    t =   133.09s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   133.57s Waiting 6.0s for "newCommittee" Any to exist
+    t =   134.66s     Checking `Expect predicate `existsNoRetry == 1` for object "newCommittee" Any`
+    t =   134.66s         Checking existence of `"newCommittee" Any`
+    t =   135.08s Waiting 5.0s for "newCommittee" Any to exist
+    t =   136.09s     Checking `Expect predicate `existsNoRetry == 1` for object "newCommittee" Any`
+    t =   136.10s         Checking existence of `"newCommittee" Any`
+    t =   137.82s Added attachment named 'ar-light-18-plan'
+    t =   137.82s Waiting 6.0s for "openInsights" Any to exist
+    t =   138.85s     Checking `Expect predicate `existsNoRetry == 1` for object "openInsights" Any`
+    t =   138.85s         Checking existence of `"openInsights" Any`
+    t =   138.90s Waiting 5.0s for "openInsights" Any to exist
+    t =   139.92s     Checking `Expect predicate `existsNoRetry == 1` for object "openInsights" Any`
+    t =   139.92s         Checking existence of `"openInsights" Any`
+    t =   140.01s Find the "openInsights" Any
+    t =   140.07s Find the "openInsights" Button
+    t =   140.14s Tap "openInsights" Button
+    t =   140.14s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   140.14s     Find the "openInsights" Button
+    t =   140.17s     Check for interrupting elements affecting "openInsights" Button
+    t =   140.26s         Wait for com.apple.springboard to idle
+    t =   140.33s     Synthesize event
+    t =   140.65s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   141.77s Waiting 6.0s for "forecast-Pathology" Any to exist
+    t =   142.80s     Checking `Expect predicate `existsNoRetry == 1` for object "forecast-Pathology" Any`
+    t =   142.80s         Checking existence of `"forecast-Pathology" Any`
+    t =   142.95s Waiting 5.0s for "forecast-Pathology" Any to exist
+    t =   143.99s     Checking `Expect predicate `existsNoRetry == 1` for object "forecast-Pathology" Any`
+    t =   143.99s         Checking existence of `"forecast-Pathology" Any`
+    t =   145.56s Added attachment named 'ar-light-19-forecast'
+    t =   145.56s Find the NavigationBar (First Match)
+    t =   145.58s Checking existence of `"التوقعات" NavigationBar`
+    t =   145.59s Checking existence of `"BackButton" Button`
+    t =   145.61s Tap "BackButton" Button
+    t =   145.61s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   145.62s     Find the "BackButton" Button
+    t =   145.64s     Check for interrupting elements affecting "BackButton" Button
+    t =   145.76s         Wait for com.apple.springboard to idle
+    t =   145.80s     Synthesize event
+    t =   146.14s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   148.16s Checking `Expect predicate `exists == 0` for object "التوقعات" NavigationBar`
+    t =   148.16s     Checking existence of `"التوقعات" NavigationBar`
+    t =   148.39s Find the NavigationBar (First Match)
+    t =   148.42s Checking existence of `"الخطة" NavigationBar`
+    t =   148.44s Checking existence of `"BackButton" Button`
+    t =   148.48s Tap "BackButton" Button
+    t =   148.48s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   148.48s     Find the "BackButton" Button
+    t =   148.50s     Check for interrupting elements affecting "BackButton" Button
+    t =   148.61s         Wait for com.apple.springboard to idle
+    t =   148.64s     Synthesize event
+    t =   148.98s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   150.56s Checking `Expect predicate `exists == 0` for object "الخطة" NavigationBar`
+    t =   150.56s     Checking existence of `"الخطة" NavigationBar`
+    t =   150.96s Waiting 6.0s for "achievementsButton" Any to exist
+    t =   151.99s     Checking `Expect predicate `existsNoRetry == 1` for object "achievementsButton" Any`
+    t =   151.99s         Checking existence of `"achievementsButton" Any`
+    t =   152.07s Waiting 5.0s for "achievementsButton" Any to exist
+    t =   153.09s     Checking `Expect predicate `existsNoRetry == 1` for object "achievementsButton" Any`
+    t =   153.09s         Checking existence of `"achievementsButton" Any`
+    t =   153.15s Find the "achievementsButton" Any
+    t =   153.23s Find the "achievementsButton" Button
+    t =   153.34s Tap "achievementsButton" Button
+    t =   153.34s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   153.34s     Find the "achievementsButton" Button
+    t =   153.41s     Check for interrupting elements affecting "achievementsButton" Button
+    t =   153.54s         Wait for com.apple.springboard to idle
+    t =   153.59s     Synthesize event
+    t =   153.89s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   154.25s Waiting 6.0s for "achievementCount" Any to exist
+    t =   155.29s     Checking `Expect predicate `existsNoRetry == 1` for object "achievementCount" Any`
+    t =   155.29s         Checking existence of `"achievementCount" Any`
+    t =   155.53s Waiting 5.0s for "achievementCount" Any to exist
+    t =   156.59s     Checking `Expect predicate `existsNoRetry == 1` for object "achievementCount" Any`
+    t =   156.59s         Checking existence of `"achievementCount" Any`
+    t =   158.21s Added attachment named 'ar-light-20-achievements'
+    t =   158.22s Find the NavigationBar (First Match)
+    t =   158.26s Checking existence of `"الإنجازات" NavigationBar`
+    t =   158.29s Checking existence of `"BackButton" Button`
+    t =   158.34s Tap "BackButton" Button
+    t =   158.34s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   158.34s     Find the "BackButton" Button
+    t =   158.40s     Check for interrupting elements affecting "BackButton" Button
+    t =   158.53s         Wait for com.apple.springboard to idle
+    t =   158.58s     Synthesize event
+    t =   158.94s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   160.98s Checking `Expect predicate `exists == 0` for object "الإنجازات" NavigationBar`
+    t =   160.98s     Checking existence of `"الإنجازات" NavigationBar`
+    t =   161.46s Waiting 6.0s for "challengeCheck-Cell injury.pdf" Any to exist
+    t =   162.49s     Checking `Expect predicate `existsNoRetry == 1` for object "challengeCheck-Cell injury.pdf" Any`
+    t =   162.50s         Checking existence of `"challengeCheck-Cell injury.pdf" Any`
+    t =   162.77s Waiting 5.0s for "challengeCheck-Cell injury.pdf" Any to exist
+    t =   163.79s     Checking `Expect predicate `existsNoRetry == 1` for object "challengeCheck-Cell injury.pdf" Any`
+    t =   163.79s         Checking existence of `"challengeCheck-Cell injury.pdf" Any`
+    t =   164.10s Find the "challengeCheck-Cell injury.pdf" Any
+    t =   164.45s Find the "challengeCheck-Cell injury.pdf" Button
+    t =   164.86s Tap "challengeCheck-Cell injury.pdf" Button
+    t =   164.86s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   164.86s     Find the "challengeCheck-Cell injury.pdf" Button
+    t =   165.22s     Check for interrupting elements affecting "challengeCheck-Cell injury.pdf" Button
+    t =   165.35s         Wait for com.apple.springboard to idle
+    t =   165.41s     Synthesize event
+    t =   165.71s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   165.92s Waiting 5.0s for "achievementBanner" Any to exist
+    t =   166.99s     Checking `Expect predicate `existsNoRetry == 1` for object "achievementBanner" Any`
+    t =   167.00s         Checking existence of `"achievementBanner" Any`
+    t =   167.63s Added attachment named 'ar-light-21-banner'
+    t =   167.63s Waiting 6.0s for "coffeePlus" Any to exist
+    t =   168.65s     Checking `Expect predicate `existsNoRetry == 1` for object "coffeePlus" Any`
+    t =   168.65s         Checking existence of `"coffeePlus" Any`
+    t =   169.56s Waiting 5.0s for "coffeePlus" Any to exist
+    t =   170.60s     Checking `Expect predicate `existsNoRetry == 1` for object "coffeePlus" Any`
+    t =   170.60s         Checking existence of `"coffeePlus" Any`
+    t =   171.89s Find the "coffeePlus" Any
+    t =   173.50s Find the "coffeePlus" Button
+    t =   174.53s Get all elements bound by index for: Elements matching predicate '"coffeePlus" IN identifiers'
+    t =   174.97s Find the "coffeePlus" Any
+    t =   175.26s Tap "coffeePlus" Button
+    t =   175.26s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   175.26s     Find the "coffeePlus" Button
+    t =   175.93s     Check for interrupting elements affecting "coffeePlus" Button
+    t =   176.13s         Wait for com.apple.springboard to idle
+    t =   176.23s     Synthesize event
+    t =   176.24s         Scroll element to visible
+    t =   176.26s         Find the "coffeePlus" Button
+    t =   176.99s         Computed hit point {162, 520} after scrolling to visible
+    t =   177.30s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   178.89s Added attachment named 'ar-light-22-home-challenges'
+    t =   178.90s Waiting 6.0s for "heatmapButton" Any to exist
+    t =   179.93s     Checking `Expect predicate `existsNoRetry == 1` for object "heatmapButton" Any`
+    t =   179.93s         Checking existence of `"heatmapButton" Any`
+    t =   180.07s Waiting 5.0s for "heatmapButton" Any to exist
+    t =   181.11s     Checking `Expect predicate `existsNoRetry == 1` for object "heatmapButton" Any`
+    t =   181.11s         Checking existence of `"heatmapButton" Any`
+    t =   181.21s Find the "heatmapButton" Any
+    t =   181.30s Find the "heatmapButton" Button
+    t =   181.41s Get all elements bound by index for: Elements matching predicate '"heatmapButton" IN identifiers'
+    t =   181.68s Find the "heatmapButton" Any
+    t =   181.95s Tap "heatmapButton" Button
+    t =   181.95s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   181.96s     Find the "heatmapButton" Button
+    t =   182.05s     Check for interrupting elements affecting "heatmapButton" Button
+    t =   182.20s         Wait for com.apple.springboard to idle
+    t =   182.30s     Synthesize event
+    t =   182.33s         Scroll element to visible
+    t =   182.33s         Find the "heatmapButton" Button
+    t =   182.52s         Computed hit point {966, 256} after scrolling to visible
+    t =   182.82s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   182.96s Waiting 6.0s for "heatMonthGrid" Any to exist
+    t =   184.00s     Checking `Expect predicate `existsNoRetry == 1` for object "heatMonthGrid" Any`
+    t =   184.00s         Checking existence of `"heatMonthGrid" Any`
+    t =   184.15s Waiting 5.0s for "heatMonthGrid" Any to exist
+    t =   185.19s     Checking `Expect predicate `existsNoRetry == 1` for object "heatMonthGrid" Any`
+    t =   185.19s         Checking existence of `"heatMonthGrid" Any`
+    t =   185.32s Tap Button (First Match)
+    t =   185.32s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   185.33s     Find the Button (First Match)
+    t =   185.41s     Check for interrupting elements affecting "القهوة" Button
+    t =   185.53s         Wait for com.apple.springboard to idle
+    t =   185.56s     Synthesize event
+    t =   185.88s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   188.43s Added attachment named 'ar-light-23-coffee-heatmap'
+    t =   188.43s Find the NavigationBar (First Match)
+    t =   188.48s Checking existence of `"الخريطة الحرارية" NavigationBar`
+    t =   188.52s Checking existence of `"BackButton" Button`
+    t =   188.56s Tap "BackButton" Button
+    t =   188.57s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   188.57s     Find the "BackButton" Button
+    t =   188.62s     Check for interrupting elements affecting "BackButton" Button
+    t =   188.82s         Wait for com.apple.springboard to idle
+    t =   188.88s     Synthesize event
+    t =   189.28s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   191.23s Checking `Expect predicate `exists == 0` for object "الخريطة الحرارية" NavigationBar`
+    t =   191.23s     Checking existence of `"الخريطة الحرارية" NavigationBar`
+    t =   191.72s Waiting 6.0s for "subject-Pathology" Any to exist
+    t =   192.73s     Checking `Expect predicate `existsNoRetry == 1` for object "subject-Pathology" Any`
+    t =   192.73s         Checking existence of `"subject-Pathology" Any`
+    t =   193.38s Waiting 5.0s for "subject-Pathology" Any to exist
+    t =   194.43s     Checking `Expect predicate `existsNoRetry == 1` for object "subject-Pathology" Any`
+    t =   194.43s         Checking existence of `"subject-Pathology" Any`
+    t =   194.92s Find the "subject-Pathology" Any
+    t =   195.51s Find the "subject-Pathology" Button
+    t =   196.27s Get all elements bound by index for: Elements matching predicate '"subject-Pathology" IN identifiers'
+    t =   196.61s Find the "subject-Pathology" Any
+    t =   196.94s Tap "subject-Pathology" Button
+    t =   196.94s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   196.95s     Find the "subject-Pathology" Button
+    t =   197.43s     Check for interrupting elements affecting "subject-Pathology" Button
+    t =   197.64s         Wait for com.apple.springboard to idle
+    t =   197.72s     Synthesize event
+    t =   197.74s         Scroll element to visible
+    t =   197.74s         Find the "subject-Pathology" Button
+    t =   198.56s         Computed hit point {189.75, 253} after scrolling to visible
+    t =   198.85s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   199.40s Waiting 6.0s for "startButton" Any to exist
+    t =   200.44s     Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =   200.45s         Checking existence of `"startButton" Any`
+    t =   201.23s Waiting 5.0s for "startButton" Any to exist
+    t =   202.26s     Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =   202.26s         Checking existence of `"startButton" Any`
+    t =   204.38s Added attachment named 'ar-light-10-start'
+    t =   204.38s Waiting 6.0s for "startButton" Any to exist
+    t =   205.40s     Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =   205.40s         Checking existence of `"startButton" Any`
+    t =   206.00s Waiting 5.0s for "startButton" Any to exist
+    t =   207.03s     Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =   207.03s         Checking existence of `"startButton" Any`
+    t =   207.87s Find the "startButton" Any
+    t =   208.60s Find the "startButton" Button
+    t =   209.35s Tap "startButton" Button
+    t =   209.35s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   209.36s     Find the "startButton" Button
+    t =   209.96s     Check for interrupting elements affecting "startButton" Button
+    t =   210.15s         Wait for com.apple.springboard to idle
+    t =   210.21s     Synthesize event
+    t =   210.56s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   211.64s Waiting 6.0s for "timerLabel" Any to exist
+    t =   212.72s     Checking `Expect predicate `existsNoRetry == 1` for object "timerLabel" Any`
+    t =   212.73s         Checking existence of `"timerLabel" Any`
+    t =   213.52s Waiting 7.0s for "timerLabel" Any to exist
+    t =   214.57s     Checking `Expect predicate `existsNoRetry == 1` for object "timerLabel" Any`
+    t =   214.57s         Checking existence of `"timerLabel" Any`
+    t =   216.86s Waiting 6.0s for "timerButton" Any to exist
+    t =   217.91s     Checking `Expect predicate `existsNoRetry == 1` for object "timerButton" Any`
+    t =   217.92s         Checking existence of `"timerButton" Any`
+    t =   218.07s Waiting 5.0s for "timerButton" Any to exist
+    t =   219.12s     Checking `Expect predicate `existsNoRetry == 1` for object "timerButton" Any`
+    t =   219.12s         Checking existence of `"timerButton" Any`
+    t =   219.56s Find the "timerButton" Any
+    t =   219.83s Find the "timerButton" Button
+    t =   220.39s Tap "timerButton" Button
+    t =   220.39s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   220.41s     Find the "timerButton" Button
+    t =   220.66s     Check for interrupting elements affecting "timerButton" Button
+    t =   220.94s         Wait for com.apple.springboard to idle
+    t =   221.02s     Synthesize event
+    t =   221.42s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   223.52s Waiting 6.0s for "timerButton" Any to exist
+    t =   224.56s     Checking `Expect predicate `existsNoRetry == 1` for object "timerButton" Any`
+    t =   224.57s         Checking existence of `"timerButton" Any`
+    t =   224.67s Waiting 5.0s for "timerButton" Any to exist
+    t =   225.71s     Checking `Expect predicate `existsNoRetry == 1` for object "timerButton" Any`
+    t =   225.71s         Checking existence of `"timerButton" Any`
+    t =   225.81s Find the "timerButton" Any
+    t =   225.91s Find the "timerButton" Button
+    t =   226.03s Tap "timerButton" Button
+    t =   226.03s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   226.04s     Find the "timerButton" Button
+    t =   226.11s     Check for interrupting elements affecting "timerButton" Button
+    t =   226.34s         Wait for com.apple.springboard to idle
+    t =   226.42s     Synthesize event
+    t =   226.73s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   230.41s Added attachment named 'ar-light-11-session'
+    t =   230.41s Waiting 6.0s for "targetMinus" Any to exist
+    t =   231.46s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   231.46s         Checking existence of `"targetMinus" Any`
+    t =   231.54s Waiting 5.0s for "targetMinus" Any to exist
+    t =   232.61s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   232.61s         Checking existence of `"targetMinus" Any`
+    t =   232.68s Find the "targetMinus" Any
+    t =   232.77s Find the "targetMinus" Button
+    t =   232.84s Tap "targetMinus" Button
+    t =   232.84s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   232.85s     Find the "targetMinus" Button
+    t =   232.90s     Check for interrupting elements affecting "targetMinus" Button
+    t =   233.05s         Wait for com.apple.springboard to idle
+    t =   233.08s     Synthesize event
+    t =   233.38s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   233.42s Waiting 6.0s for "targetMinus" Any to exist
+    t =   234.48s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   234.48s         Checking existence of `"targetMinus" Any`
+    t =   234.58s Waiting 5.0s for "targetMinus" Any to exist
+    t =   235.65s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   235.65s         Checking existence of `"targetMinus" Any`
+    t =   235.73s Find the "targetMinus" Any
+    t =   235.82s Find the "targetMinus" Button
+    t =   235.91s Tap "targetMinus" Button
+    t =   235.91s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   235.91s     Find the "targetMinus" Button
+    t =   235.99s     Check for interrupting elements affecting "targetMinus" Button
+    t =   236.17s         Wait for com.apple.springboard to idle
+    t =   236.22s     Synthesize event
+    t =   236.54s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   236.58s Waiting 6.0s for "targetMinus" Any to exist
+    t =   237.61s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   237.61s         Checking existence of `"targetMinus" Any`
+    t =   237.69s Waiting 5.0s for "targetMinus" Any to exist
+    t =   238.75s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   238.75s         Checking existence of `"targetMinus" Any`
+    t =   238.89s Find the "targetMinus" Any
+    t =   239.09s Find the "targetMinus" Button
+    t =   239.29s Tap "targetMinus" Button
+    t =   239.29s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   239.34s     Find the "targetMinus" Button
+    t =   239.58s     Check for interrupting elements affecting "targetMinus" Button
+    t =   239.88s         Wait for com.apple.springboard to idle
+    t =   239.95s     Synthesize event
+    t =   240.25s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   240.33s Waiting 6.0s for "targetMinus" Any to exist
+    t =   241.38s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   241.38s         Checking existence of `"targetMinus" Any`
+    t =   241.51s Waiting 5.0s for "targetMinus" Any to exist
+    t =   242.55s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   242.55s         Checking existence of `"targetMinus" Any`
+    t =   242.66s Find the "targetMinus" Any
+    t =   242.86s Find the "targetMinus" Button
+    t =   243.03s Tap "targetMinus" Button
+    t =   243.03s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   243.04s     Find the "targetMinus" Button
+    t =   243.15s     Check for interrupting elements affecting "targetMinus" Button
+    t =   243.53s         Wait for com.apple.springboard to idle
+    t =   243.67s     Synthesize event
+    t =   244.07s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   244.21s Waiting 6.0s for "targetMinus" Any to exist
+    t =   245.27s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   245.27s         Checking existence of `"targetMinus" Any`
+    t =   245.55s Waiting 5.0s for "targetMinus" Any to exist
+    t =   246.58s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   246.58s         Checking existence of `"targetMinus" Any`
+    t =   246.80s Find the "targetMinus" Any
+    t =   247.24s Find the "targetMinus" Button
+    t =   247.92s Tap "targetMinus" Button
+    t =   247.92s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   247.93s     Find the "targetMinus" Button
+    t =   248.48s     Check for interrupting elements affecting "targetMinus" Button
+    t =   249.76s         Wait for com.apple.springboard to idle
+    t =   250.31s     Synthesize event
+    t =   250.69s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   250.92s Waiting 6.0s for "targetMinus" Any to exist
+    t =   251.98s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   251.99s         Checking existence of `"targetMinus" Any`
+    t =   253.16s Waiting 5.0s for "targetMinus" Any to exist
+    t =   254.21s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   254.22s         Checking existence of `"targetMinus" Any`
+    t =   254.79s Find the "targetMinus" Any
+    t =   255.56s Find the "targetMinus" Button
+    t =   255.93s Tap "targetMinus" Button
+    t =   255.93s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   255.93s     Find the "targetMinus" Button
+    t =   256.22s     Check for interrupting elements affecting "targetMinus" Button
+    t =   256.67s         Wait for com.apple.springboard to idle
+    t =   256.87s     Synthesize event
+    t =   257.23s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   257.52s Waiting 6.0s for "targetMinus" Any to exist
+    t =   258.53s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   258.53s         Checking existence of `"targetMinus" Any`
+    t =   258.90s Waiting 5.0s for "targetMinus" Any to exist
+    t =   259.95s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   259.95s         Checking existence of `"targetMinus" Any`
+    t =   260.11s Find the "targetMinus" Any
+    t =   260.30s Find the "targetMinus" Button
+    t =   260.52s Tap "targetMinus" Button
+    t =   260.52s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   260.53s     Find the "targetMinus" Button
+    t =   260.79s     Check for interrupting elements affecting "targetMinus" Button
+    t =   261.16s         Wait for com.apple.springboard to idle
+    t =   261.28s     Synthesize event
+    t =   261.58s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   261.82s Waiting 6.0s for "targetMinus" Any to exist
+    t =   262.89s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   262.89s         Checking existence of `"targetMinus" Any`
+    t =   263.07s Waiting 5.0s for "targetMinus" Any to exist
+    t =   264.10s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   264.10s         Checking existence of `"targetMinus" Any`
+    t =   264.27s Find the "targetMinus" Any
+    t =   264.39s Find the "targetMinus" Button
+    t =   264.55s Tap "targetMinus" Button
+    t =   264.55s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   264.56s     Find the "targetMinus" Button
+    t =   264.69s     Check for interrupting elements affecting "targetMinus" Button
+    t =   265.06s         Wait for com.apple.springboard to idle
+    t =   265.17s     Synthesize event
+    t =   265.49s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   265.70s Waiting 6.0s for "targetMinus" Any to exist
+    t =   266.72s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   266.72s         Checking existence of `"targetMinus" Any`
+    t =   267.01s Waiting 5.0s for "targetMinus" Any to exist
+    t =   268.06s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   268.06s         Checking existence of `"targetMinus" Any`
+    t =   268.20s Find the "targetMinus" Any
+    t =   268.43s Find the "targetMinus" Button
+    t =   268.55s Tap "targetMinus" Button
+    t =   268.55s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   268.57s     Find the "targetMinus" Button
+    t =   268.76s     Check for interrupting elements affecting "targetMinus" Button
+    t =   269.30s         Wait for com.apple.springboard to idle
+    t =   269.49s     Synthesize event
+    t =   269.81s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   270.11s Waiting 6.0s for "targetMinus" Any to exist
+    t =   271.20s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   271.20s         Checking existence of `"targetMinus" Any`
+    t =   271.59s Waiting 5.0s for "targetMinus" Any to exist
+    t =   272.63s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   272.64s         Checking existence of `"targetMinus" Any`
+    t =   272.79s Find the "targetMinus" Any
+    t =   272.95s Find the "targetMinus" Button
+    t =   273.19s Tap "targetMinus" Button
+    t =   273.19s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   273.21s     Find the "targetMinus" Button
+    t =   273.35s     Check for interrupting elements affecting "targetMinus" Button
+    t =   273.75s         Wait for com.apple.springboard to idle
+    t =   273.90s     Synthesize event
+    t =   274.24s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   274.51s Waiting 6.0s for "targetMinus" Any to exist
+    t =   275.56s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   275.57s         Checking existence of `"targetMinus" Any`
+    t =   275.93s Waiting 5.0s for "targetMinus" Any to exist
+    t =   276.98s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   276.98s         Checking existence of `"targetMinus" Any`
+    t =   277.19s Find the "targetMinus" Any
+    t =   277.42s Find the "targetMinus" Button
+    t =   277.70s Tap "targetMinus" Button
+    t =   277.70s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   277.72s     Find the "targetMinus" Button
+    t =   277.94s     Check for interrupting elements affecting "targetMinus" Button
+    t =   278.26s         Wait for com.apple.springboard to idle
+    t =   278.33s     Synthesize event
+    t =   278.65s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   278.76s Waiting 6.0s for "targetMinus" Any to exist
+    t =   279.81s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   279.81s         Checking existence of `"targetMinus" Any`
+    t =   279.97s Waiting 5.0s for "targetMinus" Any to exist
+    t =   281.00s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   281.00s         Checking existence of `"targetMinus" Any`
+    t =   281.17s Find the "targetMinus" Any
+    t =   281.40s Find the "targetMinus" Button
+    t =   281.76s Tap "targetMinus" Button
+    t =   281.76s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   281.76s     Find the "targetMinus" Button
+    t =   282.00s     Check for interrupting elements affecting "targetMinus" Button
+    t =   282.26s         Wait for com.apple.springboard to idle
+    t =   282.31s     Synthesize event
+    t =   282.63s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   282.75s Waiting 6.0s for "targetMinus" Any to exist
+    t =   283.82s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   283.82s         Checking existence of `"targetMinus" Any`
+    t =   284.12s Waiting 5.0s for "targetMinus" Any to exist
+    t =   285.16s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   285.16s         Checking existence of `"targetMinus" Any`
+    t =   285.34s Find the "targetMinus" Any
+    t =   285.54s Find the "targetMinus" Button
+    t =   285.79s Tap "targetMinus" Button
+    t =   285.79s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   285.82s     Find the "targetMinus" Button
+    t =   285.99s     Check for interrupting elements affecting "targetMinus" Button
+    t =   286.31s         Wait for com.apple.springboard to idle
+    t =   286.40s     Synthesize event
+    t =   286.72s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   286.83s Waiting 6.0s for "targetMinus" Any to exist
+    t =   287.86s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   287.86s         Checking existence of `"targetMinus" Any`
+    t =   288.24s Waiting 5.0s for "targetMinus" Any to exist
+    t =   289.28s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   289.28s         Checking existence of `"targetMinus" Any`
+    t =   289.41s Find the "targetMinus" Any
+    t =   289.59s Find the "targetMinus" Button
+    t =   289.77s Tap "targetMinus" Button
+    t =   289.77s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   289.77s     Find the "targetMinus" Button
+    t =   289.92s     Check for interrupting elements affecting "targetMinus" Button
+    t =   290.16s         Wait for com.apple.springboard to idle
+    t =   290.24s     Synthesize event
+    t =   290.57s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   290.61s Waiting 6.0s for "targetMinus" Any to exist
+    t =   291.65s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   291.65s         Checking existence of `"targetMinus" Any`
+    t =   291.75s Waiting 5.0s for "targetMinus" Any to exist
+    t =   292.80s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   292.80s         Checking existence of `"targetMinus" Any`
+    t =   292.90s Find the "targetMinus" Any
+    t =   293.07s Find the "targetMinus" Button
+    t =   293.27s Tap "targetMinus" Button
+    t =   293.27s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   293.28s     Find the "targetMinus" Button
+    t =   293.39s     Check for interrupting elements affecting "targetMinus" Button
+    t =   293.67s         Wait for com.apple.springboard to idle
+    t =   293.75s     Synthesize event
+    t =   294.09s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   294.16s Waiting 6.0s for "targetMinus" Any to exist
+    t =   295.18s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   295.18s         Checking existence of `"targetMinus" Any`
+    t =   295.33s Waiting 5.0s for "targetMinus" Any to exist
+    t =   296.38s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   296.38s         Checking existence of `"targetMinus" Any`
+    t =   296.46s Find the "targetMinus" Any
+    t =   296.56s Find the "targetMinus" Button
+    t =   296.66s Tap "targetMinus" Button
+    t =   296.66s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   296.66s     Find the "targetMinus" Button
+    t =   296.75s     Check for interrupting elements affecting "targetMinus" Button
+    t =   296.94s         Wait for com.apple.springboard to idle
+    t =   297.01s     Synthesize event
+    t =   297.32s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   297.46s Waiting 6.0s for "targetMinus" Any to exist
+    t =   298.53s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   298.53s         Checking existence of `"targetMinus" Any`
+    t =   298.60s Waiting 5.0s for "targetMinus" Any to exist
+    t =   299.63s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   299.63s         Checking existence of `"targetMinus" Any`
+    t =   299.70s Find the "targetMinus" Any
+    t =   299.82s Find the "targetMinus" Button
+    t =   299.93s Tap "targetMinus" Button
+    t =   299.93s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   299.93s     Find the "targetMinus" Button
+    t =   300.00s     Check for interrupting elements affecting "targetMinus" Button
+    t =   300.17s         Wait for com.apple.springboard to idle
+    t =   300.23s     Synthesize event
+    t =   300.52s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   300.62s Waiting 6.0s for "targetMinus" Any to exist
+    t =   301.66s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   301.66s         Checking existence of `"targetMinus" Any`
+    t =   301.76s Waiting 5.0s for "targetMinus" Any to exist
+    t =   302.81s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   302.81s         Checking existence of `"targetMinus" Any`
+    t =   302.89s Find the "targetMinus" Any
+    t =   303.00s Find the "targetMinus" Button
+    t =   303.07s Tap "targetMinus" Button
+    t =   303.07s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   303.08s     Find the "targetMinus" Button
+    t =   303.15s     Check for interrupting elements affecting "targetMinus" Button
+    t =   303.34s         Wait for com.apple.springboard to idle
+    t =   303.38s     Synthesize event
+    t =   303.68s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   303.75s Waiting 6.0s for "targetMinus" Any to exist
+    t =   304.78s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   304.78s         Checking existence of `"targetMinus" Any`
+    t =   304.94s Waiting 5.0s for "targetMinus" Any to exist
+    t =   305.98s     Checking `Expect predicate `existsNoRetry == 1` for object "targetMinus" Any`
+    t =   305.98s         Checking existence of `"targetMinus" Any`
+    t =   306.16s Find the "targetMinus" Any
+    t =   306.23s Find the "targetMinus" Button
+    t =   306.38s Tap "targetMinus" Button
+    t =   306.38s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   306.38s     Find the "targetMinus" Button
+    t =   306.48s     Check for interrupting elements affecting "targetMinus" Button
+    t =   306.62s         Wait for com.apple.springboard to idle
+    t =   306.67s     Synthesize event
+    t =   307.01s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   308.08s Checking `Expect predicate `label == "yes"` for object "isOver" Any`
+    t =   308.08s     Find the "isOver" Any
+    t =   310.86s Added attachment named 'ar-light-12-overtime'
+    t =   310.87s Waiting 6.0s for "endButton" Any to exist
+    t =   311.91s     Checking `Expect predicate `existsNoRetry == 1` for object "endButton" Any`
+    t =   311.91s         Checking existence of `"endButton" Any`
+    t =   312.02s Waiting 5.0s for "endButton" Any to exist
+    t =   313.05s     Checking `Expect predicate `existsNoRetry == 1` for object "endButton" Any`
+    t =   313.05s         Checking existence of `"endButton" Any`
+    t =   313.16s Find the "endButton" Any
+    t =   313.27s Find the "endButton" Button
+    t =   313.39s Tap "endButton" Button
+    t =   313.39s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   313.39s     Find the "endButton" Button
+    t =   313.47s     Check for interrupting elements affecting "endButton" Button
+    t =   313.62s         Wait for com.apple.springboard to idle
+    t =   313.65s     Synthesize event
+    t =   313.96s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   314.31s Waiting 6.0s for "saveSession" Any to exist
+    t =   315.40s     Checking `Expect predicate `existsNoRetry == 1` for object "saveSession" Any`
+    t =   315.40s         Checking existence of `"saveSession" Any`
+    t =   316.83s Waiting 5.0s for "saveSession" Any to exist
+    t =   317.86s     Checking `Expect predicate `existsNoRetry == 1` for object "saveSession" Any`
+    t =   317.86s         Checking existence of `"saveSession" Any`
+    t =   320.94s Added attachment named 'ar-light-13-end'
+    t =   320.94s Waiting 6.0s for "saveSession" Any to exist
+    t =   321.96s     Checking `Expect predicate `existsNoRetry == 1` for object "saveSession" Any`
+    t =   321.96s         Checking existence of `"saveSession" Any`
+    t =   322.73s Waiting 5.0s for "saveSession" Any to exist
+    t =   323.76s     Checking `Expect predicate `existsNoRetry == 1` for object "saveSession" Any`
+    t =   323.76s         Checking existence of `"saveSession" Any`
+    t =   324.40s Find the "saveSession" Any
+    t =   325.04s Find the "saveSession" Button
+    t =   325.73s Tap "saveSession" Button
+    t =   325.73s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   325.74s     Find the "saveSession" Button
+    t =   326.51s     Check for interrupting elements affecting "saveSession" Button
+    t =   326.79s         Wait for com.apple.springboard to idle
+    t =   326.98s     Synthesize event
+    t =   327.30s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   328.06s Waiting 6.0s for "subject-Physiology" Any to exist
+    t =   329.13s     Checking `Expect predicate `existsNoRetry == 1` for object "subject-Physiology" Any`
+    t =   329.13s         Checking existence of `"subject-Physiology" Any`
+    t =   329.68s Waiting 5.0s for "subject-Physiology" Any to exist
+    t =   330.73s     Checking `Expect predicate `existsNoRetry == 1` for object "subject-Physiology" Any`
+    t =   330.73s         Checking existence of `"subject-Physiology" Any`
+    t =   331.12s Find the "subject-Physiology" Any
+    t =   331.61s Find the "subject-Physiology" Button
+    t =   332.02s Get all elements bound by index for: Elements matching predicate '"subject-Physiology" IN identifiers'
+    t =   332.22s Find the "subject-Physiology" Any
+    t =   332.46s Tap "subject-Physiology" Button
+    t =   332.46s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   332.46s     Find the "subject-Physiology" Button
+    t =   332.92s     Check for interrupting elements affecting "subject-Physiology" Button
+    t =   333.08s         Wait for com.apple.springboard to idle
+    t =   333.21s     Synthesize event
+    t =   333.22s         Scroll element to visible
+    t =   333.22s         Find the "subject-Physiology" Button
+    t =   333.99s         Computed hit point {189.75, 253} after scrolling to visible
+    t =   334.28s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   334.55s Waiting 6.0s for "startButton" Any to exist
+    t =   335.56s     Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =   335.56s         Checking existence of `"startButton" Any`
+    t =   336.46s Waiting 5.0s for "startButton" Any to exist
+    t =   337.49s     Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =   337.49s         Checking existence of `"startButton" Any`
+    t =   338.62s Waiting 6.0s for "pagesField" Any to exist
+    t =   339.63s     Checking `Expect predicate `existsNoRetry == 1` for object "pagesField" Any`
+    t =   339.63s         Checking existence of `"pagesField" Any`
+    t =   340.88s Waiting 5.0s for "pagesField" Any to exist
+    t =   341.91s     Checking `Expect predicate `existsNoRetry == 1` for object "pagesField" Any`
+    t =   341.91s         Checking existence of `"pagesField" Any`
+    t =   343.12s Tap "pagesField" Any
+    t =   343.12s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   343.13s     Find the "pagesField" Any
+    t =   344.51s     Check for interrupting elements affecting "pagesField" TextField
+    t =   344.68s         Wait for com.apple.springboard to idle
+    t =   344.74s     Synthesize event
+    t =   345.04s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   346.37s Find the "pagesField" TextField
+    t =   348.23s Find the "pagesField" TextField
+    t =   349.94s Find the "pagesField" TextField
+    t =   351.64s Find the "pagesField" TextField
+    t =   353.14s Type '30' into "pagesField" TextField
+    t =   353.14s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   353.14s     Find the "pagesField" TextField
+    t =   354.85s     Check for interrupting elements affecting "pagesField" TextField
+    t =   355.15s         Wait for com.apple.springboard to idle
+    t =   355.29s     Synthesize event
+    t =   355.55s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   357.03s Added attachment named 'ar-light-14-start-stopwatch'
+    t =   357.03s Waiting 6.0s for "startButton" Any to exist
+    t =   358.11s     Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =   358.11s         Checking existence of `"startButton" Any`
+    t =   359.02s Waiting 5.0s for "startButton" Any to exist
+    t =   360.09s     Checking `Expect predicate `existsNoRetry == 1` for object "startButton" Any`
+    t =   360.09s         Checking existence of `"startButton" Any`
+    t =   361.27s Find the "startButton" Any
+    t =   362.26s Find the "startButton" Button
+    t =   363.13s Tap "startButton" Button
+    t =   363.13s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   363.13s     Find the "startButton" Button
+    t =   363.97s     Check for interrupting elements affecting "startButton" Button
+    t =   364.17s         Wait for com.apple.springboard to idle
+    t =   364.25s     Synthesize event
+    t =   364.56s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   365.29s Waiting 6.0s for "timerLabel" Any to exist
+    t =   366.30s     Checking `Expect predicate `existsNoRetry == 1` for object "timerLabel" Any`
+    t =   366.31s         Checking existence of `"timerLabel" Any`
+    t =   366.80s Waiting 7.0s for "timerLabel" Any to exist
+    t =   367.83s     Checking `Expect predicate `existsNoRetry == 1` for object "timerLabel" Any`
+    t =   367.83s         Checking existence of `"timerLabel" Any`
+    t =   372.68s Added attachment named 'ar-light-15-stopwatch'
+    t =   372.69s Press "timerButton" Any for 1.2 seconds
+    t =   372.69s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   372.69s     Find the "timerButton" Any
+    t =   372.82s     Check for interrupting elements affecting "timerButton" Button
+    t =   373.08s         Wait for com.apple.springboard to idle
+    t =   373.14s     Synthesize event
+    t =   374.58s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   375.89s Checking `Expect predicate `label == "active"` for object "pipState" Any`
+    t =   375.89s     Find the "pipState" Any
+    t =   378.61s Added attachment named 'ar-light-16-floating'
+    t =   378.62s Press "timerButton" Any for 1.2 seconds
+    t =   378.62s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   378.62s     Find the "timerButton" Any
+    t =   378.71s     Check for interrupting elements affecting "timerButton" Button
+    t =   378.87s         Wait for com.apple.springboard to idle
+    t =   378.94s     Synthesize event
+    t =   380.40s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   380.41s Setting device orientation to Portrait
+    t =   380.42s     Device orientation changed to Portrait
+    t =   380.64s     Interface orientation changed to Portrait
+    t =   381.61s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   381.96s     Wait for com.apple.springboard to idle
+    t =   384.83s Added attachment named 'ar-light-17-stopwatch-portrait'
+    t =   384.84s Waiting 6.0s for "endButton" Any to exist
+    t =   385.89s     Checking `Expect predicate `existsNoRetry == 1` for object "endButton" Any`
+    t =   385.89s         Checking existence of `"endButton" Any`
+    t =   386.17s Waiting 5.0s for "endButton" Any to exist
+    t =   387.23s     Checking `Expect predicate `existsNoRetry == 1` for object "endButton" Any`
+    t =   387.23s         Checking existence of `"endButton" Any`
+    t =   387.43s Find the "endButton" Any
+    t =   387.63s Find the "endButton" Button
+    t =   387.82s Tap "endButton" Button
+    t =   387.82s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   387.82s     Find the "endButton" Button
+    t =   388.01s     Check for interrupting elements affecting "endButton" Button
+    t =   388.25s         Wait for com.apple.springboard to idle
+    t =   388.31s     Synthesize event
+    t =   388.63s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   388.90s Waiting 6.0s for "saveSession" Any to exist
+    t =   389.92s     Checking `Expect predicate `existsNoRetry == 1` for object "saveSession" Any`
+    t =   389.92s         Checking existence of `"saveSession" Any`
+    t =   391.53s Waiting 5.0s for "saveSession" Any to exist
+    t =   392.57s     Checking `Expect predicate `existsNoRetry == 1` for object "saveSession" Any`
+    t =   392.57s         Checking existence of `"saveSession" Any`
+    t =   393.65s Find the "saveSession" Any
+    t =   394.71s Find the "saveSession" Button
+    t =   395.80s Tap "saveSession" Button
+    t =   395.80s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   395.80s     Find the "saveSession" Button
+    t =   396.99s     Check for interrupting elements affecting "saveSession" Button
+    t =   397.26s         Wait for com.apple.springboard to idle
+    t =   397.38s     Synthesize event
+    t =   397.69s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   398.14s Waiting 6.0s for "dayStart" Any to exist
+    t =   399.21s     Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =   399.22s         Checking existence of `"dayStart" Any`
+    t =   399.51s Waiting 5.0s for "dayStart" Any to exist
+    t =   400.56s     Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =   400.57s         Checking existence of `"dayStart" Any`
+    t =   402.25s Added attachment named 'ar-light-24-home-portrait'
+    t =   402.25s Setting device orientation to Landscape Left
+    t =   402.25s     Device orientation changed to Landscape Left
+    t =   402.32s     Interface orientation changed to Landscape Right
+    t =   402.56s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   402.79s     Wait for com.apple.springboard to idle
+    t =   404.34s Waiting 6.0s for "length-90" Any to exist
+    t =   405.36s     Checking `Expect predicate `existsNoRetry == 1` for object "length-90" Any`
+    t =   405.36s         Checking existence of `"length-90" Any`
+    t =   405.67s Waiting 5.0s for "length-90" Any to exist
+    t =   406.69s     Checking `Expect predicate `existsNoRetry == 1` for object "length-90" Any`
+    t =   406.69s         Checking existence of `"length-90" Any`
+    t =   407.01s Find the "length-90" Any
+    t =   407.33s Find the "length-90" Button
+    t =   407.69s Get all elements bound by index for: Elements matching predicate '"length-90" IN identifiers'
+    t =   407.92s Find the "length-90" Any
+    t =   408.24s Tap "length-90" Button
+    t =   408.24s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   408.24s     Find the "length-90" Button
+    t =   408.49s     Check for interrupting elements affecting "length-90" Button
+    t =   408.60s         Wait for com.apple.springboard to idle
+    t =   408.69s     Synthesize event
+    t =   408.77s         Scroll element to visible
+    t =   408.77s         Find the "length-90" Button
+    t =   409.10s         Computed hit point {943, 762} after scrolling to visible
+    t =   409.41s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   409.43s Waiting 6.0s for "dayStart" Any to exist
+    t =   410.46s     Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =   410.46s         Checking existence of `"dayStart" Any`
+    t =   410.76s Waiting 5.0s for "dayStart" Any to exist
+    t =   411.83s     Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =   411.83s         Checking existence of `"dayStart" Any`
+    t =   412.25s Find the "dayStart" Any
+    t =   412.55s Find the "dayStart" Button
+    t =   412.90s Tap "dayStart" Button
+    t =   412.91s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   412.91s     Find the "dayStart" Button
+    t =   413.26s     Check for interrupting elements affecting "dayStart" Button
+    t =   413.40s         Wait for com.apple.springboard to idle
+    t =   413.49s     Synthesize event
+    t =   413.82s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   414.43s Waiting 6.0s for "ringsAt" Any to exist
+    t =   415.44s     Checking `Expect predicate `existsNoRetry == 1` for object "ringsAt" Any`
+    t =   415.44s         Checking existence of `"ringsAt" Any`
+    t =   415.81s Waiting 7.0s for "ringsAt" Any to exist
+    t =   416.89s     Checking `Expect predicate `existsNoRetry == 1` for object "ringsAt" Any`
+    t =   416.89s         Checking existence of `"ringsAt" Any`
+    t =   419.72s Added attachment named 'ar-light-25-countdown'
+    t =   419.73s Waiting 6.0s for "endButton" Any to exist
+    t =   420.76s     Checking `Expect predicate `existsNoRetry == 1` for object "endButton" Any`
+    t =   420.76s         Checking existence of `"endButton" Any`
+    t =   421.06s Waiting 5.0s for "endButton" Any to exist
+    t =   422.13s     Checking `Expect predicate `existsNoRetry == 1` for object "endButton" Any`
+    t =   422.13s         Checking existence of `"endButton" Any`
+    t =   422.39s Find the "endButton" Any
+    t =   422.62s Find the "endButton" Button
+    t =   423.12s Tap "endButton" Button
+    t =   423.12s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   423.14s     Find the "endButton" Button
+    t =   423.31s     Check for interrupting elements affecting "endButton" Button
+    t =   423.66s         Wait for com.apple.springboard to idle
+    t =   423.76s     Synthesize event
+    t =   424.12s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   424.60s Waiting 6.0s for "earlyWarning" Any to exist
+    t =   425.67s     Checking `Expect predicate `existsNoRetry == 1` for object "earlyWarning" Any`
+    t =   425.67s         Checking existence of `"earlyWarning" Any`
+    t =   427.78s Waiting 5.0s for "earlyWarning" Any to exist
+    t =   428.86s     Checking `Expect predicate `existsNoRetry == 1` for object "earlyWarning" Any`
+    t =   428.87s         Checking existence of `"earlyWarning" Any`
+    t =   432.61s Added attachment named 'ar-light-26-stop-early'
+    t =   432.62s Waiting 6.0s for "discardSession" Any to exist
+    t =   433.67s     Checking `Expect predicate `existsNoRetry == 1` for object "discardSession" Any`
+    t =   433.67s         Checking existence of `"discardSession" Any`
+    t =   436.62s Waiting 5.0s for "discardSession" Any to exist
+    t =   437.66s     Checking `Expect predicate `existsNoRetry == 1` for object "discardSession" Any`
+    t =   437.66s         Checking existence of `"discardSession" Any`
+    t =   441.57s Find the "discardSession" Any
+    t =   443.22s Find the "discardSession" Button
+    t =   445.53s Get all elements bound by index for: Elements matching predicate '"discardSession" IN identifiers'
+    t =   445.97s Find the "discardSession" Any
+    t =   446.37s Tap "discardSession" Button
+    t =   446.37s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   446.38s     Find the "discardSession" Button
+    t =   448.42s     Check for interrupting elements affecting "discardSession" Button
+    t =   448.73s         Wait for com.apple.springboard to idle
+    t =   448.84s     Synthesize event
+    t =   448.86s         Scroll element to visible
+    t =   448.87s         Find the "discardSession" Button
+    t =   451.39s         Computed hit point {369, 688} after scrolling to visible
+    t =   451.86s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   452.57s Waiting 6.0s for "dayStart" Any to exist
+    t =   453.65s     Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =   453.65s         Checking existence of `"dayStart" Any`
+    t =   454.10s Waiting 5.0s for "dayStart" Any to exist
+    t =   455.16s     Checking `Expect predicate `existsNoRetry == 1` for object "dayStart" Any`
+    t =   455.17s         Checking existence of `"dayStart" Any`
+    t =   455.56s Waiting 6.0s for "subject-Pathology" Any to exist
+    t =   456.63s     Checking `Expect predicate `existsNoRetry == 1` for object "subject-Pathology" Any`
+    t =   456.63s         Checking existence of `"subject-Pathology" Any`
+    t =   457.04s Waiting 5.0s for "subject-Pathology" Any to exist
+    t =   458.06s     Checking `Expect predicate `existsNoRetry == 1` for object "subject-Pathology" Any`
+    t =   458.06s         Checking existence of `"subject-Pathology" Any`
+    t =   458.55s Find the "subject-Pathology" Any
+    t =   459.02s Find the "subject-Pathology" Button
+    t =   459.46s Tap "subject-Pathology" Button
+    t =   459.46s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   459.46s     Find the "subject-Pathology" Button
+    t =   459.80s     Check for interrupting elements affecting "subject-Pathology" Button
+    t =   459.98s         Wait for com.apple.springboard to idle
+    t =   460.06s     Synthesize event
+    t =   460.36s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   460.63s Tap Button (Element at index 2)
+    t =   460.63s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   461.25s     Find the Button (Element at index 2)
+    t =   462.24s     Check for interrupting elements affecting "بومودورو" Button
+    t =   462.63s         Wait for com.apple.springboard to idle
+    t =   462.68s     Synthesize event
+    t =   463.02s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   465.59s Added attachment named 'ar-light-27-start-countdown'
+    t =   465.60s Waiting 6.0s for "startCancel" Any to exist
+    t =   466.63s     Checking `Expect predicate `existsNoRetry == 1` for object "startCancel" Any`
+    t =   466.63s         Checking existence of `"startCancel" Any`
+    t =   466.81s Waiting 5.0s for "startCancel" Any to exist
+    t =   467.83s     Checking `Expect predicate `existsNoRetry == 1` for object "startCancel" Any`
+    t =   467.83s         Checking existence of `"startCancel" Any`
+    t =   468.04s Find the "startCancel" Any
+    t =   468.38s Find the "startCancel" Other
+    t =   468.64s Tap "startCancel" Other
+    t =   468.64s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   468.65s     Find the "startCancel" Other
+    t =   469.17s     Check for interrupting elements affecting "startCancel" Other
+    t =   469.46s         Wait for com.apple.springboard to idle
+    t =   469.58s     Synthesize event
+    t =   469.90s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   470.78s Terminate io.github.mohammedalsaifm4.slidepace:65595
+    t =   471.84s Open io.github.mohammedalsaifm4.slidepace
+    t =   471.84s     Launch io.github.mohammedalsaifm4.slidepace
+2026-12-31 18:11:44.040 xcodebuild[64279:179757] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-31 18:11:44.041 xcodebuild[64279:179757] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =   474.21s         Setting up automation session
+    t =   476.94s         Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   481.61s Waiting 6.0s for "importSchedule" Any to exist
+    t =   482.65s     Checking `Expect predicate `existsNoRetry == 1` for object "importSchedule" Any`
+    t =   482.65s         Checking existence of `"importSchedule" Any`
+    t =   483.16s Waiting 5.0s for "importSchedule" Any to exist
+    t =   484.19s     Checking `Expect predicate `existsNoRetry == 1` for object "importSchedule" Any`
+    t =   484.19s         Checking existence of `"importSchedule" Any`
+    t =   484.48s Find the "importSchedule" Any
+    t =   484.99s Find the "importSchedule" Button
+    t =   485.78s Tap "importSchedule" Button
+    t =   485.78s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   485.79s     Find the "importSchedule" Button
+    t =   486.18s     Check for interrupting elements affecting "importSchedule" Button
+    t =   486.35s         Wait for com.apple.springboard to idle
+    t =   486.45s     Synthesize event
+    t =   486.77s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   488.43s Checking `Expect predicate `label CONTAINS[c] "6"` for object "importCount" Any`
+    t =   488.43s     Find the "importCount" Any
+    t =   491.38s Added attachment named 'ar-light-40-import'
+    t =   491.38s Waiting 6.0s for "importConfirm" Any to exist
+    t =   492.46s     Checking `Expect predicate `existsNoRetry == 1` for object "importConfirm" Any`
+    t =   492.46s         Checking existence of `"importConfirm" Any`
+    t =   492.65s Waiting 5.0s for "importConfirm" Any to exist
+    t =   493.67s     Checking `Expect predicate `existsNoRetry == 1` for object "importConfirm" Any`
+    t =   493.67s         Checking existence of `"importConfirm" Any`
+    t =   493.77s Find the "importConfirm" Any
+    t =   493.96s Find the "importConfirm" Other
+    t =   494.08s Tap "importConfirm" Other
+    t =   494.08s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   494.08s     Find the "importConfirm" Other
+    t =   494.20s     Check for interrupting elements affecting "importConfirm" Other
+    t =   494.44s         Wait for com.apple.springboard to idle
+    t =   494.53s     Synthesize event
+    t =   494.85s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   496.12s Waiting 6.0s for "importDone" Any to exist
+    t =   497.18s     Checking `Expect predicate `existsNoRetry == 1` for object "importDone" Any`
+    t =   497.18s         Checking existence of `"importDone" Any`
+    t =   497.77s Waiting 5.0s for "importDone" Any to exist
+    t =   498.78s     Checking `Expect predicate `existsNoRetry == 1` for object "importDone" Any`
+    t =   498.79s         Checking existence of `"importDone" Any`
+    t =   499.46s Find the "importDone" Any
+    t =   500.06s Find the "importDone" Button
+    t =   500.71s Tap "importDone" Button
+    t =   500.71s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   500.71s     Find the "importDone" Button
+    t =   501.19s     Check for interrupting elements affecting "importDone" Button
+    t =   501.30s         Wait for com.apple.springboard to idle
+    t =   501.35s     Synthesize event
+    t =   501.67s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   502.08s Waiting 6.0s for "lectureCheck-Hepatitis" Any to exist
+    t =   503.13s     Checking `Expect predicate `existsNoRetry == 1` for object "lectureCheck-Hepatitis" Any`
+    t =   503.13s         Checking existence of `"lectureCheck-Hepatitis" Any`
+    t =   503.40s Waiting 5.0s for "lectureCheck-Hepatitis" Any to exist
+    t =   504.43s     Checking `Expect predicate `existsNoRetry == 1` for object "lectureCheck-Hepatitis" Any`
+    t =   504.43s         Checking existence of `"lectureCheck-Hepatitis" Any`
+    t =   506.40s Added attachment named 'ar-light-41-lectures'
+    t =   506.40s Waiting 6.0s for "scheduleMessage" Any to exist
+    t =   507.44s     Checking `Expect predicate `existsNoRetry == 1` for object "scheduleMessage" Any`
+    t =   507.45s         Checking existence of `"scheduleMessage" Any`
+    t =   508.23s Waiting 5.0s for "scheduleMessage" Any to exist
+    t =   509.26s     Checking `Expect predicate `existsNoRetry == 1` for object "scheduleMessage" Any`
+    t =   509.26s         Checking existence of `"scheduleMessage" Any`
+    t =   509.85s Find the "scheduleMessage" Any
+    t =   510.53s Find the "scheduleMessage" Button
+    t =   511.19s Tap "scheduleMessage" Button
+    t =   511.19s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   511.19s     Find the "scheduleMessage" Button
+    t =   511.71s     Check for interrupting elements affecting "scheduleMessage" Button
+    t =   511.91s         Wait for com.apple.springboard to idle
+    t =   512.05s     Synthesize event
+    t =   512.41s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   513.03s Waiting 6.0s for "messageText" Any to exist
+    t =   514.04s     Checking `Expect predicate `existsNoRetry == 1` for object "messageText" Any`
+    t =   514.05s         Checking existence of `"messageText" Any`
+    t =   515.49s Waiting 5.0s for "messageText" Any to exist
+    t =   516.54s     Checking `Expect predicate `existsNoRetry == 1` for object "messageText" Any`
+    t =   516.54s         Checking existence of `"messageText" Any`
+    t =   517.98s Tap "messageText" Any
+    t =   517.98s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   517.98s     Find the "messageText" Any
+    t =   519.18s     Check for interrupting elements affecting "messageText" TextView
+    t =   519.40s         Wait for com.apple.springboard to idle
+    t =   519.47s     Synthesize event
+    t =   519.78s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   520.77s Find the "messageText" TextView
+    t =   522.85s Find the "messageText" TextView
+    t =   524.99s Find the "messageText" TextView
+    t =   526.51s Find the "messageText" TextView
+    t =   528.05s Type 'محاضرة الراديولوجي...' into "messageText" TextView
+    t =   528.05s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   528.06s     Find the "messageText" TextView
+    t =   530.01s     Check for interrupting elements affecting "messageText" TextView
+    t =   530.34s         Wait for com.apple.springboard to idle
+    t =   530.55s     Synthesize event
+    t =   531.60s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   531.61s Waiting 6.0s for "messageRead" Any to exist
+    t =   532.64s     Checking `Expect predicate `existsNoRetry == 1` for object "messageRead" Any`
+    t =   532.65s         Checking existence of `"messageRead" Any`
+    t =   534.41s Waiting 5.0s for "messageRead" Any to exist
+    t =   535.45s     Checking `Expect predicate `existsNoRetry == 1` for object "messageRead" Any`
+    t =   535.45s         Checking existence of `"messageRead" Any`
+    t =   537.10s Find the "messageRead" Any
+    t =   539.40s Find the "messageRead" Button
+    t =   541.71s Tap "messageRead" Button
+    t =   541.71s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   541.72s     Find the "messageRead" Button
+    t =   543.99s     Check for interrupting elements affecting "messageRead" Button
+    t =   544.21s         Wait for com.apple.springboard to idle
+    t =   544.35s     Synthesize event
+    t =   544.67s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   545.13s Waiting 6.0s for "messageItem-Liver Imaging" Any to exist
+    t =   546.23s     Checking `Expect predicate `existsNoRetry == 1` for object "messageItem-Liver Imaging" Any`
+    t =   546.23s         Checking existence of `"messageItem-Liver Imaging" Any`
+    t =   547.82s Waiting 5.0s for "messageItem-Liver Imaging" Any to exist
+    t =   548.86s     Checking `Expect predicate `existsNoRetry == 1` for object "messageItem-Liver Imaging" Any`
+    t =   548.86s         Checking existence of `"messageItem-Liver Imaging" Any`
+    t =   552.29s Added attachment named 'ar-light-42-message'
+    t =   552.30s Waiting 6.0s for "messageApply" Any to exist
+    t =   553.33s     Checking `Expect predicate `existsNoRetry == 1` for object "messageApply" Any`
+    t =   553.33s         Checking existence of `"messageApply" Any`
+    t =   554.97s Waiting 5.0s for "messageApply" Any to exist
+    t =   555.98s     Checking `Expect predicate `existsNoRetry == 1` for object "messageApply" Any`
+    t =   555.98s         Checking existence of `"messageApply" Any`
+    t =   557.09s Find the "messageApply" Any
+    t =   558.28s Find the "messageApply" Button
+    t =   559.19s Tap "messageApply" Button
+    t =   559.19s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   559.19s     Find the "messageApply" Button
+    t =   559.98s     Check for interrupting elements affecting "messageApply" Button
+    t =   560.13s         Wait for com.apple.springboard to idle
+    t =   560.20s     Synthesize event
+    t =   560.50s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   560.50s Waiting 6.0s for "messageApplied" Any to exist
+    t =   561.55s     Checking `Expect predicate `existsNoRetry == 1` for object "messageApplied" Any`
+    t =   561.55s         Checking existence of `"messageApplied" Any`
+    t =   562.67s Waiting 5.0s for "messageApplied" Any to exist
+    t =   563.69s     Checking `Expect predicate `existsNoRetry == 1` for object "messageApplied" Any`
+    t =   563.70s         Checking existence of `"messageApplied" Any`
+    t =   564.80s Waiting 6.0s for "messageClose" Any to exist
+    t =   565.81s     Checking `Expect predicate `existsNoRetry == 1` for object "messageClose" Any`
+    t =   565.82s         Checking existence of `"messageClose" Any`
+    t =   565.92s Waiting 5.0s for "messageClose" Any to exist
+    t =   566.96s     Checking `Expect predicate `existsNoRetry == 1` for object "messageClose" Any`
+    t =   566.96s         Checking existence of `"messageClose" Any`
+    t =   567.09s Find the "messageClose" Any
+    t =   567.19s Find the "messageClose" Other
+    t =   567.32s Tap "messageClose" Other
+    t =   567.32s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   567.33s     Find the "messageClose" Other
+    t =   567.44s     Check for interrupting elements affecting "messageClose" Other
+    t =   567.58s         Wait for com.apple.springboard to idle
+    t =   567.66s     Synthesize event
+    t =   567.97s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   568.76s Waiting 6.0s for "homeRevision" Any to exist
+    t =   569.79s     Checking `Expect predicate `existsNoRetry == 1` for object "homeRevision" Any`
+    t =   569.79s         Checking existence of `"homeRevision" Any`
+    t =   571.04s         Capturing element debug description
+    t =   571.76s     Checking `Expect predicate `existsNoRetry == 1` for object "homeRevision" Any`
+    t =   571.76s         Checking existence of `"homeRevision" Any`
+    t =   573.07s         Capturing element debug description
+    t =   573.78s     Checking `Expect predicate `existsNoRetry == 1` for object "homeRevision" Any`
+    t =   573.78s         Checking existence of `"homeRevision" Any`
+    t =   575.02s         Capturing element debug description
+    t =   575.02s     Checking existence of `"homeRevision" Any`
+    t =   576.20s Collecting debug information to assist test failure triage
+    t =   576.20s     Requesting snapshot of accessibility hierarchy for app with pid 86716
+    t =   576.46s Checking existence of `CollectionView (First Match)`
+    t =   576.84s Checking existence of `ScrollView (First Match)`
+    t =   576.87s Checking existence of `"homeRevision" Any`
+    t =   577.85s Swipe up ScrollView (First Match)
+    t =   577.85s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   577.85s     Find the ScrollView (First Match)
+    t =   577.91s     Check for interrupting elements affecting ScrollView
+    t =   578.06s         Wait for com.apple.springboard to idle
+    t =   578.11s     Synthesize event
+    t =   578.58s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   580.75s Checking existence of `"homeRevision" Any`
+    t =   581.34s Checking existence of `"homeRevision" Any`
+    t =   582.06s Checking existence of `"homeRevision" Any`
+    t =   583.13s Checking existence of `"homeRevision" Any`
+    t =   583.95s Checking existence of `"homeRevision" Any`
+    t =   584.94s Checking existence of `"homeRevision" Any`
+    t =   585.68s Checking existence of `"homeRevision" Any`
+    t =   586.25s Checking existence of `"homeRevision" Any`
+    t =   587.25s Checking existence of `"homeRevision" Any`
+    t =   588.26s Checking existence of `"homeRevision" Any`
+    t =   589.45s Checking existence of `"homeRevision" Any`
+    t =   590.85s Checking existence of `"homeRevision" Any`
+    t =   592.21s Checking existence of `"homeRevision" Any`
+    t =   593.20s Checking existence of `"homeRevision" Any`
+    t =   594.28s Checking existence of `"homeRevision" Any`
+    t =   595.58s Checking existence of `"homeRevision" Any`
+    t =   596.60s Checking existence of `"homeRevision" Any`
+    t =   597.53s Checking existence of `"homeRevision" Any`
+    t =   598.42s Checking existence of `"homeRevision" Any`
+    t =   599.35s Waiting 5.0s for "homeRevision" Any to exist
+    t =   600.36s     Checking `Expect predicate `existsNoRetry == 1` for object "homeRevision" Any`
+    t =   600.36s         Checking existence of `"homeRevision" Any`
+    t =   601.22s Find the "homeRevision" Any
+    t =   601.85s Find the "homeRevision" Button
+    t =   602.46s Tap "homeRevision" Button
+    t =   602.46s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   602.46s     Find the "homeRevision" Button
+    t =   603.07s     Check for interrupting elements affecting "homeRevision" Button
+    t =   603.26s         Wait for com.apple.springboard to idle
+    t =   603.36s     Synthesize event
+    t =   603.68s     Wait for io.github.mohammedalsaifm4.slidepace to idle
+    t =   604.08s Waiting 6.0s for "revisionFirst" Any to exist
+    t =   605.10s     Checking `Expect predicate `existsNoRetry == 1` for object "revisionFirst" Any`
+    t =   605.10s         Checking existence of `"revisionFirst" Any`
+    t =   605.40s Waiting 5.0s for "revisionFirst" Any to exist
+    t =   606.43s     Checking `Expect predicate `existsNoRetry == 1` for object "revisionFirst" Any`
+    t =   606.43s         Checking existence of `"revisionFirst" Any`
+    t =   606.88s Added attachment named 'ar-light-43-revision'
+    t =   606.92s Tear Down
+Test Case '-[SlidePaceUITests.ScreenshotTests testCaptureScreens]' passed (607.125 seconds).
+Test Suite 'ScreenshotTests' passed at 2026-12-31 18:13:58.874.
+	 Executed 1 test, with 0 failures (0 unexpected) in 607.125 (607.128) seconds
+Test Suite 'SlidePaceUITests.xctest' passed at 2026-12-31 18:13:58.875.
+	 Executed 1 test, with 0 failures (0 unexpected) in 607.125 (607.129) seconds
+Test Suite 'Selected tests' passed at 2026-12-31 18:13:58.875.
+	 Executed 1 test, with 0 failures (0 unexpected) in 607.125 (607.131) seconds
+2026-12-31 18:14:29.983 xcodebuild[64279:179757] [MT] IDETestOperationsObserverDebug: 648.764 elapsed -- Testing started completed.
+2026-12-31 18:14:29.984 xcodebuild[64279:179757] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 18:14:29.984 xcodebuild[64279:179757] [MT] IDETestOperationsObserverDebug: 648.764 sec, +648.764 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/slidepace/slidepace/out/Arabic.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
