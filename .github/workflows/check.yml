@@ -231,7 +231,8 @@ jobs:
           sudo chown -R "$(id -u)" "$OUT/logs" || true
           T=$(mktemp -d)
           cp -R "$OUT/logs" "$OUT/shots" "$T/" 2>/dev/null || true
-          cp "$OUT/SlidePace.ipa" "$OUT/SlidePace.ipa.sha256" "$T/" 2>/dev/null || true
+          # GitHub takes no file above 100 MB: the app goes in pieces (cat SlidePace.ipa.part-* puts it together again)
+          if [ -f "$OUT/SlidePace.ipa" ]; then cp "$OUT/SlidePace.ipa.sha256" "$T/"; split -b 45m "$OUT/SlidePace.ipa" "$T/SlidePace.ipa.part-"; fi
           cat > "$T/RUN.md" <<EOF
           run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
           commit: ${GITHUB_SHA}
