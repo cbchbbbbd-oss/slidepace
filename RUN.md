@@ -1,0 +1,8 @@
+run: https://github.com/cbchbbbbd-oss/slidepace/actions/runs/52985535585
+commit: d640bb1d60f06fbc5c7d4c3748b0ae324722c2d5
+shard: app on macos-15
+tests: failure
+arabic: success
+dark: success
+traffic: skipped
+ipa: success

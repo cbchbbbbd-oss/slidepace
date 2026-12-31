@@ -1,0 +1,61 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "7D91C13D-53B5-4475-9EE5-2EDAF43623E7",
+        "deviceName" : "SlidePaceTest",
+        "modelName" : "iPad Pro 13-inch (M4) (16GB)",
+        "osBuildNumber" : "23C54",
+        "osVersion" : "26.2",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 2,
+      "passedTests" : 344,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "SlidePace · Built with macOS 15.8.3",
+  "expectedFailures" : 0,
+  "failedTests" : 2,
+  "finishTime" : 1798732741.471,
+  "passedTests" : 344,
+  "result" : "Failed",
+  "skippedTests" : 0,
+  "startTime" : 1798731382.305,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "XCTAssertNotNil failed - /fonts/SPBook-Regular.ttf",
+      "targetName" : "SlidePaceTests",
+      "testIdentifier" : 122,
+      "testIdentifierString" : "LibraryTests/testThePagesGetTheirFilesAndNothingElse()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceTests/LibraryTests/testThePagesGetTheirFilesAndNothingElse",
+      "testName" : "testThePagesGetTheirFilesAndNothingElse()"
+    },
+    {
+      "failureText" : "XCTAssertNil failed: \"Running(title: \"General study\", place: \"Round 1 of 4\", colorHex: \"#2994ED\", mode: \"countdown\", paused: false, start: 2026-12-31 15:41:55 +0000, end: Optional(2026-12-31 17:11:55 +0000), stands: 0.0, next: 1200.0, goesPast: false)\"",
+      "targetName" : "SlidePaceTests",
+      "testIdentifier" : 339,
+      "testIdentifierString" : "WidgetTests/testTheSnapshotCarriesTheDayAndIsStable()",
+      "testIdentifierURL" : "test://com.apple.xcode/SlidePace/SlidePaceTests/WidgetTests/testTheSnapshotCarriesTheDayAndIsStable",
+      "testName" : "testTheSnapshotCarriesTheDayAndIsStable()"
+    }
+  ],
+  "title" : "Test - SlidePace",
+  "topInsights" : [
+    {
+      "category" : "Longest Test Runs",
+      "impact" : "63% of duration",
+      "text" : "4 longest test runs with outlier durations exceeding 17.09s (three standard deviations)"
+    }
+  ],
+  "totalTestCount" : 346
+}
