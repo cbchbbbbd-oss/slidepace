@@ -85,7 +85,7 @@ struct SettingsView: View {
                 if let data = try? Data(contentsOf: url), let b = try? Store.decodeBackup(data) {
                     restoreMessage = restoreSummary(RelaySync.shared.bringBack(b, store: store, settings: settings))
                 } else {
-                    restoreMessage = Lang.t("This is not a SlidePace backup file.")
+                    restoreMessage = Lang.t("This is not a Trace backup file.")
                 }
             }
         )
@@ -166,6 +166,14 @@ struct SettingsView: View {
                 .padding(.vertical, 6)
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("themePicker")
+            }
+            if shows("App icon") {
+                VStack(alignment: .leading, spacing: 14) {
+                    Label("App icon", systemImage: "app.badge").font(.subheadline.weight(.semibold))
+                    AppDressPicker()
+                    Text("The iPad says for a moment that the icon has changed. Apple's rule.").font(.footnote).foregroundStyle(.secondary)
+                }
+                .padding(.vertical, 6)
             }
             if shows("Icon style") {
                 VStack(alignment: .leading, spacing: 12) {
@@ -338,7 +346,7 @@ struct SettingsView: View {
     private var cardLine: String {
         switch SessionCardCenter.shared.support {
         case .card: return Lang.t("Time, slides and buttons in Notification Center while you study.")
-        case .switchedOff: return Lang.t("Turned off for SlidePace in the iPad's Settings › Apps › SlidePace › Live Activities.")
+        case .switchedOff: return Lang.t("Turned off for Trace in the iPad's Settings › Apps › Trace › Live Activities.")
         case .notification: return Lang.t("Shown as a quiet notification (this installation has no widgets).")
         }
     }
@@ -553,14 +561,14 @@ struct SettingsView: View {
         } header: {
             Text("Backup folder (iCloud Drive or a drive)").overPicture()
         } footer: {
-            Text("For folders the Files picker can choose (iCloud Drive, a USB drive, a Mac server). SlidePace keeps SlidePace-log.csv and SlidePace-backup.json there, plus your content folder. Not for On My iPad › SlidePace, which is deleted with the app.").overPicture()
+            Text("For folders the Files picker can choose (iCloud Drive, a USB drive, a Mac server). Trace keeps SlidePace-log.csv and SlidePace-backup.json there, plus your content folder. Not for On My iPad › Trace, which is deleted with the app.").overPicture()
         }
     }
 
     private var oneTapSection: some View {
         Section {
             VStack(alignment: .leading, spacing: 6) {
-                Text("1. Shortcuts app › + › add the action “Next slide” (SlidePace) › name it Next slide.")
+                Text("1. Shortcuts app › + › add the action “Next slide” (Trace) › name it Next slide.")
                 Text("2. Settings › Accessibility › Touch › AssistiveTouch › on.")
                 Text("3. Custom Actions › Single-Tap › Next slide. (Double-Tap › Undo last slide, Long Press › Pause or resume.)")
                 Text("4. Idle Opacity low, and drag the button next to the floating timer.").foregroundStyle(.secondary)
@@ -571,7 +579,7 @@ struct SettingsView: View {
         } header: {
             head(.iPad, "One tap = next slide, from any app").overPicture()
         } footer: {
-            Text("The AssistiveTouch button stays on the screen over every app. One tap counts the slide straight away, even while you read in another app. You can also say “Hey Siri, next slide in SlidePace”.").overPicture()
+            Text("The AssistiveTouch button stays on the screen over every app. One tap counts the slide straight away, even while you read in another app. You can also say “Hey Siri, next slide in Trace”.").overPicture()
         }
     }
 
@@ -639,7 +647,7 @@ struct SettingsView: View {
         } header: {
             head(.laptop, "Backup to Google Drive").overPicture()
         } footer: {
-            Text("Uses the Drive Relay script in your own Google account. SlidePace saves SlidePace-backup.json and SlidePace-log.csv in Google Drive › SlidePace after every session and whenever you leave the app, plus one dated copy a day in SlidePace › history. Your own covers and backgrounds go along, except films of more than 6 MB. After reinstalling: paste the link and token again, then Restore from Google Drive. The token stays in this iPad's Keychain and is never put in the backup.").overPicture()
+            Text("Uses the Drive Relay script in your own Google account. Trace saves SlidePace-backup.json and SlidePace-log.csv in Google Drive › SlidePace after every session and whenever you leave the app, plus one dated copy a day in SlidePace › history. Your own covers and backgrounds go along, except films of more than 6 MB. After reinstalling: paste the link and token again, then Restore from Google Drive. The token stays in this iPad's Keychain and is never put in the backup.").overPicture()
         }
     }
 
@@ -706,7 +714,7 @@ struct SettingsView: View {
                     if older > 0 {
                         Button {
                             Task { await forest.plantPending(store: store, settings: settings, everything: true) }
-                        } label: { Label(Lang.f("Send %@ SlidePace sessions Forest doesn't have", Fmt.num(older)), systemImage: "arrow.up.circle") }
+                        } label: { Label(Lang.f("Send %@ Trace sessions Forest doesn't have", Fmt.num(older)), systemImage: "arrow.up.circle") }
                         .disabled(forest.isBusy)
                         .accessibilityIdentifier("forestSendAll")
                     }
@@ -769,7 +777,7 @@ struct SettingsView: View {
         } header: {
             head(.forest, "Forest").overPicture()
         } footer: {
-            Text("Brings in all your Forest history, and plants a tree in Forest with the same time and length as soon as a session ends (tagged with the subject name when you have a Forest tag with that name). Forest needs at least 10 minutes, so short sessions of a subject are added together. If there was no internet, they are sent the next time the app opens. If Forest was running at the same time, that time is counted once. You sign in on Forest's own page (Apple or email), so SlidePace never sees your password; it keeps only the pass Forest gives it, in this iPad's Keychain. Forest has no official link, so this uses the same connection as the Forest browser extension and may stop working if Forest changes it.").overPicture()
+            Text("Brings in all your Forest history, and plants a tree in Forest with the same time and length as soon as a session ends (tagged with the subject name when you have a Forest tag with that name). Forest needs at least 10 minutes, so short sessions of a subject are added together. If there was no internet, they are sent the next time the app opens. If Forest was running at the same time, that time is counted once. You sign in on Forest's own page (Apple or email), so Trace never sees your password; it keeps only the pass Forest gives it, in this iPad's Keychain. Forest has no official link, so this uses the same connection as the Forest browser extension and may stop working if Forest changes it.").overPicture()
         }
     }
 
@@ -847,7 +855,7 @@ struct SettingsView: View {
         } header: {
             Text("Your data").overPicture()
         } footer: {
-            Text("Saved sessions are permanent: they cannot be changed or deleted, only given notes. A full copy is also kept in the Files app: On My iPad › SlidePace.").overPicture()
+            Text("Saved sessions are permanent: they cannot be changed or deleted, only given notes. A full copy is also kept in the Files app: On My iPad › Trace.").overPicture()
         }
     }
 

@@ -220,7 +220,7 @@ struct MyWorldEditor: View {
         .confirmationDialog(Text("Delete this background?"), isPresented: $asking, titleVisibility: .visible) {
             Button("Delete", role: .destructive, action: onDelete).accessibilityIdentifier("myWorldDeleteConfirm")
             Button("Cancel", role: .cancel) {}
-        } message: { Text("Only the copy inside SlidePace goes. Your photo or video stays where it is.") }
+        } message: { Text("Only the copy inside Trace goes. Your photo or video stays where it is.") }
     }
 
     private func row(_ title: LocalizedStringKey, @ViewBuilder _ content: () -> some View) -> some View {

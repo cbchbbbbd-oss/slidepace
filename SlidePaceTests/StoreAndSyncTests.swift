@@ -477,7 +477,7 @@ final class ForestTests: XCTestCase {
         await forest.signIn(email: "me@x.com", password: "pw", store: store, settings: settings)
         XCTAssertTrue(forest.isConnected)
         XCTAssertEqual(Keychain.get(ForestSync.tokenAccount), "tok123")
-        XCTAssertEqual(store.sessions.count, 2, "skips plants SlidePace planted and deleted ones")
+        XCTAssertEqual(store.sessions.count, 2, "skips plants Trace planted and deleted ones")
         let patho = store.sessions.first { $0.forestPlantID == 1 }!
         XCTAssertEqual(patho.subjectName, "Pathology")
         XCTAssertEqual(patho.activeSeconds, 3000, accuracy: 0.1)

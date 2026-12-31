@@ -10,7 +10,7 @@ const more = {
   /** Back to back from the next quarter of an hour, with ten minutes between the lectures. */
   dayBlocks(now) {
     const c = this.challenge(now), out = [], q = 9e5; let at = Math.ceil(Math.floor(now / 6e4) * 6e4 / q) * q; const l = (c?.lessonIDs ?? []).map(i => this.lesson(i)).filter(p => p && !isDone(p) && !p.cancelled && !p.dropped);
-    if (!l.length) return [{ title: line(['SlidePace', t('Study')]), start: at, end: at + Math.max(0.5, c?.hours ?? 2) * 36e5 }]; for (const p of l) { const end = at + Math.max(15, Math.ceil(this.estimate(p).remaining / 900) * 15) * 6e4; out.push({ title: line([this.subject(p.subjectID)?.name, p.name].filter(Boolean)), start: at, end }); at = end + 6e5; } return out;
+    if (!l.length) return [{ title: line(['Trace', t('Study')]), start: at, end: at + Math.max(0.5, c?.hours ?? 2) * 36e5 }]; for (const p of l) { const end = at + Math.max(15, Math.ceil(this.estimate(p).remaining / 900) * 15) * 6e4; out.push({ title: line([this.subject(p.subjectID)?.name, p.name].filter(Boolean)), start: at, end }); at = end + 6e5; } return out;
   },
 };
 const utc = x => iso(x).replace(/[-:]|\.\d+/g, ''), clean = s => String(s).replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\n/g, '\\n');

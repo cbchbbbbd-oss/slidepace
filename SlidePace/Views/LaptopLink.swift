@@ -71,7 +71,7 @@ struct LaptopLinkSheet: View {
                     .accessibilityIdentifier("laptopSquare")
 
                     VStack(alignment: .leading, spacing: 14) {
-                        step(1, "On the laptop open SlidePace, then Settings and Your iPad.")
+                        step(1, "On the laptop open Trace, then Settings and Your iPad.")
                         step(2, "Press “Show it to the camera”.")
                         step(3, "Hold this square in front of the laptop's camera, as far away as a book.")
                     }

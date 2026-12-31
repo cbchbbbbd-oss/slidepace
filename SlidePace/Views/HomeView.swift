@@ -336,7 +336,7 @@ struct HomeView: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
-        .navigationTitle("SlidePace")
+        .navigationTitle("Trace")
         .onChange(of: store.readings.count) { _, _ in store.evaluateAchievements(announce: !store.quiet) }
         .sheet(item: $editor) { target in
             Group {
@@ -651,7 +651,7 @@ struct SubjectsPanel: View {
     private var empty: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Add your first subject").font(.headline)
-            Text("Set how long one slide should take, or just run the stopwatch. SlidePace keeps every study hour.")
+            Text("Set how long one slide should take, or just run the stopwatch. Trace keeps every study hour.")
                 .font(.subheadline).foregroundStyle(.secondary)
             Button { editor = .new } label: { Label("Add subject", systemImage: "plus").padding(.horizontal, 6) }
                 .buttonStyle(.borderedProminent)

@@ -22,8 +22,8 @@ enum BackupOutbox {
 }
 
 struct GetBackupIntent: AppIntent {
-    static let title: LocalizedStringResource = "Get SlidePace backup"
-    static let description = IntentDescription("The full SlidePace backup file (sessions, plans, coffee, achievements, settings), to save in Google Drive.")
+    static let title: LocalizedStringResource = "Get Trace backup"
+    static let description = IntentDescription("The full Trace backup file (sessions, plans, coffee, achievements, settings), to save in Google Drive.")
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<IntentFile> {
@@ -34,8 +34,8 @@ struct GetBackupIntent: AppIntent {
 }
 
 struct RestoreBackupIntent: AppIntent {
-    static let title: LocalizedStringResource = "Restore SlidePace backup"
-    static let description = IntentDescription("Brings back everything in a SlidePace backup file. Nothing on this iPad is removed.")
+    static let title: LocalizedStringResource = "Restore Trace backup"
+    static let description = IntentDescription("Brings back everything in a Trace backup file. Nothing on this iPad is removed.")
 
     @Parameter(title: "Backup file", supportedTypeIdentifiers: ["public.json"])
     var file: IntentFile
@@ -43,7 +43,7 @@ struct RestoreBackupIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         guard let b = try? Store.decodeBackup(file.data) else {
-            return .result(dialog: IntentDialog(stringLiteral: Lang.t("This is not a SlidePace backup file.")))
+            return .result(dialog: IntentDialog(stringLiteral: Lang.t("This is not a Trace backup file.")))
         }
         let r = RelaySync.shared.bringBack(b, store: .shared, settings: .shared)
         return .result(dialog: IntentDialog(stringLiteral: Lang.f("Brought back: %@ sessions, %@ lessons, %@ coffees, %@ achievements",
@@ -53,7 +53,7 @@ struct RestoreBackupIntent: AppIntent {
 
 struct LogCoffeeIntent: AppIntent {
     static let title: LocalizedStringResource = "Log a coffee"
-    static let description = IntentDescription("Adds one cup of coffee to today in SlidePace.")
+    static let description = IntentDescription("Adds one cup of coffee to today in Trace.")
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
@@ -66,12 +66,12 @@ struct LogCoffeeIntent: AppIntent {
 
 enum SessionIntentError: Error, CustomLocalizedStringResourceConvertible {
     case noSession
-    var localizedStringResource: LocalizedStringResource { "Start a session in SlidePace first." }
+    var localizedStringResource: LocalizedStringResource { "Start a session in Trace first." }
 }
 
 struct NextSlideIntent: AppIntent {
     static let title: LocalizedStringResource = "Next slide"
-    static let description = IntentDescription("Counts the slide and starts the next one in the running SlidePace session. With the stopwatch or a countdown it pauses or resumes.")
+    static let description = IntentDescription("Counts the slide and starts the next one in the running Trace session. With the stopwatch or a countdown it pauses or resumes.")
 
     @MainActor
     func perform() async throws -> some IntentResult {
@@ -93,7 +93,7 @@ struct UndoSlideIntent: AppIntent {
 }
 
 struct PauseResumeIntent: AppIntent {
-    static let title: LocalizedStringResource = "Pause or resume SlidePace"
+    static let title: LocalizedStringResource = "Pause or resume Trace"
 
     @MainActor
     func perform() async throws -> some IntentResult {
@@ -106,7 +106,7 @@ struct PauseResumeIntent: AppIntent {
 /// Studying begins at once, without choosing a subject.
 struct StartCountdownIntent: AppIntent {
     static let title: LocalizedStringResource = "Start a study countdown"
-    static let description = IntentDescription("Opens SlidePace and starts a countdown right away. Choose the subject when you save it.")
+    static let description = IntentDescription("Opens Trace and starts a countdown right away. Choose the subject when you save it.")
     static let openAppWhenRun = true
 
     @Parameter(title: "Minutes", default: 60, inclusiveRange: (5, 180))

@@ -52,7 +52,7 @@ extension WidgetBridge.Snapshot {
 
 struct AddCoffeeIntent: AppIntent {
     static var title: LocalizedStringResource = "Log a coffee"
-    static var description = IntentDescription("Adds one cup of coffee to today in SlidePace.")
+    static var description = IntentDescription("Adds one cup of coffee to today in Trace.")
 
     func perform() async throws -> some IntentResult {
         WidgetBridge.append(.init(kind: "coffee"))
@@ -206,7 +206,7 @@ private struct OpenApp: View {
     var body: some View {
         VStack(spacing: 6) {
             ArtImage(name: "alarm", entry: entry, size: 40)
-            Text("Open SlidePace once").font(.caption.weight(.semibold)).multilineTextAlignment(.center)
+            Text("Open Trace once").font(.caption.weight(.semibold)).multilineTextAlignment(.center)
         }
     }
 }

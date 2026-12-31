@@ -73,6 +73,13 @@
 .st-swatch:active{transform:scale(.92)}
 .st-swatch.on{box-shadow:0 0 0 2px var(--sheet),0 0 0 3.5px var(--ink)}
 
+.st-icons{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 8px;padding:20px 16px 18px}
+.st-icons button{display:flex;flex-direction:column;align-items:center;gap:10px;border-radius:18px;font:400 13px/16px var(--text);color:var(--ink2);letter-spacing:-.006em}
+.st-icons img{width:68px;height:68px;border-radius:15.2px;transition:transform .18s cubic-bezier(.3,.7,.2,1),box-shadow .18s;box-shadow:0 0 0 var(--hair) rgba(128,128,128,.3),0 3px 10px rgba(0,0,0,.22)}
+.st-icons button:active img{transform:scale(.94)}
+.st-icons .on{color:var(--ink);font-weight:600}
+.st-icons .on img{box-shadow:0 0 0 3px var(--sheet),0 0 0 5.5px var(--accent),0 3px 10px rgba(0,0,0,.22)}
+
 .st-empty{padding:28px 16px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;color:var(--ink2);font:400 14px/20px var(--text);letter-spacing:-.011em}
 
 :root[dir=rtl] .st-wrap h1.t{line-height:38px!important;letter-spacing:0!important}

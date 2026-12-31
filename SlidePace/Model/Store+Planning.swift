@@ -488,7 +488,7 @@ extension Store {
     // MARK: Prompt for ChatGPT / Sanad
 
     func planningPrompt(defaultHours: Double, availableToday: Double, now: Date = Date()) -> String {
-        var t = "I'm a medical student. Here is my real study data from my SlidePace app. "
+        var t = "I'm a medical student. Here is my real study data from my Trace app. "
         t += "Estimate when I will finish each subject at my current pace, whether I'll be ready for the exam, and give me a realistic plan for today and this week.\n\n"
         if let c = currentCommittee {
             t += "Current committee: \(c.name)"

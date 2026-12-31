@@ -48,6 +48,7 @@ enum SettingsIndex {
     static let groups: [SettingsGroupKey] = [
         SettingsGroupKey(pane: .look, key: "Appearance", rows: [
             SettingsRowKey(key: "Theme", words: ["World", "Dark", "Light"]),
+            SettingsRowKey(key: "App icon", words: ["Trace", "Brown and gold", "Black and white", "White and black", "Plum and copper", "Navy and silver", "Green and gold", "Burgundy and rose", "Sand and coffee"]),
             SettingsRowKey(key: "Icon style", words: ["Painted", "Pixel", "Automatic"]),
             SettingsRowKey(key: "Language", words: ["English", "Arabic", "العربية"]),
         ]),

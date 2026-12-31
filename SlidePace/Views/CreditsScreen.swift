@@ -46,7 +46,7 @@ struct CreditsScreen: View {
                 Section {
                     ForEach(CreditsScreen.worlds, content: row)
                 } header: { Text("The worlds") } footer: {
-                    Text("Every picture was changed for SlidePace: cut, coloured, and set in motion. Pictures under CC BY-SA 4.0 stay under it in their new form.")
+                    Text("Every picture was changed for Trace: cut, coloured, and set in motion. Pictures under CC BY-SA 4.0 stay under it in their new form.")
                 }
                 Section { ForEach(CreditsScreen.rest, content: row) } header: { Text("Icons, lettering, sound") }
             }

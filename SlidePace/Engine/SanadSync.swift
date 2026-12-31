@@ -136,7 +136,7 @@ enum Exporter {
         let items = sessions.sorted { $0.startedAt < $1.startedAt }.map(SanadSession.init)
         var today: [String: Double] = [:]
         for t in store.totals(in: StatsRange.today.interval(now: now)) { today[t.name] = (t.seconds / 6).rounded() / 10 }
-        let summary = kind == "test" ? "اختبار اتصال من SlidePace ✓" : items.map(\.summaryArabic).joined(separator: "\n")
+        let summary = kind == "test" ? "اختبار اتصال من Trace ✓" : items.map(\.summaryArabic).joined(separator: "\n")
         return SanadPayload(kind: kind, sent_at: Fmt.iso.string(from: now), sessions: items, summary_ar: summary,
                             today_minutes_by_subject: today)
     }

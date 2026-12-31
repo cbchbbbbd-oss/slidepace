@@ -1,4 +1,4 @@
-; SlidePace for Windows: one file that puts the app on this account. It asks for no administrator, and it never touches what was studied:
+; Trace for Windows (until the end of 2026 it was called SlidePace; the folders keep that name): one file that puts the app on this account. It asks for no administrator, and it never touches what was studied:
 ; the records live in %APPDATA%\SlidePace and stay there when the app is installed again or removed.
 Unicode true
 ManifestDPIAware true
@@ -15,8 +15,8 @@ RequestExecutionLevel user
 
 !define ID "io.github.slidepace.windows"
 !define GONE "Software\Microsoft\Windows\CurrentVersion\Uninstall\SlidePace"
-Name "SlidePace"
-Caption "SlidePace"
+Name "Trace"
+Caption "Trace"
 BrandingText " "
 OutFile "${OUT}"
 InstallDir "$LOCALAPPDATA\Programs\SlidePace"
@@ -25,10 +25,10 @@ ShowInstDetails nevershow
 ShowUninstDetails nevershow
 AutoCloseWindow true
 VIProductVersion "${VERSION}.0"
-VIAddVersionKey "ProductName" "SlidePace"
-VIAddVersionKey "FileDescription" "SlidePace"
-VIAddVersionKey "CompanyName" "SlidePace"
-VIAddVersionKey "LegalCopyright" "SlidePace"
+VIAddVersionKey "ProductName" "Trace"
+VIAddVersionKey "FileDescription" "Trace"
+VIAddVersionKey "CompanyName" "Trace"
+VIAddVersionKey "LegalCopyright" "Trace"
 VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "ProductVersion" "${VERSION}"
 
@@ -76,34 +76,34 @@ Var Again
 
 !insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "Arabic"
-LangString HELLO ${LANG_ENGLISH} "SlidePace for your laptop"
-LangString HELLO ${LANG_ARABIC} "سلايد بيس للابتوب"
-LangString HELLOTEXT ${LANG_ENGLISH} "Version ${VERSION}$\r$\n$\r$\nIt is ready in about a minute, for this account only, so Windows asks for no administrator.$\r$\n$\r$\nIf SlidePace is already here, the new version takes its place and everything you studied stays."
-LangString HELLOTEXT ${LANG_ARABIC} "النسخة ${VERSION}$\r$\n$\r$\nيجهز خلال دقيقة تقريبًا، لهذا الحساب فقط، ولا يطلب ويندوز صلاحية المسؤول.$\r$\n$\r$\nإذا كان سلايد بيس موجودًا من قبل، تحل النسخة الجديدة مكانه ويبقى كل ما ذاكرته كما هو."
+LangString HELLO ${LANG_ENGLISH} "Trace for your laptop"
+LangString HELLO ${LANG_ARABIC} "Trace للابتوب"
+LangString HELLOTEXT ${LANG_ENGLISH} "Version ${VERSION}$\r$\n$\r$\nIt is ready in about a minute, for this account only, so Windows asks for no administrator.$\r$\n$\r$\nIf Trace is already here, the new version takes its place and everything you studied stays."
+LangString HELLOTEXT ${LANG_ARABIC} "النسخة ${VERSION}$\r$\n$\r$\nيجهز خلال دقيقة تقريبًا، لهذا الحساب فقط، ولا يطلب ويندوز صلاحية المسؤول.$\r$\n$\r$\nإذا كان Trace موجودًا من قبل، تحل النسخة الجديدة مكانه ويبقى كل ما ذاكرته كما هو."
 LangString GO ${LANG_ENGLISH} "Install"
 LangString GO ${LANG_ARABIC} "ثبّت"
-LangString WORK ${LANG_ENGLISH} "Installing SlidePace"
+LangString WORK ${LANG_ENGLISH} "Installing Trace"
 LangString WORK ${LANG_ARABIC} "جارٍ التثبيت"
 LangString WORKTEXT ${LANG_ENGLISH} "This takes a moment."
 LangString WORKTEXT ${LANG_ARABIC} "لحظات فقط."
-LangString DONE ${LANG_ENGLISH} "SlidePace is ready"
-LangString DONE ${LANG_ARABIC} "سلايد بيس جاهز"
+LangString DONE ${LANG_ENGLISH} "Trace is ready"
+LangString DONE ${LANG_ARABIC} "Trace جاهز"
 LangString DONETEXT ${LANG_ENGLISH} "You find it on the desktop and in the Start menu."
 LangString DONETEXT ${LANG_ARABIC} "تجده على سطح المكتب وفي قائمة ابدأ."
-LangString OPENIT ${LANG_ENGLISH} "Open SlidePace now"
-LangString OPENIT ${LANG_ARABIC} "افتح سلايد بيس الآن"
+LangString OPENIT ${LANG_ENGLISH} "Open Trace now"
+LangString OPENIT ${LANG_ARABIC} "افتح Trace الآن"
 LangString CLOSE ${LANG_ENGLISH} "Finish"
 LangString CLOSE ${LANG_ARABIC} "تم"
-LangString BYE ${LANG_ENGLISH} "Remove SlidePace"
-LangString BYE ${LANG_ARABIC} "إزالة سلايد بيس"
-LangString BYETEXT ${LANG_ENGLISH} "Only the program goes. What you studied stays on this laptop, and it is there again when you install SlidePace another time."
-LangString BYETEXT ${LANG_ARABIC} "يُزال البرنامج فقط. ما ذاكرته يبقى على هذا اللابتوب، وتجده كما هو إذا ثبّت سلايد بيس مرة أخرى."
+LangString BYE ${LANG_ENGLISH} "Remove Trace"
+LangString BYE ${LANG_ARABIC} "إزالة Trace"
+LangString BYETEXT ${LANG_ENGLISH} "Only the program goes. What you studied stays on this laptop, and it is there again when you install Trace another time."
+LangString BYETEXT ${LANG_ARABIC} "يُزال البرنامج فقط. ما ذاكرته يبقى على هذا اللابتوب، وتجده كما هو إذا ثبّت Trace مرة أخرى."
 LangString BYEGO ${LANG_ENGLISH} "Remove"
 LangString BYEGO ${LANG_ARABIC} "أزل"
-LangString BYEWORK ${LANG_ENGLISH} "Removing SlidePace"
+LangString BYEWORK ${LANG_ENGLISH} "Removing Trace"
 LangString BYEWORK ${LANG_ARABIC} "جارٍ الإزالة"
-LangString TOOOLD ${LANG_ENGLISH} "SlidePace needs Windows 10 or newer, 64-bit."
-LangString TOOOLD ${LANG_ARABIC} "يحتاج سلايد بيس إلى ويندوز 10 أو أحدث، 64 بت."
+LangString TOOOLD ${LANG_ENGLISH} "Trace needs Windows 10 or newer, 64-bit."
+LangString TOOOLD ${LANG_ARABIC} "يحتاج Trace إلى ويندوز 10 أو أحدث، 64 بت."
 
 Function .onInit
   ${IfNot} ${RunningX64}
@@ -190,19 +190,22 @@ Section "SlidePace"
   WriteUninstaller "$INSTDIR\Uninstall SlidePace.exe"
 
   CreateDirectory "$SMPROGRAMS"
-  CreateShortCut "$SMPROGRAMS\SlidePace.lnk" "$INSTDIR\SlidePace.exe" "" "$INSTDIR\SlidePace.exe" 0
-  WinShell::SetLnkAUMI "$SMPROGRAMS\SlidePace.lnk" "${ID}"
+  CreateShortCut "$SMPROGRAMS\Trace.lnk" "$INSTDIR\SlidePace.exe" "" "$INSTDIR\SlidePace.exe" 0
+  WinShell::SetLnkAUMI "$SMPROGRAMS\Trace.lnk" "${ID}"
+  Delete "$SMPROGRAMS\SlidePace.lnk"
   ; the picture on the desktop comes once: whoever took it away does not get it again with every version
   ${If} $R0 == ""
   ${OrIf} ${FileExists} "$DESKTOP\SlidePace.lnk"
-    CreateShortCut "$DESKTOP\SlidePace.lnk" "$INSTDIR\SlidePace.exe" "" "$INSTDIR\SlidePace.exe" 0
-    WinShell::SetLnkAUMI "$DESKTOP\SlidePace.lnk" "${ID}"
+  ${OrIf} ${FileExists} "$DESKTOP\Trace.lnk"
+    CreateShortCut "$DESKTOP\Trace.lnk" "$INSTDIR\SlidePace.exe" "" "$INSTDIR\SlidePace.exe" 0
+    WinShell::SetLnkAUMI "$DESKTOP\Trace.lnk" "${ID}"
+    Delete "$DESKTOP\SlidePace.lnk"
   ${EndIf}
 
   WriteRegStr HKCU "Software\SlidePace" "InstallLocation" "$INSTDIR"
-  WriteRegStr HKCU "${GONE}" "DisplayName" "SlidePace"
+  WriteRegStr HKCU "${GONE}" "DisplayName" "Trace"
   WriteRegStr HKCU "${GONE}" "DisplayVersion" "${VERSION}"
-  WriteRegStr HKCU "${GONE}" "Publisher" "SlidePace"
+  WriteRegStr HKCU "${GONE}" "Publisher" "Trace"
   WriteRegStr HKCU "${GONE}" "DisplayIcon" "$INSTDIR\SlidePace.exe,0"
   WriteRegStr HKCU "${GONE}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${GONE}" "UninstallString" '"$INSTDIR\Uninstall SlidePace.exe"'
@@ -214,7 +217,7 @@ Section "SlidePace"
   WriteRegDWORD HKCU "${GONE}" "EstimatedSize" "$0"
 
   ; "Open with" offers SlidePace for lectures; which program opens them on a double click is not changed
-  WriteRegStr HKCU "Software\Classes\Applications\SlidePace.exe" "FriendlyAppName" "SlidePace"
+  WriteRegStr HKCU "Software\Classes\Applications\SlidePace.exe" "FriendlyAppName" "Trace"
   WriteRegStr HKCU "Software\Classes\Applications\SlidePace.exe\shell\open\command" "" '"$INSTDIR\SlidePace.exe" "%1"'
   WriteRegStr HKCU "Software\Classes\Applications\SlidePace.exe\SupportedTypes" ".pdf" ""
   WriteRegStr HKCU "Software\Classes\Applications\SlidePace.exe\SupportedTypes" ".pptx" ""
@@ -224,9 +227,9 @@ SectionEnd
 Section "Uninstall"
   SetShellVarContext current
   Call un.AskToClose
-  Delete "$DESKTOP\SlidePace.lnk"
-  WinShell::UninstShortcut "$SMPROGRAMS\SlidePace.lnk"
-  Delete "$SMPROGRAMS\SlidePace.lnk"
+  Delete "$DESKTOP\Trace.lnk"
+  WinShell::UninstShortcut "$SMPROGRAMS\Trace.lnk"
+  Delete "$SMPROGRAMS\Trace.lnk"
   ; only the program's own folder, and only when it is one
   ${If} ${FileExists} "$INSTDIR\SlidePace.exe"
     SetOutPath "$TEMP"

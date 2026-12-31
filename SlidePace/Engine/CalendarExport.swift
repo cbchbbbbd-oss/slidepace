@@ -20,7 +20,7 @@ enum CalendarExport {
         var out: [Block] = []
         let lessons = challenge.lessonIDs.compactMap { store.lesson($0) }.filter { !$0.isDone }
         if lessons.isEmpty {
-            out.append(Block(title: "SlidePace · " + Lang.t("Study"), start: t, end: t.addingTimeInterval(max(0.5, challenge.hours) * 3600),
+            out.append(Block(title: "Trace · " + Lang.t("Study"), start: t, end: t.addingTimeInterval(max(0.5, challenge.hours) * 3600),
                              notes: Lang.t("Today's challenge")))
             return out
         }

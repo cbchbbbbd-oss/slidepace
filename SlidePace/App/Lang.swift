@@ -110,7 +110,7 @@ enum Lang {
         "Study on %@ of %@ days. The darker, the longer.": "Study on %@ of %@ {day|days}. The darker, the longer.",
         "Restored %@ sessions from the log": "Restored %@ {session|sessions} from the log",
         "Imported %@ sessions from Forest": "Imported %@ {session|sessions} from Forest",
-        "Send %@ SlidePace sessions Forest doesn't have": "Send %@ SlidePace {session|sessions} Forest doesn't have",
+        "Send %@ Trace sessions Forest doesn't have": "Send %@ Trace {session|sessions} Forest doesn't have",
         "Brought back: %@ sessions, %@ lessons, %@ coffees, %@ achievements":
             "Brought back: %@ {session|sessions}, %@ {lesson|lessons}, %@ {coffee|coffees}, %@ {achievement|achievements}",
         "%@ people": "%@ {person|people}",

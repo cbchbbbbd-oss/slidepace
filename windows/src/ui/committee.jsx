@@ -5,7 +5,7 @@ import { color, isDone, sum } from '../model/records.js'; import { stamp, fromSt
 /** What is planned for today, into a calendar: Google opens with it filled in; the file holds every lecture as its own block. */
 async function toCalendar(app, google) {
   const S = app.store; if (!S.challenge(app.now)) S.makeChallenge(app.hours); const l = S.dayBlocks(app.now), c = S.currentCommittee, notes = [line([t("Today's challenge"), c?.name].filter(Boolean)), ...l.map(b => `${at(b.start)}–${at(b.end)}  ${b.title}`)].join('\n');
-  if (google) { window.open(googleLink(l.length === 1 ? l[0].title : line(['SlidePace', f('%@ {lecture|lectures}', Fmt.num(l.length))]), l[0].start, l.at(-1).end, notes)); return; } const to = await window.pc.saveFile('SlidePace-today.ics', new TextEncoder().encode(icsOf(l, notes, app.now))); if (to) app.toast({ plain: true, icon: 'check', title: t('Saved'), text: to.split(/[\\/]/).pop() });
+  if (google) { window.open(googleLink(l.length === 1 ? l[0].title : line(['Trace', f('%@ {lecture|lectures}', Fmt.num(l.length))]), l[0].start, l.at(-1).end, notes)); return; } const to = await window.pc.saveFile('SlidePace-today.ics', new TextEncoder().encode(icsOf(l, notes, app.now))); if (to) app.toast({ plain: true, icon: 'check', title: t('Saved'), text: to.split(/[\\/]/).pop() });
 }
 const copy = async (app, S) => { await navigator.clipboard.writeText(S.prompt(app.hours, app.now)); app.toast({ plain: true, icon: 'copy', title: t('Copied'), text: t('Paste it into ChatGPT: all your numbers and lectures are in it.') }); };
 

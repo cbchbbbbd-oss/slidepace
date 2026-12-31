@@ -1,4 +1,6 @@
-# SlidePace
+# Trace
+
+Until the end of 2026 it was called SlidePace; the files, the folders and the bundle keep that name so that nothing of the records is lost.
 
 iPad study timer and study log: per-slide timer or stopwatch, committees (exam blocks), a plan of lessons/PDFs, daily and weekly challenges, coffee counter, heatmaps, achievements, themes, and a code-only forecast.
 

@@ -216,7 +216,7 @@ final class RelaySync: ObservableObject {
         do {
             let text = try await relay.get(folder: RelaySync.folder, name: RelaySync.backupName)
             guard let b = try? Store.decodeBackup(Data(text.utf8)) else {
-                error = Lang.t("This is not a SlidePace backup file.")
+                error = Lang.t("This is not a Trace backup file.")
                 return nil
             }
             // what had come back by itself a moment ago counts too: he asked for his hours, and there they are
@@ -376,7 +376,7 @@ final class RelaySync: ObservableObject {
     func sendInBackground(store: Store, settings: AppSettings) {
         guard isConfigured else { return }
         let box = BackgroundTaskBox()
-        box.id = UIApplication.shared.beginBackgroundTask(withName: "SlidePace Drive backup") { box.end() }
+        box.id = UIApplication.shared.beginBackgroundTask(withName: "Trace Drive backup") { box.end() }
         Task { @MainActor in
             await send(store: store, settings: settings, force: true)
             box.end()
