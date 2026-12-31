@@ -70,6 +70,8 @@ final class OutsideUITests: SlidePaceUITestCase {
         XCTAssertTrue(word.waitForExistence(timeout: 5), "the word that the time is up")
         if alarms {
             // the machines that run this are slow to draw the opened word: nothing else is asked of them meanwhile
+            sleep(3)   // a word on its way from the edge of the screen into Notification Center is for a moment nowhere
+            if !word.waitForExistence(timeout: 5) { springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.001)).press(forDuration: 0.15, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8))); _ = word.waitForExistence(timeout: 8) }
             word.press(forDuration: 1.2)
             if !done.waitForExistence(timeout: 45) { word.press(forDuration: 2); _ = done.waitForExistence(timeout: 45) }
             XCTAssertTrue(done.exists, "its buttons")
@@ -121,9 +123,10 @@ final class OutsideUITests: SlidePaceUITestCase {
         XCTAssertTrue(more.waitForExistence(timeout: 5))
         more.tap()
         let runs = springboard.staticTexts.matching(NSPredicate(format: "label MATCHES '1[45]:[0-5][0-9]'")).firstMatch
+        // at three in the afternoon the hour of the bell looks like that too: so first the word goes
+        XCTAssertTrue(complete.waitForNonExistence(timeout: 25), "it is no longer over")
         XCTAssertTrue(runs.waitForExistence(timeout: 25), "the clock runs again")
         shot("card-more")
-        XCTAssertFalse(complete.exists)
         app.activate()
         waitLabel("isComplete", equals: "no", timeout: 15)
     }

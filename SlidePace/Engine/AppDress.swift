@@ -24,11 +24,15 @@ enum AppDress: String, CaseIterable, Identifiable {
     var preview: String { "dress-" + rawValue }
 
     static func of(_ icon: String?) -> AppDress { allCases.first { $0.icon == icon } ?? .bronze }
-    @MainActor static var now: AppDress { of(UIApplication.shared.alternateIconName) }
+    /// While iPadOS still says that the icon has changed, the old name is what it answers: until then this one counts.
+    @MainActor private static var asked: AppDress?
+    @MainActor static var now: AppDress { asked ?? of(UIApplication.shared.alternateIconName) }
 
     @MainActor func wear() async -> Bool {
         guard UIApplication.shared.supportsAlternateIcons else { return false }
         if UIApplication.shared.alternateIconName == icon { return true }
+        Self.asked = self
+        defer { if Self.asked == self { Self.asked = nil } }
         do { try await UIApplication.shared.setAlternateIconName(icon); return true } catch { return false }
     }
 }
@@ -43,9 +47,9 @@ struct AppDressPicker: View {
             ForEach(AppDress.allCases) { d in
                 let on = d == now
                 Button {
-                    let was = now
                     now = d
-                    Task { if await !d.wear() { now = was } }
+                    // what it really wears now, whatever iPadOS answered
+                    Task { if await !d.wear() { now = .now } }
                 } label: {
                     VStack(spacing: 9) {
                         Image(d.preview).resizable().scaledToFit()

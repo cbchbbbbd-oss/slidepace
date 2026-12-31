@@ -57,6 +57,7 @@ class SlidePaceUITestCase: XCTestCase {
     func tap(_ id: String, file: StaticString = #filePath, line: UInt = #line) {
         let e = wait(id, file: file, line: line)
         // the page behind a sheet can hold something of the same name: the one in front is meant
+        if !e.isHittable, id.hasPrefix("subjectMenu") { sleep(3); if !e.isHittable { shot("covered-\(id)"); print("over \(id) lies:\n\(app.debugDescription)") } }
         if !e.isHittable, let front = app.descendants(matching: .any).matching(identifier: id).allElementsBoundByIndex.last(where: \.isHittable) { front.tap() } else { e.tap() }
     }
 
@@ -175,7 +176,7 @@ class SlidePaceUITestCase: XCTestCase {
         let s = sw.exists ? sw : el(id)
         // the button to start stands still at the foot of the sheet: a row that has come to lie behind it is pulled up first
         let start = el("startButton")
-        for _ in 0..<3 where s.exists && start.exists && s.frame.midY > start.frame.minY - 12 && s.frame.midY < start.frame.maxY + 40 {
+        for _ in 0..<5 where s.exists && start.exists && s.frame.midY > start.frame.minY - 12 {
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.62)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.42)))
             sleep(1)
         }
@@ -749,7 +750,9 @@ final class FeatureUITests: SlidePaceUITestCase {
         tap("dress-ink")
         let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         for a in [app!, board] where a.alerts.firstMatch.waitForExistence(timeout: 5) { a.alerts.firstMatch.buttons.firstMatch.tap(); break }
-        XCTAssertTrue(el("dress-ink").isSelected)
+        let worn = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "selected == YES"), object: el("dress-ink"))], timeout: 20)
+        if worn != .completed { shot("dress-stays") }
+        XCTAssertEqual(worn, .completed, "the one he took is marked")
 
         tap("languagePicker")
         app.buttons["العربية"].tap()

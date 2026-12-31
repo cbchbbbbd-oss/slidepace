@@ -114,9 +114,10 @@ final class CountdownUITests: SlidePaceUITestCase {
     func testDailyChallenges() {
         launch(extra: ["-seedDemo", "-countdownSeconds", "6"])
         wait("dailyChallenge", timeout: 10)
-        wait("quest-lessons"); wait("quest-hours"); wait("quest-countdown"); wait("questWeek")
-        let count = label("questCount")
-        XCTAssertTrue(count.hasSuffix("/4"), count)
+        wait("quest-lessons"); wait("quest-hours"); wait("questWeek")
+        // which others are asked changes from day to day; there are never fewer than three
+        let count = label("questCount"), all = count.split(whereSeparator: { !$0.isNumber }).last.flatMap { Int($0) } ?? 0
+        XCTAssertTrue((3...6).contains(all), count)
         // the lectures fold away and come back
         let check = "challengeCheck-Cell injury.pdf"
         wait(check)
@@ -125,7 +126,7 @@ final class CountdownUITests: SlidePaceUITestCase {
         tap("hoursPlus"); tap("hoursMinus")
         shot("challenges")
         // a challenge starts itself
-        tap("questStart-countdown")
+        tap(el("questStart-countdown").exists ? "questStart-countdown" : "dayStart")
         wait("ringsAt", timeout: 10)
         waitLabel("isComplete", equals: "yes", timeout: 20)
         tap("was-Pathology")
@@ -222,7 +223,7 @@ final class CountdownUITests: SlidePaceUITestCase {
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let top = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.001))
         let shown = springboard.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Next slide'")).firstMatch
-        for _ in 0..<4 where !shown.exists {
+        for _ in 0..<8 where !shown.exists {
             top.press(forDuration: 0.15, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8)))
             if shown.waitForExistence(timeout: 8) { break }
         }
